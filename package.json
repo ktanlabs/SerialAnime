@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "description": "Ktanime — anime izleme günlüğü ve topluluk platformu",
-  "packageManager": "pnpm@9.15.9",
+  "packageManager": "pnpm@10.33.0",
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
@@ -20,6 +20,6 @@
     "typescript": "^5.6.0"
   },
   "engines": {
-    "node": ">=22"
+    "node": "22.x"
   }
 }
