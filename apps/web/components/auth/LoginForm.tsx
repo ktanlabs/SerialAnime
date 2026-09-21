@@ -1,0 +1,148 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { ActionButton, PasswordField, TextField } from "@/components/auth/fields";
+import { AuthCard } from "@/components/auth/AuthCard";
+import { authClient } from "@/lib/auth-client";
+import { describeAuthError, isEmailNotVerified } from "@/lib/auth-errors";
+
+interface LoginFormProps {
+  justVerified: boolean;
+}
+
+export function LoginForm({ justVerified }: LoginFormProps) {
+  const router = useRouter();
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
+  const [remember, setRemember] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [needsVerification, setNeedsVerification] = useState(false);
+  const [resendState, setResendState] = useState<"idle" | "sent" | "error">("idle");
+
+  const isEmail = identifier.includes("@");
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitting) return;
+
+    const value = identifier.trim();
+    if (!value || !password) {
+      setError("E-posta veya kullanıcı adını ve şifreni gir.");
+      return;
+    }
+
+    setSubmitting(true);
+    setError(null);
+    setNeedsVerification(false);
+    setResendState("idle");
+
+    try {
+      const result = value.includes("@")
+        ? await authClient.signIn.email({ email: value.toLowerCase(), password, rememberMe: remember })
+        : await authClient.signIn.username({ username: value.toLowerCase(), password, rememberMe: remember });
+
+      if (result.error) {
+        setError(describeAuthError(result.error));
+        setNeedsVerification(isEmailNotVerified(result.error));
+        return;
+      }
+
+      router.push("/profil");
+      router.refresh();
+    } catch {
+      setError("Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function resendVerification() {
+    try {
+      const { error: resendError } = await authClient.sendVerificationEmail({
+        email: identifier.trim().toLowerCase(),
+        callbackURL: "/giris?dogrulandi=1",
+      });
+      setResendState(resendError ? "error" : "sent");
+    } catch {
+      setResendState("error");
+    }
+  }
+
+  return (
+    <AuthCard
+      title="Giriş yap"
+      subtitle="Kaldığın yerden devam et."
+      footer={
+        <>
+          Hesabın yok mu?{" "}
+          <Link href="/kayit" className="font-semibold text-accent">
+            Kayıt ol
+          </Link>
+        </>
+      }
+    >
+      {justVerified ? (
+        <p role="status" className="mb-4 rounded-xl bg-surface-2 p-3 text-sm text-success">
+          E-posta adresin doğrulandı. Şimdi giriş yapabilirsin.
+        </p>
+      ) : null}
+
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-2">
+        <TextField
+          label="E-posta veya kullanıcı adı"
+          name="username"
+          autoComplete="username"
+          enterKeyHint="next"
+          value={identifier}
+          onChange={setIdentifier}
+          autoFocus
+        />
+        <PasswordField
+          label="Şifre"
+          name="password"
+          autoComplete="current-password"
+          enterKeyHint="go"
+          value={password}
+          onChange={setPassword}
+        />
+
+        <div className="flex items-center justify-between">
+          <label className="flex min-h-11 items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={remember}
+              onChange={(event) => setRemember(event.target.checked)}
+              className="size-5 accent-[var(--accent)]"
+            />
+            Beni hatırla
+          </label>
+          <Link href="/sifremi-unuttum" className="text-sm font-semibold text-accent">
+            Şifremi unuttum
+          </Link>
+        </div>
+
+        {error ? (
+          <div role="alert" className="rounded-xl bg-surface-2 p-3 text-sm">
+            <p className="text-danger">{error}</p>
+            {needsVerification && isEmail ? (
+              <div className="mt-2">
+                <button type="button" onClick={resendVerification} className="font-semibold text-accent">
+                  Doğrulama bağlantısını tekrar gönder
+                </button>
+                {resendState === "sent" ? <p className="mt-1 text-success">Bağlantıyı tekrar gönderdik.</p> : null}
+                {resendState === "error" ? <p className="mt-1 text-danger">Gönderilemedi. Biraz sonra tekrar dene.</p> : null}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+
+        <div className="mt-2">
+          <ActionButton disabled={submitting}>{submitting ? "Giriş yapılıyor…" : "Giriş yap"}</ActionButton>
+        </div>
+      </form>
+    </AuthCard>
+  );
+}

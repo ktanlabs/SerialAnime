@@ -1,1 +1,56 @@
-# SerialAnime
+# Ktanime
+
+Anime izleme günlüğü ve topluluk platformu — mobil-first, PWA-first, Vercel üzerinde.
+
+Kaynak doküman: `ktanime-starter-prompt.md` (yol haritası ve tüm modüller). Karar kayıtları: `docs/adr/`.
+Durum: `docs/faz0-plan.md`, `docs/faz1-plan.md`, `docs/faz2-plan.md`, `docs/faz3-plan.md`.
+
+## Gereksinimler
+- Node.js 22+ (`.nvmrc`)
+- pnpm 10 (`corepack enable` ya da `npm i -g pnpm@10`)
+
+## Kurulum
+```bash
+pnpm install          # ilk çalıştırmada pnpm-lock.yaml oluşur → repoya ekle
+cp .env.example apps/web/.env.local
+pnpm dev              # http://localhost:3000
+```
+
+Kalite kapıları (CI ile aynı):
+```bash
+pnpm lint && pnpm typecheck && pnpm test && pnpm build
+```
+
+## Veritabanı ve kimlik doğrulama (Faz 1)
+1. Neon'da ücretsiz bir proje aç, `DATABASE_URL`'i `apps/web/.env.local`'e yaz; `BETTER_AUTH_SECRET` üret.
+2. `pnpm --filter @ktanime/web auth:generate` çıktısını `packages/db/src/schema/auth.ts` ile karşılaştır (ADR 0003).
+3. `pnpm db:generate` ve `pnpm db:migrate`.
+
+## Katalog senkronu (Faz 2)
+1. `CRON_SECRET` üret ve `.env.local` / Vercel'e ekle.
+2. Tablolar oluştuktan sonra `packages/db/sql/001_search.sql`'i bir kez çalıştır.
+3. İlk doldurma: `curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/sync-anilist`
+   (her çağrı bütçelidir; katalog birkaç çağrıda dolar). Vercel'de günlük cron `vercel.json`'da tanımlı.
+
+## Yapı
+```
+apps/web          Next.js uygulaması (App Router)
+packages/shared   Saf iş kuralları: yaş kapısı, içerik politikası, şifre/kullanıcı adı, sürüm modeli (testli)
+packages/db       Drizzle şeması ve Neon istemcisi
+docs/adr          Mimari karar kayıtları
+docs/faz0-plan.md Faz 0 kontrol listesi
+```
+`apps/realtime` (Cloudflare Worker + Durable Objects) Faz 5'te eklenir.
+
+## Vercel'e bağlama (GitHub reposu oluşturulduktan sonra)
+1. Vercel'de yeni proje → GitHub reposunu seç.
+2. **Root Directory:** `apps/web` · Framework: Next.js.
+3. Ortam değişkenleri: `NEXT_PUBLIC_SITE_URL`, `APP_RELEASE_CHANNEL` (Production ve Preview için ayrı).
+4. `main` dalını koru: PR + yeşil CI olmadan birleştirme yok.
+5. Yalnızca `VERCEL_ENV=production` dağıtımı indekslenir; preview'lar `noindex`.
+
+## Kurallar (özet)
+- Pinch-zoom kapatılmaz; tüm input'lar ≥ 16 px.
+- XP, yetki ve yaş kısıtı sunucuda hesaplanır.
+- Video kaynakları son fazda, ayrıca konuşulur; o zamana kadar video toplama/ingest kodu yazılmaz.
+- Ücretli servis eklenmez.

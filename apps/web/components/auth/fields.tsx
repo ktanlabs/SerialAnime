@@ -1,0 +1,189 @@
+"use client";
+
+import { useId, useState, type ReactNode } from "react";
+import { Eye, EyeOff } from "lucide-react";
+import { STRENGTH_LABELS, type StrengthScore } from "@ktanime/shared";
+import type { PwnedState } from "@/lib/auth-hooks";
+import { cn } from "@/lib/cn";
+
+interface FieldShellProps {
+  id: string;
+  label: string;
+  error?: string | undefined;
+  hint?: ReactNode;
+  children: ReactNode;
+}
+
+function FieldShell({ id, label, error, hint, children }: FieldShellProps) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-sm font-semibold">
+        {label}
+      </label>
+      {children}
+      <div id={`${id}-message`} aria-live="polite" className="min-h-5 text-sm">
+        {error ? <p className="text-danger">{error}</p> : hint ? <p className="text-muted">{hint}</p> : null}
+      </div>
+    </div>
+  );
+}
+
+const INPUT_CLASS =
+  "h-12 w-full rounded-xl border border-line bg-surface px-4 text-fg outline-none placeholder:text-muted focus:border-accent aria-[invalid=true]:border-danger disabled:opacity-60";
+
+interface TextFieldProps {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  type?: "text" | "email" | "date";
+  name?: string;
+  autoComplete?: string;
+  inputMode?: "text" | "email" | "numeric" | "search";
+  enterKeyHint?: "next" | "done" | "go" | "send";
+  placeholder?: string;
+  maxLength?: number;
+  min?: string;
+  max?: string;
+  disabled?: boolean;
+  error?: string | undefined;
+  hint?: ReactNode;
+  autoFocus?: boolean;
+}
+
+export function TextField({
+  label,
+  value,
+  onChange,
+  type = "text",
+  error,
+  hint,
+  ...rest
+}: TextFieldProps) {
+  const id = useId();
+  return (
+    <FieldShell id={id} label={label} error={error} hint={hint}>
+      <input
+        id={id}
+        type={type}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={`${id}-message`}
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+        className={INPUT_CLASS}
+        {...rest}
+      />
+    </FieldShell>
+  );
+}
+
+interface PasswordFieldProps {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  autoComplete: "new-password" | "current-password";
+  name?: string;
+  enterKeyHint?: "next" | "done" | "go";
+  disabled?: boolean;
+  error?: string | undefined;
+  hint?: ReactNode;
+  autoFocus?: boolean;
+}
+
+/** Yapıştırma serbest; göster/gizle düğmesi 44 px dokunma hedefidir. */
+export function PasswordField({ label, value, onChange, error, hint, ...rest }: PasswordFieldProps) {
+  const id = useId();
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <FieldShell id={id} label={label} error={error} hint={hint}>
+      <div className="relative">
+        <input
+          id={id}
+          type={visible ? "text" : "password"}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={`${id}-message`}
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          className={cn(INPUT_CLASS, "pr-14")}
+          {...rest}
+        />
+        <button
+          type="button"
+          onClick={() => setVisible((current) => !current)}
+          aria-label={visible ? "Şifreyi gizle" : "Şifreyi göster"}
+          aria-pressed={visible}
+          className="absolute right-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full text-muted hover:text-fg"
+        >
+          {visible ? <EyeOff className="size-5" aria-hidden="true" /> : <Eye className="size-5" aria-hidden="true" />}
+        </button>
+      </div>
+    </FieldShell>
+  );
+}
+
+const SEGMENT_COLORS = ["bg-danger", "bg-danger", "bg-mikan", "bg-success", "bg-success"] as const;
+
+interface PasswordStrengthProps {
+  score: StrengthScore;
+  pwned: PwnedState;
+  visible: boolean;
+}
+
+export function PasswordStrength({ score, pwned, visible }: PasswordStrengthProps) {
+  if (!visible) return null;
+
+  const filled = score === 0 ? 1 : score;
+  return (
+    <div className="-mt-2 mb-1 flex flex-col gap-2" aria-live="polite">
+      <div className="flex gap-1.5" aria-hidden="true">
+        {[1, 2, 3, 4].map((segment) => (
+          <span
+            key={segment}
+            className={cn("h-1.5 flex-1 rounded-full", segment <= filled ? SEGMENT_COLORS[score] : "bg-surface-2")}
+          />
+        ))}
+      </div>
+      <p className="text-sm text-muted">
+        Şifre gücü: <span className="font-semibold text-fg">{STRENGTH_LABELS[score]}</span>
+      </p>
+      {pwned === "checking" ? <p className="text-sm text-muted">Veri sızıntıları kontrol ediliyor…</p> : null}
+      {pwned === "safe" ? <p className="text-sm text-success">Bu şifre bilinen sızıntılarda görülmedi.</p> : null}
+      {pwned === "pwned" ? (
+        <p className="text-sm text-danger">Bu şifre veri sızıntılarında görülmüş. Başka bir şifre seç.</p>
+      ) : null}
+      {pwned === "unknown" ? (
+        <p className="text-sm text-muted">Sızıntı kontrolü şu an yapılamadı; kayıt sırasında sunucu yine kontrol eder.</p>
+      ) : null}
+    </div>
+  );
+}
+
+interface PrimaryButtonProps {
+  children: ReactNode;
+  disabled?: boolean;
+  type?: "submit" | "button";
+  onClick?: () => void;
+  variant?: "primary" | "secondary";
+}
+
+export function ActionButton({ children, disabled, type = "submit", onClick, variant = "primary" }: PrimaryButtonProps) {
+  return (
+    <button
+      type={type}
+      disabled={disabled}
+      onClick={onClick}
+      className={cn(
+        "h-12 w-full rounded-full px-6 font-semibold transition-opacity disabled:opacity-50",
+        variant === "primary" ? "bg-accent text-accent-fg" : "bg-surface-2 text-fg",
+      )}
+    >
+      {children}
+    </button>
+  );
+}
