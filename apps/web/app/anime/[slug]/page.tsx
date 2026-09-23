@@ -10,14 +10,16 @@ import {
   canViewItem,
   isSafeYouTubeId,
   labelOf,
+  listEpisodeNumbers,
   parseAnimeSlugId,
 } from "@ktanime/shared";
+import { AddToListButton } from "@/components/lists/AddToListButton";
 import { AgeRestricted } from "@/components/anime/AgeRestricted";
 import { AnimeActions } from "@/components/anime/AnimeActions";
 import { CommentsSection } from "@/components/anime/CommentsSection";
+import { EpisodeGrid } from "@/components/anime/EpisodeGrid";
 import { TrailerFacade } from "@/components/anime/TrailerFacade";
 import { LocalTime } from "@/components/calendar/LocalTime";
-import { PhasePlaceholder } from "@/components/ui/PhasePlaceholder";
 import { findAnimeByAnilistId } from "@/lib/catalog";
 import { getCommunityStats, getLibraryEntry } from "@/lib/library";
 import { SITE_NAME } from "@/lib/site";
@@ -168,13 +170,18 @@ export default async function AnimePage({ params }: PageProps) {
           </p>
         ) : null}
 
-        <div className="mt-5">
-          <AnimeActions
-            animeId={anime.id}
-            totalEpisodes={anime.episodes}
-            initialEntry={sessionUser ? (entry ?? EMPTY_LIBRARY_ENTRY) : null}
-            community={community}
-          />
+        <div className="mt-5 flex items-start gap-2">
+          <div className="flex-1">
+            <AnimeActions
+              animeId={anime.id}
+              totalEpisodes={anime.episodes}
+              initialEntry={sessionUser ? (entry ?? EMPTY_LIBRARY_ENTRY) : null}
+              community={community}
+            />
+          </div>
+          <div className="shrink-0 rounded-card border border-line bg-surface p-1">
+            <AddToListButton animeId={anime.id} signedIn={sessionUser !== null} />
+          </div>
         </div>
 
         <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
@@ -216,7 +223,7 @@ export default async function AnimePage({ params }: PageProps) {
         ) : null}
 
         <div className="mt-6 flex flex-col gap-6">
-          <PhasePlaceholder title="Bölümler" description="Bölüm listesi ve bölüm başına tartışma." phase={3} />
+          <EpisodeGrid slug={anime.slug} episodes={listEpisodeNumbers(anime.episodes, anime.nextEpisode)} />
           <CommentsSection animeId={anime.id} episode={null} />
         </div>
       </div>

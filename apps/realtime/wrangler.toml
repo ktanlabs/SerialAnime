@@ -1,0 +1,31 @@
+# Ktanime realtime Worker (Modül 8). Cloudflare Workers + Durable Objects (Hibernation API).
+# Neden Cloudflare, neden Vercel değil: docs/adr/0001. Ücretsiz katman: günlük istek limiti aşılırsa
+# istekler hata verir (sürpriz fatura yok); Hibernation sayesinde boşta bekleyen bağlantı süre ücreti üretmez.
+#
+# DOĞRULANMADI: bu dosya `wrangler deploy` ile hiç çalıştırılmadı (bu ortamda ağ erişimi ve wrangler CLI yok).
+# Dağıtımdan önce güncel Wrangler dokümanıyla (developers.cloudflare.com/workers) karşılaştırılmalı.
+
+name = "ktanime-realtime"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+[[durable_objects.bindings]]
+name = "USER_HUB"
+class_name = "UserHub"
+
+[[durable_objects.bindings]]
+name = "CHAT_ROOM"
+class_name = "ChatRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["UserHub", "ChatRoom"]
+
+[vars]
+# Prod dağıtımında gerçek site adresiyle değiştirilir (preview'da ayrı bir ortam tanımlanabilir).
+ALLOWED_ORIGIN = "http://localhost:3000"
+
+# Ortam değişkenleri (gerçek değerler `wrangler secret put` ile girilir, buraya YAZILMAZ):
+#   REALTIME_TOKEN_SECRET  — Next.js'in ürettiği kısa ömürlü bağlantı token'ını doğrulamak için
+#                            (apps/web'deki REALTIME_TOKEN_SECRET ile AYNI değer olmalı)

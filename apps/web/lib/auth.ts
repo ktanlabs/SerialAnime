@@ -61,6 +61,10 @@ export const auth = betterAuth({
       birthDate: { type: "string", required: true, input: true },
       // Yalnızca yetişkinler için ayrı bir uç noktadan değişir (app/api/settings/adult-content).
       adultContentEnabled: { type: "boolean", required: false, defaultValue: false, input: false },
+      // Gizli hesap: ayrı uç noktadan değişir (app/api/settings/privacy) — kapatınca bekleyen istekler onaylanır.
+      isPrivate: { type: "boolean", required: false, defaultValue: false, input: false },
+      bio: { type: "string", required: false, input: false },
+      showOnlineStatus: { type: "boolean", required: false, defaultValue: true, input: false },
     },
   },
 

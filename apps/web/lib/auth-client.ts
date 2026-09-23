@@ -8,6 +8,9 @@ export const authClient = createAuthClient({
       user: {
         birthDate: { type: "string", required: true },
         adultContentEnabled: { type: "boolean", required: false },
+        isPrivate: { type: "boolean", required: false },
+        bio: { type: "string", required: false },
+        showOnlineStatus: { type: "boolean", required: false },
       },
     }),
   ],

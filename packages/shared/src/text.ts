@@ -63,3 +63,16 @@ export function safeAniListImageUrl(url: string | null | undefined): string | nu
 export function isSafeYouTubeId(id: string | null | undefined): id is string {
   return typeof id === "string" && /^[A-Za-z0-9_-]{6,20}$/.test(id);
 }
+
+/** `favori-animeler-12` → 12. Adresin sonundaki tam sayı kimliktir (anime ve liste adresleri için ortak). */
+export function parseTrailingId(slug: string): number | null {
+  const match = /-(\d{1,9})$/.exec(slug);
+  if (!match) return null;
+  const id = Number(match[1]);
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
+/** `Favori Animeler`, 12 → `favori-animeler-12`. */
+export function buildIdSlug(text: string, id: number): string {
+  return `${slugify(text)}-${id}`;
+}

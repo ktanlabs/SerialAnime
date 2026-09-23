@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { BottomNav } from "@/components/shell/BottomNav";
 import { MegaMenu } from "@/components/shell/MegaMenu";
@@ -8,13 +8,17 @@ import { NotificationSheet } from "@/components/shell/NotificationSheet";
 import { SearchOverlay } from "@/components/shell/SearchOverlay";
 import { TopNav } from "@/components/shell/TopNav";
 import { UpdatePrompt } from "@/components/update/UpdatePrompt";
+import { authClient } from "@/lib/auth-client";
 import { useHideOnScroll } from "@/lib/hooks";
 import { shouldHideChrome } from "@/lib/routes";
 import { cn } from "@/lib/cn";
 
+const POLL_INTERVAL_MS = 60_000;
+
 /**
  * Uygulama kabuğu: üst çubuk (kaydırınca gizlenir), alt çubuk, menü/bildirim/arama katmanları
- * ve güncelleme istemi. Okunmamış sayaçlar Faz 4–5'te realtime kanalından beslenecek.
+ * ve güncelleme istemi. Okunmamış bildirim sayısı girişli kullanıcı için düzenli yoklanır
+ * (gerçek zamanlı itme Faz 5'te Cloudflare Durable Objects ile gelecek).
  */
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -22,8 +26,28 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
 
+  const { data: session } = authClient.useSession();
   const chromeHidden = shouldHideChrome(pathname);
+
+  const refreshUnread = useCallback(async () => {
+    if (!session) return;
+    try {
+      const response = await fetch("/api/notifications", { cache: "no-store" });
+      if (!response.ok) return;
+      const data = (await response.json()) as { unreadCount: number };
+      setUnreadNotifications(data.unreadCount);
+    } catch {
+      // Sessizce yoksay: bir sonraki yoklamada tekrar denenir.
+    }
+  }, [session]);
+
+  useEffect(() => {
+    void refreshUnread();
+    const interval = window.setInterval(() => void refreshUnread(), POLL_INTERVAL_MS);
+    return () => window.clearInterval(interval);
+  }, [refreshUnread]);
 
   return (
     <>
@@ -37,7 +61,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {chromeHidden ? null : (
         <TopNav
           hidden={navHidden}
-          unreadNotifications={0}
+          unreadNotifications={unreadNotifications}
           unreadMessages={0}
           onOpenSearch={() => setSearchOpen(true)}
           onOpenNotifications={() => setNotificationsOpen(true)}
@@ -65,7 +89,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         onOpenChange={setMenuOpen}
         onOpenSearch={() => setSearchOpen(true)}
       />
-      <NotificationSheet open={notificationsOpen} onOpenChange={setNotificationsOpen} />
+      <NotificationSheet
+        open={notificationsOpen}
+        onOpenChange={(open) => {
+          setNotificationsOpen(open);
+          if (open) void refreshUnread();
+        }}
+        onMarkedRead={() => setUnreadNotifications(0)}
+      />
       <SearchOverlay open={searchOpen} onOpenChange={setSearchOpen} />
       <UpdatePrompt />
     </>

@@ -1,4 +1,4 @@
-import { safeAniListImageUrl, cleanDescription, slugify } from "./text";
+import { buildIdSlug, cleanDescription, parseTrailingId, safeAniListImageUrl } from "./text";
 
 /* ---------- Etiketler (AniList sabitleri → Türkçe) ---------- */
 
@@ -176,14 +176,11 @@ export function pickDisplayTitle(title: AniListMedia["title"], id: number): stri
 
 /** `naruto-shippuden-1735` → 1735. Adresteki son sayı AniList kimliğidir. */
 export function parseAnimeSlugId(slug: string): number | null {
-  const match = /-(\d{1,9})$/.exec(slug);
-  if (!match) return null;
-  const id = Number(match[1]);
-  return Number.isSafeInteger(id) && id > 0 ? id : null;
+  return parseTrailingId(slug);
 }
 
 export function buildAnimeSlug(displayTitle: string, anilistId: number): string {
-  return `${slugify(displayTitle)}-${anilistId}`;
+  return buildIdSlug(displayTitle, anilistId);
 }
 
 export function mapAniListMedia(media: AniListMedia): AnimeUpsert {

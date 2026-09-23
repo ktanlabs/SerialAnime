@@ -1,0 +1,112 @@
+import { boolean, index, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { user } from "./auth";
+
+/**
+ * Uçtan uca şifreli DM (Modül 7). SUNUCU YALNIZCA ŞİFRELİ METİN GÖRÜR — hiçbir tabloda düz metin
+ * mesaj sütunu YOKTUR ve olmayacaktır. Şifreleme, denetlenmiş bir kütüphane ile İSTEMCİDE yapılır
+ * (bkz. apps/web/lib/e2ee — şu an arayüz hazır, kütüphane henüz bağlı değil; ADR 0008).
+ *
+ * Bu şema yalnızca ANAHTAR YÖNETİMİ (herkese açık anahtarlar — bunları saklamak kriptografi yazmak
+ * değildir) ve ŞİFRELİ BLOB TAŞIMACILIĞI içindir.
+ */
+
+/** Bir kullanıcının bir cihazı. Her cihazın kendi uzun ömürlü kimlik anahtar çifti vardır (özel anahtar cihazda kalır). */
+export const device = pgTable(
+  "devices",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    label: text("label"), // "iPhone 15", "Chrome — Windows" gibi kullanıcı dostu ad
+    /** X3DH kimlik anahtarı (herkese açık kısım). Base64. */
+    identityKeyPublic: text("identity_key_public").notNull(),
+    /** İmzalı ön anahtar (herkese açık kısım + imza). Periyodik olarak yenilenir. */
+    signedPrekeyPublic: text("signed_prekey_public").notNull(),
+    signedPrekeySignature: text("signed_prekey_signature").notNull(),
+    signedPrekeyId: integer("signed_prekey_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  },
+  (table) => [index("devices_user_idx").on(table.userId)],
+);
+
+/** Tek kullanımlık ön anahtarlar (X3DH). Biri kullanılınca `usedAt` doldurulur, asla tekrar verilmez. */
+export const oneTimePrekey = pgTable(
+  "one_time_prekeys",
+  {
+    deviceId: uuid("device_id")
+      .notNull()
+      .references(() => device.id, { onDelete: "cascade" }),
+    keyId: integer("key_id").notNull(),
+    publicKey: text("public_key").notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.deviceId, table.keyId] }),
+    index("prekeys_device_unused_idx").on(table.deviceId, table.usedAt),
+  ],
+);
+
+export const conversation = pgTable(
+  "conversations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** `true`: grup (Faz 7). Faz 5 kapsamı yalnızca 1:1'dir. */
+    isGroup: boolean("is_group").notNull().default(false),
+    title: text("title"), // yalnızca grup için
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  () => [],
+);
+
+export const conversationMember = pgTable(
+  "conversation_members",
+  {
+    conversationId: uuid("conversation_id")
+      .notNull()
+      .references(() => conversation.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** Mesaj isteği kabul edilene kadar `true`; bkz. Modül 6 `canSendDirectMessage`. */
+    pending: boolean("pending").notNull().default(false),
+    joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Bu kullanıcının bu ana kadar okuduğu son mesajın sırası (okundu bilgisi). */
+    lastReadSeq: integer("last_read_seq").notNull().default(0),
+  },
+  (table) => [
+    primaryKey({ columns: [table.conversationId, table.userId] }),
+    index("conversation_members_user_idx").on(table.userId),
+  ],
+);
+
+/**
+ * Şifreli mesaj. `ciphertext` istemcide üretilir; sunucu onu ASLA çözemez. `seq`, konuşma içinde
+ * artan bir sıra numarasıdır (uygulama tarafında atomik artırılır) — okundu bilgisi ve realtime
+ * senkron bunun üzerine kurulur.
+ */
+export const message = pgTable(
+  "messages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    conversationId: uuid("conversation_id")
+      .notNull()
+      .references(() => conversation.id, { onDelete: "cascade" }),
+    senderId: text("sender_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    seq: integer("seq").notNull(),
+    /** Signal protokolü zarfı: { type, body } base64 — biçim İSTEMCİ kütüphanesine aittir, sunucu içeriğini bilmez. */
+    ciphertext: text("ciphertext").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Kaybolan mesaj (Modül 7). Dolduğunda bir temizlik işi satırı siler (Faz 6+). */
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex("messages_conversation_seq_uq").on(table.conversationId, table.seq),
+    index("messages_conversation_created_idx").on(table.conversationId, table.createdAt),
+  ],
+);

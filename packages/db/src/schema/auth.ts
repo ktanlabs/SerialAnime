@@ -27,6 +27,12 @@ export const user = pgTable("user", {
   // Ktanime — yaş kapısı (Modül 18). Yalnızca doğum tarihi saklanır; yaş aralığı her okumada hesaplanır.
   birthDate: text("birth_date").notNull(), // "YYYY-AA-GG"
   adultContentEnabled: boolean("adult_content_enabled").notNull().default(false),
+
+  // Sosyal graf (Modül 6). Gizli hesapta gönderiler yalnızca onaylı takipçilere görünür.
+  isPrivate: boolean("is_private").notNull().default(false),
+  bio: text("bio"),
+  // Modül 8/14: kapatılınca profilde yeşil çevrimiçi noktası hiç gösterilmez (Instagram tarzı gizlilik anahtarı).
+  showOnlineStatus: boolean("show_online_status").notNull().default(true),
 });
 
 export const session = pgTable(

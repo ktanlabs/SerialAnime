@@ -15,7 +15,9 @@
         "RESEND_API_KEY",
         "EMAIL_FROM",
         "CRON_SECRET",
-        "CATALOG_INCLUDE_ADULT"
+        "CATALOG_INCLUDE_ADULT",
+        "REALTIME_TOKEN_SECRET",
+        "REALTIME_BASE_URL"
       ],
       "outputs": [".next/**", "!.next/cache/**"]
     },

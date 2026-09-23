@@ -16,8 +16,12 @@ Durum: ✅ yazıldı ve çalıştırıldı · 🟡 yazıldı, henüz çalıştı
 | Anime sayfası: durum sheet'i, ilerleme sayacı, yıldız puan, beğen, kaydet (iyimser + sıralı istek) | 🟡 | |
 | Anime sayfası: yorumlar (yanıt, spoiler bulanıklığı, silme) | 🟡 | |
 | Listelerim sayfası (durum sekmeleri, beğendiklerim, kaydettiklerim) | 🟡 | |
-| Özel listeler (oluştur, sırala, paylaş, herkese açık/özel) | ⬜ | Sıradaki iş |
-| Bölüm sayfaları, `PlayerAdapter`/`VideoProvider` arayüzü, izleme ilerlemesi (saniye bazlı), intro atlama/otomatik sonraki ayarları | ⬜ | Video kaynağı yok; yalnızca arayüz ve trailer |
-| Bölüm başına yorumlar (API hazır: `episode` parametresi) | ⬜ | Bölüm sayfası gelince |
+| Özel listeler: şema, API (oluştur/yeniden adlandır/sil, ekle/kaldır/yeniden sırala), Listelerim ve liste sayfaları | 🟡 | ADR 0006 |
+| Bölüm sayfaları (`/anime/[slug]/bolum/[n]`, aralık doğrulama, kanonik yönlendirme, önceki/sonraki) | 🟡 | |
+| `PlayerAdapter`/`VideoProvider` sözleşmeleri + boş sağlayıcı listesi + dürüst "henüz yok" durumu | 🟡 | Video kaynağı Faz 9'da |
+| İzleme ilerlemesi (`/api/progress`): %80 eşiği, kütüphaneyi otomatik günceller | 🟡 | Oynatıcı bağlanınca kullanılacak |
+| Bölüm başına yorumlar | ✅ | `episode` parametresiyle çalışıyor |
+| Listeye anime arayarak ekleme (liste sayfasından) | ⬜ | |
+| Sürükle-bırak sıralama (masaüstü) | ⬜ | Şu an yukarı/aşağı düğmeleri |
 | Yorum beğenisi, düzenleme, raporlama | ⬜ | Faz 4 / 7 |
 | Playwright e2e + eşzamanlı cihaz tutarlılığı testi | ⬜ | |

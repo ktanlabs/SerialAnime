@@ -1,0 +1,182 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ListPlus, Plus, X } from "lucide-react";
+import { LIST_NAME_MAX } from "@ktanime/shared";
+import { IconButton } from "@/components/ui/IconButton";
+import { Sheet, SheetClose } from "@/components/ui/Sheet";
+
+interface ListRow {
+  id: number;
+  name: string;
+  itemCount: number;
+  contains: boolean;
+}
+
+interface AddToListButtonProps {
+  animeId: number;
+  signedIn: boolean;
+}
+
+const ERRORS: Record<string, string> = {
+  list_full: "Bu liste dolu (en fazla 500 anime).",
+  unauthorized: "Bunun için giriş yapmalısın.",
+};
+const GENERIC_ERROR = "Bir şeyler ters gitti. Lütfen tekrar dene.";
+
+/** Anime sayfasında "Listeye ekle": açılan sheet'te mevcut listeler + yeni liste oluşturma. */
+export function AddToListButton({ animeId, signedIn }: AddToListButtonProps) {
+  const [open, setOpen] = useState(false);
+  const [lists, setLists] = useState<ListRow[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [newName, setNewName] = useState("");
+
+  useEffect(() => {
+    if (!open || !signedIn) return;
+    setError(null);
+    fetch(`/api/lists?animeId=${animeId}`)
+      .then((response) => {
+        if (!response.ok) throw new Error();
+        return response.json() as Promise<{ lists: ListRow[] }>;
+      })
+      .then((data) => setLists(data.lists))
+      .catch(() => setError(GENERIC_ERROR));
+  }, [open, animeId, signedIn]);
+
+  async function toggle(list: ListRow) {
+    const method = list.contains ? "DELETE" : "POST";
+    const url = list.contains ? `/api/lists/${list.id}/items?animeId=${animeId}` : `/api/lists/${list.id}/items`;
+    setLists((current) =>
+      current?.map((item) => (item.id === list.id ? { ...item, contains: !item.contains } : item)) ?? current,
+    );
+    try {
+      const response = await fetch(url, {
+        method,
+        headers: method === "POST" ? { "Content-Type": "application/json" } : undefined,
+        body: method === "POST" ? JSON.stringify({ animeId }) : undefined,
+      });
+      if (!response.ok) throw new Error();
+    } catch {
+      setLists((current) =>
+        current?.map((item) => (item.id === list.id ? { ...item, contains: list.contains } : item)) ?? current,
+      );
+      setError(GENERIC_ERROR);
+    }
+  }
+
+  async function createAndAdd() {
+    const name = newName.trim();
+    if (!name || creating) return;
+    setCreating(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/lists", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+      });
+      if (!response.ok) throw new Error();
+      const created = (await response.json()) as { id: number; name: string };
+      await fetch(`/api/lists/${created.id}/items`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ animeId }),
+      });
+      setLists((current) => [{ id: created.id, name: created.name, itemCount: 1, contains: true }, ...(current ?? [])]);
+      setNewName("");
+    } catch {
+      setError(GENERIC_ERROR);
+    } finally {
+      setCreating(false);
+    }
+  }
+
+  return (
+    <>
+      <IconButton label="Listeye ekle" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <ListPlus className="size-6" aria-hidden="true" />
+      </IconButton>
+
+      <Sheet
+        open={open}
+        onOpenChange={setOpen}
+        title="Listeye ekle"
+        contentClassName="sheet-up safe-bottom inset-x-0 bottom-0 mx-auto flex max-h-[85dvh] max-w-md flex-col rounded-t-sheet bg-surface text-fg shadow-xl"
+      >
+        <div className="flex items-center justify-between border-b border-line py-2 pl-5 pr-2">
+          <h2 className="font-display text-lg font-semibold">Listeye ekle</h2>
+          <SheetClose asChild>
+            <IconButton label="Kapat">
+              <X className="size-5" aria-hidden="true" />
+            </IconButton>
+          </SheetClose>
+        </div>
+
+        {!signedIn ? (
+          <div className="p-5">
+            <p className="text-sm text-muted">Liste oluşturmak için giriş yapmalısın.</p>
+            <Link
+              href="/giris"
+              className="mt-4 inline-flex h-12 items-center rounded-full bg-accent px-6 font-semibold text-accent-fg"
+            >
+              Giriş yap
+            </Link>
+          </div>
+        ) : (
+          <div className="overflow-y-auto p-4">
+            {error ? (
+              <p role="alert" className="mb-3 text-sm text-danger">
+                {error}
+              </p>
+            ) : null}
+
+            {lists === null ? (
+              <div className="h-24 animate-pulse rounded-xl bg-surface-2" role="status" aria-label="Listeler yükleniyor" />
+            ) : (
+              <ul className="flex flex-col gap-1">
+                {lists.map((list) => (
+                  <li key={list.id}>
+                    <label className="flex min-h-12 items-center gap-3 rounded-xl px-2">
+                      <input
+                        type="checkbox"
+                        checked={list.contains}
+                        onChange={() => void toggle(list)}
+                        className="size-6 accent-[var(--accent)]"
+                      />
+                      <span className="flex-1">
+                        <span className="block font-medium">{list.name}</span>
+                        <span className="block text-xs text-muted">{list.itemCount} anime</span>
+                      </span>
+                    </label>
+                  </li>
+                ))}
+                {lists.length === 0 ? <p className="px-2 py-2 text-sm text-muted">Henüz listen yok.</p> : null}
+              </ul>
+            )}
+
+            <div className="mt-4 flex items-center gap-2 border-t border-line pt-4">
+              <input
+                type="text"
+                value={newName}
+                onChange={(event) => setNewName(event.target.value.slice(0, LIST_NAME_MAX))}
+                placeholder="Yeni liste adı"
+                className="h-11 flex-1 rounded-full border border-line bg-surface px-4 text-fg outline-none placeholder:text-muted focus:border-accent"
+              />
+              <button
+                type="button"
+                onClick={() => void createAndAdd()}
+                disabled={newName.trim().length === 0 || creating}
+                aria-label="Yeni liste oluştur ve ekle"
+                className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-accent-fg disabled:opacity-50"
+              >
+                <Plus className="size-5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        )}
+      </Sheet>
+    </>
+  );
+}

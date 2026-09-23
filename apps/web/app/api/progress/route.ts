@@ -1,0 +1,88 @@
+import { isEpisodeComplete, isLibraryStatus, normalizeLibraryProgress, validateProgress } from "@ktanime/shared";
+import { db, schema, sql } from "@ktanime/db";
+import { findViewableAnime } from "@/lib/catalog";
+import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/http";
+import { getLibraryRow } from "@/lib/library";
+import { sessionUserFromHeaders } from "@/lib/viewer";
+
+export const dynamic = "force-dynamic";
+
+const MAX_EPISODE = 5000;
+
+/**
+ * Oynatıcının bölüm ilerlemesi (saniye). Bölüm %80'e ulaşınca "izlendi" olur ve kütüphanedeki
+ * izlenen bölüm sayısı (yalnızca ileri) güncellenir. Sunucu, istemcinin "tamamlandı" iddiasına güvenmez:
+ * eşik burada hesaplanır.
+ */
+export async function PUT(request: Request) {
+  const user = await sessionUserFromHeaders(request.headers);
+  if (!user) return jsonError("unauthorized", 401);
+
+  const body = await readJsonObject(request);
+  if (!body) return jsonError("invalid_body", 400);
+
+  const animeId = parsePositiveInt(body.animeId);
+  const episode = parsePositiveInt(body.episode, MAX_EPISODE);
+  const progress = validateProgress(body.positionSec, body.durationSec);
+  if (animeId === null || episode === null || !progress.ok) return jsonError("invalid_body", 400);
+
+  const anime = await findViewableAnime(user.viewer, animeId);
+  if (!anime) return jsonError("not_found", 404);
+
+  const completed = isEpisodeComplete(progress.value);
+
+  await db
+    .insert(schema.watchProgress)
+    .values({
+      userId: user.id,
+      animeId,
+      episodeNumber: episode,
+      positionSec: progress.value.positionSec,
+      durationSec: progress.value.durationSec,
+      completed,
+    })
+    .onConflictDoUpdate({
+      target: [schema.watchProgress.userId, schema.watchProgress.animeId, schema.watchProgress.episodeNumber],
+      set: {
+        positionSec: progress.value.positionSec,
+        durationSec: progress.value.durationSec,
+        // Bir kez izlendi işaretlenen bölüm, başa sarılınca "izlenmedi" olmaz.
+        completed: sql`${schema.watchProgress.completed} or ${completed}`,
+        updatedAt: sql`now()`,
+      },
+    });
+
+  if (completed) {
+    const existing = await getLibraryRow(user.id, animeId);
+    if (!existing || existing.episodesWatched < episode) {
+      const current = existing && isLibraryStatus(existing.status) ? existing.status : null;
+      const next = normalizeLibraryProgress({
+        status: current === "planned" || current === null ? "watching" : current,
+        episodesWatched: Math.max(existing?.episodesWatched ?? 0, episode),
+        totalEpisodes: anime.episodes,
+      });
+      await db
+        .insert(schema.libraryEntry)
+        .values({
+          userId: user.id,
+          animeId,
+          status: next.status,
+          episodesWatched: next.episodesWatched,
+          startedAt: new Date(),
+          completedAt: next.status === "completed" ? new Date() : null,
+        })
+        .onConflictDoUpdate({
+          target: [schema.libraryEntry.userId, schema.libraryEntry.animeId],
+          set: {
+            status: next.status,
+            episodesWatched: next.episodesWatched,
+            completedAt: next.status === "completed" ? sql`coalesce(${schema.libraryEntry.completedAt}, now())` : null,
+            updatedAt: sql`now()`,
+          },
+        });
+    }
+  }
+
+  return jsonOk({ ok: true, completed });
+}
+

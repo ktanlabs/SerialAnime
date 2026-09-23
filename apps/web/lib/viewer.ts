@@ -7,6 +7,10 @@ import { auth } from "@/lib/auth";
 export interface SessionUser {
   id: string;
   username: string | null;
+  /** Yalnızca izleyicinin KENDİ tercihini göstermek içindir (ör. Ayarlar). Oturum çerezi kısa süre
+   *  önbelleklenebileceğinden, BAŞKA bir kullanıcının gizlilik durumuna karar vermek için kullanılmaz —
+   *  o karar her zaman `lib/social.ts` üzerinden veritabanından taze okunur. */
+  isPrivate: boolean;
   viewer: ContentViewer;
 }
 
@@ -30,11 +34,13 @@ export async function sessionUserFromHeaders(requestHeaders: Headers): Promise<S
     username?: string | null;
     birthDate?: string;
     adultContentEnabled?: boolean;
+    isPrivate?: boolean;
   };
 
   return {
     id: user.id,
     username: user.username ?? null,
+    isPrivate: Boolean(user.isPrivate),
     viewer: {
       ageBracket: user.birthDate ? ageBracketFromBirthDate(user.birthDate) : "unknown",
       adultContentEnabled: Boolean(user.adultContentEnabled),

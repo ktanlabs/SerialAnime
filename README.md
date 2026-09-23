@@ -3,7 +3,7 @@
 Anime izleme günlüğü ve topluluk platformu — mobil-first, PWA-first, Vercel üzerinde.
 
 Kaynak doküman: `ktanime-starter-prompt.md` (yol haritası ve tüm modüller). Karar kayıtları: `docs/adr/`.
-Durum: `docs/faz0-plan.md`, `docs/faz1-plan.md`, `docs/faz2-plan.md`, `docs/faz3-plan.md`.
+Durum: `docs/faz0-plan.md`, `docs/faz1-plan.md`, `docs/faz2-plan.md`, `docs/faz3-plan.md`, `docs/faz4-plan.md`, `docs/faz5-plan.md`.
 
 ## Gereksinimler
 - Node.js 22+ (`.nvmrc`)
@@ -40,7 +40,18 @@ packages/db       Drizzle şeması ve Neon istemcisi
 docs/adr          Mimari karar kayıtları
 docs/faz0-plan.md Faz 0 kontrol listesi
 ```
-`apps/realtime` (Cloudflare Worker + Durable Objects) Faz 5'te eklenir.
+`apps/realtime`   Cloudflare Worker + Durable Objects (presence; DM realtime rölesi Faz 5 kalanında)
+
+## Realtime Worker (Faz 5)
+`apps/realtime`, Vercel'e değil **Cloudflare'a** dağıtılır:
+```bash
+cd apps/realtime
+wrangler secret put REALTIME_TOKEN_SECRET   # apps/web'deki DEĞERLE AYNI olmalı
+wrangler deploy
+```
+Sonra `apps/web/.env.local`'e `REALTIME_TOKEN_SECRET` (aynı değer) ve `REALTIME_BASE_URL`
+(dağıtılan Worker adresi) eklenir. İkisi de boşsa presence özellikleri sessizce kapalı kalır.
+**Mesajlaşma (DM) bilerek kapalı**: uçtan uca şifreleme kütüphanesi bağlanmadan açılmayacak (ADR 0008).
 
 ## Vercel'e bağlama (GitHub reposu oluşturulduktan sonra)
 1. Vercel'de yeni proje → GitHub reposunu seç.
