@@ -2,6 +2,7 @@
   "name": "ktanime",
   "private": true,
   "version": "0.1.0",
+  "packageManager": "pnpm@10.28.0",
   "description": "Ktanime — anime izleme günlüğü ve topluluk platformu",
   "scripts": {
     "dev": "turbo run dev",
