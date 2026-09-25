@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { BadgeShelf } from "@/components/gamification/BadgeShelf";
+import { LevelBar } from "@/components/gamification/LevelBar";
 import { authClient } from "@/lib/auth-client";
 
 /**
@@ -50,6 +52,12 @@ export function ProfileOverview() {
       <p className="text-sm text-muted">Giriş yapıldı</p>
       <h2 className="font-display text-2xl font-bold">@{handle}</h2>
       <p className="mt-1 text-sm text-muted">{session.user.email}</p>
+      <div className="mt-4">
+        <LevelBar />
+      </div>
+      <div className="mt-4">
+        <BadgeShelf />
+      </div>
       <button
         type="button"
         onClick={() =>

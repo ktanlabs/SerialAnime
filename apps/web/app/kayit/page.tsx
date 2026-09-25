@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { SignUpFlow } from "@/components/auth/SignUpFlow";
 
 export const metadata: Metadata = {
@@ -7,5 +8,11 @@ export const metadata: Metadata = {
 };
 
 export default function SignUpPage() {
-  return <SignUpFlow />;
+  // `SignUpFlow` davet bağlantısını okumak için `useSearchParams` kullanıyor; Next.js bu kancayı
+  // yalnızca bir Suspense sınırı içinde derler (aksi halde build hatası verir).
+  return (
+    <Suspense fallback={null}>
+      <SignUpFlow />
+    </Suspense>
+  );
 }

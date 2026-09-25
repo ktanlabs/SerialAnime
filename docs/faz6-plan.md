@@ -1,0 +1,23 @@
+# Faz 6 — Oyunlaştırma: plan ve durum
+
+Çıkış kriteri: XP idempotency; market atomik; Wrapped kartı.
+
+Durum: ✅ yazıldı ve çalıştırıldı · 🟡 yazıldı, çalıştırılıp doğrulanmadı · ⬜ yapılacak
+
+| Madde | Durum | Not |
+|---|---|---|
+| Seviye eğrisi (`xpForLevel`, `levelFromXp`) + testler | ✅ | 6 testin parçası |
+| Görev tanımları, ilerleme mantığı, ISO hafta anahtarı + testler | ✅ | Yıl sınırı test edildi |
+| Market kataloğu, satın alma planı (`planPurchase`) + testler | ✅ | |
+| Şema: `xp_events`, `credit_ledger`, `quest_event_log`, `user_quests`, `purchases`, `equipped_items`, `badges`, `user_badges` | 🟡 | ADR 0009 |
+| Sunucu: `awardXp`/`awardCredits`/`awardDailyCappedXp`/`awardOncePerItemDailyCapped`, `recordQuestEvent`, `purchaseMarketItem` (transaction) | 🟡 | |
+| XP kancaları: gönderi (günde 3), yorum (günde 5), bölüm izleme (günde 15 farklı bölüm, ömür boyu tekil), takip, liste oluşturma, puan verme | 🟡 | |
+| API: `/api/xp`, `/api/quests`, `/api/market`, `/api/market/purchase`, `/api/market/equip` | 🟡 | |
+| Görevler sayfası (dönem bazlı gruplu liste) | 🟡 | |
+| XP Market sayfası (satın al/kuşan, bakiye) | 🟡 | |
+| Profilde seviye çubuğu + kuşanılan gradyan banner'ı | 🟡 | |
+| Rozetler: tanımlar, koşul değerlendirmesi (toplam sayım), profil vitrini | ✅ | ADR 0010; kod tamamlandı, DB'de çalıştırılmadı |
+| Davet sistemi: kod üretimi, paylaşım sayfası, çift taraflı ödül, tekil kullanım garantisi | ✅ | ADR 0010 — ödül tetikleme akışı bilinçli basitleştirme içeriyor |
+| Aylık Wrapped | ⬜ | |
+| Ayarlar: oynatıcı tercihleri, MyAnimeList bağlama | ⬜ | |
+| Playwright e2e: idempotency (aynı isteği iki kez atma), satın alma yarış koşulu testi, davet akışı uçtan uca | ⬜ | |

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   BIRTH_STEP_ERROR_MESSAGES,
   EMAIL_ERROR_MESSAGES,
@@ -28,7 +29,10 @@ function todayIso(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+const INVITE_CODE_STORAGE_KEY = "ktanime_invite_code";
+
 export function SignUpFlow() {
+  const searchParams = useSearchParams();
   const [step, setStep] = useState(0);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -42,6 +46,19 @@ export function SignUpFlow() {
   useEffect(() => {
     headingRef.current?.focus();
   }, [step]);
+
+  // Bir davet bağlantısıyla geldiyse kodu sakla; e-posta doğrulanıp giriş yapılınca kullanılacak
+  // (bkz. LoginForm — Better Auth doğrulama sonrası oturumu kendisi açıyor, biz yalnızca kodu taşıyoruz).
+  useEffect(() => {
+    const ref = searchParams.get("ref");
+    if (ref) {
+      try {
+        window.sessionStorage.setItem(INVITE_CODE_STORAGE_KEY, ref);
+      } catch {
+        // Depolama kapalı olabilir; davet ödülü bu durumda verilmez, kayıt yine de çalışır.
+      }
+    }
+  }, [searchParams]);
 
   const identity = { username, email };
   const passwordOk = checkPasswordPolicy(password, identity).ok;

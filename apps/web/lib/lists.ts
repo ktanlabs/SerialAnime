@@ -11,6 +11,7 @@ import {
   type ListVisibility,
 } from "@ktanime/shared";
 import type { AnimeCardData } from "@/lib/catalog";
+import { recordQuestEvent } from "@/lib/gamification";
 
 export interface ListSummary {
   id: number;
@@ -71,6 +72,7 @@ export async function createList(userId: string, input: { name: string; descript
     .values({ userId, name: input.name, description: input.description, visibility: input.visibility })
     .returning();
   if (!row) throw new Error("Liste oluşturulamadı.");
+  await recordQuestEvent(userId, "list_created", `list_created:${row.id}`);
   return row;
 }
 

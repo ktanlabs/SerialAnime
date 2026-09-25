@@ -8,6 +8,7 @@ import {
 } from "@ktanime/shared";
 import { and, db, eq, schema, sql } from "@ktanime/db";
 import { findViewableAnime } from "@/lib/catalog";
+import { recordQuestEvent } from "@/lib/gamification";
 import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/http";
 import { getLibraryEntry, getLibraryRow, libraryRowToDto } from "@/lib/library";
 import { sessionUserFromHeaders } from "@/lib/viewer";
@@ -139,6 +140,13 @@ export async function PUT(request: Request, context: Context) {
       },
     })
     .returning();
+
+  // Bu animeye ilk kez puan veriliyorsa görev olayı üretir (idempotency anahtarı anime bazlı: puanı
+  // değiştirmek tekrar tekrar saymaz, yalnızca "hiç puan yokken puan verildi" anı sayılır).
+  const hadNoRatingBefore = existing === null || existing.ratingHalfSteps === null;
+  if (ratingHalfSteps !== null && hadNoRatingBefore) {
+    await recordQuestEvent(user.id, "rating_given", `rating_given:${user.id}:${animeId}`);
+  }
 
   return jsonOk<LibraryEntryDto>(libraryRowToDto(row));
 }

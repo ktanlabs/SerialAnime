@@ -1,0 +1,22 @@
+import { MARKET_ITEMS } from "@ktanime/shared";
+import { getBalance, getEquippedItems, listOwnedItems } from "@/lib/gamification";
+import { jsonError, jsonOk } from "@/lib/http";
+import { sessionUserFromHeaders } from "@/lib/viewer";
+
+export const dynamic = "force-dynamic";
+
+export async function GET(request: Request) {
+  const user = await sessionUserFromHeaders(request.headers);
+  if (!user) return jsonError("unauthorized", 401);
+
+  const [owned, equipped, balance] = await Promise.all([
+    listOwnedItems(user.id),
+    getEquippedItems(user.id),
+    getBalance(user.id),
+  ]);
+
+  return jsonOk({
+    items: MARKET_ITEMS.map((item) => ({ ...item, owned: owned.has(item.id), equipped: equipped[item.kind] === item.id })),
+    credits: balance.credits,
+  });
+}

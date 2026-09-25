@@ -1,6 +1,7 @@
 export * from "./auth";
 export * from "./catalog";
 export * from "./comments";
+export * from "./gamification";
 export * from "./library";
 export * from "./lists";
 export * from "./messaging";

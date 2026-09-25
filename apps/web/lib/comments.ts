@@ -7,6 +7,7 @@ import {
   resolveReplyParent,
   type CommentTreeNode,
 } from "@ktanime/shared";
+import { awardDailyCappedXp, recordQuestEvent } from "@/lib/gamification";
 
 const LIST_LIMIT = 400;
 const BURST_LIMIT = 5; // 60 sn içinde
@@ -142,6 +143,11 @@ export async function createComment(params: {
     .returning();
 
   if (!created) throw new Error("Yorum kaydedilemedi.");
+
+  await Promise.all([
+    awardDailyCappedXp(params.user.id, "comment_created", 3, 5, created.id),
+    recordQuestEvent(params.user.id, "comment_created", `comment_created:${created.id}`),
+  ]);
 
   return {
     ok: true,

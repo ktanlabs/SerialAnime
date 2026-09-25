@@ -6,7 +6,9 @@ import { PostCard } from "@/components/community/PostCard";
 import { FollowButton } from "@/components/social/FollowButton";
 import { PresenceDot } from "@/components/social/PresenceDot";
 import { getPresence } from "@/lib/realtime/presence";
+import { getMarketItem } from "@ktanime/shared";
 import { findProfileByUsername, getViewerRelation } from "@/lib/social";
+import { getEquippedItems } from "@/lib/gamification";
 import { listUserPosts } from "@/lib/posts";
 import { getSessionUser } from "@/lib/viewer";
 
@@ -37,9 +39,13 @@ export default async function ProfilePage({ params }: PageProps) {
   const canSeePosts = canViewProfilePosts({ userId: profile.id, isPrivate: profile.isPrivate }, relation);
 
   const posts = canSeePosts ? await listUserPosts(profile.id, sessionUser?.id ?? null) : [];
+  const equipped = await getEquippedItems(profile.id);
+  const gradient = equipped.profile_gradient ? getMarketItem(equipped.profile_gradient) : null;
 
   return (
     <div className="flex flex-col gap-4 py-5">
+      {gradient ? <div className="-mt-5 h-24 w-full rounded-b-card" style={{ background: gradient.value }} aria-hidden="true" /> : null}
+
       <div className="flex items-start justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 font-display text-2xl font-bold tracking-tight">

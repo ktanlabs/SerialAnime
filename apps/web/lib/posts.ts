@@ -2,6 +2,7 @@ import "server-only";
 
 import { and, count, db, desc, eq, inArray, isNull, or, schema, sql } from "@ktanime/db";
 import { extractHashtags, extractMentions } from "@ktanime/shared";
+import { awardDailyCappedXp, recordQuestEvent } from "@/lib/gamification";
 import { createNotification, isBlockedEitherWay } from "@/lib/social";
 
 const BURST_LIMIT = 5; // 60 sn
@@ -300,6 +301,8 @@ export async function createPost(params: {
       ? createNotification({ userId: parentAuthorId, type: "reply", actorId: params.author.id, targetType: "post", targetId: created.id })
       : Promise.resolve(),
     notifyMentions(created.id, params.author.id, params.body),
+    awardDailyCappedXp(params.author.id, "post_created", 5, 3, created.id),
+    recordQuestEvent(params.author.id, "post_created", `post_created:${created.id}`),
   ]);
 
   return {

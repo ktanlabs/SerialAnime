@@ -1,5 +1,6 @@
 import { isEpisodeComplete, isLibraryStatus, normalizeLibraryProgress, validateProgress } from "@ktanime/shared";
 import { db, schema, sql } from "@ktanime/db";
+import { awardOncePerItemDailyCapped, recordQuestEvent } from "@/lib/gamification";
 import { findViewableAnime } from "@/lib/catalog";
 import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/http";
 import { getLibraryRow } from "@/lib/library";
@@ -53,6 +54,12 @@ export async function PUT(request: Request) {
     });
 
   if (completed) {
+    // İdempotency anahtarı kullanıcı+anime+bölüm: aynı bölüm tekrar %80 izlense de yeniden ödül vermez.
+    await Promise.all([
+      awardOncePerItemDailyCapped(user.id, "episode_watched", 10, 15, `${animeId}:${episode}`),
+      recordQuestEvent(user.id, "episode_watched", `episode_watched:${user.id}:${animeId}:${episode}`),
+    ]);
+
     const existing = await getLibraryRow(user.id, animeId);
     if (!existing || existing.episodesWatched < episode) {
       const current = existing && isLibraryStatus(existing.status) ? existing.status : null;

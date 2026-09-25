@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { ActionButton, PasswordField, TextField } from "@/components/auth/fields";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { authClient } from "@/lib/auth-client";
 import { describeAuthError, isEmailNotVerified } from "@/lib/auth-errors";
+
+const INVITE_CODE_STORAGE_KEY = "ktanime_invite_code";
 
 interface LoginFormProps {
   justVerified: boolean;
@@ -14,6 +16,7 @@ interface LoginFormProps {
 
 export function LoginForm({ justVerified }: LoginFormProps) {
   const router = useRouter();
+  const { data: session } = authClient.useSession();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(true);
@@ -23,6 +26,27 @@ export function LoginForm({ justVerified }: LoginFormProps) {
   const [resendState, setResendState] = useState<"idle" | "sent" | "error">("idle");
 
   const isEmail = identifier.includes("@");
+
+  // E-posta doğrulaması az önce tamamlandıysa (`autoSignInAfterVerification` sayesinde oturum artık
+  // açık olmalı) ve kayıt sırasında bir davet kodu saklandıysa, tam burada bir kez kullanılır.
+  useEffect(() => {
+    if (!justVerified || !session) return;
+
+    let code: string | null = null;
+    try {
+      code = window.sessionStorage.getItem(INVITE_CODE_STORAGE_KEY);
+      window.sessionStorage.removeItem(INVITE_CODE_STORAGE_KEY);
+    } catch {
+      return;
+    }
+    if (!code) return;
+
+    void fetch("/api/invites/redeem", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code }),
+    }); // Sonucu görmezden geliriz: kod geçersiz/kullanılmışsa sessizce yok sayılır, akışı bozmaz.
+  }, [justVerified, session]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

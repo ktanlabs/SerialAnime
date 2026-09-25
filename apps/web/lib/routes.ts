@@ -38,21 +38,6 @@ export interface PlannedPage {
 
 /** Henüz geliştirilmemiş ama menüde yer alan sayfalar. Bilinmeyen slug → 404. */
 export const PLANNED_PAGES: Record<string, PlannedPage> = {
-  gorevler: {
-    title: "Görevler",
-    description: "Günlük, haftalık ve sezonluk görevler.",
-    phase: 6,
-  },
-  market: {
-    title: "XP Market",
-    description: "Avatar çerçeveleri, profil temaları ve daha fazlası.",
-    phase: 6,
-  },
-  davet: {
-    title: "Arkadaş Davet Et",
-    description: "Arkadaşlarını davet et, özel rozet ve ekstra XP kazan.",
-    phase: 6,
-  },
   blog: {
     title: "Blog ve Haberler",
     description: "Ktanime'den haberler ve yazılar.",

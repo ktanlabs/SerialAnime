@@ -1,6 +1,7 @@
 import "server-only";
 
 import { and, count, db, desc, eq, or, schema, sql } from "@ktanime/db";
+import { recordQuestEvent } from "@/lib/gamification";
 import {
   canViewProfilePosts,
   planFollowAction,
@@ -93,7 +94,10 @@ export async function followUser(viewerId: string, target: PublicProfile): Promi
 
   if (plan.value.action === "follow") {
     await db.insert(schema.follow).values({ followerId: viewerId, followingId: target.id }).onConflictDoNothing();
-    await createNotification({ userId: target.id, type: "follow", actorId: viewerId });
+    await Promise.all([
+      createNotification({ userId: target.id, type: "follow", actorId: viewerId }),
+      recordQuestEvent(viewerId, "follow_created", `follow_created:${viewerId}:${target.id}`),
+    ]);
     return { ok: true, state: "following" };
   }
 
@@ -124,7 +128,10 @@ export async function respondToFollowRequest(targetId: string, requesterId: stri
 
   if (accept) {
     await db.insert(schema.follow).values({ followerId: requesterId, followingId: targetId }).onConflictDoNothing();
-    await createNotification({ userId: requesterId, type: "follow_accept", actorId: targetId });
+    await Promise.all([
+      createNotification({ userId: requesterId, type: "follow_accept", actorId: targetId }),
+      recordQuestEvent(requesterId, "follow_created", `follow_created:${requesterId}:${targetId}`),
+    ]);
   }
   return true;
 }
