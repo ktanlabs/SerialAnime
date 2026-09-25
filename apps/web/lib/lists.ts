@@ -24,7 +24,7 @@ export interface ListSummary {
   contains?: boolean;
 }
 
-type ListRow = typeof schema.customList.$inferSelect;
+type ListRow = Omit<typeof schema.customList.$inferSelect, "visibility"> & { visibility: ListVisibility };
 
 function toVisibility(value: string): ListVisibility {
   return isListVisibility(value) ? value : "private";
@@ -78,7 +78,8 @@ export async function createList(userId: string, input: { name: string; descript
 
 export async function getListRow(listId: number): Promise<ListRow | null> {
   const [row] = await db.select().from(schema.customList).where(eq(schema.customList.id, listId)).limit(1);
-  return row ?? null;
+  if (!row) return null;
+  return { ...row, visibility: toVisibility(row.visibility) };
 }
 
 /** Listeyi görme yetkisi: sahibi her zaman; diğerleri yalnızca herkese açık listeleri. */
