@@ -52,7 +52,7 @@ function toStatus(value: string): BugReportStatus {
 
 export async function listBugReports(status: BugReportStatus, limit = 50): Promise<BugReportView[]> {
   const rows = await db.select().from(schema.bugReport).where(eq(schema.bugReport.status, status)).orderBy(desc(schema.bugReport.createdAt)).limit(limit);
-  return rows.map((row) => ({ ...row, status: toStatus(row.status) }));
+  return rows.map((row) => ({ ...row, status: toStatus(row.status), createdAt: row.createdAt.toISOString() }));
 }
 
 export async function updateBugReportStatus(id: number, status: BugReportStatus): Promise<boolean> {

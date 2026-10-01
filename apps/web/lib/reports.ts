@@ -56,6 +56,11 @@ export interface ReportView {
   createdAt: string;
 }
 
+const REPORT_STATUS_SET = new Set(["pending", "actioned", "dismissed"]);
+function toReportStatus(value: string): ReportStatus {
+  return REPORT_STATUS_SET.has(value) ? (value as ReportStatus) : "pending";
+}
+
 export async function listReports(status: ReportStatus, limit = 50): Promise<ReportView[]> {
   const rows = await db
     .select({
@@ -76,7 +81,7 @@ export async function listReports(status: ReportStatus, limit = 50): Promise<Rep
 
   return rows
     .filter((row): row is typeof row & { targetType: ReportTargetType; reason: ReportReason } => isReportTargetType(row.targetType) && isReportReason(row.reason))
-    .map((row) => ({ ...row, createdAt: row.createdAt.toISOString() }));
+    .map((row) => ({ ...row, status: toReportStatus(row.status), createdAt: row.createdAt.toISOString() }));
 }
 
 export type ResolveReportResult = { ok: true } | { ok: false; error: "not_found" | "already_handled" };

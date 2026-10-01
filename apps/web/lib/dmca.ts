@@ -50,7 +50,7 @@ function toDmcaStatus(value: string): DmcaStatus {
 
 export async function listDmcaRequests(status: DmcaStatus, limit = 50): Promise<DmcaRequestView[]> {
   const rows = await db.select().from(schema.dmcaRequest).where(eq(schema.dmcaRequest.status, status)).orderBy(desc(schema.dmcaRequest.createdAt)).limit(limit);
-  return rows.map((row) => ({ ...row, status: toDmcaStatus(row.status) }));
+  return rows.map((row) => ({ ...row, status: toDmcaStatus(row.status), createdAt: row.createdAt.toISOString() }));
 }
 
 export type ResolveDmcaResult = { ok: true } | { ok: false; error: "not_found" };
