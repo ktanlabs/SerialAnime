@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { LIST_VISIBILITY_LABELS, parseTrailingId } from "@ktanime/shared";
+import { LIST_VISIBILITY_LABELS, parseTrailingId, type ListVisibility } from "@ktanime/shared";
 import { ListDetail } from "@/components/lists/ListDetail";
 import { PhasePlaceholder } from "@/components/ui/PhasePlaceholder";
 import { canViewList, getListItems, getListRow, getUsername } from "@/lib/lists";
@@ -53,7 +53,7 @@ export default async function ListPage({ params }: PageProps) {
         <h1 className="font-display text-3xl font-bold tracking-tight">{list.name}</h1>
         <p className="mt-1 text-sm text-muted">
           {ownerUsername ? `@${ownerUsername}` : "Ktanime kullanıcısı"} · {items.length} anime ·{" "}
-          {LIST_VISIBILITY_LABELS[list.visibility]}
+          {LIST_VISIBILITY_LABELS[list.visibility as ListVisibility]}
         </p>
       </div>
 
