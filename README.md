@@ -69,3 +69,17 @@ olarak "Kurucu" rolüne atanırsın (mega menüde "Yönetim > Moderasyon Paneli"
 - XP, yetki ve yaş kısıtı sunucuda hesaplanır.
 - Video kaynakları son fazda, ayrıca konuşulur; o zamana kadar video toplama/ingest kodu yazılmaz.
 - Ücretli servis eklenmez.
+
+## Database migrations (local / GitHub Codespaces)
+
+The database package reads `DATABASE_URL` from the monorepo-root `.env` when you run the root database scripts. The `.env` file is git-ignored and must never be committed.
+
+```bash
+pnpm db:generate
+pnpm db:migrate
+pnpm db:studio
+```
+
+For GitHub Codespaces, prefer a repository Codespaces secret named `DATABASE_URL`. An exported environment variable takes precedence over values loaded from `.env`.
+
+After the schema migration, the optional trigram search indexes in `packages/db/sql/001_search.sql` can be applied once with PostgreSQL `psql` if it is installed.
