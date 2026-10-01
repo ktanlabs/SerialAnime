@@ -15,6 +15,7 @@ interface PostComposerProps {
 
 const ERRORS: Record<string, string> = {
   unauthorized: "Gönderi paylaşmak için giriş yapmalısın.",
+  muted: "Şu an susturulmuş durumdasın, yeni içerik paylaşamazsın.",
   rate_limited: "Çok hızlı paylaşıyorsun. Biraz bekleyip tekrar dene.",
   post_empty: "Gönderi boş olamaz.",
   post_too_long: `Gönderi en fazla ${POST_MAX_LENGTH} karakter olabilir.`,

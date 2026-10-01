@@ -6,9 +6,10 @@ import { PostCard } from "@/components/community/PostCard";
 import { FollowButton } from "@/components/social/FollowButton";
 import { PresenceDot } from "@/components/social/PresenceDot";
 import { getPresence } from "@/lib/realtime/presence";
-import { getMarketItem } from "@ktanime/shared";
+import { getMarketItem, monthLabelTr, previousMonthKey } from "@ktanime/shared";
 import { findProfileByUsername, getViewerRelation } from "@/lib/social";
 import { getEquippedItems } from "@/lib/gamification";
+import { getPublicWrapped } from "@/lib/wrapped";
 import { listUserPosts } from "@/lib/posts";
 import { getSessionUser } from "@/lib/viewer";
 
@@ -41,6 +42,8 @@ export default async function ProfilePage({ params }: PageProps) {
   const posts = canSeePosts ? await listUserPosts(profile.id, sessionUser?.id ?? null) : [];
   const equipped = await getEquippedItems(profile.id);
   const gradient = equipped.profile_gradient ? getMarketItem(equipped.profile_gradient) : null;
+  const wrappedPeriod = previousMonthKey();
+  const wrapped = profile.wrappedPublic ? await getPublicWrapped(profile.id, wrappedPeriod).catch(() => null) : null;
 
   return (
     <div className="flex flex-col gap-4 py-5">
@@ -61,6 +64,26 @@ export default async function ProfilePage({ params }: PageProps) {
       </div>
 
       {profile.bio ? <p className="whitespace-pre-line text-[0.95rem] leading-relaxed">{profile.bio}</p> : null}
+
+      {wrapped ? (
+        <section className="rounded-card border border-line bg-surface p-4">
+          <h2 className="text-sm font-semibold text-muted">{monthLabelTr(wrappedPeriod)} Wrapped</h2>
+          <div className="mt-2 grid grid-cols-3 gap-3 text-center">
+            <div>
+              <p className="font-display text-xl font-bold">{wrapped.episodesWatched}</p>
+              <p className="text-xs text-muted">bölüm</p>
+            </div>
+            <div>
+              <p className="font-display text-xl font-bold">{wrapped.hoursWatched}</p>
+              <p className="text-xs text-muted">saat</p>
+            </div>
+            <div>
+              <p className="font-display text-xl font-bold">{wrapped.streakDays}</p>
+              <p className="text-xs text-muted">gün seri</p>
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       {!canSeePosts ? (
         <div className="flex flex-col items-center gap-2 rounded-card border border-line bg-surface p-8 text-center">

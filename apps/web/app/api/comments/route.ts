@@ -32,6 +32,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return jsonError("unauthorized", 401);
+  if (user.muted) return jsonError("muted", 403);
 
   const body = await readJsonObject(request);
   if (!body) return jsonError("invalid_body", 400);

@@ -1,11 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { VersionInfo } from "@ktanime/shared";
+import { shouldPromptUpdate, type VersionInfo } from "@ktanime/shared";
 import { Sheet } from "@/components/ui/Sheet";
 
 const CHECK_INTERVAL_MS = 5 * 60 * 1000;
 const CURRENT_BUILD = process.env.NEXT_PUBLIC_BUILD_ID ?? "dev";
+const CURRENT_BUILD_TIME = process.env.NEXT_PUBLIC_BUILD_TIME ?? null;
+/** "Güncelle"ye basılan duyurunun kimliği (yalnızca bu oturum): güncelleme işe yaramazsa sonsuz döngüyü keser. */
+const APPLIED_STORAGE_KEY = "ktanime_update_applied_for";
 const CHUNK_ERROR_RE =
   /ChunkLoadError|Loading chunk [^\s]+ failed|Failed to fetch dynamically imported module|error loading dynamically imported module/i;
 
@@ -13,11 +16,14 @@ const CHUNK_ERROR_RE =
  * "Güncelleme geldi" ekranı (Modül 17).
  *
  * Tetikleyiciler (giriş gerekmez, herkes için çalışır):
- *  1. `/api/version` bu istemcinin build kimliğinden farklı bir sürüm bildirirse
- *     (uygulama açılınca, sekme tekrar görünür olunca ve her 5 dakikada bir),
+ *  1. Admin panelinden yayınlanan son sürümün derlemesi, bu istemcinin derlemesinden KESİN YENİ ise
+ *     (`shouldPromptUpdate`; uygulama açılınca, sekme tekrar görünür olunca ve her 5 dakikada bir
+ *     yoklanır). Dağıtım yapmak tek başına ekran çıkarmaz; yayınlamak gerekir.
  *  2. Eski bir sayfa artık var olmayan bir chunk'ı yüklemeye çalışıp hata alırsa.
  *
  * "Güncelle": tüm CacheStorage silinir, bekleyen service worker devreye alınır, sayfa yenilenir.
+ * Döngü güvenliği iki katmanlı: karşılaştırma yönlüdür (yenilenen sayfa aynı ya da daha yeni bir
+ * derlemeye düşer) ve güncelleme denenen duyuru bu oturumda bir daha gösterilmez.
  */
 export function UpdatePrompt() {
   const [next, setNext] = useState<VersionInfo | null>(null);
@@ -31,7 +37,21 @@ export function UpdatePrompt() {
       const response = await fetch("/api/version", { cache: "no-store" });
       if (!response.ok) return;
       const info = (await response.json()) as VersionInfo;
-      if (info.buildId !== CURRENT_BUILD) setNext(info);
+
+      const prompt = shouldPromptUpdate({
+        clientBuildId: CURRENT_BUILD,
+        clientBuildTime: CURRENT_BUILD_TIME,
+        announcedBuildId: info.announcedBuildId,
+        announcedBuildTime: info.announcedBuildTime,
+      });
+      if (!prompt) return;
+
+      try {
+        if (window.sessionStorage.getItem(APPLIED_STORAGE_KEY) === info.announcedBuildId) return;
+      } catch {
+        // Depolama kapalıysa yalnızca yönlü karşılaştırmaya güveniriz.
+      }
+      setNext(info);
     } catch {
       // Çevrimdışı ya da geçici hata: sessizce bir sonraki kontrolü bekle.
     }
@@ -68,6 +88,11 @@ export function UpdatePrompt() {
   const applyUpdate = useCallback(async () => {
     setUpdating(true);
     try {
+      if (next?.announcedBuildId) window.sessionStorage.setItem(APPLIED_STORAGE_KEY, next.announcedBuildId);
+    } catch {
+      // Depolama kapalı olabilir; yenileme yine de yapılır.
+    }
+    try {
       if ("caches" in window) {
         const keys = await caches.keys();
         await Promise.all(keys.map((key) => caches.delete(key)));
@@ -80,9 +105,9 @@ export function UpdatePrompt() {
     } finally {
       window.location.reload();
     }
-  }, []);
+  }, [next]);
 
-  const versionPending = next !== null && next.buildId !== dismissedBuild;
+  const versionPending = next !== null && next.announcedBuildId !== dismissedBuild;
   const open = staleAssets || versionPending;
   // Bozuk/eksik dosyalar varken "Sonra" seçeneği sunulmaz.
   const dismissible = !staleAssets;
@@ -91,7 +116,7 @@ export function UpdatePrompt() {
     <Sheet
       open={open}
       onOpenChange={(value) => {
-        if (!value && dismissible && next) setDismissedBuild(next.buildId);
+        if (!value && dismissible && next) setDismissedBuild(next.announcedBuildId);
       }}
       title="Güncelleme geldi"
       dismissible={dismissible}
@@ -105,10 +130,12 @@ export function UpdatePrompt() {
 
       {next ? (
         <div className="flex items-center gap-2 text-sm">
-          <span className="font-semibold">Sürüm {next.version}</span>
-          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent">
-            {next.channel}
-          </span>
+          <span className="font-semibold">Sürüm {next.label}</span>
+          {next.channel !== "stable" ? (
+            <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent">
+              {next.channel}
+            </span>
+          ) : null}
         </div>
       ) : null}
 
@@ -132,7 +159,7 @@ export function UpdatePrompt() {
         {dismissible ? (
           <button
             type="button"
-            onClick={() => next && setDismissedBuild(next.buildId)}
+            onClick={() => next && setDismissedBuild(next.announcedBuildId)}
             className="h-12 flex-1 rounded-full bg-surface-2 px-6 font-semibold"
           >
             Sonra

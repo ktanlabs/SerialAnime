@@ -3,7 +3,7 @@
 Anime izleme günlüğü ve topluluk platformu — mobil-first, PWA-first, Vercel üzerinde.
 
 Kaynak doküman: `ktanime-starter-prompt.md` (yol haritası ve tüm modüller). Karar kayıtları: `docs/adr/`.
-Durum: `docs/faz0-plan.md`, `docs/faz1-plan.md`, `docs/faz2-plan.md`, `docs/faz3-plan.md`, `docs/faz4-plan.md`, `docs/faz5-plan.md`, `docs/faz6-plan.md`.
+Durum: `docs/faz0-plan.md`, `docs/faz1-plan.md`, `docs/faz2-plan.md`…`docs/faz7-plan.md`.
 
 ## Gereksinimler
 - Node.js 22+ (`.nvmrc`)
@@ -59,6 +59,10 @@ Sonra `apps/web/.env.local`'e `REALTIME_TOKEN_SECRET` (aynı değer) ve `REALTIM
 3. Ortam değişkenleri: `NEXT_PUBLIC_SITE_URL`, `APP_RELEASE_CHANNEL` (Production ve Preview için ayrı).
 4. `main` dalını koru: PR + yeşil CI olmadan birleştirme yok.
 5. Yalnızca `VERCEL_ENV=production` dağıtımı indekslenir; preview'lar `noindex`.
+
+## İlk yönetici (Faz 7)
+`FOUNDER_EMAIL`'e kendi e-postanı yaz, o adresle kayıt olup e-postanı doğrula: ilk izin kontrolünde otomatik
+olarak "Kurucu" rolüne atanırsın (mega menüde "Yönetim > Moderasyon Paneli" belirir). Ayrıntı: ADR 0012.
 
 ## Kurallar (özet)
 - Pinch-zoom kapatılmaz; tüm input'lar ≥ 16 px.

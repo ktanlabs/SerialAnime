@@ -33,6 +33,13 @@ export const user = pgTable("user", {
   bio: text("bio"),
   // Modül 8/14: kapatılınca profilde yeşil çevrimiçi noktası hiç gösterilmez (Instagram tarzı gizlilik anahtarı).
   showOnlineStatus: boolean("show_online_status").notNull().default(true),
+
+  // Modül 14 — oynatıcı tercihleri. Gerçek oynatıcı bağlanınca (Faz 9) bu ayarlara göre davranır.
+  autoSkipIntro: boolean("auto_skip_intro").notNull().default(false),
+  autoplayNextEpisode: boolean("autoplay_next_episode").notNull().default(true),
+
+  // Modül 15 — aylık Wrapped'ı profilinde herkese açık gösterme tercihi.
+  wrappedPublic: boolean("wrapped_public").notNull().default(false),
 });
 
 export const session = pgTable(

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { COMMENT_MAX_LENGTH, relativeTimeTr } from "@ktanime/shared";
+import { ReportButton } from "@/components/moderation/ReportButton";
 import type { CommentNode } from "@/lib/comments";
 import { cn } from "@/lib/cn";
 import { useIsClient } from "@/lib/use-is-client";
@@ -15,6 +16,7 @@ interface CommentsSectionProps {
 
 const ERRORS: Record<string, string> = {
   unauthorized: "Yorum yazmak için giriş yapmalısın.",
+  muted: "Şu an susturulmuş durumdasın, yeni içerik paylaşamazsın.",
   rate_limited: "Çok hızlı yorum yazıyorsun. Biraz bekleyip tekrar dene.",
   comment_empty: "Yorum boş olamaz.",
   comment_too_long: `Yorum en fazla ${COMMENT_MAX_LENGTH} karakter olabilir.`,
@@ -268,6 +270,7 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
                 Yanıtla
               </button>
             ) : null}
+            {!node.mine && signedIn ? <ReportButton targetType="comment" targetId={node.id} /> : null}
             {node.mine ? (
               confirmingDelete ? (
                 <>

@@ -43,21 +43,6 @@ export const PLANNED_PAGES: Record<string, PlannedPage> = {
     description: "Ktanime'den haberler ve yazılar.",
     phase: 7,
   },
-  "surum-notlari": {
-    title: "Sürüm Notları",
-    description: "Yayınlanan güncellemeler ve değişiklikler.",
-    phase: 7,
-  },
-  "hata-bildir": {
-    title: "Hata Bildir",
-    description: "Karşılaştığın sorunu bize ilet.",
-    phase: 1,
-  },
-  dmca: {
-    title: "Telif Hakkı ve DMCA",
-    description: "Telif hakkı içerik kaldırma talebi.",
-    phase: 1,
-  },
   gizlilik: {
     title: "Gizlilik Politikası",
     description: "Verilerini nasıl işlediğimiz.",
@@ -94,6 +79,7 @@ export const MEGA_MENU_GROUPS: readonly MenuGroup[] = [
       { href: "/gorevler", label: "Görevler" },
       { href: "/market", label: "XP Market" },
       { href: "/davet", label: "Arkadaş Davet Et" },
+      { href: "/wrapped", label: "Wrapped" },
     ],
   },
   {

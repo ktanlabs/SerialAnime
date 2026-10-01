@@ -65,6 +65,9 @@ export const auth = betterAuth({
       isPrivate: { type: "boolean", required: false, defaultValue: false, input: false },
       bio: { type: "string", required: false, input: false },
       showOnlineStatus: { type: "boolean", required: false, defaultValue: true, input: false },
+      autoSkipIntro: { type: "boolean", required: false, defaultValue: false, input: false },
+      autoplayNextEpisode: { type: "boolean", required: false, defaultValue: true, input: false },
+      wrappedPublic: { type: "boolean", required: false, defaultValue: false, input: false },
     },
   },
 

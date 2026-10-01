@@ -18,6 +18,8 @@ Durum: ✅ yazıldı ve çalıştırıldı · 🟡 yazıldı, çalıştırılıp
 | Profilde seviye çubuğu + kuşanılan gradyan banner'ı | 🟡 | |
 | Rozetler: tanımlar, koşul değerlendirmesi (toplam sayım), profil vitrini | ✅ | ADR 0010; kod tamamlandı, DB'de çalıştırılmadı |
 | Davet sistemi: kod üretimi, paylaşım sayfası, çift taraflı ödül, tekil kullanım garantisi | ✅ | ADR 0010 — ödül tetikleme akışı bilinçli basitleştirme içeriyor |
-| Aylık Wrapped | ⬜ | |
-| Ayarlar: oynatıcı tercihleri, MyAnimeList bağlama | ⬜ | |
-| Playwright e2e: idempotency (aynı isteği iki kez atma), satın alma yarış koşulu testi, davet akışı uçtan uca | ⬜ | |
+| Aylık Wrapped: hesaplama (tembel+önbellek), API, sayfa, 9:16 paylaşılabilir kart, profilde özet | ✅ | ADR 0011 |
+| Ayarlar: oynatıcı tercihleri (otomatik intro/sonraki bölüm), Wrapped görünürlük anahtarı | ✅ | |
+| MyAnimeList bağlama (OAuth PKCE, yalnızca bağlantı — içe aktarma yok) | ✅ | ADR 0011 — PKCE detayı gerçekten doğrulandı |
+| MAL liste içe aktarma / iki yönlü eşitleme | ⬜ | Sonraki adım |
+| Playwright e2e: idempotency (aynı isteği iki kez atma), satın alma yarış koşulu testi, davet akışı, Wrapped hesaplama, MAL OAuth uçtan uca | ⬜ | |

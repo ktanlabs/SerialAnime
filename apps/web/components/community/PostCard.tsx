@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Bookmark, Heart, MessageCircle, Repeat2, Trash2 } from "lucide-react";
 import { applyOptimisticDelta, relativeTimeTr } from "@ktanime/shared";
+import { ReportButton } from "@/components/moderation/ReportButton";
 import type { PostDto } from "@/lib/posts";
 import { cn } from "@/lib/cn";
 import { useIsClient } from "@/lib/use-is-client";
@@ -132,6 +133,8 @@ export function PostCard({ post, mine, onDeleted, linkToThread = true }: PostCar
             <Bookmark className={cn("size-[18px]", state.bookmarked && "fill-current")} aria-hidden="true" />
           </span>
         </button>
+
+        {!mine ? <ReportButton targetType="post" targetId={display.id} /> : null}
 
         {mine && !state.repostOf ? (
           confirmingDelete ? (

@@ -3,6 +3,7 @@ import "server-only";
 import { headers } from "next/headers";
 import { ageBracketFromBirthDate, type ContentViewer } from "@ktanime/shared";
 import { auth } from "@/lib/auth";
+import { getEnforcementState } from "@/lib/sanctions";
 
 export interface SessionUser {
   id: string;
@@ -12,6 +13,8 @@ export interface SessionUser {
    *  o karar her zaman `lib/social.ts` üzerinden veritabanından taze okunur. */
   isPrivate: boolean;
   viewer: ContentViewer;
+  /** Aktif susturma durumu (Modül 16). Gönderi/yorum oluşturma uç noktaları bunu kontrol eder. */
+  muted: boolean;
 }
 
 /**
@@ -19,7 +22,10 @@ export interface SessionUser {
  * yaş aralığı, doğum tarihinden HER SEFERİNDE yeniden hesaplanır.
  *
  * Kapalı-varsayılan (fail-closed): oturum doğrulanamazsa `null` döner → izleyici anonim sayılır
- * ve 18+ içerik gösterilmez.
+ * ve 18+ içerik gösterilmez. AKTİF BİR YASAKLAMASI (geçici/kalıcı ban) olan kullanıcı da aynı
+ * şekilde `null` döner — çerezleri geçerli kalsa bile platformda hiçbir kimlikli işlem yapamaz.
+ * Susturma (mute) bunun dışındadır: oturum normal döner, yalnızca `muted` alanı işaretlenir —
+ * kullanıcı hâlâ göz atabilir, ayarlarını değiştirebilir, yalnızca yeni içerik paylaşamaz.
  */
 export async function sessionUserFromHeaders(requestHeaders: Headers): Promise<SessionUser | null> {
   let session: Awaited<ReturnType<typeof auth.api.getSession>>;
@@ -37,6 +43,9 @@ export async function sessionUserFromHeaders(requestHeaders: Headers): Promise<S
     isPrivate?: boolean;
   };
 
+  const enforcement = await getEnforcementState(user.id).catch(() => ({ muted: false, banned: false }));
+  if (enforcement.banned) return null;
+
   return {
     id: user.id,
     username: user.username ?? null,
@@ -45,6 +54,7 @@ export async function sessionUserFromHeaders(requestHeaders: Headers): Promise<S
       ageBracket: user.birthDate ? ageBracketFromBirthDate(user.birthDate) : "unknown",
       adultContentEnabled: Boolean(user.adultContentEnabled),
     },
+    muted: enforcement.muted,
   };
 }
 

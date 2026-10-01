@@ -10,10 +10,11 @@ interface MegaMenuProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onOpenSearch: () => void;
+  canModerate: boolean;
 }
 
-/** Üç çizgi menüsü: tam ekran sheet. Yetkili rollere Moderasyon girişi Faz 7'de eklenir. */
-export function MegaMenu({ open, onOpenChange, onOpenSearch }: MegaMenuProps) {
+/** Üç çizgi menüsü: tam ekran sheet. Moderasyon Paneli girişi yalnızca yetkili rollere görünür. */
+export function MegaMenu({ open, onOpenChange, onOpenSearch, canModerate }: MegaMenuProps) {
   return (
     <Sheet
       open={open}
@@ -65,6 +66,24 @@ export function MegaMenu({ open, onOpenChange, onOpenSearch }: MegaMenuProps) {
             </ul>
           </section>
         ))}
+
+        {canModerate ? (
+          <section className="mt-5">
+            <h3 className="px-2 text-sm font-semibold text-muted">Yönetim</h3>
+            <ul className="mt-1">
+              <li>
+                <SheetClose asChild>
+                  <Link
+                    href="/moderasyon"
+                    className="flex h-12 items-center rounded-xl px-2 text-base font-medium hover:bg-surface-2 active:bg-surface-2"
+                  >
+                    Moderasyon Paneli
+                  </Link>
+                </SheetClose>
+              </li>
+            </ul>
+          </section>
+        ) : null}
       </nav>
     </Sheet>
   );

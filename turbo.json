@@ -17,7 +17,10 @@
         "CRON_SECRET",
         "CATALOG_INCLUDE_ADULT",
         "REALTIME_TOKEN_SECRET",
-        "REALTIME_BASE_URL"
+        "REALTIME_BASE_URL",
+        "MAL_CLIENT_ID",
+        "MAL_CLIENT_SECRET",
+        "FOUNDER_EMAIL"
       ],
       "outputs": [".next/**", "!.next/cache/**"]
     },

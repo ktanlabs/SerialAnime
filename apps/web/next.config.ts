@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const buildId = process.env.VERCEL_GIT_COMMIT_SHA ?? "dev";
+// Derleme zamanı: istemci, duyurulan derlemenin kendisinden YENİ olup olmadığını buna bakarak anlar
+// (bkz. packages/shared/src/release.ts `shouldPromptUpdate`). `BUILD_TIME` ile dışarıdan sabitlenebilir.
+const buildTime = process.env.BUILD_TIME ?? new Date().toISOString();
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -18,8 +21,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   transpilePackages: ["@ktanime/shared", "@ktanime/db"],
-  // İstemci, kendi build kimliğini `/api/version` cevabıyla karşılaştırır.
-  env: { NEXT_PUBLIC_BUILD_ID: buildId },
+  // İstemci, kendi derleme kimliğini/zamanını `/api/version` cevabıyla karşılaştırır.
+  env: { NEXT_PUBLIC_BUILD_ID: buildId, NEXT_PUBLIC_BUILD_TIME: buildTime },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

@@ -27,6 +27,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
+  const [canModerate, setCanModerate] = useState(false);
 
   const { data: session } = authClient.useSession();
   const chromeHidden = shouldHideChrome(pathname);
@@ -48,6 +49,17 @@ export function AppShell({ children }: { children: ReactNode }) {
     const interval = window.setInterval(() => void refreshUnread(), POLL_INTERVAL_MS);
     return () => window.clearInterval(interval);
   }, [refreshUnread]);
+
+  useEffect(() => {
+    if (!session) {
+      setCanModerate(false);
+      return;
+    }
+    fetch("/api/me/permissions", { cache: "no-store" })
+      .then((response) => (response.ok ? (response.json() as Promise<{ canModerate: boolean }>) : Promise.reject()))
+      .then((data) => setCanModerate(data.canModerate))
+      .catch(() => setCanModerate(false));
+  }, [session]);
 
   return (
     <>
@@ -88,6 +100,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         open={menuOpen}
         onOpenChange={setMenuOpen}
         onOpenSearch={() => setSearchOpen(true)}
+        canModerate={canModerate}
       />
       <NotificationSheet
         open={notificationsOpen}

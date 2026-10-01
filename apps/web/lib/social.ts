@@ -18,6 +18,7 @@ export interface PublicProfile {
   bio: string | null;
   isPrivate: boolean;
   showOnlineStatus: boolean;
+  wrappedPublic: boolean;
   followerCount: number;
   followingCount: number;
 }
@@ -30,6 +31,7 @@ export async function findProfileByUsername(username: string): Promise<PublicPro
       bio: schema.user.bio,
       isPrivate: schema.user.isPrivate,
       showOnlineStatus: schema.user.showOnlineStatus,
+      wrappedPublic: schema.user.wrappedPublic,
     })
     .from(schema.user)
     .where(eq(schema.user.username, username.toLowerCase()))
@@ -45,6 +47,7 @@ export async function findProfileByUsername(username: string): Promise<PublicPro
     bio: row.bio,
     isPrivate: row.isPrivate,
     showOnlineStatus: row.showOnlineStatus,
+    wrappedPublic: row.wrappedPublic,
     followerCount: followers?.n ?? 0,
     followingCount: following?.n ?? 0,
   };
