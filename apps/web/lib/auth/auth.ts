@@ -12,6 +12,7 @@ import {
   validateUsername,
 } from "@serialanime/shared";
 import { sendEmail } from "@/lib/core/email";
+import { SITE_URL, TRUSTED_ORIGINS } from "@/lib/core/site";
 
 /**
  * Kimlik doğrulama (Modül 1 + 18).
@@ -24,7 +25,9 @@ import { sendEmail } from "@/lib/core/email";
  * içe aktarma yolu, `username` eklentisi seçenekleri ve `databaseHooks` imzası.
  */
 export const auth = betterAuth({
-  baseURL: process.env.BETTER_AUTH_URL ?? process.env.NEXT_PUBLIC_SITE_URL,
+  // Adres Vercel'in sistem değişkenlerinden otomatik bulunur (bkz. lib/core/site.ts); elle env gerekmez.
+  baseURL: SITE_URL,
+  trustedOrigins: TRUSTED_ORIGINS,
   secret: process.env.BETTER_AUTH_SECRET,
 
   database: drizzleAdapter(db, { provider: "pg", schema }),
