@@ -48,8 +48,6 @@ export async function GET(request: Request) {
   });
 }
 
-const ERROR_STATUS: Record<string, number> = { anime_not_found: 404 };
-
 /**
  * `{ anilistId, episode, kind: "file"|"hls"|"youtube", url, label?, licenseHolder, licenseProof, subtitles?, introStartSec?, introEndSec?, outroStartSec? }`
  * Hak sahibi ve belge kaydı olmadan kaynak EKLENEMEZ (bkz. `validateVideoSourceInput`).
@@ -66,7 +64,7 @@ export async function POST(request: Request) {
   if (!parsed.ok) return jsonError(parsed.error, 400);
 
   const anime = await findAnimeByAnilistId(anilistId).catch(() => null);
-  if (!anime) return jsonError("anime_not_found", ERROR_STATUS.anime_not_found);
+  if (!anime) return jsonError("anime_not_found", 404);
 
   const input = parsed.value;
   const [created] = await db
