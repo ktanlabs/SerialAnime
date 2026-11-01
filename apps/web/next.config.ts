@@ -1,17 +1,6 @@
-import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { parseEnv } from "node:util";
 import type { NextConfig } from "next";
 
-// Tek `.env` kuralı: ortam değişkenleri deponun KÖK `.env` dosyasında tutulur (db araçlarıyla ortak).
-// Next yalnızca apps/web içindeki .env dosyalarını okuduğu için kökü burada yüklüyoruz. Zaten tanımlı
-// (Codespaces/Vercel sırrı) ya da boş değerler ezilmez/aktarılmaz. Vercel'de dosya yoktur, atlanır.
-const rootEnvPath = resolve(process.cwd(), "../../.env");
-if (existsSync(rootEnvPath)) {
-  for (const [key, value] of Object.entries(parseEnv(readFileSync(rootEnvPath, "utf8")))) {
-    if (value !== "" && process.env[key] === undefined) process.env[key] = value;
-  }
-}
+// Ortam değişkenleri YALNIZCA ortamdan (Vercel → Settings → Environment Variables) okunur; yerel .env yüklenmez.
 
 const buildId = process.env.VERCEL_GIT_COMMIT_SHA ?? "dev";
 // Derleme zamanı: istemci, duyurulan derlemenin kendisinden YENİ olup olmadığını buna bakarak anlar
