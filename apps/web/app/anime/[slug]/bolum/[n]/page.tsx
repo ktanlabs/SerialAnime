@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { canViewItem, listEpisodeNumbers, parseAnimeSlugId } from "@serialanime/shared";
+import { and, db, eq, schema } from "@serialanime/db";
 import { AgeRestricted } from "@/components/anime/AgeRestricted";
 import { CommentsSection } from "@/components/anime/CommentsSection";
 import { EpisodePlayer } from "@/components/anime/EpisodePlayer";
 import { findAnimeByAnilistId } from "@/lib/catalog/catalog";
 import { resolveEpisode } from "@/lib/player/registry";
 import { getSessionUser } from "@/lib/auth/viewer";
+import { getAccountSettings } from "@/lib/core/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -57,9 +59,38 @@ export default async function EpisodePage({ params }: PageProps) {
   const prev = episodeNumber > 1 ? episodeNumber - 1 : null;
   const next = available.length === 0 || available.includes(episodeNumber + 1) ? episodeNumber + 1 : null;
 
+  // Kaldığı yerden devam + kullanıcının oynatıcı tercihleri (yalnızca oturum açıksa).
+  const [settings, saved] = sessionUser
+    ? await Promise.all([
+        getAccountSettings(sessionUser.id).catch(() => null),
+        db
+          .select({ positionSec: schema.watchProgress.positionSec })
+          .from(schema.watchProgress)
+          .where(
+            and(
+              eq(schema.watchProgress.userId, sessionUser.id),
+              eq(schema.watchProgress.animeId, anime.id),
+              eq(schema.watchProgress.episodeNumber, episodeNumber),
+            ),
+          )
+          .limit(1)
+          .catch(() => []),
+      ])
+    : [null, []];
+
   return (
     <div className="-mx-4 flex flex-col gap-4">
-      <EpisodePlayer episode={resolved} animeSlug={anime.slug} episodeNumber={episodeNumber} />
+      <EpisodePlayer
+        episode={resolved}
+        animeId={anime.id}
+        animeSlug={anime.slug}
+        episodeNumber={episodeNumber}
+        signedIn={sessionUser !== null}
+        initialPositionSec={saved[0]?.positionSec ?? 0}
+        autoSkipIntro={settings?.autoSkipIntro ?? false}
+        autoplayNext={settings?.autoplayNextEpisode ?? true}
+        nextHref={next ? `/anime/${anime.slug}/bolum/${next}` : null}
+      />
 
       <div className="px-4">
         <p className="text-sm text-muted">

@@ -6,7 +6,9 @@
 
 export type PlayableSource =
   | { kind: "youtube"; videoId: string }
-  | { kind: "hls"; url: string };
+  | { kind: "hls"; url: string }
+  /** Kendi barındırılan ya da lisanslı doğrudan dosya (MP4/WebM). Her tarayıcıda çalışır. */
+  | { kind: "file"; url: string };
 
 export interface SubtitleTrack {
   language: string; // BCP 47, ör. "tr"

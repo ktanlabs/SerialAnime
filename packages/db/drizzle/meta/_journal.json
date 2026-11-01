@@ -12,8 +12,15 @@
     {
       "idx": 1,
       "version": "7",
-      "when": 1793491200000,
+      "when": 1793539000000,
       "tag": "0001_search_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793539100000,
+      "tag": "0002_video_sources",
       "breakpoints": true
     }
   ]

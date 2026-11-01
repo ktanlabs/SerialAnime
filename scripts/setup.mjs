@@ -8,7 +8,7 @@
  *  2. Kök `.env` yoksa `.env.example`'dan üretir; boş sırları (auth, cron, realtime) rastgele doldurur,
  *     Codespaces'teyse `NEXT_PUBLIC_SITE_URL`'i yönlendirilmiş adrese ayarlar.
  *  3. Bağımlılıkları kurar.
- *  4. `DATABASE_URL` varsa veritabanı migration'larını uygular.
+ *  (Veritabanı migration'ları Codespaces'te ÇALIŞMAZ; Vercel dağıtımı sırasında uygulanır — bkz. scripts/vercel-build.mjs.)
  * Hiçbir adım hata verip kapsayıcı oluşturmayı bozmaz; sorunlar uyarı olarak yazılır.
  */
 import { spawnSync } from "node:child_process";
@@ -70,12 +70,6 @@ function ensureEnvFile() {
   if (text !== original) writeFileSync(envPath, text);
 }
 
-function databaseUrl() {
-  if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
-  const match = readFileSync(envPath, "utf8").match(/^DATABASE_URL=(.+)$/m);
-  return match?.[1]?.trim().replace(/^["']|["']$/g, "") ?? "";
-}
-
 /* Akış */
 try {
   say("SerialAnime kurulumu başlıyor…");
@@ -89,22 +83,7 @@ try {
   say("Bağımlılıklar kuruluyor…");
   if (!run("pnpm", ["install", "--prefer-offline"])) warn("pnpm install hata verdi; yukarıdaki çıktıya bak.");
 
-  if (databaseUrl()) {
-    say("Veritabanı migration'ları uygulanıyor…");
-    if (!run("pnpm", ["db:migrate"])) warn("Migration hata verdi (DATABASE_URL doğru mu?). Düzeltince:  pnpm db:migrate");
-  } else {
-    warn(
-      [
-        "DATABASE_URL tanımlı değil — site açılır ama veritabanı gerektiren sayfalar çalışmaz.",
-        "   1) neon.tech'te ücretsiz proje aç, 'Connection string'i kopyala.",
-        "   2) GitHub → Settings → Codespaces → Secrets bölümüne DATABASE_URL olarak ekle (repoya erişim ver)",
-        "      ya da kök .env dosyasındaki DATABASE_URL= satırına yapıştır.",
-        "   3) Codespace'i yeniden başlat: migration'lar kendiliğinden uygulanır.",
-      ].join("\n"),
-    );
-  }
-
-  say("Hazır. Geliştirme sunucusu otomatik başlar (http://localhost:3000).");
+  say("Hazır. Geliştirme sunucusu otomatik başlar. Veritabanı sayfaları yalnızca DATABASE_URL tanımlıysa çalışır; yayında (Vercel) migration kendiliğinden uygulanır.");
 } catch (error) {
   warn(`Beklenmeyen hata: ${error instanceof Error ? error.message : error}`);
 }

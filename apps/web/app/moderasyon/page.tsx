@@ -7,6 +7,7 @@ import { DmcaQueue } from "@/components/admin/DmcaQueue";
 import { ReleasePublisher } from "@/components/admin/ReleasePublisher";
 import { RoleManager } from "@/components/admin/RoleManager";
 import { SanctionForm } from "@/components/admin/SanctionForm";
+import { VideoSourceManager } from "@/components/admin/VideoSourceManager";
 import { ReportQueue } from "@/components/moderation/ReportQueue";
 import { getPermissionsForUser } from "@/lib/auth/rbac";
 import { getLatestRelease } from "@/lib/system/releases";
@@ -85,6 +86,12 @@ export default async function ModerationPage() {
       {can("roles.manage") ? (
         <Section title="Roller">
           <RoleManager />
+        </Section>
+      ) : null}
+
+      {can("catalog.edit") ? (
+        <Section title="Video kaynakları">
+          <VideoSourceManager />
         </Section>
       ) : null}
 

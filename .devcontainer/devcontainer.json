@@ -12,17 +12,6 @@
     "3000": { "label": "SerialAnime", "onAutoForward": "openBrowser" }
   },
 
-  // Codespaces oluşturulurken bu sırlar için değer sorar (GitHub → Settings → Codespaces → Secrets'ta da yönetilir).
-  "secrets": {
-    "DATABASE_URL": {
-      "description": "Neon Postgres bağlantı adresi (neon.tech → proje → Connection string). Zorunlu.",
-      "documentationUrl": "https://neon.tech/docs/connect/connect-from-any-app"
-    },
-    "FOUNDER_EMAIL": {
-      "description": "Kurucu/yönetici olacak e-posta adresin (isteğe bağlı)."
-    }
-  },
-
   "customizations": {
     "vscode": {
       "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode", "bradlc.vscode-tailwindcss"],

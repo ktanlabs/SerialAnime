@@ -5,9 +5,10 @@ Anime izleme günlüğü ve topluluk platformu — mobil-first, PWA-first, Verce
 ## Kurulum (GitHub Codespaces — terminal komutu yok)
 
 1. Repoyu GitHub'a yükle → **Code → Codespaces → Create codespace**.
-2. Codespaces `DATABASE_URL` sırrını sorarsa [Neon](https://neon.tech)'dan aldığın Connection string'i yapıştır (bir kez).
-3. Bekle. Kendiliğinden olur: pnpm kurulumu → `.env` üretimi (sırlar rastgele doldurulur) → bağımlılıklar →
-   veritabanı migration'ları → geliştirme sunucusu → tarayıcı önizlemesi.
+2. Bekle. Kendiliğinden olur: pnpm kurulumu → `.env` üretimi (sırlar rastgele doldurulur) → bağımlılıklar →
+   geliştirme sunucusu → tarayıcı önizlemesi. Hiçbir şey sorulmaz.
+3. Kodu değiştir, GitHub'a gönder; gerisini Vercel yapar. Codespaces'te veritabanı migration'ı çalışmaz.
+   (Önizlemede veritabanı sayfalarını görmek istersen GitHub → Settings → Codespaces → Secrets'a `DATABASE_URL` ekle.)
 
 Elle tetiklemek gerekirse: `pnpm bootstrap` (kurulum) · `pnpm dev` (sunucu).
 
@@ -16,8 +17,11 @@ Elle tetiklemek gerekirse: `pnpm bootstrap` (kurulum) · `pnpm dev` (sunucu).
 1. Vercel → yeni proje → GitHub reposu. **Root Directory: `apps/web`** (derleme ve cron ayarları `apps/web/vercel.json`'da).
 2. Ortam değişkenleri (Production ve Preview ayrı): `DATABASE_URL`, `BETTER_AUTH_SECRET`, `NEXT_PUBLIC_SITE_URL`,
    `RESEND_API_KEY`, `EMAIL_FROM`, `FOUNDER_EMAIL`; diğerleri için `.env.example`'a bak.
-3. `main`'e push → Vercel derler. **Production** derlemesi migration'ları kendiliğinden uygular
-   (`scripts/vercel-build.mjs`); preview'lar veritabanına dokunmaz.
+3. `main`'e push → Vercel derler. **Production** derlemesi migration'ları kendiliğinden uygular, adresi Vercel ortam
+   değişkenlerinden okur (`scripts/vercel-build.mjs` → `packages/db/scripts/migrate.mjs`; Neon "unpooled" adresi
+   `DATABASE_URL_UNPOOLED` varsa önceliklidir). Migration başarısız olursa derleme durur ve log'da `[migrate]` satırları nedeni gösterir.
+   Preview'lar veritabanına dokunmaz (istenirse Vercel'de `RUN_MIGRATIONS=1`).
+   Tablolar var ama migration geçmişi yoksa (eski kurulum) ilk migration otomatik "uygulanmış" sayılır.
 
 ## Zamanlanmış işler (cron)
 
@@ -56,10 +60,20 @@ docs/               ADR'ler (adr/), faz planları (plans/), başlangıç promptu
 | İş | Komut |
 |---|---|
 | Kalite kapıları (CI ile aynı) | `pnpm check:imports && pnpm lint && pnpm typecheck && pnpm test && pnpm build` |
-| Şemayı değiştirdikten sonra | `pnpm db:generate` → oluşan `packages/db/drizzle/*.sql` dosyasını **commit et** → `pnpm db:migrate` |
+| Şemayı değiştirdikten sonra | `pnpm db:generate` → oluşan `packages/db/drizzle/` dosyalarını **commit et** (uygulamayı Vercel yapar) |
 | Dosya taşıdıktan sonra | `pnpm check:imports` (bozuk içe aktarmaları saniyeler içinde bulur) |
 
-Migration'lar yalnızca Codespaces'te üretilip repoya girer; Vercel hiçbir zaman `db:generate` çalıştırmaz.
+Migration dosyaları Codespaces'te üretilip repoya girer; Vercel yalnızca uygular, `db:generate` çalıştırmaz.
+
+## Video kaynakları ve oynatıcı
+
+- Oynatıcı kendi `<video>` tabanlıdır (`components/player/VideoPlayer.tsx`): hız, altyazı (.vtt), intro atlama, kaldığı yerden devam,
+  ilerleme kaydı ve sonraki bölüme geçiş. Kaynak türleri: `file` (MP4/WebM, her tarayıcıda), `hls` (Safari/iOS/Android Chrome'da yerel),
+  `youtube` (nocookie gömme).
+- Kaynaklar **Moderasyon Paneli → Video kaynakları** bölümünden eklenir (`catalog.edit` izni). **Hak sahibi ve hakkı belgeleyen kayıt zorunludur**;
+  sunucu ve oynatıcı kaydı bunlar olmadan kabul etmez. Kaynak kaydı yoksa bölüm "henüz yok" gösterir.
+- Kapatılan kaynak silinmez, nedeniyle arşivde kalır ve otomatik geri açılmaz. Denetim günlüğüne yazılır.
+- Yeni oynatıcı sağlayıcısı eklemek: `lib/player/registry.ts` içindeki diziye bir `VideoProvider` eklemek (her sonuç `license` taşımalı).
 
 ## Realtime Worker (isteğe bağlı)
 

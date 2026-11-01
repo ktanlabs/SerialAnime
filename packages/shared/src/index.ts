@@ -27,5 +27,6 @@ export * from "./social";
 export * from "./text";
 export * from "./time";
 export * from "./username";
+export * from "./video-source";
 export * from "./wrapped";
 export * from "./xp";

@@ -1,18 +1,26 @@
 import Link from "next/link";
 import { Info } from "lucide-react";
+import { VideoPlayer } from "@/components/player/VideoPlayer";
 import type { ResolvedEpisode } from "@/lib/player/types";
 
 interface EpisodePlayerProps {
   episode: ResolvedEpisode | null;
+  animeId: number;
   animeSlug: string;
   episodeNumber: number;
+  signedIn: boolean;
+  initialPositionSec: number;
+  autoSkipIntro: boolean;
+  autoplayNext: boolean;
+  nextHref: string | null;
 }
 
 /**
- * Oynatıcı yeri. `resolveEpisode` bir kaynak döndürmüyorsa (Faz 9'a kadar hep böyle) dürüst bir
- * "henüz yok" durumu gösterir — sahte ya da harici bir oynatıcıya YÖNLENDİRME yapılmaz.
+ * Bölüm oynatıcısı. `resolveEpisode` kaynak döndürmezse (lisanslı kaynak eklenmemiş ya da kapatılmış) dürüst bir
+ * "henüz yok" durumu gösterilir — harici bir oynatıcıya YÖNLENDİRME yapılmaz. Kaynaklar yönetim panelinden,
+ * hak sahibi ve belge kaydıyla eklenir.
  */
-export function EpisodePlayer({ episode, animeSlug, episodeNumber }: EpisodePlayerProps) {
+export function EpisodePlayer({ episode, animeId, animeSlug, episodeNumber, ...playback }: EpisodePlayerProps) {
   if (!episode) {
     return (
       <div className="flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-card bg-surface-2 p-6 text-center">
@@ -26,10 +34,29 @@ export function EpisodePlayer({ episode, animeSlug, episodeNumber }: EpisodePlay
     );
   }
 
-  // Faz 9'da PlayerAdapter (YouTube/HLS) burada bağlanacak.
+  if (episode.source.kind === "youtube") {
+    return (
+      <div className="aspect-video w-full overflow-hidden bg-black sm:rounded-card">
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${episode.source.videoId}?rel=0`}
+          title={`${episodeNumber}. bölüm`}
+          allow="encrypted-media; picture-in-picture; fullscreen"
+          allowFullScreen
+          referrerPolicy="strict-origin-when-cross-origin"
+          className="size-full border-0"
+        />
+      </div>
+    );
+  }
+
   return (
-    <div className="flex aspect-video w-full items-center justify-center rounded-card bg-surface-2 text-sm text-muted">
-      {episodeNumber}. bölüm oynatılıyor…
-    </div>
+    <VideoPlayer
+      animeId={animeId}
+      episodeNumber={episodeNumber}
+      source={{ kind: episode.source.kind, url: episode.source.url }}
+      subtitles={episode.subtitles}
+      skip={episode.skip}
+      {...playback}
+    />
   );
 }
