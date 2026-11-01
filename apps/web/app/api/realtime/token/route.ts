@@ -1,6 +1,6 @@
-import { jsonError, jsonOk } from "@/lib/http";
-import { mintRealtimeToken } from "@/lib/realtime/token";
-import { sessionUserFromHeaders } from "@/lib/viewer";
+import { jsonError, jsonOk } from "@/lib/core/http";
+import { mintRealtimeToken } from "@/lib/community/realtime/token";
+import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
 

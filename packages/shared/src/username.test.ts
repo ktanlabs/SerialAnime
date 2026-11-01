@@ -28,7 +28,7 @@ describe("validateUsername", () => {
 
   it("ayrılmış adları reddeder", () => {
     expect(validateUsername("Admin")).toEqual({ ok: false, error: "reserved" });
-    expect(validateUsername("ktanime")).toEqual({ ok: false, error: "reserved" });
+    expect(validateUsername("serialanime")).toEqual({ ok: false, error: "reserved" });
     expect(validateUsername("moderator")).toEqual({ ok: false, error: "reserved" });
   });
 });

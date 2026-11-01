@@ -1,6 +1,6 @@
-import { getOrComputeWrapped } from "@/lib/wrapped";
-import { jsonError, jsonOk } from "@/lib/http";
-import { sessionUserFromHeaders } from "@/lib/viewer";
+import { getOrComputeWrapped } from "@/lib/engagement/wrapped";
+import { jsonError, jsonOk } from "@/lib/core/http";
+import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
 

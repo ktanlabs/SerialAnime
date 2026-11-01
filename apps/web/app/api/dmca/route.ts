@@ -1,5 +1,5 @@
-import { jsonError, jsonOk, readJsonObject } from "@/lib/http";
-import { submitDmcaRequest } from "@/lib/dmca";
+import { jsonError, jsonOk, readJsonObject } from "@/lib/core/http";
+import { submitDmcaRequest } from "@/lib/moderation/dmca";
 
 export const dynamic = "force-dynamic";
 

@@ -1,4 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "crons": [{ "path": "/api/cron/sync-anilist", "schedule": "0 4 * * *" }]
+  "installCommand": "cd ../.. && pnpm install",
+  "buildCommand": "cd ../.. && node scripts/vercel-build.mjs",
+  "crons": [
+    {
+      "path": "/api/cron/sync-anilist",
+      "schedule": "0 4 * * *"
+    }
+  ]
 }

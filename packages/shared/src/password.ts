@@ -19,7 +19,7 @@ const COMMON_BASES: ReadonlySet<string> = new Set([
   "asdfghjkl", "zxcvbnm", "iloveyou", "letmein", "welcome", "admin", "administrator",
   "monkey", "dragon", "football", "baseball", "master", "login", "abc123", "trustno1",
   "naruto", "narutouzumaki", "onepiece", "goku", "sasuke", "anime", "animelover", "otaku",
-  "ktanime", "galatasaray", "fenerbahce", "besiktas", "trabzonspor", "istanbul", "ankara",
+  "serialanime", "galatasaray", "fenerbahce", "besiktas", "trabzonspor", "istanbul", "ankara",
   "123456789", "1234567890", "12345678", "1q2w3e4r", "1qaz2wsx",
 ]);
 

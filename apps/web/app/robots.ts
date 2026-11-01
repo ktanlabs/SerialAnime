@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { IS_PRODUCTION_DEPLOY, SITE_URL } from "@/lib/site";
+import { IS_PRODUCTION_DEPLOY, SITE_URL } from "@/lib/core/site";
 
 export default function robots(): MetadataRoute.Robots {
   // Preview ve yerel ortamlar hiçbir şekilde taranmaz.

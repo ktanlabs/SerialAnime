@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { LocalTime } from "@/components/calendar/LocalTime";
-import { listReleases, type ReleaseView } from "@/lib/releases";
+import { listReleases, type ReleaseView } from "@/lib/system/releases";
 
 export const metadata: Metadata = {
   title: "Sürüm Notları",
-  description: "Ktanime'de yayınlanan güncellemeler ve değişiklikler.",
+  description: "SerialAnime'de yayınlanan güncellemeler ve değişiklikler.",
 };
 export const dynamic = "force-dynamic";
 

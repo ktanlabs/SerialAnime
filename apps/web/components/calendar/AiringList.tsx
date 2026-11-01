@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { AiringEntry } from "@ktanime/shared";
+import type { AiringEntry } from "@serialanime/shared";
 import { LocalTime } from "@/components/calendar/LocalTime";
 
 interface AiringListProps {

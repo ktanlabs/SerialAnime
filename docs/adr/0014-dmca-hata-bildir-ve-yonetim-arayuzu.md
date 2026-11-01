@@ -8,7 +8,7 @@
 - **DMCA: yalnızca talep FORMU ve kuyruk yazıldı, "DMCA Politikası" metni BİLİNÇLİ OLARAK YAZILMADI.**
   Form, 17 U.S.C. § 512(c)(3)'ün asgari unsurlarını (kimlik/iletişim, eserin tanımı, ihlal edildiği
   iddia edilen yer, iyi niyet beyanı, doğruluk beyanı, elektronik imza) toplar; `validateDmcaForm` bunların
-  eksiksiz olduğunu kontrol eder, talebin HUKUKEN geçerli olup olmadığına karar VERMEZ. Ktanime'nin
+  eksiksiz olduğunu kontrol eder, talebin HUKUKEN geçerli olup olmadığına karar VERMEZ. SerialAnime'nin
   yükümlülüklerini, karşı bildirim sürecini ve tekrarlayan ihlalci politikasını anlatan metin hukuki
   nitelikte olduğundan avukat incelemesinden geçmeden yazılmadı (starter prompt M19'daki "metinler
   hukuki incelemeden geçmeden yayınlanmaz" kuralıyla tutarlı). Aynı sebeple Gizlilik Politikası ve

@@ -2,9 +2,9 @@
 
 import { useId, useState, type ReactNode } from "react";
 import { Eye, EyeOff } from "lucide-react";
-import { STRENGTH_LABELS, type StrengthScore } from "@ktanime/shared";
-import type { PwnedState } from "@/lib/auth-hooks";
-import { cn } from "@/lib/cn";
+import { STRENGTH_LABELS, type StrengthScore } from "@serialanime/shared";
+import type { PwnedState } from "@/lib/auth/auth-hooks";
+import { cn } from "@/lib/core/cn";
 
 interface FieldShellProps {
   id: string;

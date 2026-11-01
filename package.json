@@ -1,18 +1,21 @@
 {
-  "name": "ktanime",
+  "name": "serialanime",
   "private": true,
   "version": "0.1.0",
-  "description": "Ktanime — anime izleme günlüğü ve topluluk platformu",
+  "description": "SerialAnime — anime izleme günlüğü ve topluluk platformu",
   "scripts": {
-    "dev": "turbo run dev",
-    "build": "pnpm db:generate && pnpm db:migrate && turbo run build",
+    "bootstrap": "node scripts/setup.mjs",
+    "dev": "pnpm --filter @serialanime/web dev",
+    "dev:all": "turbo run dev",
+    "build": "turbo run build",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "check:imports": "node scripts/check-imports.mjs",
     "format": "prettier --write .",
-    "db:generate": "pnpm --filter @ktanime/db db:generate",
-    "db:migrate": "pnpm --filter @ktanime/db db:migrate",
-    "db:studio": "pnpm --filter @ktanime/db db:studio"
+    "db:generate": "pnpm --filter @serialanime/db db:generate",
+    "db:migrate": "pnpm --filter @serialanime/db db:migrate",
+    "db:studio": "pnpm --filter @serialanime/db db:studio"
   },
   "devDependencies": {
     "prettier": "^3.3.0",

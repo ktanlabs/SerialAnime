@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { LIST_VISIBILITY_LABELS, parseTrailingId, type ListVisibility } from "@ktanime/shared";
+import { LIST_VISIBILITY_LABELS, parseTrailingId, type ListVisibility } from "@serialanime/shared";
 import { ListDetail } from "@/components/lists/ListDetail";
 import { PhasePlaceholder } from "@/components/ui/PhasePlaceholder";
-import { canViewList, getListItems, getListRow, getUsername } from "@/lib/lists";
-import { getSessionUser } from "@/lib/viewer";
+import { canViewList, getListItems, getListRow, getUsername } from "@/lib/library/lists";
+import { getSessionUser } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!list || list.visibility !== "public") return { title: "Liste", robots: { index: false, follow: false } };
   return {
     title: list.name,
-    description: list.description ?? `${list.name} — Ktanime`,
+    description: list.description ?? `${list.name} — SerialAnime`,
     robots: { index: false, follow: false }, // kullanıcı içeriği: moderasyon (Faz 7) gelene kadar dizine girmez
   };
 }
@@ -52,7 +52,7 @@ export default async function ListPage({ params }: PageProps) {
       <div>
         <h1 className="font-display text-3xl font-bold tracking-tight">{list.name}</h1>
         <p className="mt-1 text-sm text-muted">
-          {ownerUsername ? `@${ownerUsername}` : "Ktanime kullanıcısı"} · {items.length} anime ·{" "}
+          {ownerUsername ? `@${ownerUsername}` : "SerialAnime kullanıcısı"} · {items.length} anime ·{" "}
           {LIST_VISIBILITY_LABELS[list.visibility as ListVisibility]}
         </p>
       </div>

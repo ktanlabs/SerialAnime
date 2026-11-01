@@ -1,7 +1,7 @@
-import { MODERATION_ENTRY_PERMISSIONS, hasAnyPermission } from "@ktanime/shared";
-import { getPermissionsForUser } from "@/lib/rbac";
-import { jsonOk } from "@/lib/http";
-import { sessionUserFromHeaders } from "@/lib/viewer";
+import { MODERATION_ENTRY_PERMISSIONS, hasAnyPermission } from "@serialanime/shared";
+import { getPermissionsForUser } from "@/lib/auth/rbac";
+import { jsonOk } from "@/lib/core/http";
+import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
 

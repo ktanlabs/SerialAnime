@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Feed } from "@/components/community/Feed";
-import { getSessionUser } from "@/lib/viewer";
+import { getSessionUser } from "@/lib/auth/viewer";
 
 export const metadata: Metadata = { title: "Topluluk" };
 export const dynamic = "force-dynamic";

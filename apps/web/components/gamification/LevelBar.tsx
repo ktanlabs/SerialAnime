@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { formatXp, type LevelProgress } from "@ktanime/shared";
-import { cn } from "@/lib/cn";
+import { formatXp, type LevelProgress } from "@serialanime/shared";
+import { cn } from "@/lib/core/cn";
 
 type LevelResponse = LevelProgress & { credits: number };
 type LoadState = { status: "loading" } | { status: "error" } | { status: "ready"; data: LevelResponse };

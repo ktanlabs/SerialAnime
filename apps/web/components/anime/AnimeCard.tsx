@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Star } from "lucide-react";
-import { FORMAT_LABELS, labelOf } from "@ktanime/shared";
-import type { AnimeCardData } from "@/lib/catalog";
+import { FORMAT_LABELS, labelOf } from "@serialanime/shared";
+import type { AnimeCardData } from "@/lib/catalog/catalog";
 
 interface AnimeCardProps {
   anime: AnimeCardData;

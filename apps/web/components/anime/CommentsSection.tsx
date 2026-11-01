@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { COMMENT_MAX_LENGTH, relativeTimeTr } from "@ktanime/shared";
+import { COMMENT_MAX_LENGTH, relativeTimeTr } from "@serialanime/shared";
 import { ReportButton } from "@/components/moderation/ReportButton";
-import type { CommentNode } from "@/lib/comments";
-import { cn } from "@/lib/cn";
-import { useIsClient } from "@/lib/use-is-client";
+import type { CommentNode } from "@/lib/community/comments";
+import { cn } from "@/lib/core/cn";
+import { useIsClient } from "@/lib/core/use-is-client";
 
 interface CommentsSectionProps {
   animeId: number;

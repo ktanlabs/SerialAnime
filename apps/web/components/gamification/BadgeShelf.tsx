@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BADGE_RARITY_LABELS, type BadgeDefinition, type BadgeRarity } from "@ktanime/shared";
-import { cn } from "@/lib/cn";
+import { BADGE_RARITY_LABELS, type BadgeDefinition, type BadgeRarity } from "@serialanime/shared";
+import { cn } from "@/lib/core/cn";
 
 interface BadgeItem extends BadgeDefinition {
   earned: boolean;

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { ageBracketFromBirthDate } from "@ktanime/shared";
-import { db, eq, schema } from "@ktanime/db";
-import { auth } from "@/lib/auth";
+import { ageBracketFromBirthDate } from "@serialanime/shared";
+import { db, eq, schema } from "@serialanime/db";
+import { auth } from "@/lib/auth/auth";
 
 export const dynamic = "force-dynamic";
 

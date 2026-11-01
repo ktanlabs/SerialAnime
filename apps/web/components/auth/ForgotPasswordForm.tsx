@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { EMAIL_ERROR_MESSAGES, validateEmail } from "@ktanime/shared";
+import { EMAIL_ERROR_MESSAGES, validateEmail } from "@serialanime/shared";
 import { ActionButton, TextField } from "@/components/auth/fields";
 import { AuthCard } from "@/components/auth/AuthCard";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth/auth-client";
 
 export function ForgotPasswordForm() {
   const [email, setEmail] = useState("");

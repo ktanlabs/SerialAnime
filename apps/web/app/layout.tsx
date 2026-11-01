@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import { AppShell } from "@/components/shell/AppShell";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
-import { IS_PRODUCTION_DEPLOY, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
-import { THEME_INIT_SCRIPT } from "@/lib/theme";
+import { IS_PRODUCTION_DEPLOY, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/core/site";
+import { THEME_INIT_SCRIPT } from "@/lib/core/theme";
 import "./globals.css";
 
 // Türkçe karakterler (ğ ş ı İ ç ö ü) için latin-ext alt kümesi şart.

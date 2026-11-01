@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Check, ShoppingBag } from "lucide-react";
-import { MARKET_ITEM_KIND_LABELS, formatXp, type MarketItemDefinition, type MarketItemKind } from "@ktanime/shared";
-import { cn } from "@/lib/cn";
+import { MARKET_ITEM_KIND_LABELS, formatXp, type MarketItemDefinition, type MarketItemKind } from "@serialanime/shared";
+import { cn } from "@/lib/core/cn";
 
 interface MarketItem extends MarketItemDefinition {
   owned: boolean;

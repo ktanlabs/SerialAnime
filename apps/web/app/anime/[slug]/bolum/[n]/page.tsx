@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { canViewItem, listEpisodeNumbers, parseAnimeSlugId } from "@ktanime/shared";
+import { canViewItem, listEpisodeNumbers, parseAnimeSlugId } from "@serialanime/shared";
 import { AgeRestricted } from "@/components/anime/AgeRestricted";
 import { CommentsSection } from "@/components/anime/CommentsSection";
 import { EpisodePlayer } from "@/components/anime/EpisodePlayer";
-import { findAnimeByAnilistId } from "@/lib/catalog";
+import { findAnimeByAnilistId } from "@/lib/catalog/catalog";
 import { resolveEpisode } from "@/lib/player/registry";
-import { getSessionUser } from "@/lib/viewer";
+import { getSessionUser } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
 

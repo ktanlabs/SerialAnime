@@ -4,10 +4,10 @@ import {
   isListVisibility,
   validateListName,
   validateOptionalText,
-} from "@ktanime/shared";
-import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/http";
-import { countMyLists, createList, listMyLists } from "@/lib/lists";
-import { sessionUserFromHeaders } from "@/lib/viewer";
+} from "@serialanime/shared";
+import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/core/http";
+import { countMyLists, createList, listMyLists } from "@/lib/library/lists";
+import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
 

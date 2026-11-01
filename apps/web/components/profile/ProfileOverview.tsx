@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BadgeShelf } from "@/components/gamification/BadgeShelf";
 import { LevelBar } from "@/components/gamification/LevelBar";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth/auth-client";
 
 /**
  * Faz 1: oturum durumuna göre giriş çağrısı ya da hesap özeti.
@@ -23,7 +23,7 @@ export function ProfileOverview() {
   if (!session) {
     return (
       <section className="rounded-card border border-line bg-surface p-5">
-        <h2 className="font-display text-lg font-semibold">Ktanime&apos;ye katıl</h2>
+        <h2 className="font-display text-lg font-semibold">SerialAnime&apos;ye katıl</h2>
         <p className="mt-1 text-sm text-muted">
           Animeni takip et, listeler oluştur ve toplulukla tartış.
         </p>

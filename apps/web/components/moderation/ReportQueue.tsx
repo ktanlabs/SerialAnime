@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { REPORT_REASON_LABELS, relativeTimeTr, type ReportReason, type ReportTargetType } from "@ktanime/shared";
-import { useIsClient } from "@/lib/use-is-client";
+import { REPORT_REASON_LABELS, relativeTimeTr, type ReportReason, type ReportTargetType } from "@serialanime/shared";
+import { useIsClient } from "@/lib/core/use-is-client";
 
 interface ReportItem {
   id: string;

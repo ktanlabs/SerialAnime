@@ -1,6 +1,6 @@
-import { jsonError, jsonOk, readJsonObject } from "@/lib/http";
-import { setWrappedPublic } from "@/lib/wrapped";
-import { sessionUserFromHeaders } from "@/lib/viewer";
+import { jsonError, jsonOk, readJsonObject } from "@/lib/core/http";
+import { setWrappedPublic } from "@/lib/engagement/wrapped";
+import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
 

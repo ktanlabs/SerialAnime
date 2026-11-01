@@ -6,10 +6,10 @@ import { PlayerPreferences } from "@/components/settings/PlayerPreferences";
 import { WrappedVisibilityToggle } from "@/components/settings/WrappedVisibilityToggle";
 import { PrivacyToggle } from "@/components/social/PrivacyToggle";
 import { ThemePicker } from "@/components/theme/ThemePicker";
-import { getMalLink } from "@/lib/mal-account";
-import { getAccountSettings } from "@/lib/settings";
-import { listPendingFollowRequests } from "@/lib/social";
-import { getSessionUser } from "@/lib/viewer";
+import { getMalLink } from "@/lib/integrations/mal-account";
+import { getAccountSettings } from "@/lib/core/settings";
+import { listPendingFollowRequests } from "@/lib/community/social";
+import { getSessionUser } from "@/lib/auth/viewer";
 
 export const metadata: Metadata = { title: "Ayarlar" };
 export const dynamic = "force-dynamic";

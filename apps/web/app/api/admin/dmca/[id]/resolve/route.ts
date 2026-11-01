@@ -1,6 +1,6 @@
-import { resolveDmcaRequest } from "@/lib/dmca";
-import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/http";
-import { requirePermission } from "@/lib/require-permission";
+import { resolveDmcaRequest } from "@/lib/moderation/dmca";
+import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/core/http";
+import { requirePermission } from "@/lib/auth/require-permission";
 
 export const dynamic = "force-dynamic";
 

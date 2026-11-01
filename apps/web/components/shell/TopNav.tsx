@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Bell, Mail, Menu, Search } from "lucide-react";
 import { IconButton } from "@/components/ui/IconButton";
-import { cn } from "@/lib/cn";
+import { cn } from "@/lib/core/cn";
 
 interface TopNavProps {
   hidden: boolean;
@@ -47,7 +47,7 @@ export function TopNav({
       )}
     >
       <div className="mx-auto flex h-14 w-full max-w-3xl items-center justify-between pl-4 pr-1">
-        <Link href="/" className="flex items-center gap-2 rounded-md" aria-label="Ktanime ana sayfa">
+        <Link href="/" className="flex items-center gap-2 rounded-md" aria-label="SerialAnime ana sayfa">
           <svg viewBox="0 0 32 32" className="size-7" aria-hidden="true">
             <rect width="32" height="32" rx="9" fill="var(--accent)" />
             <path
@@ -56,7 +56,7 @@ export function TopNav({
             />
             <path d="M14 11.2v5.6l4.6-2.8z" fill="var(--accent)" />
           </svg>
-          <span className="font-display text-xl font-bold tracking-tight">Ktanime</span>
+          <span className="font-display text-xl font-bold tracking-tight">SerialAnime</span>
         </Link>
 
         <div className="flex items-center">

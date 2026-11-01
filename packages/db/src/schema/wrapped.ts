@@ -3,7 +3,7 @@ import { user } from "./auth";
 
 /**
  * Aylık Wrapped özeti (Modül 15). `periodKey`: "2026-09". Her kullanıcı-dönem çifti için TEK satır;
- * ilk istekte hesaplanıp burada önbelleğe alınır (bkz. apps/web/lib/wrapped.ts) — her sayfa
+ * ilk istekte hesaplanıp burada önbelleğe alınır (bkz. apps/web/lib/engagement/wrapped.ts) — her sayfa
  * ziyaretinde ağır sorgu tekrarlanmaz. `topAnimeIds` en fazla 3 öğe, popülerlik sırasıyla.
  */
 export const wrappedSummary = pgTable(

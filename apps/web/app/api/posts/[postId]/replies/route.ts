@@ -1,6 +1,6 @@
-import { jsonError, jsonOk } from "@/lib/http";
-import { listReplies } from "@/lib/posts";
-import { sessionUserFromHeaders } from "@/lib/viewer";
+import { jsonError, jsonOk } from "@/lib/core/http";
+import { listReplies } from "@/lib/community/posts";
+import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
 

@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { POST_MAX_LENGTH } from "@ktanime/shared";
-import type { PostDto } from "@/lib/posts";
-import { cn } from "@/lib/cn";
+import { POST_MAX_LENGTH } from "@serialanime/shared";
+import type { PostDto } from "@/lib/community/posts";
+import { cn } from "@/lib/core/cn";
 
 interface PostComposerProps {
   placeholder?: string;

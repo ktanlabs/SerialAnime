@@ -2,7 +2,7 @@ import { fail, ok, type Result } from "./result";
 
 /**
  * Sürüm modeli (Modül 17 — Güncelleme sistemi). Saf fonksiyonlar burada; veritabanı kaydı ve
- * yayınlama akışı `apps/web/lib/releases.ts`'te.
+ * yayınlama akışı `apps/web/lib/system/releases.ts`'te.
  */
 
 export const RELEASE_CHANNELS = ["alpha", "beta", "stable"] as const;

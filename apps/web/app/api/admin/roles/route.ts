@@ -1,7 +1,7 @@
-import { createRole, listRoles } from "@/lib/rbac";
-import { jsonError, jsonOk, readJsonObject } from "@/lib/http";
-import { requirePermission } from "@/lib/require-permission";
-import { writeAuditLog } from "@/lib/audit";
+import { createRole, listRoles } from "@/lib/auth/rbac";
+import { jsonError, jsonOk, readJsonObject } from "@/lib/core/http";
+import { requirePermission } from "@/lib/auth/require-permission";
+import { writeAuditLog } from "@/lib/moderation/audit";
 
 export const dynamic = "force-dynamic";
 

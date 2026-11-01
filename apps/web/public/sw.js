@@ -1,4 +1,4 @@
-/* Ktanime service worker — Faz 0 iskeleti.
+/* SerialAnime service worker — Faz 0 iskeleti.
  *
  * Bilinçli olarak önbellekleme YAPMAZ. Precache/offline stratejisi Serwist ile eklenecek
  * (bkz. docs/adr/0002-faz0-service-worker.md). Şimdilik görevi:

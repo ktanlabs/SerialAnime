@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getVersionInfo } from "@/lib/releases";
+import { getVersionInfo } from "@/lib/system/releases";
 
 // Her istekte taze cevap (CDN'de önbelleklenmez): güncelleme duyurusunun ulaşması buna bağlı.
 // Veritabanı yükü `getVersionInfo` içindeki kısa örnek-içi önbellekle korunur.

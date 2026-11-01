@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import type { FollowState } from "@ktanime/shared";
-import { cn } from "@/lib/cn";
+import type { FollowState } from "@serialanime/shared";
+import { cn } from "@/lib/core/cn";
 
 interface FollowButtonProps {
   username: string;

@@ -1,11 +1,11 @@
-# Ktanime realtime Worker (Modül 8). Cloudflare Workers + Durable Objects (Hibernation API).
+# SerialAnime realtime Worker (Modül 8). Cloudflare Workers + Durable Objects (Hibernation API).
 # Neden Cloudflare, neden Vercel değil: docs/adr/0001. Ücretsiz katman: günlük istek limiti aşılırsa
 # istekler hata verir (sürpriz fatura yok); Hibernation sayesinde boşta bekleyen bağlantı süre ücreti üretmez.
 #
 # DOĞRULANMADI: bu dosya `wrangler deploy` ile hiç çalıştırılmadı (bu ortamda ağ erişimi ve wrangler CLI yok).
 # Dağıtımdan önce güncel Wrangler dokümanıyla (developers.cloudflare.com/workers) karşılaştırılmalı.
 
-name = "ktanime-realtime"
+name = "serialanime-realtime"
 main = "src/index.ts"
 compatibility_date = "2025-01-01"
 compatibility_flags = ["nodejs_compat"]

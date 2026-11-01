@@ -1,7 +1,7 @@
 "use client";
 
 import { Star } from "lucide-react";
-import { formatStars, nextRatingOnTap } from "@ktanime/shared";
+import { formatStars, nextRatingOnTap } from "@serialanime/shared";
 
 interface StarRatingProps {
   /** 0,5–5 yıldız ya da null. */

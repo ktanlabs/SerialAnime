@@ -1,8 +1,8 @@
-import { validateCommentBody } from "@ktanime/shared";
-import { findViewableAnime } from "@/lib/catalog";
-import { createComment, listComments, softDeleteOwnComment } from "@/lib/comments";
-import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/http";
-import { sessionUserFromHeaders } from "@/lib/viewer";
+import { validateCommentBody } from "@serialanime/shared";
+import { findViewableAnime } from "@/lib/catalog/catalog";
+import { createComment, listComments, softDeleteOwnComment } from "@/lib/community/comments";
+import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/core/http";
+import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
 

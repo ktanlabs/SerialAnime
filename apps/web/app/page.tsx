@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { currentSeason, SEASON_LABELS } from "@ktanime/shared";
+import { currentSeason, SEASON_LABELS } from "@serialanime/shared";
 import { AiringList } from "@/components/calendar/AiringList";
 import { AnimeRail } from "@/components/anime/AnimeRail";
 import { PhasePlaceholder } from "@/components/ui/PhasePlaceholder";
-import { listAiringBetween, listSeason, listTrending } from "@/lib/catalog";
-import { getViewer } from "@/lib/viewer";
+import { listAiringBetween, listSeason, listTrending } from "@/lib/catalog/catalog";
+import { getViewer } from "@/lib/auth/viewer";
 
 // İçerik izleyiciye göre değişir (18+ filtresi): sayfa her istekte sunucuda üretilir.
 export const dynamic = "force-dynamic";

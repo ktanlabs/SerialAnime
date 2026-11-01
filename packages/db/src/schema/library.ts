@@ -17,7 +17,7 @@ export const libraryEntry = pgTable(
       .notNull()
       .references(() => anime.id, { onDelete: "cascade" }),
 
-    /** watching | completed | planned | on_hold | dropped (bkz. @ktanime/shared LIBRARY_STATUSES) */
+    /** watching | completed | planned | on_hold | dropped (bkz. @serialanime/shared LIBRARY_STATUSES) */
     status: text("status"),
     episodesWatched: integer("episodes_watched").notNull().default(0),
     /** Yarım yıldız adımı: 1 (0,5★) … 10 (5★). Kayan nokta hatası olmaması için tamsayı. */

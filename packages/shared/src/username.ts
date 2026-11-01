@@ -25,7 +25,7 @@ export const USERNAME_ERROR_MESSAGES: Record<UsernameError, string> = {
 /** Sistem ve rol adlarıyla karışabilecek, taklide açık adlar. */
 export const RESERVED_USERNAMES: ReadonlySet<string> = new Set([
   "admin", "administrator", "mod", "moderator", "moderatör", "root", "system", "sistem",
-  "ktanime", "ktan", "staff", "support", "destek", "help", "yardim", "yardım", "official",
+  "serialanime", "serial", "ktanime", "staff", "support", "destek", "help", "yardim", "yardım", "official",
   "resmi", "owner", "kurucu", "blog", "editor", "editör", "api", "www", "mail", "null",
   "undefined", "anonymous", "anonim", "giris", "kayit", "ayarlar", "profil", "topluluk",
   "mesajlar", "bildirimler", "market", "gorevler", "davet", "dmca", "gizlilik", "sartlar",

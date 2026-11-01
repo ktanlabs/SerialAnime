@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Lock } from "lucide-react";
-import { LIST_VISIBILITY_LABELS, buildIdSlug } from "@ktanime/shared";
-import { listMyLists } from "@/lib/lists";
-import { getSessionUser } from "@/lib/viewer";
+import { LIST_VISIBILITY_LABELS, buildIdSlug } from "@serialanime/shared";
+import { listMyLists } from "@/lib/library/lists";
+import { getSessionUser } from "@/lib/auth/viewer";
 
 export const metadata: Metadata = { title: "Listelerim (özel)", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";

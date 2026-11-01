@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { monthLabelTr } from "@ktanime/shared";
+import { monthLabelTr } from "@serialanime/shared";
 import { WrappedView } from "@/components/wrapped/WrappedView";
-import { getSessionUser } from "@/lib/viewer";
+import { getSessionUser } from "@/lib/auth/viewer";
 
 export const metadata: Metadata = { title: "Wrapped", robots: { index: false, follow: false } };
 

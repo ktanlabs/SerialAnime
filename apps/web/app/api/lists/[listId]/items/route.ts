@@ -1,8 +1,8 @@
-import { LIST_NOTE_MAX, validateOptionalText } from "@ktanime/shared";
-import { findViewableAnime } from "@/lib/catalog";
-import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/http";
-import { addListItem, getListRow, removeListItem, reorderListItems } from "@/lib/lists";
-import { sessionUserFromHeaders } from "@/lib/viewer";
+import { LIST_NOTE_MAX, validateOptionalText } from "@serialanime/shared";
+import { findViewableAnime } from "@/lib/catalog/catalog";
+import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/core/http";
+import { addListItem, getListRow, removeListItem, reorderListItems } from "@/lib/library/lists";
+import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
 

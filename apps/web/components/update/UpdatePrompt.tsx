@@ -1,14 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { shouldPromptUpdate, type VersionInfo } from "@ktanime/shared";
+import { shouldPromptUpdate, type VersionInfo } from "@serialanime/shared";
 import { Sheet } from "@/components/ui/Sheet";
 
 const CHECK_INTERVAL_MS = 5 * 60 * 1000;
 const CURRENT_BUILD = process.env.NEXT_PUBLIC_BUILD_ID ?? "dev";
 const CURRENT_BUILD_TIME = process.env.NEXT_PUBLIC_BUILD_TIME ?? null;
 /** "Güncelle"ye basılan duyurunun kimliği (yalnızca bu oturum): güncelleme işe yaramazsa sonsuz döngüyü keser. */
-const APPLIED_STORAGE_KEY = "ktanime_update_applied_for";
+const APPLIED_STORAGE_KEY = "serialanime_update_applied_for";
 const CHUNK_ERROR_RE =
   /ChunkLoadError|Loading chunk [^\s]+ failed|Failed to fetch dynamically imported module|error loading dynamically imported module/i;
 

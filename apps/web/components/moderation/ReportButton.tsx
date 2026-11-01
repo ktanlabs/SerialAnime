@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Flag, X } from "lucide-react";
-import { REPORT_REASONS, REPORT_REASON_LABELS, type ReportReason } from "@ktanime/shared";
+import { REPORT_REASONS, REPORT_REASON_LABELS, type ReportReason } from "@serialanime/shared";
 import { IconButton } from "@/components/ui/IconButton";
 import { Sheet, SheetClose } from "@/components/ui/Sheet";
 

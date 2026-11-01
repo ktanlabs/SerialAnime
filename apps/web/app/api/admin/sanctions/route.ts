@@ -1,8 +1,8 @@
-import { isSanctionType } from "@ktanime/shared";
-import { issueSanction, listSanctionsForUser } from "@/lib/sanctions";
-import { jsonError, jsonOk, readJsonObject } from "@/lib/http";
-import { requirePermission } from "@/lib/require-permission";
-import { findProfileByUsername } from "@/lib/social";
+import { isSanctionType } from "@serialanime/shared";
+import { issueSanction, listSanctionsForUser } from "@/lib/moderation/sanctions";
+import { jsonError, jsonOk, readJsonObject } from "@/lib/core/http";
+import { requirePermission } from "@/lib/auth/require-permission";
+import { findProfileByUsername } from "@/lib/community/social";
 
 export const dynamic = "force-dynamic";
 

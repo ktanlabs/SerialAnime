@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ListPlus, Plus, X } from "lucide-react";
-import { LIST_NAME_MAX } from "@ktanime/shared";
+import { LIST_NAME_MAX } from "@serialanime/shared";
 import { IconButton } from "@/components/ui/IconButton";
 import { Sheet, SheetClose } from "@/components/ui/Sheet";
 

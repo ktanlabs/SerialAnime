@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { AnimeCard } from "@/components/anime/AnimeCard";
-import type { AnimeCardData } from "@/lib/catalog";
+import type { AnimeCardData } from "@/lib/catalog/catalog";
 
 interface AnimeRailProps {
   title: string;

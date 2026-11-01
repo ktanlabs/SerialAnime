@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LIBRARY_STATUS_LABELS } from "@ktanime/shared";
+import { LIBRARY_STATUS_LABELS } from "@serialanime/shared";
 import { AnimeCard } from "@/components/anime/AnimeCard";
-import { isLibraryFilter, listLibrary, type LibraryFilter, type LibraryListItem } from "@/lib/library";
-import { cn } from "@/lib/cn";
-import { getSessionUser } from "@/lib/viewer";
+import { isLibraryFilter, listLibrary, type LibraryFilter, type LibraryListItem } from "@/lib/library/library";
+import { cn } from "@/lib/core/cn";
+import { getSessionUser } from "@/lib/auth/viewer";
 
 export const metadata: Metadata = { title: "Listelerim", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";

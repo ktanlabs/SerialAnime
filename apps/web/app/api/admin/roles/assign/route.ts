@@ -1,8 +1,8 @@
-import { assignRole, revokeRole } from "@/lib/rbac";
-import { jsonError, jsonOk, readJsonObject } from "@/lib/http";
-import { requirePermission } from "@/lib/require-permission";
-import { writeAuditLog } from "@/lib/audit";
-import { findProfileByUsername } from "@/lib/social";
+import { assignRole, revokeRole } from "@/lib/auth/rbac";
+import { jsonError, jsonOk, readJsonObject } from "@/lib/core/http";
+import { requirePermission } from "@/lib/auth/require-permission";
+import { writeAuditLog } from "@/lib/moderation/audit";
+import { findProfileByUsername } from "@/lib/community/social";
 
 export const dynamic = "force-dynamic";
 

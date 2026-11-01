@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { moveItem } from "@ktanime/shared";
+import { moveItem } from "@serialanime/shared";
 import { EditableListItem, ListItemRow } from "@/components/lists/ListItemRow";
 
 interface ListDetailProps {

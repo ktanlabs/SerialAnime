@@ -1,7 +1,7 @@
-import { MARKET_ITEM_KINDS, getMarketItem } from "@ktanime/shared";
-import { equipItem, listOwnedItems } from "@/lib/gamification";
-import { jsonError, jsonOk, readJsonObject } from "@/lib/http";
-import { sessionUserFromHeaders } from "@/lib/viewer";
+import { MARKET_ITEM_KINDS, getMarketItem } from "@serialanime/shared";
+import { equipItem, listOwnedItems } from "@/lib/engagement/gamification";
+import { jsonError, jsonOk, readJsonObject } from "@/lib/core/http";
+import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
 

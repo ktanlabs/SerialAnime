@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import type { PostDto } from "@/lib/posts";
+import type { PostDto } from "@/lib/community/posts";
 import { PostCard } from "@/components/community/PostCard";
 import { PostComposer } from "@/components/community/PostComposer";
-import { cn } from "@/lib/cn";
+import { cn } from "@/lib/core/cn";
 
 interface FeedProps {
   viewerId: string | null;

@@ -1,7 +1,7 @@
-import { BUG_REPORT_STATUSES } from "@ktanime/shared";
-import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/http";
-import { updateBugReportStatus } from "@/lib/bug-reports";
-import { requirePermission } from "@/lib/require-permission";
+import { BUG_REPORT_STATUSES } from "@serialanime/shared";
+import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/core/http";
+import { updateBugReportStatus } from "@/lib/moderation/bug-reports";
+import { requirePermission } from "@/lib/auth/require-permission";
 
 export const dynamic = "force-dynamic";
 

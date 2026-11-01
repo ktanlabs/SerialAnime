@@ -1,6 +1,6 @@
-import { jsonError, jsonOk, readJsonObject } from "@/lib/http";
-import { purchaseMarketItem } from "@/lib/gamification";
-import { sessionUserFromHeaders } from "@/lib/viewer";
+import { jsonError, jsonOk, readJsonObject } from "@/lib/core/http";
+import { purchaseMarketItem } from "@/lib/engagement/gamification";
+import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
 

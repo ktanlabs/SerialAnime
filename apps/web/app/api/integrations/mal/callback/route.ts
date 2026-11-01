@@ -1,8 +1,8 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { exchangeCodeForToken, fetchMalProfile } from "@/lib/integrations/mal";
-import { saveMalLink } from "@/lib/mal-account";
-import { SITE_URL } from "@/lib/site";
-import { sessionUserFromHeaders } from "@/lib/viewer";
+import { saveMalLink } from "@/lib/integrations/mal-account";
+import { SITE_URL } from "@/lib/core/site";
+import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
 

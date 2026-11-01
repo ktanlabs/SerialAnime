@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Lock } from "lucide-react";
-import { canViewProfilePosts, followStateFor } from "@ktanime/shared";
+import { canViewProfilePosts, followStateFor } from "@serialanime/shared";
 import { PostCard } from "@/components/community/PostCard";
 import { FollowButton } from "@/components/social/FollowButton";
 import { PresenceDot } from "@/components/social/PresenceDot";
-import { getPresence } from "@/lib/realtime/presence";
-import { getMarketItem, monthLabelTr, previousMonthKey } from "@ktanime/shared";
-import { findProfileByUsername, getViewerRelation } from "@/lib/social";
-import { getEquippedItems } from "@/lib/gamification";
-import { getPublicWrapped } from "@/lib/wrapped";
-import { listUserPosts } from "@/lib/posts";
-import { getSessionUser } from "@/lib/viewer";
+import { getPresence } from "@/lib/community/realtime/presence";
+import { getMarketItem, monthLabelTr, previousMonthKey } from "@serialanime/shared";
+import { findProfileByUsername, getViewerRelation } from "@/lib/community/social";
+import { getEquippedItems } from "@/lib/engagement/gamification";
+import { getPublicWrapped } from "@/lib/engagement/wrapped";
+import { listUserPosts } from "@/lib/community/posts";
+import { getSessionUser } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
 

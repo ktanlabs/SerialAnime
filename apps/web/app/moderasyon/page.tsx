@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { MODERATION_ENTRY_PERMISSIONS, hasAnyPermission, hasPermission, type Permission } from "@ktanime/shared";
+import { MODERATION_ENTRY_PERMISSIONS, hasAnyPermission, hasPermission, type Permission } from "@serialanime/shared";
 import { AuditLogList } from "@/components/admin/AuditLogList";
 import { BugReportQueue } from "@/components/admin/BugReportQueue";
 import { DmcaQueue } from "@/components/admin/DmcaQueue";
@@ -8,9 +8,9 @@ import { ReleasePublisher } from "@/components/admin/ReleasePublisher";
 import { RoleManager } from "@/components/admin/RoleManager";
 import { SanctionForm } from "@/components/admin/SanctionForm";
 import { ReportQueue } from "@/components/moderation/ReportQueue";
-import { getPermissionsForUser } from "@/lib/rbac";
-import { getLatestRelease } from "@/lib/releases";
-import { getSessionUser } from "@/lib/viewer";
+import { getPermissionsForUser } from "@/lib/auth/rbac";
+import { getLatestRelease } from "@/lib/system/releases";
+import { getSessionUser } from "@/lib/auth/viewer";
 
 export const metadata: Metadata = { title: "Moderasyon Paneli", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -26,7 +26,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 /**
  * Her bölüm KENDİ iznine göre sunucuda koşullu render edilir (gizlemek yetmez diye ilgili API'ler de
- * aynı izni ayrıca zorlar — bkz. `lib/require-permission.ts`). Bir bölümü görmek, o bölümün API'sine
+ * aynı izni ayrıca zorlar — bkz. `lib/auth/require-permission.ts`). Bir bölümü görmek, o bölümün API'sine
  * erişim anlamına gelmez; iki katmanlı savunma bilinçli.
  */
 export default async function ModerationPage() {

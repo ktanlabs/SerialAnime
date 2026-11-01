@@ -1,7 +1,7 @@
-import { db, eq, schema, sql } from "@ktanime/db";
-import { jsonError, jsonOk, readJsonObject } from "@/lib/http";
-import { listPendingFollowRequests } from "@/lib/social";
-import { sessionUserFromHeaders } from "@/lib/viewer";
+import { db, eq, schema, sql } from "@serialanime/db";
+import { jsonError, jsonOk, readJsonObject } from "@/lib/core/http";
+import { listPendingFollowRequests } from "@/lib/community/social";
+import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
 

@@ -9,11 +9,11 @@ import {
   LIBRARY_STATUS_LABELS,
   type LibraryEntryDto,
   type LibraryStatus,
-} from "@ktanime/shared";
+} from "@serialanime/shared";
 import { StarRating } from "@/components/anime/StarRating";
 import { IconButton } from "@/components/ui/IconButton";
 import { Sheet, SheetClose } from "@/components/ui/Sheet";
-import { cn } from "@/lib/cn";
+import { cn } from "@/lib/core/cn";
 
 interface AnimeActionsProps {
   animeId: number;

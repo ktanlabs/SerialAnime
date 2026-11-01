@@ -8,8 +8,8 @@ import {
   readStoredTheme,
   subscribeToTheme,
   type ThemeChoice,
-} from "@/lib/theme";
-import { cn } from "@/lib/cn";
+} from "@/lib/core/theme";
+import { cn } from "@/lib/core/cn";
 
 const getServerSnapshot = (): ThemeChoice => "system";
 

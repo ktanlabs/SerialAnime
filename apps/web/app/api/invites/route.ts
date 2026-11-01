@@ -1,7 +1,7 @@
-import { SITE_URL } from "@/lib/site";
-import { jsonError, jsonOk } from "@/lib/http";
-import { countSuccessfulInvites, getOrCreateInviteCode } from "@/lib/invites";
-import { sessionUserFromHeaders } from "@/lib/viewer";
+import { SITE_URL } from "@/lib/core/site";
+import { jsonError, jsonOk } from "@/lib/core/http";
+import { countSuccessfulInvites, getOrCreateInviteCode } from "@/lib/engagement/invites";
+import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
 

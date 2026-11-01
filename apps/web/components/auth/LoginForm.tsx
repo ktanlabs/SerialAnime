@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { ActionButton, PasswordField, TextField } from "@/components/auth/fields";
 import { AuthCard } from "@/components/auth/AuthCard";
-import { authClient } from "@/lib/auth-client";
-import { describeAuthError, isEmailNotVerified } from "@/lib/auth-errors";
+import { authClient } from "@/lib/auth/auth-client";
+import { describeAuthError, isEmailNotVerified } from "@/lib/auth/auth-errors";
 
-const INVITE_CODE_STORAGE_KEY = "ktanime_invite_code";
+const INVITE_CODE_STORAGE_KEY = "serialanime_invite_code";
 
 interface LoginFormProps {
   justVerified: boolean;

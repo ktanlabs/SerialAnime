@@ -1,7 +1,7 @@
 "use client";
 
-import { formatLocalTime } from "@ktanime/shared";
-import { useIsClient } from "@/lib/use-is-client";
+import { formatLocalTime } from "@serialanime/shared";
+import { useIsClient } from "@/lib/core/use-is-client";
 
 interface LocalTimeProps {
   iso: string;

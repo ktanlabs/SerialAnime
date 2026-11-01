@@ -1,5 +1,5 @@
 {
-  "name": "@ktanime/web",
+  "name": "@serialanime/web",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -9,11 +9,11 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "echo \"apps/web: birim test yok (Faz 1'de eklenecek)\"",
-    "auth:generate": "npx @better-auth/cli@latest generate --config ./lib/auth.ts --output ../../packages/db/src/schema/auth.generated.ts"
+    "auth:generate": "npx @better-auth/cli@latest generate --config ./lib/auth/auth.ts --output ../../packages/db/src/schema/auth.generated.ts"
   },
   "dependencies": {
-    "@ktanime/db": "workspace:*",
-    "@ktanime/shared": "workspace:*",
+    "@serialanime/db": "workspace:*",
+    "@serialanime/shared": "workspace:*",
     "@radix-ui/react-dialog": "^1.1.0",
     "better-auth": "^1.3.0",
     "lucide-react": "^0.400.0",

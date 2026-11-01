@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
-import { listForSitemap } from "@/lib/catalog";
-import { SITE_URL } from "@/lib/site";
+import { listForSitemap } from "@/lib/catalog/catalog";
+import { SITE_URL } from "@/lib/core/site";
 
 export const revalidate = 3600;
 

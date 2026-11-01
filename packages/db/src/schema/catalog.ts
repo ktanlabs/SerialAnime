@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { boolean, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
-import type { AnimeStudio } from "@ktanime/shared";
+import type { AnimeStudio } from "@serialanime/shared";
 
 /**
  * Katalog (Modül 2). Kaynak: AniList (birincil), Jikan (MAL yaş derecesi).

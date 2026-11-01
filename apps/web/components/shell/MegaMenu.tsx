@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Search, X } from "lucide-react";
 import { IconButton } from "@/components/ui/IconButton";
 import { Sheet, SheetClose } from "@/components/ui/Sheet";
-import { MEGA_MENU_GROUPS } from "@/lib/routes";
+import { MEGA_MENU_GROUPS } from "@/lib/core/routes";
 
 interface MegaMenuProps {
   open: boolean;

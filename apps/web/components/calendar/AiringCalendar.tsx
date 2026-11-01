@@ -1,10 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { groupAiringByLocalDay, localDayKey, type AiringEntry } from "@ktanime/shared";
+import { groupAiringByLocalDay, localDayKey, type AiringEntry } from "@serialanime/shared";
 import { AiringList } from "@/components/calendar/AiringList";
-import { cn } from "@/lib/cn";
-import { useIsClient } from "@/lib/use-is-client";
+import { cn } from "@/lib/core/cn";
+import { useIsClient } from "@/lib/core/use-is-client";
 
 const DAY_MS = 24 * 3600 * 1000;
 

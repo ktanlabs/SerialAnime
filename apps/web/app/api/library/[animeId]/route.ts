@@ -5,13 +5,13 @@ import {
   normalizeLibraryProgress,
   validateRating,
   type LibraryEntryDto,
-} from "@ktanime/shared";
-import { and, db, eq, schema, sql } from "@ktanime/db";
-import { findViewableAnime } from "@/lib/catalog";
-import { recordQuestEvent } from "@/lib/gamification";
-import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/http";
-import { getLibraryEntry, getLibraryRow, libraryRowToDto } from "@/lib/library";
-import { sessionUserFromHeaders } from "@/lib/viewer";
+} from "@serialanime/shared";
+import { and, db, eq, schema, sql } from "@serialanime/db";
+import { findViewableAnime } from "@/lib/catalog/catalog";
+import { recordQuestEvent } from "@/lib/engagement/gamification";
+import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/core/http";
+import { getLibraryEntry, getLibraryRow, libraryRowToDto } from "@/lib/library/library";
+import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
 

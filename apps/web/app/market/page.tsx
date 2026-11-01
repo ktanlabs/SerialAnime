@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketGrid } from "@/components/gamification/MarketGrid";
-import { getSessionUser } from "@/lib/viewer";
+import { getSessionUser } from "@/lib/auth/viewer";
 
 export const metadata: Metadata = { title: "XP Market" };
 

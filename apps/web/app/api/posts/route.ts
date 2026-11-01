@@ -1,7 +1,7 @@
-import { validatePostBody } from "@ktanime/shared";
-import { jsonError, jsonOk, readJsonObject } from "@/lib/http";
-import { createPost, listFeed, type FeedTab } from "@/lib/posts";
-import { sessionUserFromHeaders } from "@/lib/viewer";
+import { validatePostBody } from "@serialanime/shared";
+import { jsonError, jsonOk, readJsonObject } from "@/lib/core/http";
+import { createPost, listFeed, type FeedTab } from "@/lib/community/posts";
+import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
 

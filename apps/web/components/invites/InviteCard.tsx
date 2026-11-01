@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Check, Copy, Share2, Users } from "lucide-react";
-import { formatXp, INVITE_REWARD } from "@ktanime/shared";
+import { formatXp, INVITE_REWARD } from "@serialanime/shared";
 
 interface InviteData {
   code: string;
@@ -39,7 +39,7 @@ export function InviteCard() {
   async function share(link: string) {
     if (navigator.share) {
       try {
-        await navigator.share({ title: "Ktanime'ye katıl", url: link });
+        await navigator.share({ title: "SerialAnime'ye katıl", url: link });
         return;
       } catch {
         // Kullanıcı paylaşımı iptal etmiş olabilir; panoya kopyalamaya düş.

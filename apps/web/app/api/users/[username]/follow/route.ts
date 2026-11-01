@@ -1,6 +1,6 @@
-import { jsonError, jsonOk } from "@/lib/http";
-import { findProfileByUsername, followUser, unfollowUser } from "@/lib/social";
-import { sessionUserFromHeaders } from "@/lib/viewer";
+import { jsonError, jsonOk } from "@/lib/core/http";
+import { findProfileByUsername, followUser, unfollowUser } from "@/lib/community/social";
+import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
 

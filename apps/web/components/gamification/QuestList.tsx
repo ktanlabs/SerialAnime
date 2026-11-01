@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
-import { formatXp, type QuestKind } from "@ktanime/shared";
-import { cn } from "@/lib/cn";
+import { formatXp, type QuestKind } from "@serialanime/shared";
+import { cn } from "@/lib/core/cn";
 
 interface QuestItem {
   id: string;

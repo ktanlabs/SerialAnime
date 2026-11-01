@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Lock } from "lucide-react";
-import { isE2eeConfigured } from "@/lib/e2ee/types";
-import { activeE2eeAdapter } from "@/lib/e2ee/registry";
+import { isE2eeConfigured } from "@/lib/community/e2ee/types";
+import { activeE2eeAdapter } from "@/lib/community/e2ee/registry";
 
 export const metadata: Metadata = { title: "Mesajlar", robots: { index: false, follow: false } };
 

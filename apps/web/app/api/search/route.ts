@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { normalizeSearchQuery, searchAnime } from "@/lib/catalog";
-import { getViewer } from "@/lib/viewer";
+import { normalizeSearchQuery, searchAnime } from "@/lib/catalog/catalog";
+import { getViewer } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
 

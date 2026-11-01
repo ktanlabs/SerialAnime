@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PostCard } from "@/components/community/PostCard";
 import { ThreadReplies } from "@/components/community/ThreadReplies";
-import { getPostById } from "@/lib/posts";
-import { getSessionUser } from "@/lib/viewer";
+import { getPostById } from "@/lib/community/posts";
+import { getSessionUser } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Gönderi", robots: { index: false, follow: false } };

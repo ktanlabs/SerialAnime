@@ -1,6 +1,6 @@
 import { fail, ok, type Result } from "./result";
 
-/** Ktanime'ye kayıt için asgari yaş. */
+/** SerialAnime'ye kayıt için asgari yaş. */
 export const MIN_SIGNUP_AGE = 13;
 /** 18+ içeriğe erişim yaşı. */
 export const ADULT_AGE = 18;

@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Bookmark, Heart, MessageCircle, Repeat2, Trash2 } from "lucide-react";
-import { applyOptimisticDelta, relativeTimeTr } from "@ktanime/shared";
+import { applyOptimisticDelta, relativeTimeTr } from "@serialanime/shared";
 import { ReportButton } from "@/components/moderation/ReportButton";
-import type { PostDto } from "@/lib/posts";
-import { cn } from "@/lib/cn";
-import { useIsClient } from "@/lib/use-is-client";
+import type { PostDto } from "@/lib/community/posts";
+import { cn } from "@/lib/core/cn";
+import { useIsClient } from "@/lib/core/use-is-client";
 
 interface PostCardProps {
   post: PostDto;

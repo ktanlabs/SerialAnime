@@ -5,7 +5,7 @@ const valid: DmcaFormInput = {
   complainantName: "Ayşe Yılmaz",
   complainantEmail: "ayse@example.com",
   copyrightedWork: "X animesinin Y stüdyosuna ait 4. bölümü",
-  infringingLocation: "https://ktanime.example/anime/x/bolum/4",
+  infringingLocation: "https://serialanime.example/anime/x/bolum/4",
   goodFaithStatement: true,
   accuracyStatement: true,
   signature: "Ayşe Yılmaz",

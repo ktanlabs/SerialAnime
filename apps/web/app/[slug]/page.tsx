@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PhasePlaceholder } from "@/components/ui/PhasePlaceholder";
-import { PLANNED_PAGES } from "@/lib/routes";
+import { PLANNED_PAGES } from "@/lib/core/routes";
 
 // Yalnızca yol haritasındaki sayfalar üretilir; bilinmeyen adresler 404 verir.
 export const dynamicParams = false;

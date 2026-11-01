@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Bell, X } from "lucide-react";
-import { relativeTimeTr, summarizeActors, type NotificationGroup } from "@ktanime/shared";
+import { relativeTimeTr, summarizeActors, type NotificationGroup } from "@serialanime/shared";
 import { IconButton } from "@/components/ui/IconButton";
 import { Sheet, SheetClose } from "@/components/ui/Sheet";
-import { notificationText } from "@/lib/notification-text";
-import { useIsClient } from "@/lib/use-is-client";
+import { notificationText } from "@/lib/community/notification-text";
+import { useIsClient } from "@/lib/core/use-is-client";
 
 interface NotificationSheetProps {
   open: boolean;

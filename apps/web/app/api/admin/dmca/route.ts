@@ -1,7 +1,7 @@
-import { DMCA_STATUSES } from "@ktanime/shared";
-import { jsonError, jsonOk } from "@/lib/http";
-import { listDmcaRequests } from "@/lib/dmca";
-import { requirePermission } from "@/lib/require-permission";
+import { DMCA_STATUSES } from "@serialanime/shared";
+import { jsonError, jsonOk } from "@/lib/core/http";
+import { listDmcaRequests } from "@/lib/moderation/dmca";
+import { requirePermission } from "@/lib/auth/require-permission";
 
 export const dynamic = "force-dynamic";
 

@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * NOT: Bu sayfa yalnızca talep FORMUNU içerir. Bir "DMCA Politikası" metni (Ktanime'nin yükümlülükleri,
+ * NOT: Bu sayfa yalnızca talep FORMUNU içerir. Bir "DMCA Politikası" metni (SerialAnime'nin yükümlülükleri,
  * karşı bildirim süreci, tekrarlayan ihlalci politikası vb.) hukuki nitelikte olduğundan bilinçli olarak
  * yazılmadı — yayına almadan önce avukat incelemesinden geçen bir metin eklenmeli (bkz. docs/faz7-plan.md).
  */
@@ -16,7 +16,7 @@ export default function DmcaPage() {
     <div className="flex flex-col gap-4 py-5">
       <h1 className="font-display text-3xl font-bold tracking-tight">Telif Hakkı ve DMCA</h1>
       <p className="text-sm text-muted">
-        Telif hakkına sahip olduğun bir eserin Ktanime&apos;de izinsiz kullanıldığını düşünüyorsan aşağıdaki formu doldur.
+        Telif hakkına sahip olduğun bir eserin SerialAnime&apos;de izinsiz kullanıldığını düşünüyorsan aşağıdaki formu doldur.
         Talepler ekibimiz tarafından incelenir.
       </p>
       <DmcaForm />

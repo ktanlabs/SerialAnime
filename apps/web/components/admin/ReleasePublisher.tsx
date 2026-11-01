@@ -10,7 +10,7 @@ import {
   validateReleaseNotes,
   type BumpKind,
   type ReleaseChannel,
-} from "@ktanime/shared";
+} from "@serialanime/shared";
 
 interface ReleasePublisherProps {
   latestVersion: string | null;

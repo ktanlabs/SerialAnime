@@ -1,6 +1,6 @@
-import { resolveReport } from "@/lib/reports";
-import { jsonError, jsonOk, readJsonObject } from "@/lib/http";
-import { requirePermission } from "@/lib/require-permission";
+import { resolveReport } from "@/lib/moderation/reports";
+import { jsonError, jsonOk, readJsonObject } from "@/lib/core/http";
+import { requirePermission } from "@/lib/auth/require-permission";
 
 export const dynamic = "force-dynamic";
 

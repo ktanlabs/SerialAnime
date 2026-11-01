@@ -1,85 +1,77 @@
-# Ktanime
+# SerialAnime
 
 Anime izleme günlüğü ve topluluk platformu — mobil-first, PWA-first, Vercel üzerinde.
 
-Kaynak doküman: `ktanime-starter-prompt.md` (yol haritası ve tüm modüller). Karar kayıtları: `docs/adr/`.
-Durum: `docs/faz0-plan.md`, `docs/faz1-plan.md`, `docs/faz2-plan.md`…`docs/faz7-plan.md`.
+## Kurulum (GitHub Codespaces — terminal komutu yok)
 
-## Gereksinimler
-- Node.js 22+ (`.nvmrc`)
-- pnpm 10 (`corepack enable` ya da `npm i -g pnpm@10`)
+1. Repoyu GitHub'a yükle → **Code → Codespaces → Create codespace**.
+2. Codespaces `DATABASE_URL` sırrını sorarsa [Neon](https://neon.tech)'dan aldığın Connection string'i yapıştır (bir kez).
+3. Bekle. Kendiliğinden olur: pnpm kurulumu → `.env` üretimi (sırlar rastgele doldurulur) → bağımlılıklar →
+   veritabanı migration'ları → geliştirme sunucusu → tarayıcı önizlemesi.
 
-## Kurulum
-```bash
-pnpm install          # ilk çalıştırmada pnpm-lock.yaml oluşur → repoya ekle
-cp .env.example apps/web/.env.local
-pnpm dev              # http://localhost:3000
-```
+Elle tetiklemek gerekirse: `pnpm bootstrap` (kurulum) · `pnpm dev` (sunucu).
 
-Kalite kapıları (CI ile aynı):
-```bash
-pnpm lint && pnpm typecheck && pnpm test && pnpm build
-```
+## Vercel'e yayınlama
 
-## Veritabanı ve kimlik doğrulama (Faz 1)
-1. Neon'da ücretsiz bir proje aç, `DATABASE_URL`'i `apps/web/.env.local`'e yaz; `BETTER_AUTH_SECRET` üret.
-2. `pnpm --filter @ktanime/web auth:generate` çıktısını `packages/db/src/schema/auth.ts` ile karşılaştır (ADR 0003).
-3. `pnpm db:generate` ve `pnpm db:migrate`.
+1. Vercel → yeni proje → GitHub reposu. **Root Directory: `apps/web`** (derleme ve cron ayarları `apps/web/vercel.json`'da).
+2. Ortam değişkenleri (Production ve Preview ayrı): `DATABASE_URL`, `BETTER_AUTH_SECRET`, `NEXT_PUBLIC_SITE_URL`,
+   `RESEND_API_KEY`, `EMAIL_FROM`, `FOUNDER_EMAIL`; diğerleri için `.env.example`'a bak.
+3. `main`'e push → Vercel derler. **Production** derlemesi migration'ları kendiliğinden uygular
+   (`scripts/vercel-build.mjs`); preview'lar veritabanına dokunmaz.
 
-## Katalog senkronu (Faz 2)
-1. `CRON_SECRET` üret ve `.env.local` / Vercel'e ekle.
-2. Tablolar oluştuktan sonra `packages/db/sql/001_search.sql`'i bir kez çalıştır.
-3. İlk doldurma: `curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/sync-anilist`
-   (her çağrı bütçelidir; katalog birkaç çağrıda dolar). Vercel'de günlük cron `vercel.json`'da tanımlı.
+## Zamanlanmış işler (cron)
+
+- `/api/cron/sync-anilist`: katalog + yayın takvimi senkronu. Vercel Cron günde bir (04:00 UTC) çağırır.
+- `CRON_SECRET` tanımlıysa `Authorization: Bearer` zorunludur; tanımsızsa yalnızca Vercel Cron çağrısı kabul edilir
+  ve iş en fazla 6 saatte bir çalışır. Mantık: `apps/web/lib/system/cron.ts`.
+- İsteğe bağlı sık tetikleyici: `.github/workflows/cron-sync.yml` (başındaki yorumlara bak).
+- Hata ayıklama: Vercel → Settings → Cron Jobs → **Run** ya da Logs'ta `[cron]` ara.
 
 ## Yapı
-```
-apps/web          Next.js uygulaması (App Router)
-packages/shared   Saf iş kuralları: yaş kapısı, içerik politikası, şifre/kullanıcı adı, sürüm modeli (testli)
-packages/db       Drizzle şeması ve Neon istemcisi
-docs/adr          Mimari karar kayıtları
-docs/faz0-plan.md Faz 0 kontrol listesi
-```
-`apps/realtime`   Cloudflare Worker + Durable Objects (presence; DM realtime rölesi Faz 5 kalanında)
 
-## Realtime Worker (Faz 5)
-`apps/realtime`, Vercel'e değil **Cloudflare'a** dağıtılır:
-```bash
-cd apps/realtime
-wrangler secret put REALTIME_TOKEN_SECRET   # apps/web'deki DEĞERLE AYNI olmalı
-wrangler deploy
 ```
-Sonra `apps/web/.env.local`'e `REALTIME_TOKEN_SECRET` (aynı değer) ve `REALTIME_BASE_URL`
-(dağıtılan Worker adresi) eklenir. İkisi de boşsa presence özellikleri sessizce kapalı kalır.
-**Mesajlaşma (DM) bilerek kapalı**: uçtan uca şifreleme kütüphanesi bağlanmadan açılmayacak (ADR 0008).
+apps/web            Next.js uygulaması (App Router)
+  app/              sayfalar ve API rotaları (URL'ler Türkçe: /takvim, /listelerim …)
+  components/       arayüz bileşenleri — özellik klasörlerine göre
+  lib/              sunucu/istemci mantığı — alana göre:
+    core/           http, routes, site, cn, hooks, theme, settings, email
+    auth/           kimlik, oturum (viewer), izin kontrolü (rbac)
+    catalog/        katalog sorguları, AniList/Jikan istemcileri, senkron
+    community/      gönderi, yorum, sosyal graf, bildirim, realtime, e2ee sözleşmesi
+    library/        kütüphane, özel listeler
+    engagement/     XP/market/rozet (gamification), davet, wrapped
+    moderation/     rapor, yaptırım, DMCA, hata bildirimi, denetim günlüğü
+    integrations/   MyAnimeList
+    player/         oynatıcı arayüz sözleşmesi (PlayerAdapter/VideoProvider)
+    system/         sürüm kayıtları, cron kapısı
+apps/realtime       Cloudflare Worker + Durable Objects (presence)
+packages/shared     Saf iş kuralları (yaş kapısı, şifre, XP …) — testli
+packages/db         Drizzle şeması + migration'lar (drizzle/)
+scripts/            setup (kurulum), dev, vercel-build, check-imports
+docs/               ADR'ler (adr/), faz planları (plans/), başlangıç promptu
+```
 
-## Vercel'e bağlama (GitHub reposu oluşturulduktan sonra)
-1. Vercel'de yeni proje → GitHub reposunu seç.
-2. **Root Directory:** `apps/web` · Framework: Next.js.
-3. Ortam değişkenleri: `NEXT_PUBLIC_SITE_URL`, `APP_RELEASE_CHANNEL` (Production ve Preview için ayrı).
-4. `main` dalını koru: PR + yeşil CI olmadan birleştirme yok.
-5. Yalnızca `VERCEL_ENV=production` dağıtımı indekslenir; preview'lar `noindex`.
+## Günlük işler
 
-## İlk yönetici (Faz 7)
-`FOUNDER_EMAIL`'e kendi e-postanı yaz, o adresle kayıt olup e-postanı doğrula: ilk izin kontrolünde otomatik
-olarak "Kurucu" rolüne atanırsın (mega menüde "Yönetim > Moderasyon Paneli" belirir). Ayrıntı: ADR 0012.
+| İş | Komut |
+|---|---|
+| Kalite kapıları (CI ile aynı) | `pnpm check:imports && pnpm lint && pnpm typecheck && pnpm test && pnpm build` |
+| Şemayı değiştirdikten sonra | `pnpm db:generate` → oluşan `packages/db/drizzle/*.sql` dosyasını **commit et** → `pnpm db:migrate` |
+| Dosya taşıdıktan sonra | `pnpm check:imports` (bozuk içe aktarmaları saniyeler içinde bulur) |
+
+Migration'lar yalnızca Codespaces'te üretilip repoya girer; Vercel hiçbir zaman `db:generate` çalıştırmaz.
+
+## Realtime Worker (isteğe bağlı)
+
+`apps/realtime` Vercel'e değil **Cloudflare**'a dağıtılır: `cd apps/realtime && wrangler secret put REALTIME_TOKEN_SECRET && wrangler deploy`,
+sonra `.env`'e `REALTIME_TOKEN_SECRET` (aynı değer) ve `REALTIME_BASE_URL` eklenir. Boşsa presence sessizce kapalı kalır.
+Ayrıntı: `docs/adr/0008-*.md`.
+
+## İlk yönetici
+
+`FOUNDER_EMAIL`'e e-postanı yaz, o adresle kayıt olup doğrula: ilk izin kontrolünde "Kurucu" rolü atanır (ADR 0012).
 
 ## Kurallar (özet)
-- Pinch-zoom kapatılmaz; tüm input'lar ≥ 16 px.
-- XP, yetki ve yaş kısıtı sunucuda hesaplanır.
-- Video kaynakları son fazda, ayrıca konuşulur; o zamana kadar video toplama/ingest kodu yazılmaz.
-- Ücretli servis eklenmez.
 
-## Database migrations (local / GitHub Codespaces)
-
-The database package reads `DATABASE_URL` from the monorepo-root `.env` when you run the root database scripts. The `.env` file is git-ignored and must never be committed.
-
-```bash
-pnpm db:generate
-pnpm db:migrate
-pnpm db:studio
-```
-
-For GitHub Codespaces, prefer a repository Codespaces secret named `DATABASE_URL`. An exported environment variable takes precedence over values loaded from `.env`.
-
-After the schema migration, the optional trigram search indexes in `packages/db/sql/001_search.sql` can be applied once with PostgreSQL `psql` if it is installed.
+- Pinch-zoom kapatılmaz; tüm input'lar ≥ 16 px. XP, yetki ve yaş kısıtı sunucuda hesaplanır.
+- Ücretli servis eklenmez. Video kaynakları yalnızca kullanım hakkı belgelenmiş (`licenseProof`) olanlarla eklenir; DMCA akışı hazırdır.

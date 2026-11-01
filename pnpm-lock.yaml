@@ -32,10 +32,10 @@ importers:
 
   apps/web:
     dependencies:
-      '@ktanime/db':
+      '@serialanime/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@ktanime/shared':
+      '@serialanime/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       '@radix-ui/react-dialog':
@@ -87,7 +87,7 @@ importers:
 
   packages/db:
     dependencies:
-      '@ktanime/shared':
+      '@serialanime/shared':
         specifier: workspace:*
         version: link:../shared
       '@neondatabase/serverless':

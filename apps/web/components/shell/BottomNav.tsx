@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, MessagesSquare, Settings, User, type LucideIcon } from "lucide-react";
-import { TAB_ITEMS, type TabIcon } from "@/lib/routes";
-import { cn } from "@/lib/cn";
+import { TAB_ITEMS, type TabIcon } from "@/lib/core/routes";
+import { cn } from "@/lib/core/cn";
 
 const ICONS: Record<TabIcon, LucideIcon> = {
   home: Home,

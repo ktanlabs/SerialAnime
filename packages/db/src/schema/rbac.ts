@@ -2,7 +2,7 @@ import { boolean, index, integer, pgTable, primaryKey, text, timestamp } from "d
 import { user } from "./auth";
 
 /**
- * RBAC (Modül 16). İzinler kod içinde sabit bir liste (`@ktanime/shared` `PERMISSIONS`); ROLLER ise
+ * RBAC (Modül 16). İzinler kod içinde sabit bir liste (`@serialanime/shared` `PERMISSIONS`); ROLLER ise
  * burada, veritabanında — admin panelinden yeni rol + izin kombinasyonu tanımlanabilmesi için.
  * Sistem rolleri (`isSystem = true`) ilk kurulumda `ensureDefaultRoles()` ile oluşturulur ve silinemez.
  */

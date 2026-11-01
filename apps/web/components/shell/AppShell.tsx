@@ -8,10 +8,10 @@ import { NotificationSheet } from "@/components/shell/NotificationSheet";
 import { SearchOverlay } from "@/components/shell/SearchOverlay";
 import { TopNav } from "@/components/shell/TopNav";
 import { UpdatePrompt } from "@/components/update/UpdatePrompt";
-import { authClient } from "@/lib/auth-client";
-import { useHideOnScroll } from "@/lib/hooks";
-import { shouldHideChrome } from "@/lib/routes";
-import { cn } from "@/lib/cn";
+import { authClient } from "@/lib/auth/auth-client";
+import { useHideOnScroll } from "@/lib/core/hooks";
+import { shouldHideChrome } from "@/lib/core/routes";
+import { cn } from "@/lib/core/cn";
 
 const POLL_INTERVAL_MS = 60_000;
 

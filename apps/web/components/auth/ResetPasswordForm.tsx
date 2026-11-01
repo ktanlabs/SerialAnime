@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { PASSWORD_ISSUE_MESSAGES, checkPasswordPolicy, estimatePasswordStrength } from "@ktanime/shared";
+import { PASSWORD_ISSUE_MESSAGES, checkPasswordPolicy, estimatePasswordStrength } from "@serialanime/shared";
 import { ActionButton, PasswordField, PasswordStrength } from "@/components/auth/fields";
 import { AuthCard } from "@/components/auth/AuthCard";
-import { authClient } from "@/lib/auth-client";
-import { describeAuthError } from "@/lib/auth-errors";
-import { usePwnedStatus } from "@/lib/auth-hooks";
+import { authClient } from "@/lib/auth/auth-client";
+import { describeAuthError } from "@/lib/auth/auth-errors";
+import { usePwnedStatus } from "@/lib/auth/auth-hooks";
 
 interface ResetPasswordFormProps {
   token: string | null;

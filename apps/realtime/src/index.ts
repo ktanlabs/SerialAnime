@@ -10,7 +10,7 @@ export { ChatRoom, UserHub };
  * Giriş noktası. Yol: `/connect/presence` (UserHub) ya da `/connect/chat/:roomId` (ChatRoom).
  * Sorgu dizesinde `?token=` beklenir; token Next.js tarafından imzalanır (`apps/web/lib/realtime/token.ts`).
  * Presence durumu (`/presence/:userId/status`) ve oda üye sayısı (`/rooms/:roomId/members`) token'sız,
- * yalnızca CORS ile Ktanime kökenine açık salt-okunur uç noktalardır.
+ * yalnızca CORS ile SerialAnime kökenine açık salt-okunur uç noktalardır.
  */
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {

@@ -1,6 +1,6 @@
-import { jsonError, jsonOk } from "@/lib/http";
-import { removeMalLink } from "@/lib/mal-account";
-import { sessionUserFromHeaders } from "@/lib/viewer";
+import { jsonError, jsonOk } from "@/lib/core/http";
+import { removeMalLink } from "@/lib/integrations/mal-account";
+import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
 

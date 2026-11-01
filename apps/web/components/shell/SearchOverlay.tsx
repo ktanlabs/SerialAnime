@@ -4,10 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Search } from "lucide-react";
-import { FORMAT_LABELS, labelOf } from "@ktanime/shared";
+import { FORMAT_LABELS, labelOf } from "@serialanime/shared";
 import { Sheet, SheetClose } from "@/components/ui/Sheet";
-import type { AnimeCardData } from "@/lib/catalog";
-import { cn } from "@/lib/cn";
+import type { AnimeCardData } from "@/lib/catalog/catalog";
+import { cn } from "@/lib/core/cn";
 
 const SEARCH_TABS = ["Anime", "Kullanıcı", "Gönderi", "Liste"] as const;
 type SearchTab = (typeof SEARCH_TABS)[number];

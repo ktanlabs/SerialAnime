@@ -1,10 +1,12 @@
 import { ImageResponse } from "next/og";
-import { monthLabelTr } from "@ktanime/shared";
-import { getOrComputeWrapped } from "@/lib/wrapped";
-import { sessionUserFromHeaders } from "@/lib/viewer";
+import { monthLabelTr } from "@serialanime/shared";
+import { getOrComputeWrapped } from "@/lib/engagement/wrapped";
+import { sessionUserFromHeaders } from "@/lib/auth/viewer";
+import { SITE_URL } from "@/lib/core/site";
 
 export const dynamic = "force-dynamic";
 
+const SITE_HOST = new URL(SITE_URL).host;
 const PERIOD_RE = /^\d{4}-\d{2}$/;
 
 interface Context {
@@ -44,7 +46,7 @@ export async function GET(request: Request, context: Context) {
         }}
       >
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <span style={{ fontSize: 32, opacity: 0.75 }}>Ktanime Wrapped</span>
+          <span style={{ fontSize: 32, opacity: 0.75 }}>SerialAnime Wrapped</span>
           <span style={{ fontSize: 48, fontWeight: 700, marginTop: 8 }}>{monthLabelTr(summary.periodKey)}</span>
         </div>
 
@@ -57,7 +59,7 @@ export async function GET(request: Request, context: Context) {
           <Stat label="Kazanılan XP" value={String(summary.xpEarned)} />
         </div>
 
-        <span style={{ fontSize: 24, opacity: 0.6 }}>ktanime.com</span>
+        <span style={{ fontSize: 24, opacity: 0.6 }}>{SITE_HOST}</span>
       </div>
     ),
     { width: 1080, height: 1920 },

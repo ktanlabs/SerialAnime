@@ -5,7 +5,7 @@
 - Faz: 0
 
 ## Bağlam
-Ktanime mobil-first, SEO'ya duyarlı, gerçek zamanlı özellikleri olan ve **tamamen ücretsiz katmanlarda**
+SerialAnime mobil-first, SEO'ya duyarlı, gerçek zamanlı özellikleri olan ve **tamamen ücretsiz katmanlarda**
 çalışması gereken bir platform. Vercel üzerinde yayınlanacak.
 
 ## Karar

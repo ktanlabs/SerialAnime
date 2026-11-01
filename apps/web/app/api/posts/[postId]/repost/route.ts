@@ -1,6 +1,6 @@
-import { jsonError, jsonOk, readJsonObject } from "@/lib/http";
-import { setRepost } from "@/lib/posts";
-import { sessionUserFromHeaders } from "@/lib/viewer";
+import { jsonError, jsonOk, readJsonObject } from "@/lib/core/http";
+import { setRepost } from "@/lib/community/posts";
+import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
 

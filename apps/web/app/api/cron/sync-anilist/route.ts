@@ -1,34 +1,34 @@
-import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
-import { runCatalogSync } from "@/lib/sync/catalog-sync";
+import { runCatalogSync } from "@/lib/catalog/sync/catalog-sync";
+import { FALLBACK_MIN_INTERVAL_MS, authorizeCron, claimCronSlot } from "@/lib/system/cron";
 
 export const dynamic = "force-dynamic";
 /** Hobby planında izin verilen üst sınır değişebilir; senkron kendi süre bütçesini de uygular. */
 export const maxDuration = 60;
 
-function safeEqual(a: string, b: string): boolean {
-  // Sabit uzunluklu özetler üzerinden zamanlama-güvenli karşılaştırma.
-  const da = createHash("sha256").update(a).digest();
-  const db = createHash("sha256").update(b).digest();
-  return timingSafeEqual(da, db);
-}
-
 /**
- * Katalog senkronu. Vercel Cron `Authorization: Bearer $CRON_SECRET` ile GET çağırır;
- * Cloudflare Cron gibi başka tetikleyiciler aynı başlığı gönderebilir.
- * Sır tanımlı değilse uç nokta KAPALIDIR (asla herkese açık çalışmaz).
+ * Katalog senkronu. Vercel Cron GET ile çağırır (zamanlama: `apps/web/vercel.json`);
+ * GitHub Actions (`.github/workflows/cron-sync.yml`) ve elle tetikleme de aynı uç noktayı kullanır.
+ * Yetkilendirme kuralları için bkz. `lib/system/cron.ts`.
  */
-export async function GET(request: Request) {
-  const secret = process.env.CRON_SECRET ?? process.env.CRON_SHARED_SECRET;
-  if (!secret) {
-    return NextResponse.json({ error: "cron_not_configured" }, { status: 503 });
-  }
+async function handle(request: Request) {
+  const auth = authorizeCron(request);
+  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
-  const header = request.headers.get("authorization") ?? "";
-  if (!header.startsWith("Bearer ") || !safeEqual(header.slice("Bearer ".length), secret)) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  }
+  try {
+    if (auth.mode === "vercel" && !(await claimCronSlot("sync-anilist", FALLBACK_MIN_INTERVAL_MS))) {
+      return NextResponse.json({ ok: true, skipped: "Son çalışmadan bu yana yeterli süre geçmedi." });
+    }
 
-  const stats = await runCatalogSync({ includeAdult: process.env.CATALOG_INCLUDE_ADULT === "true" });
-  return NextResponse.json(stats, { status: stats.ok ? 200 : 502 });
+    const stats = await runCatalogSync({ includeAdult: process.env.CATALOG_INCLUDE_ADULT === "true" });
+    return NextResponse.json({ mode: auth.mode, ...stats }, { status: stats.ok ? 200 : 502 });
+  } catch (error) {
+    // Vercel > Logs ve cron çağrı kaydında nedeni görebilmek için JSON olarak döndür.
+    const message = error instanceof Error ? error.message : "Bilinmeyen hata";
+    console.error("[cron] sync-anilist başarısız:", message);
+    return NextResponse.json({ ok: false, error: "sync_failed", message }, { status: 500 });
+  }
 }
+
+export const GET = handle;
+export const POST = handle;

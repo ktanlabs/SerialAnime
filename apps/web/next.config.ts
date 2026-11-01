@@ -1,4 +1,17 @@
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { parseEnv } from "node:util";
 import type { NextConfig } from "next";
+
+// Tek `.env` kuralı: ortam değişkenleri deponun KÖK `.env` dosyasında tutulur (db araçlarıyla ortak).
+// Next yalnızca apps/web içindeki .env dosyalarını okuduğu için kökü burada yüklüyoruz. Zaten tanımlı
+// (Codespaces/Vercel sırrı) ya da boş değerler ezilmez/aktarılmaz. Vercel'de dosya yoktur, atlanır.
+const rootEnvPath = resolve(process.cwd(), "../../.env");
+if (existsSync(rootEnvPath)) {
+  for (const [key, value] of Object.entries(parseEnv(readFileSync(rootEnvPath, "utf8")))) {
+    if (value !== "" && process.env[key] === undefined) process.env[key] = value;
+  }
+}
 
 const buildId = process.env.VERCEL_GIT_COMMIT_SHA ?? "dev";
 // Derleme zamanı: istemci, duyurulan derlemenin kendisinden YENİ olup olmadığını buna bakarak anlar
@@ -20,7 +33,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  transpilePackages: ["@ktanime/shared", "@ktanime/db"],
+  transpilePackages: ["@serialanime/shared", "@serialanime/db"],
+  // Codespaces önizleme adresinden (…app.github.dev) açılan geliştirme sunucusuna izin ver.
+  allowedDevOrigins: ["*.app.github.dev"],
   // İstemci, kendi derleme kimliğini/zamanını `/api/version` cevabıyla karşılaştırır.
   env: { NEXT_PUBLIC_BUILD_ID: buildId, NEXT_PUBLIC_BUILD_TIME: buildTime },
   async headers() {

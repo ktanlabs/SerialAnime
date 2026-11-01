@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { buildAuthorizeUrl, generateCodeVerifier, generateState } from "@/lib/integrations/mal";
-import { SITE_URL } from "@/lib/site";
-import { sessionUserFromHeaders } from "@/lib/viewer";
+import { SITE_URL } from "@/lib/core/site";
+import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
 

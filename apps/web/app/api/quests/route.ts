@@ -1,6 +1,6 @@
-import { jsonError, jsonOk } from "@/lib/http";
-import { listQuestsForUser } from "@/lib/gamification";
-import { sessionUserFromHeaders } from "@/lib/viewer";
+import { jsonError, jsonOk } from "@/lib/core/http";
+import { listQuestsForUser } from "@/lib/engagement/gamification";
+import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
 

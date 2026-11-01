@@ -1,7 +1,7 @@
 import { boolean, index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 /**
- * Better Auth çekirdek tabloları + username eklentisi + Ktanime alanları.
+ * Better Auth çekirdek tabloları + username eklentisi + SerialAnime alanları.
  *
  * ÖNEMLİ: Better Auth şema biçimini sürümler arasında değiştirebilir. Kaynak doğruluk
  * `pnpm auth:generate` çıktısıdır (bkz. docs/adr/0003). Bu dosya onunla karşılaştırılıp
@@ -24,7 +24,7 @@ export const user = pgTable("user", {
   username: text("username").unique(),
   displayUsername: text("display_username"),
 
-  // Ktanime — yaş kapısı (Modül 18). Yalnızca doğum tarihi saklanır; yaş aralığı her okumada hesaplanır.
+  // SerialAnime — yaş kapısı (Modül 18). Yalnızca doğum tarihi saklanır; yaş aralığı her okumada hesaplanır.
   birthDate: text("birth_date").notNull(), // "YYYY-AA-GG"
   adultContentEnabled: boolean("adult_content_enabled").notNull().default(false),
 

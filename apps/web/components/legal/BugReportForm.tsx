@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { BUG_REPORT_ERROR_MESSAGES, validateBugReport, type BugReportError } from "@ktanime/shared";
+import { BUG_REPORT_ERROR_MESSAGES, validateBugReport, type BugReportError } from "@serialanime/shared";
 
 const APP_BUILD = process.env.NEXT_PUBLIC_BUILD_ID ?? "dev";
 

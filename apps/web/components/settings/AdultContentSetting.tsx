@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ageBracketFromBirthDate } from "@ktanime/shared";
-import { authClient } from "@/lib/auth-client";
+import { ageBracketFromBirthDate } from "@serialanime/shared";
+import { authClient } from "@/lib/auth/auth-client";
 
 /**
  * 18+ içerik tercihi (Modül 18). Arayüz yalnızca kolaylıktır: asıl kısıtı sunucu uç noktası

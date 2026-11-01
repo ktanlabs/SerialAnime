@@ -28,6 +28,9 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
+      - name: Import yolları
+        run: pnpm check:imports
+
       - name: Lint
         run: pnpm lint
 
@@ -40,4 +43,4 @@ jobs:
       - name: Build
         run: pnpm build
         env:
-          NEXT_PUBLIC_SITE_URL: https://ktanime.example
+          NEXT_PUBLIC_SITE_URL: https://serialanime.example

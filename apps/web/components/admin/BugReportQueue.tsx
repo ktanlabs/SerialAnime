@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { relativeTimeTr, type BugReportStatus } from "@ktanime/shared";
-import { useIsClient } from "@/lib/use-is-client";
+import { relativeTimeTr, type BugReportStatus } from "@serialanime/shared";
+import { useIsClient } from "@/lib/core/use-is-client";
 
 interface BugItem {
   id: number;

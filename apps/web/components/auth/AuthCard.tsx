@@ -12,7 +12,7 @@ interface AuthCardProps {
 export function AuthCard({ title, subtitle, children, footer }: AuthCardProps) {
   return (
     <div className="safe-top safe-bottom mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 py-6">
-      <Link href="/" className="inline-flex w-fit items-center gap-2 rounded-md" aria-label="Ktanime ana sayfa">
+      <Link href="/" className="inline-flex w-fit items-center gap-2 rounded-md" aria-label="SerialAnime ana sayfa">
         <svg viewBox="0 0 32 32" className="size-8" aria-hidden="true">
           <rect width="32" height="32" rx="9" fill="var(--accent)" />
           <path
@@ -21,7 +21,7 @@ export function AuthCard({ title, subtitle, children, footer }: AuthCardProps) {
           />
           <path d="M14 11.2v5.6l4.6-2.8z" fill="var(--accent)" />
         </svg>
-        <span className="font-display text-xl font-bold tracking-tight">Ktanime</span>
+        <span className="font-display text-xl font-bold tracking-tight">SerialAnime</span>
       </Link>
 
       <h1 className="mt-10 font-display text-3xl font-bold tracking-tight">{title}</h1>

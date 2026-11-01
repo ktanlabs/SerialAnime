@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   Ktanime tasarım token'ları
+   SerialAnime tasarım token'ları
    Palet: "Kâğıt" (açık) · "Gece" (koyu) · "AMOLED" (saf siyah)
    Vurgu: Ramune (su mavisi-turkuaz) · Sakura (beğeni/tepki) · Mikan (XP/Kredi)
    Tema, <html data-theme="light|dark|amoled"> ile seçilir (bkz. lib/theme.ts).

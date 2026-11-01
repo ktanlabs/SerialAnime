@@ -1,0 +1,36 @@
+{
+  "name": "SerialAnime",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:1-22-bookworm",
+
+  // Codespace açılınca: kurulum (pnpm, .env, bağımlılıklar, migration) → sunucu otomatik başlar.
+  "postCreateCommand": "node scripts/setup.mjs",
+  "postStartCommand": "node scripts/setup.mjs",
+  "postAttachCommand": { "sunucu": "node scripts/dev.mjs" },
+
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "SerialAnime", "onAutoForward": "openBrowser" }
+  },
+
+  // Codespaces oluşturulurken bu sırlar için değer sorar (GitHub → Settings → Codespaces → Secrets'ta da yönetilir).
+  "secrets": {
+    "DATABASE_URL": {
+      "description": "Neon Postgres bağlantı adresi (neon.tech → proje → Connection string). Zorunlu.",
+      "documentationUrl": "https://neon.tech/docs/connect/connect-from-any-app"
+    },
+    "FOUNDER_EMAIL": {
+      "description": "Kurucu/yönetici olacak e-posta adresin (isteğe bağlı)."
+    }
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode", "bradlc.vscode-tailwindcss"],
+      "settings": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "typescript.tsdk": "node_modules/typescript/lib"
+      }
+    }
+  }
+}

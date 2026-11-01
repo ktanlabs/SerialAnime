@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { SANCTION_LABELS, SANCTION_TYPES, type SanctionType } from "@ktanime/shared";
+import { SANCTION_LABELS, SANCTION_TYPES, type SanctionType } from "@serialanime/shared";
 
 const ERRORS: Record<string, string> = {
   forbidden: "Bu yaptırım türü için yetkin yok.",

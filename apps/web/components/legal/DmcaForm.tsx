@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { DMCA_FIELD_ERROR_MESSAGES, validateDmcaForm, type DmcaFieldError } from "@ktanime/shared";
+import { DMCA_FIELD_ERROR_MESSAGES, validateDmcaForm, type DmcaFieldError } from "@serialanime/shared";
 
 const SERVER_ERRORS: Record<string, string> = {
   rate_limited: "Kısa sürede çok fazla talep gönderdin. Biraz sonra tekrar dene.",

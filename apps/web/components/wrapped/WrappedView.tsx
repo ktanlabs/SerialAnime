@@ -3,8 +3,8 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { Download, Share2 } from "lucide-react";
-import { formatXp, monthLabelTr } from "@ktanime/shared";
-import { WEEKDAY_LABELS_TR, type WrappedSummaryDto } from "@/lib/wrapped-shared";
+import { formatXp, monthLabelTr } from "@serialanime/shared";
+import { WEEKDAY_LABELS_TR, type WrappedSummaryDto } from "@/lib/engagement/wrapped-shared";
 
 interface WrappedViewProps {
   periodKey: string;
@@ -34,7 +34,7 @@ export function WrappedView({ periodKey }: WrappedViewProps) {
   async function share() {
     if (navigator.share) {
       try {
-        await navigator.share({ title: `Ktanime Wrapped — ${monthLabelTr(periodKey)}`, url: window.location.href });
+        await navigator.share({ title: `SerialAnime Wrapped — ${monthLabelTr(periodKey)}`, url: window.location.href });
         return;
       } catch {
         // İptal edilmiş olabilir; sessizce bırak.
@@ -68,7 +68,7 @@ export function WrappedView({ periodKey }: WrappedViewProps) {
       <div className="flex gap-2">
         <a
           href={cardUrl}
-          download={`ktanime-wrapped-${periodKey}.png`}
+          download={`serialanime-wrapped-${periodKey}.png`}
           className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-surface-2 text-sm font-semibold"
         >
           <Download className="size-4" aria-hidden="true" />

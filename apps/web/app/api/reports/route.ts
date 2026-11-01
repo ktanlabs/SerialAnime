@@ -1,6 +1,6 @@
-import { createReport } from "@/lib/reports";
-import { jsonError, jsonOk, readJsonObject } from "@/lib/http";
-import { sessionUserFromHeaders } from "@/lib/viewer";
+import { createReport } from "@/lib/moderation/reports";
+import { jsonError, jsonOk, readJsonObject } from "@/lib/core/http";
+import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
 

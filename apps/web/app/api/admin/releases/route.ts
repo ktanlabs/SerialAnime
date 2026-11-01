@@ -1,7 +1,7 @@
-import { isReleaseChannel } from "@ktanime/shared";
-import { jsonError, jsonOk, readJsonObject } from "@/lib/http";
-import { publishRelease } from "@/lib/releases";
-import { requirePermission } from "@/lib/require-permission";
+import { isReleaseChannel } from "@serialanime/shared";
+import { jsonError, jsonOk, readJsonObject } from "@/lib/core/http";
+import { publishRelease } from "@/lib/system/releases";
+import { requirePermission } from "@/lib/auth/require-permission";
 
 export const dynamic = "force-dynamic";
 

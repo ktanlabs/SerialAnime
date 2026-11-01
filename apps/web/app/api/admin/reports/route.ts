@@ -1,7 +1,7 @@
-import { isReportStatusParam } from "@/lib/admin-params";
-import { requirePermission } from "@/lib/require-permission";
-import { jsonError, jsonOk } from "@/lib/http";
-import { listReports } from "@/lib/reports";
+import { isReportStatusParam } from "@/lib/moderation/admin-params";
+import { requirePermission } from "@/lib/auth/require-permission";
+import { jsonError, jsonOk } from "@/lib/core/http";
+import { listReports } from "@/lib/moderation/reports";
 
 export const dynamic = "force-dynamic";
 

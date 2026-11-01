@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AiringCalendar } from "@/components/calendar/AiringCalendar";
-import { listAiringBetween } from "@/lib/catalog";
-import { getViewer } from "@/lib/viewer";
+import { listAiringBetween } from "@/lib/catalog/catalog";
+import { getViewer } from "@/lib/auth/viewer";
 
 export const metadata: Metadata = {
   title: "Yayın Takvimi",

@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { relativeTimeTr } from "@ktanime/shared";
-import { useIsClient } from "@/lib/use-is-client";
+import { relativeTimeTr } from "@serialanime/shared";
+import { useIsClient } from "@/lib/core/use-is-client";
 
 interface Entry {
   id: number;

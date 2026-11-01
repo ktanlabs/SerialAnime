@@ -12,7 +12,7 @@ import {
   labelOf,
   listEpisodeNumbers,
   parseAnimeSlugId,
-} from "@ktanime/shared";
+} from "@serialanime/shared";
 import { AddToListButton } from "@/components/lists/AddToListButton";
 import { AgeRestricted } from "@/components/anime/AgeRestricted";
 import { AnimeActions } from "@/components/anime/AnimeActions";
@@ -20,10 +20,10 @@ import { CommentsSection } from "@/components/anime/CommentsSection";
 import { EpisodeGrid } from "@/components/anime/EpisodeGrid";
 import { TrailerFacade } from "@/components/anime/TrailerFacade";
 import { LocalTime } from "@/components/calendar/LocalTime";
-import { findAnimeByAnilistId } from "@/lib/catalog";
-import { getCommunityStats, getLibraryEntry } from "@/lib/library";
-import { SITE_NAME } from "@/lib/site";
-import { getSessionUser } from "@/lib/viewer";
+import { findAnimeByAnilistId } from "@/lib/catalog/catalog";
+import { getCommunityStats, getLibraryEntry } from "@/lib/library/library";
+import { SITE_NAME } from "@/lib/core/site";
+import { getSessionUser } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
 

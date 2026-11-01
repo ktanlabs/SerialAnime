@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Bell } from "lucide-react";
-import { summarizeActors } from "@ktanime/shared";
+import { summarizeActors } from "@serialanime/shared";
 import { LocalTime } from "@/components/calendar/LocalTime";
-import { listNotifications, markAllNotificationsRead } from "@/lib/notifications";
-import { notificationText } from "@/lib/notification-text";
-import { getSessionUser } from "@/lib/viewer";
+import { listNotifications, markAllNotificationsRead } from "@/lib/community/notifications";
+import { notificationText } from "@/lib/community/notification-text";
+import { getSessionUser } from "@/lib/auth/viewer";
 
 export const metadata: Metadata = { title: "Bildirimler", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";

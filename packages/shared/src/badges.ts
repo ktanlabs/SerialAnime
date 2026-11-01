@@ -31,7 +31,7 @@ export const BADGE_DEFINITIONS: readonly BadgeDefinition[] = [
   { id: "maratoncu", title: "Maratoncu", description: "100 bölüm izledin.", rarity: "rare", event: "episode_watched", threshold: 100, rewardXp: 100 },
   { id: "efsane_izleyici", title: "Efsane İzleyici", description: "1000 bölüm izledin.", rarity: "epic", event: "episode_watched", threshold: 1000, rewardXp: 500 },
   { id: "kutuphaneci", title: "Kütüphaneci", description: "10 özel liste oluşturdun.", rarity: "rare", event: "list_created", threshold: 10, rewardXp: 60 },
-  { id: "davetci", title: "Davetçi", description: "Bir arkadaşını Ktanime'ye davet ettin.", rarity: "rare", event: "invite_accepted", threshold: 1, rewardXp: 50 },
+  { id: "davetci", title: "Davetçi", description: "Bir arkadaşını SerialAnime'ye davet ettin.", rarity: "rare", event: "invite_accepted", threshold: 1, rewardXp: 50 },
 ] as const;
 
 export function getBadgeDefinition(id: string): BadgeDefinition | null {

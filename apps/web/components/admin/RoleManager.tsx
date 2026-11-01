@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { PERMISSIONS, type Permission } from "@ktanime/shared";
+import { PERMISSIONS, type Permission } from "@serialanime/shared";
 
 interface RoleItem {
   id: string;

@@ -1,6 +1,6 @@
-import { db, eq, schema, sql } from "@ktanime/db";
-import { jsonError, jsonOk, readJsonObject } from "@/lib/http";
-import { sessionUserFromHeaders } from "@/lib/viewer";
+import { db, eq, schema, sql } from "@serialanime/db";
+import { jsonError, jsonOk, readJsonObject } from "@/lib/core/http";
+import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
 

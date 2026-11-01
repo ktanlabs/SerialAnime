@@ -26,7 +26,7 @@ export const BIRTH_STEP_ERROR_MESSAGES: Record<BirthStepError, string> = {
   invalid: "Bu tarih geçerli değil.",
   future: "Doğum tarihi bugünden sonra olamaz.",
   too_old: "Lütfen geçerli bir doğum yılı gir.",
-  under_min_age: "Ktanime'yi 13 yaşından küçükler kullanamaz.",
+  under_min_age: "SerialAnime'yi 13 yaşından küçükler kullanamaz.",
 };
 
 export interface BirthStepValue {

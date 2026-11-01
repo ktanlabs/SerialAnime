@@ -13,13 +13,13 @@ import {
   validateBirthStep,
   validateEmail,
   validateUsername,
-} from "@ktanime/shared";
+} from "@serialanime/shared";
 import { ActionButton, PasswordField, PasswordStrength, TextField } from "@/components/auth/fields";
 import { AuthCard } from "@/components/auth/AuthCard";
-import { authClient } from "@/lib/auth-client";
-import { describeAuthError } from "@/lib/auth-errors";
-import { usePwnedStatus, useUsernameAvailability } from "@/lib/auth-hooks";
-import { cn } from "@/lib/cn";
+import { authClient } from "@/lib/auth/auth-client";
+import { describeAuthError } from "@/lib/auth/auth-errors";
+import { usePwnedStatus, useUsernameAvailability } from "@/lib/auth/auth-hooks";
+import { cn } from "@/lib/core/cn";
 
 const STEPS = ["Hesap", "Kullanıcı adı", "Doğum tarihi"] as const;
 
@@ -29,7 +29,7 @@ function todayIso(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-const INVITE_CODE_STORAGE_KEY = "ktanime_invite_code";
+const INVITE_CODE_STORAGE_KEY = "serialanime_invite_code";
 
 export function SignUpFlow() {
   const searchParams = useSearchParams();

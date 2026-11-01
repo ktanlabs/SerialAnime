@@ -1,7 +1,7 @@
-import { BADGE_DEFINITIONS } from "@ktanime/shared";
-import { jsonError, jsonOk } from "@/lib/http";
-import { listEarnedBadgeIds } from "@/lib/gamification";
-import { sessionUserFromHeaders } from "@/lib/viewer";
+import { BADGE_DEFINITIONS } from "@serialanime/shared";
+import { jsonError, jsonOk } from "@/lib/core/http";
+import { listEarnedBadgeIds } from "@/lib/engagement/gamification";
+import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
 

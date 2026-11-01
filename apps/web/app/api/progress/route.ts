@@ -1,10 +1,10 @@
-import { isEpisodeComplete, isLibraryStatus, normalizeLibraryProgress, validateProgress } from "@ktanime/shared";
-import { db, schema, sql } from "@ktanime/db";
-import { awardOncePerItemDailyCapped, recordQuestEvent } from "@/lib/gamification";
-import { findViewableAnime } from "@/lib/catalog";
-import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/http";
-import { getLibraryRow } from "@/lib/library";
-import { sessionUserFromHeaders } from "@/lib/viewer";
+import { isEpisodeComplete, isLibraryStatus, normalizeLibraryProgress, validateProgress } from "@serialanime/shared";
+import { db, schema, sql } from "@serialanime/db";
+import { awardOncePerItemDailyCapped, recordQuestEvent } from "@/lib/engagement/gamification";
+import { findViewableAnime } from "@/lib/catalog/catalog";
+import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/core/http";
+import { getLibraryRow } from "@/lib/library/library";
+import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
 
