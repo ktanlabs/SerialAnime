@@ -7,6 +7,42 @@ const buildId = process.env.VERCEL_GIT_COMMIT_SHA ?? "dev";
 // (bkz. packages/shared/src/release.ts `shouldPromptUpdate`). `BUILD_TIME` ile dışarıdan sabitlenebilir.
 const buildTime = process.env.BUILD_TIME ?? new Date().toISOString();
 
+function originOf(value: string | undefined): string | null {
+  try {
+    return value ? new URL(value).origin : null;
+  } catch {
+    return null;
+  }
+}
+
+const realtimeOrigin = originOf(process.env.REALTIME_BASE_URL);
+const productionOnly = process.env.NODE_ENV === "production";
+
+/**
+ * İçerik Güvenliği Politikası. Nonce'suz (`'unsafe-inline'`) başlangıç sürümü: harici betik kaynaklarını, eklentileri,
+ * `<base>` değiştirmeyi, çerçeveye gömülmeyi ve izinsiz form hedeflerini engeller. Varsayılan RAPOR-ONLY'dir
+ * (engellemez; ihlaller `/api/csp-report` ile Vercel log'una `[csp]` satırı olarak düşer). Log temizse Vercel'de
+ * `CSP_ENFORCE=true` tanımlayıp yeniden dağıt. Nonce'lu sıkı sürüm sonraki adımdır (bkz. docs/adr/0015-*).
+ */
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "media-src 'self' blob: https:",
+  "font-src 'self' data:",
+  `connect-src 'self'${realtimeOrigin ? ` ${realtimeOrigin}` : ""}`,
+  "frame-src https://www.youtube-nocookie.com",
+  "worker-src 'self'",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  "upgrade-insecure-requests",
+  "report-uri /api/csp-report",
+].join("; ");
+
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
@@ -16,7 +52,15 @@ const securityHeaders = [
     value: "camera=(), microphone=(), geolocation=(), payment=()",
   },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
-  // CSP (nonce tabanlı) Faz 8'de eklenecek — bkz. docs/faz0-plan.md
+  // Geliştirme sunucusu (HMR/eval) CSP ile bozulmasın diye yalnızca production'da.
+  ...(productionOnly
+    ? [
+        {
+          key: process.env.CSP_ENFORCE === "true" ? "Content-Security-Policy" : "Content-Security-Policy-Report-Only",
+          value: contentSecurityPolicy,
+        },
+      ]
+    : []),
 ];
 
 const nextConfig: NextConfig = {

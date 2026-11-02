@@ -2,10 +2,12 @@ import "server-only";
 
 import { and, asc, db, desc, eq, gte, ilike, lte, or, schema, sql } from "@serialanime/db";
 import {
+  BROWSE_PAGE_SIZE,
   canViewItem,
   contentFilterFor,
   type AiringEntry,
   type AnimeSeason,
+  type BrowseFilters,
   type ContentViewer,
 } from "@serialanime/shared";
 
@@ -88,6 +90,42 @@ export async function listAiringBetween(
     .limit(limit);
 
   return rows.map((row) => ({ ...row, airingAt: row.airingAt.toISOString() }));
+}
+
+/**
+ * Süzgeçli liste (/anime). Süzgeç değerleri `parseBrowseFilters` ile izin listesinden geçmiştir; 18+ koşulu
+ * (`adultCondition`) her zaman uygulanır. Bir fazla satır çekilip `hasMore` buna göre hesaplanır (COUNT yok).
+ */
+export async function browseAnime(
+  viewer: ContentViewer | null,
+  filters: BrowseFilters,
+  pageSize = BROWSE_PAGE_SIZE,
+): Promise<{ items: AnimeCardData[]; hasMore: boolean }> {
+  const popularity = desc(sql`coalesce(${schema.anime.popularity}, 0)`);
+  const order =
+    filters.sort === "score"
+      ? [desc(sql`coalesce(${schema.anime.averageScore}, 0)`), popularity]
+      : filters.sort === "newest"
+        ? [desc(sql`coalesce(${schema.anime.seasonYear}, 0)`), popularity]
+        : [popularity];
+
+  const rows = await db
+    .select(cardColumns)
+    .from(schema.anime)
+    .where(
+      and(
+        adultCondition(viewer),
+        filters.genre ? sql`${schema.anime.genres} @> ARRAY[${filters.genre}]::text[]` : undefined,
+        filters.season ? eq(schema.anime.season, filters.season) : undefined,
+        filters.year ? eq(schema.anime.seasonYear, filters.year) : undefined,
+        filters.format ? eq(schema.anime.format, filters.format) : undefined,
+      ),
+    )
+    .orderBy(...order, asc(schema.anime.id))
+    .limit(pageSize + 1)
+    .offset((filters.page - 1) * pageSize);
+
+  return { items: rows.slice(0, pageSize), hasMore: rows.length > pageSize };
 }
 
 /** Tekil kayıt: 18+ kararını çağıran verir (`canViewItem`), çünkü kısıtlı sayfa özel bir arayüz gösterir. */

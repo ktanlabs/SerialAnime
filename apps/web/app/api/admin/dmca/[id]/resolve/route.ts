@@ -23,5 +23,5 @@ export async function POST(request: Request, context: Context) {
 
   const result = await resolveDmcaRequest(id, check.user.id, status as "accepted" | "rejected" | "counter_noticed");
   if (!result.ok) return jsonError(result.error, 404);
-  return jsonOk({ ok: true });
+  return jsonOk({ ok: true, disabledSources: result.disabledSources });
 }

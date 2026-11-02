@@ -20,6 +20,7 @@ export function DmcaQueue() {
   const [items, setItems] = useState<DmcaItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/admin/dmca?status=pending", { cache: "no-store" })
@@ -31,6 +32,7 @@ export function DmcaQueue() {
   async function resolve(id: number, status: Resolution) {
     setBusyId(id);
     setError(null);
+    setNotice(null);
     try {
       const response = await fetch(`/api/admin/dmca/${id}/resolve`, {
         method: "POST",
@@ -38,6 +40,14 @@ export function DmcaQueue() {
         body: JSON.stringify({ status }),
       });
       if (!response.ok) throw new Error();
+      if (status === "accepted") {
+        const data = (await response.json().catch(() => ({}))) as { disabledSources?: number };
+        setNotice(
+          data.disabledSources
+            ? `Kabul edildi: ${data.disabledSources} video kaynağı otomatik kapatıldı.`
+            : "Kabul edildi. Talepteki adreslerle eşleşen kaynak bulunamadı; içeriği Video kaynakları bölümünden elle kapat.",
+        );
+      }
       setItems((current) => current?.filter((item) => item.id !== id) ?? current);
     } catch {
       setError("İşlem tamamlanamadı. Tekrar dene.");
@@ -48,13 +58,29 @@ export function DmcaQueue() {
 
   if (error && !items) return <p className="text-sm text-danger">{error}</p>;
   if (items === null) return <div className="h-24 animate-pulse rounded-card bg-surface-2" role="status" aria-label="Talepler yükleniyor" />;
-  if (items.length === 0) return <p className="text-sm text-muted">Bekleyen DMCA talebi yok.</p>;
+  if (items.length === 0) {
+    return (
+      <div className="flex flex-col gap-2">
+        {notice ? (
+          <p role="status" className="text-sm text-success">
+            {notice}
+          </p>
+        ) : null}
+        <p className="text-sm text-muted">Bekleyen DMCA talebi yok.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-3">
       {error ? (
         <p role="alert" className="text-sm text-danger">
           {error}
+        </p>
+      ) : null}
+      {notice ? (
+        <p role="status" className="text-sm text-success">
+          {notice}
         </p>
       ) : null}
       <ul className="flex flex-col gap-2">

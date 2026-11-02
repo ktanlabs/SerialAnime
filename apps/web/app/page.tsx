@@ -46,6 +46,11 @@ export default async function HomePage() {
         title="Trend"
         items={trending.status === "fulfilled" ? trending.value : []}
         emptyText="Katalog hazırlanıyor. Animeler kısa süre içinde burada olacak."
+        action={
+          <Link href="/anime" className="text-sm font-semibold text-accent">
+            Tüm animeler
+          </Link>
+        }
         prioritizeFirst
       />
 
@@ -53,6 +58,11 @@ export default async function HomePage() {
         title={`Bu sezon · ${SEASON_LABELS[season.season] ?? ""} ${season.year}`}
         items={seasonal.status === "fulfilled" ? seasonal.value : []}
         emptyText="Bu sezonun animeleri henüz eklenmedi."
+        action={
+          <Link href={`/anime?sezon=${season.season}&yil=${season.year}`} className="text-sm font-semibold text-accent">
+            Tümünü gör
+          </Link>
+        }
       />
 
       <section aria-label="Yaklaşan bölümler">

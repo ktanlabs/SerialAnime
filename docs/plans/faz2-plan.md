@@ -19,5 +19,5 @@ Durum: ✅ yazıldı ve çalıştırıldı · 🟡 yazıldı, henüz çalıştı
 | Canlı arama (Anime sekmesi) | 🟡 | Redis oran sınırı ⬜ |
 | `sitemap.xml` ve `robots.txt` (18+ hariç, preview noindex) | 🟡 | |
 | Playwright e2e (arama, detay, takvim, 18+ sızıntı testi) | ⬜ | Veritabanı tohum verisi gerekir |
-| Tür / sezon / yıl filtreli liste sayfaları | ⬜ | |
+| Tür / sezon / yıl / biçim filtreli liste sayfası (`/anime`, sayfalı, 18+ filtreli) | 🟡 | `parseBrowseFilters` testli; ana sayfadan "Tüm animeler" bağlantısı |
 | "Yakında" için ilişkili animeler, karakterler | ⬜ | Faz 3+ |

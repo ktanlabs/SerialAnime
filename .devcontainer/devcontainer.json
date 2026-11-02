@@ -2,10 +2,9 @@
   "name": "SerialAnime",
   "image": "mcr.microsoft.com/devcontainers/typescript-node:1-22-bookworm",
 
-  // Codespace açılınca: kurulum (pnpm, .env, bağımlılıklar, migration) → sunucu otomatik başlar.
+  // Codespace açılınca: pnpm + bağımlılıklar kurulur. Ortam değişkenleri ve migration YALNIZCA Vercel'de (deploy sırasında).
   "postCreateCommand": "node scripts/setup.mjs",
   "postStartCommand": "node scripts/setup.mjs",
-  "postAttachCommand": { "sunucu": "node scripts/dev.mjs" },
 
   "forwardPorts": [3000],
   "portsAttributes": {

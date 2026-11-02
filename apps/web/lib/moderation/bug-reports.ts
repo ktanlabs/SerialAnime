@@ -4,6 +4,8 @@ import { count, db, desc, eq, schema, sql } from "@serialanime/db";
 import { validateBugReport, type BugReportInput, type BugReportStatus } from "@serialanime/shared";
 
 const HOURLY_LIMIT_PER_IDENTITY = 10;
+/** Kimliksiz gönderimlerde IP saklamıyoruz; bu yüzden kişi başı değil, TÜM anonim bildirimler için saatlik genel tavan (taşkını durdurur). */
+const HOURLY_LIMIT_ANONYMOUS_TOTAL = 20;
 
 export type SubmitBugReportResult = { ok: true; id: number } | { ok: false; error: "invalid_report" | "rate_limited" };
 
@@ -17,6 +19,12 @@ export async function submitBugReport(input: BugReportInput, params: { reporterI
       .from(schema.bugReport)
       .where(sql`${schema.bugReport.reporterId} = ${params.reporterId} and ${schema.bugReport.createdAt} > now() - interval '1 hour'`);
     if ((hourly?.n ?? 0) >= HOURLY_LIMIT_PER_IDENTITY) return { ok: false, error: "rate_limited" };
+  } else {
+    const [hourly] = await db
+      .select({ n: count() })
+      .from(schema.bugReport)
+      .where(sql`${schema.bugReport.reporterId} is null and ${schema.bugReport.createdAt} > now() - interval '1 hour'`);
+    if ((hourly?.n ?? 0) >= HOURLY_LIMIT_ANONYMOUS_TOTAL) return { ok: false, error: "rate_limited" };
   }
 
   const [row] = await db

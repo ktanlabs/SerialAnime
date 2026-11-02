@@ -24,6 +24,8 @@ Durum: ✅ yazıldı ve çalıştırıldı · 🟡 yazıldı, çalıştırılıp
 | DMCA talep formu + kuyruk (kabul/ret/karşı bildirim durumu) | ✅ | ADR 0014 |
 | Hata Bildir sayfası (anonim, sürüm/derleme otomatik) + hata triyaj kuyruğu | ✅ | Anonim gönderimde sınır yok (Turnstile bekliyor) |
 | DMCA politikası, Gizlilik Politikası, Kullanım Şartları, Topluluk Kuralları METİNLERİ | ⬜ | **Bilinçli olarak yazılmadı — avukat incelemesi gerekli** |
+| DMCA kabul → eşleşen video kaynaklarını otomatik kapatma (bölüm/anime/video adresi) | 🟡 | `extractDmcaTargets` testli; kayıt silinmez, otomatik geri açılmaz |
+| Video kaynakları: yönetim paneli, lisans belgesi zorunlu, kendi oynatıcı (dosya/HLS/YouTube) | 🟡 | HLS yalnızca Safari/iOS/Android'de yerel; masaüstü için hls.js bekliyor |
 | DMCA karşı bildirim toplama akışı | ⬜ | Hukuki içerik gerektirir |
 | Blog editörü ve Blog Yazarı rolü için yayınlama akışı | ⬜ | |
 | Feature flag'ler, duyurular, XP/görev/market yönetim ekranları | ⬜ | |

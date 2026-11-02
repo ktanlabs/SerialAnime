@@ -1,7 +1,8 @@
 import "server-only";
 
-import { count, db, desc, eq, schema, sql } from "@serialanime/db";
-import { validateDmcaForm, type DmcaFormInput, type DmcaStatus } from "@serialanime/shared";
+import { and, count, db, desc, eq, inArray, schema, sql } from "@serialanime/db";
+import { extractDmcaTargets, validateDmcaForm, type DmcaFormInput, type DmcaStatus, type DmcaTargets } from "@serialanime/shared";
+import { SITE_URL } from "@/lib/core/site";
 import { writeAuditLog } from "@/lib/moderation/audit";
 
 const HOURLY_LIMIT = 5;
@@ -53,23 +54,67 @@ export async function listDmcaRequests(status: DmcaStatus, limit = 50): Promise<
   return rows.map((row) => ({ ...row, status: toDmcaStatus(row.status), createdAt: row.createdAt.toISOString() }));
 }
 
-export type ResolveDmcaResult = { ok: true } | { ok: false; error: "not_found" };
+export type ResolveDmcaResult = { ok: true; disabledSources: number } | { ok: false; error: "not_found" };
 
 /**
- * "accepted": ilişkili içeriği bu turda OTOMATİK kaldırmaz — DMCA talebi genellikle belirli bir
- * URL'ye işaret eder, ürün içi hedef kimliğine otomatik eşleme (Faz 9'daki video kaynağı kararına
- * bağlı) henüz yok. Moderatör kararını burada kaydeder; içeriği ayrıca (rapor kuyruğu ya da doğrudan)
- * kaldırır.
+ * DMCA kabul edilince, talepteki adreslerin eşleştiği video kaynakları OTOMATİK kapatılır:
+ * bölüm sayfası adresi → o bölümün kaynakları, anime sayfası adresi → animenin tüm kaynakları,
+ * video adresi → adresi birebir aynı olan kaynak. Kayıtlar silinmez (arşivde kalır, kapatma nedeni
+ * "DMCA talebi #id"); hak sahibinin onayı olmadan kendiliğinden geri açılmaz — yalnızca bir yönetici
+ * elle açabilir. Eşleşmeyen adresler yok sayılır (yanlış içeriği kapatmamak için); moderatör elle karar verir.
  */
+export async function disableSourcesForDmca(requestId: number, targets: DmcaTargets): Promise<number> {
+  const reason = `DMCA talebi #${requestId}`;
+  const closed = { enabled: false, disabledReason: reason, updatedAt: sql`now()` } as const;
+  const source = schema.videoSource;
+  let total = 0;
+
+  if (targets.urls.length > 0) {
+    const rows = await db.update(source).set(closed).where(and(eq(source.enabled, true), inArray(source.url, targets.urls))).returning({ id: source.id });
+    total += rows.length;
+  }
+
+  const animeIdsOf = (anilistIds: number[]) =>
+    db.select({ id: schema.anime.id }).from(schema.anime).where(inArray(schema.anime.anilistId, anilistIds));
+
+  if (targets.animes.length > 0) {
+    const rows = await db
+      .update(source)
+      .set(closed)
+      .where(and(eq(source.enabled, true), inArray(source.animeId, animeIdsOf(targets.animes))))
+      .returning({ id: source.id });
+    total += rows.length;
+  }
+
+  for (const target of targets.episodes) {
+    const rows = await db
+      .update(source)
+      .set(closed)
+      .where(and(eq(source.enabled, true), eq(source.episodeNumber, target.episode), inArray(source.animeId, animeIdsOf([target.anilistId]))))
+      .returning({ id: source.id });
+    total += rows.length;
+  }
+
+  return total;
+}
+
 export async function resolveDmcaRequest(id: number, moderatorId: string, status: Exclude<DmcaStatus, "pending">): Promise<ResolveDmcaResult> {
-  const updated = await db
+  const [updated] = await db
     .update(schema.dmcaRequest)
     .set({ status, handledBy: moderatorId, handledAt: sql`now()` })
     .where(eq(schema.dmcaRequest.id, id))
-    .returning({ id: schema.dmcaRequest.id });
-  if (updated.length === 0) return { ok: false, error: "not_found" };
+    .returning({ id: schema.dmcaRequest.id, infringingLocation: schema.dmcaRequest.infringingLocation });
+  if (!updated) return { ok: false, error: "not_found" };
 
-  await writeAuditLog({ actorId: moderatorId, action: "dmca.resolve", targetType: "dmca_request", targetId: String(id), metadata: { status } });
-  return { ok: true };
+  const disabledSources =
+    status === "accepted" ? await disableSourcesForDmca(id, extractDmcaTargets(updated.infringingLocation, new URL(SITE_URL).host)) : 0;
+
+  await writeAuditLog({
+    actorId: moderatorId,
+    action: "dmca.resolve",
+    targetType: "dmca_request",
+    targetId: String(id),
+    metadata: { status, disabledSources },
+  });
+  return { ok: true, disabledSources };
 }
-

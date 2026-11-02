@@ -2,26 +2,24 @@
 
 Anime izleme günlüğü ve topluluk platformu — mobil-first, PWA-first, Vercel üzerinde.
 
-## Kurulum (GitHub Codespaces — terminal komutu yok)
+## Çalışma düzeni
 
-1. Repoyu GitHub'a yükle → **Code → Codespaces → Create codespace**.
-2. Bekle. Kendiliğinden olur: pnpm kurulumu → `.env` üretimi (sırlar rastgele doldurulur) → bağımlılıklar →
-   geliştirme sunucusu → tarayıcı önizlemesi. Hiçbir şey sorulmaz.
-3. Kodu değiştir, GitHub'a gönder; gerisini Vercel yapar. Codespaces'te veritabanı migration'ı çalışmaz.
-   (Önizlemede veritabanı sayfalarını görmek istersen GitHub → Settings → Codespaces → Secrets'a `DATABASE_URL` ekle.)
-
-Elle tetiklemek gerekirse: `pnpm bootstrap` (kurulum) · `pnpm dev` (sunucu).
+1. Repoyu GitHub'a yükle → **Code → Codespaces → Create codespace**. pnpm ve bağımlılıklar kendiliğinden kurulur; hiçbir şey sorulmaz.
+2. Kodu Codespaces'te düzenle, GitHub'a gönder. Gerisini Vercel yapar.
+3. **Ortam değişkenleri yalnızca Vercel'de** (Settings → Environment Variables). Yerel `.env` dosyası okunmaz; Codespaces'te
+   veritabanı migration'ı da çalıştırılmaz.
 
 ## Vercel'e yayınlama
 
 1. Vercel → yeni proje → GitHub reposu. **Root Directory: `apps/web`** (derleme ve cron ayarları `apps/web/vercel.json`'da).
-2. Ortam değişkenleri (Production ve Preview ayrı): `DATABASE_URL`, `BETTER_AUTH_SECRET`, `NEXT_PUBLIC_SITE_URL`,
-   `RESEND_API_KEY`, `EMAIL_FROM`, `FOUNDER_EMAIL`; diğerleri için `.env.example`'a bak.
+2. Ortam değişkenleri (Production ve Preview ayrı): `DATABASE_URL`, `BETTER_AUTH_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM`,
+   `FOUNDER_EMAIL`; diğerleri için `.env.example`'a bak. Site adresi için değişken GEREKMEZ: Vercel'in sistem değişkenlerinden
+   (`VERCEL_PROJECT_PRODUCTION_URL` / `VERCEL_URL`) otomatik bulunur (`apps/web/lib/core/site.ts`); özel adres için `NEXT_PUBLIC_SITE_URL`.
 3. `main`'e push → Vercel derler. **Production** derlemesi migration'ları kendiliğinden uygular, adresi Vercel ortam
    değişkenlerinden okur (`scripts/vercel-build.mjs` → `packages/db/scripts/migrate.mjs`; Neon "unpooled" adresi
    `DATABASE_URL_UNPOOLED` varsa önceliklidir). Migration başarısız olursa derleme durur ve log'da `[migrate]` satırları nedeni gösterir.
    Preview'lar veritabanına dokunmaz (istenirse Vercel'de `RUN_MIGRATIONS=1`).
-   Tablolar var ama migration geçmişi yoksa (eski kurulum) ilk migration otomatik "uygulanmış" sayılır.
+   Geçmiş migration dosyalarının hash'ine göre izlenir; şema zaten kuruluysa eksikler tamamlanır, mevcutlara dokunulmaz.
 
 ## Zamanlanmış işler (cron)
 
@@ -64,6 +62,11 @@ docs/               ADR'ler (adr/), faz planları (plans/), başlangıç promptu
 | Dosya taşıdıktan sonra | `pnpm check:imports` (bozuk içe aktarmaları saniyeler içinde bulur) |
 
 Migration dosyaları Codespaces'te üretilip repoya girer; Vercel yalnızca uygular, `db:generate` çalıştırmaz.
+
+## Güvenlik başlıkları
+
+Production'da CSP `Content-Security-Policy-Report-Only` olarak gider: ihlaller Vercel log'unda `[csp]` satırı olarak görünür.
+Log temizse Vercel'de `CSP_ENFORCE=true` tanımla ve yeniden dağıt (ADR 0015). Anonim hata bildirimi saatte en fazla 20 ile sınırlıdır.
 
 ## Video kaynakları ve oynatıcı
 
