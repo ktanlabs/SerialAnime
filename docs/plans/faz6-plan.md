@@ -21,5 +21,5 @@ Durum: ✅ yazıldı ve çalıştırıldı · 🟡 yazıldı, çalıştırılıp
 | Aylık Wrapped: hesaplama (tembel+önbellek), API, sayfa, 9:16 paylaşılabilir kart, profilde özet | ✅ | ADR 0011 |
 | Ayarlar: oynatıcı tercihleri (otomatik intro/sonraki bölüm), Wrapped görünürlük anahtarı | ✅ | |
 | MyAnimeList bağlama (OAuth PKCE, yalnızca bağlantı — içe aktarma yok) | ✅ | ADR 0011 — PKCE detayı gerçekten doğrulandı |
-| MAL liste içe aktarma / iki yönlü eşitleme | ⬜ | Sonraki adım |
+| MAL liste içe aktarma (tek yönlü; ayarlardan "Listemi içe aktar"): durum/puan/bölüm/tarih eşleme, katalogda olmayanları AniList'ten ekleme, mevcut kayıtlara dokunmaz | 🟡 | `mapMalEntry` testli; MAL ve AniList uçları gerçek hesapla doğrulanmadı. İki yönlü eşitleme ⬜ |
 | Playwright e2e: idempotency (aynı isteği iki kez atma), satın alma yarış koşulu testi, davet akışı, Wrapped hesaplama, MAL OAuth uçtan uca | ⬜ | |

@@ -51,3 +51,29 @@ export async function saveMalLink(params: {
 export async function removeMalLink(userId: string): Promise<void> {
   await db.delete(schema.malAccount).where(eq(schema.malAccount.userId, userId));
 }
+
+export interface MalCredentials {
+  accessToken: string;
+  refreshToken: string;
+  expiresAt: Date;
+}
+
+export async function getMalCredentials(userId: string): Promise<MalCredentials | null> {
+  const [row] = await db
+    .select({ accessToken: schema.malAccount.accessToken, refreshToken: schema.malAccount.refreshToken, expiresAt: schema.malAccount.expiresAt })
+    .from(schema.malAccount)
+    .where(eq(schema.malAccount.userId, userId))
+    .limit(1);
+  return row ?? null;
+}
+
+export async function updateMalTokens(userId: string, params: { accessToken: string; refreshToken: string; expiresInSeconds: number }): Promise<void> {
+  await db
+    .update(schema.malAccount)
+    .set({
+      accessToken: params.accessToken,
+      refreshToken: params.refreshToken,
+      expiresAt: new Date(Date.now() + params.expiresInSeconds * 1000),
+    })
+    .where(eq(schema.malAccount.userId, userId));
+}

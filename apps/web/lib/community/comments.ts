@@ -29,6 +29,8 @@ export interface CommentFlat {
   deleted: boolean;
   author: CommentAuthor | null;
   mine: boolean;
+  likeCount: number;
+  likedByMe: boolean;
 }
 
 export type CommentNode = CommentTreeNode<CommentFlat>;
@@ -54,6 +56,10 @@ export async function listComments(params: {
       deletedAt: schema.comment.deletedAt,
       authorId: schema.user.id,
       username: schema.user.username,
+      likeCount: sql<number>`(select count(*)::int from ${schema.commentLike} where ${schema.commentLike.commentId} = ${schema.comment.id})`,
+      likedByMe: params.viewerUserId
+        ? sql<boolean>`exists (select 1 from ${schema.commentLike} where ${schema.commentLike.commentId} = ${schema.comment.id} and ${schema.commentLike.userId} = ${params.viewerUserId})`
+        : sql<boolean>`false`,
     })
     .from(schema.comment)
     .innerJoin(schema.user, eq(schema.comment.userId, schema.user.id))
@@ -75,6 +81,8 @@ export async function listComments(params: {
       deleted,
       author: deleted ? null : { id: row.authorId, username: row.username },
       mine: !deleted && params.viewerUserId !== null && row.authorId === params.viewerUserId,
+      likeCount: deleted ? 0 : row.likeCount,
+      likedByMe: !deleted && row.likedByMe,
     };
   });
 
@@ -162,6 +170,8 @@ export async function createComment(params: {
       deleted: false,
       author: { id: params.user.id, username: params.user.username },
       mine: true,
+      likeCount: 0,
+      likedByMe: false,
     },
   };
 }
@@ -174,4 +184,38 @@ export async function softDeleteOwnComment(userId: string, commentId: string): P
     .where(and(eq(schema.comment.id, commentId), eq(schema.comment.userId, userId), isNull(schema.comment.deletedAt)))
     .returning({ id: schema.comment.id });
   return updated.length > 0;
+}
+
+export type EditCommentResult = { ok: true; editedAt: string } | { ok: false; error: "not_found" };
+
+/** Yorumu düzenler. Yalnızca sahibi, silinmemiş yorumu düzenleyebilir; `editedAt` işaretlenir ("düzenlendi"). */
+export async function editOwnComment(userId: string, commentId: string, body: string, isSpoiler: boolean): Promise<EditCommentResult> {
+  const [updated] = await db
+    .update(schema.comment)
+    .set({ body, isSpoiler, editedAt: sql`now()` })
+    .where(and(eq(schema.comment.id, commentId), eq(schema.comment.userId, userId), isNull(schema.comment.deletedAt)))
+    .returning({ editedAt: schema.comment.editedAt });
+  if (!updated?.editedAt) return { ok: false, error: "not_found" };
+  return { ok: true, editedAt: updated.editedAt.toISOString() };
+}
+
+export type SetCommentLikeResult = { ok: true; likeCount: number } | { ok: false; error: "not_found" };
+
+/** Yorumu beğenir / beğeniyi geri alır (idempotent). Silinmiş yorum beğenilemez. */
+export async function setCommentLike(userId: string, commentId: string, liked: boolean): Promise<SetCommentLikeResult> {
+  const [target] = await db
+    .select({ id: schema.comment.id })
+    .from(schema.comment)
+    .where(and(eq(schema.comment.id, commentId), isNull(schema.comment.deletedAt)))
+    .limit(1);
+  if (!target) return { ok: false, error: "not_found" };
+
+  if (liked) {
+    await db.insert(schema.commentLike).values({ commentId, userId }).onConflictDoNothing();
+  } else {
+    await db.delete(schema.commentLike).where(and(eq(schema.commentLike.commentId, commentId), eq(schema.commentLike.userId, userId)));
+  }
+
+  const [row] = await db.select({ n: count() }).from(schema.commentLike).where(eq(schema.commentLike.commentId, commentId));
+  return { ok: true, likeCount: row?.n ?? 0 };
 }

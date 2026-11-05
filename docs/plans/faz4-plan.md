@@ -19,5 +19,6 @@ Durum: ✅ yazıldı ve çalıştırıldı · 🟡 yazıldı, henüz çalıştı
 | Bildirim zili (popover/sheet) ve `/bildirimler` sayfası gerçek veriyle | 🟡 | |
 | Ayarlar: gizli hesap anahtarı + bekleyen istekler | 🟡 | Engelleme listesi arayüzü eksik (API hazır) |
 | Üst çubuk okunmamış bildirim rozeti (60 sn'de bir yoklama) | 🟡 | Gerçek zamanlı itme Faz 5 |
-| Alıntılı paylaşım, medya, anket, gönderi düzenleme, gruplar | ⬜ | Faz 5+ |
+| Gönderi düzenleme (kendi gönderisi, "düzenlendi" işareti, bahsetme eşitleme; `PATCH /api/posts/[postId]`) | 🟡 | Tarayıcıda doğrulanmadı |
+| Alıntılı paylaşım, medya, anket, gruplar | ⬜ | Faz 5+ |
 | Playwright e2e: gizli hesap sızıntı testi (API + sayfa), engelleme, bildirim akışı | ⬜ | |

@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, db, desc, eq, inArray, isNull, lte, or, schema, sql } from "@serialanime/db";
 import { currentSeason, mapAniListMedia, nextSeason, type AniListMedia, type AnimeUpsert } from "@serialanime/shared";
-import { AniListRateLimitError, fetchAiringPage, fetchMediaPage, sleep } from "@/lib/catalog/anilist/client";
+import { AniListRateLimitError, fetchAiringPage, fetchMediaByMalIds, fetchMediaPage, sleep } from "@/lib/catalog/anilist/client";
 import { fetchMalRating } from "@/lib/catalog/jikan";
 
 /** AniList anonim sınırı ~30 istek/dk: istekler arasında bu kadar beklenir. */
@@ -270,4 +270,40 @@ export async function resolveAnimeIds(anilistIds: number[]): Promise<Map<number,
     .from(schema.anime)
     .where(inArray(schema.anime.anilistId, anilistIds));
   return new Map(rows.map((row) => [row.anilistId, row.id]));
+}
+
+export interface EnsureByMalResult {
+  /** Katalogda zaten olanlar dışında AniList'ten çekilip eklenenler. */
+  added: number;
+  /** `maxFetch` sınırı ya da AniList hız sınırı yüzünden bu turda denenmeyen eksikler. */
+  deferred: number;
+}
+
+/**
+ * MAL kimliğine göre katalogda OLMAYAN animeleri AniList'ten çekip ekler (MAL listesi içe aktarma).
+ * AniList anonim sınırı için istekler arasında bekler; `maxFetch` ve hız sınırı aşılırsa kalanlar ertelenir
+ * (kullanıcı içe aktarmayı sonra tekrar çalıştırınca devam eder). 18+ kayıtlar yalnızca `includeAdult` ise eklenir.
+ */
+export async function ensureAnimeByMalIds(malIds: number[], options: { maxFetch: number; includeAdult: boolean }): Promise<EnsureByMalResult> {
+  if (malIds.length === 0) return { added: 0, deferred: 0 };
+
+  const present = await db.select({ malId: schema.anime.malId }).from(schema.anime).where(inArray(schema.anime.malId, malIds));
+  const have = new Set(present.map((row) => row.malId));
+  const missing = malIds.filter((id) => !have.has(id));
+  const toFetch = missing.slice(0, options.maxFetch);
+
+  let added = 0;
+  let fetched = 0;
+  try {
+    for (let index = 0; index < toFetch.length; index += 50) {
+      if (index > 0) await sleep(ANILIST_GAP_MS);
+      const media = await fetchMediaByMalIds(toFetch.slice(index, index + 50));
+      fetched = Math.min(toFetch.length, index + 50);
+      const rows = media.filter((item) => options.includeAdult || item.isAdult !== true).map(mapAniListMedia);
+      added += (await upsertAnime(rows)).size;
+    }
+  } catch (error) {
+    if (!(error instanceof AniListRateLimitError)) throw error;
+  }
+  return { added, deferred: missing.length - fetched };
 }

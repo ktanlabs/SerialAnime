@@ -64,7 +64,11 @@ export function ReleasePublisher({ latestVersion: initialLatest }: ReleasePublis
       }
       setLatestVersion(data.release.version);
       setNotesText("");
-      setMessage({ tone: "success", text: `${data.release.label} yayınlandı. Açık olan istemciler birkaç dakika içinde güncelleme ekranını görecek.` });
+      window.dispatchEvent(new Event("serialanime:check-update")); // bu cihazda hemen göster
+      setMessage({
+        tone: "success",
+        text: `${data.release.label} yayınlandı. Bu cihazda şimdi “Yenilikler” ekranı açılır; diğer cihazlarda uygulama açılınca ya da en geç birkaç dakika içinde görünür.`,
+      });
     } catch {
       setMessage({ tone: "danger", text: "Bağlantı kurulamadı. Tekrar dene." });
     } finally {

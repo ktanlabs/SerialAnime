@@ -21,6 +21,6 @@ Durum: ✅ yazıldı ve çalıştırıldı · 🟡 yazıldı, henüz çalıştı
 | Görünmez Turnstile | ⬜ | |
 | Redis oran sınırı | ⬜ | |
 | Favori türler adımı | ⬜ | Katalog (Faz 2) gelince |
-| Hesap/oturum/cihaz yönetimi | ⬜ | |
+| Açık oturum/cihaz yönetimi (Ayarlar → Oturumlar: listele, tek tek ya da toplu kapat; IP gösterilmez) | 🟡 | Better Auth `listSessions`/`revokeSession`/`revokeOtherSessions`; tarayıcıda doğrulanmadı. E-posta/şifre değişimi ⬜ |
 | Asgari yasal sayfalar (metinler avukat incelemesi sonrası) | ⬜ | Şimdilik "yakında" sayfaları, noindex |
 | Playwright e2e + axe (kayıt/giriş akışları) | ⬜ | |

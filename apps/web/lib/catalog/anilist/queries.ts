@@ -42,6 +42,18 @@ export const MEDIA_PAGE_QUERY = /* GraphQL */ `
   }
 `;
 
+/** MAL kimlikleriyle toplu arama (MAL listesi içe aktarma). `$ids` en fazla 50 öğe. */
+export const MEDIA_BY_MAL_QUERY = /* GraphQL */ `
+  ${MEDIA_FIELDS}
+  query ($ids: [Int], $perPage: Int) {
+    Page(page: 1, perPage: $perPage) {
+      media(idMal_in: $ids, type: ANIME) {
+        ...MediaFields
+      }
+    }
+  }
+`;
+
 export const AIRING_PAGE_QUERY = /* GraphQL */ `
   ${MEDIA_FIELDS}
   query ($page: Int, $perPage: Int, $from: Int, $to: Int) {

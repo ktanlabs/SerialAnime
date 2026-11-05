@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Heart } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { COMMENT_MAX_LENGTH, relativeTimeTr } from "@serialanime/shared";
 import { ReportButton } from "@/components/moderation/ReportButton";
@@ -220,6 +221,65 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
   const [revealed, setRevealed] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleteError, setDeleteError] = useState(false);
+  const [liked, setLiked] = useState(node.likedByMe);
+  const [likeCount, setLikeCount] = useState(node.likeCount);
+  const [likeBusy, setLikeBusy] = useState(false);
+  useEffect(() => {
+    setLiked(node.likedByMe);
+    setLikeCount(node.likeCount);
+  }, [node.likedByMe, node.likeCount]);
+
+  async function toggleLike() {
+    if (likeBusy) return;
+    const nextLiked = !liked;
+    setLikeBusy(true);
+    setLiked(nextLiked); // iyimser güncelleme; hata olursa geri alınır
+    setLikeCount((count) => Math.max(0, count + (nextLiked ? 1 : -1)));
+    try {
+      const response = await fetch("/api/comments/like", {
+        method: nextLiked ? "POST" : "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: node.id }),
+      });
+      if (!response.ok) throw new Error();
+      const data = (await response.json()) as { likeCount?: number };
+      if (typeof data.likeCount === "number") setLikeCount(data.likeCount);
+    } catch {
+      setLiked(!nextLiked);
+      setLikeCount((count) => Math.max(0, count + (nextLiked ? -1 : 1)));
+    } finally {
+      setLikeBusy(false);
+    }
+  }
+
+  const [editing, setEditing] = useState(false);
+  const [editText, setEditText] = useState(node.body);
+  const [editSpoiler, setEditSpoiler] = useState(node.isSpoiler);
+  const [editError, setEditError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  async function saveEdit() {
+    setSaving(true);
+    setEditError(null);
+    try {
+      const response = await fetch("/api/comments", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: node.id, body: editText, isSpoiler: editSpoiler }),
+      });
+      if (!response.ok) {
+        const data = (await response.json().catch(() => ({}))) as { error?: string };
+        setEditError((data.error && ERRORS[data.error]) || GENERIC_ERROR);
+        return;
+      }
+      setEditing(false);
+      onChanged();
+    } catch {
+      setEditError("Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.");
+    } finally {
+      setSaving(false);
+    }
+  }
 
   async function remove() {
     setDeleteError(false);
@@ -248,7 +308,56 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
             </span>
           </header>
 
-          {hidden ? (
+          {editing ? (
+            <div className="mt-1 flex flex-col gap-2">
+              <label className="sr-only" htmlFor={`edit-${node.id}`}>
+                Yorumu düzenle
+              </label>
+              <textarea
+                id={`edit-${node.id}`}
+                value={editText}
+                onChange={(event) => setEditText(event.target.value)}
+                rows={3}
+                className="w-full resize-y rounded-xl border border-line bg-surface p-3 text-fg outline-none focus:border-accent"
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="flex min-h-11 items-center gap-2 text-sm">
+                  <input type="checkbox" checked={editSpoiler} onChange={(event) => setEditSpoiler(event.target.checked)} className="size-5 accent-[var(--accent)]" />
+                  Spoiler içeriyor
+                </label>
+                <span className={cn("text-xs tabular-nums", editText.length > COMMENT_MAX_LENGTH ? "text-danger" : "text-muted")}>
+                  {editText.length} / {COMMENT_MAX_LENGTH}
+                </span>
+              </div>
+              {editError ? (
+                <p role="alert" className="text-sm text-danger">
+                  {editError}
+                </p>
+              ) : null}
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={saving || editText.trim().length === 0 || editText.length > COMMENT_MAX_LENGTH}
+                  onClick={() => void saveEdit()}
+                  className="h-11 rounded-full bg-accent px-6 font-semibold text-accent-fg disabled:opacity-50"
+                >
+                  {saving ? "Kaydediliyor…" : "Kaydet"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditing(false);
+                    setEditError(null);
+                    setEditText(node.body);
+                    setEditSpoiler(node.isSpoiler);
+                  }}
+                  className="h-11 rounded-full bg-surface-2 px-5 font-semibold"
+                >
+                  Vazgeç
+                </button>
+              </div>
+            </div>
+          ) : hidden ? (
             <button
               type="button"
               onClick={() => setRevealed(true)}
@@ -264,6 +373,24 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
             {signedIn ? (
               <button
                 type="button"
+                onClick={() => void toggleLike()}
+                aria-pressed={liked}
+                aria-label={liked ? "Beğeniyi geri al" : "Beğen"}
+                className={cn("flex min-h-11 items-center gap-1 rounded-full px-3 font-semibold", liked ? "text-accent" : "text-muted hover:text-fg")}
+              >
+                <Heart className="size-4" aria-hidden="true" fill={liked ? "currentColor" : "none"} />
+                {likeCount > 0 ? <span className="tabular-nums">{likeCount}</span> : null}
+              </button>
+            ) : likeCount > 0 ? (
+              <span className="flex min-h-11 items-center gap-1 px-3 text-muted">
+                <Heart className="size-4" aria-hidden="true" />
+                <span className="tabular-nums">{likeCount}</span>
+                <span className="sr-only">beğeni</span>
+              </span>
+            ) : null}
+            {signedIn ? (
+              <button
+                type="button"
                 onClick={() => setReplyingTo(replyingTo === node.id ? null : node.id)}
                 className="min-h-11 rounded-full px-3 font-semibold text-muted hover:text-fg"
               >
@@ -271,6 +398,11 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
               </button>
             ) : null}
             {!node.mine && signedIn ? <ReportButton targetType="comment" targetId={node.id} /> : null}
+            {node.mine && !editing ? (
+              <button type="button" onClick={() => setEditing(true)} className="min-h-11 rounded-full px-3 font-semibold text-muted hover:text-fg">
+                Düzenle
+              </button>
+            ) : null}
             {node.mine ? (
               confirmingDelete ? (
                 <>

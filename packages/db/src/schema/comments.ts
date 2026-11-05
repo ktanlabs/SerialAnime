@@ -1,4 +1,4 @@
-import { type AnyPgColumn, boolean, index, integer, pgTable, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { type AnyPgColumn, boolean, index, integer, pgTable, primaryKey, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { user } from "./auth";
 import { anime } from "./catalog";
 
@@ -32,4 +32,19 @@ export const comment = pgTable(
     index("comments_parent_idx").on(table.parentId),
     index("comments_user_created_idx").on(table.userId, table.createdAt),
   ],
+);
+
+/** Yorum beğenisi: bir kullanıcı bir yorumu en fazla bir kez beğenebilir (birleşik birincil anahtar). */
+export const commentLike = pgTable(
+  "comment_likes",
+  {
+    commentId: uuid("comment_id")
+      .notNull()
+      .references(() => comment.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.commentId, table.userId] })],
 );

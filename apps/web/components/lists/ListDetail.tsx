@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { moveItem } from "@serialanime/shared";
+import { ListAddAnime } from "@/components/lists/ListAddAnime";
 import { EditableListItem, ListItemRow } from "@/components/lists/ListItemRow";
 
 interface ListDetailProps {
@@ -49,16 +50,18 @@ export function ListDetail({ listId, editable, initialItems }: ListDetailProps) 
     }
   }
 
-  if (items.length === 0) {
-    return <p className="rounded-card border border-dashed border-line bg-surface p-4 text-sm text-muted">Bu liste henüz boş.</p>;
-  }
-
   return (
     <div className="flex flex-col gap-3">
+      {editable ? (
+        <ListAddAnime listId={listId} existingIds={items.map((item) => item.id)} onAdded={(item) => setItems((current) => [...current, item])} />
+      ) : null}
       {error ? (
         <p role="alert" className="text-sm text-danger">
           {error}
         </p>
+      ) : null}
+      {items.length === 0 ? (
+        <p className="rounded-card border border-dashed border-line bg-surface p-4 text-sm text-muted">Bu liste henüz boş.</p>
       ) : null}
       <ul className="flex flex-col gap-2">
         {items.map((item, index) => (

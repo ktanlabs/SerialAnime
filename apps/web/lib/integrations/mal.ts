@@ -8,6 +8,8 @@ import "server-only";
  * haber vermeden değiştirebilir; dağıtımdan önce aynı sayfa tekrar kontrol edilmeli.
  */
 
+import type { MalListEntry } from "@serialanime/shared";
+
 const AUTHORIZE_URL = "https://myanimelist.net/v1/oauth2/authorize";
 const TOKEN_URL = "https://myanimelist.net/v1/oauth2/token";
 const API_BASE = "https://api.myanimelist.net/v2";
@@ -91,5 +93,49 @@ export async function fetchMalProfile(accessToken: string): Promise<MalProfile |
     return { id: String(data.id), name: data.name };
   } catch {
     return null;
+  }
+}
+
+/** Süresi dolan erişim belirtecini yenileme belirteciyle yeniler. */
+export async function refreshAccessToken(refreshToken: string): Promise<MalTokenResult> {
+  const body = new URLSearchParams({ client_id: requireClientId(), grant_type: "refresh_token", refresh_token: refreshToken });
+  const secret = process.env.MAL_CLIENT_SECRET;
+  if (secret) body.set("client_secret", secret);
+  try {
+    const response = await fetch(TOKEN_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body,
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!response.ok) return { ok: false };
+    return { ok: true, value: (await response.json()) as TokenResponse };
+  } catch {
+    return { ok: false };
+  }
+}
+
+export type MalListPageResult =
+  | { ok: true; entries: MalListEntry[]; hasNext: boolean }
+  | { ok: false; status: number | null };
+
+/** Kendi liste sayfası (en fazla 1000 kayıt). `status: 401` → belirteç geçersiz/süresi dolmuş. */
+export async function fetchMalAnimeListPage(accessToken: string, offset: number): Promise<MalListPageResult> {
+  const url = new URL(`${API_BASE}/users/@me/animelist`);
+  url.searchParams.set("fields", "list_status");
+  url.searchParams.set("limit", "1000");
+  url.searchParams.set("offset", String(offset));
+  url.searchParams.set("nsfw", "true");
+  try {
+    const response = await fetch(url, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      signal: AbortSignal.timeout(20_000),
+      cache: "no-store",
+    });
+    if (!response.ok) return { ok: false, status: response.status };
+    const data = (await response.json()) as { data?: MalListEntry[]; paging?: { next?: string } };
+    return { ok: true, entries: Array.isArray(data.data) ? data.data : [], hasNext: Boolean(data.paging?.next) };
+  } catch {
+    return { ok: false, status: null };
   }
 }

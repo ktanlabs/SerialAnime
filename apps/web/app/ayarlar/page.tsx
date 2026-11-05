@@ -3,6 +3,7 @@ import { PhasePlaceholder } from "@/components/ui/PhasePlaceholder";
 import { AdultContentSetting } from "@/components/settings/AdultContentSetting";
 import { MalConnection } from "@/components/settings/MalConnection";
 import { PlayerPreferences } from "@/components/settings/PlayerPreferences";
+import { SessionManager } from "@/components/settings/SessionManager";
 import { WrappedVisibilityToggle } from "@/components/settings/WrappedVisibilityToggle";
 import { PrivacyToggle } from "@/components/social/PrivacyToggle";
 import { ThemePicker } from "@/components/theme/ThemePicker";
@@ -101,12 +102,19 @@ export default async function SettingsPage({ searchParams }: PageProps) {
               <MalConnection initialLink={malLink} />
             </div>
           </section>
+
+          <section className="rounded-card border border-line bg-surface p-5">
+            <h2 className="font-display text-lg font-semibold">Oturumlar</h2>
+            <div className="mt-3">
+              <SessionManager />
+            </div>
+          </section>
         </>
       ) : null}
 
       <PhasePlaceholder
         title="Hesap ve bildirim ayarları"
-        description="E-posta, şifre, oturum yönetimi ve bildirim tercihleri."
+        description="E-posta, şifre ve bildirim tercihleri."
         phase={7}
       />
     </div>

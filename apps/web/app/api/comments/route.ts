@@ -1,6 +1,6 @@
 import { validateCommentBody } from "@serialanime/shared";
 import { findViewableAnime } from "@/lib/catalog/catalog";
-import { createComment, listComments, softDeleteOwnComment } from "@/lib/community/comments";
+import { createComment, editOwnComment, listComments, softDeleteOwnComment } from "@/lib/community/comments";
 import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/core/http";
 import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
@@ -76,4 +76,23 @@ export async function DELETE(request: Request) {
 
   const deleted = await softDeleteOwnComment(user.id, id);
   return deleted ? jsonOk({ ok: true }) : jsonError("not_found", 404);
+}
+
+/** `{ id, body, isSpoiler? }` — kendi yorumunu düzenler. */
+export async function PATCH(request: Request) {
+  const user = await sessionUserFromHeaders(request.headers);
+  if (!user) return jsonError("unauthorized", 401);
+  if (user.muted) return jsonError("muted", 403);
+
+  const body = await readJsonObject(request);
+  if (!body || typeof body.id !== "string" || !UUID_RE.test(body.id) || typeof body.body !== "string") {
+    return jsonError("invalid_body", 400);
+  }
+  if (body.isSpoiler !== undefined && typeof body.isSpoiler !== "boolean") return jsonError("invalid_body", 400);
+
+  const text = validateCommentBody(body.body);
+  if (!text.ok) return jsonError(`comment_${text.error}`, 400);
+
+  const result = await editOwnComment(user.id, body.id, text.value, body.isSpoiler === true);
+  return result.ok ? jsonOk({ editedAt: result.editedAt }) : jsonError(result.error, 404);
 }

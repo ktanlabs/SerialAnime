@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Bookmark, Heart, MessageCircle, Repeat2, Trash2 } from "lucide-react";
-import { applyOptimisticDelta, relativeTimeTr } from "@serialanime/shared";
+import { Bookmark, Heart, MessageCircle, Pencil, Repeat2, Trash2 } from "lucide-react";
+import { POST_MAX_LENGTH, applyOptimisticDelta, relativeTimeTr } from "@serialanime/shared";
 import { ReportButton } from "@/components/moderation/ReportButton";
 import type { PostDto } from "@/lib/community/posts";
 import { cn } from "@/lib/core/cn";
@@ -35,6 +35,9 @@ export function PostCard({ post, mine, onDeleted, linkToThread = true }: PostCar
   const [state, setState] = useState(post);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(post.body);
+  const [saving, setSaving] = useState(false);
 
   const original = state.repostOf;
   const display = original ?? state;
@@ -79,6 +82,80 @@ export function PostCard({ post, mine, onDeleted, linkToThread = true }: PostCar
     }
   }
 
+  async function saveEdit() {
+    setSaving(true);
+    setError(null);
+    try {
+      const response = await fetch(`/api/posts/${state.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ body: draft }),
+      });
+      if (!response.ok) {
+        const data = (await response.json().catch(() => ({}))) as { error?: string };
+        setError(
+          data.error === "post_empty"
+            ? "Gönderi boş olamaz."
+            : data.error === "post_too_long"
+              ? `Gönderi en fazla ${POST_MAX_LENGTH} karakter olabilir.`
+              : data.error === "muted"
+                ? "Hesabın susturulduğu için düzenleyemezsin."
+                : "Kaydedilemedi. Tekrar dene.",
+        );
+        return;
+      }
+      const data = (await response.json()) as { body: string; editedAt: string };
+      setState((s) => ({ ...s, body: data.body, editedAt: data.editedAt }));
+      setEditing(false);
+    } catch {
+      setError("Bağlantı kurulamadı. Tekrar dene.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const editor = (
+    <div className="flex flex-col gap-2">
+      <span className="text-sm font-semibold">@{display.author.username ?? "kullanıcı"}</span>
+      <label className="sr-only" htmlFor={`edit-post-${state.id}`}>
+        Gönderiyi düzenle
+      </label>
+      <textarea
+        id={`edit-post-${state.id}`}
+        value={draft}
+        onChange={(event) => setDraft(event.target.value)}
+        rows={4}
+        className="w-full resize-y rounded-xl border border-line bg-surface-2 p-3 text-base text-fg outline-none focus:border-accent"
+      />
+      <div className="flex items-center justify-between gap-2">
+        <span className={cn("text-xs tabular-nums", Array.from(draft).length > POST_MAX_LENGTH ? "text-danger" : "text-muted")}>
+          {Array.from(draft).length} / {POST_MAX_LENGTH}
+        </span>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setEditing(false);
+              setDraft(state.body);
+              setError(null);
+            }}
+            className="h-11 rounded-full bg-surface-2 px-5 text-sm font-semibold"
+          >
+            Vazgeç
+          </button>
+          <button
+            type="button"
+            disabled={saving || draft.trim().length === 0 || Array.from(draft).length > POST_MAX_LENGTH}
+            onClick={() => void saveEdit()}
+            className="h-11 rounded-full bg-accent px-5 text-sm font-semibold text-accent-fg disabled:opacity-50"
+          >
+            {saving ? "Kaydediliyor…" : "Kaydet"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
   const header = (
     <>
       {state.repostOf ? (
@@ -90,6 +167,7 @@ export function PostCard({ post, mine, onDeleted, linkToThread = true }: PostCar
       <div className="flex items-baseline gap-2 text-sm">
         <span className="font-semibold">@{display.author.username ?? "kullanıcı"}</span>
         <span className="text-xs text-muted">{isClient ? relativeTimeTr(display.createdAt) : ""}</span>
+        {display.editedAt ? <span className="text-xs text-muted">· düzenlendi</span> : null}
       </div>
 
       <p className="mt-1 whitespace-pre-line break-words text-[0.95rem] leading-relaxed">{display.body}</p>
@@ -98,7 +176,9 @@ export function PostCard({ post, mine, onDeleted, linkToThread = true }: PostCar
 
   const body = (
     <article className="rounded-card border border-line bg-surface p-4">
-      {linkToThread ? (
+      {editing ? (
+        editor
+      ) : linkToThread ? (
         <Link href={`/topluluk/gonderi/${display.id}`} className="block">
           {header}
         </Link>
@@ -135,6 +215,20 @@ export function PostCard({ post, mine, onDeleted, linkToThread = true }: PostCar
         </button>
 
         {!mine ? <ReportButton targetType="post" targetId={display.id} /> : null}
+
+        {mine && !state.repostOf && !editing ? (
+          <button
+            type="button"
+            onClick={() => {
+              setDraft(state.body);
+              setEditing(true);
+            }}
+            className="grid size-9 place-items-center rounded-full"
+            aria-label="Gönderiyi düzenle"
+          >
+            <Pencil className="size-[18px]" aria-hidden="true" />
+          </button>
+        ) : null}
 
         {mine && !state.repostOf ? (
           confirmingDelete ? (

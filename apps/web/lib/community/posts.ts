@@ -348,6 +348,44 @@ export async function softDeleteOwnPost(userId: string, postId: string): Promise
   return rows.length > 0;
 }
 
+export type EditPostResult = { ok: true; editedAt: string } | { ok: false; error: "not_found" };
+
+/**
+ * Kendi gönderisini düzenler (yeniden paylaşımlar düzenlenemez). `editedAt` işaretlenir. Bahsetmeler güncellenir:
+ * kaldırılanların kaydı silinir, YENİ eklenenlere bildirim gider (zaten bildirim alanlara tekrar gitmez).
+ */
+export async function editOwnPost(userId: string, postId: string, body: string): Promise<EditPostResult> {
+  const [updated] = await db
+    .update(schema.post)
+    .set({ body, editedAt: sql`now()` })
+    .where(and(eq(schema.post.id, postId), eq(schema.post.authorId, userId), isNull(schema.post.deletedAt), isNull(schema.post.repostOfId)))
+    .returning({ editedAt: schema.post.editedAt });
+  if (!updated?.editedAt) return { ok: false, error: "not_found" };
+
+  const usernames = extractMentions(body);
+  const mentioned = usernames.length
+    ? await db.select({ id: schema.user.id }).from(schema.user).where(inArray(schema.user.username, usernames))
+    : [];
+  const currentIds = new Set(mentioned.map((row) => row.id));
+  const existing = await db.select({ id: schema.postMention.mentionedUserId }).from(schema.postMention).where(eq(schema.postMention.postId, postId));
+  const existingIds = new Set(existing.map((row) => row.id));
+
+  const removed = [...existingIds].filter((id) => !currentIds.has(id));
+  if (removed.length > 0) {
+    await db.delete(schema.postMention).where(and(eq(schema.postMention.postId, postId), inArray(schema.postMention.mentionedUserId, removed)));
+  }
+  await Promise.all(
+    [...currentIds]
+      .filter((id) => !existingIds.has(id))
+      .map(async (id) => {
+        await db.insert(schema.postMention).values({ postId, mentionedUserId: id }).onConflictDoNothing();
+        await createNotification({ userId: id, type: "mention", actorId: userId, targetType: "post", targetId: postId });
+      }),
+  );
+
+  return { ok: true, editedAt: updated.editedAt.toISOString() };
+}
+
 export type ToggleResult = { ok: true } | { ok: false; error: "not_found" };
 
 async function assertPostExists(postId: string): Promise<boolean> {
