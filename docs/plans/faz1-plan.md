@@ -17,10 +17,11 @@ Durum: ✅ yazıldı ve çalıştırıldı · 🟡 yazıldı, henüz çalıştı
 | Oturuma duyarlı profil özeti ve çıkış | 🟡 | |
 | 18+ tercih ayarı (yalnızca doğrulanmış yetişkin, sunucu uç noktası) | 🟡 | |
 | Passkey | ⬜ | Paket/API doğrulaması gerekli |
-| Google / Discord girişi (+ doğum tarihi tamamlama adımı) | ⬜ | Sosyal girişte doğum tarihi yok → tamamlama ekranı şart |
+| Google ile giriş + hesap tamamlama kapısı (`/hesabi-tamamla`; yaş kapısı atlanamaz) | 🟡 | ADR 0017; Google Cloud'da OAuth istemcisi gerekir |
+| Geçiş anahtarı (passkey) ekleme/silme/ile giriş | 🟡 | `@better-auth/passkey`; şema alanları doğrulanmadı |
 | Görünmez Turnstile | ⬜ | |
-| Redis oran sınırı | ⬜ | |
+| Redis (Upstash) istek sınırı: arama 60/dk; Redis yoksa bellek içi | 🟡 | `lib/system/rate-limit.ts`; giriş sınırı Better Auth'ta |
 | Favori türler adımı | ⬜ | Katalog (Faz 2) gelince |
-| Açık oturum/cihaz yönetimi (Ayarlar → Oturumlar: listele, tek tek ya da toplu kapat; IP gösterilmez) | 🟡 | Better Auth `listSessions`/`revokeSession`/`revokeOtherSessions`; tarayıcıda doğrulanmadı. E-posta/şifre değişimi ⬜ |
+| Açık oturum/cihaz yönetimi (Ayarlar → Oturumlar: listele, tek tek ya da toplu kapat; IP gösterilmez) | 🟡 | Better Auth `listSessions`/`revokeSession`/`revokeOtherSessions`; tarayıcıda doğrulanmadı. Şifre değiştirme (Ayarlar → Şifre; mevcut şifre + politika + sızıntı kontrolü, diğer oturumlar kapanır) 🟡; e-posta değiştirme (Ayarlar → E-posta; iki aşamalı: mevcut adrese onay, yeni adrese doğrulama; Better Auth `changeEmail`) 🟡 |
 | Asgari yasal sayfalar (metinler avukat incelemesi sonrası) | ⬜ | Şimdilik "yakında" sayfaları, noindex |
 | Playwright e2e + axe (kayıt/giriş akışları) | ⬜ | |

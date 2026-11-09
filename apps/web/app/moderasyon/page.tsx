@@ -3,7 +3,9 @@ import Link from "next/link";
 import { MODERATION_ENTRY_PERMISSIONS, hasAnyPermission, hasPermission, type Permission } from "@serialanime/shared";
 import { AuditLogList } from "@/components/admin/AuditLogList";
 import { BugReportQueue } from "@/components/admin/BugReportQueue";
+import { AnnouncementManager } from "@/components/admin/AnnouncementManager";
 import { DmcaQueue } from "@/components/admin/DmcaQueue";
+import { FlagManager } from "@/components/admin/FlagManager";
 import { ReleasePublisher } from "@/components/admin/ReleasePublisher";
 import { RoleManager } from "@/components/admin/RoleManager";
 import { SanctionForm } from "@/components/admin/SanctionForm";
@@ -86,6 +88,25 @@ export default async function ModerationPage() {
       {can("roles.manage") ? (
         <Section title="Roller">
           <RoleManager />
+        </Section>
+      ) : null}
+
+      {can("flags.edit") ? (
+        <>
+          <Section title="Özellik bayrakları (acil kapatma)">
+            <FlagManager />
+          </Section>
+          <Section title="Duyuru çubuğu">
+            <AnnouncementManager />
+          </Section>
+        </>
+      ) : null}
+
+      {can("blog.publish") ? (
+        <Section title="Blog">
+          <Link href="/blog/yonetim" className="font-semibold text-accent">
+            Blog yönetimine git
+          </Link>
         </Section>
       ) : null}
 

@@ -41,7 +41,11 @@ export async function sessionUserFromHeaders(requestHeaders: Headers): Promise<S
     birthDate?: string;
     adultContentEnabled?: boolean;
     isPrivate?: boolean;
+    onboardingCompleted?: boolean;
   };
+
+  // Google ile gelip doğum tarihi/kullanıcı adını henüz vermemiş hesap: platformda kimliksiz sayılır (yaş kapısı).
+  if (user.onboardingCompleted === false) return null;
 
   const enforcement = await getEnforcementState(user.id).catch(() => ({ muted: false, banned: false }));
   if (enforcement.banned) return null;

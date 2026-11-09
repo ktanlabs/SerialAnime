@@ -1,0 +1,329 @@
+import "server-only";
+
+import { and, asc, count, db, eq, gte, inArray, isNull, schema, sql } from "@serialanime/db";
+import { calculateAge, canSendDirectMessage, fromB64, parseEnvelope } from "@serialanime/shared";
+import { isBlockedEitherWay } from "@/lib/community/social";
+
+/**
+ * Şifreli mesajlaşma taşımacılığı. Sunucu YALNIZCA şifreli zarfı (`ciphertext`) ve herkese açık cihaz anahtarlarını görür;
+ * içerik çözülemez (bkz. packages/shared/src/e2ee-v1.ts, ADR 0018). Burada kriptografi YOKTUR: yalnızca izin, sıralama ve saklama.
+ */
+export const MAX_ACTIVE_DEVICES = 5;
+const PENDING_MESSAGE_LIMIT = 3;
+const MESSAGES_PER_MINUTE = 30;
+const PAGE_SIZE = 100;
+
+const toDateString = (value: unknown): string => (typeof value === "string" ? value : new Date(value as Date).toISOString().slice(0, 10));
+
+/* ---------------- cihazlar ---------------- */
+
+export interface DeviceInfo {
+  deviceId: string;
+  userId: string;
+  publicKey: string;
+  label: string | null;
+  createdAt: string;
+  revoked: boolean;
+}
+
+function toDeviceInfo(row: typeof schema.device.$inferSelect): DeviceInfo {
+  return {
+    deviceId: row.id,
+    userId: row.userId,
+    publicKey: row.identityKeyPublic,
+    label: row.label,
+    createdAt: row.createdAt.toISOString(),
+    revoked: row.revokedAt !== null,
+  };
+}
+
+export async function listActiveDevices(userId: string): Promise<DeviceInfo[]> {
+  const rows = await db.select().from(schema.device).where(and(eq(schema.device.userId, userId), isNull(schema.device.revokedAt))).orderBy(asc(schema.device.createdAt));
+  return rows.map(toDeviceInfo);
+}
+
+/** İptal edilmiş cihazlar DAHİL: eski mesajların gönderenini doğrulamak için açık anahtar gerekir. */
+export async function listDevicesByIds(ids: string[]): Promise<DeviceInfo[]> {
+  if (ids.length === 0) return [];
+  const rows = await db.select().from(schema.device).where(inArray(schema.device.id, ids.slice(0, 50)));
+  return rows.map(toDeviceInfo);
+}
+
+export type RegisterDeviceResult = { ok: true; deviceId: string } | { ok: false; error: "invalid_key" | "too_many_devices" };
+
+export async function registerDevice(userId: string, publicKey: string, label: string | null): Promise<RegisterDeviceResult> {
+  let valid = false;
+  try {
+    valid = /^[A-Za-z0-9+/]+={0,2}$/.test(publicKey) && fromB64(publicKey).length === 32;
+  } catch {
+    valid = false;
+  }
+  if (!valid) return { ok: false, error: "invalid_key" };
+
+  const active = await listActiveDevices(userId);
+  const same = active.find((device) => device.publicKey === publicKey);
+  if (same) return { ok: true, deviceId: same.deviceId };
+  if (active.length >= MAX_ACTIVE_DEVICES) return { ok: false, error: "too_many_devices" };
+
+  const [created] = await db
+    .insert(schema.device)
+    .values({ userId, identityKeyPublic: publicKey, label: label?.trim().slice(0, 60) || null })
+    .returning({ id: schema.device.id });
+  return created ? { ok: true, deviceId: created.id } : { ok: false, error: "invalid_key" };
+}
+
+export async function revokeDevice(userId: string, deviceId: string): Promise<boolean> {
+  const rows = await db
+    .update(schema.device)
+    .set({ revokedAt: sql`now()` })
+    .where(and(eq(schema.device.id, deviceId), eq(schema.device.userId, userId), isNull(schema.device.revokedAt)))
+    .returning({ id: schema.device.id });
+  return rows.length > 0;
+}
+
+/* ---------------- izinler ---------------- */
+
+export type DirectMessagePermission = "allowed" | "as_request" | "blocked" | "age_restricted" | "not_found";
+
+/**
+ * Kim kime yazabilir: engel/gizlilik/takip kuralı (`canSendDirectMessage`) + ÇOCUK GÜVENLİĞİ kuralı: 18 yaşından küçük ile
+ * yetişkin hesap arasında mesajlaşma YOKTUR (uçtan uca şifreli olduğu için içerik moderasyonu yapılamaz; bu kural tek yerde,
+ * gevşetilecekse burada değiştirilir).
+ */
+export async function directMessagePermission(senderId: string, recipientId: string): Promise<DirectMessagePermission> {
+  if (senderId === recipientId) return "not_found";
+  const rows = await db
+    .select({ id: schema.user.id, birthDate: schema.user.birthDate, isPrivate: schema.user.isPrivate })
+    .from(schema.user)
+    .where(inArray(schema.user.id, [senderId, recipientId]));
+  const sender = rows.find((row) => row.id === senderId);
+  const recipient = rows.find((row) => row.id === recipientId);
+  if (!sender || !recipient) return "not_found";
+
+  const senderMinor = calculateAge(toDateString(sender.birthDate)) < 18;
+  const recipientMinor = calculateAge(toDateString(recipient.birthDate)) < 18;
+  if (senderMinor !== recipientMinor) return "age_restricted";
+
+  const [edge] = await db
+    .select({ followerId: schema.follow.followerId })
+    .from(schema.follow)
+    .where(and(eq(schema.follow.followerId, senderId), eq(schema.follow.followingId, recipientId)))
+    .limit(1);
+  const blocked = await isBlockedEitherWay(senderId, recipientId);
+
+  return canSendDirectMessage({
+    recipientIsPrivate: Boolean(recipient.isPrivate),
+    senderFollowsRecipient: Boolean(edge),
+    recipientBlockedSender: blocked,
+    senderBlockedRecipient: false,
+  });
+}
+
+/* ---------------- konuşmalar ---------------- */
+
+export interface ConversationSummary {
+  id: string;
+  peer: { id: string; username: string | null };
+  /** Bu kullanıcı için bekleyen istek mi (karşı taraf başlattı, henüz kabul edilmedi)? */
+  isRequest: boolean;
+  unread: number;
+  lastAt: string;
+}
+
+export async function listConversations(userId: string): Promise<ConversationSummary[]> {
+  const mine = await db
+    .select({ conversationId: schema.conversationMember.conversationId, pending: schema.conversationMember.pending, lastReadSeq: schema.conversationMember.lastReadSeq })
+    .from(schema.conversationMember)
+    .where(eq(schema.conversationMember.userId, userId))
+    .limit(100);
+  if (mine.length === 0) return [];
+  const ids = mine.map((row) => row.conversationId);
+
+  const peers = await db
+    .select({ conversationId: schema.conversationMember.conversationId, id: schema.user.id, username: schema.user.username })
+    .from(schema.conversationMember)
+    .innerJoin(schema.user, eq(schema.conversationMember.userId, schema.user.id))
+    .where(and(inArray(schema.conversationMember.conversationId, ids), sql`${schema.conversationMember.userId} <> ${userId}`));
+  const lastRows = await db
+    .select({ conversationId: schema.message.conversationId, lastAt: sql<string>`max(${schema.message.createdAt})` })
+    .from(schema.message)
+    .where(and(inArray(schema.message.conversationId, ids), isNull(schema.message.deletedAt)))
+    .groupBy(schema.message.conversationId);
+
+  const items = await Promise.all(
+    mine.map(async (row) => {
+      const [unread] = await db
+        .select({ n: count() })
+        .from(schema.message)
+        .where(
+          and(
+            eq(schema.message.conversationId, row.conversationId),
+            sql`${schema.message.senderId} <> ${userId}`,
+            gte(schema.message.seq, row.lastReadSeq + 1),
+            isNull(schema.message.deletedAt),
+          ),
+        );
+      const peer = peers.find((candidate) => candidate.conversationId === row.conversationId);
+      const last = lastRows.find((candidate) => candidate.conversationId === row.conversationId);
+      return {
+        id: row.conversationId,
+        peer: { id: peer?.id ?? "", username: peer?.username ?? null },
+        isRequest: row.pending,
+        unread: unread?.n ?? 0,
+        lastAt: last?.lastAt ? new Date(last.lastAt).toISOString() : new Date(0).toISOString(),
+      };
+    }),
+  );
+  return items.sort((a, b) => b.lastAt.localeCompare(a.lastAt));
+}
+
+export type StartConversationResult =
+  | { ok: true; conversationId: string; asRequest: boolean }
+  | { ok: false; error: "blocked" | "age_restricted" | "not_found" };
+
+export async function startConversation(senderId: string, recipientId: string): Promise<StartConversationResult> {
+  const permission = await directMessagePermission(senderId, recipientId);
+  if (permission === "blocked" || permission === "age_restricted" || permission === "not_found") return { ok: false, error: permission };
+
+  const mine = db.select({ id: schema.conversationMember.conversationId }).from(schema.conversationMember).where(eq(schema.conversationMember.userId, senderId));
+  const [existing] = await db
+    .select({ id: schema.conversationMember.conversationId })
+    .from(schema.conversationMember)
+    .innerJoin(schema.conversation, eq(schema.conversationMember.conversationId, schema.conversation.id))
+    .where(and(eq(schema.conversationMember.userId, recipientId), inArray(schema.conversationMember.conversationId, mine), eq(schema.conversation.isGroup, false)))
+    .limit(1);
+  if (existing) return { ok: true, conversationId: existing.id, asRequest: false };
+
+  const [created] = await db.insert(schema.conversation).values({}).returning({ id: schema.conversation.id });
+  if (!created) return { ok: false, error: "not_found" };
+  const asRequest = permission === "as_request";
+  await db.insert(schema.conversationMember).values([
+    { conversationId: created.id, userId: senderId, pending: false },
+    { conversationId: created.id, userId: recipientId, pending: asRequest },
+  ]);
+  return { ok: true, conversationId: created.id, asRequest };
+}
+
+export interface ConversationDetail {
+  id: string;
+  peer: { id: string; username: string | null };
+  isRequest: boolean;
+  peerPending: boolean;
+  lastReadSeq: number;
+}
+
+export async function getConversationFor(userId: string, conversationId: string): Promise<ConversationDetail | null> {
+  const members = await db
+    .select({ userId: schema.conversationMember.userId, pending: schema.conversationMember.pending, lastReadSeq: schema.conversationMember.lastReadSeq, username: schema.user.username })
+    .from(schema.conversationMember)
+    .innerJoin(schema.user, eq(schema.conversationMember.userId, schema.user.id))
+    .where(eq(schema.conversationMember.conversationId, conversationId));
+  const me = members.find((member) => member.userId === userId);
+  const peer = members.find((member) => member.userId !== userId);
+  if (!me || !peer) return null;
+  return { id: conversationId, peer: { id: peer.userId, username: peer.username }, isRequest: me.pending, peerPending: peer.pending, lastReadSeq: me.lastReadSeq };
+}
+
+export interface MessageRow {
+  id: string;
+  seq: number;
+  senderId: string;
+  ciphertext: string;
+  createdAt: string;
+}
+
+export async function listMessages(userId: string, conversationId: string, afterSeq: number): Promise<MessageRow[] | null> {
+  if (!(await getConversationFor(userId, conversationId))) return null;
+  const rows = await db
+    .select()
+    .from(schema.message)
+    .where(and(eq(schema.message.conversationId, conversationId), gte(schema.message.seq, afterSeq + 1), isNull(schema.message.deletedAt)))
+    .orderBy(asc(schema.message.seq))
+    .limit(PAGE_SIZE);
+  return rows.map((row) => ({ id: row.id, seq: row.seq, senderId: row.senderId, ciphertext: row.ciphertext, createdAt: row.createdAt.toISOString() }));
+}
+
+export type SendMessageResult =
+  | { ok: true; seq: number }
+  | { ok: false; error: "not_found" | "blocked" | "age_restricted" | "invalid_envelope" | "request_pending" | "rate_limited" | "insert_failed" };
+
+export async function sendMessage(senderId: string, conversationId: string, ciphertext: string): Promise<SendMessageResult> {
+  const conversation = await getConversationFor(senderId, conversationId);
+  if (!conversation) return { ok: false, error: "not_found" };
+
+  const permission = await directMessagePermission(senderId, conversation.peer.id);
+  if (permission === "blocked" || permission === "age_restricted") return { ok: false, error: permission };
+
+  /* Zarf biçimi + cihaz sahipliği (gönderen cihaz kimliği taklit edilemez; sarmalar yalnızca iki tarafın etkin cihazlarına). */
+  const parsed = parseEnvelope(ciphertext);
+  if (!parsed.ok) return { ok: false, error: "invalid_envelope" };
+  const { envelope } = parsed;
+  const [mineDevices, peerDevices] = await Promise.all([listActiveDevices(senderId), listActiveDevices(conversation.peer.id)]);
+  if (!mineDevices.some((device) => device.deviceId === envelope.s)) return { ok: false, error: "invalid_envelope" };
+  const allowed = new Set([...mineDevices, ...peerDevices].map((device) => device.deviceId));
+  if (!Object.keys(envelope.w).every((id) => allowed.has(id))) return { ok: false, error: "invalid_envelope" };
+
+  /* Kötüye kullanım sınırları. */
+  const [recent] = await db
+    .select({ n: count() })
+    .from(schema.message)
+    .where(and(eq(schema.message.senderId, senderId), sql`${schema.message.createdAt} > now() - interval '1 minute'`));
+  if ((recent?.n ?? 0) >= MESSAGES_PER_MINUTE) return { ok: false, error: "rate_limited" };
+
+  if (conversation.peerPending) {
+    const [sent] = await db
+      .select({ n: count() })
+      .from(schema.message)
+      .where(and(eq(schema.message.conversationId, conversationId), eq(schema.message.senderId, senderId)));
+    if ((sent?.n ?? 0) >= PENDING_MESSAGE_LIMIT) return { ok: false, error: "request_pending" };
+  }
+
+  /* Sıra numarası: konuşma içinde artan; benzersiz indeks yarışta çakışmayı yakalar, birkaç kez denenir. */
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const [last] = await db.select({ seq: sql<number>`coalesce(max(${schema.message.seq}), 0)::int` }).from(schema.message).where(eq(schema.message.conversationId, conversationId));
+    const seq = (last?.seq ?? 0) + 1;
+    try {
+      await db.insert(schema.message).values({ conversationId, senderId, seq, ciphertext });
+      if (conversation.isRequest) {
+        // Bekleyen isteğin alıcısı yanıt verince istek örtük olarak kabul edilir.
+        await db
+          .update(schema.conversationMember)
+          .set({ pending: false })
+          .where(and(eq(schema.conversationMember.conversationId, conversationId), eq(schema.conversationMember.userId, senderId)));
+      }
+      return { ok: true, seq };
+    } catch (error) {
+      if ((error as { code?: string }).code !== "23505") return { ok: false, error: "insert_failed" };
+    }
+  }
+  return { ok: false, error: "insert_failed" };
+}
+
+export async function markRead(userId: string, conversationId: string, seq: number): Promise<boolean> {
+  const rows = await db
+    .update(schema.conversationMember)
+    .set({ lastReadSeq: sql`greatest(${schema.conversationMember.lastReadSeq}, ${seq})` })
+    .where(and(eq(schema.conversationMember.conversationId, conversationId), eq(schema.conversationMember.userId, userId)))
+    .returning({ id: schema.conversationMember.conversationId });
+  return rows.length > 0;
+}
+
+/** İstek alıcısı: kabul → konuşma açılır; reddet → konuşma (ve şifreli mesajlar) silinir. */
+export async function respondToRequest(userId: string, conversationId: string, accept: boolean): Promise<boolean> {
+  const [member] = await db
+    .select({ pending: schema.conversationMember.pending })
+    .from(schema.conversationMember)
+    .where(and(eq(schema.conversationMember.conversationId, conversationId), eq(schema.conversationMember.userId, userId)))
+    .limit(1);
+  if (!member?.pending) return false;
+  if (accept) {
+    await db
+      .update(schema.conversationMember)
+      .set({ pending: false })
+      .where(and(eq(schema.conversationMember.conversationId, conversationId), eq(schema.conversationMember.userId, userId)));
+  } else {
+    await db.delete(schema.conversation).where(eq(schema.conversation.id, conversationId));
+  }
+  return true;
+}
+

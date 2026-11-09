@@ -1,4 +1,4 @@
-import { boolean, index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 /**
  * Better Auth çekirdek tabloları + username eklentisi + SerialAnime alanları.
@@ -27,6 +27,11 @@ export const user = pgTable("user", {
   // SerialAnime — yaş kapısı (Modül 18). Yalnızca doğum tarihi saklanır; yaş aralığı her okumada hesaplanır.
   birthDate: text("birth_date").notNull(), // "YYYY-AA-GG"
   adultContentEnabled: boolean("adult_content_enabled").notNull().default(false),
+  /**
+   * Google ile gelen yeni hesaplar doğum tarihi/kullanıcı adı OLMADAN oluşur: bu bayrak `false` iken hesap platformda
+   * kimliksiz sayılır (`sessionUserFromHeaders`) ve `/hesabi-tamamla` akışı zorunludur. Mevcut e-posta hesapları `true`.
+   */
+  onboardingCompleted: boolean("onboarding_completed").notNull().default(true),
 
   // Sosyal graf (Modül 6). Gizli hesapta gönderiler yalnızca onaylı takipçilere görünür.
   isPrivate: boolean("is_private").notNull().default(false),
@@ -101,4 +106,25 @@ export const verification = pgTable(
       .$onUpdate(() => new Date()),
   },
   (table) => [index("verification_identifier_idx").on(table.identifier)],
+);
+
+/** Geçiş anahtarları (WebAuthn). Alan adları `@better-auth/passkey` eklentisinin beklediği şemadır. */
+export const passkey = pgTable(
+  "passkey",
+  {
+    id: text("id").primaryKey(),
+    name: text("name"),
+    publicKey: text("public_key").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    credentialID: text("credential_id").notNull(),
+    counter: integer("counter").notNull(),
+    deviceType: text("device_type").notNull(),
+    backedUp: boolean("backed_up").notNull(),
+    transports: text("transports"),
+    createdAt: timestamp("created_at", { withTimezone: true }),
+    aaguid: text("aaguid"),
+  },
+  (table) => [index("passkey_user_idx").on(table.userId), index("passkey_credential_idx").on(table.credentialID)],
 );

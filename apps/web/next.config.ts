@@ -31,9 +31,10 @@ const contentSecurityPolicy = [
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob: https:",
   "font-src 'self' data:",
-  `connect-src 'self'${realtimeOrigin ? ` ${realtimeOrigin}` : ""}`,
+  // https: gerekli: hls.js liste/parçaları XHR ile CDN'den çeker (kaynak sunucu CORS'a izin vermeli).
+  `connect-src 'self' https:${realtimeOrigin ? ` ${realtimeOrigin}` : ""}`,
   "frame-src https://www.youtube-nocookie.com",
-  "worker-src 'self'",
+  "worker-src 'self' blob:",
   "manifest-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",

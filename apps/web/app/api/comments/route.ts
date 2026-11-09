@@ -1,6 +1,7 @@
 import { validateCommentBody } from "@serialanime/shared";
 import { findViewableAnime } from "@/lib/catalog/catalog";
 import { createComment, editOwnComment, listComments, softDeleteOwnComment } from "@/lib/community/comments";
+import { isFeatureEnabled } from "@/lib/system/flags";
 import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/core/http";
 import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
@@ -33,6 +34,7 @@ export async function POST(request: Request) {
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return jsonError("unauthorized", 401);
   if (user.muted) return jsonError("muted", 403);
+  if (!(await isFeatureEnabled("comments_enabled"))) return jsonError("feature_disabled", 503);
 
   const body = await readJsonObject(request);
   if (!body) return jsonError("invalid_body", 400);

@@ -27,8 +27,9 @@ Durum: ✅ yazıldı ve çalıştırıldı · 🟡 yazıldı, çalıştırılıp
 | DMCA kabul → eşleşen video kaynaklarını otomatik kapatma (bölüm/anime/video adresi) | 🟡 | `extractDmcaTargets` testli; kayıt silinmez, otomatik geri açılmaz |
 | Video kaynakları: yönetim paneli, lisans belgesi zorunlu, kendi oynatıcı (dosya/HLS/YouTube) | 🟡 | HLS yalnızca Safari/iOS/Android'de yerel; masaüstü için hls.js bekliyor |
 | DMCA karşı bildirim toplama akışı | ⬜ | Hukuki içerik gerektirir |
-| Blog editörü ve Blog Yazarı rolü için yayınlama akışı | ⬜ | |
-| Feature flag'ler, duyurular, XP/görev/market yönetim ekranları | ⬜ | |
+| Blog: yazma/yayınlama (`/blog/yonetim`, `blog.publish`), herkese açık `/blog`, güvenli Markdown alt kümesi | 🟡 | `parseMarkdown` testli; tarayıcıda doğrulanmadı |
+| Özellik bayrakları (kayıt/yorum/gönderi acil kapatma) + duyuru çubuğu yönetimi (Moderasyon Paneli; `flags.edit`) | 🟡 | ADR 0016; tarayıcıda doğrulanmadı |
+| XP/görev/market yönetim ekranları | ⬜ | Bilerek yapılmadı: tanımlar kodda (ADR 0016) |
 | Grup sohbetleri (E2EE kütüphanesine bağlı — Faz 5'in çözülmemiş kısmı) | ⬜ | |
 | Birlikte izleme (Modül 13) | ⬜ | Video kaynağı kararına bağlı (Faz 9) |
 | Playwright e2e: rol matrisi (yetkisiz erişimin reddi), yaptırım uygulaması, `FOUNDER_EMAIL` akışı | ⬜ | |

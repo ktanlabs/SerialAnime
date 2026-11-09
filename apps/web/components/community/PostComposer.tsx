@@ -18,6 +18,7 @@ const ERRORS: Record<string, string> = {
   muted: "Şu an susturulmuş durumdasın, yeni içerik paylaşamazsın.",
   rate_limited: "Çok hızlı paylaşıyorsun. Biraz bekleyip tekrar dene.",
   post_empty: "Gönderi boş olamaz.",
+  feature_disabled: "Gönderi paylaşma şu an geçici olarak kapalı. Daha sonra tekrar dene.",
   post_too_long: `Gönderi en fazla ${POST_MAX_LENGTH} karakter olabilir.`,
   parent_not_found: "Yanıt verdiğin gönderi artık yok.",
   blocked: "Bu kullanıcıyla etkileşim kuramazsın.",

@@ -19,6 +19,7 @@ const ERRORS: Record<string, string> = {
   unauthorized: "Yorum yazmak için giriş yapmalısın.",
   muted: "Şu an susturulmuş durumdasın, yeni içerik paylaşamazsın.",
   rate_limited: "Çok hızlı yorum yazıyorsun. Biraz bekleyip tekrar dene.",
+  feature_disabled: "Yorum yazma şu an geçici olarak kapalı. Daha sonra tekrar dene.",
   comment_empty: "Yorum boş olamaz.",
   comment_too_long: `Yorum en fazla ${COMMENT_MAX_LENGTH} karakter olabilir.`,
   parent_invalid: "Yanıt verdiğin yorum artık yok.",

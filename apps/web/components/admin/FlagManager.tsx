@@ -1,0 +1,76 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+
+interface Flag {
+  key: string;
+  label: string;
+  description: string;
+  enabled: boolean;
+}
+
+/** Acil durum anahtarları. Kapatılan özellik anında (en geç ~15 sn içinde) durur; okuma her zaman açık kalır. */
+export function FlagManager() {
+  const [flags, setFlags] = useState<Flag[] | null>(null);
+  const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    const response = await fetch("/api/admin/flags");
+    const data = (await response.json().catch(() => ({}))) as { flags?: Flag[] };
+    if (!response.ok || !data.flags) {
+      setError("Bayraklar yüklenemedi.");
+      return;
+    }
+    setFlags(data.flags);
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function toggle(flag: Flag) {
+    setBusyKey(flag.key);
+    setError(null);
+    try {
+      const response = await fetch("/api/admin/flags", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key: flag.key, enabled: !flag.enabled }),
+      });
+      if (!response.ok) throw new Error();
+      await load();
+    } catch {
+      setError("Değiştirilemedi. Tekrar dene.");
+    } finally {
+      setBusyKey(null);
+    }
+  }
+
+  if (flags === null) return error ? <p role="alert" className="text-sm text-danger">{error}</p> : <p className="text-sm text-muted">Yükleniyor…</p>;
+
+  return (
+    <div className="flex flex-col gap-2">
+      {flags.map((flag) => (
+        <div key={flag.key} className="flex items-center gap-3 rounded-card bg-surface-2 p-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold">{flag.label}</p>
+            <p className="text-xs text-muted">{flag.description}</p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={flag.enabled}
+            aria-label={`${flag.label}: ${flag.enabled ? "açık" : "kapalı"}`}
+            disabled={busyKey !== null}
+            onClick={() => void toggle(flag)}
+            className={`h-11 shrink-0 rounded-full px-5 text-sm font-semibold disabled:opacity-50 ${flag.enabled ? "bg-accent text-accent-fg" : "bg-surface"}`}
+          >
+            {flag.enabled ? "Açık" : "Kapalı"}
+          </button>
+        </div>
+      ))}
+      {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
+    </div>
+  );
+}

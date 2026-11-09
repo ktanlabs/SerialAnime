@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import type HlsType from "hls.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Maximize, Minimize, Pause, Play, RotateCcw, RotateCw, SkipForward, Subtitles, Volume2, VolumeX } from "lucide-react";
 import { createHtml5Adapter } from "@/lib/player/html5-adapter";
@@ -39,8 +40,8 @@ const buttonClass =
 
 /**
  * Kendi oynatıcımız: HTML5 `<video>` + `PlayerAdapter`. Kaynak-bağımsızdır (dosya ya da HLS); hangi kaynağın
- * gösterileceğine sunucu (`resolveEpisode`) karar verir. HLS, tarayıcı yerel olarak destekliyorsa oynar
- * (Safari/iOS/Android); desteklemeyen tarayıcıda açık bir mesaj gösterilir.
+ * gösterileceğine sunucu (`resolveEpisode`) karar verir. HLS, tarayıcı yerel olarak destekliyorsa yerel oynar
+ * (Safari/iOS/Android); diğer tarayıcılarda hls.js yüklenir; hiçbiri yoksa açık bir mesaj gösterilir.
  */
 export function VideoPlayer({
   animeId,
@@ -91,13 +92,35 @@ export function VideoPlayer({
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    if (source.kind === "hls" && !video.canPlayType("application/vnd.apple.mpegurl")) {
-      setUnsupported(true);
-      return;
-    }
     const adapter = createHtml5Adapter(video);
     adapterRef.current = adapter;
-    video.src = source.url;
+
+    // HLS: Safari/iOS/Android yerel oynatır; diğer tarayıcılarda hls.js (MSE) yalnızca gerektiğinde yüklenir.
+    let cancelled = false;
+    let hls: HlsType | null = null;
+    const nativeHls = source.kind === "hls" && video.canPlayType("application/vnd.apple.mpegurl") !== "";
+    if (source.kind === "hls" && !nativeHls) {
+      void (async () => {
+        try {
+          const { default: Hls } = await import("hls.js");
+          if (cancelled) return;
+          if (!Hls.isSupported()) {
+            setUnsupported(true);
+            return;
+          }
+          hls = new Hls({ enableWorker: true });
+          hls.on(Hls.Events.ERROR, (_event, data) => {
+            if (data.fatal) setFailed(true);
+          });
+          hls.loadSource(source.url);
+          hls.attachMedia(video);
+        } catch {
+          if (!cancelled) setFailed(true);
+        }
+      })();
+    } else {
+      video.src = source.url;
+    }
     const offs = [
       adapter.on("play", () => setPlaying(true)),
       adapter.on("pause", () => {
@@ -115,8 +138,10 @@ export function VideoPlayer({
       }),
     ];
     return () => {
+      cancelled = true;
       saveProgress();
       offs.forEach((off) => off());
+      hls?.destroy();
       adapter.destroy();
       adapterRef.current = null;
     };
@@ -249,7 +274,7 @@ export function VideoPlayer({
     return (
       <div className="flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-card bg-surface-2 p-6 text-center">
         <p className="font-semibold">Bu tarayıcı bu videoyu oynatamıyor</p>
-        <p className="text-sm text-muted">Akış (HLS) biçimi Safari, iOS ve Android Chrome&apos;da çalışır. Başka bir tarayıcıyla dene.</p>
+        <p className="text-sm text-muted">Bu tarayıcı akış (HLS) biçimini desteklemiyor. Güncel bir tarayıcıyla dene.</p>
       </div>
     );
   }

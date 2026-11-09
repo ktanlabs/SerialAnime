@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { ActionButton, PasswordField, TextField } from "@/components/auth/fields";
 import { AuthCard } from "@/components/auth/AuthCard";
+import { SocialAuth } from "@/components/auth/SocialAuth";
 import { authClient } from "@/lib/auth/auth-client";
 import { describeAuthError, isEmailNotVerified } from "@/lib/auth/auth-errors";
 
@@ -12,9 +13,10 @@ const INVITE_CODE_STORAGE_KEY = "serialanime_invite_code";
 
 interface LoginFormProps {
   justVerified: boolean;
+  googleEnabled?: boolean;
 }
 
-export function LoginForm({ justVerified }: LoginFormProps) {
+export function LoginForm({ justVerified, googleEnabled = false }: LoginFormProps) {
   const router = useRouter();
   const { data: session } = authClient.useSession();
   const [identifier, setIdentifier] = useState("");
@@ -167,6 +169,7 @@ export function LoginForm({ justVerified }: LoginFormProps) {
           <ActionButton disabled={submitting}>{submitting ? "Giriş yapılıyor…" : "Giriş yap"}</ActionButton>
         </div>
       </form>
+      <SocialAuth googleEnabled={googleEnabled} mode="login" />
     </AuthCard>
   );
 }

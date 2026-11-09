@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Lock } from "lucide-react";
 import { canViewProfilePosts, followStateFor } from "@serialanime/shared";
 import { PostCard } from "@/components/community/PostCard";
+import Link from "next/link";
 import { FollowButton } from "@/components/social/FollowButton";
 import { PresenceDot } from "@/components/social/PresenceDot";
 import { getPresence } from "@/lib/community/realtime/presence";
@@ -61,6 +62,14 @@ export default async function ProfilePage({ params }: PageProps) {
           </p>
         </div>
         <FollowButton username={profile.username} initialState={followState} />
+        {sessionUser && followState !== "self" ? (
+          <Link
+            href={`/mesajlar/yeni?kullanici=${encodeURIComponent(profile.username)}`}
+            className="flex h-11 items-center rounded-full bg-surface-2 px-5 text-sm font-semibold"
+          >
+            Mesaj gönder
+          </Link>
+        ) : null}
       </div>
 
       {profile.bio ? <p className="whitespace-pre-line text-[0.95rem] leading-relaxed">{profile.bio}</p> : null}

@@ -19,12 +19,15 @@ export const device = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     label: text("label"), // "iPhone 15", "Chrome — Windows" gibi kullanıcı dostu ad
-    /** X3DH kimlik anahtarı (herkese açık kısım). Base64. */
+    /**
+     * Cihazın AÇIK anahtarı (SÜRÜM 1: ham X25519, base64 — bkz. packages/shared/src/e2ee-v1.ts ve ADR 0018).
+     * Özel anahtar cihazda kalır, sunucuya ASLA gönderilmez.
+     */
     identityKeyPublic: text("identity_key_public").notNull(),
-    /** İmzalı ön anahtar (herkese açık kısım + imza). Periyodik olarak yenilenir. */
-    signedPrekeyPublic: text("signed_prekey_public").notNull(),
-    signedPrekeySignature: text("signed_prekey_signature").notNull(),
-    signedPrekeyId: integer("signed_prekey_id").notNull(),
+    /** X3DH/Signal alanları: sürüm 1'de KULLANILMAZ (boş). İleride Signal tabanlı sürüme geçilirse doldurulur. */
+    signedPrekeyPublic: text("signed_prekey_public"),
+    signedPrekeySignature: text("signed_prekey_signature"),
+    signedPrekeyId: integer("signed_prekey_id"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
     revokedAt: timestamp("revoked_at", { withTimezone: true }),
@@ -32,7 +35,7 @@ export const device = pgTable(
   (table) => [index("devices_user_idx").on(table.userId)],
 );
 
-/** Tek kullanımlık ön anahtarlar (X3DH). Biri kullanılınca `usedAt` doldurulur, asla tekrar verilmez. */
+/** Tek kullanımlık ön anahtarlar (X3DH). Sürüm 1'de KULLANILMAZ. Biri kullanılınca `usedAt` doldurulur, asla tekrar verilmez. */
 export const oneTimePrekey = pgTable(
   "one_time_prekeys",
   {

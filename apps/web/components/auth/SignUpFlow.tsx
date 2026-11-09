@@ -16,6 +16,7 @@ import {
 } from "@serialanime/shared";
 import { ActionButton, PasswordField, PasswordStrength, TextField } from "@/components/auth/fields";
 import { AuthCard } from "@/components/auth/AuthCard";
+import { SocialAuth } from "@/components/auth/SocialAuth";
 import { authClient } from "@/lib/auth/auth-client";
 import { describeAuthError } from "@/lib/auth/auth-errors";
 import { usePwnedStatus, useUsernameAvailability } from "@/lib/auth/auth-hooks";
@@ -31,7 +32,7 @@ function todayIso(): string {
 
 const INVITE_CODE_STORAGE_KEY = "serialanime_invite_code";
 
-export function SignUpFlow() {
+export function SignUpFlow({ googleEnabled = false }: { googleEnabled?: boolean }) {
   const searchParams = useSearchParams();
   const [step, setStep] = useState(0);
   const [email, setEmail] = useState("");
@@ -288,6 +289,7 @@ export function SignUpFlow() {
           </p>
         ) : null}
       </form>
+      {step === 0 ? <SocialAuth googleEnabled={googleEnabled} mode="signup" /> : null}
     </AuthCard>
   );
 }

@@ -14,6 +14,8 @@ interface ListDetailProps {
 /** Liste öğeleri: sahibiyse yeniden sıralanabilir ve kaldırılabilir (iyimser günceller, hata olursa geri alır). */
 export function ListDetail({ listId, editable, initialItems }: ListDetailProps) {
   const [items, setItems] = useState(initialItems);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [overIndex, setOverIndex] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function persistOrder(next: EditableListItem[]) {
@@ -28,6 +30,17 @@ export function ListDetail({ listId, editable, initialItems }: ListDetailProps) 
       setItems(initialItems);
       setError("Sıralama kaydedilemedi. Sayfayı yenileyip tekrar dene.");
     }
+  }
+
+  function handleDrop(target: number) {
+    const from = dragIndex;
+    setDragIndex(null);
+    setOverIndex(null);
+    if (from === null || from === target) return;
+    setError(null);
+    const next = moveItem(items, from, target);
+    setItems(next);
+    void persistOrder(next);
   }
 
   function handleMove(index: number, direction: -1 | 1) {
@@ -73,6 +86,15 @@ export function ListDetail({ listId, editable, initialItems }: ListDetailProps) 
             editable={editable}
             onMove={handleMove}
             onRemove={(animeId) => void handleRemove(animeId)}
+            dragging={dragIndex === index}
+            dropTarget={dragIndex !== null && overIndex === index && dragIndex !== index}
+            onDragStart={setDragIndex}
+            onDragEnter={setOverIndex}
+            onDrop={handleDrop}
+            onDragEnd={() => {
+              setDragIndex(null);
+              setOverIndex(null);
+            }}
           />
         ))}
       </ul>

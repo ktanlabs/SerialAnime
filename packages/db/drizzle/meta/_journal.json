@@ -29,6 +29,27 @@
       "when": 1793735085023,
       "tag": "0003_comment_likes",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793735086023,
+      "tag": "0004_blog_announcements_flags",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793735087023,
+      "tag": "0005_google_passkey",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793735088023,
+      "tag": "0006_e2ee_v1_devices",
+      "breakpoints": true
     }
   ]
 }

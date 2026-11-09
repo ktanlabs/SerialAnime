@@ -22,7 +22,7 @@ Durum: ✅ yazıldı ve çalıştırıldı · 🟡 yazıldı, henüz çalıştı
 | İzleme ilerlemesi (`/api/progress`): %80 eşiği, kütüphaneyi otomatik günceller | 🟡 | Oynatıcı bağlanınca kullanılacak |
 | Bölüm başına yorumlar | ✅ | `episode` parametresiyle çalışıyor |
 | Listeye anime arayarak ekleme (liste sayfasında, sahibi için; `ListAddAnime`) | 🟡 | Mevcut `/api/search` ve liste API'sini kullanır; tarayıcıda doğrulanmadı |
-| Sürükle-bırak sıralama (masaüstü) | ⬜ | Şu an yukarı/aşağı düğmeleri |
+| Liste sıralama: sürükle-bırak (masaüstü) + yukarı/aşağı düğmeleri | 🟡 | Tarayıcıda doğrulanmadı |
 | Yorum düzenleme (kendi yorumu; "düzenlendi" işareti, `PATCH /api/comments`) | 🟡 | Tarayıcıda doğrulanmadı; raporlama Faz 7'de yapıldı |
 | Yorum beğenisi (`comment_likes` tablosu, migration 0003; kalp düğmesi, iyimser güncelleme) | 🟡 | Tarayıcıda doğrulanmadı; bildirim/XP bağlanmadı |
 | Playwright e2e + eşzamanlı cihaz tutarlılığı testi | ⬜ | |

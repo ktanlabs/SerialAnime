@@ -22,7 +22,7 @@ export const TAB_ITEMS: readonly TabItem[] = [
 export const HIDE_CHROME_PREFIXES = ["/mesajlar/", "/izle/"] as const;
 
 /** Bu sayfalar (ve alt yolları) tam ekran, çubuksuz açılır: giriş/kayıt akışları. */
-export const AUTH_ROUTES = ["/giris", "/kayit", "/sifremi-unuttum", "/sifre-sifirla"] as const;
+export const AUTH_ROUTES = ["/giris", "/kayit", "/sifremi-unuttum", "/sifre-sifirla", "/hesabi-tamamla"] as const;
 
 export function shouldHideChrome(pathname: string): boolean {
   if (HIDE_CHROME_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return true;
@@ -42,16 +42,6 @@ export const PLANNED_PAGES: Record<string, PlannedPage> = {
     title: "Blog ve Haberler",
     description: "SerialAnime'den haberler ve yazılar.",
     phase: 7,
-  },
-  gizlilik: {
-    title: "Gizlilik Politikası",
-    description: "Verilerini nasıl işlediğimiz.",
-    phase: 1,
-  },
-  sartlar: {
-    title: "Kullanım Şartları",
-    description: "SerialAnime'yi kullanırken geçerli kurallar.",
-    phase: 1,
   },
 };
 
@@ -96,6 +86,8 @@ export const MEGA_MENU_GROUPS: readonly MenuGroup[] = [
       { href: "/dmca", label: "Telif Hakkı ve DMCA" },
       { href: "/gizlilik", label: "Gizlilik Politikası" },
       { href: "/sartlar", label: "Kullanım Şartları" },
+      { href: "/topluluk-kurallari", label: "Topluluk Kuralları" },
+      { href: "/cerezler", label: "Çerez Politikası" },
     ],
   },
 ];

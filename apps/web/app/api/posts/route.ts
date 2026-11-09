@@ -1,4 +1,5 @@
 import { validatePostBody } from "@serialanime/shared";
+import { isFeatureEnabled } from "@/lib/system/flags";
 import { jsonError, jsonOk, readJsonObject } from "@/lib/core/http";
 import { createPost, listFeed, type FeedTab } from "@/lib/community/posts";
 import { sessionUserFromHeaders } from "@/lib/auth/viewer";
@@ -22,6 +23,7 @@ export async function POST(request: Request) {
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return jsonError("unauthorized", 401);
   if (user.muted) return jsonError("muted", 403);
+  if (!(await isFeatureEnabled("posts_enabled"))) return jsonError("feature_disabled", 503);
 
   const body = await readJsonObject(request);
   if (!body || typeof body.body !== "string") return jsonError("invalid_body", 400);

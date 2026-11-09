@@ -1,4 +1,8 @@
 /**
+ * NOT (ADR 0018): Mesajlaşma şu an `packages/shared/src/e2ee-v1.ts` (WebCrypto, cihaz başına X25519 + anahtar sarmalamalı zarf) ile çalışır;
+ * bu dosyadaki Signal (X3DH + Double Ratchet) sözleşmesi ileride denetlenmiş bir kütüphaneyle değiştirme hedefi olarak KORUNUYOR ve şu an
+ * kullanılmıyor (`registry.ts` boş). Zarftaki `v` alanı sürüm geçişi içindir.
+ *
  * Uçtan uca şifreleme sözleşmesi (Modül 7). Bu dosya kripto MATEMATİĞİ İÇERMEZ — yalnızca
  * denetlenmiş bir kütüphanenin (Signal protokolü: X3DH + Double Ratchet) çağrılacağı arayüzü
  * tanımlar. Kendi şifrelememizi yazmıyoruz (bkz. ADR 0003, "Kesinlikle yapılmayacaklar").

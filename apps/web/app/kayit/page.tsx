@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SignUpFlow } from "@/components/auth/SignUpFlow";
+import { isGoogleEnabled } from "@/lib/auth/providers";
 
 export const metadata: Metadata = {
   title: "Kayıt ol",
@@ -12,7 +13,7 @@ export default function SignUpPage() {
   // yalnızca bir Suspense sınırı içinde derler (aksi halde build hatası verir).
   return (
     <Suspense fallback={null}>
-      <SignUpFlow />
+      <SignUpFlow googleEnabled={isGoogleEnabled()} />
     </Suspense>
   );
 }

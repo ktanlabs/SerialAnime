@@ -48,6 +48,7 @@ apps/web            Next.js uygulaması (App Router)
     system/         sürüm kayıtları, cron kapısı
 apps/realtime       Cloudflare Worker + Durable Objects (presence)
 packages/shared     Saf iş kuralları (yaş kapısı, şifre, XP …) — testli
+apps/web/lib/content   blog ve duyuru sorguları
 packages/db         Drizzle şeması + migration'lar (drizzle/)
 scripts/            setup (kurulum), dev, vercel-build, check-imports
 docs/               ADR'ler (adr/), faz planları (plans/), başlangıç promptu
@@ -71,7 +72,7 @@ Log temizse Vercel'de `CSP_ENFORCE=true` tanımla ve yeniden dağıt (ADR 0015).
 ## Video kaynakları ve oynatıcı
 
 - Oynatıcı kendi `<video>` tabanlıdır (`components/player/VideoPlayer.tsx`): hız, altyazı (.vtt), intro atlama, kaldığı yerden devam,
-  ilerleme kaydı ve sonraki bölüme geçiş. Kaynak türleri: `file` (MP4/WebM, her tarayıcıda), `hls` (Safari/iOS/Android Chrome'da yerel),
+  ilerleme kaydı ve sonraki bölüme geçiş. Kaynak türleri: `file` (MP4/WebM, her tarayıcıda), `hls` (Safari/iOS/Android'de yerel, diğer tarayıcılarda `hls.js`; kaynak sunucu CORS'a izin vermeli),
   `youtube` (nocookie gömme).
 - Kaynaklar **Moderasyon Paneli → Video kaynakları** bölümünden eklenir (`catalog.edit` izni). **Hak sahibi ve hakkı belgeleyen kayıt zorunludur**;
   sunucu ve oynatıcı kaydı bunlar olmadan kabul etmez. Kaynak kaydı yoksa bölüm "henüz yok" gösterir.

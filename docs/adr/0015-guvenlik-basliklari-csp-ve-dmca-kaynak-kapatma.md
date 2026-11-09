@@ -12,7 +12,7 @@
 - **Politika nonce'suz (`'unsafe-inline'`).** Harici betik kaynaklarını, eklentileri, `<base>` ve form hedefi
   değiştirmeyi ve çerçeveye gömülmeyi engeller; satır içi betik enjeksiyonuna (XSS) karşı TAM koruma değildir.
   Nonce'lu sürüm her sayfanın dinamik üretilmesini gerektirir (önbellek/ISR maliyeti) — ayrı bir karar olarak sonra.
-  Gömme izni yalnızca `youtube-nocookie.com`; video/altyazı `https:` kaynaklarından yüklenebilir (kaynaklar
+  Gömme izni yalnızca `youtube-nocookie.com`; video/altyazı `https:` kaynaklarından yüklenebilir, hls.js için `connect-src https:` ve `worker-src blob:` açıktır (kaynaklar
   yönetim panelinden, lisans belgesiyle eklenir).
 - **Anonim hata bildirimi: saatte en fazla 20 (TÜM anonim gönderimler için).** IP saklamadığımız için kişi başı
   sınır yok; bu genel tavan taşkını durdurur, ama tek bir kötüye kullanıcı kısa süre başkalarını engelleyebilir.

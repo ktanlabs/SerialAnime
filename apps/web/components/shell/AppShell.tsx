@@ -7,6 +7,8 @@ import { MegaMenu } from "@/components/shell/MegaMenu";
 import { NotificationSheet } from "@/components/shell/NotificationSheet";
 import { SearchOverlay } from "@/components/shell/SearchOverlay";
 import { TopNav } from "@/components/shell/TopNav";
+import { AnnouncementBanner } from "@/components/announcement/AnnouncementBanner";
+import { OnboardingGate } from "@/components/auth/OnboardingGate";
 import { UpdatePrompt } from "@/components/update/UpdatePrompt";
 import { authClient } from "@/lib/auth/auth-client";
 import { useHideOnScroll } from "@/lib/core/hooks";
@@ -70,6 +72,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         İçeriğe geç
       </a>
 
+      <AnnouncementBanner />
+
       {chromeHidden ? null : (
         <TopNav
           hidden={navHidden}
@@ -111,6 +115,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         onMarkedRead={() => setUnreadNotifications(0)}
       />
       <SearchOverlay open={searchOpen} onOpenChange={setSearchOpen} />
+      <OnboardingGate />
       <UpdatePrompt />
     </>
   );

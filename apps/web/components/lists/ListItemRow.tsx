@@ -21,14 +21,29 @@ interface ListItemRowProps {
   editable: boolean;
   onMove: (index: number, direction: -1 | 1) => void;
   onRemove: (animeId: number) => void;
+  /** Masaüstünde sürükle-bırak (dokunmatikte ve klavyede yukarı/aşağı düğmeleri kullanılır). */
+  dragging?: boolean;
+  dropTarget?: boolean;
+  onDragStart?: (index: number) => void;
+  onDragEnter?: (index: number) => void;
+  onDrop?: (index: number) => void;
+  onDragEnd?: () => void;
 }
 
-/** Basit, erişilebilir yeniden sıralama: sürükleme yerine yukarı/aşağı düğmeleri (ekran okuyucu ve dokunma dostu). */
-export function ListItemRow({ item, index, count, editable, onMove, onRemove }: ListItemRowProps) {
+/** Yeniden sıralama: yukarı/aşağı düğmeleri (ekran okuyucu ve dokunma dostu) + masaüstünde sürükle-bırak. */
+export function ListItemRow({ item, index, count, editable, onMove, onRemove, dragging = false, dropTarget = false, onDragStart, onDragEnter, onDrop, onDragEnd }: ListItemRowProps) {
   const [removing, setRemoving] = useState(false);
 
   return (
-    <li className="flex items-center gap-3 rounded-xl border border-line bg-surface p-2 pr-2">
+    <li
+      draggable={editable}
+      onDragStart={editable ? (event) => { event.dataTransfer.effectAllowed = "move"; onDragStart?.(index); } : undefined}
+      onDragOver={editable ? (event) => event.preventDefault() : undefined}
+      onDragEnter={editable ? () => onDragEnter?.(index) : undefined}
+      onDrop={editable ? (event) => { event.preventDefault(); onDrop?.(index); } : undefined}
+      onDragEnd={editable ? () => onDragEnd?.() : undefined}
+      className={`flex items-center gap-3 rounded-xl border bg-surface p-2 pr-2 ${dropTarget ? "border-accent" : "border-line"} ${dragging ? "opacity-50" : ""}`}
+    >
       <Link href={`/anime/${item.slug}`} className="flex min-w-0 flex-1 items-center gap-3">
         <span className="relative h-16 w-11 shrink-0 overflow-hidden rounded-lg bg-surface-2">
           {item.coverUrl ? <Image src={item.coverUrl} alt="" fill unoptimized sizes="44px" className="object-cover" /> : null}

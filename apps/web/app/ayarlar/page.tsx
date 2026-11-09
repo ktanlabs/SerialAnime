@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import { PhasePlaceholder } from "@/components/ui/PhasePlaceholder";
 import { AdultContentSetting } from "@/components/settings/AdultContentSetting";
 import { MalConnection } from "@/components/settings/MalConnection";
+import { EmailChange } from "@/components/settings/EmailChange";
+import { E2eeDevices } from "@/components/settings/E2eeDevices";
+import { PasskeyManager } from "@/components/settings/PasskeyManager";
+import { PasswordChange } from "@/components/settings/PasswordChange";
 import { PlayerPreferences } from "@/components/settings/PlayerPreferences";
 import { SessionManager } from "@/components/settings/SessionManager";
 import { WrappedVisibilityToggle } from "@/components/settings/WrappedVisibilityToggle";
@@ -104,6 +108,34 @@ export default async function SettingsPage({ searchParams }: PageProps) {
           </section>
 
           <section className="rounded-card border border-line bg-surface p-5">
+            <h2 className="font-display text-lg font-semibold">E-posta</h2>
+            <div className="mt-3">
+              <EmailChange />
+            </div>
+          </section>
+
+          <section className="rounded-card border border-line bg-surface p-5">
+            <h2 className="font-display text-lg font-semibold">Şifre</h2>
+            <div className="mt-3">
+              <PasswordChange />
+            </div>
+          </section>
+
+          <section className="rounded-card border border-line bg-surface p-5">
+            <h2 className="font-display text-lg font-semibold">Geçiş anahtarları</h2>
+            <div className="mt-3">
+              <PasskeyManager />
+            </div>
+          </section>
+
+          <section className="rounded-card border border-line bg-surface p-5">
+            <h2 className="font-display text-lg font-semibold">Şifreli mesaj cihazları</h2>
+            <div className="mt-3">
+              <E2eeDevices userId={user.id} />
+            </div>
+          </section>
+
+          <section className="rounded-card border border-line bg-surface p-5">
             <h2 className="font-display text-lg font-semibold">Oturumlar</h2>
             <div className="mt-3">
               <SessionManager />
@@ -114,7 +146,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
 
       <PhasePlaceholder
         title="Hesap ve bildirim ayarları"
-        description="E-posta, şifre ve bildirim tercihleri."
+        description="Bildirim tercihleri."
         phase={7}
       />
     </div>

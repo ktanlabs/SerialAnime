@@ -1,0 +1,31 @@
+name: Lighthouse
+
+# İSTEĞE BAĞLI: yayındaki siteyi (mobil profil) haftada bir ve elle tetiklenince denetler. Eşikler `lighthouserc.json`'da;
+# `warn` düzeyinde olduğu için iş başarısız OLMAZ, yalnızca log'da uyarı verir. Rapor bağlantısı log'un sonundadır
+# (geçici herkese açık depolama: yalnızca herkese açık sayfalar denetlenir).
+# Etkinleştirmek için GitHub → Settings → Secrets and variables → Actions → Variables:  SITE_URL = https://siteadresin.com
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Denetle
+        run: |
+          if [ -z "$SITE_URL" ]; then
+            echo "SITE_URL değişkeni tanımlı değil; atlandı."
+            exit 0
+          fi
+          BASE="${SITE_URL%/}"
+          npx --yes @lhci/cli@0.14.0 autorun \
+            --collect.url="$BASE/" \
+            --collect.url="$BASE/anime" \
+            --collect.url="$BASE/takvim"
