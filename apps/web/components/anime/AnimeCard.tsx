@@ -38,7 +38,7 @@ export function AnimeCard({ anime, priority = false, fluid = false }: AnimeCardP
             sizes="(min-width: 640px) 144px, 136px"
             priority={priority}
             unoptimized
-            className="object-cover"
+            className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
           />
         ) : null}
         {score ? (

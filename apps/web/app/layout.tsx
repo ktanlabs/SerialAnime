@@ -5,6 +5,7 @@ import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { IS_PRODUCTION_DEPLOY, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/core/site";
 import { APPEARANCE_INIT_SCRIPT } from "@/lib/core/appearance";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
+import { RouteProgress } from "@/components/shell/RouteProgress";
 import "./globals.css";
 
 // Türkçe karakterler (ğ ş ı İ ç ö ü) için latin-ext alt kümesi şart.
@@ -65,6 +66,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body className={`${display.variable} ${sans.variable} font-sans antialiased`}>
         <ThemeProvider>
+          <RouteProgress />
           <AppShell>{children}</AppShell>
         </ThemeProvider>
         <ServiceWorkerRegister />

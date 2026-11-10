@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, asc, count, db, eq, gte, inArray, isNull, schema, sql } from "@serialanime/db";
 import { calculateAge, canSendDirectMessage, fromB64, parseEnvelope } from "@serialanime/shared";
-import { isBlockedEitherWay } from "@/lib/community/social";
+import { findProfileByUsername, isBlockedEitherWay } from "@/lib/community/social";
 
 /**
  * Şifreli mesajlaşma taşımacılığı. Sunucu YALNIZCA şifreli zarfı (`ciphertext`) ve herkese açık cihaz anahtarlarını görür;
@@ -325,5 +325,61 @@ export async function respondToRequest(userId: string, conversationId: string, a
     await db.delete(schema.conversation).where(eq(schema.conversation.id, conversationId));
   }
   return true;
+}
+
+/** Kendi mesajını siler: yumuşak silme, satır kalır (sıra numarası bozulmaz) ama kimseye gösterilmez. */
+export async function deleteMessage(userId: string, conversationId: string, messageId: string): Promise<boolean> {
+  const rows = await db
+    .update(schema.message)
+    .set({ deletedAt: sql`now()` })
+    .where(
+      and(
+        eq(schema.message.id, messageId),
+        eq(schema.message.conversationId, conversationId),
+        eq(schema.message.senderId, userId),
+        isNull(schema.message.deletedAt),
+      ),
+    )
+    .returning({ id: schema.message.id });
+  return rows.length > 0;
+}
+
+/**
+ * Sohbeti kullanıcının listesinden kaldırır. İki taraf da kaldırdıysa konuşma ve şifreli mesajlar
+ * (FK cascade) silinir; tek taraf kaldırdıysa karşı taraf konuşmayı görmeye devam eder.
+ */
+export async function deleteConversation(userId: string, conversationId: string): Promise<boolean> {
+  const removed = await db
+    .delete(schema.conversationMember)
+    .where(and(eq(schema.conversationMember.conversationId, conversationId), eq(schema.conversationMember.userId, userId)))
+    .returning({ userId: schema.conversationMember.userId });
+  if (removed.length === 0) return false;
+
+  const [left] = await db
+    .select({ n: count() })
+    .from(schema.conversationMember)
+    .where(eq(schema.conversationMember.conversationId, conversationId));
+  if ((left?.n ?? 0) === 0) {
+    await db.delete(schema.conversation).where(eq(schema.conversation.id, conversationId));
+  }
+  return true;
+}
+
+/** `/mesajlar/@kullanıcı` adresi: kullanıcıyı çözer, konuşmayı bulur veya başlatır. */
+export type ResolveConversationResult =
+  | { ok: true; conversationId: string; username: string }
+  | { ok: false; error: "not_found" | "blocked" | "age_restricted" | "self" | "invalid" };
+
+export async function resolveConversationWithUsername(userId: string, rawUsername: string): Promise<ResolveConversationResult> {
+  const username = rawUsername.trim().replace(/^@+/, "").toLowerCase();
+  if (!/^[a-z0-9_]{3,20}$/.test(username)) return { ok: false, error: "invalid" };
+
+  const profile = await findProfileByUsername(username);
+  if (!profile) return { ok: false, error: "not_found" };
+  if (profile.id === userId) return { ok: false, error: "self" };
+
+  const result = await startConversation(userId, profile.id);
+  if (!result.ok) return { ok: false, error: result.error };
+  return { ok: true, conversationId: result.conversationId, username: profile.username ?? username };
 }
 

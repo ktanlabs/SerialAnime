@@ -62,7 +62,7 @@ export default async function ProfilePage({ params }: PageProps) {
               <FollowButton username={profile.username} initialState={followState} />
               {sessionUser && followState !== "self" ? (
                 <ButtonLink
-                  href={`/mesajlar/yeni?kullanici=${encodeURIComponent(profile.username)}`}
+                  href={`/mesajlar/@${encodeURIComponent(profile.username)}`}
                   variant="secondary"
                   size="sm"
                   icon={MessageSquare}

@@ -1,7 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { ChevronRight, Inbox, Trash2 } from "lucide-react";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { EmptyState } from "@/components/ui/kit";
+import { RowListSkeleton } from "@/components/ui/skeleton";
 import { ensureDevice, isE2eeSupported } from "@/lib/community/e2ee/client";
 
 interface Conversation {
@@ -12,11 +16,27 @@ interface Conversation {
   lastAt: string;
 }
 
-/** Gelen kutusu. Açılışta bu tarayıcının cihaz anahtarı hazırlanır (karşı taraf sana ancak bundan sonra şifreli yazabilir). */
+function shortDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime()) || date.getTime() === 0) return "";
+  return date.toLocaleDateString("tr-TR", { day: "numeric", month: "short" });
+}
+
+/**
+ * Gelen kutusu. Açılışta bu tarayıcının cihaz anahtarı hazırlanır
+ * (karşı taraf sana ancak bundan sonra şifreli yazabilir).
+ */
 export function MessagesInbox({ userId }: { userId: string }) {
   const [items, setItems] = useState<Conversation[] | null>(null);
-  const [supported, setSupported] = useState(true);
+  // Tarayıcı desteği render sırasında okunur: sunucuda `true`, istemcide gerçek kontrol.
+  const supported = useSyncExternalStore(
+    () => () => undefined,
+    () => isE2eeSupported(),
+    () => true,
+  );
   const [error, setError] = useState<string | null>(null);
+  const [target, setTarget] = useState<Conversation | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -30,33 +50,61 @@ export function MessagesInbox({ userId }: { userId: string }) {
   }, []);
 
   useEffect(() => {
-    if (!isE2eeSupported()) {
-      setSupported(false);
-      return;
-    }
+    if (!supported) return;
     ensureDevice(userId).catch((cause: unknown) => {
-      setError((cause as Error).message === "too_many_devices" ? "Çok fazla cihazın var. Ayarlar → Şifreli mesaj cihazları bölümünden eskilerini kaldır." : "Şifreleme anahtarı hazırlanamadı.");
+      setError(
+        (cause as Error).message === "too_many_devices"
+          ? "Çok fazla cihazın var. Ayarlar → Şifreli mesaj cihazları bölümünden eskilerini kaldır."
+          : "Şifreleme anahtarı hazırlanamadı.",
+      );
     });
-    void load();
+    // İlk yükleme ilk boyamadan SONRA başlar: liste zaten iskeletle çizildi, veri beklerken arayüz donmaz.
+    const kickoff = window.setTimeout(() => void load(), 0);
     const timer = setInterval(() => {
       if (document.visibilityState === "visible") void load();
     }, 20_000);
-    return () => clearInterval(timer);
-  }, [userId, load]);
+    return () => {
+      window.clearTimeout(kickoff);
+      clearInterval(timer);
+    };
+  }, [userId, load, supported]);
+
+  async function remove() {
+    if (!target) return;
+    setDeleting(true);
+    try {
+      const response = await fetch(`/api/conversations/${target.id}`, { method: "DELETE" });
+      if (!response.ok) throw new Error();
+      setItems((current) => (current ?? []).filter((item) => item.id !== target.id));
+      setTarget(null);
+    } catch {
+      setError("Sohbet silinemedi. Tekrar dene.");
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   if (!supported) {
-    return <p className="rounded-card border border-line bg-surface p-4 text-sm text-muted">Bu tarayıcı şifreli mesajlaşmayı desteklemiyor. Güncel bir tarayıcı kullan.</p>;
+    return (
+      <p className="rounded-[var(--radius-card)] border border-line bg-surface p-4 text-sm text-muted">
+        Bu tarayıcı şifreli mesajlaşmayı desteklemiyor. Güncel bir tarayıcı kullan.
+      </p>
+    );
   }
 
   const requests = (items ?? []).filter((item) => item.isRequest);
   const chats = (items ?? []).filter((item) => !item.isRequest);
+  const loading = items === null && !error;
 
   return (
-    <div className="flex flex-col gap-4">
-      <p className="text-sm text-muted">Mesajların uçtan uca şifrelidir: içeriği yalnızca sen ve karşı taraf okuyabilir; sunucu okuyamaz.</p>
-      <Link href="/mesajlar/yeni" className="flex h-12 items-center justify-center rounded-full bg-accent font-semibold text-accent-fg">
-        Yeni mesaj
-      </Link>
+    <div className="flex flex-col gap-5">
+      <div className="flex items-start gap-2.5 rounded-[var(--radius-card)] border border-line bg-surface-2/60 px-3.5 py-3 text-sm text-muted">
+        <Inbox className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
+        <p>
+          Mesajların uçtan uca şifreli. Birine yazmak için profilindeki <strong className="font-semibold text-fg">Mesaj</strong>{" "}
+          düğmesini kullan; sohbet doğrudan <span className="whitespace-nowrap font-mono text-xs">/mesajlar/@kullanıcı</span> adresinde açılır.
+        </p>
+      </div>
 
       {error ? (
         <p role="alert" className="text-sm text-danger">
@@ -66,37 +114,79 @@ export function MessagesInbox({ userId }: { userId: string }) {
 
       {requests.length > 0 ? (
         <section aria-label="Mesaj istekleri" className="flex flex-col gap-2">
-          <h2 className="font-display text-lg font-semibold">Mesaj istekleri ({requests.length})</h2>
-          <ConversationList items={requests} />
+          <h2 className="font-display text-base font-bold">Mesaj istekleri ({requests.length})</h2>
+          <ConversationList items={requests} onDelete={setTarget} />
         </section>
       ) : null}
 
       <section aria-label="Sohbetler" className="flex flex-col gap-2">
-        <h2 className="font-display text-lg font-semibold">Sohbetler</h2>
-        {items === null && !error ? <p className="text-sm text-muted">Yükleniyor…</p> : null}
-        {items !== null && chats.length === 0 ? <p className="text-sm text-muted">Henüz sohbetin yok.</p> : null}
-        <ConversationList items={chats} />
+        <h2 className="font-display text-base font-bold">Sohbetler</h2>
+        {loading ? <RowListSkeleton count={4} /> : null}
+        {!loading && chats.length === 0 && requests.length === 0 ? (
+          <EmptyState
+            icon={Inbox}
+            title="Henüz sohbetin yok"
+            description="Bir kullanıcının profilinden mesaj atarak ilk sohbetini başlatabilirsin."
+          />
+        ) : null}
+        <ConversationList items={chats} onDelete={setTarget} />
       </section>
+
+      <ConfirmDialog
+        open={target !== null}
+        onOpenChange={(open) => {
+          if (!open) setTarget(null);
+        }}
+        title="Sohbeti sil?"
+        description={`@${target?.peer.username ?? "kullanıcı"} ile sohbet listeden kaldırılır. Karşı taraf da silerse mesajlar kalıcı olarak yok olur.`}
+        confirmLabel="Sohbeti sil"
+        pending={deleting}
+        onConfirm={() => void remove()}
+      />
     </div>
   );
 }
 
-function ConversationList({ items }: { items: Conversation[] }) {
+function ConversationList({ items, onDelete }: { items: Conversation[]; onDelete: (item: Conversation) => void }) {
   return (
-    <ul className="flex flex-col gap-2">
-      {items.map((item) => (
-        <li key={item.id}>
-          <Link href={`/mesajlar/${item.id}`} className="flex items-center gap-3 rounded-card border border-line bg-surface p-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-2 font-semibold uppercase">{(item.peer.username ?? "?").slice(0, 1)}</span>
-            <span className="min-w-0 flex-1 truncate font-semibold">@{item.peer.username ?? "kullanıcı"}</span>
-            {item.unread > 0 ? (
-              <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-accent-fg" aria-label={`${item.unread} okunmamış mesaj`}>
-                {item.unread}
+    <ul className="stagger flex flex-col gap-2">
+      {items.map((item) => {
+        const name = item.peer.username ?? "kullanıcı";
+        return (
+          <li key={item.id} className="group relative">
+            <Link
+              href={`/mesajlar/@${name}`}
+              className="card-hover flex items-center gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-3 pr-12"
+            >
+              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent-soft text-base font-bold uppercase text-accent" aria-hidden="true">
+                {name.slice(0, 1)}
               </span>
-            ) : null}
-          </Link>
-        </li>
-      ))}
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-2">
+                  <span className="truncate font-semibold">@{name}</span>
+                  {item.unread > 0 ? (
+                    <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-bold text-accent-fg" aria-label={`${item.unread} okunmamış mesaj`}>
+                      {item.unread}
+                    </span>
+                  ) : null}
+                </span>
+                <span className="mt-0.5 block text-xs text-muted" suppressHydrationWarning>
+                  {item.isRequest ? "Mesaj isteği" : `Son mesaj · ${shortDate(item.lastAt)}`}
+                </span>
+              </span>
+              <ChevronRight className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            </Link>
+            <button
+              type="button"
+              onClick={() => onDelete(item)}
+              aria-label={`@${name} sohbetini sil`}
+              className="absolute right-2.5 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full text-muted transition-colors hover:bg-danger/10 hover:text-danger"
+            >
+              <Trash2 className="size-4" aria-hidden="true" />
+            </button>
+          </li>
+        );
+      })}
     </ul>
   );
 }

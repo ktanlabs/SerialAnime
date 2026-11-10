@@ -10,9 +10,10 @@ import {
   browseQueryString,
   contentFilterFor,
   hasBrowseFilters,
+  labelOf,
   parseBrowseFilters,
 } from "@serialanime/shared";
-import { SearchX, SlidersHorizontal } from "lucide-react";
+import { SearchX, SlidersHorizontal, X } from "lucide-react";
 import { AnimeCard } from "@/components/anime/AnimeCard";
 import { ButtonLink, EmptyState, PageHeader, Panel } from "@/components/ui/kit";
 import { getViewer } from "@/lib/auth/viewer";
@@ -33,7 +34,22 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 }
 
 const selectClass =
-  "h-11 w-full appearance-none rounded-[var(--radius-field)] border border-line bg-surface px-3 text-sm text-fg shadow-sm outline-none transition-colors hover:border-line-strong focus:border-accent";
+  "h-11 w-full min-w-[8.5rem] shrink-0 appearance-none rounded-full border border-line bg-surface px-4 text-sm font-medium text-fg shadow-sm outline-none transition-colors hover:border-line-strong focus:border-accent";
+
+function FilterChip({ label, href }: { label: string; href: string }) {
+  return (
+    <li>
+      <Link
+        href={href}
+        className="inline-flex items-center gap-1 rounded-full border border-accent/30 bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent transition-colors hover:border-accent"
+        aria-label={`${label} süzgecini kaldır`}
+      >
+        {label}
+        <X className="size-3" aria-hidden="true" />
+      </Link>
+    </li>
+  );
+}
 
 export default async function BrowsePage({ searchParams }: { searchParams: SearchParams }) {
   const viewer = await getViewer();
@@ -67,7 +83,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
       />
 
       <Panel tone="sunken" className="p-3 sm:p-4">
-        <form method="get" action="/anime" className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+        <form method="get" action="/anime" className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-0.5 lg:mx-0 lg:grid lg:grid-cols-6 lg:overflow-visible lg:px-0">
           <select name="tur" defaultValue={filters.genre ?? ""} aria-label="Tür" className={selectClass}>
             <option value="">Tüm türler</option>
             {genres.map(([value, label]) => (
@@ -109,12 +125,29 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
           </select>
           <button
             type="submit"
-            className="accent-gradient inline-flex h-11 items-center justify-center gap-2 rounded-full text-sm font-semibold text-accent-fg shadow-sm transition-opacity hover:opacity-95"
+            className="accent-gradient inline-flex h-11 min-w-[8.5rem] shrink-0 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold text-accent-fg shadow-sm transition-transform active:scale-[0.98]"
           >
             <SlidersHorizontal className="size-4" aria-hidden="true" />
             Filtrele
           </button>
         </form>
+
+        {hasBrowseFilters(filters) ? (
+          <ul className="mt-3 flex flex-wrap items-center gap-1.5" aria-label="Etkin süzgeçler">
+            {filters.genre ? (
+              <FilterChip label={labelOf(GENRE_LABELS, filters.genre) ?? filters.genre} href={`/anime${browseQueryString({ ...filters, genre: null }, 1)}`} />
+            ) : null}
+            {filters.format ? (
+              <FilterChip label={labelOf(FORMAT_LABELS, filters.format) ?? filters.format} href={`/anime${browseQueryString({ ...filters, format: null }, 1)}`} />
+            ) : null}
+            {filters.season ? (
+              <FilterChip label={labelOf(SEASON_LABELS, filters.season) ?? filters.season} href={`/anime${browseQueryString({ ...filters, season: null }, 1)}`} />
+            ) : null}
+            {filters.year ? (
+              <FilterChip label={String(filters.year)} href={`/anime${browseQueryString({ ...filters, year: null }, 1)}`} />
+            ) : null}
+          </ul>
+        ) : null}
       </Panel>
 
       {result === null ? (

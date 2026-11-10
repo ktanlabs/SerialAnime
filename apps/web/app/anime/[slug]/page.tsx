@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound, permanentRedirect } from "next/navigation";
-import { Play, Star } from "lucide-react";
+import { Building2, CalendarDays, Clock, Layers, Play, ShieldAlert, Star } from "lucide-react";
 import { and, db, desc, eq, schema } from "@serialanime/db";
 import {
   EMPTY_LIBRARY_ENTRY,
   FORMAT_LABELS,
+  GENRE_LABELS,
   SEASON_LABELS,
   STATUS_LABELS,
   ageLabel,
@@ -23,6 +24,7 @@ import { CommentsSection } from "@/components/anime/CommentsSection";
 import { EpisodeGrid } from "@/components/anime/EpisodeGrid";
 import { TrailerFacade } from "@/components/anime/TrailerFacade";
 import { LocalTime } from "@/components/calendar/LocalTime";
+import { Panel } from "@/components/ui/kit";
 import { findAnimeByAnilistId } from "@/lib/catalog/catalog";
 import { getCommunityStats, getLibraryEntry } from "@/lib/library/library";
 import { SITE_NAME } from "@/lib/core/site";
@@ -69,14 +71,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-function Chip({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-muted">
-      {children}
-    </span>
-  );
-}
-
 /** Kaldığı yer: "12:34" ya da bir saatten uzun bölümlerde "1:02:03". */
 function formatWatchTime(totalSeconds: number) {
   const hours = Math.floor(totalSeconds / 3600);
@@ -85,6 +79,26 @@ function formatWatchTime(totalSeconds: number) {
   const mm = String(minutes).padStart(2, "0");
   const ss = String(seconds).padStart(2, "0");
   return hours > 0 ? `${hours}:${mm}:${ss}` : `${minutes}:${ss}`;
+}
+
+/** "2024-04-06" → "6 Nisan 2024". */
+function formatDate(value: string | null): string | null {
+  if (!value) return null;
+  const date = new Date(`${value}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+}
+
+function Fact({ icon: Icon, label, value }: { icon: typeof Star; label: string; value: string }) {
+  return (
+    <div className="flex items-center gap-2.5 rounded-[var(--radius-card)] border border-line bg-surface px-3 py-2.5">
+      <Icon className="size-4 shrink-0 text-accent" aria-hidden="true" />
+      <span className="min-w-0">
+        <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted">{label}</span>
+        <span className="block truncate text-sm font-semibold">{value}</span>
+      </span>
+    </div>
+  );
 }
 
 export default async function AnimePage({ params }: PageProps) {
@@ -113,12 +127,7 @@ export default async function AnimePage({ params }: PageProps) {
             completed: schema.watchProgress.completed,
           })
           .from(schema.watchProgress)
-          .where(
-            and(
-              eq(schema.watchProgress.userId, sessionUser.id),
-              eq(schema.watchProgress.animeId, anime.id),
-            ),
-          )
+          .where(and(eq(schema.watchProgress.userId, sessionUser.id), eq(schema.watchProgress.animeId, anime.id)))
           .orderBy(desc(schema.watchProgress.updatedAt))
           .limit(1)
           .then((rows) => rows[0] ?? null)
@@ -141,6 +150,14 @@ export default async function AnimePage({ params }: PageProps) {
     return { episodeNumber: nextEpisode, positionSec: null };
   })();
 
+  const firstEpisode = episodeNumbers[0] ?? 1;
+  const watchTarget = resumeAt ?? { episodeNumber: firstEpisode, positionSec: null };
+  const isResume = resumeAt !== null;
+  const progressPercent =
+    resumeAt?.positionSec && anime.durationMin
+      ? Math.min(100, Math.round((resumeAt.positionSec / (anime.durationMin * 60)) * 100))
+      : null;
+
   const format = labelOf(FORMAT_LABELS, anime.format);
   const status = labelOf(STATUS_LABELS, anime.status);
   const season = labelOf(SEASON_LABELS, anime.season);
@@ -149,6 +166,8 @@ export default async function AnimePage({ params }: PageProps) {
   const mainStudios = anime.studios.filter((studio) => studio.isMain);
   const studioNames = (mainStudios.length > 0 ? mainStudios : anime.studios).map((studio) => studio.name);
   const trailerId = anime.trailerSite === "youtube" && isSafeYouTubeId(anime.trailerId) ? anime.trailerId : null;
+  const startDate = formatDate(anime.startDate);
+  const backdrop = anime.bannerUrl ?? anime.coverUrl;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -162,139 +181,214 @@ export default async function AnimePage({ params }: PageProps) {
   };
 
   return (
-    <article className="-mx-4 pb-8">
+    <article className="-mx-4 pb-10">
       <script
         type="application/ld+json"
         // "<" kaçışlanır: JSON içindeki metin </script> ile betikten çıkamaz.
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
 
-      <div
-        className="relative h-40 w-full overflow-hidden bg-surface-2 sm:h-56"
-        style={anime.coverColor ? { backgroundColor: anime.coverColor } : undefined}
-      >
-        {anime.bannerUrl ? (
-          <Image src={anime.bannerUrl} alt="" fill unoptimized priority sizes="100vw" className="object-cover" />
-        ) : null}
-      </div>
+      {/* Kahraman alanı: kapak/banner bulanık zemin + üzerine yerleşen poster ve başlık */}
+      <div className="relative isolate overflow-hidden">
+        <div className="absolute inset-0 -z-10" style={anime.coverColor ? { backgroundColor: anime.coverColor } : undefined}>
+          {backdrop ? (
+            <Image
+              src={backdrop}
+              alt=""
+              fill
+              unoptimized
+              priority
+              sizes="100vw"
+              className="scale-110 object-cover object-center opacity-40 blur-xl"
+            />
+          ) : null}
+          <div className="absolute inset-0 bg-gradient-to-b from-bg/40 via-bg/70 to-bg" />
+        </div>
 
-      <div className="px-4">
-        <div className="-mt-16 flex items-end gap-4">
+        <div className="flex items-end gap-4 px-4 pb-2 pt-10 sm:gap-5 sm:pt-16">
           <div
-            className="relative aspect-[2/3] w-28 shrink-0 overflow-hidden rounded-[var(--radius-card)] border-2 border-bg bg-surface-2 shadow-float sm:w-36"
+            className="relative aspect-[2/3] w-24 shrink-0 overflow-hidden rounded-[var(--radius-card)] shadow-float ring-1 ring-line sm:w-32"
             style={anime.coverColor ? { backgroundColor: anime.coverColor } : undefined}
           >
             {anime.coverUrl ? (
-              <Image src={anime.coverUrl} alt={`${anime.displayTitle} kapağı`} fill unoptimized priority sizes="144px" className="object-cover" />
+              <Image
+                src={anime.coverUrl}
+                alt={`${anime.displayTitle} kapağı`}
+                fill
+                unoptimized
+                priority
+                sizes="128px"
+                className="object-cover"
+              />
             ) : null}
           </div>
-          <div className="min-w-0 pb-1">
-            {score ? (
-              <p className="inline-flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-1 text-sm font-bold shadow-sm ring-1 ring-line">
-                <Star className="size-3.5 fill-current text-mikan" aria-hidden="true" />
-                {score}
-                <span className="font-normal text-muted">/ 5 · AniList</span>
+
+          <div className="min-w-0 flex-1 pb-1">
+            {format ? <p className="eyebrow">{format}</p> : null}
+            <h1 className="mt-0.5 font-display text-[1.75rem] font-bold leading-tight tracking-tight sm:text-4xl">
+              {anime.displayTitle}
+            </h1>
+            {anime.titleRomaji || anime.titleNative ? (
+              <p className="mt-1 line-clamp-2 text-sm text-muted">
+                {[anime.titleRomaji, anime.titleNative].filter((t) => t && t !== anime.displayTitle).join(" · ")}
               </p>
             ) : null}
+            <div className="mt-2.5 flex flex-wrap items-center gap-2">
+              {score ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-1 text-sm font-bold shadow-sm ring-1 ring-line">
+                  <Star className="size-3.5 fill-current text-mikan" aria-hidden="true" />
+                  {score}
+                  <span className="font-normal text-muted">/ 5</span>
+                </span>
+              ) : null}
+              {status ? (
+                <span className="rounded-full bg-surface/80 px-2.5 py-1 text-xs font-semibold text-muted ring-1 ring-line">{status}</span>
+              ) : null}
+              {age ? (
+                <span className="inline-flex items-center gap-1 rounded-full bg-surface/80 px-2.5 py-1 text-xs font-semibold text-muted ring-1 ring-line">
+                  <ShieldAlert className="size-3" aria-hidden="true" />
+                  {age}
+                </span>
+              ) : null}
+            </div>
           </div>
         </div>
+      </div>
 
-        <h1 className="mt-4 font-display text-3xl font-bold leading-tight tracking-tight">{anime.displayTitle}</h1>
-        {anime.titleNative || anime.titleRomaji ? (
-          <p className="mt-1 text-sm text-muted">
-            {[anime.titleRomaji, anime.titleNative].filter((t) => t && t !== anime.displayTitle).join(" · ")}
-          </p>
-        ) : null}
-
-        <div className="mt-4 flex flex-wrap gap-2">
-          {format ? <Chip>{format}</Chip> : null}
-          {status ? <Chip>{status}</Chip> : null}
-          {season && anime.seasonYear ? <Chip>{`${season} ${anime.seasonYear}`}</Chip> : null}
-          {anime.episodes ? <Chip>{`${anime.episodes} bölüm`}</Chip> : null}
-          {anime.durationMin ? <Chip>{`${anime.durationMin} dk`}</Chip> : null}
-          {age ? <Chip>{age}</Chip> : null}
-        </div>
-
-        {anime.nextEpisode && anime.nextAiringAt ? (
-          <p className="mt-4 rounded-xl bg-accent-soft p-3 text-sm">
-            Sıradaki bölüm: <strong>{anime.nextEpisode}. bölüm</strong> ·{" "}
-            <LocalTime iso={anime.nextAiringAt.toISOString()} mode="datetime" />
-          </p>
-        ) : null}
-
-        {resumeAt ? (
+      <div className="flex flex-col gap-5 px-4 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-x-8 lg:gap-y-6">
+        {/* Ana sütun — izleme çağrısı ve özet bilgi */}
+        <div className="flex flex-col gap-4 lg:col-start-1 lg:row-start-1">
           <Link
-            href={`/anime/${anime.slug}/bolum/${resumeAt.episodeNumber}`}
-            className="accent-gradient mt-4 flex items-center justify-between gap-3 rounded-[var(--radius-card)] px-4 py-3 text-accent-fg shadow-card"
+            href={`/anime/${anime.slug}/bolum/${watchTarget.episodeNumber}`}
+            className="accent-gradient group relative flex items-center gap-4 overflow-hidden rounded-[var(--radius-card)] px-4 py-4 text-accent-fg shadow-card transition-transform active:scale-[0.995]"
           >
-            <span className="flex items-center gap-2 text-sm font-bold">
-              <Play className="size-4 fill-current" aria-hidden="true" />
-              {resumeAt.positionSec === null
-                ? `Sıradaki bölüm: ${resumeAt.episodeNumber}. bölüm`
-                : `${resumeAt.episodeNumber}. bölümden devam et`}
+            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-accent-fg/15 backdrop-blur-sm transition-transform group-hover:scale-105" aria-hidden="true">
+              <Play className="size-5 fill-current" />
             </span>
-            <span className="shrink-0 text-sm font-semibold tabular-nums opacity-90">
-              {resumeAt.positionSec === null
-                ? "İzle"
-                : `Kaldığın yer: ${formatWatchTime(resumeAt.positionSec)}`}
+            <span className="min-w-0 flex-1">
+              <span className="block font-display text-base font-bold leading-tight">
+                {isResume ? `${resumeAt.episodeNumber}. bölümden devam et` : `${watchTarget.episodeNumber}. bölümü izle`}
+              </span>
+              <span className="mt-0.5 block text-sm opacity-90">
+                {isResume && resumeAt.positionSec !== null
+                  ? `Kaldığın yer: ${formatWatchTime(resumeAt.positionSec)}`
+                  : anime.durationMin
+                    ? `${anime.durationMin} dk · Türkçe altyazılı`
+                    : "Oynatıcıda aç"}
+              </span>
             </span>
           </Link>
-        ) : null}
 
-        <div className="mt-5 flex items-start gap-2">
-          <div className="flex-1">
-            <AnimeActions
-              animeId={anime.id}
-              totalEpisodes={anime.episodes}
-              initialEntry={sessionUser ? (entry ?? EMPTY_LIBRARY_ENTRY) : null}
-              community={community}
-            />
-          </div>
-          <div className="shrink-0 rounded-[var(--radius-field)] border border-line bg-surface p-1">
-            <AddToListButton animeId={anime.id} signedIn={sessionUser !== null} />
+          {progressPercent !== null ? (
+            <div className="-mt-2 px-1">
+              <div className="h-1.5 overflow-hidden rounded-full bg-surface-2" role="presentation">
+                <div className="accent-gradient h-full rounded-full" style={{ width: `${progressPercent}%` }} />
+              </div>
+              <p className="mt-1.5 text-xs text-muted">Bu bölümün %{progressPercent} kadarını izledin.</p>
+            </div>
+          ) : null}
+
+          {anime.nextEpisode && anime.nextAiringAt ? (
+            <div className="flex items-center gap-2.5 rounded-[var(--radius-card)] border border-accent/25 bg-accent-soft/60 px-3.5 py-3 text-sm">
+              <CalendarDays className="size-4 shrink-0 text-accent" aria-hidden="true" />
+              <p>
+                Sıradaki bölüm: <strong>{anime.nextEpisode}. bölüm</strong> ·{" "}
+                <LocalTime iso={anime.nextAiringAt.toISOString()} mode="datetime" />
+              </p>
+            </div>
+          ) : null}
+
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {score ? <Fact icon={Star} label="Puan" value={`${score} / 5`} /> : null}
+            {anime.episodes ? <Fact icon={Layers} label="Bölüm" value={String(anime.episodes)} /> : null}
+            {anime.durationMin ? <Fact icon={Clock} label="Süre" value={`${anime.durationMin} dk`} /> : null}
+            {season && anime.seasonYear ? <Fact icon={CalendarDays} label="Sezon" value={`${season} ${anime.seasonYear}`} /> : null}
           </div>
         </div>
 
-        <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-          {studioNames.length > 0 ? (
-            <>
-              <dt className="text-muted">Stüdyo</dt>
-              <dd className="font-medium">{studioNames.join(", ")}</dd>
-            </>
+        {/* Yan sütun — eylemler, bilgi, listeye ekleme (geniş ekranda yapışkan) */}
+        <aside className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:col-start-2 lg:row-span-3 lg:row-start-1">
+          <AnimeActions
+            animeId={anime.id}
+            totalEpisodes={anime.episodes}
+            initialEntry={sessionUser ? (entry ?? EMPTY_LIBRARY_ENTRY) : null}
+            community={community}
+          />
+
+          <div className="flex items-center gap-2 rounded-[var(--radius-card)] border border-line bg-surface p-2">
+            <AddToListButton animeId={anime.id} signedIn={sessionUser !== null} />
+            <p className="pr-2 text-xs text-muted">Kendi listelerine ekle</p>
+          </div>
+
+          <Panel tone="sunken" className="text-sm">
+            <dl className="flex flex-col gap-3">
+              {studioNames.length > 0 ? (
+                <div className="flex gap-3">
+                  <dt className="flex w-24 shrink-0 items-center gap-1.5 text-muted">
+                    <Building2 className="size-3.5" aria-hidden="true" />
+                    Stüdyo
+                  </dt>
+                  <dd className="font-medium">{studioNames.join(", ")}</dd>
+                </div>
+              ) : null}
+              {startDate ? (
+                <div className="flex gap-3">
+                  <dt className="flex w-24 shrink-0 items-center gap-1.5 text-muted">
+                    <CalendarDays className="size-3.5" aria-hidden="true" />
+                    Yayın
+                  </dt>
+                  <dd className="font-medium">{startDate}</dd>
+                </div>
+              ) : null}
+              {anime.genres.length > 0 ? (
+                <div className="flex flex-col gap-2">
+                  <dt className="text-muted">Türler</dt>
+                  <dd className="flex flex-wrap gap-1.5">
+                    {anime.genres.map((genre) => (
+                      <Link
+                        key={genre}
+                        href={`/anime?tur=${encodeURIComponent(genre)}`}
+                        className="rounded-full border border-line bg-surface px-2.5 py-1 text-xs font-semibold text-fg transition-colors hover:border-accent hover:text-accent"
+                      >
+                        {labelOf(GENRE_LABELS, genre)}
+                      </Link>
+                    ))}
+                  </dd>
+                </div>
+              ) : null}
+            </dl>
+          </Panel>
+        </aside>
+
+        {/* Ana sütun — özet, bölümler, fragman, yorumlar */}
+        <div className="flex flex-col gap-6 lg:col-start-1 lg:row-start-2">
+          {anime.synopsis ? (
+            <section aria-label="Özet">
+              <h2 className="font-display text-xl font-bold tracking-tight">Özet</h2>
+              <details className="group mt-2">
+                <summary className="cursor-pointer list-none">
+                  <p className="line-clamp-4 whitespace-pre-line text-[0.95rem] leading-relaxed text-muted group-open:hidden">
+                    {anime.synopsis}
+                  </p>
+                  <span className="mt-1.5 inline-flex items-center gap-1 text-sm font-semibold text-accent group-open:hidden">
+                    Devamını oku
+                  </span>
+                </summary>
+                <p className="whitespace-pre-line text-[0.95rem] leading-relaxed">{anime.synopsis}</p>
+              </details>
+              <p className="mt-2 text-xs text-muted">Özet metni AniList&apos;ten alınmıştır.</p>
+            </section>
           ) : null}
-          {anime.genres.length > 0 ? (
-            <>
-              <dt className="text-muted">Türler</dt>
-              <dd className="font-medium">{anime.genres.join(", ")}</dd>
-            </>
-          ) : null}
-        </dl>
 
-        {anime.synopsis ? (
-          <section className="mt-6" aria-label="Özet">
-            <h2 className="font-display text-xl font-semibold">Özet</h2>
-            <details className="group mt-2">
-              <summary className="cursor-pointer list-none">
-                <p className="line-clamp-4 whitespace-pre-line text-[0.95rem] leading-relaxed group-open:hidden">
-                  {anime.synopsis}
-                </p>
-                <span className="mt-1 inline-block text-sm font-semibold text-accent group-open:hidden">Devamını oku</span>
-              </summary>
-              <p className="whitespace-pre-line text-[0.95rem] leading-relaxed">{anime.synopsis}</p>
-            </details>
-            <p className="mt-2 text-xs text-muted">Özet metni AniList&apos;ten alınmıştır.</p>
-          </section>
-        ) : null}
-
-        {trailerId ? (
-          <section className="mt-6" aria-label="Fragman">
-            <h2 className="mb-2 font-display text-xl font-semibold">Fragman</h2>
-            <TrailerFacade videoId={trailerId} title={anime.displayTitle} posterUrl={anime.bannerUrl ?? anime.coverUrl} />
-          </section>
-        ) : null}
-
-        <div className="mt-6 flex flex-col gap-6">
           <EpisodeGrid slug={anime.slug} episodes={episodeNumbers} />
+
+          {trailerId ? (
+            <section aria-label="Fragman">
+              <h2 className="mb-2 font-display text-xl font-bold tracking-tight">Fragman</h2>
+              <TrailerFacade videoId={trailerId} title={anime.displayTitle} posterUrl={anime.bannerUrl ?? anime.coverUrl} />
+            </section>
+          ) : null}
+
           <CommentsSection animeId={anime.id} episode={null} />
         </div>
       </div>

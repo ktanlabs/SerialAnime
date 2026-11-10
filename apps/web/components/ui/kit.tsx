@@ -22,8 +22,13 @@ export function PageHeader({ title, eyebrow, description, actions, className }: 
   return (
     <header className={cn("flex flex-wrap items-end justify-between gap-3", className)}>
       <div className="min-w-0">
-        {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
-        <h1 className="font-display text-[1.9rem] font-bold leading-tight tracking-tight sm:text-[2.2rem]">{title}</h1>
+        {eyebrow ? (
+          <p className="eyebrow flex items-center gap-2">
+            <span className="h-px w-5 shrink-0 bg-accent" aria-hidden="true" />
+            {eyebrow}
+          </p>
+        ) : null}
+        <h1 className="mt-0.5 font-display text-[2rem] font-bold leading-[1.1] tracking-[-0.02em] sm:text-[2.4rem]">{title}</h1>
         {description ? <p className="mt-1 max-w-2xl text-sm text-muted sm:text-[0.95rem]">{description}</p> : null}
       </div>
       {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
@@ -41,7 +46,7 @@ export function Panel({ className, tone = "default", padded = true, ...rest }: P
   return (
     <div
       className={cn(
-        "rounded-[var(--radius-card)] border shadow-sm",
+        "rounded-[var(--radius-card)] border shadow-sm backdrop-blur-[2px]",
         tone === "default" && "border-line bg-surface",
         tone === "sunken" && "border-line bg-surface-2/60",
         tone === "accent" && "border-transparent bg-accent-soft",
