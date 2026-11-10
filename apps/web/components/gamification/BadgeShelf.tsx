@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Award } from "lucide-react";
 import { BADGE_RARITY_LABELS, type BadgeDefinition, type BadgeRarity } from "@serialanime/shared";
 import { cn } from "@/lib/core/cn";
 
@@ -38,12 +39,12 @@ export function BadgeShelf() {
           <li key={badge.id} title={`${badge.title} — ${badge.description}${badge.earned ? "" : " (henüz kazanılmadı)"}`}>
             <span
               className={cn(
-                "grid size-12 place-items-center rounded-full bg-surface-2 text-xl ring-2",
+                "grid size-12 place-items-center rounded-full bg-surface-2 text-accent ring-2",
                 badge.earned ? RARITY_RING[badge.rarity] : "opacity-30 ring-transparent grayscale",
               )}
               aria-hidden="true"
             >
-              🏅
+              <Award className="size-6" strokeWidth={1.75} />
             </span>
             <span className="sr-only">
               {badge.title} ({BADGE_RARITY_LABELS[badge.rarity]}){badge.earned ? "" : " — henüz kazanılmadı"}

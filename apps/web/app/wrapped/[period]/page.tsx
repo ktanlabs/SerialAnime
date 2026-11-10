@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Sparkles } from "lucide-react";
 import { monthLabelTr } from "@serialanime/shared";
 import { WrappedView } from "@/components/wrapped/WrappedView";
+import { ButtonLink, EmptyState, PageHeader } from "@/components/ui/kit";
 import { getSessionUser } from "@/lib/auth/viewer";
 
 export const metadata: Metadata = { title: "Wrapped", robots: { index: false, follow: false } };
@@ -15,16 +16,19 @@ export default async function WrappedPage({ params }: PageProps) {
   const user = await getSessionUser();
 
   return (
-    <div className="flex flex-col gap-4 py-5">
-      <h1 className="font-display text-3xl font-bold tracking-tight">{monthLabelTr(period)} Wrapped</h1>
+    <div className="flex flex-col gap-5 py-5">
+      <PageHeader
+        eyebrow="Aylık özet"
+        title={`${monthLabelTr(period)} Wrapped`}
+        description="İzleme alışkanlıkların, serilerin ve en çok izlediklerin."
+      />
       {!user ? (
-        <p className="text-sm text-muted">
-          Wrapped'ını görmek için{" "}
-          <Link href="/giris" className="font-semibold text-accent">
-            giriş yap
-          </Link>
-          .
-        </p>
+        <EmptyState
+          icon={Sparkles}
+          title="Wrapped'ını görmek için giriş yap"
+          description="Aylık özetin, izleme verilerinden oluşturulur."
+          action={<ButtonLink href="/giris">Giriş yap</ButtonLink>}
+        />
       ) : (
         <WrappedView periodKey={period} />
       )}

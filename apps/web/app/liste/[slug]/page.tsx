@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ListVideo } from "lucide-react";
 import { LIST_VISIBILITY_LABELS, parseTrailingId, type ListVisibility } from "@serialanime/shared";
 import { ListDetail } from "@/components/lists/ListDetail";
+import { PageHeader, Panel } from "@/components/ui/kit";
 import { canViewList, getListItems, getListRow, getUsername } from "@/lib/library/lists";
 import { getSessionUser } from "@/lib/auth/viewer";
 
@@ -47,23 +49,44 @@ export default async function ListPage({ params }: PageProps) {
   const mine = list.userId === user?.id;
 
   return (
-    <div className="flex flex-col gap-4 py-5">
-      <div>
-        <h1 className="font-display text-3xl font-bold tracking-tight">{list.name}</h1>
-        <p className="mt-1 text-sm text-muted">
-          {ownerUsername ? `@${ownerUsername}` : "SerialAnime kullanıcısı"} · {items.length} anime ·{" "}
-          {LIST_VISIBILITY_LABELS[list.visibility as ListVisibility]}
-        </p>
-      </div>
+    <div className="flex flex-col gap-5 py-5">
+      <PageHeader
+        eyebrow="Liste"
+        title={list.name}
+        description={
+          <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span>{ownerUsername ? `@${ownerUsername}` : "SerialAnime kullanıcısı"}</span>
+            <span aria-hidden="true">·</span>
+            <span>{items.length} anime</span>
+            <span aria-hidden="true">·</span>
+            <span>{LIST_VISIBILITY_LABELS[list.visibility as ListVisibility]}</span>
+          </span>
+        }
+        actions={
+          <span className="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3 py-1.5 text-xs font-semibold text-accent">
+            <ListVideo className="size-3.5" aria-hidden="true" />
+            {mine ? "Senin listen" : "Topluluk listesi"}
+          </span>
+        }
+      />
 
-      {list.description ? <p className="whitespace-pre-line text-[0.95rem] leading-relaxed">{list.description}</p> : null}
+      {list.description ? (
+        <Panel tone="sunken" className="text-[0.95rem] leading-relaxed">
+          <p className="whitespace-pre-line">{list.description}</p>
+        </Panel>
+      ) : null}
 
       <ListDetail
         listId={list.id}
         editable={mine}
-        initialItems={items.map((item) => ({ id: item.id, slug: item.slug, title: item.title, coverUrl: item.coverUrl, note: item.note }))}
+        initialItems={items.map((item) => ({
+          id: item.id,
+          slug: item.slug,
+          title: item.title,
+          coverUrl: item.coverUrl,
+          note: item.note,
+        }))}
       />
-
     </div>
   );
 }

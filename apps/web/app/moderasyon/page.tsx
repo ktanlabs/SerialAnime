@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ShieldAlert } from "lucide-react";
 import { MODERATION_ENTRY_PERMISSIONS, hasAnyPermission, hasPermission, type Permission } from "@serialanime/shared";
 import { AuditLogList } from "@/components/admin/AuditLogList";
 import { BugReportQueue } from "@/components/admin/BugReportQueue";
@@ -10,6 +11,7 @@ import { ReleasePublisher } from "@/components/admin/ReleasePublisher";
 import { RoleManager } from "@/components/admin/RoleManager";
 import { SanctionForm } from "@/components/admin/SanctionForm";
 import { ReportQueue } from "@/components/moderation/ReportQueue";
+import { ButtonLink, EmptyState, PageHeader, Panel } from "@/components/ui/kit";
 import { getPermissionsForUser } from "@/lib/auth/rbac";
 import { getLatestRelease } from "@/lib/system/releases";
 import { getSessionUser } from "@/lib/auth/viewer";
@@ -20,8 +22,8 @@ export const dynamic = "force-dynamic";
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section>
-      <h2 className="mb-2 font-display text-lg font-semibold">{title}</h2>
-      {children}
+      <h2 className="mb-2 font-display text-lg font-bold tracking-tight">{title}</h2>
+      <Panel className="p-0 [&>*]:p-4">{children}</Panel>
     </section>
   );
 }
@@ -38,15 +40,14 @@ export default async function ModerationPage() {
 
   if (!user || !canEnter) {
     return (
-      <div className="flex flex-col gap-4 py-5">
-        <h1 className="font-display text-3xl font-bold tracking-tight">Moderasyon Paneli</h1>
-        <p className="text-sm text-muted">
-          Bu sayfaya erişim yetkin yok.{" "}
-          <Link href="/" className="font-semibold text-accent">
-            Ana sayfaya dön
-          </Link>
-          .
-        </p>
+      <div className="flex flex-col gap-5 py-5">
+        <PageHeader eyebrow="Yönetim" title="Moderasyon Paneli" />
+        <EmptyState
+          icon={ShieldAlert}
+          title="Bu sayfaya erişim yetkin yok"
+          description="Moderasyon araçları yalnızca yetkili rollere görünür."
+          action={<ButtonLink href="/" variant="secondary" size="sm">Ana sayfaya dön</ButtonLink>}
+        />
       </div>
     );
   }
@@ -58,7 +59,11 @@ export default async function ModerationPage() {
 
   return (
     <div className="flex flex-col gap-6 py-5">
-      <h1 className="font-display text-3xl font-bold tracking-tight">Moderasyon Paneli</h1>
+      <PageHeader
+        eyebrow="Yönetim"
+        title="Moderasyon Paneli"
+        description="Raporlar, talepler ve içerik araçları — her bölüm kendi iznine göre açılır."
+      />
 
       {can("reports.review") ? (
         <Section title="Bekleyen raporlar">

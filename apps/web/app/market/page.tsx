@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { ShoppingBag } from "lucide-react";
 import { MarketGrid } from "@/components/gamification/MarketGrid";
+import { ButtonLink, EmptyState, PageHeader } from "@/components/ui/kit";
 import { getSessionUser } from "@/lib/auth/viewer";
 
 export const metadata: Metadata = { title: "XP Market" };
@@ -9,16 +10,19 @@ export default async function MarketPage() {
   const user = await getSessionUser();
 
   return (
-    <div className="flex flex-col gap-4 py-5">
-      <h1 className="font-display text-3xl font-bold tracking-tight">XP Market</h1>
+    <div className="flex flex-col gap-5 py-5">
+      <PageHeader
+        eyebrow="Kazan"
+        title="XP Market"
+        description="Kazandığın kredilerle profil süslerini ve rozetleri aç."
+      />
       {!user ? (
-        <p className="text-sm text-muted">
-          Market&apos;i kullanmak için{" "}
-          <Link href="/giris" className="font-semibold text-accent">
-            giriş yap
-          </Link>
-          .
-        </p>
+        <EmptyState
+          icon={ShoppingBag}
+          title="Market'i kullanmak için giriş yap"
+          description="Krediler hesabına bağlıdır; giriş yaptıktan sonra satın alabilirsin."
+          action={<ButtonLink href="/giris">Giriş yap</ButtonLink>}
+        />
       ) : (
         <MarketGrid />
       )}

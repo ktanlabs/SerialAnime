@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
+import { useTheme } from "next-themes";
 import { Check, RotateCcw } from "lucide-react";
 import {
   ACCENT_PRESETS,
@@ -16,7 +17,8 @@ import {
   type MotionLevelId,
   type RadiusId,
 } from "@/lib/core/appearance";
-import { THEME_CHOICES, applyTheme, readStoredTheme, subscribeToTheme, type ThemeChoice } from "@/lib/core/theme";
+import { THEME_CHOICES, type ThemeChoice } from "@/lib/core/theme";
+import { useHydrated } from "@/lib/core/hydration";
 import { Switch } from "@/components/ui/Switch";
 import { cn } from "@/lib/core/cn";
 
@@ -62,7 +64,6 @@ function Segment<T extends string>({
 }
 
 const getServerAppearance = () => DEFAULT_APPEARANCE;
-const getServerTheme = (): ThemeChoice => "system";
 
 /**
  * Görünüm ayarları: tema, vurgu rengi (hazır paletler + serbest ton), köşe yuvarlaklığı,
@@ -70,15 +71,11 @@ const getServerTheme = (): ThemeChoice => "system";
  */
 export function AppearanceSettings() {
   const appearance = useSyncExternalStore(subscribeToAppearance, readAppearance, getServerAppearance);
-  const theme = useSyncExternalStore(subscribeToTheme, readStoredTheme, getServerTheme);
+  const { theme: storedTheme, setTheme } = useTheme();
+  const hydrated = useHydrated();
 
-  useEffect(() => {
-    if (theme !== "system") return;
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = () => applyTheme("system");
-    media.addEventListener("change", onChange);
-    return () => media.removeEventListener("change", onChange);
-  }, [theme]);
+  const theme: ThemeChoice =
+    hydrated && THEME_CHOICES.includes(storedTheme as ThemeChoice) ? (storedTheme as ThemeChoice) : "system";
 
   const update = (patch: Partial<Appearance>) => applyAppearance({ ...appearance, ...patch });
   const activeHue = accentHue(appearance.accent, appearance.hue);
@@ -98,7 +95,7 @@ export function AppearanceSettings() {
                 type="button"
                 role="radio"
                 aria-checked={active}
-                onClick={() => applyTheme(choice)}
+                onClick={() => setTheme(choice)}
                 className={cn(
                   "group relative overflow-hidden rounded-[var(--radius-field)] border p-2 text-left transition-colors",
                   active ? "border-accent bg-accent-soft" : "border-line bg-surface hover:border-line-strong",

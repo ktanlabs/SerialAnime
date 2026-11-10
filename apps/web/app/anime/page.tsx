@@ -12,7 +12,9 @@ import {
   hasBrowseFilters,
   parseBrowseFilters,
 } from "@serialanime/shared";
+import { SearchX, SlidersHorizontal } from "lucide-react";
 import { AnimeCard } from "@/components/anime/AnimeCard";
+import { ButtonLink, EmptyState, PageHeader, Panel } from "@/components/ui/kit";
 import { getViewer } from "@/lib/auth/viewer";
 import { browseAnime } from "@/lib/catalog/catalog";
 
@@ -30,7 +32,8 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   };
 }
 
-const selectClass = "h-11 w-full rounded-card border border-line bg-surface-2 px-3 text-base";
+const selectClass =
+  "h-11 w-full appearance-none rounded-[var(--radius-field)] border border-line bg-surface px-3 text-sm text-fg shadow-sm outline-none transition-colors hover:border-line-strong focus:border-accent";
 
 export default async function BrowsePage({ searchParams }: { searchParams: SearchParams }) {
   const viewer = await getViewer();
@@ -49,97 +52,126 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
   const years = Array.from({ length: currentYear + 2 - 1989 }, (_, index) => currentYear + 1 - index);
 
   return (
-    <div className="flex flex-col gap-4 py-5">
-      <h1 className="font-display text-3xl font-bold tracking-tight">Animeler</h1>
+    <div className="flex flex-col gap-5 py-5">
+      <PageHeader
+        eyebrow="Katalog"
+        title="Animeler"
+        description="Tür, sezon, yıl ve biçime göre süz; kendi izleme listene ekle."
+        actions={
+          hasBrowseFilters(filters) ? (
+            <ButtonLink href="/anime" variant="secondary" size="sm">
+              Süzgeçleri temizle
+            </ButtonLink>
+          ) : null
+        }
+      />
 
-      <form method="get" action="/anime" className="grid grid-cols-2 gap-2">
-        <select name="tur" defaultValue={filters.genre ?? ""} aria-label="Tür" className={selectClass}>
-          <option value="">Tüm türler</option>
-          {genres.map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-        <select name="bicim" defaultValue={filters.format ?? ""} aria-label="Biçim" className={selectClass}>
-          <option value="">Tüm biçimler</option>
-          {Object.entries(FORMAT_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-        <select name="sezon" defaultValue={filters.season ?? ""} aria-label="Sezon" className={selectClass}>
-          <option value="">Tüm sezonlar</option>
-          {Object.entries(SEASON_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-        <select name="yil" defaultValue={filters.year ? String(filters.year) : ""} aria-label="Yıl" className={selectClass}>
-          <option value="">Tüm yıllar</option>
-          {years.map((year) => (
-            <option key={year} value={year}>
-              {year}
-            </option>
-          ))}
-        </select>
-        <select name="sirala" defaultValue={filters.sort} aria-label="Sıralama" className={selectClass}>
-          {BROWSE_SORTS.map((sort) => (
-            <option key={sort} value={sort}>
-              {BROWSE_SORT_LABELS[sort]}
-            </option>
-          ))}
-        </select>
-        <button type="submit" className="h-11 rounded-full bg-accent text-sm font-semibold text-accent-fg">
-          Filtrele
-        </button>
-      </form>
-
-      {hasBrowseFilters(filters) ? (
-        <Link href="/anime" className="self-start text-sm font-semibold text-accent">
-          Süzgeçleri temizle
-        </Link>
-      ) : null}
+      <Panel tone="sunken" className="p-3 sm:p-4">
+        <form method="get" action="/anime" className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+          <select name="tur" defaultValue={filters.genre ?? ""} aria-label="Tür" className={selectClass}>
+            <option value="">Tüm türler</option>
+            {genres.map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+          <select name="bicim" defaultValue={filters.format ?? ""} aria-label="Biçim" className={selectClass}>
+            <option value="">Tüm biçimler</option>
+            {Object.entries(FORMAT_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+          <select name="sezon" defaultValue={filters.season ?? ""} aria-label="Sezon" className={selectClass}>
+            <option value="">Tüm sezonlar</option>
+            {Object.entries(SEASON_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+          <select name="yil" defaultValue={filters.year ? String(filters.year) : ""} aria-label="Yıl" className={selectClass}>
+            <option value="">Tüm yıllar</option>
+            {years.map((year) => (
+              <option key={year} value={year}>
+                {year}
+              </option>
+            ))}
+          </select>
+          <select name="sirala" defaultValue={filters.sort} aria-label="Sıralama" className={selectClass}>
+            {BROWSE_SORTS.map((sort) => (
+              <option key={sort} value={sort}>
+                {BROWSE_SORT_LABELS[sort]}
+              </option>
+            ))}
+          </select>
+          <button
+            type="submit"
+            className="accent-gradient inline-flex h-11 items-center justify-center gap-2 rounded-full text-sm font-semibold text-accent-fg shadow-sm transition-opacity hover:opacity-95"
+          >
+            <SlidersHorizontal className="size-4" aria-hidden="true" />
+            Filtrele
+          </button>
+        </form>
+      </Panel>
 
       {result === null ? (
-        <p role="status" className="rounded-card border border-line bg-surface p-4 text-sm text-muted">
+        <Panel role="status" className="text-sm text-muted">
           Liste şu an yüklenemiyor. Biraz sonra tekrar dene.
-        </p>
+        </Panel>
       ) : result.items.length === 0 ? (
-        <p className="rounded-card border border-dashed border-line bg-surface p-4 text-sm text-muted">
-          Bu süzgeçlerle eşleşen anime bulunamadı.
-        </p>
+        <EmptyState
+          icon={SearchX}
+          title="Eşleşen anime yok"
+          description="Bu süzgeçlerle sonuç bulunamadı. Süzgeçleri gevşetip tekrar dene."
+          action={
+            <ButtonLink href="/anime" variant="secondary" size="sm">
+              Süzgeçleri temizle
+            </ButtonLink>
+          }
+        />
       ) : (
-        <ul className="flex flex-wrap justify-center gap-x-3 gap-y-5 sm:justify-start">
-          {result.items.map((anime, index) => (
-            <li key={anime.id} className="shrink-0">
-              <AnimeCard anime={anime} priority={index < 4} />
-            </li>
-          ))}
-        </ul>
+        <>
+          <p className="text-sm text-muted">{result.items.length} sonuç · sayfa {filters.page}</p>
+          <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+            {result.items.map((anime, index) => (
+              <li key={anime.id}>
+                <AnimeCard anime={anime} priority={index < 4} fluid />
+              </li>
+            ))}
+          </ul>
+        </>
       )}
 
       {result && (filters.page > 1 || result.hasMore) ? (
-        <nav aria-label="Sayfalar" className="flex items-center justify-between gap-2">
+        <nav aria-label="Sayfalar" className="flex items-center justify-between gap-2 border-t border-line pt-4">
           {filters.page > 1 ? (
-            <Link href={`/anime${browseQueryString(filters, filters.page - 1)}`} className="flex h-11 items-center rounded-full bg-surface-2 px-5 text-sm font-semibold">
-              Önceki
-            </Link>
+            <ButtonLink href={`/anime${browseQueryString(filters, filters.page - 1)}`} variant="secondary" size="sm">
+              Önceki sayfa
+            </ButtonLink>
           ) : (
             <span />
           )}
           <span className="text-sm text-muted">Sayfa {filters.page}</span>
           {result.hasMore ? (
-            <Link href={`/anime${browseQueryString(filters, filters.page + 1)}`} className="flex h-11 items-center rounded-full bg-surface-2 px-5 text-sm font-semibold">
-              Sonraki
-            </Link>
+            <ButtonLink href={`/anime${browseQueryString(filters, filters.page + 1)}`} variant="secondary" size="sm">
+              Sonraki sayfa
+            </ButtonLink>
           ) : (
             <span />
           )}
         </nav>
       ) : null}
+
+      <p className="text-center text-xs text-muted">
+        Anime bulamadın mı?{" "}
+        <Link href="/hata-bildir" className="font-semibold text-accent">
+          Eksik animeyi bildir
+        </Link>
+        .
+      </p>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { NewConversationForm } from "@/components/messages/NewConversationForm";
+import { PageHeader } from "@/components/ui/kit";
 import { getSessionUser } from "@/lib/auth/viewer";
 
 export const metadata: Metadata = { title: "Yeni mesaj", robots: { index: false, follow: false } };
@@ -11,8 +12,8 @@ export default async function NewMessagePage({ searchParams }: { searchParams: P
   if (!user) redirect("/giris");
   const { kullanici } = await searchParams;
   return (
-    <div className="flex flex-col gap-4 py-5">
-      <h1 className="font-display text-3xl font-bold tracking-tight">Yeni mesaj</h1>
+    <div className="flex flex-col gap-5 py-5">
+      <PageHeader eyebrow="Mesajlar" title="Yeni mesaj" description="Kullanıcı adıyla bir konuşma başlat." />
       <NewConversationForm initialUsername={kullanici ?? ""} />
     </div>
   );

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BugReportForm } from "@/components/legal/BugReportForm";
+import { PageHeader } from "@/components/ui/kit";
 
 export const metadata: Metadata = { title: "Hata Bildir", robots: { index: false, follow: false } };
 
@@ -13,9 +14,12 @@ export default async function BugReportPage({ searchParams }: PageProps) {
   const referrerPath = sayfa && sayfa.startsWith("/") && sayfa.length <= 300 ? sayfa : null;
 
   return (
-    <div className="flex flex-col gap-4 py-5">
-      <h1 className="font-display text-3xl font-bold tracking-tight">Hata Bildir</h1>
-      <p className="text-sm text-muted">Karşılaştığın sorunu bize ilet. Giriş yapman gerekmez.</p>
+    <div className="flex flex-col gap-5 py-5">
+      <PageHeader
+        eyebrow="Yardım"
+        title="Hata Bildir"
+        description="Karşılaştığın sorunu bize ilet. Giriş yapman gerekmez."
+      />
       <BugReportForm referrerPath={referrerPath} />
     </div>
   );

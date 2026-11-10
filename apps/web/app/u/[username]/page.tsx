@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Lock } from "lucide-react";
+import Link from "next/link";
+import { Lock, MessageSquare, Sparkles } from "lucide-react";
 import { canViewProfilePosts, followStateFor } from "@serialanime/shared";
 import { PostCard } from "@/components/community/PostCard";
-import Link from "next/link";
 import { FollowButton } from "@/components/social/FollowButton";
 import { PresenceDot } from "@/components/social/PresenceDot";
+import { Avatar, Badge, ButtonLink, EmptyState, Panel, Stat } from "@/components/ui/kit";
 import { getPresence } from "@/lib/community/realtime/presence";
 import { getMarketItem, monthLabelTr, previousMonthKey } from "@serialanime/shared";
 import { findProfileByUsername, getViewerRelation } from "@/lib/community/social";
@@ -47,71 +48,96 @@ export default async function ProfilePage({ params }: PageProps) {
   const wrapped = profile.wrappedPublic ? await getPublicWrapped(profile.id, wrappedPeriod).catch(() => null) : null;
 
   return (
-    <div className="flex flex-col gap-4 py-5">
-      {gradient ? <div className="-mt-5 h-24 w-full rounded-b-card" style={{ background: gradient.value }} aria-hidden="true" /> : null}
+    <div className="flex flex-col gap-5 py-5">
+      <Panel className="overflow-hidden p-0">
+        <div
+          className="h-24 w-full sm:h-32"
+          style={{ background: gradient ? gradient.value : "var(--accent-soft)" }}
+          aria-hidden="true"
+        />
+        <div className="px-4 pb-4 sm:px-5">
+          <div className="-mt-9 flex items-end justify-between gap-3">
+            <Avatar name={profile.username} size="lg" className="ring-4 ring-[var(--surface)]" />
+            <div className="flex items-center gap-2 pb-1">
+              <FollowButton username={profile.username} initialState={followState} />
+              {sessionUser && followState !== "self" ? (
+                <ButtonLink
+                  href={`/mesajlar/yeni?kullanici=${encodeURIComponent(profile.username)}`}
+                  variant="secondary"
+                  size="sm"
+                  icon={MessageSquare}
+                >
+                  Mesaj
+                </ButtonLink>
+              ) : null}
+            </div>
+          </div>
 
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="flex items-center gap-2 font-display text-2xl font-bold tracking-tight">
+          <h1 className="mt-3 flex items-center gap-2 font-display text-2xl font-bold tracking-tight">
             @{profile.username}
             <PresenceDot online={Boolean(online)} />
           </h1>
-          <p className="mt-1 text-sm text-muted">
-            <span className="font-semibold text-fg">{profile.followerCount}</span> takipçi ·{" "}
-            <span className="font-semibold text-fg">{profile.followingCount}</span> takip
-          </p>
-        </div>
-        <FollowButton username={profile.username} initialState={followState} />
-        {sessionUser && followState !== "self" ? (
-          <Link
-            href={`/mesajlar/yeni?kullanici=${encodeURIComponent(profile.username)}`}
-            className="flex h-11 items-center rounded-full bg-surface-2 px-5 text-sm font-semibold"
-          >
-            Mesaj gönder
-          </Link>
-        ) : null}
-      </div>
+          {profile.isPrivate ? (
+            <div className="mt-1.5">
+              <Badge tone="neutral">
+                <Lock className="size-3" aria-hidden="true" />
+                Gizli hesap
+              </Badge>
+            </div>
+          ) : null}
 
-      {profile.bio ? <p className="whitespace-pre-line text-[0.95rem] leading-relaxed">{profile.bio}</p> : null}
+          <div className="mt-4 flex max-w-xs items-center gap-6">
+            <Stat value={profile.followerCount} label="takipçi" />
+            <Stat value={profile.followingCount} label="takip" />
+            <Stat value={posts.length} label="gönderi" />
+          </div>
+
+          {profile.bio ? <p className="mt-4 whitespace-pre-line text-[0.95rem] leading-relaxed">{profile.bio}</p> : null}
+        </div>
+      </Panel>
 
       {wrapped ? (
-        <section className="rounded-card border border-line bg-surface p-4">
-          <h2 className="text-sm font-semibold text-muted">{monthLabelTr(wrappedPeriod)} Wrapped</h2>
-          <div className="mt-2 grid grid-cols-3 gap-3 text-center">
-            <div>
-              <p className="font-display text-xl font-bold">{wrapped.episodesWatched}</p>
-              <p className="text-xs text-muted">bölüm</p>
-            </div>
-            <div>
-              <p className="font-display text-xl font-bold">{wrapped.hoursWatched}</p>
-              <p className="text-xs text-muted">saat</p>
-            </div>
-            <div>
-              <p className="font-display text-xl font-bold">{wrapped.streakDays}</p>
-              <p className="text-xs text-muted">gün seri</p>
-            </div>
+        <Panel>
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-lg font-bold">{monthLabelTr(wrappedPeriod)} Wrapped</h2>
+            <Sparkles className="size-4 text-mikan" aria-hidden="true" />
           </div>
-        </section>
+          <div className="mt-3 grid grid-cols-3 gap-3">
+            <Stat value={wrapped.episodesWatched} label="bölüm" />
+            <Stat value={wrapped.hoursWatched} label="saat" />
+            <Stat value={wrapped.streakDays} label="gün seri" />
+          </div>
+        </Panel>
       ) : null}
 
       {!canSeePosts ? (
-        <div className="flex flex-col items-center gap-2 rounded-card border border-line bg-surface p-8 text-center">
-          <Lock className="size-8 text-muted" aria-hidden="true" />
-          <p className="font-semibold">Bu hesap gizli</p>
-          <p className="text-sm text-muted">Gönderileri görmek için takip etmen gerekiyor.</p>
-        </div>
+        <EmptyState
+          icon={Lock}
+          title="Bu hesap gizli"
+          description="Gönderileri görmek için takip isteği göndermen ve onaylanması gerekiyor."
+        />
       ) : posts.length === 0 ? (
-        <p className="rounded-card border border-dashed border-line bg-surface p-4 text-sm text-muted">
-          Henüz gönderi yok.
-        </p>
+        <EmptyState
+          icon={MessageSquare}
+          title="Henüz gönderi yok"
+          description="İlk paylaşımı yaptığında burada görünecek."
+        />
       ) : (
-        <ul className="flex flex-col gap-3">
-          {posts.map((post) => (
-            <li key={post.id}>
-              <PostCard post={post} mine={post.author.id === sessionUser?.id} />
-            </li>
-          ))}
-        </ul>
+        <section className="flex flex-col gap-3" aria-label="Gönderiler">
+          <h2 className="font-display text-lg font-bold">Gönderiler</h2>
+          <ul className="flex flex-col gap-3">
+            {posts.map((post) => (
+              <li key={post.id}>
+                <PostCard post={post} mine={post.author.id === sessionUser?.id} />
+              </li>
+            ))}
+          </ul>
+          <p className="text-center text-xs text-muted">
+            <Link href="/topluluk" className="font-semibold text-accent">
+              Toplulukta daha fazlası
+            </Link>
+          </p>
+        </section>
       )}
     </div>
   );

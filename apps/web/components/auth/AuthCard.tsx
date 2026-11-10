@@ -1,13 +1,17 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ListVideo, Play, Users } from "lucide-react";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { cn } from "@/lib/core/cn";
 
 interface AuthCardProps {
   title: string;
   subtitle?: string;
   children: ReactNode;
   footer?: ReactNode;
+  /** Marka panelindeki poster duvarı için anime kapakları (AniList CDN). Boşsa gradyan gösterilir. */
+  artwork?: readonly (string | null)[];
 }
 
 const HIGHLIGHTS = [
@@ -16,49 +20,96 @@ const HIGHLIGHTS = [
   { icon: Users, title: "Gerçek topluluk", text: "Takip et, tartış, aynı anda bölüm izle." },
 ];
 
+/** Poster duvarı: kapağı olan animeler hafif eğimli kartlar hâlinde sağ kenarda belirir. */
+function PosterWall({ artwork }: { artwork: readonly (string | null)[] }) {
+  const covers = artwork.filter((url): url is string => Boolean(url)).slice(0, 4);
+  if (covers.length === 0) {
+    return (
+      <div className="relative h-40 w-24 shrink-0" aria-hidden="true">
+        {[0, 1, 2].map((index) => (
+          <span
+            key={index}
+            className="absolute inset-y-0 w-16 rounded-lg border border-white/25 bg-white/10 backdrop-blur-sm"
+            style={{ right: index * 18, transform: `rotate(${(index - 1) * 6}deg)` }}
+          />
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-end gap-2" aria-hidden="true">
+      {covers.map((cover, index) => (
+        <span
+          key={cover}
+          className={cn(
+            "relative aspect-[2/3] w-16 shrink-0 overflow-hidden rounded-lg border border-white/25 shadow-lg sm:w-20",
+            index % 2 === 0 ? "-rotate-3" : "rotate-2",
+          )}
+          style={{ marginBottom: index % 2 === 0 ? 0 : 14 }}
+        >
+          <Image src={cover} alt="" fill unoptimized sizes="80px" className="object-cover" />
+        </span>
+      ))}
+    </div>
+  );
+}
+
 /**
  * Giriş/kayıt ekranlarının ortak iskeleti: geniş ekranda marka paneli + form,
  * mobilde tek kolon akış. Çubuklar (üst/alt) bu sayfalarda gizlenir.
  */
-export function AuthCard({ title, subtitle, children, footer }: AuthCardProps) {
+export function AuthCard({ title, subtitle, children, footer, artwork = [] }: AuthCardProps) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
       {/* Marka paneli — yalnızca geniş ekran */}
       <aside className="relative hidden overflow-hidden border-r border-line lg:flex lg:flex-col lg:justify-between lg:p-10">
-        <div className="accent-gradient absolute inset-0 -z-10 opacity-90" aria-hidden="true" />
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(120%_90%_at_10%_0%,oklch(1_0_0/0.22),transparent_60%)]" aria-hidden="true" />
+        <div className="accent-gradient absolute inset-0 -z-10" aria-hidden="true" />
+        <div
+          className="absolute inset-0 -z-10 bg-[radial-gradient(120%_90%_at_10%_0%,oklch(1_0_0/0.22),transparent_60%)]"
+          aria-hidden="true"
+        />
 
-        <Link href="/" className="inline-flex w-fit items-center gap-2.5 text-[var(--accent-fg)]" aria-label="SerialAnime ana sayfa">
+        <Link
+          href="/"
+          className="inline-flex w-fit items-center gap-2.5 text-[var(--accent-fg)]"
+          aria-label="SerialAnime ana sayfa"
+        >
           <span className="grid size-10 place-items-center rounded-xl bg-white/20 backdrop-blur-sm">
             <Play className="size-5 fill-current" aria-hidden="true" />
           </span>
           <span className="font-display text-xl font-bold tracking-tight">SerialAnime</span>
         </Link>
 
-        <div className="max-w-md text-[var(--accent-fg)]">
+        <div className="max-w-lg text-[var(--accent-fg)]">
           <h2 className="font-display text-[2.6rem] font-bold leading-[1.05] tracking-tight">
             Anime günlüğün, listen ve topluluğun tek yerde.
           </h2>
-          <p className="mt-4 text-[0.95rem] leading-relaxed opacity-85">
+          <p className="mt-4 max-w-md text-[0.95rem] leading-relaxed opacity-85">
             Sezonu takip et, kaldığın yerden devam et ve arkadaşlarınla aynı bölümü aynı anda konuş.
           </p>
 
-          <ul className="mt-8 flex flex-col gap-4">
-            {HIGHLIGHTS.map((item) => (
-              <li key={item.title} className="flex items-start gap-3">
-                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/15 backdrop-blur-sm">
-                  <item.icon className="size-4.5" aria-hidden="true" />
-                </span>
-                <span>
-                  <span className="block text-sm font-bold">{item.title}</span>
-                  <span className="block text-sm opacity-80">{item.text}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
+          <div className="mt-8 flex items-end gap-6">
+            <ul className="flex flex-col gap-4">
+              {HIGHLIGHTS.map((item) => (
+                <li key={item.title} className="flex items-start gap-3">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/15 backdrop-blur-sm">
+                    <item.icon className="size-[1.1rem]" aria-hidden="true" />
+                  </span>
+                  <span>
+                    <span className="block text-sm font-bold">{item.title}</span>
+                    <span className="block text-sm opacity-80">{item.text}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden xl:block">
+              <PosterWall artwork={artwork} />
+            </div>
+          </div>
         </div>
 
-        <p className="text-xs opacity-70 text-[var(--accent-fg)]">
+        <p className="text-xs text-[var(--accent-fg)] opacity-70">
           © {new Date().getFullYear()} SerialAnime · Topluluk kurallarına saygılı, reklamsız bir yer.
         </p>
       </aside>

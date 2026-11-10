@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { CalendarClock } from "lucide-react";
 import { AiringCalendar } from "@/components/calendar/AiringCalendar";
+import { EmptyState, PageHeader } from "@/components/ui/kit";
 import { listAiringBetween } from "@/lib/catalog/catalog";
 import { getViewer } from "@/lib/auth/viewer";
 
@@ -26,13 +28,14 @@ export default async function CalendarPage() {
   }
 
   return (
-    <div className="flex flex-col gap-4 py-5">
-      <h1 className="font-display text-3xl font-bold tracking-tight">Yayın Takvimi</h1>
-      <p className="text-sm text-muted">Saatler bulunduğun saat dilimine göre gösterilir.</p>
+    <div className="flex flex-col gap-5 py-5">
+      <PageHeader
+        eyebrow="Yayın akışı"
+        title="Yayın Takvimi"
+        description="Saatler bulunduğun saat dilimine göre gösterilir."
+      />
       {failed ? (
-        <p role="status" className="rounded-card border border-line bg-surface p-4 text-sm text-muted">
-          Takvim şu an yüklenemiyor. Biraz sonra tekrar dene.
-        </p>
+        <EmptyState icon={CalendarClock} title="Takvim yüklenemiyor" description="Biraz sonra tekrar dene." />
       ) : (
         <AiringCalendar entries={entries} nowIso={now.toISOString()} />
       )}

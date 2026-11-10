@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, ShoppingBag } from "lucide-react";
+import { Award, Check, Frame, ShoppingBag, Sparkles } from "lucide-react";
 import { MARKET_ITEM_KIND_LABELS, formatXp, type MarketItemDefinition, type MarketItemKind } from "@serialanime/shared";
 import { cn } from "@/lib/core/cn";
 
@@ -22,9 +22,10 @@ function Preview({ item }: { item: MarketItemDefinition }) {
   if (item.kind === "profile_gradient") {
     return <span className="block h-16 w-full rounded-xl" style={{ background: item.value }} aria-hidden="true" />;
   }
+  const Icon = item.kind === "avatar_frame" ? Frame : item.kind === "name_effect" ? Sparkles : Award;
   return (
-    <span className="grid h-16 w-full place-items-center rounded-xl bg-surface-2 text-2xl" aria-hidden="true">
-      {item.kind === "avatar_frame" ? "🖼️" : item.kind === "name_effect" ? "✨" : "🏅"}
+    <span className="grid h-16 w-full place-items-center rounded-xl bg-surface-2 text-muted" aria-hidden="true">
+      <Icon className="size-6" strokeWidth={1.75} />
     </span>
   );
 }

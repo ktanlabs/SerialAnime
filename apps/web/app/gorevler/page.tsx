@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Trophy } from "lucide-react";
 import { QuestList } from "@/components/gamification/QuestList";
+import { ButtonLink, EmptyState, PageHeader } from "@/components/ui/kit";
 import { getSessionUser } from "@/lib/auth/viewer";
 
 export const metadata: Metadata = { title: "Görevler" };
@@ -9,16 +10,19 @@ export default async function QuestsPage() {
   const user = await getSessionUser();
 
   return (
-    <div className="flex flex-col gap-4 py-5">
-      <h1 className="font-display text-3xl font-bold tracking-tight">Görevler</h1>
+    <div className="flex flex-col gap-5 py-5">
+      <PageHeader
+        eyebrow="Kazan"
+        title="Görevler"
+        description="Günlük görevleri tamamla, XP ve kredi kazan."
+      />
       {!user ? (
-        <p className="text-sm text-muted">
-          Görevlerini görmek için{" "}
-          <Link href="/giris" className="font-semibold text-accent">
-            giriş yap
-          </Link>
-          .
-        </p>
+        <EmptyState
+          icon={Trophy}
+          title="Görevlerini görmek için giriş yap"
+          description="Bölüm izlemek, yorum yapmak ve topluluğa katılmak XP kazandırır."
+          action={<ButtonLink href="/giris">Giriş yap</ButtonLink>}
+        />
       ) : (
         <QuestList />
       )}

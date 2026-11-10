@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Lock } from "lucide-react";
+import { ListVideo, Lock, ArrowUpRight } from "lucide-react";
 import { LIST_VISIBILITY_LABELS, buildIdSlug } from "@serialanime/shared";
+import { ButtonLink, EmptyState, PageHeader, Panel } from "@/components/ui/kit";
 import { listMyLists } from "@/lib/library/lists";
 import { getSessionUser } from "@/lib/auth/viewer";
 
@@ -12,15 +13,13 @@ export default async function MyCustomListsPage() {
   const user = await getSessionUser();
   if (!user) {
     return (
-      <div className="flex flex-col gap-4 py-5">
-        <h1 className="font-display text-3xl font-bold tracking-tight">Listelerim</h1>
-        <p className="text-sm text-muted">
-          Listelerini görmek için{" "}
-          <Link href="/giris" className="font-semibold text-accent">
-            giriş yap
-          </Link>
-          .
-        </p>
+      <div className="flex flex-col gap-5 py-5">
+        <PageHeader eyebrow="Kütüphane" title="Özel listelerim" />
+        <EmptyState
+          icon={Lock}
+          title="Listelerini görmek için giriş yap"
+          action={<ButtonLink href="/giris">Giriş yap</ButtonLink>}
+        />
       </div>
     );
   }
@@ -34,38 +33,54 @@ export default async function MyCustomListsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-4 py-5">
-      <div className="flex items-center justify-between">
-        <h1 className="font-display text-3xl font-bold tracking-tight">Özel listelerim</h1>
-        <Link href="/listelerim" className="text-sm font-semibold text-accent">
-          İzleme durumuna dön
-        </Link>
-      </div>
+    <div className="flex flex-col gap-5 py-5">
+      <PageHeader
+        eyebrow="Kütüphane"
+        title="Özel listelerim"
+        description="Kendi başlıkların altında anime topla; istersen herkese açık yap."
+        actions={
+          <ButtonLink href="/listelerim" variant="secondary" size="sm">
+            İzleme durumuna dön
+          </ButtonLink>
+        }
+      />
 
       {failed ? (
-        <p role="status" className="rounded-card border border-line bg-surface p-4 text-sm text-muted">
+        <p role="status" className="rounded-[var(--radius-card)] border border-line bg-surface p-4 text-sm text-muted">
           Listelerin şu an yüklenemiyor. Biraz sonra tekrar dene.
         </p>
       ) : lists.length === 0 ? (
-        <p className="rounded-card border border-dashed border-line bg-surface p-4 text-sm text-muted">
-          Henüz özel listen yok. Bir animenin sayfasındaki listeye ekle düğmesiyle ilk listeni oluşturabilirsin.
-        </p>
+        <EmptyState
+          icon={ListVideo}
+          title="Henüz özel listen yok"
+          description="Bir animenin sayfasındaki “Listeye ekle” düğmesiyle ilk listeni oluşturabilirsin."
+          action={<ButtonLink href="/anime">Animelere göz at</ButtonLink>}
+        />
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="grid gap-2 sm:grid-cols-2">
           {lists.map((list) => (
             <li key={list.id}>
-              <Link
-                href={`/liste/${buildIdSlug(list.name, list.id)}`}
-                className="flex items-center justify-between rounded-xl border border-line bg-surface p-4"
-              >
-                <span>
-                  <span className="block font-semibold">{list.name}</span>
-                  <span className="block text-sm text-muted">
-                    {list.itemCount} anime · {LIST_VISIBILITY_LABELS[list.visibility]}
+              <Panel className="p-0 transition-colors hover:border-line-strong">
+                <Link
+                  href={`/liste/${buildIdSlug(list.name, list.id)}`}
+                  className="flex items-center gap-3 rounded-[var(--radius-card)] p-4"
+                >
+                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
+                    <ListVideo className="size-5" aria-hidden="true" />
                   </span>
-                </span>
-                {list.visibility === "private" ? <Lock className="size-4 text-muted" aria-hidden="true" /> : null}
-              </Link>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold">{list.name}</span>
+                    <span className="block text-sm text-muted">
+                      {list.itemCount} anime · {LIST_VISIBILITY_LABELS[list.visibility]}
+                    </span>
+                  </span>
+                  {list.visibility === "private" ? (
+                    <Lock className="size-4 shrink-0 text-muted" aria-hidden="true" />
+                  ) : (
+                    <ArrowUpRight className="size-4 shrink-0 text-muted" aria-hidden="true" />
+                  )}
+                </Link>
+              </Panel>
             </li>
           ))}
         </ul>

@@ -2,26 +2,29 @@ import Image from "next/image";
 import Link from "next/link";
 import { Star } from "lucide-react";
 import { FORMAT_LABELS, labelOf } from "@serialanime/shared";
+import { cn } from "@/lib/core/cn";
 import type { AnimeCardData } from "@/lib/catalog/catalog";
 
 interface AnimeCardProps {
   anime: AnimeCardData;
   /** İlk ekrandaki kartlar için `true` (LCP). */
   priority?: boolean;
+  /** Izgara içinde: kart sütun genişliğini doldurur (raf için sabit genişlik korunur). */
+  fluid?: boolean;
 }
 
 /**
  * 2:3 kapak kartı. Kapak yüklenene kadar AniList'in ana rengi görünür (yer tutucu).
  * Masaüstünde fareyle üzerine gelince hafifçe kalkar; mobilde dokunuşta küçülür (yalnızca transform).
  */
-export function AnimeCard({ anime, priority = false }: AnimeCardProps) {
+export function AnimeCard({ anime, priority = false, fluid = false }: AnimeCardProps) {
   const meta = [labelOf(FORMAT_LABELS, anime.format), anime.seasonYear].filter(Boolean).join(" · ");
   const score = anime.averageScore ? (anime.averageScore / 20).toFixed(1) : null;
 
   return (
     <Link
       href={`/anime/${anime.slug}`}
-      className="group flex w-[8.5rem] shrink-0 flex-col gap-2 sm:w-36"
+      className={cn("group flex flex-col gap-2", fluid ? "w-full" : "w-[8.5rem] shrink-0 sm:w-36")}
     >
       <div
         className="relative aspect-[2/3] overflow-hidden rounded-[var(--radius-card)] bg-surface-2 shadow-sm ring-1 ring-line transition-transform duration-200 will-change-transform group-hover:-translate-y-1 group-hover:shadow-card group-active:scale-[0.98]"

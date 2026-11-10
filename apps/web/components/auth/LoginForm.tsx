@@ -14,9 +14,11 @@ const INVITE_CODE_STORAGE_KEY = "serialanime_invite_code";
 interface LoginFormProps {
   justVerified: boolean;
   googleEnabled?: boolean;
+  /** Marka panelindeki poster duvarı için anime kapakları. */
+  artwork?: readonly (string | null)[];
 }
 
-export function LoginForm({ justVerified, googleEnabled = false }: LoginFormProps) {
+export function LoginForm({ justVerified, googleEnabled = false, artwork }: LoginFormProps) {
   const router = useRouter();
   const { data: session } = authClient.useSession();
   const [identifier, setIdentifier] = useState("");
@@ -101,6 +103,7 @@ export function LoginForm({ justVerified, googleEnabled = false }: LoginFormProp
     <AuthCard
       title="Giriş yap"
       subtitle="Kaldığın yerden devam et."
+      artwork={artwork}
       footer={
         <>
           Hesabın yok mu?{" "}

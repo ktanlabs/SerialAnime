@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound, permanentRedirect } from "next/navigation";
+import { Play, Star } from "lucide-react";
 import { and, db, desc, eq, schema } from "@serialanime/db";
 import {
   EMPTY_LIBRARY_ENTRY,
@@ -69,7 +70,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 function Chip({ children }: { children: React.ReactNode }) {
-  return <span className="rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold">{children}</span>;
+  return (
+    <span className="rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-muted">
+      {children}
+    </span>
+  );
 }
 
 /** Kaldığı yer: "12:34" ya da bir saatten uzun bölümlerde "1:02:03". */
@@ -176,7 +181,7 @@ export default async function AnimePage({ params }: PageProps) {
       <div className="px-4">
         <div className="-mt-16 flex items-end gap-4">
           <div
-            className="relative aspect-[2/3] w-28 shrink-0 overflow-hidden rounded-xl border-2 border-bg bg-surface-2 shadow-lg sm:w-36"
+            className="relative aspect-[2/3] w-28 shrink-0 overflow-hidden rounded-[var(--radius-card)] border-2 border-bg bg-surface-2 shadow-float sm:w-36"
             style={anime.coverColor ? { backgroundColor: anime.coverColor } : undefined}
           >
             {anime.coverUrl ? (
@@ -185,9 +190,10 @@ export default async function AnimePage({ params }: PageProps) {
           </div>
           <div className="min-w-0 pb-1">
             {score ? (
-              <p className="text-sm font-semibold">
-                <span aria-hidden="true">★ </span>
-                {score} <span className="font-normal text-muted">/ 5 · AniList</span>
+              <p className="inline-flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-1 text-sm font-bold shadow-sm ring-1 ring-line">
+                <Star className="size-3.5 fill-current text-mikan" aria-hidden="true" />
+                {score}
+                <span className="font-normal text-muted">/ 5 · AniList</span>
               </p>
             ) : null}
           </div>
@@ -219,10 +225,10 @@ export default async function AnimePage({ params }: PageProps) {
         {resumeAt ? (
           <Link
             href={`/anime/${anime.slug}/bolum/${resumeAt.episodeNumber}`}
-            className="mt-4 flex items-center justify-between gap-3 rounded-card bg-accent px-4 py-3 text-accent-fg"
+            className="accent-gradient mt-4 flex items-center justify-between gap-3 rounded-[var(--radius-card)] px-4 py-3 text-accent-fg shadow-card"
           >
             <span className="flex items-center gap-2 text-sm font-bold">
-              <span aria-hidden="true">▶</span>
+              <Play className="size-4 fill-current" aria-hidden="true" />
               {resumeAt.positionSec === null
                 ? `Sıradaki bölüm: ${resumeAt.episodeNumber}. bölüm`
                 : `${resumeAt.episodeNumber}. bölümden devam et`}
@@ -244,7 +250,7 @@ export default async function AnimePage({ params }: PageProps) {
               community={community}
             />
           </div>
-          <div className="shrink-0 rounded-card border border-line bg-surface p-1">
+          <div className="shrink-0 rounded-[var(--radius-field)] border border-line bg-surface p-1">
             <AddToListButton animeId={anime.id} signedIn={sessionUser !== null} />
           </div>
         </div>

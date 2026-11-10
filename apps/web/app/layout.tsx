@@ -4,7 +4,7 @@ import { AppShell } from "@/components/shell/AppShell";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { IS_PRODUCTION_DEPLOY, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/core/site";
 import { APPEARANCE_INIT_SCRIPT } from "@/lib/core/appearance";
-import { THEME_INIT_SCRIPT } from "@/lib/core/theme";
+import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import "./globals.css";
 
 // Türkçe karakterler (ğ ş ı İ ç ö ü) için latin-ext alt kümesi şart.
@@ -60,12 +60,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="tr" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
-        {/* Görünüm tercihleri (vurgu, köşe, yazı ölçeği...) ilk boyamadan önce uygulanır. */}
+        {/* Tema özniteliğini next-themes ilk boyamadan önce yazar; görünüm tercihleri de aynı anda uygulanır. */}
         <script dangerouslySetInnerHTML={{ __html: APPEARANCE_INIT_SCRIPT }} />
       </head>
       <body className={`${display.variable} ${sans.variable} font-sans antialiased`}>
-        <AppShell>{children}</AppShell>
+        <ThemeProvider>
+          <AppShell>{children}</AppShell>
+        </ThemeProvider>
         <ServiceWorkerRegister />
       </body>
     </html>

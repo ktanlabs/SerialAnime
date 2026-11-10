@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Newspaper } from "lucide-react";
+import { EmptyState, PageHeader, Panel } from "@/components/ui/kit";
 import { listPublishedPosts } from "@/lib/content/blog";
 
 export const metadata: Metadata = { title: "Blog", description: "SerialAnime blog: duyurular, rehberler ve yazılar." };
@@ -11,26 +13,34 @@ export default async function BlogIndexPage() {
   const posts = await listPublishedPosts(30).catch(() => null);
 
   return (
-    <div className="flex flex-col gap-4 py-5">
-      <h1 className="font-display text-3xl font-bold tracking-tight">Blog</h1>
+    <div className="flex flex-col gap-5 py-5">
+      <PageHeader
+        eyebrow="SerialAnime"
+        title="Blog"
+        description="Duyurular, rehberler ve sezon değerlendirmeleri."
+      />
+
       {posts === null ? (
-        <p role="status" className="rounded-card border border-line bg-surface p-4 text-sm text-muted">
+        <p role="status" className="rounded-[var(--radius-card)] border border-line bg-surface p-4 text-sm text-muted">
           Yazılar şu an yüklenemiyor. Biraz sonra tekrar dene.
         </p>
       ) : posts.length === 0 ? (
-        <p className="rounded-card border border-dashed border-line bg-surface p-4 text-sm text-muted">Henüz yazı yok.</p>
+        <EmptyState icon={Newspaper} title="Henüz yazı yok" description="İlk yazı yayınlandığında burada görünecek." />
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="grid gap-3 sm:grid-cols-2">
           {posts.map((post) => (
             <li key={post.slug}>
-              <Link href={`/blog/${post.slug}`} className="block rounded-card border border-line bg-surface p-4">
-                <h2 className="font-display text-xl font-semibold">{post.title}</h2>
-                <p className="mt-1 text-xs text-muted">
-                  {dateFormat.format(new Date(post.publishedAt))}
-                  {post.authorName ? ` · @${post.authorName}` : ""}
-                </p>
-                <p className="mt-2 line-clamp-3 text-sm text-muted">{post.excerpt}</p>
-              </Link>
+              <Panel className="h-full p-0 transition-colors hover:border-line-strong">
+                <Link href={`/blog/${post.slug}`} className="flex h-full flex-col gap-2 rounded-[var(--radius-card)] p-5">
+                  <p className="text-xs font-semibold text-muted">
+                    {dateFormat.format(new Date(post.publishedAt))}
+                    {post.authorName ? ` · @${post.authorName}` : ""}
+                  </p>
+                  <h2 className="font-display text-xl font-bold leading-snug tracking-tight">{post.title}</h2>
+                  <p className="line-clamp-3 text-sm leading-relaxed text-muted">{post.excerpt}</p>
+                  <span className="mt-auto pt-2 text-sm font-semibold text-accent">Yazıyı oku</span>
+                </Link>
+              </Panel>
             </li>
           ))}
         </ul>

@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Tema özniteliğine bağlı karanlık varyantı: `dark:` sınıfları data-theme ile çalışır. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, [data-theme="amoled"], [data-theme="amoled"] *));
+
 /* ==========================================================================
    SerialAnime tasarım sistemi
    --------------------------------------------------------------------------

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PhasePlaceholder } from "@/components/ui/PhasePlaceholder";
+import { Construction } from "lucide-react";
+import { ButtonLink, EmptyState } from "@/components/ui/kit";
 import { PLANNED_PAGES } from "@/lib/core/routes";
 
 // Yalnızca yol haritasındaki sayfalar üretilir; bilinmeyen adresler 404 verir.
@@ -31,9 +32,14 @@ export default async function PlannedPageRoute({ params }: PageProps) {
   if (!page) notFound();
 
   return (
-    <div className="flex flex-col gap-4 py-5">
-      <h1 className="font-display text-3xl font-bold tracking-tight">{page.title}</h1>
-      <PhasePlaceholder title={page.title} description={page.description} phase={page.phase} />
+    <div className="flex flex-col gap-5 py-8">
+      <h1 className="font-display text-[2rem] font-bold leading-tight tracking-tight sm:text-4xl">{page.title}</h1>
+      <EmptyState
+        icon={Construction}
+        title="Bu sayfa hazırlanıyor"
+        description={page.description}
+        action={<ButtonLink href="/" variant="secondary" size="sm">Ana sayfaya dön</ButtonLink>}
+      />
     </div>
   );
 }
