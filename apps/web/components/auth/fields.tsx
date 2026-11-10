@@ -15,9 +15,8 @@ interface FieldShellProps {
 }
 
 function FieldShell({ id, label, error, hint, children }: FieldShellProps) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-semibold">
+  return (      <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-[0.8rem] font-semibold text-muted">
         {label}
       </label>
       {children}
@@ -29,7 +28,7 @@ function FieldShell({ id, label, error, hint, children }: FieldShellProps) {
 }
 
 const INPUT_CLASS =
-  "h-12 w-full rounded-xl border border-line bg-surface px-4 text-fg outline-none placeholder:text-muted focus:border-accent aria-[invalid=true]:border-danger disabled:opacity-60";
+  "h-12 w-full rounded-[var(--radius-field)] border border-line bg-surface px-4 text-fg shadow-sm outline-none transition-colors placeholder:text-muted hover:border-line-strong focus:border-accent aria-[invalid=true]:border-danger disabled:opacity-60";
 
 interface TextFieldProps {
   label: string;
@@ -179,8 +178,10 @@ export function ActionButton({ children, disabled, type = "submit", onClick, var
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "h-12 w-full rounded-full px-6 font-semibold transition-opacity disabled:opacity-50",
-        variant === "primary" ? "bg-accent text-accent-fg" : "bg-surface-2 text-fg",
+        "h-12 w-full rounded-full px-6 font-semibold transition-[transform,box-shadow,opacity] duration-150 active:scale-[0.99] disabled:opacity-50",
+        variant === "primary"
+          ? "accent-gradient text-accent-fg shadow-card hover:opacity-95"
+          : "border border-line bg-surface-2 text-fg hover:bg-surface-3",
       )}
     >
       {children}

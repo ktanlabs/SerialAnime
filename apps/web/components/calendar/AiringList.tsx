@@ -8,32 +8,34 @@ interface AiringListProps {
   emptyText: string;
 }
 
-/** Yayın satırları: kapak, başlık, bölüm ve yerel saat. */
+/** Yayın kartları: kapak, başlık, bölüm ve yerel saat. Masaüstünde iki kolon. */
 export function AiringList({ entries, emptyText }: AiringListProps) {
   if (entries.length === 0) {
     return (
-      <p className="rounded-card border border-dashed border-line bg-surface p-4 text-sm text-muted">{emptyText}</p>
+      <p className="rounded-[var(--radius-card)] border border-dashed border-line bg-surface/60 p-4 text-sm text-muted">
+        {emptyText}
+      </p>
     );
   }
 
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="grid gap-2 sm:grid-cols-2">
       {entries.map((entry) => (
         <li key={`${entry.animeId}-${entry.episode}`}>
           <Link
             href={`/anime/${entry.slug}`}
-            className="flex items-center gap-3 rounded-xl border border-line bg-surface p-2 pr-4"
+            className="flex items-center gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-2 pr-3 shadow-sm transition-colors hover:border-line-strong hover:bg-surface-2"
           >
-            <span className="relative h-16 w-11 shrink-0 overflow-hidden rounded-lg bg-surface-2">
+            <span className="relative h-14 w-10 shrink-0 overflow-hidden rounded-[calc(var(--radius-card)-0.6rem)] bg-surface-2">
               {entry.coverUrl ? (
-                <Image src={entry.coverUrl} alt="" fill unoptimized sizes="44px" className="object-cover" />
+                <Image src={entry.coverUrl} alt="" fill unoptimized sizes="40px" className="object-cover" />
               ) : null}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="line-clamp-1 font-semibold">{entry.title}</span>
-              <span className="text-sm text-muted">{entry.episode}. bölüm</span>
+              <span className="line-clamp-1 text-sm font-semibold">{entry.title}</span>
+              <span className="text-xs text-muted">{entry.episode}. bölüm</span>
             </span>
-            <span className="font-display text-lg font-semibold tabular-nums">
+            <span className="shrink-0 rounded-full bg-accent-soft px-2.5 py-1 font-display text-sm font-bold tabular-nums text-accent">
               <LocalTime iso={entry.airingAt} />
             </span>
           </Link>

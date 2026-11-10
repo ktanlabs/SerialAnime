@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import { AppShell } from "@/components/shell/AppShell";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { IS_PRODUCTION_DEPLOY, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/core/site";
+import { APPEARANCE_INIT_SCRIPT } from "@/lib/core/appearance";
 import { THEME_INIT_SCRIPT } from "@/lib/core/theme";
 import "./globals.css";
 
@@ -60,6 +61,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="tr" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        {/* Görünüm tercihleri (vurgu, köşe, yazı ölçeği...) ilk boyamadan önce uygulanır. */}
+        <script dangerouslySetInnerHTML={{ __html: APPEARANCE_INIT_SCRIPT }} />
       </head>
       <body className={`${display.variable} ${sans.variable} font-sans antialiased`}>
         <AppShell>{children}</AppShell>

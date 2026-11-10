@@ -18,39 +18,39 @@ function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/**
+ * Alt çubuk (yalnızca mobil): yüzen cam kapsül.
+ * Dokunma hedefleri 48 px'in üzerinde; etkin sekme zemin + vurgu rengiyle işaretlenir.
+ */
 export function BottomNav() {
   const pathname = usePathname();
 
   return (
-    <nav
-      aria-label="Ana gezinme"
-      className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg"
-    >
-      <ul className="mx-auto flex h-16 w-full max-w-3xl items-stretch px-2">
-        {TAB_ITEMS.map((item) => {
-          const Icon = ICONS[item.icon];
-          const active = isActive(pathname, item.href);
-          return (
-            <li key={item.href} className="flex-1">
-              <Link
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className="flex h-full flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-medium"
-              >
-                <span
+    <nav aria-label="Ana gezinme" className="safe-bottom pointer-events-none fixed inset-x-0 bottom-0 z-40 md:hidden">
+      <div className="pointer-events-auto mx-auto mb-2 w-[min(28rem,calc(100%-1rem))] px-1">
+        <ul className="glass flex items-stretch gap-0.5 rounded-full border p-1.5 shadow-float">
+          {TAB_ITEMS.map((item) => {
+            const Icon = ICONS[item.icon];
+            const active = isActive(pathname, item.href);
+            return (
+              <li key={item.href} className="flex-1">
+                <Link
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
                   className={cn(
-                    "grid h-8 w-14 place-items-center rounded-full transition-colors",
-                    active ? "bg-accent-soft text-accent" : "text-muted",
+                    "flex h-13 flex-col items-center justify-center gap-0.5 rounded-full text-[0.65rem] font-semibold",
+                    "transition-colors",
+                    active ? "bg-accent-soft text-accent" : "text-muted active:bg-surface-2",
                   )}
                 >
-                  <Icon className="size-6" aria-hidden="true" />
-                </span>
-                <span className={active ? "text-fg" : "text-muted"}>{item.label}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+                  <Icon className="size-[1.35rem]" strokeWidth={active ? 2.4 : 1.9} aria-hidden="true" />
+                  <span>{item.label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </nav>
   );
 }

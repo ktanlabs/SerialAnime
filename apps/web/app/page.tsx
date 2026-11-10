@@ -4,6 +4,8 @@ import { AiringList } from "@/components/calendar/AiringList";
 import { AnimeRail } from "@/components/anime/AnimeRail";
 import { ContinueWatchingRail } from "@/components/anime/ContinueWatchingRail";
 import { FollowingHighlights } from "@/components/community/FollowingHighlights";
+import { HomeHero } from "@/components/home/HomeHero";
+import { QuickLinks } from "@/components/home/QuickLinks";
 import { listAiringBetween, listSeason, listTrending } from "@/lib/catalog/catalog";
 import { getSessionUser, getViewer } from "@/lib/auth/viewer";
 import { listFeed } from "@/lib/community/posts";
@@ -13,7 +15,7 @@ import { listContinueWatching } from "@/lib/library/continue-watching";
 export const dynamic = "force-dynamic";
 
 /**
- * Ana Sayfa (Keşfet yok): trend, sezon ve yaklaşan bölümler burada.
+ * Ana Sayfa: vitrin, kaldığın yer, trend, sezon, yaklaşan bölümler ve takip akışı.
  * Katalog boşsa ya da veritabanına ulaşılamıyorsa sayfa yine açılır (boş durumlar gösterilir).
  */
 export default async function HomePage() {
@@ -30,14 +32,22 @@ export default async function HomePage() {
     sessionUser ? listFeed(sessionUser.id, "following", 3) : Promise.resolve([]),
   ]);
 
-  const catalogUnavailable = [trending, seasonal, upcoming].every((result) => result.status === "rejected");
+  const catalogUnavailable = [trending, seasonal].every((result) => result.status === "rejected");
+  const trendItems = trending.status === "fulfilled" ? trending.value : [];
+  const seasonItems = seasonal.status === "fulfilled" ? seasonal.value : [];
+  const featured = trendItems[0] ?? seasonItems[0] ?? null;
 
   return (
-    <div className="flex flex-col gap-7 py-5">
-      <h1 className="font-display text-3xl font-bold tracking-tight">Ana Sayfa</h1>
+    <div className="flex flex-col gap-6 py-4 sm:gap-8 sm:py-6">
+      <HomeHero
+        anime={featured}
+        greeting={sessionUser?.username ? `Hoş geldin, ${sessionUser.username}` : null}
+      />
+
+      <QuickLinks />
 
       {catalogUnavailable ? (
-        <p role="status" className="rounded-card border border-line bg-surface p-4 text-sm text-muted">
+        <p role="status" className="rounded-[var(--radius-card)] border border-line bg-surface p-4 text-sm text-muted">
           İçerikler şu an yüklenemiyor. Biraz sonra tekrar dene.
         </p>
       ) : null}
@@ -45,44 +55,45 @@ export default async function HomePage() {
       <ContinueWatchingRail items={continueWatching.status === "fulfilled" ? continueWatching.value : []} />
 
       <AnimeRail
-        title="Trend"
-        items={trending.status === "fulfilled" ? trending.value : []}
+        eyebrow="Bu hafta"
+        title="Trend olanlar"
+        items={trendItems}
         emptyText="Katalog hazırlanıyor. Animeler kısa süre içinde burada olacak."
-        action={
-          <Link href="/anime" className="text-sm font-semibold text-accent">
-            Tüm animeler
-          </Link>
-        }
+        href="/anime"
+        actionLabel="Tüm animeler"
         prioritizeFirst
       />
 
       <AnimeRail
-        title={`Bu sezon · ${SEASON_LABELS[season.season] ?? ""} ${season.year}`}
-        items={seasonal.status === "fulfilled" ? seasonal.value : []}
+        eyebrow={`${SEASON_LABELS[season.season] ?? ""} ${season.year}`}
+        title="Bu sezon"
+        items={seasonItems}
         emptyText="Bu sezonun animeleri henüz eklenmedi."
-        action={
-          <Link href={`/anime?sezon=${season.season}&yil=${season.year}`} className="text-sm font-semibold text-accent">
-            Tümünü gör
-          </Link>
-        }
+        href={`/anime?sezon=${season.season}&yil=${season.year}`}
+        actionLabel="Tümünü gör"
       />
 
-      <section aria-label="Yaklaşan bölümler">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-semibold">Yaklaşan bölümler</h2>
-          <Link href="/takvim" className="text-sm font-semibold text-accent">
-            Takvimi aç
-          </Link>
-        </div>
-        <div className="mt-3">
-          <AiringList
-            entries={upcoming.status === "fulfilled" ? upcoming.value : []}
-            emptyText="Önümüzdeki 24 saatte kayıtlı yayın yok."
-          />
-        </div>
-      </section>
+      <div className="grid gap-6 lg:grid-cols-[1.45fr_1fr] lg:gap-8">
+        <section aria-label="Yaklaşan bölümler">
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <p className="eyebrow">Önümüzdeki 24 saat</p>
+              <h2 className="font-display text-xl font-bold tracking-tight sm:text-[1.4rem]">Yaklaşan bölümler</h2>
+            </div>
+            <Link href="/takvim" className="shrink-0 text-sm font-semibold text-accent">
+              Takvim
+            </Link>
+          </div>
+          <div className="mt-3">
+            <AiringList
+              entries={upcoming.status === "fulfilled" ? upcoming.value : []}
+              emptyText="Önümüzdeki 24 saatte kayıtlı yayın yok."
+            />
+          </div>
+        </section>
 
-      <FollowingHighlights posts={followingPosts.status === "fulfilled" ? followingPosts.value : []} />
+        <FollowingHighlights posts={followingPosts.status === "fulfilled" ? followingPosts.value : []} />
+      </div>
     </div>
   );
 }

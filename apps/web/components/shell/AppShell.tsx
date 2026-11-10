@@ -79,6 +79,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           hidden={navHidden}
           unreadNotifications={unreadNotifications}
           unreadMessages={0}
+          user={session?.user ?? null}
           onOpenSearch={() => setSearchOpen(true)}
           onOpenNotifications={() => setNotificationsOpen(true)}
           onOpenMenu={() => setMenuOpen(true)}
@@ -89,10 +90,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         id="icerik"
         tabIndex={-1}
         className={cn(
-          "mx-auto w-full max-w-3xl px-4 outline-none",
+          "mx-auto w-full px-4 outline-none sm:px-5",
+          pathname === "/" ? "max-w-3xl lg:max-w-6xl" : "max-w-3xl",
           chromeHidden
             ? "min-h-dvh"
-            : "min-h-dvh pt-[calc(var(--header-h)+env(safe-area-inset-top,0px))] pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px))]",
+            : "min-h-dvh pt-[calc(var(--header-h)+env(safe-area-inset-top,0px))] pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px)+0.75rem)] md:pb-10",
         )}
       >
         {children}

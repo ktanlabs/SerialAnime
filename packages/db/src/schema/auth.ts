@@ -45,6 +45,14 @@ export const user = pgTable("user", {
 
   // Modül 15 — aylık Wrapped'ı profilinde herkese açık gösterme tercihi.
   wrappedPublic: boolean("wrapped_public").notNull().default(false),
+
+  // Modül 7 — bildirim tercihleri (kategori bazlı). Kapalı kategori listede ve okunmamış sayısında görünmez.
+  notifyFollows: boolean("notify_follows").notNull().default(true),
+  notifyLikes: boolean("notify_likes").notNull().default(true),
+  notifyReplies: boolean("notify_replies").notNull().default(true),
+  notifyReposts: boolean("notify_reposts").notNull().default(true),
+  notifyMentions: boolean("notify_mentions").notNull().default(true),
+  notifySystem: boolean("notify_system").notNull().default(true),
 });
 
 export const session = pgTable(

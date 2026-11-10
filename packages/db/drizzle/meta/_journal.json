@@ -50,6 +50,13 @@
       "when": 1793735088023,
       "tag": "0006_e2ee_v1_devices",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1793735089023,
+      "tag": "0007_notification_prefs",
+      "breakpoints": true
     }
   ]
 }

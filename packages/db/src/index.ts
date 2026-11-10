@@ -1,3 +1,3 @@
 export { db, schema } from "./client";
 // Sorgu yardımcıları tek yerden dışa açılır; uygulama doğrudan drizzle-orm'a bağımlı olmaz.
-export { and, asc, count, desc, eq, gte, ilike, inArray, isNotNull, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
+export { and, asc, count, desc, eq, gte, ilike, inArray, isNotNull, isNull, lt, lte, ne, notInArray, or, sql } from "drizzle-orm";
