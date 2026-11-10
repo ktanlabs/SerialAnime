@@ -8,6 +8,10 @@ import { getEnforcementState } from "@/lib/moderation/sanctions";
 export interface SessionUser {
   id: string;
   username: string | null;
+  /** Görünen ad (topluluk gönderilerinde avatarla birlikte gösterilir). */
+  name: string;
+  /** Profil görseli (yoksa baş harf gösterilir). */
+  image: string | null;
   /** Yalnızca izleyicinin KENDİ tercihini göstermek içindir (ör. Ayarlar). Oturum çerezi kısa süre
    *  önbelleklenebileceğinden, BAŞKA bir kullanıcının gizlilik durumuna karar vermek için kullanılmaz —
    *  o karar her zaman `lib/community/social.ts` üzerinden veritabanından taze okunur. */
@@ -53,6 +57,8 @@ export async function sessionUserFromHeaders(requestHeaders: Headers): Promise<S
   return {
     id: user.id,
     username: user.username ?? null,
+    name: user.name,
+    image: user.image ?? null,
     isPrivate: Boolean(user.isPrivate),
     viewer: {
       ageBracket: user.birthDate ? ageBracketFromBirthDate(user.birthDate) : "unknown",

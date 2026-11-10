@@ -5,13 +5,13 @@ import type { ContentViewer } from "@serialanime/shared";
 import { AiringList } from "@/components/calendar/AiringList";
 import { AnimeRail } from "@/components/anime/AnimeRail";
 import { ContinueWatchingRail } from "@/components/anime/ContinueWatchingRail";
-import { FollowingHighlights } from "@/components/community/FollowingHighlights";
+import { CommunityHighlights } from "@/components/community/CommunityHighlights";
 import { HomeHero } from "@/components/home/HomeHero";
 import { QuickLinks } from "@/components/home/QuickLinks";
 import { RailSkeleton, Skeleton } from "@/components/ui/skeleton";
 import { listAiringBetween, listSeason, listTrending } from "@/lib/catalog/catalog";
 import { getSessionUser, getViewer } from "@/lib/auth/viewer";
-import { listFeed } from "@/lib/community/posts";
+import { listTimeline } from "@/lib/community/posts";
 import { listContinueWatching } from "@/lib/library/continue-watching";
 
 // İçerik izleyiciye göre değişir (18+ filtresi): sayfa her istekte sunucuda üretilir.
@@ -56,11 +56,9 @@ export default async function HomePage() {
           <UpcomingSection viewer={viewer} />
         </Suspense>
 
-        {sessionUser ? (
-          <Suspense fallback={<RailSkeleton count={3} />}>
-            <FollowingSection userId={sessionUser.id} />
-          </Suspense>
-        ) : null}
+        <Suspense fallback={<RailSkeleton count={3} />}>
+          <CommunitySection viewerId={sessionUser?.id ?? null} />
+        </Suspense>
       </div>
     </div>
   );
@@ -141,7 +139,7 @@ async function UpcomingSection({ viewer }: { viewer: ContentViewer | null }) {
   );
 }
 
-async function FollowingSection({ userId }: { userId: string }) {
-  const posts = await listFeed(userId, "following", 3).catch(() => []);
-  return <FollowingHighlights posts={posts} />;
+async function CommunitySection({ viewerId }: { viewerId: string | null }) {
+  const page = await listTimeline({ viewerId, limit: 3 }).catch(() => ({ posts: [], nextCursor: null }));
+  return <CommunityHighlights posts={page.posts} />;
 }

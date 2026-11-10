@@ -1,11 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { Bookmark, Heart, MessageCircle, Pencil, Repeat2, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import {
+  Bookmark,
+  Check,
+  Heart,
+  MessageCircle,
+  Pencil,
+  Quote,
+  Repeat2,
+  Share,
+  Trash2,
+} from "lucide-react";
 import { POST_MAX_LENGTH, applyOptimisticDelta, relativeTimeTr } from "@serialanime/shared";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { Avatar } from "@/components/ui/kit";
+import { PostText } from "@/components/community/PostText";
 import { ReportButton } from "@/components/moderation/ReportButton";
-import type { PostDto } from "@/lib/community/posts";
+import type { EmbeddedPost, PostDto } from "@/lib/community/posts";
 import { cn } from "@/lib/core/cn";
 import { useIsClient } from "@/lib/core/use-is-client";
 
@@ -13,8 +27,8 @@ interface PostCardProps {
   post: PostDto;
   mine: boolean;
   onDeleted?: (id: string) => void;
-  /** Yanıt sayfasında/dizisinde göstermek istemiyorsak (ör. ana gönderi zaten üstte). */
-  linkToThread?: boolean;
+  onQuoted?: (post: EmbeddedPost) => void;
+  variant?: "timeline" | "focus";
 }
 
 async function toggle(url: string, active: boolean): Promise<boolean> {
@@ -30,17 +44,205 @@ async function toggle(url: string, active: boolean): Promise<boolean> {
   }
 }
 
-export function PostCard({ post, mine, onDeleted, linkToThread = true }: PostCardProps) {
+const ACTION =
+  "group/act inline-flex items-center gap-0.5 rounded-full text-muted transition-colors disabled:opacity-50";
+
+/** Beğeni · yeniden paylaşım · alıntı · kaydet · paylaş satırı (X düzeni). */
+export function PostActionsStrip({
+  post,
+  onLike,
+  onBookmark,
+  onReply,
+  onQuote,
+  onRepost,
+  reposted,
+  children,
+}: {
+  post: Pick<PostDto, "id" | "author" | "body" | "likeCount" | "replyCount" | "repostCount" | "liked" | "bookmarked">;
+  onLike: () => void;
+  onBookmark: () => void;
+  onReply?: () => void;
+  onQuote: () => void;
+  onRepost: (next: boolean) => void;
+  reposted: boolean;
+  children?: React.ReactNode;
+}) {
+  const [repostOpen, setRepostOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!repostOpen) return;
+    function onPointerDown(event: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) setRepostOpen(false);
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setRepostOpen(false);
+    }
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [repostOpen]);
+
+  async function share() {
+    const url = `${window.location.origin}/topluluk/gonderi/${post.id}`;
+    const title = `${post.author.name} (@${post.author.username ?? "kullanici"})`;
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title, text: post.body.slice(0, 120), url });
+        return;
+      } catch {
+        // Kullanıcı paylaşımı iptal etti: bağlantı kopyalamaya düşülür.
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      // Pano izni yoksa sessizce geç.
+    }
+  }
+
+  return (
+    <div className="mt-2 flex items-center justify-between gap-1 text-xs">
+      <div className="flex items-center gap-1 sm:gap-2">
+        <button
+          type="button"
+          onClick={onReply}
+          className={cn(ACTION, "hover:text-accent")}
+          aria-label={`Yanıtla (${post.replyCount})`}
+        >
+          <span className="grid size-8 place-items-center rounded-full transition-colors group-hover/act:bg-accent/10">
+            <MessageCircle className="size-[17px]" aria-hidden="true" />
+          </span>
+          <span className="min-w-4 tabular-nums">{post.replyCount || ""}</span>
+        </button>
+
+        <div className="relative" ref={menuRef}>
+          <button
+            type="button"
+            onClick={() => setRepostOpen((open) => !open)}
+            className={cn(ACTION, reposted ? "text-success" : "hover:text-success")}
+            aria-haspopup="menu"
+            aria-expanded={repostOpen}
+            aria-label={`Yeniden paylaş (${post.repostCount})`}
+          >
+            <span className="grid size-8 place-items-center rounded-full transition-colors group-hover/act:bg-success/10">
+              <Repeat2 className="size-[17px]" aria-hidden="true" />
+            </span>
+            <span className="min-w-4 tabular-nums">{post.repostCount || ""}</span>
+          </button>
+
+          {repostOpen ? (
+            <div
+              role="menu"
+              className="pop-in absolute bottom-full left-0 z-30 mb-1 w-52 overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface py-1 shadow-float"
+            >
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setRepostOpen(false);
+                  onRepost(!reposted);
+                }}
+                className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-sm font-semibold hover:bg-surface-2"
+              >
+                <Repeat2 className="size-4" aria-hidden="true" />
+                {reposted ? "Yeniden paylaşımı geri al" : "Yeniden paylaş"}
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setRepostOpen(false);
+                  onQuote();
+                }}
+                className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-sm font-semibold hover:bg-surface-2"
+              >
+                <Quote className="size-4" aria-hidden="true" />
+                Alıntıla
+              </button>
+            </div>
+          ) : null}
+        </div>
+
+        <button
+          type="button"
+          onClick={onLike}
+          className={cn(ACTION, post.liked ? "text-sakura" : "hover:text-sakura")}
+          aria-pressed={post.liked}
+          aria-label={`Beğen (${post.likeCount})`}
+        >
+          <span className="grid size-8 place-items-center rounded-full transition-colors group-hover/act:bg-sakura/10">
+            <Heart key={String(post.liked)} className={cn("size-[17px]", post.liked && "fill-current pop-in")} aria-hidden="true" />
+          </span>
+          <span className="min-w-4 tabular-nums">{post.likeCount || ""}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onBookmark}
+          className={cn(ACTION, post.bookmarked ? "text-accent" : "hover:text-accent")}
+          aria-pressed={post.bookmarked}
+          aria-label={post.bookmarked ? "Kaydı kaldır" : "Kaydet"}
+        >
+          <span className="grid size-8 place-items-center rounded-full transition-colors group-hover/act:bg-accent/10">
+            <Bookmark className={cn("size-[17px]", post.bookmarked && "fill-current")} aria-hidden="true" />
+          </span>
+        </button>
+
+        <button type="button" onClick={() => void share()} className={cn(ACTION, "hover:text-accent")} aria-label="Bağlantıyı paylaş">
+          <span className="grid size-8 place-items-center rounded-full transition-colors group-hover/act:bg-accent/10">
+            {copied ? <Check className="size-[17px] text-success" aria-hidden="true" /> : <Share className="size-[17px]" aria-hidden="true" />}
+          </span>
+        </button>
+      </div>
+
+      <div className="flex items-center gap-1">
+        {copied ? <span className="text-xs font-semibold text-success">Kopyalandı</span> : null}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** Alıntılanan ya da yeniden paylaşılan gönderinin özet kartı. */
+function QuotedPost({ post }: { post: NonNullable<PostDto["quoteOf"] | PostDto["repostOf"]> }) {
+  return (
+    <Link
+      href={`/topluluk/gonderi/${post.id}`}
+      className="mt-2 block rounded-[var(--radius-card)] border border-line p-3 transition-colors hover:border-line-strong hover:bg-surface-2/50"
+    >
+      <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[0.8125rem]">
+        <Avatar name={post.author.name || post.author.username || "?"} src={post.author.image} size="sm" className="size-6" />
+        <span className="font-semibold text-fg">{post.author.name}</span>
+        <span className="text-muted">@{post.author.username ?? "kullanici"}</span>
+        <span className="text-muted">·</span>
+        <span className="text-muted">{relativeTimeTr(post.createdAt)}</span>
+      </span>
+      <p className="mt-1.5 line-clamp-4 whitespace-pre-wrap break-words text-sm leading-relaxed text-fg">{post.body}</p>
+    </Link>
+  );
+}
+
+export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline" }: PostCardProps) {
   const isClient = useIsClient();
+  const router = useRouter();
   const [state, setState] = useState(post);
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(post.body);
   const [saving, setSaving] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
-  const original = state.repostOf;
-  const display = original ?? state;
+  // Üst gönderi (saf repost ise) — gövde ve yazar oradan gelir.
+  const display = state.repostOf ?? state;
+  const isPureRepost = state.repostOf !== null;
+  const focus = variant === "focus";
 
   async function like() {
     setError(null);
@@ -62,9 +264,8 @@ export function PostCard({ post, mine, onDeleted, linkToThread = true }: PostCar
     }
   }
 
-  async function repost() {
+  async function repost(next: boolean) {
     setError(null);
-    const next = !state.reposted;
     setState((s) => ({ ...s, reposted: next, repostCount: applyOptimisticDelta(s, "repostCount", s.reposted, next).repostCount }));
     if (!(await toggle(`/api/posts/${display.id}/repost`, next))) {
       setState((s) => ({ ...s, reposted: !next, repostCount: applyOptimisticDelta(s, "repostCount", !next, next).repostCount }));
@@ -114,142 +315,158 @@ export function PostCard({ post, mine, onDeleted, linkToThread = true }: PostCar
     }
   }
 
-  const editor = (
-    <div className="flex flex-col gap-2">
-      <span className="text-sm font-semibold">@{display.author.username ?? "kullanıcı"}</span>
-      <label className="sr-only" htmlFor={`edit-post-${state.id}`}>
-        Gönderiyi düzenle
-      </label>
-      <textarea
-        id={`edit-post-${state.id}`}
-        value={draft}
-        onChange={(event) => setDraft(event.target.value)}
-        rows={4}
-        className="w-full resize-y rounded-xl border border-line bg-surface-2 p-3 text-base text-fg outline-none focus:border-accent"
-      />
-      <div className="flex items-center justify-between gap-2">
-        <span className={cn("text-xs tabular-nums", Array.from(draft).length > POST_MAX_LENGTH ? "text-danger" : "text-muted")}>
-          {Array.from(draft).length} / {POST_MAX_LENGTH}
-        </span>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              setEditing(false);
-              setDraft(state.body);
-              setError(null);
-            }}
-            className="h-11 rounded-full bg-surface-2 px-5 text-sm font-semibold"
-          >
-            Vazgeç
-          </button>
-          <button
-            type="button"
-            disabled={saving || draft.trim().length === 0 || Array.from(draft).length > POST_MAX_LENGTH}
-            onClick={() => void saveEdit()}
-            className="h-11 rounded-full bg-accent px-5 text-sm font-semibold text-accent-fg disabled:opacity-50"
-          >
-            {saving ? "Kaydediliyor…" : "Kaydet"}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
+  const length = Array.from(draft).length;
 
-  const header = (
+  return (
     <>
-      {state.repostOf ? (
-        <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-muted">
-          <Repeat2 className="size-3.5" aria-hidden="true" />@{state.author.username ?? "kullanıcı"} yeniden paylaştı
-        </p>
-      ) : null}
+      <article
+        className={cn(
+          "group relative flex gap-3 border-b border-line px-4 py-3 transition-colors sm:px-5",
+          !editing && "hover:bg-surface-2/40",
+        )}
+      >
+        <Link href={`/u/${display.author.username ?? ""}`} className="shrink-0" tabIndex={-1} aria-hidden="true">
+          <Avatar name={display.author.name || display.author.username || "?"} src={display.author.image} size={focus ? "lg" : "md"} />
+        </Link>
 
-      <div className="flex items-baseline gap-2 text-sm">
-        <span className="font-semibold">@{display.author.username ?? "kullanıcı"}</span>
-        <span className="text-xs text-muted">{isClient ? relativeTimeTr(display.createdAt) : ""}</span>
-        {display.editedAt ? <span className="text-xs text-muted">· düzenlendi</span> : null}
-      </div>
+        <div className="min-w-0 flex-1">
+          {isPureRepost ? (
+            <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-muted">
+              <Repeat2 className="size-3.5" aria-hidden="true" />@{state.author.username ?? "kullanıcı"} yeniden paylaştı
+            </p>
+          ) : null}
 
-      <p className="mt-1 whitespace-pre-line break-words text-[0.95rem] leading-relaxed">{display.body}</p>
+          {editing ? (
+            <div className="flex flex-col gap-2">
+              <span className="text-sm font-semibold">@{display.author.username ?? "kullanıcı"}</span>
+              <label className="sr-only" htmlFor={`edit-post-${state.id}`}>
+                Gönderiyi düzenle
+              </label>
+              <textarea
+                id={`edit-post-${state.id}`}
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                rows={4}
+                className="w-full resize-y rounded-[var(--radius-field)] border border-line bg-surface p-3 text-base text-fg outline-none focus:border-accent"
+              />
+              <div className="flex items-center justify-between gap-2">
+                <span className={cn("text-xs tabular-nums", length > POST_MAX_LENGTH ? "text-danger" : "text-muted")}>
+                  {length} / {POST_MAX_LENGTH}
+                </span>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditing(false);
+                      setDraft(state.body);
+                      setError(null);
+                    }}
+                    className="h-9 rounded-full px-4 text-sm font-semibold text-muted hover:bg-surface-2"
+                  >
+                    Vazgeç
+                  </button>
+                  <button
+                    type="button"
+                    disabled={saving || draft.trim().length === 0 || length > POST_MAX_LENGTH}
+                    onClick={() => void saveEdit()}
+                    className="h-9 rounded-full bg-accent px-4 text-sm font-bold text-accent-fg disabled:opacity-50"
+                  >
+                    {saving ? "Kaydediliyor…" : "Kaydet"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="flex min-w-0 items-baseline gap-1 text-[0.9375rem] leading-tight">
+                <Link href={`/u/${display.author.username ?? ""}`} className="min-w-0 truncate font-bold hover:underline">
+                  {display.author.name}
+                </Link>
+                <span className="min-w-0 truncate text-muted">@{display.author.username ?? "kullanici"}</span>
+                <span className="shrink-0 text-muted" aria-hidden="true">
+                  ·
+                </span>                  <Link href={`/topluluk/gonderi/${display.id}`} className="shrink-0 text-muted hover:underline">
+                    {isClient ? relativeTimeTr(display.createdAt) : ""}
+                  </Link>
+                {display.editedAt ? <span className="shrink-0 text-muted">· düzenlendi</span> : null}
+              </div>
+
+              {/* Gövde düz metin + etiket/bahsetme bağlantıları; başlıktaki zaman damgası gönderiye götürür. */}
+              <div className="mt-0.5">
+                <PostText
+                  body={display.body}
+                  className={cn(
+                    "whitespace-pre-wrap break-words leading-relaxed",
+                    focus ? "text-[1.0625rem]" : "text-[0.9375rem]",
+                  )}
+                />
+              </div>
+
+              {state.quoteOf ? <QuotedPost post={state.quoteOf} /> : null}
+
+              <PostActionsStrip
+                post={{
+                  ...display,
+                  likeCount: state.likeCount,
+                  replyCount: state.replyCount,
+                  repostCount: state.repostCount,
+                  liked: state.liked,
+                  bookmarked: state.bookmarked,
+                }}
+                reposted={state.reposted}
+                onLike={() => void like()}
+                onBookmark={() => void bookmark()}
+                onRepost={(next) => void repost(next)}
+                onQuote={() => onQuoted?.(display)}
+                onReply={() => router.push(`/topluluk/gonderi/${display.id}#yanitla`)}
+              >
+                {!mine ? <ReportButton targetType="post" targetId={display.id} /> : null}
+                {mine && !isPureRepost ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDraft(state.body);
+                        setEditing(true);
+                      }}
+                      className="grid size-8 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-fg"
+                      aria-label="Gönderiyi düzenle"
+                    >
+                      <Pencil className="size-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmingDelete(true)}
+                      className="grid size-8 place-items-center rounded-full text-muted hover:bg-danger/10 hover:text-danger"
+                      aria-label="Gönderiyi sil"
+                    >
+                      <Trash2 className="size-4" aria-hidden="true" />
+                    </button>
+                  </>
+                ) : null}
+              </PostActionsStrip>
+            </>
+          )}
+
+          {error ? (
+            <p role="alert" className="mt-1 text-xs text-danger">
+              {error}
+            </p>
+          ) : null}
+        </div>
+      </article>
+
+      <ConfirmDialog
+        open={confirmingDelete}
+        onOpenChange={setConfirmingDelete}
+        title="Gönderi silinsin mi?"
+        description="Gönderi akıştan ve yanıtlardan kaldırılır. Bu işlem geri alınamaz."
+        confirmLabel="Sil"
+        onConfirm={() => {
+          setConfirmingDelete(false);
+          void remove();
+        }}
+      />
     </>
   );
-
-  const body = (
-    <article className="rounded-card border border-line bg-surface p-4">
-      {editing ? (
-        editor
-      ) : linkToThread ? (
-        <Link href={`/topluluk/gonderi/${display.id}`} className="block">
-          {header}
-        </Link>
-      ) : (
-        header
-      )}
-
-      <div className="mt-3 -ml-2 flex items-center gap-1 text-muted">
-        <span className="flex items-center">
-          <span className="grid size-9 place-items-center rounded-full">
-            <MessageCircle className="size-[18px]" aria-hidden="true" />
-          </span>
-          <span className="text-xs tabular-nums">{display.replyCount}</span>
-        </span>
-
-        <button type="button" onClick={() => void repost()} aria-pressed={state.reposted} className={cn("flex items-center", state.reposted && "text-success")}>
-          <span className="grid size-9 place-items-center rounded-full">
-            <Repeat2 className="size-[18px]" aria-hidden="true" />
-          </span>
-          <span className="text-xs tabular-nums">{state.repostCount}</span>
-        </button>
-
-        <button type="button" onClick={() => void like()} aria-pressed={state.liked} className={cn("flex items-center", state.liked && "text-sakura")}>
-          <span className="grid size-9 place-items-center rounded-full">
-            <Heart className={cn("size-[18px]", state.liked && "fill-current")} aria-hidden="true" />
-          </span>
-          <span className="text-xs tabular-nums">{state.likeCount}</span>
-        </button>
-
-        <button type="button" onClick={() => void bookmark()} aria-pressed={state.bookmarked} className={cn("ml-auto flex items-center", state.bookmarked && "text-accent")}>
-          <span className="grid size-9 place-items-center rounded-full">
-            <Bookmark className={cn("size-[18px]", state.bookmarked && "fill-current")} aria-hidden="true" />
-          </span>
-        </button>
-
-        {!mine ? <ReportButton targetType="post" targetId={display.id} /> : null}
-
-        {mine && !state.repostOf && !editing ? (
-          <button
-            type="button"
-            onClick={() => {
-              setDraft(state.body);
-              setEditing(true);
-            }}
-            className="grid size-9 place-items-center rounded-full"
-            aria-label="Gönderiyi düzenle"
-          >
-            <Pencil className="size-[18px]" aria-hidden="true" />
-          </button>
-        ) : null}
-
-        {mine && !state.repostOf ? (
-          confirmingDelete ? (
-            <button type="button" onClick={() => void remove()} className="grid size-9 place-items-center rounded-full text-danger" aria-label="Silmeyi onayla">
-              <Trash2 className="size-[18px]" aria-hidden="true" />
-            </button>
-          ) : (
-            <button type="button" onClick={() => setConfirmingDelete(true)} className="grid size-9 place-items-center rounded-full" aria-label="Gönderiyi sil">
-              <Trash2 className="size-[18px]" aria-hidden="true" />
-            </button>
-          )
-        ) : null}
-      </div>
-
-      {error ? (
-        <p role="alert" className="mt-1 text-xs text-danger">
-          {error}
-        </p>
-      ) : null}
-    </article>
-  );
-
-  return body;
 }

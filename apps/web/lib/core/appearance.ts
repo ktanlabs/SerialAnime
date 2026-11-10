@@ -14,7 +14,7 @@
 export const APPEARANCE_STORAGE_KEY = "serialanime-appearance";
 
 export const ACCENT_PRESETS = [
-  { id: "ramune", label: "Ramune", hue: 215 },
+  { id: "ramune", label: "Ramune", hue: 232 },
   { id: "sakura", label: "Sakura", hue: 355 },
   { id: "mikan", label: "Mikan", hue: 60 },
   { id: "matcha", label: "Matcha", hue: 150 },
@@ -58,7 +58,7 @@ export interface Appearance {
 
 export const DEFAULT_APPEARANCE: Appearance = {
   accent: "ramune",
-  hue: 215,
+  hue: 232,
   radius: "soft",
   fontSize: "normal",
   motion: "full",

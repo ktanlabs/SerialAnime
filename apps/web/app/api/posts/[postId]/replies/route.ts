@@ -1,4 +1,4 @@
-import { jsonError, jsonOk } from "@/lib/core/http";
+import { jsonOk } from "@/lib/core/http";
 import { listReplies } from "@/lib/community/posts";
 import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 

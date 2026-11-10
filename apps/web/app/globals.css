@@ -7,6 +7,7 @@
    SerialAnime tasarım sistemi
    --------------------------------------------------------------------------
    Palet: "Kâğıt" (açık) · "Gece" (koyu) · "AMOLED" (saf siyah)
+   Yön: nötr, yüksek kontrastlı yüzeyler + ince çizgiler; gölge yerine çizgiyle ayrılan katmanlar.
    Vurgu: tek bir OKLCH renk açısından (--accent-h) türetilir → kullanıcı tek kaydırıcıyla
    tüm vurgu rengini değiştirir. Anlamsal renkler (sakura = beğeni, mikan = XP) sabittir.
    Tema:      <html data-theme="light|dark|amoled">      (lib/core/theme.ts)
@@ -15,25 +16,25 @@
 
 :root {
   color-scheme: light;
-  --accent-h: 215;
+  --accent-h: 232;
 
   /* Yüzeyler */
-  --bg: oklch(0.986 0.004 255);
-  --bg-deep: oklch(0.965 0.008 255);
+  --bg: oklch(0.988 0.002 250);
+  --bg-deep: oklch(0.962 0.004 250);
   --surface: oklch(1 0 0);
-  --surface-2: oklch(0.965 0.006 255);
-  --surface-3: oklch(0.94 0.008 255);
-  --fg: oklch(0.21 0.024 265);
-  --muted: oklch(0.505 0.018 265);
-  --line: oklch(0.915 0.008 260);
-  --line-strong: oklch(0.86 0.01 260);
-  --overlay: oklch(0.18 0.02 265 / 0.42);
+  --surface-2: oklch(0.968 0.003 250);
+  --surface-3: oklch(0.938 0.005 250);
+  --fg: oklch(0.185 0.014 260);
+  --muted: oklch(0.5 0.012 258);
+  --line: oklch(0.9 0.005 255);
+  --line-strong: oklch(0.81 0.008 255);
+  --overlay: oklch(0.17 0.014 260 / 0.4);
 
   /* Vurgu — renk açısı kullanıcıdan, açıklık/kroma temadan */
-  --accent-l: 0.54;
-  --accent-c: 0.125;
-  --accent-soft-l: 0.955;
-  --accent-soft-c: 0.03;
+  --accent-l: 0.55;
+  --accent-c: 0.15;
+  --accent-soft-l: 0.96;
+  --accent-soft-c: 0.035;
   --accent: oklch(var(--accent-l) var(--accent-c) var(--accent-h));
   --accent-hover: oklch(calc(var(--accent-l) - 0.05) var(--accent-c) var(--accent-h));
   --accent-fg: oklch(0.995 0 0);
@@ -46,11 +47,11 @@
   --success: oklch(0.52 0.12 158);
 
   /* Gölgeler — kartların havada durması için çok katmanlı, düşük opaklık */
-  --shadow-sm: 0 1px 2px oklch(0.2 0.03 265 / 0.06), 0 1px 1px oklch(0.2 0.03 265 / 0.04);
-  --shadow-md: 0 4px 12px oklch(0.2 0.03 265 / 0.07), 0 2px 4px oklch(0.2 0.03 265 / 0.04);
-  --shadow-lg: 0 18px 44px oklch(0.2 0.03 265 / 0.12), 0 6px 14px oklch(0.2 0.03 265 / 0.06);
-  --glass-bg: oklch(1 0 0 / 0.88);
-  --glass-line: oklch(0.9 0.01 260 / 0.8);
+  --shadow-sm: 0 1px 2px oklch(0.2 0.014 265 / 0.05);
+  --shadow-md: 0 2px 8px oklch(0.2 0.014 265 / 0.06), 0 1px 2px oklch(0.2 0.014 265 / 0.04);
+  --shadow-lg: 0 12px 32px oklch(0.2 0.014 265 / 0.1), 0 2px 6px oklch(0.2 0.014 265 / 0.05);
+  --glass-bg: oklch(1 0 0 / 0.86);
+  --glass-line: oklch(0.9 0.006 255 / 0.8);
 
   --header-h: 3.75rem;
   --tabbar-h: 4.25rem;
@@ -60,16 +61,16 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: oklch(0.168 0.021 275);
-  --bg-deep: oklch(0.14 0.02 275);
-  --surface: oklch(0.213 0.023 275);
-  --surface-2: oklch(0.255 0.025 275);
-  --surface-3: oklch(0.295 0.027 275);
-  --fg: oklch(0.965 0.006 270);
-  --muted: oklch(0.725 0.018 270);
-  --line: oklch(0.31 0.025 275);
-  --line-strong: oklch(0.38 0.028 275);
-  --overlay: oklch(0 0 0 / 0.62);
+  --bg: oklch(0.158 0.012 262);
+  --bg-deep: oklch(0.128 0.011 262);
+  --surface: oklch(0.196 0.013 262);
+  --surface-2: oklch(0.24 0.015 262);
+  --surface-3: oklch(0.285 0.017 262);
+  --fg: oklch(0.968 0.004 260);
+  --muted: oklch(0.732 0.012 260);
+  --line: oklch(0.3 0.014 262);
+  --line-strong: oklch(0.375 0.016 262);
+  --overlay: oklch(0 0 0 / 0.66);
 
   --accent-l: 0.8;
   --accent-c: 0.115;
@@ -86,11 +87,11 @@
   --danger: oklch(0.74 0.16 25);
   --success: oklch(0.79 0.13 158);
 
-  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.4);
-  --shadow-md: 0 6px 16px oklch(0 0 0 / 0.45);
-  --shadow-lg: 0 22px 50px oklch(0 0 0 / 0.55);
-  --glass-bg: oklch(0.19 0.022 275 / 0.82);
-  --glass-line: oklch(0.42 0.03 275 / 0.55);
+  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.35);
+  --shadow-md: 0 4px 14px oklch(0 0 0 / 0.4);
+  --shadow-lg: 0 16px 40px oklch(0 0 0 / 0.5);
+  --glass-bg: oklch(0.175 0.012 262 / 0.8);
+  --glass-line: oklch(0.4 0.016 262 / 0.5);
 }
 
 :root[data-theme="amoled"] {
@@ -98,13 +99,13 @@
 
   --bg: oklch(0 0 0);
   --bg-deep: oklch(0 0 0);
-  --surface: oklch(0.16 0.006 275);
-  --surface-2: oklch(0.215 0.008 275);
-  --surface-3: oklch(0.26 0.01 275);
-  --fg: oklch(0.968 0.004 270);
-  --muted: oklch(0.72 0.012 270);
-  --line: oklch(0.27 0.008 275);
-  --line-strong: oklch(0.35 0.01 275);
+  --surface: oklch(0.135 0.005 262);
+  --surface-2: oklch(0.195 0.008 262);
+  --surface-3: oklch(0.245 0.01 262);
+  --fg: oklch(0.97 0.003 260);
+  --muted: oklch(0.73 0.008 260);
+  --line: oklch(0.245 0.008 262);
+  --line-strong: oklch(0.33 0.01 262);
   --overlay: oklch(0 0 0 / 0.75);
 
   --accent-l: 0.82;
@@ -132,9 +133,9 @@
 /* Köşe yuvarlaklığı (Ayarlar → Görünüm) */
 :root,
 :root[data-radius="soft"] {
-  --r-card: 1.125rem;
-  --r-field: 0.875rem;
-  --r-sheet: 1.75rem;
+  --r-card: 0.95rem;
+  --r-field: 0.75rem;
+  --r-sheet: 1.5rem;
 }
 
 :root[data-radius="sharp"] {

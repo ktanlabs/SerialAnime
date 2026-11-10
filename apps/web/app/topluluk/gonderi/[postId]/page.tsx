@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
-import { PostCard } from "@/components/community/PostCard";
-import { ThreadReplies } from "@/components/community/ThreadReplies";
-import { getPostById } from "@/lib/community/posts";
+import { Thread } from "@/components/community/Thread";
+import type { TimelineViewer } from "@/components/community/Timeline";
+import { getPostById, listAncestors, listReplies } from "@/lib/community/posts";
 import { getSessionUser } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
@@ -17,21 +15,15 @@ interface PageProps {
 export default async function PostThreadPage({ params }: PageProps) {
   const { postId } = await params;
   const user = await getSessionUser();
+  const viewerId = user?.id ?? null;
 
-  const post = await getPostById(postId, user?.id ?? null);
+  const post = await getPostById(postId, viewerId);
   if (!post) notFound();
 
-  return (
-    <div className="flex flex-col gap-4 py-5">
-      <Link
-        href="/topluluk"
-        className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-muted transition-colors hover:text-fg"
-      >
-        <ArrowLeft className="size-4" aria-hidden="true" />
-        Topluluk akışı
-      </Link>
-      <PostCard post={post} mine={post.author.id === user?.id} linkToThread={false} />
-      <ThreadReplies postId={post.id} parentAuthorUsername={post.author.username} viewerId={user?.id ?? null} />
-    </div>
-  );
+  const [ancestors, replies] = await Promise.all([listAncestors(post.id, viewerId), listReplies(post.id, viewerId)]);
+  const viewer: TimelineViewer | null = user
+    ? { id: user.id, name: user.name, image: user.image, username: user.username }
+    : null;
+
+  return <Thread post={post} ancestors={ancestors} replies={replies} viewer={viewer} />;
 }

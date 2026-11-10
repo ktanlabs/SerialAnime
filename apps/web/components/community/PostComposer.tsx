@@ -1,13 +1,18 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { POST_MAX_LENGTH } from "@serialanime/shared";
-import type { PostDto } from "@/lib/community/posts";
+import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { POST_MAX_LENGTH, relativeTimeTr } from "@serialanime/shared";
+import { Avatar } from "@/components/ui/kit";
+import { PostText } from "@/components/community/PostText";
+import type { EmbeddedPost, PostDto } from "@/lib/community/posts";
 import { cn } from "@/lib/core/cn";
 
 interface PostComposerProps {
+  viewer: { name: string; image: string | null; username: string | null } | null;
   placeholder?: string;
   parentId?: string | null;
+  /** Dolu ise gönderi bir alıntıdır; alıntılanan gönderi önizlemede görünür. */
+  quoteOf?: EmbeddedPost | null;
   onPosted: (post: PostDto) => void;
   onCancel?: () => void;
   autoFocus?: boolean;
@@ -25,17 +30,36 @@ const ERRORS: Record<string, string> = {
 };
 const GENERIC_ERROR = "Bir şeyler ters gitti. Lütfen tekrar dene.";
 
-export function PostComposer({ placeholder = "Ne düşünüyorsun?", parentId = null, onPosted, onCancel, autoFocus }: PostComposerProps) {
+const RING_RADIUS = 9;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
+export function PostComposer({
+  viewer,
+  placeholder = "Neler oluyor?",
+  parentId = null,
+  quoteOf = null,
+  onPosted,
+  onCancel,
+  autoFocus,
+}: PostComposerProps) {
   const [text, setText] = useState("");
   const [posting, setPosting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const length = Array.from(text).length;
-  const tooLong = length > POST_MAX_LENGTH;
+  const remaining = POST_MAX_LENGTH - length;
+  const tooLong = remaining < 0;
   const canSubmit = text.trim().length > 0 && !tooLong && !posting;
+  const progress = Math.min(length / POST_MAX_LENGTH, 1);
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function grow(element: HTMLTextAreaElement) {
+    element.style.height = "auto";
+    element.style.height = `${element.scrollHeight}px`;
+  }
+
+  async function submit(event?: FormEvent<HTMLFormElement>) {
+    event?.preventDefault();
     if (!canSubmit) return;
 
     setPosting(true);
@@ -44,7 +68,7 @@ export function PostComposer({ placeholder = "Ne düşünüyorsun?", parentId = 
       const response = await fetch("/api/posts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ body: text, parentId }),
+        body: JSON.stringify({ body: text, parentId, quoteOfId: quoteOf?.id ?? null }),
       });
       const data = (await response.json().catch(() => ({}))) as { post?: PostDto; error?: string };
       if (!response.ok || !data.post) {
@@ -52,6 +76,7 @@ export function PostComposer({ placeholder = "Ne düşünüyorsun?", parentId = 
         return;
       }
       setText("");
+      if (textareaRef.current) textareaRef.current.style.height = "auto";
       onPosted(data.post);
     } catch {
       setError("Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.");
@@ -60,44 +85,100 @@ export function PostComposer({ placeholder = "Ne düşünüyorsun?", parentId = 
     }
   }
 
+  function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+      event.preventDefault();
+      void submit();
+    }
+  }
+
   return (
-    <form onSubmit={submit} className="flex flex-col gap-2 rounded-card border border-line bg-surface p-4">
-      <label className="sr-only" htmlFor={`post-composer-${parentId ?? "root"}`}>
-        Gönderi
-      </label>
-      <textarea
-        id={`post-composer-${parentId ?? "root"}`}
-        value={text}
-        onChange={(event) => setText(event.target.value)}
-        rows={parentId ? 2 : 3}
-        placeholder={placeholder}
-        autoFocus={autoFocus}
-        className="w-full resize-y rounded-xl border border-line bg-bg p-3 text-fg outline-none placeholder:text-muted focus:border-accent"
-      />
-      <div className="flex items-center justify-between">
-        <span className={cn("text-xs tabular-nums", tooLong ? "text-danger" : "text-muted")}>
-          {length} / {POST_MAX_LENGTH}
-        </span>
-        <div className="flex gap-2">
+    <form
+      onSubmit={submit}
+      className={cn(
+        "flex gap-3 border-b border-line px-4 py-3 sm:px-5",
+        quoteOf && "border-b-0",
+      )}
+    >
+      <Avatar name={viewer?.name || viewer?.username || "?"} src={viewer?.image} size="md" className="mt-0.5" />
+
+      <div className="min-w-0 flex-1">
+        <label className="sr-only" htmlFor={`post-composer-${parentId ?? quoteOf?.id ?? "root"}`}>
+          {parentId ? "Yanıt" : "Gönderi"}
+        </label>
+        <textarea
+          id={`post-composer-${parentId ?? quoteOf?.id ?? "root"}`}
+          ref={textareaRef}
+          value={text}
+          onChange={(event) => {
+            setText(event.target.value);
+            grow(event.target);
+          }}
+          onKeyDown={onKeyDown}
+          rows={2}
+          placeholder={placeholder}
+          autoFocus={autoFocus}
+          className="w-full resize-none overflow-hidden border-0 bg-transparent py-2 text-[1.0625rem] leading-relaxed text-fg outline-none placeholder:text-muted"
+        />
+
+        {quoteOf ? (
+          <div className="mb-2 rounded-[var(--radius-card)] border border-line p-3">
+            <span className="flex flex-wrap items-center gap-x-1.5 text-[0.8125rem]">
+              <Avatar name={quoteOf.author.name || quoteOf.author.username || "?"} src={quoteOf.author.image} size="sm" className="size-6" />
+              <span className="font-semibold">{quoteOf.author.name}</span>
+              <span className="text-muted">@{quoteOf.author.username ?? "kullanici"}</span>
+              <span className="text-muted">·</span>
+              <span className="text-muted">{relativeTimeTr(quoteOf.createdAt)}</span>
+            </span>
+            <PostText body={quoteOf.body} className="mt-1 line-clamp-4 whitespace-pre-wrap break-words text-sm leading-relaxed" />
+          </div>
+        ) : null}
+
+        <div className="mt-1 flex items-center justify-end gap-3 border-t border-line/70 pt-2.5">
+          <span className="hidden text-xs text-muted sm:inline">Ctrl + Enter ile gönder</span>
+
+          <span className={cn("flex items-center gap-1.5 transition-opacity", length === 0 && "pointer-events-none opacity-0")}>
+            {remaining <= 20 ? (
+              <span className={cn("text-xs font-semibold tabular-nums", tooLong ? "text-danger" : "text-muted")}>{remaining}</span>
+            ) : null}
+            <svg viewBox="0 0 24 24" className="size-6 -rotate-90" aria-hidden="true">
+              <circle cx="12" cy="12" r={RING_RADIUS} fill="none" stroke="var(--line)" strokeWidth="2.5" />
+              <circle
+                cx="12"
+                cy="12"
+                r={RING_RADIUS}
+                fill="none"
+                stroke={tooLong ? "var(--danger)" : "var(--accent)"}
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeDasharray={RING_CIRCUMFERENCE}
+                strokeDashoffset={RING_CIRCUMFERENCE * (1 - progress)}
+                className="transition-[stroke-dashoffset] duration-150"
+              />
+            </svg>
+          </span>
+
           {onCancel ? (
-            <button type="button" onClick={onCancel} className="h-10 rounded-full bg-surface-2 px-4 text-sm font-semibold">
+            <button type="button" onClick={onCancel} className="h-9 rounded-full px-4 text-sm font-semibold text-muted hover:bg-surface-2">
               Vazgeç
             </button>
           ) : null}
+
           <button
             type="submit"
             disabled={!canSubmit}
-            className="h-10 rounded-full bg-accent px-5 text-sm font-semibold text-accent-fg disabled:opacity-50"
+            className="h-9 rounded-full bg-accent px-5 text-sm font-bold text-accent-fg transition-opacity hover:opacity-90 disabled:opacity-40"
           >
-            {posting ? "Paylaşılıyor…" : parentId ? "Yanıtla" : "Paylaş"}
+            {posting ? "Gönderiliyor…" : parentId ? "Yanıtla" : quoteOf ? "Alıntıla" : "Gönder"}
           </button>
         </div>
+
+        {error ? (
+          <p role="alert" className="mt-2 text-sm text-danger">
+            {error}
+          </p>
+        ) : null}
       </div>
-      {error ? (
-        <p role="alert" className="text-sm text-danger">
-          {error}
-        </p>
-      ) : null}
     </form>
   );
 }

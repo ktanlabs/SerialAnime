@@ -52,8 +52,8 @@ export const viewport: Viewport = {
   // NOT: maximumScale / userScalable KASITLI olarak yok — pinch-zoom erişilebilirlik için açık kalır.
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7fafe" },
-    { media: "(prefers-color-scheme: dark)", color: "#0d0f1e" },
+    { media: "(prefers-color-scheme: light)", color: "#f8f9fb" },
+    { media: "(prefers-color-scheme: dark)", color: "#12151a" },
   ],
 };
 

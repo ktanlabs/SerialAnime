@@ -17,6 +17,6 @@ export async function POST(request: Request, context: Context) {
   if (typeof active !== "boolean") return jsonError("invalid_body", 400);
 
   const { postId } = await context.params;
-  const result = await setRepost({ id: user.id, username: user.username }, postId, active);
+  const result = await setRepost({ id: user.id, username: user.username, name: user.name, image: user.image }, postId, active);
   return result.ok ? jsonOk({ active }) : jsonError(result.error, 404);
 }
