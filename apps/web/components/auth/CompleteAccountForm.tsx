@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { BIRTH_STEP_ERROR_MESSAGES, USERNAME_ERROR_MESSAGES, validateBirthStep, validateUsername } from "@serialanime/shared";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { ActionButton, TextField } from "@/components/auth/fields";
+import { Badge, ButtonLink } from "@/components/ui/kit";
 import { authClient } from "@/lib/auth/auth-client";
 
 const SERVER_ERRORS: Record<string, string> = {
@@ -55,7 +57,8 @@ export function CompleteAccountForm({ email }: { email: string }) {
         setErrors({ form: (data.error && SERVER_ERRORS[data.error]) || "Kaydedilemedi. Tekrar dene." });
         return;
       }
-      window.location.assign("/"); // oturum durumunu tazelemek için tam yükleme
+      router.push("/");
+      router.refresh(); // oturum durumunu tazele (onboarding tamamlandı)
     } catch {
       setErrors({ form: "Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene." });
     } finally {
@@ -66,9 +69,9 @@ export function CompleteAccountForm({ email }: { email: string }) {
   if (blocked) {
     return (
       <AuthCard title="Üzgünüz" subtitle="SerialAnime'yi kullanmak için en az 13 yaşında olmalısın. Hesabın silindi.">
-        <Link href="/" className="font-semibold text-accent">
+        <ButtonLink href="/" variant="secondary" icon={ArrowLeft}>
           Ana sayfaya dön
-        </Link>
+        </ButtonLink>
       </AuthCard>
     );
   }
@@ -76,21 +79,38 @@ export function CompleteAccountForm({ email }: { email: string }) {
   return (
     <AuthCard title="Hesabını tamamla" subtitle={`${email} ile giriş yaptın. Devam etmeden önce iki şeye ihtiyacımız var.`}>
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-2">
+        <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-muted">
+          <span className="flex items-center gap-1.5">
+            <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
+            Adım 2/2
+          </span>
+          <span className="h-px flex-1 bg-line" aria-hidden="true" />
+          <Badge tone="accent">
+            <ShieldCheck className="size-3" aria-hidden="true" />
+            Son adım
+          </Badge>
+        </div>
+
         <TextField label="Kullanıcı adı" name="username" autoComplete="username" value={username} onChange={setUsername} error={errors.username} hint="Harf, rakam ve alt çizgi." />
         <TextField label="Doğum tarihin" name="birthDate" type="date" value={birthDate} onChange={setBirthDate} error={errors.birthDate} hint="Yaş sınırı ve içerik uygunluğu için kullanılır; sonradan değiştirilemez." />
 
-        <label className="mt-2 flex items-start gap-3 text-sm">
-          <input type="checkbox" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} className="mt-1 size-5 accent-[var(--accent)]" />
-          <span>
-            <Link href="/sartlar" target="_blank" className="underline">
+        <label className="mt-2 flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-surface-2/60 p-3 text-sm transition-colors hover:border-line-strong">
+          <input
+            type="checkbox"
+            checked={accepted}
+            onChange={(event) => setAccepted(event.target.checked)}
+            className="mt-0.5 size-5 shrink-0 accent-[var(--accent)]"
+          />
+          <span className="text-muted">
+            <Link href="/sartlar" target="_blank" className="font-semibold text-accent hover:underline">
               Kullanım Şartları
             </Link>
             ,{" "}
-            <Link href="/gizlilik" target="_blank" className="underline">
+            <Link href="/gizlilik" target="_blank" className="font-semibold text-accent hover:underline">
               Gizlilik Politikası
             </Link>{" "}
             ve{" "}
-            <Link href="/topluluk-kurallari" target="_blank" className="underline">
+            <Link href="/topluluk-kurallari" target="_blank" className="font-semibold text-accent hover:underline">
               Topluluk Kuralları
             </Link>
             &apos;nı okudum, kabul ediyorum.
@@ -98,7 +118,7 @@ export function CompleteAccountForm({ email }: { email: string }) {
         </label>
 
         {errors.form ? (
-          <p role="alert" className="text-sm text-danger">
+          <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">
             {errors.form}
           </p>
         ) : null}

@@ -15,9 +15,9 @@ export const LEGAL_LAST_UPDATED = "7 Kasım 2026";
 export const LEGAL_MIN_AGE = 13;
 
 export const LEGAL_LINKS = [
-  { href: "/gizlilik", label: "Gizlilik Politikası ve KVKK Aydınlatma Metni" },
-  { href: "/sartlar", label: "Kullanım Şartları" },
-  { href: "/topluluk-kurallari", label: "Topluluk Kuralları" },
-  { href: "/cerezler", label: "Çerez Politikası" },
-  { href: "/dmca", label: "Telif Hakkı ve İçerik Kaldırma Politikası" },
+  { href: "/gizlilik", label: "Gizlilik Politikası ve KVKK Aydınlatma Metni", short: "Gizlilik" },
+  { href: "/sartlar", label: "Kullanım Şartları", short: "Kullanım Şartları" },
+  { href: "/topluluk-kurallari", label: "Topluluk Kuralları", short: "Topluluk Kuralları" },
+  { href: "/cerezler", label: "Çerez Politikası", short: "Çerezler" },
+  { href: "/dmca", label: "Telif Hakkı ve İçerik Kaldırma Politikası", short: "Telif (DMCA)" },
 ] as const;
