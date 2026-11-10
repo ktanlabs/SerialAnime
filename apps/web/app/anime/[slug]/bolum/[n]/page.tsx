@@ -5,11 +5,10 @@ import { canViewItem, listEpisodeNumbers, parseAnimeSlugId } from "@serialanime/
 import { and, db, eq, schema } from "@serialanime/db";
 import { AgeRestricted } from "@/components/anime/AgeRestricted";
 import { CommentsSection } from "@/components/anime/CommentsSection";
-import { EpisodePlayer } from "@/components/anime/EpisodePlayer";
+import { VidriftPlayer } from "@/components/player/VidriftPlayer";
 import { findAnimeByAnilistId } from "@/lib/catalog/catalog";
-import { resolveEpisode } from "@/lib/player/registry";
+import { SITE_URL } from "@/lib/core/site";
 import { getSessionUser } from "@/lib/auth/viewer";
-import { getAccountSettings } from "@/lib/core/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -52,44 +51,41 @@ export default async function EpisodePage({ params }: PageProps) {
   const available = listEpisodeNumbers(anime.episodes, anime.nextEpisode);
   if (available.length > 0 && !available.includes(episodeNumber)) notFound();
 
-  const resolved = await resolveEpisode({ animeId: anime.id, anilistId: anime.anilistId, episode: episodeNumber }).catch(
-    () => null,
-  );
-
   const prev = episodeNumber > 1 ? episodeNumber - 1 : null;
   const next = available.length === 0 || available.includes(episodeNumber + 1) ? episodeNumber + 1 : null;
 
-  // Kaldığı yerden devam + kullanıcının oynatıcı tercihleri (yalnızca oturum açıksa).
-  const [settings, saved] = sessionUser
-    ? await Promise.all([
-        getAccountSettings(sessionUser.id).catch(() => null),
-        db
-          .select({ positionSec: schema.watchProgress.positionSec })
-          .from(schema.watchProgress)
-          .where(
-            and(
-              eq(schema.watchProgress.userId, sessionUser.id),
-              eq(schema.watchProgress.animeId, anime.id),
-              eq(schema.watchProgress.episodeNumber, episodeNumber),
-            ),
-          )
-          .limit(1)
-          .catch(() => []),
-      ])
-    : [null, []];
+  // Kaldığı yerden devam (yalnızca oturum açıksa).
+  const saved = sessionUser
+    ? await db
+        .select({ positionSec: schema.watchProgress.positionSec })
+        .from(schema.watchProgress)
+        .where(
+          and(
+            eq(schema.watchProgress.userId, sessionUser.id),
+            eq(schema.watchProgress.animeId, anime.id),
+            eq(schema.watchProgress.episodeNumber, episodeNumber),
+          ),
+        )
+        .limit(1)
+        .catch(() => [])
+    : [];
+
+  // Oynatıcı yalnızca https adres kabul eder; yoksa kendi görselini kullanır.
+  const httpsOrNull = (value: string | null | undefined) =>
+    value && value.startsWith("https://") ? value : null;
+  const siteIconUrl = httpsOrNull(`${SITE_URL}/icons/icon-192.png`);
 
   return (
     <div className="-mx-4 flex flex-col gap-4">
-      <EpisodePlayer
-        episode={resolved}
+      <VidriftPlayer
         animeId={anime.id}
-        animeSlug={anime.slug}
+        anilistId={anime.anilistId}
         episodeNumber={episodeNumber}
+        title={anime.displayTitle}
+        posterUrl={httpsOrNull(anime.bannerUrl) ?? httpsOrNull(anime.coverUrl)}
+        logoUrl={siteIconUrl}
         signedIn={sessionUser !== null}
         initialPositionSec={saved[0]?.positionSec ?? 0}
-        autoSkipIntro={settings?.autoSkipIntro ?? false}
-        autoplayNext={settings?.autoplayNextEpisode ?? true}
-        nextHref={next ? `/anime/${anime.slug}/bolum/${next}` : null}
       />
 
       <div className="px-4">

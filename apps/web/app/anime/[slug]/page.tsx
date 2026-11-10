@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import Image from "next/image";
 import { notFound, permanentRedirect } from "next/navigation";
+import { and, db, desc, eq, schema } from "@serialanime/db";
 import {
   EMPTY_LIBRARY_ENTRY,
   FORMAT_LABELS,
@@ -70,6 +72,16 @@ function Chip({ children }: { children: React.ReactNode }) {
   return <span className="rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold">{children}</span>;
 }
 
+/** Kaldığı yer: "12:34" ya da bir saatten uzun bölümlerde "1:02:03". */
+function formatWatchTime(totalSeconds: number) {
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  const mm = String(minutes).padStart(2, "0");
+  const ss = String(seconds).padStart(2, "0");
+  return hours > 0 ? `${hours}:${mm}:${ss}` : `${minutes}:${ss}`;
+}
+
 export default async function AnimePage({ params }: PageProps) {
   const { slug } = await params;
   const anime = await loadAnime(slug);
@@ -85,10 +97,44 @@ export default async function AnimePage({ params }: PageProps) {
   if (anime.slug !== slug) permanentRedirect(`/anime/${anime.slug}`);
 
   // Etkileşim verisi alınamazsa sayfa yine açılır (boş/varsayılan değerlerle).
-  const [entry, community] = await Promise.all([
+  const [entry, community, lastWatched] = await Promise.all([
     sessionUser ? getLibraryEntry(sessionUser.id, anime.id).catch(() => null) : Promise.resolve(null),
     getCommunityStats(anime.id).catch(() => ({ ratingAverage: null, ratingCount: 0, likeCount: 0, saveCount: 0 })),
+    sessionUser
+      ? db
+          .select({
+            episodeNumber: schema.watchProgress.episodeNumber,
+            positionSec: schema.watchProgress.positionSec,
+            completed: schema.watchProgress.completed,
+          })
+          .from(schema.watchProgress)
+          .where(
+            and(
+              eq(schema.watchProgress.userId, sessionUser.id),
+              eq(schema.watchProgress.animeId, anime.id),
+            ),
+          )
+          .orderBy(desc(schema.watchProgress.updatedAt))
+          .limit(1)
+          .then((rows) => rows[0] ?? null)
+          .catch(() => null)
+      : Promise.resolve(null),
   ]);
+
+  const episodeNumbers = listEpisodeNumbers(anime.episodes, anime.nextEpisode);
+  // Bölüm listesi bilinmiyorsa (boşsa) her numara geçerli sayılır; doluysa listede olmalı.
+  const hasEpisode = (episode: number) => episodeNumbers.length === 0 || episodeNumbers.includes(episode);
+  // Son bölüm yarıda kaldıysa o saniyeden, bitirildiyse sıradaki bölümden devam edilir.
+  const resumeAt = (() => {
+    if (!lastWatched) return null;
+    if (!lastWatched.completed) {
+      if (lastWatched.positionSec < 5 || !hasEpisode(lastWatched.episodeNumber)) return null;
+      return { episodeNumber: lastWatched.episodeNumber, positionSec: lastWatched.positionSec };
+    }
+    const nextEpisode = lastWatched.episodeNumber + 1;
+    if (!hasEpisode(nextEpisode)) return null;
+    return { episodeNumber: nextEpisode, positionSec: null };
+  })();
 
   const format = labelOf(FORMAT_LABELS, anime.format);
   const status = labelOf(STATUS_LABELS, anime.status);
@@ -170,6 +216,25 @@ export default async function AnimePage({ params }: PageProps) {
           </p>
         ) : null}
 
+        {resumeAt ? (
+          <Link
+            href={`/anime/${anime.slug}/bolum/${resumeAt.episodeNumber}`}
+            className="mt-4 flex items-center justify-between gap-3 rounded-card bg-accent px-4 py-3 text-accent-fg"
+          >
+            <span className="flex items-center gap-2 text-sm font-bold">
+              <span aria-hidden="true">▶</span>
+              {resumeAt.positionSec === null
+                ? `Sıradaki bölüm: ${resumeAt.episodeNumber}. bölüm`
+                : `${resumeAt.episodeNumber}. bölümden devam et`}
+            </span>
+            <span className="shrink-0 text-sm font-semibold tabular-nums opacity-90">
+              {resumeAt.positionSec === null
+                ? "İzle"
+                : `Kaldığın yer: ${formatWatchTime(resumeAt.positionSec)}`}
+            </span>
+          </Link>
+        ) : null}
+
         <div className="mt-5 flex items-start gap-2">
           <div className="flex-1">
             <AnimeActions
@@ -223,7 +288,7 @@ export default async function AnimePage({ params }: PageProps) {
         ) : null}
 
         <div className="mt-6 flex flex-col gap-6">
-          <EpisodeGrid slug={anime.slug} episodes={listEpisodeNumbers(anime.episodes, anime.nextEpisode)} />
+          <EpisodeGrid slug={anime.slug} episodes={episodeNumbers} />
           <CommentsSection animeId={anime.id} episode={null} />
         </div>
       </div>
