@@ -1,16 +1,27 @@
 import { NextResponse } from "next/server";
 import { normalizeSearchQuery, searchAnime } from "@/lib/catalog/catalog";
+import { searchLists, searchPosts, searchUsers } from "@/lib/search/search";
 import { getViewer } from "@/lib/auth/viewer";
 import { checkRateLimit } from "@/lib/system/rate-limit";
 
 export const dynamic = "force-dynamic";
 
+const SEARCH_TYPES = ["anime", "users", "posts", "lists"] as const;
+type SearchType = (typeof SEARCH_TYPES)[number];
+
+function parseType(value: string | null): SearchType {
+  return SEARCH_TYPES.includes(value as SearchType) ? (value as SearchType) : "anime";
+}
+
 /**
- * Anime araması. Sonuçlar izleyiciye göre değişir (18+ filtresi) → `private, no-store`.
+ * Arama. `?type=anime` (varsayılan) | `users` | `posts` | `lists`.
+ * Anime sonuçları izleyiciye göre değişir (18+ filtresi) → `private, no-store`.
  * Dakikada istemci başına 60 istek (`lib/system/rate-limit.ts`; Redis varsa paylaşılan, yoksa bellek içi).
  */
 export async function GET(request: Request) {
-  const query = normalizeSearchQuery(new URL(request.url).searchParams.get("q") ?? "");
+  const params = new URL(request.url).searchParams;
+  const query = normalizeSearchQuery(params.get("q") ?? "");
+  const type = parseType(params.get("type"));
   const headers = { "Cache-Control": "private, no-store", Vary: "Cookie" };
 
   if (query.length < 2) {
@@ -23,6 +34,10 @@ export async function GET(request: Request) {
   }
 
   try {
+    if (type === "users") return NextResponse.json({ results: await searchUsers(query) }, { headers });
+    if (type === "posts") return NextResponse.json({ results: await searchPosts(query) }, { headers });
+    if (type === "lists") return NextResponse.json({ results: await searchLists(query) }, { headers });
+
     const viewer = await getViewer();
     const results = await searchAnime(viewer, query, 20);
     return NextResponse.json({ results }, { headers });

@@ -6,10 +6,7 @@ import { BadgeShelf } from "@/components/gamification/BadgeShelf";
 import { LevelBar } from "@/components/gamification/LevelBar";
 import { authClient } from "@/lib/auth/auth-client";
 
-/**
- * Faz 1: oturum durumuna göre giriş çağrısı ya da hesap özeti.
- * Profil sayfasının tam içeriği (vitrin, listeler, rozetler) Faz 4 ve 6'da gelir.
- */
+/** Oturum durumuna göre giriş çağrısı ya da hesap özeti (seviye çubuğu ve rozetler). */
 export function ProfileOverview() {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();

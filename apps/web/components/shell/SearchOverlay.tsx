@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Search } from "lucide-react";
-import { FORMAT_LABELS, labelOf } from "@serialanime/shared";
+import { FORMAT_LABELS, labelOf, relativeTimeTr } from "@serialanime/shared";
 import { Sheet, SheetClose } from "@/components/ui/Sheet";
 import type { AnimeCardData } from "@/lib/catalog/catalog";
 import { cn } from "@/lib/core/cn";
@@ -12,16 +12,30 @@ import { cn } from "@/lib/core/cn";
 const SEARCH_TABS = ["Anime", "Kullanıcı", "Gönderi", "Liste"] as const;
 type SearchTab = (typeof SEARCH_TABS)[number];
 
+const TAB_TYPES: Record<SearchTab, "anime" | "users" | "posts" | "lists"> = {
+  Anime: "anime",
+  Kullanıcı: "users",
+  Gönderi: "posts",
+  Liste: "lists",
+};
+
 interface SearchOverlayProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-type SearchResult = { query: string; items: AnimeCardData[] | null }; // items=null → hata
+type SearchHit =
+  | { kind: "anime"; key: string; anime: AnimeCardData }
+  | { kind: "user"; key: string; username: string; name: string; image: string | null }
+  | { kind: "post"; key: string; id: string; body: string; createdAt: string; authorUsername: string | null }
+  | { kind: "list"; key: string; slug: string; name: string; ownerUsername: string | null; itemCount: number };
+
+/** `items=null` → arama yapılamadı. */
+type SearchResult = { tab: SearchTab; query: string; items: SearchHit[] | null };
 
 /**
- * Tam ekran arama. Faz 2: Anime sekmesi canlı (`/api/search`, 18+ filtresi sunucuda).
- * Kullanıcı / Gönderi / Liste sekmeleri ilgili fazlarda açılır.
+ * Tam ekran arama. Dört sekme de canlı: Anime (`/api/search`), Kullanıcı, Gönderi ve Liste.
+ * Görünürlük (18+ filtresi, gizli hesap, özel liste) sunucuda uygulanır; istemci yalnızca gösterir.
  */
 export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
   const [tab, setTab] = useState<SearchTab>("Anime");
@@ -29,7 +43,7 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
   const [result, setResult] = useState<SearchResult | null>(null);
 
   const trimmed = query.trim();
-  const searchable = tab === "Anime" && trimmed.length >= 2;
+  const searchable = trimmed.length >= 2;
 
   useEffect(() => {
     if (!searchable) return;
@@ -37,13 +51,15 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       try {
-        const response = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}`, { signal: controller.signal });
+        const response = await fetch(`/api/search?type=${TAB_TYPES[tab]}&q=${encodeURIComponent(trimmed)}`, {
+          signal: controller.signal,
+        });
         if (!response.ok) throw new Error("search_failed");
-        const data = (await response.json()) as { results: AnimeCardData[] };
-        setResult({ query: trimmed, items: data.results });
+        const data = (await response.json()) as { results?: unknown[] };
+        setResult({ tab, query: trimmed, items: toHits(tab, data.results ?? []) });
       } catch (error) {
         if (controller.signal.aborted || (error instanceof DOMException && error.name === "AbortError")) return;
-        setResult({ query: trimmed, items: null });
+        setResult({ tab, query: trimmed, items: null });
       }
     }, 250);
 
@@ -51,9 +67,9 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [trimmed, searchable]);
+  }, [trimmed, searchable, tab]);
 
-  const current = searchable && result?.query === trimmed ? result : null;
+  const current = searchable && result?.query === trimmed && result.tab === tab ? result : null;
 
   return (
     <Sheet
@@ -106,11 +122,7 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
       </div>
 
       <div role="tabpanel" className="flex-1 overflow-y-auto px-4 pb-6" aria-live="polite">
-        {tab !== "Anime" ? (
-          <p className="px-2 py-10 text-center text-sm text-muted">
-            {tab} araması yakında açılıyor.
-          </p>
-        ) : trimmed.length < 2 ? (
+        {trimmed.length < 2 ? (
           <p className="px-2 py-10 text-center text-sm text-muted">Aramak için en az 2 harf yaz.</p>
         ) : current === null ? (
           <p className="px-2 py-10 text-center text-sm text-muted">Aranıyor…</p>
@@ -120,22 +132,10 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
           <p className="px-2 py-10 text-center text-sm text-muted">&ldquo;{trimmed}&rdquo; için sonuç bulunamadı.</p>
         ) : (
           <ul className="flex flex-col gap-1">
-            {current.items.map((anime) => (
-              <li key={anime.id}>
+            {current.items.map((hit) => (
+              <li key={hit.key}>
                 <SheetClose asChild>
-                  <Link href={`/anime/${anime.slug}`} className="flex items-center gap-3 rounded-xl p-2 hover:bg-surface-2">
-                    <span className="relative h-16 w-11 shrink-0 overflow-hidden rounded-lg bg-surface-2">
-                      {anime.coverUrl ? (
-                        <Image src={anime.coverUrl} alt="" fill unoptimized sizes="44px" className="object-cover" />
-                      ) : null}
-                    </span>
-                    <span className="min-w-0">
-                      <span className="line-clamp-2 font-semibold">{anime.title}</span>
-                      <span className="text-sm text-muted">
-                        {[labelOf(FORMAT_LABELS, anime.format), anime.seasonYear].filter(Boolean).join(" · ")}
-                      </span>
-                    </span>
-                  </Link>
+                  <HitRow hit={hit} />
                 </SheetClose>
               </li>
             ))}
@@ -144,4 +144,82 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
       </div>
     </Sheet>
   );
+}
+
+function HitRow({ hit }: { hit: SearchHit }) {
+  if (hit.kind === "anime") {
+    return (
+      <Link href={`/anime/${hit.anime.slug}`} className="flex items-center gap-3 rounded-xl p-2 hover:bg-surface-2">
+        <span className="relative h-16 w-11 shrink-0 overflow-hidden rounded-lg bg-surface-2">
+          {hit.anime.coverUrl ? (
+            <Image src={hit.anime.coverUrl} alt="" fill unoptimized sizes="44px" className="object-cover" />
+          ) : null}
+        </span>
+        <span className="min-w-0">
+          <span className="line-clamp-2 font-semibold">{hit.anime.title}</span>
+          <span className="text-sm text-muted">
+            {[labelOf(FORMAT_LABELS, hit.anime.format), hit.anime.seasonYear].filter(Boolean).join(" · ")}
+          </span>
+        </span>
+      </Link>
+    );
+  }
+
+  if (hit.kind === "user") {
+    return (
+      <Link href={`/u/${hit.username}`} className="flex items-center gap-3 rounded-xl p-2 hover:bg-surface-2">
+        <span className="relative size-11 shrink-0 overflow-hidden rounded-full bg-surface-2">
+          {hit.image ? <Image src={hit.image} alt="" fill unoptimized sizes="44px" className="object-cover" /> : null}
+        </span>
+        <span className="min-w-0">
+          <span className="block font-semibold">@{hit.username}</span>
+          <span className="line-clamp-1 text-sm text-muted">{hit.name}</span>
+        </span>
+      </Link>
+    );
+  }
+
+  if (hit.kind === "post") {
+    return (
+      <Link href={`/topluluk/gonderi/${hit.id}`} className="block rounded-xl p-2 hover:bg-surface-2">
+        <span className="text-sm text-muted">
+          @{hit.authorUsername ?? "kullanıcı"} · {relativeTimeTr(hit.createdAt)}
+        </span>
+        <span className="mt-0.5 line-clamp-2 block text-[0.95rem] leading-snug">{hit.body}</span>
+      </Link>
+    );
+  }
+
+  return (
+    <Link href={`/liste/${hit.slug}`} className="block rounded-xl p-2 hover:bg-surface-2">
+      <span className="block font-semibold">{hit.name}</span>
+      <span className="text-sm text-muted">
+        @{hit.ownerUsername ?? "kullanıcı"} · {hit.itemCount} anime
+      </span>
+    </Link>
+  );
+}
+
+/** API yanıtlarını (sekmenin türüne göre) tek bir `SearchHit` listesine çevirir. */
+function toHits(tab: SearchTab, results: unknown[]): SearchHit[] {
+  if (tab === "Kullanıcı") {
+    return (results as { username: string; name: string; image: string | null }[]).map((user) => ({
+      kind: "user",
+      key: `u:${user.username}`,
+      ...user,
+    }));
+  }
+  if (tab === "Gönderi") {
+    return (results as { id: string; body: string; createdAt: string; authorUsername: string | null }[]).map((post) => ({
+      kind: "post",
+      key: `p:${post.id}`,
+      ...post,
+    }));
+  }
+  if (tab === "Liste") {
+    return (
+      results as { id: number; slug: string; name: string; ownerUsername: string | null; itemCount: number }[]
+    ).map((list) => ({ kind: "list", key: `l:${list.id}`, ...list }));
+  }
+  return (results as AnimeCardData[]).map((anime) => ({ kind: "anime", key: `a:${anime.id}`, anime }));
 }

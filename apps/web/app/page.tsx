@@ -2,9 +2,12 @@ import Link from "next/link";
 import { currentSeason, SEASON_LABELS } from "@serialanime/shared";
 import { AiringList } from "@/components/calendar/AiringList";
 import { AnimeRail } from "@/components/anime/AnimeRail";
-import { PhasePlaceholder } from "@/components/ui/PhasePlaceholder";
+import { ContinueWatchingRail } from "@/components/anime/ContinueWatchingRail";
+import { FollowingHighlights } from "@/components/community/FollowingHighlights";
 import { listAiringBetween, listSeason, listTrending } from "@/lib/catalog/catalog";
-import { getViewer } from "@/lib/auth/viewer";
+import { getSessionUser, getViewer } from "@/lib/auth/viewer";
+import { listFeed } from "@/lib/community/posts";
+import { listContinueWatching } from "@/lib/library/continue-watching";
 
 // İçerik izleyiciye göre değişir (18+ filtresi): sayfa her istekte sunucuda üretilir.
 export const dynamic = "force-dynamic";
@@ -15,13 +18,16 @@ export const dynamic = "force-dynamic";
  */
 export default async function HomePage() {
   const viewer = await getViewer();
+  const sessionUser = await getSessionUser();
   const now = new Date();
   const season = currentSeason(now);
 
-  const [trending, seasonal, upcoming] = await Promise.allSettled([
+  const [trending, seasonal, upcoming, continueWatching, followingPosts] = await Promise.allSettled([
     listTrending(viewer, 14),
     listSeason(viewer, season, 14),
     listAiringBetween(viewer, now, new Date(now.getTime() + 24 * 3600 * 1000), 8),
+    sessionUser ? listContinueWatching(viewer, sessionUser.id, 10) : Promise.resolve([]),
+    sessionUser ? listFeed(sessionUser.id, "following", 3) : Promise.resolve([]),
   ]);
 
   const catalogUnavailable = [trending, seasonal, upcoming].every((result) => result.status === "rejected");
@@ -36,11 +42,7 @@ export default async function HomePage() {
         </p>
       ) : null}
 
-      <PhasePlaceholder
-        title="Kaldığın yerden devam et"
-        description="İzlemeye başladığın animeler burada seni bekleyecek."
-        phase={3}
-      />
+      <ContinueWatchingRail items={continueWatching.status === "fulfilled" ? continueWatching.value : []} />
 
       <AnimeRail
         title="Trend"
@@ -80,11 +82,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <PhasePlaceholder
-        title="Takip ettiklerin"
-        description="Takip ettiğin kişilerin aktiviteleri."
-        phase={4}
-      />
+      <FollowingHighlights posts={followingPosts.status === "fulfilled" ? followingPosts.value : []} />
     </div>
   );
 }

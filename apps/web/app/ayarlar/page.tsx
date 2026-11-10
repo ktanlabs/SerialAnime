@@ -6,7 +6,6 @@ import { EmailChange } from "@/components/settings/EmailChange";
 import { E2eeDevices } from "@/components/settings/E2eeDevices";
 import { PasskeyManager } from "@/components/settings/PasskeyManager";
 import { PasswordChange } from "@/components/settings/PasswordChange";
-import { PlayerPreferences } from "@/components/settings/PlayerPreferences";
 import { SessionManager } from "@/components/settings/SessionManager";
 import { WrappedVisibilityToggle } from "@/components/settings/WrappedVisibilityToggle";
 import { PrivacyToggle } from "@/components/social/PrivacyToggle";
@@ -72,15 +71,6 @@ export default async function SettingsPage({ searchParams }: PageProps) {
             </div>
           </section>
 
-          <section className="rounded-card border border-line bg-surface p-5">
-            <h2 className="font-display text-lg font-semibold">Oynatıcı</h2>
-            <div className="mt-3">
-              <PlayerPreferences
-                initialAutoSkipIntro={accountSettings.autoSkipIntro}
-                initialAutoplayNextEpisode={accountSettings.autoplayNextEpisode}
-              />
-            </div>
-          </section>
         </>
       ) : null}
 

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LIST_VISIBILITY_LABELS, parseTrailingId, type ListVisibility } from "@serialanime/shared";
 import { ListDetail } from "@/components/lists/ListDetail";
-import { PhasePlaceholder } from "@/components/ui/PhasePlaceholder";
 import { canViewList, getListItems, getListRow, getUsername } from "@/lib/library/lists";
 import { getSessionUser } from "@/lib/auth/viewer";
 
@@ -65,13 +64,6 @@ export default async function ListPage({ params }: PageProps) {
         initialItems={items.map((item) => ({ id: item.id, slug: item.slug, title: item.title, coverUrl: item.coverUrl, note: item.note }))}
       />
 
-      {mine ? (
-        <PhasePlaceholder
-          title="Bu listeye anime ekle"
-          description="Anime sayfalarındaki Listeye ekle düğmesini kullanabilirsin; buradan arayarak ekleme yakında."
-          phase={3}
-        />
-      ) : null}
     </div>
   );
 }

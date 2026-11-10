@@ -5,7 +5,7 @@ interface EpisodeGridProps {
   episodes: number[];
 }
 
-/** Bölüm ızgarası. Video kaynağı henüz yok (Faz 9); her bölüm yine de kendi sayfasına ve yorumlarına açılır. */
+/** Bölüm ızgarası: her bölüm kendi sayfasına (oynatıcı + yorumlar) açılır. */
 export function EpisodeGrid({ slug, episodes }: EpisodeGridProps) {
   return (
     <section aria-label="Bölümler">
