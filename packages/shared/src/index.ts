@@ -1,4 +1,5 @@
 export * from "./age";
+export * from "./archive-catalog";
 export * from "./badges";
 export * from "./bug-reports";
 export * from "./calendar";

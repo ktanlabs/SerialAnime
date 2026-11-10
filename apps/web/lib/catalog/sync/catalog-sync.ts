@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, db, desc, eq, inArray, isNull, lte, or, schema, sql } from "@serialanime/db";
 import { currentSeason, mapAniListMedia, nextSeason, type AniListMedia, type AnimeUpsert } from "@serialanime/shared";
-import { AniListRateLimitError, fetchAiringPage, fetchMediaByMalIds, fetchMediaPage, sleep } from "@/lib/catalog/anilist/client";
+import { AniListRateLimitError, fetchAiringPage, fetchMediaByAniListIds, fetchMediaByMalIds, fetchMediaPage, sleep } from "@/lib/catalog/anilist/client";
 import { fetchMalRating } from "@/lib/catalog/jikan";
 
 /** AniList anonim sınırı ~30 istek/dk: istekler arasında bu kadar beklenir. */
@@ -306,4 +306,67 @@ export async function ensureAnimeByMalIds(malIds: number[], options: { maxFetch:
     if (!(error instanceof AniListRateLimitError)) throw error;
   }
   return { added, deferred: missing.length - fetched };
+}
+
+const HYDRATE_KEY = "archive_hydrate_cursor";
+
+export interface HydrateResult {
+  /** AniList'ten gelen veriyle güncellenen kayıt sayısı. */
+  updated: number;
+  /** Bu turda işlenen arşiv kaydı sayısı. */
+  processed: number;
+  /** Henüz işlenmemiş kayıt sayısı; 0 ise tamamdır. */
+  remaining: number;
+  /** Hız sınırı yüzünden tur erken bitti. */
+  rateLimited: boolean;
+}
+
+/**
+ * Arşivden eklenen iskelet kayıtları (kapak/özet/stüdyo/popülerlik boş) AniList verisiyle doldurur.
+ * Kayıtlar `anilist_id` ile aranır; böylece upsert hedefi eklenen satırın kendisidir. İlerleme `sync_state`
+ * imlecinde tutulur: AniList'te bulunamayan ya da 18+ olduğu için atlanan kayıt aynı turda sonsuza dek denenmez.
+ */
+export async function hydrateArchiveAnime(options: { budgetMs: number; includeAdult: boolean }): Promise<HydrateResult> {
+  const deadline = Date.now() + options.budgetMs;
+  const cursor = (await readState<{ lastId?: number }>(HYDRATE_KEY))?.lastId ?? 0;
+
+  let lastId = cursor;
+  let updated = 0;
+  let processed = 0;
+  let rateLimited = false;
+
+  try {
+    while (Date.now() + ANILIST_GAP_MS * 2 < deadline) {
+      const batch = await db
+        .select({ id: schema.anime.id, anilistId: schema.anime.anilistId })
+        .from(schema.anime)
+        .where(and(isNull(schema.anime.coverUrl), sql`${schema.anime.id} > ${lastId}`))
+        .orderBy(schema.anime.id)
+        .limit(50);
+      if (batch.length === 0) break;
+
+      if (processed > 0) await sleep(ANILIST_GAP_MS);
+      const media = await fetchMediaByAniListIds(batch.map((row) => row.anilistId));
+      const rows = media.filter((item) => options.includeAdult || item.isAdult !== true).map(mapAniListMedia);
+      updated += (await upsertAnime(rows)).size;
+
+      processed += batch.length;
+      lastId = batch[batch.length - 1]!.id;
+      await writeState(HYDRATE_KEY, { lastId });
+    }
+  } catch (error) {
+    if (!(error instanceof AniListRateLimitError)) throw error;
+    rateLimited = true;
+  }
+
+  const [left] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(schema.anime)
+    .where(and(isNull(schema.anime.coverUrl), sql`${schema.anime.id} > ${lastId}`));
+  return { updated, processed, remaining: left?.n ?? 0, rateLimited };
+}
+
+/** Hidrasyon imlecini başa alır (yeni bir içe aktarmadan sonra yeniden doldurmak için). */
+export async function resetArchiveHydrateCursor(): Promise<void> {
+  await writeState(HYDRATE_KEY, { lastId: 0 });
 }

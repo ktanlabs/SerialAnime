@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { AniListMedia } from "@serialanime/shared";
-import { AIRING_PAGE_QUERY, MEDIA_BY_MAL_QUERY, MEDIA_PAGE_QUERY } from "@/lib/catalog/anilist/queries";
+import { AIRING_PAGE_QUERY, MEDIA_BY_ID_QUERY, MEDIA_BY_MAL_QUERY, MEDIA_PAGE_QUERY } from "@/lib/catalog/anilist/queries";
 
 const ENDPOINT = "https://graphql.anilist.co";
 /** Bir bekleme bundan uzunsa beklemek yerine çalıştırmayı bitirip sonraki döngüye bırakırız. */
@@ -75,6 +75,14 @@ export async function fetchMediaByMalIds(malIds: number[]): Promise<AniListMedia
   const ids = malIds.slice(0, 50);
   if (ids.length === 0) return [];
   const data = await request<{ Page: { media: AniListMedia[] } }>(MEDIA_BY_MAL_QUERY, { ids, perPage: ids.length });
+  return data.Page.media;
+}
+
+/** AniList kimliklerine karşılık gelen animeleri getirir (en fazla 50 kimlik). */
+export async function fetchMediaByAniListIds(ids: number[]): Promise<AniListMedia[]> {
+  const batch = ids.slice(0, 50);
+  if (batch.length === 0) return [];
+  const data = await request<{ Page: { media: AniListMedia[] } }>(MEDIA_BY_ID_QUERY, { ids: batch, perPage: batch.length });
   return data.Page.media;
 }
 
