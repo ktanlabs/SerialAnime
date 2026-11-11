@@ -2,24 +2,33 @@ import { canViewItem } from "@serialanime/shared";
 import { db, eq, schema } from "@serialanime/db";
 import { getSessionUser } from "@/lib/auth/viewer";
 import { jsonError, jsonOk, parsePositiveInt } from "@/lib/core/http";
+import { resolveEpisode } from "@/lib/player/archive";
+import { RESOLVABLE_PLAYERS, extractLink } from "@/lib/player/extract";
 import { mediaPath } from "@/lib/player/sign";
-import { resolveEpisode, weebBaseUrl } from "@/lib/player/weeb";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-// Kaynak araması sağlayıcı gecikmesine bağlı; Vercel varsayılanı (10 sn) kısa kalabilir.
+// Arşiv dosyası + sağlayıcı çözümü birkaç saniye sürebilir.
 export const maxDuration = 30;
 
 const MAX_EPISODE = 5000;
+const MAX_EXTRACT_ATTEMPTS = 4;
+const MAX_SOURCES = 3;
+const MAX_EMBEDS = 8;
+
+function playerRank(player: string): number {
+  const index = (RESOLVABLE_PLAYERS as readonly string[]).indexOf(player.toUpperCase());
+  return index === -1 ? RESOLVABLE_PLAYERS.length : index;
+}
 
 /**
- * Bölüm akışını weeb-cli üzerinden çözer. Tarayıcıya kaynak sunucunun adresini değil,
- * kendi imzalı proxy yolumuzu verir (`/api/player/media`) — böylece Referer/CORS sorunu kalkar
- * ve adresler dışarıya açık bir vekile dönüşmez.
+ * Bölüm akışını TürkAnime arşivinden çözer (https://github.com/Berke-aras/turkanime-arsiv).
+ *
+ * Arşivdeki linkler üçüncü taraf sayfalarıdır. Kendi oynatıcımızda açılabilenler (Sibnet, Uqload)
+ * doğrudan adrese çevrilip imzalı medya proxy'si üzerinden verilir; çevrilemeyen sağlayıcılar
+ * `embeds` listesinde döner ve oynatıcı bunları "yeni sekmede aç" olarak gösterir.
  */
 export async function GET(request: Request) {
-  if (!weebBaseUrl()) return jsonError("player_unconfigured", 503);
-
   const url = new URL(request.url);
   const animeId = parsePositiveInt(url.searchParams.get("animeId"));
   const episode = parsePositiveInt(url.searchParams.get("episode"), MAX_EPISODE);
@@ -36,7 +45,6 @@ export async function GET(request: Request) {
       titleEnglish: schema.anime.titleEnglish,
       titleRomaji: schema.anime.titleRomaji,
       titleNative: schema.anime.titleNative,
-      seasonYear: schema.anime.seasonYear,
     })
     .from(schema.anime)
     .where(eq(schema.anime.id, animeId))
@@ -51,21 +59,37 @@ export async function GET(request: Request) {
     (title): title is string => typeof title === "string" && title.trim() !== "",
   );
 
-  const resolved = await resolveEpisode({ titles, year: anime.seasonYear, episode }).catch(() => null);
+  const resolved = await resolveEpisode({ titles, episode }).catch(() => null);
   if (!resolved) return jsonError("no_source", 404);
 
+  const ranked = [...resolved.links].sort((a, b) => playerRank(a.player) - playerRank(b.player));
+
+  const sources: Array<{ url: string; type: "hls" | "file"; quality: string | null; server: string }> = [];
+  for (const link of ranked.slice(0, MAX_EXTRACT_ATTEMPTS)) {
+    if (!(RESOLVABLE_PLAYERS as readonly string[]).includes(link.player.toUpperCase())) continue;
+    const extracted = await extractLink(link).catch(() => null);
+    if (!extracted) continue;
+    sources.push({
+      url: mediaPath(extracted.url, extracted.referer),
+      type: extracted.type,
+      quality: null,
+      server: link.fansub ? `${link.player} · ${link.fansub}` : link.player,
+    });
+    if (sources.length >= MAX_SOURCES) break;
+  }
+
+  const embeds = ranked
+    .filter((link) => !(RESOLVABLE_PLAYERS as readonly string[]).includes(link.player.toUpperCase()))
+    .slice(0, MAX_EMBEDS)
+    .map((link) => ({ player: link.player, url: link.url, fansub: link.fansub }));
+
+  if (sources.length === 0 && embeds.length === 0) return jsonError("no_source", 404);
+
   return jsonOk({
-    provider: resolved.provider,
-    sources: resolved.sources.map((source) => ({
-      url: mediaPath(source.upstream, source.referer),
-      type: source.type,
-      quality: source.quality,
-      server: source.server,
-    })),
-    subtitles: resolved.subtitles.map((subtitle) => ({
-      url: mediaPath(subtitle.url, null),
-      label: subtitle.label,
-      lang: subtitle.lang,
-    })),
+    provider: "turkanime-arsiv",
+    archiveSlug: resolved.slug,
+    episodeTitle: resolved.title,
+    sources,
+    embeds,
   });
 }

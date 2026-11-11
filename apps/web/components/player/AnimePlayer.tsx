@@ -5,6 +5,7 @@ import type Hls from "hls.js";
 import {
   Captions,
   Check,
+  ExternalLink,
   Loader2,
   Maximize,
   Minimize,
@@ -43,10 +44,17 @@ interface ApiSubtitle {
   lang: string;
 }
 
+interface ApiEmbed {
+  player: string;
+  url: string;
+  fansub: string | null;
+}
+
 interface StreamResponse {
   provider?: string;
   sources?: ApiSource[];
   subtitles?: ApiSubtitle[];
+  embeds?: ApiEmbed[];
   error?: string;
 }
 
@@ -59,11 +67,10 @@ interface AnimePlayerProps {
   initialPositionSec: number;
 }
 
-type Phase = "loading" | "ready" | "error";
+type Phase = "loading" | "ready" | "error" | "external";
 
 const ERROR_COPY: Record<string, string> = {
-  player_unconfigured: "Video kaynağı bağlanmamış. Sunucuda weeb-cli köprüsü tanımlanmalı.",
-  no_source: "Bu bölüm için kaynak bulunamadı. Birkaç dakika sonra tekrar dene.",
+  no_source: "Bu bölüm arşivde bulunamadı. Başka bir bölüm ya da başka bir anime dene.",
   forbidden: "Bu bölümü izlemek için yaş doğrulaması gerekiyor.",
   invalid_request: "Bölüm bilgisi geçersiz.",
   not_found: "Bölüm bulunamadı.",
@@ -95,6 +102,7 @@ export function AnimePlayer({
   const [message, setMessage] = useState<string | null>(null);
   const [sources, setSources] = useState<ApiSource[]>([]);
   const [subtitles, setSubtitles] = useState<ApiSubtitle[]>([]);
+  const [embeds, setEmbeds] = useState<ApiEmbed[]>([]);
   const [sourceIndex, setSourceIndex] = useState(0);
   const [provider, setProvider] = useState<string | null>(null);
 
@@ -133,14 +141,23 @@ export function AnimePlayer({
       .then(async (response) => {
         const data = (await response.json().catch(() => null)) as StreamResponse | null;
         if (cancelled) return;
-        if (!response.ok || !data?.sources?.length) {
+        const playable = data?.sources ?? [];
+        if (!response.ok || playable.length === 0) {
+          // Arşivde link var ama kendi oynatıcımızda açılamıyor: kaynağı yeni sekmede sunarız.
+          const fallback = data?.embeds ?? [];
+          if (fallback.length > 0) {
+            setEmbeds(fallback);
+            setPhase("external");
+            return;
+          }
           setPhase("error");
           setMessage((data?.error && ERROR_COPY[data.error]) || "Video kaynağı alınamadı.");
           return;
         }
-        setSources(data.sources);
-        setSubtitles(data.subtitles ?? []);
-        setProvider(data.provider ?? null);
+        setEmbeds(data?.embeds ?? []);
+        setSources(playable);
+        setSubtitles(data?.subtitles ?? []);
+        setProvider(data?.provider ?? null);
         setSourceIndex(0);
         setPhase("ready");
       })
@@ -532,6 +549,36 @@ export function AnimePlayer({
         </div>
       ) : null}
 
+      {/* Arşivde link var, kendi oynatıcımızda açılamıyor */}
+      {phase === "external" ? (
+        <div className="absolute inset-0 grid place-items-center overflow-y-auto bg-black/85 px-5 py-6 text-center">
+          <div className="flex max-w-md flex-col items-center gap-2.5 text-white">
+            <span className="grid size-11 place-items-center rounded-full bg-white/10">
+              <ExternalLink className="size-5" aria-hidden="true" />
+            </span>
+            <p className="text-sm font-semibold">Bu bölüm kendi oynatıcımızda açılamıyor</p>
+            <p className="text-xs text-white/60">
+              Arşivdeki kaynaklar yalnızca kendi sayfalarında oynatılabiliyor. Kaynağı yeni sekmede açabilirsin.
+            </p>
+            <div className="mt-1 flex flex-wrap justify-center gap-1.5">
+              {embeds.slice(0, 8).map((embed) => (
+                <a
+                  key={embed.url}
+                  href={embed.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[0.7rem] font-semibold hover:bg-white/20"
+                >
+                  {embed.player}
+                  {embed.fansub ? <span className="text-white/50">{embed.fansub}</span> : null}
+                  <ExternalLink className="size-3" aria-hidden="true" />
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : null}
+
       {/* Başlatma katmanı */}
       {phase === "ready" && !started ? (
         <button
@@ -612,6 +659,7 @@ export function AnimePlayer({
       ) : null}
 
       {/* Kontrol çubuğu */}
+      {phase !== "external" ? (
       <div
         className={`absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/90 via-black/50 to-transparent px-2.5 pb-2 pt-10 transition-opacity duration-200 sm:px-4 sm:pb-3 ${
           controlled ? "opacity-100" : "pointer-events-none opacity-0"
@@ -730,6 +778,7 @@ export function AnimePlayer({
           </div>
         </div>
       </div>
+      ) : null}
 
       {/* Kaynak değiştirme: ilk kaynak oynamazsa yedek sunucular */}
       {phase === "ready" && sources.length > 1 ? (
