@@ -1,0 +1,758 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import type Hls from "hls.js";
+import {
+  Captions,
+  Check,
+  Loader2,
+  Maximize,
+  Minimize,
+  MonitorPlay,
+  Pause,
+  Play,
+  PictureInPicture2,
+  RotateCcw,
+  RotateCw,
+  Settings2,
+  TriangleAlert,
+  Volume1,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
+
+/**
+ * SerialAnime oynatıcısı. Gömülü çerçeve yok: akış sunucudan (`/api/player/stream`) imzalı proxy
+ * yoluyla gelir, HLS m3u8'ler hls.js ile çözülür. Kendi kontrol çubuğu, kalite seçimi, altyazı
+ * seçimi, kaldığı yerden devam ve ilerleme kaydı burada.
+ */
+
+const SAVE_INTERVAL_MS = 15_000;
+const CONTROLS_HIDE_MS = 2_600;
+
+interface ApiSource {
+  url: string;
+  type: "hls" | "file";
+  quality: string | null;
+  server: string | null;
+}
+
+interface ApiSubtitle {
+  url: string;
+  label: string;
+  lang: string;
+}
+
+interface StreamResponse {
+  provider?: string;
+  sources?: ApiSource[];
+  subtitles?: ApiSubtitle[];
+  error?: string;
+}
+
+interface AnimePlayerProps {
+  animeId: number;
+  episodeNumber: number;
+  title: string;
+  posterUrl: string | null;
+  signedIn: boolean;
+  initialPositionSec: number;
+}
+
+type Phase = "loading" | "ready" | "error";
+
+const ERROR_COPY: Record<string, string> = {
+  player_unconfigured: "Video kaynağı bağlanmamış. Sunucuda weeb-cli köprüsü tanımlanmalı.",
+  no_source: "Bu bölüm için kaynak bulunamadı. Birkaç dakika sonra tekrar dene.",
+  forbidden: "Bu bölümü izlemek için yaş doğrulaması gerekiyor.",
+  invalid_request: "Bölüm bilgisi geçersiz.",
+  not_found: "Bölüm bulunamadı.",
+};
+
+function formatTime(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+  const total = Math.floor(seconds);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
+
+export function AnimePlayer({
+  animeId,
+  episodeNumber,
+  title,
+  posterUrl,
+  signedIn,
+  initialPositionSec,
+}: AnimePlayerProps) {
+  const shellRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  const [reloadKey, setReloadKey] = useState(0);
+  const [phase, setPhase] = useState<Phase>("loading");
+  const [message, setMessage] = useState<string | null>(null);
+  const [sources, setSources] = useState<ApiSource[]>([]);
+  const [subtitles, setSubtitles] = useState<ApiSubtitle[]>([]);
+  const [sourceIndex, setSourceIndex] = useState(0);
+  const [provider, setProvider] = useState<string | null>(null);
+
+  const [started, setStarted] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [waiting, setWaiting] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [buffered, setBuffered] = useState(0);
+  const [volume, setVolume] = useState(1);
+  const [muted, setMuted] = useState(false);
+  const [levelIndex, setLevelIndex] = useState(-1);
+  const [levels, setLevels] = useState<{ index: number; label: string }[]>([]);
+  const [activeSubtitle, setActiveSubtitle] = useState(-1);
+  const [menu, setMenu] = useState<null | "quality" | "subtitles">(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [controlsVisible, setControlsVisible] = useState(true);
+
+  const hlsRef = useRef<Hls | null>(null);
+  const hideTimer = useRef<number | null>(null);
+  const resumedRef = useRef(false);
+  const positionRef = useRef(initialPositionSec);
+  const durationRef = useRef(0);
+  const lastSavedRef = useRef(0);
+
+  /* ---------------------------------------------------------------- kaynak */
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let cancelled = false;
+
+    fetch(`/api/player/stream?animeId=${animeId}&episode=${episodeNumber}`, {
+      signal: controller.signal,
+      cache: "no-store",
+    })
+      .then(async (response) => {
+        const data = (await response.json().catch(() => null)) as StreamResponse | null;
+        if (cancelled) return;
+        if (!response.ok || !data?.sources?.length) {
+          setPhase("error");
+          setMessage((data?.error && ERROR_COPY[data.error]) || "Video kaynağı alınamadı.");
+          return;
+        }
+        setSources(data.sources);
+        setSubtitles(data.subtitles ?? []);
+        setProvider(data.provider ?? null);
+        setSourceIndex(0);
+        setPhase("ready");
+      })
+      .catch((error: unknown) => {
+        if (cancelled || (error instanceof DOMException && error.name === "AbortError")) return;
+        setPhase("error");
+        setMessage("Video kaynağına ulaşılamadı.");
+      });
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [animeId, episodeNumber, reloadKey]);
+
+  /* ------------------------------------------------------------------ HLS */
+
+  useEffect(() => {
+    const video = videoRef.current;
+    const source = sources[sourceIndex];
+    if (!video || !source || phase !== "ready") return;
+
+    let disposed = false;
+    let hls: Hls | null = null;
+
+    if (source.type === "file") {
+      video.src = source.url;
+      return () => {
+        video.removeAttribute("src");
+        video.load();
+      };
+    }
+
+    void (async () => {
+      const { default: HlsPlayer } = await import("hls.js");
+      if (disposed) return;
+
+      if (HlsPlayer.isSupported()) {
+        hls = new HlsPlayer({ enableWorker: true, backBufferLength: 90, maxBufferLength: 40 });
+        hlsRef.current = hls;
+        hls.loadSource(source.url);
+        hls.attachMedia(video);
+        hls.on(HlsPlayer.Events.MANIFEST_PARSED, () => {
+          setLevels(
+            (hls?.levels ?? []).map((level, index) => ({
+              index,
+              label: level.height ? `${level.height}p` : `${Math.round((level.bitrate ?? 0) / 1000)} kb/s`,
+            })),
+          );
+          setLevelIndex(-1);
+        });
+        hls.on(HlsPlayer.Events.ERROR, (_event, data) => {
+          if (!data.fatal) return;
+          if (data.type === HlsPlayer.ErrorTypes.NETWORK_ERROR) {
+            hls?.startLoad();
+            return;
+          }
+          if (data.type === HlsPlayer.ErrorTypes.MEDIA_ERROR) {
+            hls?.recoverMediaError();
+            return;
+          }
+          setMessage("Video oynatılamadı.");
+          setPhase("error");
+        });
+        return;
+      }
+
+      if (video.canPlayType("application/vnd.apple.mpegurl")) {
+        video.src = source.url;
+        return;
+      }
+
+      setMessage("Tarayıcı bu video biçimini desteklemiyor.");
+      setPhase("error");
+    })().catch(() => {
+      setMessage("Oynatıcı yüklenemedi.");
+      setPhase("error");
+    });
+
+    return () => {
+      disposed = true;
+      hls?.destroy();
+      hlsRef.current = null;
+      video.removeAttribute("src");
+      video.load();
+    };
+  }, [sources, sourceIndex, phase]);
+
+  /* --------------------------------------------------------- ilerleme kaydı */
+
+  const persist = useCallback(
+    (force = false) => {
+      const positionSec = Math.floor(positionRef.current);
+      const durationSec = Math.floor(durationRef.current);
+      if (!signedIn || positionSec < 1 || durationSec <= 1) return;
+      if (!force && Date.now() - lastSavedRef.current < SAVE_INTERVAL_MS) return;
+      void fetch("/api/progress", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        keepalive: true,
+        body: JSON.stringify({ animeId, episode: episodeNumber, positionSec, durationSec }),
+      }).catch(() => undefined);
+      lastSavedRef.current = Date.now();
+    },
+    [animeId, episodeNumber, signedIn],
+  );
+
+  useEffect(() => {
+    // Sekme gizlenince ve bileşen kalkarken kaydet (mobilde uygulama değiştirme dâhil).
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") persist(true);
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      persist(true);
+    };
+  }, [persist]);
+
+  /* ------------------------------------------------------------ kontroller */
+
+  const showControls = useCallback(() => {
+    setControlsVisible(true);
+    if (hideTimer.current !== null) window.clearTimeout(hideTimer.current);
+    hideTimer.current = window.setTimeout(() => {
+      if (!videoRef.current?.paused) setControlsVisible(false);
+    }, CONTROLS_HIDE_MS);
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (hideTimer.current !== null) window.clearTimeout(hideTimer.current);
+    },
+    [],
+  );
+
+  const togglePlay = useCallback(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) void video.play().catch(() => undefined);
+    else video.pause();
+  }, []);
+
+  const seekTo = useCallback((value: number) => {
+    const video = videoRef.current;
+    if (!video || !Number.isFinite(value)) return;
+    const max = Number.isFinite(video.duration) ? video.duration : value;
+    video.currentTime = Math.min(Math.max(value, 0), max);
+  }, []);
+
+  const skipBy = useCallback(
+    (delta: number) => {
+      const video = videoRef.current;
+      if (video) seekTo(video.currentTime + delta);
+    },
+    [seekTo],
+  );
+
+  const changeVolume = useCallback((next: number) => {
+    const video = videoRef.current;
+    if (!video) return;
+    const value = Math.min(Math.max(next, 0), 1);
+    video.volume = value;
+    video.muted = value === 0;
+  }, []);
+
+  const toggleMute = useCallback(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = !video.muted;
+  }, []);
+
+  const toggleFullscreen = useCallback(() => {
+    const shell = shellRef.current;
+    const video = videoRef.current;
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => undefined);
+      return;
+    }
+    if (shell?.requestFullscreen) {
+      void shell.requestFullscreen().catch(() => undefined);
+      return;
+    }
+    (video as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null)?.webkitEnterFullscreen?.();
+  }, []);
+
+  const togglePip = useCallback(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (document.pictureInPictureElement) {
+      void document.exitPictureInPicture().catch(() => undefined);
+      return;
+    }
+    if (document.pictureInPictureEnabled) void video.requestPictureInPicture().catch(() => undefined);
+  }, []);
+
+  useEffect(() => {
+    const sync = () => setIsFullscreen(document.fullscreenElement !== null);
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+
+  const selectLevel = useCallback((index: number) => {
+    setLevelIndex(index);
+    // -1 = otomatik (hls.js kendi ölçer).
+    if (hlsRef.current) hlsRef.current.currentLevel = index;
+    setMenu(null);
+  }, []);
+
+  const selectSubtitle = useCallback((index: number) => {
+    setActiveSubtitle(index);
+    setMenu(null);
+  }, []);
+
+  /* Altyazı izlerini seçime göre aç/kapat. */
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const tracks = video.textTracks;
+    for (let index = 0; index < tracks.length; index += 1) {
+      const track = tracks[index];
+      if (track) track.mode = index === activeSubtitle ? "showing" : "disabled";
+    }
+  }, [activeSubtitle, subtitles, phase]);
+
+  /* --------------------------------------------------------------- olaylar */
+
+  function handleLoadedMetadata() {
+    const video = videoRef.current;
+    if (!video) return;
+    setDuration(video.duration || 0);
+    durationRef.current = video.duration || 0;
+    if (!resumedRef.current && initialPositionSec > 5 && (!video.duration || initialPositionSec < video.duration - 10)) {
+      video.currentTime = initialPositionSec;
+    }
+    resumedRef.current = true;
+  }
+
+  function handleTimeUpdate() {
+    const video = videoRef.current;
+    if (!video) return;
+    positionRef.current = video.currentTime;
+    setCurrentTime(video.currentTime);
+    if (Number.isFinite(video.duration)) {
+      durationRef.current = video.duration;
+      setDuration(video.duration);
+    }
+    persist();
+    try {
+      const ranges = video.buffered;
+      setBuffered(ranges.length > 0 ? ranges.end(ranges.length - 1) : 0);
+    } catch {
+      /* buffered okunamazsa çubuk sabit kalır */
+    }
+  }
+
+  function handleKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    const video = videoRef.current;
+    if (!video) return;
+    switch (event.key) {
+      case " ":
+      case "k":
+        event.preventDefault();
+        togglePlay();
+        break;
+      case "ArrowLeft":
+        event.preventDefault();
+        skipBy(-5);
+        break;
+      case "ArrowRight":
+        event.preventDefault();
+        skipBy(5);
+        break;
+      case "ArrowUp":
+        event.preventDefault();
+        changeVolume(video.volume + 0.1);
+        break;
+      case "ArrowDown":
+        event.preventDefault();
+        changeVolume(video.volume - 0.1);
+        break;
+      case "m":
+        event.preventDefault();
+        toggleMute();
+        break;
+      case "f":
+        event.preventDefault();
+        toggleFullscreen();
+        break;
+      case "Escape":
+        setMenu(null);
+        break;
+      default:
+        return;
+    }
+    showControls();
+  }
+
+  /* ----------------------------------------------------------------- görünüm */
+
+  const progress = duration > 0 ? Math.min((currentTime / duration) * 100, 100) : 0;
+  const bufferedPercent = duration > 0 ? Math.min((buffered / duration) * 100, 100) : 0;
+  const VolumeIcon = muted || volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
+  const activeQuality = levelIndex === -1 ? "Otomatik" : (levels.find((level) => level.index === levelIndex)?.label ?? "Otomatik");
+  const subtitleLabel = activeSubtitle === -1 ? "Kapalı" : (subtitles[activeSubtitle]?.label ?? "Kapalı");
+  const controlled = controlsVisible || !playing || menu !== null || !started;
+
+  return (
+    <div
+      ref={shellRef}
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+      onPointerMove={showControls}
+      onPointerDown={showControls}
+      onFocus={showControls}
+      aria-label={`${title} ${episodeNumber}. bölüm oynatıcısı`}
+      className="group/player relative aspect-video w-full select-none overflow-hidden bg-black outline-none focus-visible:ring-2 focus-visible:ring-accent sm:rounded-[var(--radius-card)]"
+    >
+      <video
+        ref={videoRef}
+        poster={posterUrl ?? undefined}
+        playsInline
+        preload="metadata"
+        className="size-full bg-black object-contain"
+        onClick={togglePlay}
+        onLoadedMetadata={handleLoadedMetadata}
+        onTimeUpdate={handleTimeUpdate}
+        onProgress={handleTimeUpdate}
+        onPlay={() => {
+          setPlaying(true);
+          setStarted(true);
+          showControls();
+        }}
+        onPause={() => {
+          setPlaying(false);
+          setControlsVisible(true);
+          persist(true);
+        }}
+        onWaiting={() => setWaiting(true)}
+        onPlaying={() => setWaiting(false)}
+        onEnded={() => {
+          setPlaying(false);
+          persist(true);
+        }}
+        onVolumeChange={(event) => {
+          setVolume(event.currentTarget.volume);
+          setMuted(event.currentTarget.muted);
+        }}
+      >
+        {subtitles.map((subtitle) => (
+          <track key={subtitle.url} kind="subtitles" src={subtitle.url} srcLang={subtitle.lang} label={subtitle.label} />
+        ))}
+      </video>
+
+      {/* Yükleniyor */}
+      {phase === "loading" ? (
+        <div className="absolute inset-0 grid place-items-center bg-black/70 text-center">
+          <div className="flex flex-col items-center gap-3 text-white/90">
+            <Loader2 className="size-6 animate-spin" aria-hidden="true" />
+            <p className="text-sm font-semibold">Kaynak hazırlanıyor</p>
+            <p className="text-xs text-white/60">
+              {title} · {episodeNumber}. bölüm
+            </p>
+          </div>
+        </div>
+      ) : null}
+
+      {/* Hata */}
+      {phase === "error" ? (
+        <div className="absolute inset-0 grid place-items-center bg-black/80 px-6 text-center">
+          <div className="flex max-w-sm flex-col items-center gap-3 text-white">
+            <span className="grid size-11 place-items-center rounded-full bg-white/10">
+              <TriangleAlert className="size-5" aria-hidden="true" />
+            </span>
+            <p className="text-sm font-semibold">{message ?? "Video oynatılamadı."}</p>
+            <button
+              type="button"
+              onClick={() => {
+                setReloadKey((value) => value + 1);
+                setPhase("loading");
+                setMessage(null);
+              }}
+              className="mt-1 inline-flex h-9 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-black transition-opacity hover:opacity-90"
+            >
+              <RotateCw className="size-4" aria-hidden="true" />
+              Tekrar dene
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {/* Başlatma katmanı */}
+      {phase === "ready" && !started ? (
+        <button
+          type="button"
+          onClick={() => {
+            setStarted(true);
+            void videoRef.current?.play().catch(() => undefined);
+          }}
+          className="absolute inset-0 z-10 grid place-items-center bg-gradient-to-t from-black/70 via-black/20 to-black/40"
+          aria-label="Oynat"
+        >
+          <span className="grid size-16 place-items-center rounded-full bg-accent text-accent-fg shadow-card transition-transform duration-150 group-hover/player:scale-105">
+            <Play className="size-7 translate-x-0.5 fill-current" aria-hidden="true" />
+          </span>
+        </button>
+      ) : null}
+
+      {/* Tamponlanıyor */}
+      {phase === "ready" && started && waiting && playing ? (
+        <div className="pointer-events-none absolute inset-0 grid place-items-center">
+          <Loader2 className="size-7 animate-spin text-white/80" aria-hidden="true" />
+        </div>
+      ) : null}
+
+      {/* Ayar menüleri */}
+      {menu ? (
+        <button type="button" className="absolute inset-0 z-20 cursor-default" onClick={() => setMenu(null)} aria-label="Menüyü kapat" />
+      ) : null}
+
+      {menu === "quality" ? (
+        <div className="absolute bottom-16 right-3 z-30 w-44 overflow-hidden rounded-xl border border-white/15 bg-black/90 p-1 text-white shadow-lg backdrop-blur">
+          <p className="px-3 py-1.5 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">Kalite</p>
+          <button
+            type="button"
+            onClick={() => selectLevel(-1)}
+            className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm hover:bg-white/10"
+          >
+            Otomatik
+            {levelIndex === -1 ? <Check className="size-4 text-accent" aria-hidden="true" /> : null}
+          </button>
+          {levels.map((level) => (
+            <button
+              key={level.index}
+              type="button"
+              onClick={() => selectLevel(level.index)}
+              className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm hover:bg-white/10"
+            >
+              {level.label}
+              {levelIndex === level.index ? <Check className="size-4 text-accent" aria-hidden="true" /> : null}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      {menu === "subtitles" ? (
+        <div className="absolute bottom-16 right-3 z-30 w-48 overflow-hidden rounded-xl border border-white/15 bg-black/90 p-1 text-white shadow-lg backdrop-blur">
+          <p className="px-3 py-1.5 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">Altyazı</p>
+          <button
+            type="button"
+            onClick={() => selectSubtitle(-1)}
+            className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm hover:bg-white/10"
+          >
+            Kapalı
+            {activeSubtitle === -1 ? <Check className="size-4 text-accent" aria-hidden="true" /> : null}
+          </button>
+          {subtitles.map((subtitle, index) => (
+            <button
+              key={subtitle.url}
+              type="button"
+              onClick={() => selectSubtitle(index)}
+              className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10"
+            >
+              {subtitle.label}
+              {activeSubtitle === index ? <Check className="size-4 text-accent" aria-hidden="true" /> : null}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      {/* Kontrol çubuğu */}
+      <div
+        className={`absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/90 via-black/50 to-transparent px-2.5 pb-2 pt-10 transition-opacity duration-200 sm:px-4 sm:pb-3 ${
+          controlled ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+      >
+        <div className="relative mb-1.5 h-1.5 w-full rounded-full bg-white/25 sm:mb-2">
+          <div className="absolute inset-y-0 left-0 rounded-full bg-white/35" style={{ width: `${bufferedPercent}%` }} />
+          <div className="absolute inset-y-0 left-0 rounded-full bg-accent" style={{ width: `${progress}%` }} />
+          <input
+            type="range"
+            min={0}
+            max={duration || 0}
+            step={0.5}
+            value={currentTime}
+            onChange={(event) => seekTo(Number(event.target.value))}
+            aria-label="İlerleme"
+            aria-valuetext={`${formatTime(currentTime)} / ${formatTime(duration)}`}
+            className="absolute inset-x-0 -top-2 z-10 h-5 w-full cursor-pointer appearance-none bg-transparent opacity-0"
+          />
+        </div>
+
+        <div className="flex items-center gap-0.5 text-white sm:gap-1">
+          <button
+            type="button"
+            onClick={togglePlay}
+            aria-label={playing ? "Duraklat" : "Oynat"}
+            className="grid size-9 place-items-center rounded-full hover:bg-white/15"
+          >
+            {playing ? <Pause className="size-5 fill-current" aria-hidden="true" /> : <Play className="size-5 fill-current" aria-hidden="true" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => skipBy(-10)}
+            aria-label="10 saniye geri"
+            className="hidden size-9 place-items-center rounded-full hover:bg-white/15 sm:grid"
+          >
+            <RotateCcw className="size-4.5" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => skipBy(10)}
+            aria-label="10 saniye ileri"
+            className="hidden size-9 place-items-center rounded-full hover:bg-white/15 sm:grid"
+          >
+            <RotateCw className="size-4.5" aria-hidden="true" />
+          </button>
+
+          <span className="ml-1 text-[0.7rem] font-semibold tabular-nums text-white/80 sm:text-xs">
+            {formatTime(currentTime)} / {formatTime(duration)}
+          </span>
+
+          <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
+            {provider ? (
+              <span className="mr-1 hidden rounded-full bg-white/10 px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wide text-white/70 sm:inline">
+                {provider}
+              </span>
+            ) : null}
+
+            <button
+              type="button"
+              onClick={() => setMenu(menu === "subtitles" ? null : "subtitles")}
+              aria-label={`Altyazı: ${subtitleLabel}`}
+              aria-pressed={activeSubtitle !== -1}
+              className="grid size-9 place-items-center rounded-full hover:bg-white/15"
+            >
+              <Captions className="size-4.5" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMenu(menu === "quality" ? null : "quality")}
+              aria-label={`Kalite: ${activeQuality}`}
+              className="flex h-9 items-center gap-1.5 rounded-full px-2 hover:bg-white/15"
+            >
+              <Settings2 className="size-4.5" aria-hidden="true" />
+              <span className="hidden text-[0.7rem] font-semibold text-white/80 sm:inline">{activeQuality}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleMute}
+              aria-label={muted ? "Sesi aç" : "Sesi kapat"}
+              className="hidden size-9 place-items-center rounded-full hover:bg-white/15 sm:grid"
+            >
+              <VolumeIcon className="size-4.5" aria-hidden="true" />
+            </button>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.05}
+              value={muted ? 0 : volume}
+              onChange={(event) => changeVolume(Number(event.target.value))}
+              aria-label="Ses düzeyi"
+              className="hidden h-1 w-16 cursor-pointer appearance-none rounded-full bg-white/30 accent-accent sm:block"
+            />
+
+            <button
+              type="button"
+              onClick={togglePip}
+              aria-label="Küçük pencere"
+              className="hidden size-9 place-items-center rounded-full hover:bg-white/15 sm:grid"
+            >
+              <PictureInPicture2 className="size-4.5" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              aria-label={isFullscreen ? "Tam ekrandan çık" : "Tam ekran"}
+              className="grid size-9 place-items-center rounded-full hover:bg-white/15"
+            >
+              {isFullscreen ? <Minimize className="size-4.5" aria-hidden="true" /> : <Maximize className="size-4.5" aria-hidden="true" />}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Kaynak değiştirme: ilk kaynak oynamazsa yedek sunucular */}
+      {phase === "ready" && sources.length > 1 ? (
+        <div className="absolute right-3 top-3 z-20 flex items-center gap-1 rounded-full bg-black/60 p-1 text-white backdrop-blur">
+          <MonitorPlay className="ml-1 size-4 text-white/60" aria-hidden="true" />
+          {sources.map((source, index) => (
+            <button
+              key={`${source.server ?? "kaynak"}-${index}`}
+              type="button"
+              onClick={() => {
+                setSourceIndex(index);
+                resumedRef.current = true;
+              }}
+              aria-pressed={index === sourceIndex}
+              className={`rounded-full px-2.5 py-1 text-[0.7rem] font-bold ${
+                index === sourceIndex ? "bg-white text-black" : "text-white/70 hover:bg-white/15"
+              }`}
+            >
+              {index + 1}
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}

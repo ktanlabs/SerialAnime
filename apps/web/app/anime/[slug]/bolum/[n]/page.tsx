@@ -6,10 +6,9 @@ import { canViewItem, listEpisodeNumbers, parseAnimeSlugId } from "@serialanime/
 import { and, db, eq, schema } from "@serialanime/db";
 import { AgeRestricted } from "@/components/anime/AgeRestricted";
 import { CommentsSection } from "@/components/anime/CommentsSection";
-import { VidriftPlayer } from "@/components/player/VidriftPlayer";
+import { AnimePlayer } from "@/components/player/AnimePlayer";
 import { ButtonLink } from "@/components/ui/kit";
 import { findAnimeByAnilistId } from "@/lib/catalog/catalog";
-import { SITE_URL } from "@/lib/core/site";
 import { getSessionUser } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
@@ -72,9 +71,8 @@ export default async function EpisodePage({ params }: PageProps) {
         .catch(() => [])
     : [];
 
-  // Oynatıcı yalnızca https adres kabul eder; yoksa kendi görselini kullanır.
+  // Poster yalnızca https adres kabul eder; yoksa oynatıcı siyah zeminde açılır.
   const httpsOrNull = (value: string | null | undefined) => (value && value.startsWith("https://") ? value : null);
-  const siteIconUrl = httpsOrNull(`${SITE_URL}/icons/icon-192.png`);
 
   return (
     <div className="flex flex-col gap-5 py-4">
@@ -92,13 +90,12 @@ export default async function EpisodePage({ params }: PageProps) {
       </nav>
 
       <div className="-mx-4 overflow-hidden border-y border-line bg-black sm:mx-0 sm:rounded-[var(--radius-card)] sm:border">
-        <VidriftPlayer
+        <AnimePlayer
+          key={`${anime.id}-${episodeNumber}`}
           animeId={anime.id}
-          anilistId={anime.anilistId}
           episodeNumber={episodeNumber}
           title={anime.displayTitle}
           posterUrl={httpsOrNull(anime.bannerUrl) ?? httpsOrNull(anime.coverUrl)}
-          logoUrl={siteIconUrl}
           signedIn={sessionUser !== null}
           initialPositionSec={saved[0]?.positionSec ?? 0}
         />

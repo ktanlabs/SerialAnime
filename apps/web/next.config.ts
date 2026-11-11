@@ -33,8 +33,8 @@ const contentSecurityPolicy = [
   "font-src 'self' data:",
   // https: gerekli: hls.js liste/parçaları XHR ile CDN'den çeker (kaynak sunucu CORS'a izin vermeli).
   `connect-src 'self' https:${realtimeOrigin ? ` ${realtimeOrigin}` : ""}`,
-  // Vidrift gömülü oynatıcısı bölüm sayfalarında iframe ile çalışır.
-  "frame-src https://www.youtube-nocookie.com https://embed.vidrift.net",
+  // Video artık gömülü çerçeve değil: kendi oynatıcımız aynı kaynaktan akar. Çerçeve yalnızca fragman için.
+  "frame-src https://www.youtube-nocookie.com",
   "worker-src 'self' blob:",
   "manifest-src 'self'",
   "object-src 'none'",
