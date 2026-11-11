@@ -7,6 +7,8 @@ import { resolveEpisode, weebBaseUrl } from "@/lib/player/weeb";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
+// Kaynak araması sağlayıcı gecikmesine bağlı; Vercel varsayılanı (10 sn) kısa kalabilir.
+export const maxDuration = 30;
 
 const MAX_EPISODE = 5000;
 

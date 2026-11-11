@@ -114,10 +114,19 @@ function asNumber(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
+/**
+ * Köprü public bir adreste duruyorsa (`WEEB_API_TOKEN`) her isteğe ortak sır başlığı eklenir;
+ * weeb-cli sunucusunda kimlik doğrulama yok, sırrı ters vekil doğrular (bkz. docs/player.md).
+ */
+function weebHeaders(): Record<string, string> {
+  const token = process.env.WEEB_API_TOKEN?.trim();
+  return token ? { accept: "application/json", "x-player-token": token } : { accept: "application/json" };
+}
+
 async function getJson(base: string, path: string): Promise<unknown> {
   try {
     const response = await fetch(`${base}${path}`, {
-      headers: { accept: "application/json" },
+      headers: weebHeaders(),
       cache: "no-store",
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
