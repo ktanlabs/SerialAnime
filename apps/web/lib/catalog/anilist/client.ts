@@ -1,7 +1,13 @@
 import "server-only";
 
 import type { AniListMedia } from "@serialanime/shared";
-import { AIRING_PAGE_QUERY, MEDIA_BY_ID_QUERY, MEDIA_BY_MAL_QUERY, MEDIA_PAGE_QUERY } from "@/lib/catalog/anilist/queries";
+import {
+  AIRING_PAGE_QUERY,
+  MEDIA_BY_ID_QUERY,
+  MEDIA_BY_MAL_QUERY,
+  MEDIA_PAGE_QUERY,
+  MEDIA_SEARCH_QUERY,
+} from "@/lib/catalog/anilist/queries";
 
 const ENDPOINT = "https://graphql.anilist.co";
 /** Bir bekleme bundan uzunsa beklemek yerine çalıştırmayı bitirip sonraki döngüye bırakırız. */
@@ -75,6 +81,14 @@ export async function fetchMediaByMalIds(malIds: number[]): Promise<AniListMedia
   const ids = malIds.slice(0, 50);
   if (ids.length === 0) return [];
   const data = await request<{ Page: { media: AniListMedia[] } }>(MEDIA_BY_MAL_QUERY, { ids, perPage: ids.length });
+  return data.Page.media;
+}
+
+/** Başlığa göre AniList araması (yönetim paneli). Boş sorgu istek atmaz. */
+export async function searchMedia(term: string, perPage = 8): Promise<AniListMedia[]> {
+  const search = term.trim().slice(0, 80);
+  if (search.length < 2) return [];
+  const data = await request<{ Page: { media: AniListMedia[] } }>(MEDIA_SEARCH_QUERY, { search, perPage });
   return data.Page.media;
 }
 

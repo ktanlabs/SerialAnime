@@ -2,7 +2,15 @@ import "server-only";
 
 import { and, db, desc, eq, inArray, isNull, lte, or, schema, sql } from "@serialanime/db";
 import { currentSeason, mapAniListMedia, nextSeason, type AniListMedia, type AnimeUpsert } from "@serialanime/shared";
-import { AniListRateLimitError, fetchAiringPage, fetchMediaByAniListIds, fetchMediaByMalIds, fetchMediaPage, sleep } from "@/lib/catalog/anilist/client";
+import {
+  AniListRateLimitError,
+  fetchAiringPage,
+  fetchMediaByAniListIds,
+  fetchMediaByMalIds,
+  fetchMediaPage,
+  searchMedia,
+  sleep,
+} from "@/lib/catalog/anilist/client";
 import { fetchMalRating } from "@/lib/catalog/jikan";
 
 /** AniList anonim sınırı ~30 istek/dk: istekler arasında bu kadar beklenir. */
@@ -369,4 +377,75 @@ export async function hydrateArchiveAnime(options: { budgetMs: number; includeAd
 /** Hidrasyon imlecini başa alır (yeni bir içe aktarmadan sonra yeniden doldurmak için). */
 export async function resetArchiveHydrateCursor(): Promise<void> {
   await writeState(HYDRATE_KEY, { lastId: 0 });
+}
+
+/* ---------- Yönetim paneli: tek kayıt / arama ---------- */
+
+export interface CatalogSearchHit {
+  anilistId: number;
+  title: string;
+  format: string | null;
+  seasonYear: number | null;
+  episodes: number | null;
+  coverUrl: string | null;
+  isAdult: boolean;
+  /** Katalogda zaten var mı (varsa yeniden eklenmez, güncellenir). */
+  inCatalog: boolean;
+}
+
+/** AniList'te başlık araması yapar ve sonuçların katalogda olup olmadığını işaretler. */
+export async function searchCatalogCandidates(term: string): Promise<CatalogSearchHit[]> {
+  const media = await searchMedia(term, 8);
+  if (media.length === 0) return [];
+
+  const known = await db
+    .select({ anilistId: schema.anime.anilistId })
+    .from(schema.anime)
+    .where(inArray(schema.anime.anilistId, media.map((item) => item.id)));
+  const have = new Set(known.map((row) => row.anilistId));
+
+  return media.map((item) => ({
+    anilistId: item.id,
+    title: item.title.english || item.title.romaji || item.title.native || `#${item.id}`,
+    format: item.format ?? null,
+    seasonYear: item.seasonYear ?? null,
+    episodes: item.episodes ?? null,
+    coverUrl: item.coverImage?.large ?? item.coverImage?.extraLarge ?? null,
+    isAdult: item.isAdult === true,
+    inCatalog: have.has(item.id),
+  }));
+}
+
+export interface ImportMediaResult {
+  ok: boolean;
+  /** Katalogdaki dahili kimlik. */
+  id: number | null;
+  slug: string | null;
+  title: string | null;
+  reason?: string;
+}
+
+/**
+ * Tek bir AniList kaydını kataloğa ekler/günceller (yönetim paneli). 18+ kayıtlar bilinçli olarak
+ * reddedilmez; `isAdult` bayrağı olduğu gibi yazılır ve katalog filtresi zaten gizler.
+ */
+export async function importAnimeByAniListId(anilistId: number): Promise<ImportMediaResult> {
+  if (!Number.isInteger(anilistId) || anilistId <= 0) {
+    return { ok: false, id: null, slug: null, title: null, reason: "invalid_id" };
+  }
+
+  const media = await fetchMediaByAniListIds([anilistId]);
+  const found = media.find((item) => item.id === anilistId);
+  if (!found) return { ok: false, id: null, slug: null, title: null, reason: "not_found" };
+
+  const ids = await upsertAnime([mapAniListMedia(found)]);
+  const id = ids.get(anilistId) ?? null;
+  if (id === null) return { ok: false, id: null, slug: null, title: null, reason: "upsert_failed" };
+
+  const [row] = await db
+    .select({ slug: schema.anime.slug, title: schema.anime.displayTitle })
+    .from(schema.anime)
+    .where(eq(schema.anime.id, id))
+    .limit(1);
+  return { ok: true, id, slug: row?.slug ?? null, title: row?.title ?? null };
 }

@@ -26,12 +26,16 @@ interface TimelineProps {
   emptyText?: string;
   /** Başlıkta gösterilecek ek düğme (ör. geri bağlantısı). */
   leading?: React.ReactNode;
+  /** Başlığın sağındaki ek eylemler (ör. "Kaydedilenler" bağlantısı). */
+  action?: React.ReactNode;
+  /** Başlığın üstündeki küçük yön etiketi. */
+  eyebrow?: string;
 }
 
 type LoadState = "idle" | "loading" | "error";
 
 /** Topluluk zaman tüneli: tek akış, gönderi yazma, alıntı ve "daha fazla yükle". */
-export function Timeline({ initial, viewer, title, subtitle, emptyText, leading }: TimelineProps) {
+export function Timeline({ initial, viewer, title, subtitle, emptyText, leading, action, eyebrow }: TimelineProps) {
   const [posts, setPosts] = useState(initial.posts);
   const [cursor, setCursor] = useState(initial.nextCursor);
   const [state, setState] = useState<LoadState>("idle");
@@ -78,22 +82,31 @@ export function Timeline({ initial, viewer, title, subtitle, emptyText, leading 
   }, []);
 
   return (
-    <section className="min-w-0 flex-1">
-      <header className="flex items-center gap-3 border-b border-line px-4 py-3 sm:px-5">
+    <section className="min-w-0 overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-sm">
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-4 py-3 sm:px-5">
         {leading}
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
+          {eyebrow ? (
+            <p className="eyebrow flex items-center gap-2">
+              <span className="h-px w-5 shrink-0 bg-accent" aria-hidden="true" />
+              {eyebrow}
+            </p>
+          ) : null}
           <h1 className="font-display text-xl font-bold leading-tight tracking-tight">{title}</h1>
           {subtitle ? <p className="truncate text-xs text-muted">{subtitle}</p> : null}
         </div>
-        <button
-          type="button"
-          onClick={() => void refresh()}
-          disabled={refreshing}
-          className="ml-auto grid size-9 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg disabled:opacity-50"
-          aria-label="Akışı yenile"
-        >
-          <RefreshCw className={cn("size-4", refreshing && "animate-spin")} aria-hidden="true" />
-        </button>
+        <div className="ml-auto flex items-center gap-1.5">
+          {action}
+          <button
+            type="button"
+            onClick={() => void refresh()}
+            disabled={refreshing}
+            className="grid size-9 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg disabled:opacity-50"
+            aria-label="Akışı yenile"
+          >
+            <RefreshCw className={cn("size-4", refreshing && "animate-spin")} aria-hidden="true" />
+          </button>
+        </div>
       </header>
 
       {viewer ? (
@@ -123,7 +136,7 @@ export function Timeline({ initial, viewer, title, subtitle, emptyText, leading 
           {emptyText ?? "Akış şu an sessiz. İlk gönderiyi sen paylaş."}
         </p>
       ) : (
-        <ul>
+        <ul className="[&>li:last-child>article]:border-b-0">
           {posts.map((post) => (
             <li key={post.id}>
               <PostCard

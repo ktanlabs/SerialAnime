@@ -66,6 +66,18 @@ export const MEDIA_BY_ID_QUERY = /* GraphQL */ `
   }
 `;
 
+/** Başlığa göre arama (yönetim panelinden tek kayıt ekleme). `$search` boş olamaz. */
+export const MEDIA_SEARCH_QUERY = /* GraphQL */ `
+  ${MEDIA_FIELDS}
+  query ($search: String, $perPage: Int) {
+    Page(page: 1, perPage: $perPage) {
+      media(search: $search, type: ANIME, sort: POPULARITY_DESC) {
+        ...MediaFields
+      }
+    }
+  }
+`;
+
 export const AIRING_PAGE_QUERY = /* GraphQL */ `
   ${MEDIA_FIELDS}
   query ($page: Int, $perPage: Int, $from: Int, $to: Int) {

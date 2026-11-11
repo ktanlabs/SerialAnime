@@ -44,6 +44,41 @@ function adultCondition(viewer: ContentViewer | null) {
   return contentFilterFor(viewer).includeAdult ? undefined : eq(schema.anime.isAdult, false);
 }
 
+/** Ana sayfa vitrini için kart verisinin yanında özet, banner ve türleri de taşır. */
+export interface SpotlightData extends AnimeCardData {
+  bannerUrl: string | null;
+  synopsis: string | null;
+  genres: string[];
+  status: string | null;
+  durationMin: number | null;
+}
+
+export async function listSpotlight(viewer: ContentViewer | null, limit = 3): Promise<SpotlightData[]> {
+  return db
+    .select({
+      ...cardColumns,
+      bannerUrl: schema.anime.bannerUrl,
+      synopsis: schema.anime.synopsis,
+      genres: schema.anime.genres,
+      status: schema.anime.status,
+      durationMin: schema.anime.durationMin,
+    })
+    .from(schema.anime)
+    .where(and(adultCondition(viewer), sql`${schema.anime.trending} is not null`))
+    .orderBy(desc(schema.anime.trending), desc(schema.anime.popularity))
+    .limit(limit);
+}
+
+/** Kataloğa en son eklenenler (ana sayfa "Yeni eklenenler" rafı). */
+export async function listNewest(viewer: ContentViewer | null, limit = 12): Promise<AnimeCardData[]> {
+  return db
+    .select(cardColumns)
+    .from(schema.anime)
+    .where(adultCondition(viewer))
+    .orderBy(desc(schema.anime.createdAt), desc(schema.anime.id))
+    .limit(limit);
+}
+
 export async function listTrending(viewer: ContentViewer | null, limit = 12): Promise<AnimeCardData[]> {
   return db
     .select(cardColumns)

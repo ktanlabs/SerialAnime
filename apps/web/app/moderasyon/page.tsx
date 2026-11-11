@@ -1,128 +1,134 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { ShieldAlert } from "lucide-react";
-import { MODERATION_ENTRY_PERMISSIONS, hasAnyPermission, hasPermission, type Permission } from "@serialanime/shared";
-import { AuditLogList } from "@/components/admin/AuditLogList";
-import { BugReportQueue } from "@/components/admin/BugReportQueue";
-import { AnnouncementManager } from "@/components/admin/AnnouncementManager";
-import { DmcaQueue } from "@/components/admin/DmcaQueue";
-import { FlagManager } from "@/components/admin/FlagManager";
-import { ReleasePublisher } from "@/components/admin/ReleasePublisher";
-import { RoleManager } from "@/components/admin/RoleManager";
-import { SanctionForm } from "@/components/admin/SanctionForm";
-import { ReportQueue } from "@/components/moderation/ReportQueue";
-import { ButtonLink, EmptyState, PageHeader, Panel } from "@/components/ui/kit";
+import { ArrowUpRight, Bug, Database, FileWarning, ImageOff, MessageSquare, ShieldAlert, Users } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { hasPermission, type Permission } from "@serialanime/shared";
+import { AdminSection } from "@/components/admin/AdminSection";
+import { Badge } from "@/components/ui/kit";
 import { getPermissionsForUser } from "@/lib/auth/rbac";
-import { getLatestRelease } from "@/lib/system/releases";
 import { getSessionUser } from "@/lib/auth/viewer";
+import { getAdminCounters } from "@/lib/admin/overview";
+import { cn } from "@/lib/core/cn";
 
-export const metadata: Metadata = { title: "Moderasyon Paneli", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Tile({ icon: Icon, label, value, hint }: { icon: LucideIcon; label: string; value: number | null; hint?: string }) {
   return (
-    <section>
-      <h2 className="mb-2 font-display text-lg font-bold tracking-tight">{title}</h2>
-      <Panel className="p-0 [&>*]:p-4">{children}</Panel>
-    </section>
+    <div className="rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-sm">
+      <div className="flex items-center gap-2 text-muted">
+        <Icon className="size-4 text-accent" aria-hidden="true" />
+        <p className="text-xs font-semibold uppercase tracking-wide">{label}</p>
+      </div>
+      <p className="mt-2 font-display text-2xl font-bold tabular-nums">{value === null ? "—" : value.toLocaleString("tr-TR")}</p>
+      {hint ? <p className="mt-0.5 text-xs text-muted">{hint}</p> : null}
+    </div>
   );
 }
 
-/**
- * Her bölüm KENDİ iznine göre sunucuda koşullu render edilir (gizlemek yetmez diye ilgili API'ler de
- * aynı izni ayrıca zorlar — bkz. `lib/auth/require-permission.ts`). Bir bölümü görmek, o bölümün API'sine
- * erişim anlamına gelmez; iki katmanlı savunma bilinçli.
- */
-export default async function ModerationPage() {
+function QueueRow({
+  href,
+  icon: Icon,
+  label,
+  count,
+  tone = "neutral",
+}: {
+  href: string;
+  icon: LucideIcon;
+  label: string;
+  count: number | null;
+  tone?: "neutral" | "warn";
+}) {
+  return (
+    <Link href={href} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-surface-2/60">
+      <span
+        className={cn(
+          "grid size-8 shrink-0 place-items-center rounded-full",
+          tone === "warn" ? "bg-danger/10 text-danger" : "bg-surface-2 text-muted",
+        )}
+      >
+        <Icon className="size-4" aria-hidden="true" />
+      </span>
+      <span className="min-w-0 flex-1 truncate text-sm font-semibold">{label}</span>
+      {count === null ? (
+        <Badge>—</Badge>
+      ) : count > 0 ? (
+        <Badge tone={tone === "warn" ? "danger" : "accent"}>{count} bekliyor</Badge>
+      ) : (
+        <Badge tone="success">temiz</Badge>
+      )}
+      <ArrowUpRight className="size-3.5 shrink-0 text-muted" aria-hidden="true" />
+    </Link>
+  );
+}
+
+/** Genel bakış: sayaçlar, bekleyen işler ve bölümlere kısayollar. */
+export default async function AdminOverviewPage() {
   const user = await getSessionUser();
   const permissions = user ? await getPermissionsForUser(user.id) : new Set<Permission>();
-  const canEnter = hasAnyPermission(permissions, MODERATION_ENTRY_PERMISSIONS);
-
-  if (!user || !canEnter) {
-    return (
-      <div className="flex flex-col gap-5 py-5">
-        <PageHeader eyebrow="Yönetim" title="Moderasyon Paneli" />
-        <EmptyState
-          icon={ShieldAlert}
-          title="Bu sayfaya erişim yetkin yok"
-          description="Moderasyon araçları yalnızca yetkili rollere görünür."
-          action={<ButtonLink href="/" variant="secondary" size="sm">Ana sayfaya dön</ButtonLink>}
-        />
-      </div>
-    );
-  }
-
   const can = (permission: Permission) => hasPermission(permissions, permission);
-  const canPublishReleases = can("releases.publish");
-  const latestRelease = canPublishReleases ? await getLatestRelease() : null;
-  const canSanction = can("users.warn") || can("users.mute") || can("users.ban");
+  const counters = await getAdminCounters();
+
+  const canReports = can("reports.review");
+  const canDmca = can("dmca.review");
+  const canBugs = can("bugs.review");
 
   return (
-    <div className="flex flex-col gap-6 py-5">
-      <PageHeader
-        eyebrow="Yönetim"
-        title="Moderasyon Paneli"
-        description="Raporlar, talepler ve içerik araçları — her bölüm kendi iznine göre açılır."
-      />
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Tile icon={Database} label="Anime kaydı" value={counters.anime} />
+        <Tile icon={MessageSquare} label="Gönderi" value={counters.posts} />
+        <Tile icon={Users} label="Üye" value={counters.users} />
+        <Tile
+          icon={ImageOff}
+          label="Kapak bekleyen"
+          value={counters.missingCovers}
+          hint={can("catalog.edit") ? "Katalog bölümünden doldurulabilir" : undefined}
+        />
+      </div>
 
-      {can("reports.review") ? (
-        <Section title="Bekleyen raporlar">
-          <ReportQueue />
-        </Section>
+      {canReports || canDmca || canBugs ? (
+        <AdminSection title="Bekleyen işler" description="Sıraya giren talepler — bölüm sayfasında işlenir." padded={false} icon={ShieldAlert}>
+          <div className="divide-y divide-line">
+            {canReports ? (
+              <QueueRow href="/moderasyon/raporlar" icon={ShieldAlert} label="Topluluk raporları" count={counters.openReports} tone="warn" />
+            ) : null}
+            {canDmca ? (
+              <QueueRow href="/moderasyon/raporlar" icon={FileWarning} label="DMCA talepleri" count={counters.openDmca} tone="warn" />
+            ) : null}
+            {canBugs ? <QueueRow href="/moderasyon/raporlar" icon={Bug} label="Hata bildirimleri" count={counters.openBugs} /> : null}
+          </div>
+        </AdminSection>
       ) : null}
 
-      {can("dmca.review") ? (
-        <Section title="DMCA talepleri">
-          <DmcaQueue />
-        </Section>
-      ) : null}
-
-      {can("bugs.review") ? (
-        <Section title="Hata bildirimleri">
-          <BugReportQueue />
-        </Section>
-      ) : null}
-
-      {canSanction ? (
-        <Section title="Kullanıcı yaptırımı">
-          <SanctionForm />
-        </Section>
-      ) : null}
-
-      {can("roles.manage") ? (
-        <Section title="Roller">
-          <RoleManager />
-        </Section>
-      ) : null}
-
-      {can("flags.edit") ? (
-        <>
-          <Section title="Özellik bayrakları (acil kapatma)">
-            <FlagManager />
-          </Section>
-          <Section title="Duyuru çubuğu">
-            <AnnouncementManager />
-          </Section>
-        </>
-      ) : null}
-
-      {can("blog.publish") ? (
-        <Section title="Blog">
-          <Link href="/blog/yonetim" className="font-semibold text-accent">
-            Blog yönetimine git
-          </Link>
-        </Section>
-      ) : null}
-
-      {canPublishReleases ? (
-        <Section title="Sürüm yayınla">
-          <ReleasePublisher latestVersion={latestRelease?.version ?? null} />
-        </Section>
-      ) : null}
-
-      <Section title="Denetim günlüğü">
-        <AuditLogList />
-      </Section>
+      <AdminSection title="Bölümler" description="Yetkine göre açılan araç grupları." padded={false} icon={Database}>
+        <div className="grid gap-2 p-3 sm:grid-cols-2">
+          {[
+            canReports || canDmca || canBugs
+              ? { href: "/moderasyon/raporlar", label: "Raporlar & talepler", text: "Topluluk bildirimleri, DMCA ve hata kayıtları" }
+              : null,
+            can("users.warn") || can("users.mute") || can("users.ban") || can("roles.manage")
+              ? { href: "/moderasyon/kullanicilar", label: "Kullanıcılar & roller", text: "Yaptırımlar, susturma ve rol atamaları" }
+              : null,
+            can("catalog.edit") || can("flags.edit") || can("blog.publish") || can("releases.publish")
+              ? { href: "/moderasyon/icerik", label: "İçerik & katalog", text: "Katalog doldurma, duyurular, bayraklar, sürümler" }
+              : null,
+            { href: "/moderasyon/kayitlar", label: "Denetim günlüğü", text: "Son yönetim işlemlerinin kaydı" },
+          ]
+            .filter((item): item is { href: string; label: string; text: string } => item !== null)
+            .map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="group flex items-start gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-3 transition-colors hover:border-accent/40 hover:bg-accent-soft/40"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-bold">{item.label}</span>
+                  <span className="mt-0.5 block text-xs text-muted">{item.text}</span>
+                </span>
+                <ArrowUpRight className="size-4 shrink-0 text-muted transition-colors group-hover:text-accent" aria-hidden="true" />
+              </Link>
+            ))}
+        </div>
+      </AdminSection>
     </div>
   );
 }

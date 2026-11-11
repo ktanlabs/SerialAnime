@@ -1,0 +1,52 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { LucideIcon } from "lucide-react";
+import { cn } from "@/lib/core/cn";
+
+export interface AdminNavItem {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  /** Sayaç/rozet (ör. bekleyen rapor sayısı). */
+  badge?: number | null;
+}
+
+/** Yönetim paneli bölüm gezintisi: mobilde yatay kaydırma, geniş ekranda dikey liste. */
+export function AdminNav({ items }: { items: AdminNavItem[] }) {
+  const pathname = usePathname();
+
+  return (
+    <nav aria-label="Yönetim bölümleri" className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
+      {items.map((item) => {
+        const active = item.href === "/moderasyon" ? pathname === "/moderasyon" : pathname.startsWith(item.href);
+        const Icon = item.icon;
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "flex h-10 shrink-0 items-center gap-2 rounded-full px-3.5 text-sm font-semibold transition-colors lg:h-11 lg:rounded-[var(--radius-field)] lg:px-3",
+              active ? "bg-accent text-accent-fg shadow-sm" : "border border-line bg-surface text-muted hover:text-fg lg:border-transparent lg:bg-transparent",
+            )}
+          >
+            <Icon className="size-4 shrink-0" aria-hidden="true" />
+            <span className="whitespace-nowrap">{item.label}</span>
+            {typeof item.badge === "number" && item.badge > 0 ? (
+              <span
+                className={cn(
+                  "ml-auto rounded-full px-1.5 py-0.5 text-[0.65rem] font-bold tabular-nums",
+                  active ? "bg-accent-fg/20 text-accent-fg" : "bg-danger/15 text-danger",
+                )}
+              >
+                {item.badge}
+              </span>
+            ) : null}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}

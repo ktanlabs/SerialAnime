@@ -15,7 +15,7 @@ import {
 } from "@serialanime/shared";
 import { SearchX, SlidersHorizontal, X } from "lucide-react";
 import { AnimeCard } from "@/components/anime/AnimeCard";
-import { ButtonLink, EmptyState, PageHeader, Panel } from "@/components/ui/kit";
+import { ButtonLink, EmptyState, PageHeader, Panel, TabsNav } from "@/components/ui/kit";
 import { getViewer } from "@/lib/auth/viewer";
 import { browseAnime } from "@/lib/catalog/catalog";
 
@@ -32,6 +32,9 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
     robots: hasBrowseFilters(filters) ? { index: false, follow: true } : undefined,
   };
 }
+
+/** Sayfa üstündeki hızlı tür kısayolları (süzgeç panelinin en çok kullanılan seçenekleri). */
+const QUICK_GENRES = ["Action", "Comedy", "Drama", "Fantasy", "Romance", "Sci-Fi", "Slice of Life", "Mystery"] as const;
 
 const selectClass =
   "h-11 w-full min-w-[8.5rem] shrink-0 appearance-none rounded-full border border-line bg-surface px-4 text-sm font-medium text-fg shadow-sm outline-none transition-colors hover:border-line-strong focus:border-accent";
@@ -80,6 +83,18 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
             </ButtonLink>
           ) : null
         }
+      />
+
+      <TabsNav
+        label="Hızlı tür seçimi"
+        items={[
+          { href: "/anime", label: "Tümü", active: filters.genre === null },
+          ...QUICK_GENRES.map((genre) => ({
+            href: `/anime?tur=${encodeURIComponent(genre)}`,
+            label: labelOf(GENRE_LABELS, genre) ?? genre,
+            active: filters.genre === genre,
+          })),
+        ]}
       />
 
       <Panel tone="sunken" className="p-3 sm:p-4">
@@ -167,7 +182,13 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
         />
       ) : (
         <>
-          <p className="text-sm text-muted">{result.items.length} sonuç · sayfa {filters.page}</p>
+          <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted">
+            <span className="font-semibold text-fg">{result.items.length} sonuç</span>
+            <span aria-hidden="true">·</span>
+            <span>sayfa {filters.page}</span>
+            <span aria-hidden="true">·</span>
+            <span>{BROWSE_SORT_LABELS[filters.sort]}</span>
+          </p>
           <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
             {result.items.map((anime, index) => (
               <li key={anime.id}>

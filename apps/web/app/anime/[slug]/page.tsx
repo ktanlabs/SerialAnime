@@ -363,8 +363,8 @@ export default async function AnimePage({ params }: PageProps) {
         {/* Ana sütun — özet, bölümler, fragman, yorumlar */}
         <div className="flex flex-col gap-6 lg:col-start-1 lg:row-start-2">
           {anime.synopsis ? (
-            <section aria-label="Özet">
-              <h2 className="font-display text-xl font-bold tracking-tight">Özet</h2>
+            <section aria-label="Özet" className="rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-sm sm:p-5">
+              <h2 className="font-display text-lg font-bold tracking-tight">Özet</h2>
               <details className="group mt-2">
                 <summary className="cursor-pointer list-none">
                   <p className="line-clamp-4 whitespace-pre-line text-[0.95rem] leading-relaxed text-muted group-open:hidden">
@@ -376,15 +376,15 @@ export default async function AnimePage({ params }: PageProps) {
                 </summary>
                 <p className="whitespace-pre-line text-[0.95rem] leading-relaxed">{anime.synopsis}</p>
               </details>
-              <p className="mt-2 text-xs text-muted">Özet metni AniList&apos;ten alınmıştır.</p>
+              <p className="mt-2 text-[0.7rem] text-muted">Özet metni AniList&apos;ten alınmıştır.</p>
             </section>
           ) : null}
 
-          <EpisodeGrid slug={anime.slug} episodes={episodeNumbers} />
+          <EpisodeGrid slug={anime.slug} episodes={episodeNumbers} resumeEpisode={resumeAt?.episodeNumber ?? null} />
 
           {trailerId ? (
-            <section aria-label="Fragman">
-              <h2 className="mb-2 font-display text-xl font-bold tracking-tight">Fragman</h2>
+            <section aria-label="Fragman" className="rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-sm sm:p-5">
+              <h2 className="mb-2 font-display text-lg font-bold tracking-tight">Fragman</h2>
               <TrailerFacade videoId={trailerId} title={anime.displayTitle} posterUrl={anime.bannerUrl ?? anime.coverUrl} />
             </section>
           ) : null}

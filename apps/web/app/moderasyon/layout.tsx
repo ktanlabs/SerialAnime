@@ -1,0 +1,83 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import { BookOpenCheck, FileClock, Gauge, LayoutGrid, ShieldAlert, Users } from "lucide-react";
+import { MODERATION_ENTRY_PERMISSIONS, hasAnyPermission, hasPermission, type Permission } from "@serialanime/shared";
+import { AdminNav, type AdminNavItem } from "@/components/admin/AdminNav";
+import { ButtonLink, EmptyState, PageHeader } from "@/components/ui/kit";
+import { getPermissionsForUser } from "@/lib/auth/rbac";
+import { getSessionUser } from "@/lib/auth/viewer";
+import { getAdminCounters } from "@/lib/admin/overview";
+
+export const metadata: Metadata = { title: "Yönetim", robots: { index: false, follow: false } };
+export const dynamic = "force-dynamic";
+
+/**
+ * Yönetim çatısı: tek giriş kapısı + bölümlere göre gezinti. Bir bölüm yalnızca o bölümün
+ * izni varsa listede görünür; bölümün kendi sayfası ve API'si izni ayrıca zorlar.
+ */
+export default async function AdminLayout({ children }: { children: ReactNode }) {
+  const user = await getSessionUser();
+  const permissions = user ? await getPermissionsForUser(user.id) : new Set<Permission>();
+  const canEnter = user !== null && hasAnyPermission(permissions, MODERATION_ENTRY_PERMISSIONS);
+
+  if (!canEnter) {
+    return (
+      <div className="flex flex-col gap-5 py-5">
+        <PageHeader eyebrow="Yönetim" title="Yönetim paneli" />
+        <EmptyState
+          icon={ShieldAlert}
+          title="Bu sayfaya erişim yetkin yok"
+          description="Yönetim araçları yalnızca yetkili rollere görünür."
+          action={
+            <ButtonLink href="/" variant="secondary" size="sm">
+              Ana sayfaya dön
+            </ButtonLink>
+          }
+        />
+      </div>
+    );
+  }
+
+  const can = (permission: Permission) => hasPermission(permissions, permission);
+  const counters = await getAdminCounters();
+
+  const moderationBadge = (counters.openReports ?? 0) + (counters.openDmca ?? 0) + (counters.openBugs ?? 0);
+
+  const items: AdminNavItem[] = ([
+    
+    { href: "/moderasyon", label: "Genel bakış", icon: Gauge },
+    can("reports.review") || can("dmca.review") || can("bugs.review")
+      ? { href: "/moderasyon/raporlar", label: "Raporlar", icon: ShieldAlert, badge: moderationBadge }
+      : null,
+    can("users.warn") || can("users.mute") || can("users.ban") || can("roles.manage")
+      ? { href: "/moderasyon/kullanicilar", label: "Kullanıcılar", icon: Users }
+      : null,
+    can("catalog.edit") || can("flags.edit") || can("blog.publish") || can("releases.publish")
+      ? { href: "/moderasyon/icerik", label: "İçerik & katalog", icon: LayoutGrid }
+      : null,
+    { href: "/moderasyon/kayitlar", label: "Denetim günlüğü", icon: FileClock },
+  ] as Array<AdminNavItem | null>).filter((item): item is AdminNavItem => item !== null);
+
+  return (
+    <div className="flex flex-col gap-5 py-5">
+      <PageHeader
+        eyebrow="Yönetim"
+        title="Yönetim paneli"
+        description="Topluluk, kullanıcılar ve katalog — her araç kendi iznine göre açılır."
+        actions={
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-muted">
+            <BookOpenCheck className="size-3.5 text-accent" aria-hidden="true" />
+            {user.username ?? user.name ?? "Yönetici"}
+          </span>
+        }
+      />
+
+      <div className="lg:grid lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:items-start lg:gap-6">
+        <div className="lg:sticky lg:top-[calc(var(--header-h)+1.25rem)]">
+          <AdminNav items={items} />
+        </div>
+        <div className="mt-4 min-w-0 lg:mt-0">{children}</div>
+      </div>
+    </div>
+  );
+}

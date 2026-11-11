@@ -5,8 +5,8 @@ import type { Trend } from "@/lib/community/posts";
 /** Geniş ekranda zaman tünelinin sağında duran panel: gündem etiketleri ve topluluk bağlantıları. */
 export function CommunitySidebar({ trends }: { trends: Trend[] }) {
   return (
-    <aside className="hidden w-80 shrink-0 lg:block">
-      <div className="sticky top-20 flex flex-col gap-4">
+    <aside className="hidden min-w-0 lg:block">
+      <div className="sticky top-[calc(var(--header-h)+1.25rem)] flex flex-col gap-3.5">
         <section className="overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface">
           <header className="flex items-center gap-2 border-b border-line px-4 py-3">
             <TrendingUp className="size-4 text-accent" aria-hidden="true" />

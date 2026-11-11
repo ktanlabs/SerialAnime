@@ -1,0 +1,42 @@
+import { Bug, FileWarning, ShieldAlert } from "lucide-react";
+import { hasPermission, type Permission } from "@serialanime/shared";
+import { AdminSection } from "@/components/admin/AdminSection";
+import { BugReportQueue } from "@/components/admin/BugReportQueue";
+import { DmcaQueue } from "@/components/admin/DmcaQueue";
+import { ReportQueue } from "@/components/moderation/ReportQueue";
+import { EmptyState } from "@/components/ui/kit";
+import { getPermissionsForUser } from "@/lib/auth/rbac";
+import { getSessionUser } from "@/lib/auth/viewer";
+
+export const dynamic = "force-dynamic";
+
+/** Raporlar & talepler: topluluk bildirimleri, DMCA ve hata kayıtları — her biri kendi iznine bağlı. */
+export default async function AdminReportsPage() {
+  const user = await getSessionUser();
+  const permissions = user ? await getPermissionsForUser(user.id) : new Set<Permission>();
+  const can = (permission: Permission) => hasPermission(permissions, permission);
+
+  const sections = [
+    can("reports.review") ? (
+      <AdminSection key="reports" icon={ShieldAlert} title="Topluluk raporları" description="Bekleyen bildirimler; karar verildiğinde içerik kaldırılır ya da rapor reddedilir.">
+        <ReportQueue />
+      </AdminSection>
+    ) : null,
+    can("dmca.review") ? (
+      <AdminSection key="dmca" icon={FileWarning} title="DMCA talepleri" description="Telif bildirimleri: kabul, ret ya da karşı bildirim olarak kapatılır.">
+        <DmcaQueue />
+      </AdminSection>
+    ) : null,
+    can("bugs.review") ? (
+      <AdminSection key="bugs" icon={Bug} title="Hata bildirimleri" description="Kullanıcıların gönderdiği teknik sorunlar; kapatınca kayıt kapanır.">
+        <BugReportQueue />
+      </AdminSection>
+    ) : null,
+  ].filter(Boolean);
+
+  if (sections.length === 0) {
+    return <EmptyState icon={ShieldAlert} title="Bu bölüm için yetkin yok" description="Rapor inceleme izni gerekiyor." />;
+  }
+
+  return <div className="flex flex-col gap-4">{sections}</div>;
+}

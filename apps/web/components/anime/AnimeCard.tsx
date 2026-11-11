@@ -11,13 +11,15 @@ interface AnimeCardProps {
   priority?: boolean;
   /** Izgara içinde: kart sütun genişliğini doldurur (raf için sabit genişlik korunur). */
   fluid?: boolean;
+  /** Sıralı rafta kartın sırası (ör. trend listesinde 1, 2, 3…). */
+  rank?: number;
 }
 
 /**
  * 2:3 kapak kartı. Kapak yüklenene kadar AniList'in ana rengi görünür (yer tutucu).
  * Masaüstünde fareyle üzerine gelince hafifçe kalkar; mobilde dokunuşta küçülür (yalnızca transform).
  */
-export function AnimeCard({ anime, priority = false, fluid = false }: AnimeCardProps) {
+export function AnimeCard({ anime, priority = false, fluid = false, rank }: AnimeCardProps) {
   const meta = [labelOf(FORMAT_LABELS, anime.format), anime.seasonYear].filter(Boolean).join(" · ");
   const score = anime.averageScore ? (anime.averageScore / 20).toFixed(1) : null;
 
@@ -45,6 +47,17 @@ export function AnimeCard({ anime, priority = false, fluid = false }: AnimeCardP
           <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-[0.7rem] font-bold text-white backdrop-blur-sm">
             <Star className="size-3 fill-current text-mikan" aria-hidden="true" />
             {score}
+          </span>
+        ) : null}
+        {rank ? (
+          <span
+            className={cn(
+              "absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-full text-[0.7rem] font-black tabular-nums backdrop-blur-sm",
+              rank <= 3 ? "bg-accent text-accent-fg shadow-sm" : "bg-black/65 text-white",
+            )}
+            aria-label={`${rank}. sırada`}
+          >
+            {rank}
           </span>
         ) : null}
       </div>

@@ -25,7 +25,7 @@ export function Thread({ post, ancestors, replies: initialReplies, viewer }: Thr
   const parentUsername = post.author.username;
 
   return (
-    <section className="min-w-0 flex-1">
+    <section className="min-w-0 overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-sm">
       <header className="flex items-center gap-3 border-b border-line px-4 py-3 sm:px-5">
         <Link
           href="/topluluk"
@@ -34,9 +34,12 @@ export function Thread({ post, ancestors, replies: initialReplies, viewer }: Thr
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
         </Link>
-        <div>
-          <h1 className="font-display text-lg font-bold leading-tight">Gönderi</h1>
-          <p className="text-xs text-muted">{post.replyCount} yanıt · {post.repostCount} yeniden paylaşım</p>
+        <div className="min-w-0">
+          <p className="eyebrow">Gönderi</p>
+          <h1 className="font-display text-lg font-bold leading-tight tracking-tight">Konuşma</h1>
+          <p className="text-xs text-muted">
+            {post.replyCount} yanıt · {post.repostCount} yeniden paylaşım
+          </p>
         </div>
       </header>
 
@@ -68,7 +71,7 @@ export function Thread({ post, ancestors, replies: initialReplies, viewer }: Thr
       {replies.length === 0 ? (
         <p className="px-4 py-8 text-center text-sm text-muted sm:px-5">Henüz yanıt yok. İlk yanıtı sen yaz.</p>
       ) : (
-        <ul>
+        <ul className="[&>li:last-child>article]:border-b-0">
           {replies.map((reply) => (
             <li key={reply.id}>
               <PostCard

@@ -18,6 +18,8 @@ interface AnimeRailProps {
   action?: ReactNode;
   /** İlk raf için: ilk kartlar öncelikli yüklenir. */
   prioritizeFirst?: boolean;
+  /** Sıra rozeti göster (trend listeleri). */
+  ranked?: boolean;
 }
 
 /**
@@ -33,6 +35,7 @@ export function AnimeRail({
   actionLabel = "Tümü",
   action,
   prioritizeFirst = false,
+  ranked = false,
 }: AnimeRailProps) {
   return (
     <section aria-label={title}>
@@ -61,7 +64,7 @@ export function AnimeRail({
         <ul className="rail -mx-4 mt-3 px-4 pb-1 sm:-mx-5 sm:px-5">
           {items.map((anime, index) => (
             <li key={anime.id} className="shrink-0">
-              <AnimeCard anime={anime} priority={prioritizeFirst && index < 3} />
+              <AnimeCard anime={anime} priority={prioritizeFirst && index < 3} rank={ranked ? index + 1 : undefined} />
             </li>
           ))}
         </ul>
