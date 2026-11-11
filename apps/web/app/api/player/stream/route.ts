@@ -2,31 +2,24 @@ import { canViewItem } from "@serialanime/shared";
 import { db, eq, schema } from "@serialanime/db";
 import { getSessionUser } from "@/lib/auth/viewer";
 import { jsonError, jsonOk, parsePositiveInt } from "@/lib/core/http";
-import { resolveEpisode } from "@/lib/player/archive";
-import { RESOLVABLE_PLAYERS, extractLink } from "@/lib/player/extract";
+import { bridgeConfigured, readCachedStream, requestResolve } from "@/lib/player/bridge";
 import { mediaPath } from "@/lib/player/sign";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-// Arşiv dosyası + sağlayıcı çözümü birkaç saniye sürebilir.
+// İlk çözümleme GitHub Actions'ta yapılır; oynatıcı bu uç noktayı birkaç saniyede bir yoklar.
 export const maxDuration = 30;
 
 const MAX_EPISODE = 5000;
-const MAX_EXTRACT_ATTEMPTS = 4;
-const MAX_SOURCES = 3;
-const MAX_EMBEDS = 8;
-
-function playerRank(player: string): number {
-  const index = (RESOLVABLE_PLAYERS as readonly string[]).indexOf(player.toUpperCase());
-  return index === -1 ? RESOLVABLE_PLAYERS.length : index;
-}
+/** Oynatıcının yoklama aralığı (saniye). */
+const RETRY_AFTER_SEC = 4;
 
 /**
- * Bölüm akışını TürkAnime arşivinden çözer (https://github.com/Berke-aras/turkanime-arsiv).
+ * Bölüm akışı.
  *
- * Arşivdeki linkler üçüncü taraf sayfalarıdır. Kendi oynatıcımızda açılabilenler (Sibnet, Uqload)
- * doğrudan adrese çevrilip imzalı medya proxy'si üzerinden verilir; çevrilemeyen sağlayıcılar
- * `embeds` listesinde döner ve oynatıcı bunları "yeni sekmede aç" olarak gösterir.
+ * Kaynaklar imzalı olduğundan önbellekten (`player_stream_cache`) servis edilir. Önbellek boş ya da
+ * süresi dolmuşsa GitHub Actions'taki çözücü tetiklenir ve istemciye `202 { status: "pending" }`
+ * döner; oynatıcı hazır olana kadar sorar.
  */
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -55,41 +48,29 @@ export async function GET(request: Request) {
   if (!anime) return jsonError("not_found", 404);
   if (!canViewItem(viewer, { isAdult: anime.isAdult })) return jsonError("forbidden", 403);
 
+  const cached = await readCachedStream(anime.id, episode).catch(() => null);
+  if (cached) {
+    return jsonOk({
+      provider: cached.provider,
+      sources: cached.sources.map((source) => ({
+        url: mediaPath(source.url, null),
+        type: source.type,
+        quality: source.quality,
+        server: source.server,
+      })),
+      subtitles: [],
+      expiresAt: cached.expiresAt.toISOString(),
+    });
+  }
+
+  if (!bridgeConfigured()) return jsonError("player_unconfigured", 503);
+
   const titles = [anime.displayTitle, anime.titleEnglish, anime.titleRomaji, anime.titleNative].filter(
     (title): title is string => typeof title === "string" && title.trim() !== "",
   );
 
-  const resolved = await resolveEpisode({ titles, episode }).catch(() => null);
-  if (!resolved) return jsonError("no_source", 404);
+  const dispatched = await requestResolve({ animeId: anime.id, episode, titles }).catch(() => false);
+  if (!dispatched) return jsonError("bridge_unavailable", 502);
 
-  const ranked = [...resolved.links].sort((a, b) => playerRank(a.player) - playerRank(b.player));
-
-  const sources: Array<{ url: string; type: "hls" | "file"; quality: string | null; server: string }> = [];
-  for (const link of ranked.slice(0, MAX_EXTRACT_ATTEMPTS)) {
-    if (!(RESOLVABLE_PLAYERS as readonly string[]).includes(link.player.toUpperCase())) continue;
-    const extracted = await extractLink(link).catch(() => null);
-    if (!extracted) continue;
-    sources.push({
-      url: mediaPath(extracted.url, extracted.referer),
-      type: extracted.type,
-      quality: null,
-      server: link.fansub ? `${link.player} · ${link.fansub}` : link.player,
-    });
-    if (sources.length >= MAX_SOURCES) break;
-  }
-
-  const embeds = ranked
-    .filter((link) => !(RESOLVABLE_PLAYERS as readonly string[]).includes(link.player.toUpperCase()))
-    .slice(0, MAX_EMBEDS)
-    .map((link) => ({ player: link.player, url: link.url, fansub: link.fansub }));
-
-  if (sources.length === 0 && embeds.length === 0) return jsonError("no_source", 404);
-
-  return jsonOk({
-    provider: "turkanime-arsiv",
-    archiveSlug: resolved.slug,
-    episodeTitle: resolved.title,
-    sources,
-    embeds,
-  });
+  return jsonOk({ status: "pending", retryAfter: RETRY_AFTER_SEC }, 202);
 }

@@ -1,0 +1,47 @@
+name: Player resolve
+
+# Oynatıcı köprüsü: sunucusuz çalışma modeli.
+# Site önbellekte taze akış bulamayınca bu workflow'u tetikler; workflow weeb-cli ile bölümün
+# imzalı video adreslerini çözer ve sonucu HMAC imzasıyla /api/player/bridge-callback'e gönderir.
+on:
+  workflow_dispatch:
+    inputs:
+      animeId:
+        description: Anime kimliği
+        required: true
+      episode:
+        description: Bölüm numarası
+        required: true
+      titles:
+        description: Başlık adayları (JSON dizi)
+        required: true
+
+concurrency:
+  group: player-resolve-${{ inputs.animeId }}-${{ inputs.episode }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: weeb-cli kur
+        run: pip install --quiet --disable-pip-version-check "weeb-cli"
+
+      - name: Akışı çöz ve siteye gönder
+        env:
+          ANIME_ID: ${{ inputs.animeId }}
+          EPISODE: ${{ inputs.episode }}
+          TITLES: ${{ inputs.titles }}
+          PLAYER_SECRET: ${{ secrets.PLAYER_SECRET }}
+          CALLBACK_URL: ${{ vars.APP_URL || 'https://serialanime.us.ci' }}/api/player/bridge-callback
+        run: python scripts/player/resolve.py

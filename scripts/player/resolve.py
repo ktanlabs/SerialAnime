@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+"""
+weeb-cli ile bir bölümün doğrudan video adreslerini çözer ve siteye geri gönderir.
+
+GitHub Actions içinde çalışır (bkz. .github/workflows/player-resolve.yml). Site tarafı önbellekte
+taze kaynak bulamayınca workflow'u tetikler; bu betik sağlayıcıları sırayla dener, imzalı m3u8/mp4
+adreslerini toplar ve `/api/player/bridge-callback` uç noktasına HMAC imzasıyla gönderir.
+
+Girdi (ortam değişkenleri): ANIME_ID, EPISODE, TITLES (JSON dizi), CALLBACK_URL, PLAYER_SECRET.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import urllib.parse
+import urllib.request
+
+# Türkçe sağlayıcılar önce; coğrafi engel olursa sırayla diğerleri denenir.
+PROVIDERS = ["animecix", "weeb", "aniworld", "docchi", "allanime", "turkanime"]
+SEASONS = (1, 2)
+MAX_SOURCES = 4
+SEARCH_TIMEOUT = 75
+STREAM_TIMEOUT = 110
+MATCH_THRESHOLD = 0.45
+# İmza süresi okunamazsa bu kadar güvenilir sayılır.
+DEFAULT_TTL_SECONDS = 2 * 3600
+EXPIRY_MARGIN_SECONDS = 600
+
+
+def log(message: str) -> None:
+    print(f"[resolve] {message}", flush=True)
+
+
+def cli_json(*args: str, timeout: int) -> list | dict | None:
+    try:
+        result = subprocess.run(
+            ["weeb-cli", "api", *args],
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
+    except subprocess.TimeoutExpired:
+        log(f"zaman aşımı: {' '.join(args)}")
+        return None
+    if result.returncode != 0:
+        log(f"hata ({result.returncode}): {' '.join(args)} — {result.stderr.strip()[:200]}")
+        return None
+    payload = result.stdout.strip()
+    if not payload.startswith(("[", "{")):
+        log(f"beklenmeyen çıktı: {payload[:120]}")
+        return None
+    try:
+        return json.loads(payload)
+    except json.JSONDecodeError:
+        log(f"JSON çözülemedi: {payload[:120]}")
+        return None
+
+
+def normalize(value: str) -> str:
+    value = value.lower().replace("ı", "i")
+    value = re.sub(r"[^a-z0-9]+", " ", value)
+    return re.sub(r"\s+", " ", value).strip()
+
+
+def title_score(query: str, candidate: str) -> float:
+    left, right = normalize(query), normalize(candidate)
+    if not left or not right:
+        return 0.0
+    if left == right:
+        return 1.0
+    if right.startswith(left) or left.startswith(right):
+        return 0.8
+    left_tokens = set(left.split())
+    right_tokens = right.split()
+    hits = sum(1 for token in right_tokens if token in left_tokens)
+    if not hits:
+        return 0.0
+    return 0.55 * (hits / max(len(left_tokens), len(right_tokens)))
+
+
+def pick_best(results: list, titles: list[str]) -> dict | None:
+    best, best_score = None, 0.0
+    for item in results:
+        if not isinstance(item, dict):
+            continue
+        title = item.get("title")
+        if not isinstance(title, str):
+            continue
+        score = max(title_score(candidate, title) for candidate in titles)
+        if score > best_score:
+            best, best_score = item, score
+    return best if best_score >= MATCH_THRESHOLD else None
+
+
+def is_direct(url: str) -> bool:
+    path = urllib.parse.urlparse(url).path.lower()
+    return path.endswith((".m3u8", ".mp4"))
+
+
+def stream_type(url: str) -> str:
+    return "hls" if ".m3u8" in urllib.parse.urlparse(url).path.lower() else "file"
+
+
+def expiry_from_url(url: str) -> int:
+    """İmzalı adresin ömrünü (saniye) çıkarır: `e` süre ya da bitiş damgası olabilir."""
+    query = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+    try:
+        e_value = float(query.get("e", ["0"])[0] or 0)
+        s_value = float(query.get("s", ["0"])[0] or 0)
+    except ValueError:
+        return DEFAULT_TTL_SECONDS
+
+    ttl = DEFAULT_TTL_SECONDS
+    if 0 < e_value < 86_400:  # süre (saniye)
+        ttl = e_value
+    elif e_value > 1_000_000_000:  # bitiş damgası
+        ttl = e_value - time.time()
+    elif s_value > 1_000_000_000 and 0 < e_value < 86_400:
+        ttl = s_value + e_value - time.time()
+    return int(max(300, min(12 * 3600, ttl)))
+
+
+def collect_sources(provider: str, anime_id: str, episode: int) -> list[dict]:
+    for season in SEASONS:
+        payload = cli_json("streams", anime_id, "-e", str(episode), "-s", str(season), "-p", provider, timeout=STREAM_TIMEOUT)
+        if not isinstance(payload, list):
+            continue
+        sources: list[dict] = []
+        for item in payload:
+            if not isinstance(item, dict):
+                continue
+            url = item.get("url")
+            if not isinstance(url, str) or not url.startswith("http") or not is_direct(url):
+                continue
+            sources.append(
+                {
+                    "url": url,
+                    "type": stream_type(url),
+                    "server": item.get("server") if isinstance(item.get("server"), str) else None,
+                    "quality": item.get("quality") if isinstance(item.get("quality"), str) else None,
+                }
+            )
+        if sources:
+            return sources[:MAX_SOURCES]
+    return []
+
+
+def resolve() -> dict | None:
+    anime_id = os.environ["ANIME_ID"].strip()
+    episode = int(os.environ["EPISODE"])
+    titles = [title for title in json.loads(os.environ["TITLES"]) if isinstance(title, str) and title.strip()]
+
+    for provider in PROVIDERS:
+        for title in titles:
+            results = cli_json("search", title, "-p", provider, timeout=SEARCH_TIMEOUT)
+            if not isinstance(results, list) or not results:
+                continue
+            best = pick_best(results, titles)
+            if not best or not isinstance(best.get("id"), str):
+                continue
+            log(f"{provider}: '{title}' → {best.get('title')} ({best['id']})")
+            sources = collect_sources(provider, best["id"], episode)
+            if sources:
+                ttl = min(expiry_from_url(source["url"]) for source in sources)
+                expires_at = int(time.time() + max(300, ttl - EXPIRY_MARGIN_SECONDS))
+                log(f"{provider}: {len(sources)} kaynak, ömür {ttl}s")
+                return {
+                    "animeId": int(anime_id),
+                    "episode": episode,
+                    "provider": provider,
+                    "sources": sources,
+                    "expiresAt": expires_at,
+                }
+    return None
+
+
+def post(payload: dict) -> int:
+    body = json.dumps(payload).encode()
+    secret = os.environ["PLAYER_SECRET"].encode()
+    signature = hmac.new(secret, body, hashlib.sha256).hexdigest()
+    request = urllib.request.Request(
+        os.environ["CALLBACK_URL"],
+        data=body,
+        method="POST",
+        headers={"content-type": "application/json", "x-bridge-signature": signature},
+    )
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return response.status
+
+
+def main() -> int:
+    payload = resolve()
+    if payload is None:
+        log("hiçbir sağlayıcıdan doğrudan adres alınamadı")
+        return 1
+    status = post(payload)
+    log(f"siteye gönderildi (http {status})")
+    return 0 if status < 400 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -5,7 +5,6 @@ import type Hls from "hls.js";
 import {
   Captions,
   Check,
-  ExternalLink,
   Loader2,
   Maximize,
   Minimize,
@@ -44,17 +43,12 @@ interface ApiSubtitle {
   lang: string;
 }
 
-interface ApiEmbed {
-  player: string;
-  url: string;
-  fansub: string | null;
-}
-
 interface StreamResponse {
   provider?: string;
   sources?: ApiSource[];
   subtitles?: ApiSubtitle[];
-  embeds?: ApiEmbed[];
+  /** Köprü kaynak çözerken `"pending"` döner (202). */
+  status?: string;
   error?: string;
 }
 
@@ -67,10 +61,16 @@ interface AnimePlayerProps {
   initialPositionSec: number;
 }
 
-type Phase = "loading" | "ready" | "error" | "external";
+type Phase = "loading" | "ready" | "error";
+
+/** Köprü kaynağı çözerken yoklama: 45 × 4 sn ≈ 3 dakika. */
+const POLL_INTERVAL_MS = 4_000;
+const MAX_RESOLVE_ATTEMPTS = 45;
 
 const ERROR_COPY: Record<string, string> = {
-  no_source: "Bu bölüm arşivde bulunamadı. Başka bir bölüm ya da başka bir anime dene.",
+  player_unconfigured: "Video kaynağı bağlanmamış. Sunucuda PLAYER_GITHUB_TOKEN tanımlı olmalı.",
+  bridge_unavailable: "Kaynak çözücü başlatılamadı. Birkaç dakika sonra tekrar dene.",
+  no_source: "Bu bölüm için hiçbir sağlayıcıda kaynak bulunamadı.",
   forbidden: "Bu bölümü izlemek için yaş doğrulaması gerekiyor.",
   invalid_request: "Bölüm bilgisi geçersiz.",
   not_found: "Bölüm bulunamadı.",
@@ -102,7 +102,6 @@ export function AnimePlayer({
   const [message, setMessage] = useState<string | null>(null);
   const [sources, setSources] = useState<ApiSource[]>([]);
   const [subtitles, setSubtitles] = useState<ApiSubtitle[]>([]);
-  const [embeds, setEmbeds] = useState<ApiEmbed[]>([]);
   const [sourceIndex, setSourceIndex] = useState(0);
   const [provider, setProvider] = useState<string | null>(null);
 
@@ -133,43 +132,61 @@ export function AnimePlayer({
   useEffect(() => {
     const controller = new AbortController();
     let cancelled = false;
+    let timer: number | null = null;
+    let attempts = 0;
 
-    fetch(`/api/player/stream?animeId=${animeId}&episode=${episodeNumber}`, {
-      signal: controller.signal,
-      cache: "no-store",
-    })
-      .then(async (response) => {
-        const data = (await response.json().catch(() => null)) as StreamResponse | null;
-        if (cancelled) return;
-        const playable = data?.sources ?? [];
-        if (!response.ok || playable.length === 0) {
-          // Arşivde link var ama kendi oynatıcımızda açılamıyor: kaynağı yeni sekmede sunarız.
-          const fallback = data?.embeds ?? [];
-          if (fallback.length > 0) {
-            setEmbeds(fallback);
-            setPhase("external");
-            return;
-          }
+    const request = async (): Promise<void> => {
+      attempts += 1;
+      const response = await fetch(`/api/player/stream?animeId=${animeId}&episode=${episodeNumber}`, {
+        signal: controller.signal,
+        cache: "no-store",
+      });
+      const data = (await response.json().catch(() => null)) as StreamResponse | null;
+      if (cancelled) return;
+
+      // Kaynak GitHub Actions'ta çözülüyorsa 202 döner; hazır olana kadar kısa aralıklarla sorulur.
+      if (response.status === 202 || data?.status === "pending") {
+        if (attempts >= MAX_RESOLVE_ATTEMPTS) {
           setPhase("error");
-          setMessage((data?.error && ERROR_COPY[data.error]) || "Video kaynağı alınamadı.");
+          setMessage("Kaynak zamanında hazırlanamadı. Birkaç dakika sonra tekrar dene.");
           return;
         }
-        setEmbeds(data?.embeds ?? []);
-        setSources(playable);
-        setSubtitles(data?.subtitles ?? []);
-        setProvider(data?.provider ?? null);
-        setSourceIndex(0);
-        setPhase("ready");
-      })
-      .catch((error: unknown) => {
-        if (cancelled || (error instanceof DOMException && error.name === "AbortError")) return;
+        setMessage(
+          attempts === 1
+            ? "Kaynak aranıyor; ilk açılışta bu bir dakika sürebilir."
+            : `Kaynak hazırlanıyor… (${attempts}. deneme)`,
+        );
+        timer = window.setTimeout(() => {
+          void request().catch(() => undefined);
+        }, POLL_INTERVAL_MS);
+        return;
+      }
+
+      const playable = data?.sources ?? [];
+      if (!response.ok || playable.length === 0) {
         setPhase("error");
-        setMessage("Video kaynağına ulaşılamadı.");
-      });
+        setMessage((data?.error && ERROR_COPY[data.error]) || "Video kaynağı alınamadı.");
+        return;
+      }
+
+      setSources(playable);
+      setSubtitles(data?.subtitles ?? []);
+      setProvider(data?.provider ?? null);
+      setSourceIndex(0);
+      setMessage(null);
+      setPhase("ready");
+    };
+
+    void request().catch((error: unknown) => {
+      if (cancelled || (error instanceof DOMException && error.name === "AbortError")) return;
+      setPhase("error");
+      setMessage("Video kaynağına ulaşılamadı.");
+    });
 
     return () => {
       cancelled = true;
       controller.abort();
+      if (timer !== null) window.clearTimeout(timer);
     };
   }, [animeId, episodeNumber, reloadKey]);
 
@@ -521,6 +538,7 @@ export function AnimePlayer({
             <p className="text-xs text-white/60">
               {title} · {episodeNumber}. bölüm
             </p>
+            {message ? <p className="text-xs text-white/45">{message}</p> : null}
           </div>
         </div>
       ) : null}
@@ -545,36 +563,6 @@ export function AnimePlayer({
               <RotateCw className="size-4" aria-hidden="true" />
               Tekrar dene
             </button>
-          </div>
-        </div>
-      ) : null}
-
-      {/* Arşivde link var, kendi oynatıcımızda açılamıyor */}
-      {phase === "external" ? (
-        <div className="absolute inset-0 grid place-items-center overflow-y-auto bg-black/85 px-5 py-6 text-center">
-          <div className="flex max-w-md flex-col items-center gap-2.5 text-white">
-            <span className="grid size-11 place-items-center rounded-full bg-white/10">
-              <ExternalLink className="size-5" aria-hidden="true" />
-            </span>
-            <p className="text-sm font-semibold">Bu bölüm kendi oynatıcımızda açılamıyor</p>
-            <p className="text-xs text-white/60">
-              Arşivdeki kaynaklar yalnızca kendi sayfalarında oynatılabiliyor. Kaynağı yeni sekmede açabilirsin.
-            </p>
-            <div className="mt-1 flex flex-wrap justify-center gap-1.5">
-              {embeds.slice(0, 8).map((embed) => (
-                <a
-                  key={embed.url}
-                  href={embed.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[0.7rem] font-semibold hover:bg-white/20"
-                >
-                  {embed.player}
-                  {embed.fansub ? <span className="text-white/50">{embed.fansub}</span> : null}
-                  <ExternalLink className="size-3" aria-hidden="true" />
-                </a>
-              ))}
-            </div>
           </div>
         </div>
       ) : null}
@@ -659,7 +647,6 @@ export function AnimePlayer({
       ) : null}
 
       {/* Kontrol çubuğu */}
-      {phase !== "external" ? (
       <div
         className={`absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/90 via-black/50 to-transparent px-2.5 pb-2 pt-10 transition-opacity duration-200 sm:px-4 sm:pb-3 ${
           controlled ? "opacity-100" : "pointer-events-none opacity-0"
@@ -778,7 +765,6 @@ export function AnimePlayer({
           </div>
         </div>
       </div>
-      ) : null}
 
       {/* Kaynak değiştirme: ilk kaynak oynamazsa yedek sunucular */}
       {phase === "ready" && sources.length > 1 ? (
