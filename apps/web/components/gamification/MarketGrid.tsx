@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Award, Check, Frame, ShoppingBag, Sparkles } from "lucide-react";
 import { MARKET_ITEM_KIND_LABELS, formatXp, type MarketItemDefinition, type MarketItemKind } from "@serialanime/shared";
+import { Badge, Callout } from "@/components/ui/kit";
 import { cn } from "@/lib/core/cn";
 
 interface MarketItem extends MarketItemDefinition {
@@ -18,14 +19,21 @@ const ERRORS: Record<string, string> = {
 };
 const GENERIC_ERROR = "Bir şeyler ters gitti. Tekrar dene.";
 
+const KIND_ICONS: Record<MarketItemKind, typeof Frame> = {
+  avatar_frame: Frame,
+  name_effect: Sparkles,
+  profile_gradient: Award,
+  badge_showcase_slot: Award,
+};
+
 function Preview({ item }: { item: MarketItemDefinition }) {
   if (item.kind === "profile_gradient") {
-    return <span className="block h-16 w-full rounded-xl" style={{ background: item.value }} aria-hidden="true" />;
+    return <span className="block h-20 w-full rounded-xl ring-1 ring-line" style={{ background: item.value }} aria-hidden="true" />;
   }
-  const Icon = item.kind === "avatar_frame" ? Frame : item.kind === "name_effect" ? Sparkles : Award;
+  const Icon = KIND_ICONS[item.kind] ?? Award;
   return (
-    <span className="grid h-16 w-full place-items-center rounded-xl bg-surface-2 text-muted" aria-hidden="true">
-      <Icon className="size-6" strokeWidth={1.75} />
+    <span className="grid h-20 w-full place-items-center rounded-xl bg-surface-2 text-accent" aria-hidden="true">
+      <Icon className="size-7" strokeWidth={1.6} />
     </span>
   );
 }
@@ -96,40 +104,57 @@ export function MarketGrid() {
   }
 
   if (error && !items) {
-    return <p className="text-sm text-danger">{error}</p>;
+    return <Callout tone="danger">{error}</Callout>;
   }
   if (!items) {
-    return <div className="h-40 animate-pulse rounded-card bg-surface-2" role="status" aria-label="Market yükleniyor" />;
+    return <div className="h-40 animate-pulse rounded-[var(--radius-card)] bg-surface-2" role="status" aria-label="Market yükleniyor" />;
   }
 
   const groups = Array.from(new Set(items.map((item) => item.kind))) as MarketItemKind[];
+  const ownedCount = items.filter((item) => item.owned).length;
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex items-center gap-2 rounded-card border border-line bg-surface p-4">
-        <ShoppingBag className="size-5 text-mikan" aria-hidden="true" />
-        <span className="font-semibold">Bakiyen:</span>
-        <span className="font-semibold text-mikan">{formatXp(credits)} Kredi</span>
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-sm sm:p-5">
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-mikan/15 text-mikan" aria-hidden="true">
+          <ShoppingBag className="size-5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="eyebrow">Bakiyen</p>
+          <p className="font-display text-2xl font-bold leading-tight tabular-nums">
+            {formatXp(credits)} <span className="text-base font-semibold text-muted">kredi</span>
+          </p>
+        </div>
+        <Badge tone="accent">{ownedCount} öğe sahibi</Badge>
       </div>
 
       {error ? (
-        <p role="alert" className="text-sm text-danger">
-          {error}
-        </p>
+        <Callout tone="danger">{error}</Callout>
       ) : null}
 
-      {groups.map((kind) => (
-        <section key={kind} aria-label={MARKET_ITEM_KIND_LABELS[kind]}>
-          <h2 className="mb-2 text-sm font-semibold text-muted">{MARKET_ITEM_KIND_LABELS[kind]}</h2>
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {items
-              .filter((item) => item.kind === kind)
-              .map((item) => (
-                <li key={item.id} className="flex flex-col gap-2 rounded-card border border-line bg-surface p-3">
+      {groups.map((kind) => {
+        const groupItems = items.filter((item) => item.kind === kind);
+        const Icon = KIND_ICONS[kind] ?? Award;
+        return (
+          <section key={kind} aria-label={MARKET_ITEM_KIND_LABELS[kind]} className="flex flex-col gap-2.5">
+            <h2 className="flex items-center gap-2 font-display text-base font-bold tracking-tight">
+              <Icon className="size-4 text-accent" aria-hidden="true" />
+              {MARKET_ITEM_KIND_LABELS[kind]}
+              <span className="text-xs font-semibold text-muted">({groupItems.length})</span>
+            </h2>
+            <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+              {groupItems.map((item) => (
+                <li
+                  key={item.id}
+                  className={cn(
+                    "flex flex-col gap-2.5 rounded-[var(--radius-card)] border bg-surface p-3 shadow-sm transition-colors",
+                    item.equipped ? "border-accent/60 ring-1 ring-accent/30" : "border-line hover:border-line-strong",
+                  )}
+                >
                   <Preview item={item} />
-                  <div>
-                    <p className="font-semibold leading-snug">{item.title}</p>
-                    <p className="text-xs text-muted">{item.description}</p>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold leading-snug">{item.title}</p>
+                    <p className="mt-0.5 line-clamp-2 text-xs text-muted">{item.description}</p>
                   </div>
 
                   {item.owned ? (
@@ -138,8 +163,8 @@ export function MarketGrid() {
                       onClick={() => void equip(item, !item.equipped)}
                       disabled={busyId === item.id}
                       className={cn(
-                        "mt-auto flex h-9 items-center justify-center gap-1 rounded-full text-sm font-semibold disabled:opacity-60",
-                        item.equipped ? "bg-accent text-accent-fg" : "bg-surface-2 text-fg",
+                        "mt-auto flex h-9 items-center justify-center gap-1.5 rounded-full text-sm font-semibold transition-colors disabled:opacity-60",
+                        item.equipped ? "bg-accent text-accent-fg" : "border border-line bg-surface-2 text-fg hover:border-line-strong",
                       )}
                     >
                       {item.equipped ? (
@@ -155,16 +180,17 @@ export function MarketGrid() {
                       type="button"
                       onClick={() => void buy(item)}
                       disabled={busyId === item.id || credits < item.priceCredits}
-                      className="mt-auto flex h-9 items-center justify-center rounded-full bg-mikan text-sm font-semibold text-white disabled:opacity-50"
+                      className="mt-auto flex h-9 items-center justify-center gap-1.5 rounded-full bg-mikan text-sm font-semibold text-white transition-opacity disabled:opacity-50"
                     >
                       {busyId === item.id ? "…" : `${formatXp(item.priceCredits)} Kredi`}
                     </button>
                   )}
                 </li>
               ))}
-          </ul>
-        </section>
-      ))}
+            </ul>
+          </section>
+        );
+      })}
     </div>
   );
 }

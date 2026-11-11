@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { UserRoundX } from "lucide-react";
 import { ConversationThread } from "@/components/messages/ConversationThread";
-import { ButtonLink } from "@/components/ui/kit";
+import { ButtonLink, EmptyState } from "@/components/ui/kit";
 import { getSessionUser } from "@/lib/auth/viewer";
 import { resolveConversationWithUsername } from "@/lib/community/messaging";
 
@@ -30,23 +29,22 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
     if (!resolved.ok) {
       if (resolved.error === "invalid") notFound();
       return (
-        <div className="flex flex-col items-start gap-3 py-10">
-          <span className="grid size-12 place-items-center rounded-full bg-danger/12 text-danger" aria-hidden="true">
-            <UserRoundX className="size-6" />
-          </span>
-          <h1 className="font-display text-2xl font-bold">Sohbet açılamadı</h1>
-          <p className="max-w-sm text-sm text-muted">{REASON_TEXT[resolved.error]}</p>
-          <ButtonLink href="/mesajlar" variant="secondary" size="sm">
-            Mesajlara dön
-          </ButtonLink>
-          <Link href="/topluluk" className="text-sm font-semibold text-accent">
-            Topluluğa göz at
-          </Link>
+        <div className="flex flex-col gap-5 py-5">
+          <EmptyState
+            icon={UserRoundX}
+            title="Sohbet açılamadı"
+            description={REASON_TEXT[resolved.error]}
+            action={
+              <ButtonLink href="/mesajlar" variant="secondary" size="sm">
+                Mesajlara dön
+              </ButtonLink>
+            }
+          />
         </div>
       );
     }
     return (
-      <div className="py-4">
+      <div className="flex flex-col gap-4 py-4">
         <ConversationThread conversationId={resolved.conversationId} userId={user.id} />
       </div>
     );
@@ -54,7 +52,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
 
   if (!UUID_RE.test(id)) notFound();
   return (
-    <div className="py-4">
+    <div className="flex flex-col gap-4 py-4">
       <ConversationThread conversationId={id} userId={user.id} />
     </div>
   );

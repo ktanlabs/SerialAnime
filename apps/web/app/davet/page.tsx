@@ -1,10 +1,17 @@
 import type { Metadata } from "next";
-import { UserPlus } from "lucide-react";
+import { Gift, Share2, UserPlus } from "lucide-react";
 import { InviteCard } from "@/components/invites/InviteCard";
-import { ButtonLink, EmptyState, PageHeader } from "@/components/ui/kit";
+import { ButtonLink, EmptyState, PageHeader, Panel } from "@/components/ui/kit";
 import { getSessionUser } from "@/lib/auth/viewer";
 
 export const metadata: Metadata = { title: "Arkadaşını Davet Et", robots: { index: false, follow: false } };
+export const dynamic = "force-dynamic";
+
+const STEPS = [
+  { icon: Share2, title: "Bağlantını paylaş", text: "Davet bağlantını arkadaşınla paylaş — mesaj, story ya da doğrudan." },
+  { icon: UserPlus, title: "Arkadaşın katılsın", text: "Bağlantıyla gelen arkadaşın hesabını oluşturduğunda bağlantı sayılır." },
+  { icon: Gift, title: "İkiniz de kazanın", text: "Ödüller anında hesabına işlenir; kredileri markette harcayabilirsin." },
+] as const;
 
 export default async function InvitePage() {
   const user = await getSessionUser();
@@ -24,7 +31,28 @@ export default async function InvitePage() {
           action={<ButtonLink href="/giris">Giriş yap</ButtonLink>}
         />
       ) : (
-        <InviteCard />
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
+          <InviteCard />
+
+          <aside className="flex flex-col gap-2.5" aria-label="Nasıl çalışır">
+            <p className="eyebrow px-1">Nasıl çalışır</p>
+            <Panel padded={false} className="divide-y divide-line">
+              {STEPS.map((step, index) => (
+                <div key={step.title} className="flex items-start gap-3 p-3.5">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-soft text-accent" aria-hidden="true">
+                    <step.icon className="size-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold">
+                      {index + 1}. {step.title}
+                    </p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-muted">{step.text}</p>
+                  </div>
+                </div>
+              ))}
+            </Panel>
+          </aside>
+        </div>
       )}
     </div>
   );

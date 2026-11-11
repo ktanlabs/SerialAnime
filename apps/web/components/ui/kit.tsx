@@ -137,6 +137,36 @@ export function EmptyState({ icon: Icon, title, description, action, className }
   );
 }
 
+const CALLOUT_TONES = {
+  info: "border-line bg-surface-2/60 text-muted",
+  danger: "border-danger/40 bg-danger/10 text-danger",
+  success: "border-success/40 bg-success/10 text-success",
+} as const;
+
+interface CalloutProps {
+  children: ReactNode;
+  icon?: LucideIcon;
+  tone?: keyof typeof CALLOUT_TONES;
+  className?: string;
+}
+
+/** Satır içi açıklama/uyarı şeridi: hata, bilgi ve başarı durumları aynı dili kullanır. */
+export function Callout({ children, icon: Icon, tone = "info", className }: CalloutProps) {
+  return (
+    <div
+      role={tone === "danger" ? "alert" : "status"}
+      className={cn(
+        "flex items-start gap-2.5 rounded-[var(--radius-card)] border px-3.5 py-3 text-sm",
+        CALLOUT_TONES[tone],
+        className,
+      )}
+    >
+      {Icon ? <Icon className="mt-0.5 size-4 shrink-0" aria-hidden="true" /> : null}
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}
+
 interface BadgeProps {
   children: ReactNode;
   tone?: "neutral" | "accent" | "success" | "danger";

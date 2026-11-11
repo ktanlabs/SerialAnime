@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Copy, Share2, Users } from "lucide-react";
+import { Check, Copy, Link2, Share2, Users } from "lucide-react";
 import { formatXp, INVITE_REWARD } from "@serialanime/shared";
+import { Callout } from "@/components/ui/kit";
 
 interface InviteData {
   code: string;
@@ -49,32 +50,40 @@ export function InviteCard() {
   }
 
   if (state.status === "loading") {
-    return <div className="h-48 animate-pulse rounded-card bg-surface-2" role="status" aria-label="Davet bağlantın hazırlanıyor" />;
+    return <div className="h-48 animate-pulse rounded-[var(--radius-card)] bg-surface-2" role="status" aria-label="Davet bağlantın hazırlanıyor" />;
   }
   if (state.status === "error") {
-    return <p className="text-sm text-danger">Davet bağlantın yüklenemedi. Sayfayı yenileyip tekrar dene.</p>;
+    return <Callout tone="danger">Davet bağlantın yüklenemedi. Sayfayı yenileyip tekrar dene.</Callout>;
   }
 
   const { data } = state;
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="rounded-card border border-line bg-surface p-5">
-        <p className="text-sm text-muted">Davet bağlantın</p>
-        <p className="mt-1 truncate font-mono text-sm">{data.link}</p>
-        <div className="mt-3 flex gap-2">
+    <div className="flex flex-col gap-3">
+      <div className="overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-sm">
+        <div className="border-b border-line bg-accent-soft/60 px-4 py-4 sm:px-5">
+          <p className="eyebrow">Davet bağlantın</p>
+          <p className="mt-1 flex items-center gap-2 font-mono text-sm font-semibold">
+            <Link2 className="size-4 shrink-0 text-accent" aria-hidden="true" />
+            <span className="truncate">{data.link}</span>
+          </p>
+          <p className="mt-1.5 text-xs text-muted">
+            Kod: <span className="font-mono font-semibold text-fg">{data.code}</span>
+          </p>
+        </div>
+        <div className="flex gap-2 p-3 sm:p-4">
           <button
             type="button"
             onClick={() => void copyLink(data.link)}
-            className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-surface-2 text-sm font-semibold"
+            className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-line bg-surface-2 text-sm font-semibold transition-colors hover:border-line-strong"
           >
-            {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
+            {copied ? <Check className="size-4 text-success" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
             {copied ? "Kopyalandı" : "Kopyala"}
           </button>
           <button
             type="button"
             onClick={() => void share(data.link)}
-            className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-accent text-sm font-semibold text-accent-fg"
+            className="accent-gradient flex h-11 flex-1 items-center justify-center gap-2 rounded-full text-sm font-semibold text-accent-fg shadow-card transition-opacity hover:opacity-95"
           >
             <Share2 className="size-4" aria-hidden="true" />
             Paylaş
@@ -82,26 +91,32 @@ export function InviteCard() {
         </div>
       </div>
 
-      <div className="flex items-center gap-3 rounded-card border border-line bg-surface p-4">
-        <span className="grid size-10 place-items-center rounded-full bg-accent-soft text-accent">
-          <Users className="size-5" aria-hidden="true" />
+      <div className="flex items-center gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-sm">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft text-accent" aria-hidden="true">
+          <Users className="size-5" />
         </span>
-        <div>
+        <div className="min-w-0">
           <p className="font-semibold">{data.invitedCount} kişi katıldı</p>
           <p className="text-xs text-muted">Bağlantınla katılan her arkadaşın için ödül kazanırsın.</p>
         </div>
       </div>
 
-      <div className="rounded-card border border-dashed border-line p-4 text-sm text-muted">
-        <p>
-          Sen: <span className="font-semibold text-mikan">{formatXp(INVITE_REWARD.inviterXp)} XP</span> +{" "}
-          <span className="font-semibold text-mikan">{formatXp(INVITE_REWARD.inviterCredits)} Kredi</span> + Davetçi rozeti
-        </p>
-        <p className="mt-1">
-          Arkadaşın: <span className="font-semibold text-mikan">{formatXp(INVITE_REWARD.inviteeXp)} XP</span> +{" "}
-          <span className="font-semibold text-mikan">{formatXp(INVITE_REWARD.inviteeCredits)} Kredi</span>
-        </p>
-      </div>
+      <dl className="grid grid-cols-2 gap-2.5">
+        <div className="rounded-[var(--radius-card)] border border-line bg-surface p-3.5">
+          <dt className="text-xs font-semibold uppercase tracking-wide text-muted">Sen</dt>
+          <dd className="mt-1 text-sm font-semibold text-mikan">
+            {formatXp(INVITE_REWARD.inviterXp)} XP + {formatXp(INVITE_REWARD.inviterCredits)} kredi
+          </dd>
+          <dd className="text-xs text-muted">+ Davetçi rozeti</dd>
+        </div>
+        <div className="rounded-[var(--radius-card)] border border-line bg-surface p-3.5">
+          <dt className="text-xs font-semibold uppercase tracking-wide text-muted">Arkadaşın</dt>
+          <dd className="mt-1 text-sm font-semibold text-mikan">
+            {formatXp(INVITE_REWARD.inviteeXp)} XP + {formatXp(INVITE_REWARD.inviteeCredits)} kredi
+          </dd>
+          <dd className="text-xs text-muted">Katıldığı anda hesabına işlenir</dd>
+        </div>
+      </dl>
     </div>
   );
 }

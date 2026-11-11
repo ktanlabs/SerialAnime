@@ -21,6 +21,13 @@ export default async function WrappedPage({ params }: PageProps) {
         eyebrow="Aylık özet"
         title={`${monthLabelTr(period)} Wrapped`}
         description="İzleme alışkanlıkların, serilerin ve en çok izlediklerin."
+        actions={
+          user ? (
+            <ButtonLink href="/profil" variant="secondary" size="sm">
+              Profil
+            </ButtonLink>
+          ) : undefined
+        }
       />
       {!user ? (
         <EmptyState

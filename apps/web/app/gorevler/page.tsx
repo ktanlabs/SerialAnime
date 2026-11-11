@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { Trophy } from "lucide-react";
+import { ShoppingBag, Trophy } from "lucide-react";
 import { QuestList } from "@/components/gamification/QuestList";
 import { ButtonLink, EmptyState, PageHeader } from "@/components/ui/kit";
 import { getSessionUser } from "@/lib/auth/viewer";
 
 export const metadata: Metadata = { title: "Görevler" };
+export const dynamic = "force-dynamic";
 
 export default async function QuestsPage() {
   const user = await getSessionUser();
@@ -15,6 +16,13 @@ export default async function QuestsPage() {
         eyebrow="Kazan"
         title="Görevler"
         description="Günlük görevleri tamamla, XP ve kredi kazan."
+        actions={
+          user ? (
+            <ButtonLink href="/market" variant="secondary" size="sm" icon={ShoppingBag}>
+              Market
+            </ButtonLink>
+          ) : undefined
+        }
       />
       {!user ? (
         <EmptyState

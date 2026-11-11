@@ -38,7 +38,7 @@ export function AiringCalendar({ entries, nowIso }: AiringCalendarProps) {
   }, [isClient, entries, nowIso]);
 
   if (!model) {
-    return <div className="h-64 animate-pulse rounded-card bg-surface-2" role="status" aria-label="Takvim hazırlanıyor" />;
+    return <div className="h-64 animate-pulse rounded-[var(--radius-card)] bg-surface-2" role="status" aria-label="Takvim hazırlanıyor" />;
   }
 
   const [todayKey, tomorrowKey] = [model.dayKeys[0] as string, model.dayKeys[1] as string];
@@ -47,7 +47,7 @@ export function AiringCalendar({ entries, nowIso }: AiringCalendarProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div role="tablist" aria-label="Gün seç" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+      <div role="tablist" aria-label="Gün seç" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:-mx-5 sm:px-5">
         {model.dayKeys.map((key) => {
           const label = dayLabel(key, todayKey, tomorrowKey);
           const active = key === activeKey;
@@ -60,13 +60,24 @@ export function AiringCalendar({ entries, nowIso }: AiringCalendarProps) {
               aria-selected={active}
               onClick={() => setSelected(key)}
               className={cn(
-                "flex min-w-16 shrink-0 flex-col items-center rounded-2xl px-3 py-2 text-sm transition-colors",
-                active ? "bg-accent text-accent-fg" : "bg-surface-2 text-fg",
+                "flex min-w-[4.25rem] shrink-0 flex-col items-center gap-0.5 rounded-[var(--radius-card)] border px-3 py-2.5 transition-colors",
+                active
+                  ? "border-transparent bg-accent text-accent-fg shadow-card"
+                  : "border-line bg-surface text-fg hover:border-line-strong hover:bg-surface-2",
               )}
             >
-              <span className="font-semibold capitalize">{label.top}</span>
-              <span className={cn("text-xs", active ? "opacity-90" : "text-muted")}>{label.bottom}</span>
-              <span className="sr-only">{count} yayın</span>
+              <span className="text-xs font-semibold capitalize">{label.top}</span>
+              <span className={cn("font-display text-base font-bold tabular-nums", active ? "text-accent-fg" : "text-fg")}>
+                {label.bottom}
+              </span>
+              <span
+                className={cn(
+                  "mt-0.5 rounded-full px-1.5 py-0.5 text-[0.65rem] font-bold tabular-nums",
+                  active ? "bg-accent-fg/20 text-accent-fg" : count > 0 ? "bg-accent-soft text-accent" : "bg-surface-2 text-muted",
+                )}
+              >
+                {count} bölüm
+              </span>
             </button>
           );
         })}

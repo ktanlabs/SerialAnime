@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { readingMinutes } from "@serialanime/shared";
 import { BlogBody } from "@/components/blog/BlogBody";
+import { Badge, Panel } from "@/components/ui/kit";
 import { getPublishedPost } from "@/lib/content/blog";
 
 export const revalidate = 300;
@@ -31,23 +32,42 @@ export default async function BlogPostPage({ params }: Props) {
   if (!post) notFound();
 
   return (
-    <article className="mx-auto flex w-full max-w-2xl flex-col gap-5 py-5">
+    <article className="mx-auto flex w-full max-w-2xl flex-col gap-4 py-5">
       <Link
         href="/blog"
-        className="inline-flex w-fit items-center gap-1.5 rounded-full text-sm font-semibold text-muted transition-colors hover:text-fg"
+        className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-muted transition-colors hover:text-accent"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
         Blog
       </Link>
-      <header className="flex flex-col gap-2 border-b border-line pb-5">
-        <h1 className="font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{post.title}</h1>
-        <p className="text-sm text-muted">
-          {dateFormat.format(new Date(post.publishedAt))}
-          {post.authorName ? ` · @${post.authorName}` : ""} · {readingMinutes(post.body)} dk okuma
+
+      <header className="flex flex-col gap-2.5">
+        <p className="eyebrow">
+          <span className="h-px w-5 shrink-0 bg-accent" aria-hidden="true" />
+          Yazı
         </p>
+        <h1 className="font-display text-3xl font-bold leading-[1.1] tracking-[-0.02em] sm:text-4xl">{post.title}</h1>
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+          <Badge>{dateFormat.format(new Date(post.publishedAt))}</Badge>
+          {post.authorName ? <Badge tone="accent">@{post.authorName}</Badge> : null}
+          <Badge>{readingMinutes(post.body)} dk okuma</Badge>
+        </div>
         {post.excerpt ? <p className="mt-1 text-[1.05rem] leading-relaxed text-muted">{post.excerpt}</p> : null}
       </header>
-      <BlogBody source={post.body} />
+
+      <Panel className="prose-block p-5 sm:p-7">
+        <BlogBody source={post.body} />
+      </Panel>
+
+      <footer className="flex items-center justify-between gap-3 border-t border-line pt-4">
+        <Link href="/blog" className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent">
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          Tüm yazılar
+        </Link>
+        <Link href="/surum-notlari" className="text-sm font-semibold text-muted transition-colors hover:text-accent">
+          Sürüm notları
+        </Link>
+      </footer>
     </article>
   );
 }

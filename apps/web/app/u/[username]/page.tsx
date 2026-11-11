@@ -6,7 +6,7 @@ import { canViewProfilePosts, followStateFor } from "@serialanime/shared";
 import { PostCard } from "@/components/community/PostCard";
 import { FollowButton } from "@/components/social/FollowButton";
 import { PresenceDot } from "@/components/social/PresenceDot";
-import { Avatar, Badge, ButtonLink, EmptyState, Panel, Stat } from "@/components/ui/kit";
+import { Avatar, Badge, ButtonLink, EmptyState, PageHeader, Panel, SectionHeader, Stat } from "@/components/ui/kit";
 import { getPresence } from "@/lib/community/realtime/presence";
 import { getMarketItem, monthLabelTr, previousMonthKey } from "@serialanime/shared";
 import { findProfileByUsername, getViewerRelation } from "@/lib/community/social";
@@ -48,15 +48,23 @@ export default async function ProfilePage({ params }: PageProps) {
   const wrapped = profile.wrappedPublic ? await getPublicWrapped(profile.id, wrappedPeriod).catch(() => null) : null;
 
   return (
-    <div className="flex flex-col gap-5 py-5">
-      <Panel className="overflow-hidden p-0">
+    <div className="flex flex-col gap-4 py-5">
+      <PageHeader
+        eyebrow="Profil"
+        title={`@${profile.username}`}
+        description={profile.isPrivate ? "Gizli hesap — gönderiler yalnızca onaylı takipçilere görünür." : "Topluluk profili."}
+      />
+
+      <Panel padded={false} className="overflow-hidden">
         <div
-          className="h-24 w-full sm:h-32"
+          className="relative h-24 w-full sm:h-32"
           style={{ background: gradient ? gradient.value : "var(--accent-soft)" }}
           aria-hidden="true"
-        />
-        <div className="px-4 pb-4 sm:px-5">
-          <div className="-mt-9 flex items-end justify-between gap-3">
+        >
+          <span className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
+        </div>
+        <div className="px-4 pb-4 sm:px-5 sm:pb-5">
+          <div className="-mt-9 flex flex-wrap items-end justify-between gap-3">
             <Avatar name={profile.username} size="lg" className="ring-4 ring-[var(--surface)]" />
             <div className="flex items-center gap-2 pb-1">
               <FollowButton username={profile.username} initialState={followState} />
@@ -73,41 +81,44 @@ export default async function ProfilePage({ params }: PageProps) {
             </div>
           </div>
 
-          <h1 className="mt-3 flex items-center gap-2 font-display text-2xl font-bold tracking-tight">
-            @{profile.username}
-            <PresenceDot online={Boolean(online)} />
-          </h1>
-          {profile.isPrivate ? (
-            <div className="mt-1.5">
-              <Badge tone="neutral">
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <h2 className="flex items-center gap-2 font-display text-2xl font-bold tracking-tight">
+              @{profile.username}
+              <PresenceDot online={Boolean(online)} />
+            </h2>
+            {profile.isPrivate ? (
+              <Badge>
                 <Lock className="size-3" aria-hidden="true" />
                 Gizli hesap
               </Badge>
-            </div>
-          ) : null}
+            ) : null}
+          </div>
 
-          <div className="mt-4 flex max-w-xs items-center gap-6">
+          {profile.bio ? <p className="mt-3 whitespace-pre-line text-[0.95rem] leading-relaxed">{profile.bio}</p> : null}
+
+          <dl className="mt-4 grid max-w-sm grid-cols-3 gap-2 rounded-[var(--radius-card)] border border-line bg-surface-2/50 p-3">
             <Stat value={profile.followerCount} label="takipçi" />
             <Stat value={profile.followingCount} label="takip" />
             <Stat value={posts.length} label="gönderi" />
-          </div>
-
-          {profile.bio ? <p className="mt-4 whitespace-pre-line text-[0.95rem] leading-relaxed">{profile.bio}</p> : null}
+          </dl>
         </div>
       </Panel>
 
       {wrapped ? (
-        <Panel>
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-lg font-bold">{monthLabelTr(wrappedPeriod)} Wrapped</h2>
-            <Sparkles className="size-4 text-mikan" aria-hidden="true" />
-          </div>
-          <div className="mt-3 grid grid-cols-3 gap-3">
-            <Stat value={wrapped.episodesWatched} label="bölüm" />
-            <Stat value={wrapped.hoursWatched} label="saat" />
-            <Stat value={wrapped.streakDays} label="gün seri" />
-          </div>
-        </Panel>
+        <Link
+          href="/wrapped"
+          className="flex items-center gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-sm transition-colors hover:border-accent/40"
+        >
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-mikan/15 text-mikan" aria-hidden="true">
+            <Sparkles className="size-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-display text-base font-bold">{monthLabelTr(wrappedPeriod)} Wrapped</span>
+            <span className="block text-xs text-muted">
+              {wrapped.episodesWatched} bölüm · {wrapped.hoursWatched} saat · {wrapped.streakDays} gün seri
+            </span>
+          </span>
+        </Link>
       ) : null}
 
       {!canSeePosts ? (
@@ -117,14 +128,17 @@ export default async function ProfilePage({ params }: PageProps) {
           description="Gönderileri görmek için takip isteği göndermen ve onaylanması gerekiyor."
         />
       ) : posts.length === 0 ? (
-        <EmptyState
-          icon={MessageSquare}
-          title="Henüz gönderi yok"
-          description="İlk paylaşımı yaptığında burada görünecek."
-        />
+        <EmptyState icon={MessageSquare} title="Henüz gönderi yok" description="İlk paylaşımı yaptığında burada görünecek." />
       ) : (
-        <section className="flex flex-col gap-3" aria-label="Gönderiler">
-          <h2 className="font-display text-lg font-bold">Gönderiler</h2>
+        <section className="flex flex-col gap-2.5" aria-label="Gönderiler">
+          <SectionHeader
+            title="Gönderiler"
+            action={
+              <Link href="/topluluk" className="text-sm font-semibold text-accent hover:underline">
+                Toplulukta daha fazlası
+              </Link>
+            }
+          />
           <ul className="flex flex-col gap-3">
             {posts.map((post) => (
               <li key={post.id}>
@@ -132,11 +146,6 @@ export default async function ProfilePage({ params }: PageProps) {
               </li>
             ))}
           </ul>
-          <p className="text-center text-xs text-muted">
-            <Link href="/topluluk" className="font-semibold text-accent">
-              Toplulukta daha fazlası
-            </Link>
-          </p>
         </section>
       )}
     </div>

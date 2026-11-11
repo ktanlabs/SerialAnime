@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { BookOpenCheck, FileClock, Gauge, LayoutGrid, ShieldAlert, Users } from "lucide-react";
+import { BookOpenCheck, ShieldAlert } from "lucide-react";
 import { MODERATION_ENTRY_PERMISSIONS, hasAnyPermission, hasPermission, type Permission } from "@serialanime/shared";
 import { AdminNav, type AdminNavItem } from "@/components/admin/AdminNav";
 import { ButtonLink, EmptyState, PageHeader } from "@/components/ui/kit";
@@ -45,17 +45,17 @@ export default async function AdminLayout({ children }: { children: ReactNode })
 
   const items: AdminNavItem[] = ([
     
-    { href: "/moderasyon", label: "Genel bakış", icon: Gauge },
+    { href: "/moderasyon", label: "Genel bakış", icon: "overview" },
     can("reports.review") || can("dmca.review") || can("bugs.review")
-      ? { href: "/moderasyon/raporlar", label: "Raporlar", icon: ShieldAlert, badge: moderationBadge }
+      ? { href: "/moderasyon/raporlar", label: "Raporlar", icon: "reports", badge: moderationBadge }
       : null,
     can("users.warn") || can("users.mute") || can("users.ban") || can("roles.manage")
-      ? { href: "/moderasyon/kullanicilar", label: "Kullanıcılar", icon: Users }
+      ? { href: "/moderasyon/kullanicilar", label: "Kullanıcılar", icon: "users" }
       : null,
     can("catalog.edit") || can("flags.edit") || can("blog.publish") || can("releases.publish")
-      ? { href: "/moderasyon/icerik", label: "İçerik & katalog", icon: LayoutGrid }
+      ? { href: "/moderasyon/icerik", label: "İçerik & katalog", icon: "content" }
       : null,
-    { href: "/moderasyon/kayitlar", label: "Denetim günlüğü", icon: FileClock },
+    { href: "/moderasyon/kayitlar", label: "Denetim günlüğü", icon: "audit" },
   ] as Array<AdminNavItem | null>).filter((item): item is AdminNavItem => item !== null);
 
   return (

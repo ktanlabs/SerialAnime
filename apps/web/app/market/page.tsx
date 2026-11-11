@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { ShoppingBag } from "lucide-react";
+import { ShoppingBag, Trophy } from "lucide-react";
 import { MarketGrid } from "@/components/gamification/MarketGrid";
 import { ButtonLink, EmptyState, PageHeader } from "@/components/ui/kit";
 import { getSessionUser } from "@/lib/auth/viewer";
 
 export const metadata: Metadata = { title: "XP Market" };
+export const dynamic = "force-dynamic";
 
 export default async function MarketPage() {
   const user = await getSessionUser();
@@ -14,7 +15,14 @@ export default async function MarketPage() {
       <PageHeader
         eyebrow="Kazan"
         title="XP Market"
-        description="Kazandığın kredilerle profil süslerini ve rozetleri aç."
+        description="Görevlerden kazandığın kredilerle profil süslerini ve rozetleri aç."
+        actions={
+          user ? (
+            <ButtonLink href="/gorevler" variant="secondary" size="sm" icon={Trophy}>
+              Görevler
+            </ButtonLink>
+          ) : undefined
+        }
       />
       {!user ? (
         <EmptyState

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import { BellRing, Link2, LockKeyhole, Palette, ShieldCheck, Sparkles, UserRound } from "lucide-react";
 import { AppearanceSettings } from "@/components/settings/AppearanceSettings";
@@ -13,7 +14,7 @@ import { PasswordChange } from "@/components/settings/PasswordChange";
 import { SessionManager } from "@/components/settings/SessionManager";
 import { WrappedVisibilityToggle } from "@/components/settings/WrappedVisibilityToggle";
 import { PrivacyToggle } from "@/components/social/PrivacyToggle";
-import { PageHeader, Panel } from "@/components/ui/kit";
+import { ButtonLink, Callout, PageHeader, Panel } from "@/components/ui/kit";
 import { getMalLink } from "@/lib/integrations/mal-account";
 import { getAccountSettings } from "@/lib/core/settings";
 import { DEFAULT_NOTIFICATION_PREFERENCES } from "@/lib/core/notification-prefs";
@@ -85,14 +86,14 @@ export default async function SettingsPage({ searchParams }: PageProps) {
   const malStatus = mal ? MAL_STATUS_MESSAGES[mal] : undefined;
 
   const nav = [
-    { id: "gorunum", label: "Görünüm", icon: Palette },
-    ...(user ? [{ id: "bildirimler", label: "Bildirimler", icon: BellRing }] : []),
-    { id: "gizlilik", label: "Gizlilik", icon: ShieldCheck },
+    { id: "gorunum", label: "Görünüm", hint: "Tema ve yerleşim", icon: Palette },
+    ...(user ? [{ id: "bildirimler", label: "Bildirimler", hint: "Ne zaman haber verilsin", icon: BellRing }] : []),
+    { id: "gizlilik", label: "Gizlilik", hint: "Profil ve hassas içerik", icon: ShieldCheck },
     ...(user
       ? [
-          { id: "wrapped", label: "Wrapped", icon: Sparkles },
-          { id: "guvenlik", label: "Güvenlik", icon: LockKeyhole },
-          { id: "baglantilar", label: "Bağlantılar", icon: Link2 },
+          { id: "wrapped", label: "Wrapped", hint: "Aylık özet görünürlüğü", icon: Sparkles },
+          { id: "guvenlik", label: "Güvenlik", hint: "E-posta, şifre, oturumlar", icon: LockKeyhole },
+          { id: "baglantilar", label: "Bağlantılar", hint: "MyAnimeList eşitleme", icon: Link2 },
         ]
       : []),
   ];
@@ -103,131 +104,135 @@ export default async function SettingsPage({ searchParams }: PageProps) {
         eyebrow="Hesap"
         title="Ayarlar"
         description="Görünüm, bildirimler, gizlilik ve hesap güvenliği tek yerde."
+        actions={
+          user ? (
+            <ButtonLink href="/profil" variant="secondary" size="sm">
+              Profil
+            </ButtonLink>
+          ) : undefined
+        }
       />
 
       {malStatus ? (
-        <p
-          role="status"
-          className={`flex items-start gap-2 rounded-[var(--radius-card)] border p-3 text-sm ${
-            malStatus.tone === "success"
-              ? "border-success/40 bg-success/10 text-success"
-              : "border-danger/40 bg-danger/10 text-danger"
-          }`}
-        >
-          <Link2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        <Callout tone={malStatus.tone} icon={Link2}>
           {malStatus.text}
-        </p>
+        </Callout>
       ) : null}
 
-      {/* Bölümler arası hızlı geçiş; kaydırırken üstte kalır. */}
-      <nav
-        aria-label="Ayar bölümleri"
-        className="sticky top-[calc(var(--header-h)+env(safe-area-inset-top,0px))] z-20 -mx-4 border-b border-line bg-bg/85 px-4 py-2 backdrop-blur-md sm:-mx-5 sm:px-5"
-      >
-        <ul className="rail gap-2">
-          {nav.map((item) => (
-            <li key={item.id}>
-              <a
-                href={`#${item.id}`}
-                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-sm font-semibold text-muted transition-colors hover:border-line-strong hover:text-fg"
-              >
-                <item.icon className="size-3.5" aria-hidden="true" />
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <div className="grid gap-4 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
+        {/* Bölümler arası geçiş: mobilde yatay kaydırma, geniş ekranda yapışkan liste. */}
+        <nav
+          aria-label="Ayar bölümleri"
+          className="sticky top-[calc(var(--header-h)+env(safe-area-inset-top,0px))] z-20 -mx-4 border-b border-line bg-bg/85 px-4 py-2 backdrop-blur-md sm:-mx-5 sm:px-5 lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:py-0 lg:backdrop-blur-none"
+        >
+          <ul className="no-scrollbar flex gap-2 overflow-x-auto lg:sticky lg:top-[calc(var(--header-h)+1.25rem)] lg:flex-col lg:overflow-visible lg:rounded-[var(--radius-card)] lg:border lg:border-line lg:bg-surface lg:p-2 lg:shadow-sm">
+            {nav.map((item) => (
+              <li key={item.id} className="shrink-0 lg:shrink">
+                <a
+                  href={`#${item.id}`}
+                  className="flex h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-sm font-semibold text-muted transition-colors hover:border-accent/40 hover:text-accent lg:h-auto lg:items-start lg:gap-2.5 lg:rounded-[var(--radius-field)] lg:border-transparent lg:bg-transparent lg:px-2.5 lg:py-2"
+                >
+                  <item.icon className="size-3.5 lg:mt-0.5 lg:size-4" aria-hidden="true" />
+                  <span className="flex flex-col lg:min-w-0">
+                    <span>{item.label}</span>
+                    <span className="hidden text-xs font-normal text-muted lg:block">{item.hint}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
-      <Section
-        id="gorunum"
-        icon={Palette}
-        title="Görünüm"
-        description="Tema, vurgu rengi ve yerleşim tercihlerin bu cihazda saklanır."
-      >
-        <AppearanceSettings />
-      </Section>
-
-      {user ? (
-        <Section id="bildirimler" icon={BellRing} title="Bildirimler" description="Hangi bildirimleri görmek istediğini seç.">
-          <NotificationPreferences initial={accountSettings} />
-        </Section>
-      ) : null}
-
-      <Section
-        id="gizlilik"
-        icon={ShieldCheck}
-        title="Gizlilik ve içerik"
-        description={user ? "Kimlerin seni görebileceğini ve hassas içeriği yönet." : "Hassas içerik tercihini bu cihazda ayarla."}
-      >
-        <div className="flex flex-col gap-5">
-          {user ? (
-            <PrivacyToggle
-              initialIsPrivate={user.isPrivate}
-              initialPending={pending.map((p) => ({ requesterId: p.requesterId, username: p.username }))}
-            />
-          ) : null}
-          <AdultContentSetting />
-        </div>
-      </Section>
-
-      {user ? (
-        <>
-          <Section id="wrapped" icon={Sparkles} title="Wrapped" description="Aylık özetinin profilde görünmesini seç.">
-            <WrappedVisibilityToggle initialPublic={accountSettings.wrappedPublic} />
+        <div className="flex min-w-0 flex-col gap-4">
+          <Section
+            id="gorunum"
+            icon={Palette}
+            title="Görünüm"
+            description="Tema, vurgu rengi ve yerleşim tercihlerin bu cihazda saklanır."
+          >
+            <AppearanceSettings />
           </Section>
 
+          {user ? (
+            <Section id="bildirimler" icon={BellRing} title="Bildirimler" description="Hangi bildirimleri görmek istediğini seç.">
+              <NotificationPreferences initial={accountSettings} />
+            </Section>
+          ) : null}
+
           <Section
-            id="guvenlik"
-            icon={LockKeyhole}
-            title="Hesap güvenliği"
-            description="Giriş yöntemlerin, şifreli mesaj cihazların ve açık oturumların."
+            id="gizlilik"
+            icon={ShieldCheck}
+            title="Gizlilik ve içerik"
+            description={user ? "Kimlerin seni görebileceğini ve hassas içeriği yönet." : "Hassas içerik tercihini bu cihazda ayarla."}
           >
             <div className="flex flex-col gap-5">
-              <div>
-                <SubHeading>E-posta</SubHeading>
-                <EmailChange />
-              </div>
-              <div>
-                <SubHeading>Şifre</SubHeading>
-                <PasswordChange />
-              </div>
-              <div>
-                <SubHeading>Geçiş anahtarları</SubHeading>
-                <PasskeyManager />
-              </div>
-              <div>
-                <SubHeading>Şifreli mesaj cihazları</SubHeading>
-                <E2eeDevices userId={user.id} />
-              </div>
-              <div>
-                <SubHeading>Oturumlar</SubHeading>
-                <SessionManager />
-              </div>
+              {user ? (
+                <PrivacyToggle
+                  initialIsPrivate={user.isPrivate}
+                  initialPending={pending.map((p) => ({ requesterId: p.requesterId, username: p.username }))}
+                />
+              ) : null}
+              <AdultContentSetting />
             </div>
           </Section>
 
-          <Section
-            id="baglantilar"
-            icon={Link2}
-            title="Bağlantılı hesaplar"
-            description="MyAnimeList listeni SerialAnime ile eşitle."
-          >
-            <MalConnection initialLink={malLink} />
-          </Section>
-        </>
-      ) : (
-        <Section
-          id="hesap"
-          icon={UserRound}
-          title="Hesap"
-          description="Hesabını yönetmek için giriş yap."
-        >
-          <p className="text-sm text-muted">
-            Bildirimler, gizlilik ve hesap güvenliği ayarları için giriş yapman gerekiyor.
-          </p>
-        </Section>
-      )}
+          {user ? (
+            <>
+              <Section id="wrapped" icon={Sparkles} title="Wrapped" description="Aylık özetinin profilde görünmesini seç.">
+                <WrappedVisibilityToggle initialPublic={accountSettings.wrappedPublic} />
+              </Section>
+
+              <Section
+                id="guvenlik"
+                icon={LockKeyhole}
+                title="Hesap güvenliği"
+                description="Giriş yöntemlerin, şifreli mesaj cihazların ve açık oturumların."
+              >
+                <div className="flex flex-col gap-5">
+                  <div>
+                    <SubHeading>E-posta</SubHeading>
+                    <EmailChange />
+                  </div>
+                  <div>
+                    <SubHeading>Şifre</SubHeading>
+                    <PasswordChange />
+                  </div>
+                  <div>
+                    <SubHeading>Geçiş anahtarları</SubHeading>
+                    <PasskeyManager />
+                  </div>
+                  <div>
+                    <SubHeading>Şifreli mesaj cihazları</SubHeading>
+                    <E2eeDevices userId={user.id} />
+                  </div>
+                  <div>
+                    <SubHeading>Oturumlar</SubHeading>
+                    <SessionManager />
+                  </div>
+                </div>
+              </Section>
+
+              <Section
+                id="baglantilar"
+                icon={Link2}
+                title="Bağlantılı hesaplar"
+                description="MyAnimeList listeni SerialAnime ile eşitle."
+              >
+                <MalConnection initialLink={malLink} />
+              </Section>
+            </>
+          ) : (
+            <Section id="hesap" icon={UserRound} title="Hesap" description="Hesabını yönetmek için giriş yap.">
+              <p className="text-sm text-muted">
+                Bildirimler, gizlilik ve hesap güvenliği ayarları için giriş yapman gerekiyor.{" "}
+                <Link href="/giris" className="font-semibold text-accent hover:underline">
+                  Giriş yap
+                </Link>
+              </p>
+            </Section>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

@@ -2,13 +2,28 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { FileClock, Gauge, LayoutGrid, ShieldAlert, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/core/cn";
+
+/**
+ * Bölüm simgeleri ada göre çözülür: simge bileşeni sunucudan istemciye prop olarak
+ * geçirilemediği için (serileştirilemez) yalnızca anahtar taşınır.
+ */
+export type AdminNavIcon = "overview" | "reports" | "users" | "content" | "audit";
+
+const ICONS: Record<AdminNavIcon, LucideIcon> = {
+  overview: Gauge,
+  reports: ShieldAlert,
+  users: Users,
+  content: LayoutGrid,
+  audit: FileClock,
+};
 
 export interface AdminNavItem {
   href: string;
   label: string;
-  icon: LucideIcon;
+  icon: AdminNavIcon;
   /** Sayaç/rozet (ör. bekleyen rapor sayısı). */
   badge?: number | null;
 }
@@ -21,7 +36,7 @@ export function AdminNav({ items }: { items: AdminNavItem[] }) {
     <nav aria-label="Yönetim bölümleri" className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
       {items.map((item) => {
         const active = item.href === "/moderasyon" ? pathname === "/moderasyon" : pathname.startsWith(item.href);
-        const Icon = item.icon;
+        const Icon = ICONS[item.icon];
         return (
           <Link
             key={item.href}

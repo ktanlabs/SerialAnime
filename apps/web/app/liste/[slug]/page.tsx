@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ListVideo } from "lucide-react";
+import { Globe, ListVideo, Lock, UserRound } from "lucide-react";
 import { LIST_VISIBILITY_LABELS, parseTrailingId, type ListVisibility } from "@serialanime/shared";
 import { ListDetail } from "@/components/lists/ListDetail";
-import { PageHeader, Panel } from "@/components/ui/kit";
+import { Badge, PageHeader, Panel } from "@/components/ui/kit";
 import { canViewList, getListItems, getListRow, getUsername } from "@/lib/library/lists";
 import { getSessionUser } from "@/lib/auth/viewer";
 
@@ -47,28 +47,39 @@ export default async function ListPage({ params }: PageProps) {
     list.userId === user?.id ? Promise.resolve(user?.username ?? null) : getUsername(list.userId),
   ]);
   const mine = list.userId === user?.id;
+  const isPrivate = list.visibility === "private";
 
   return (
-    <div className="flex flex-col gap-5 py-5">
+    <div className="flex flex-col gap-4 py-5">
       <PageHeader
         eyebrow="Liste"
         title={list.name}
-        description={
-          <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span>{ownerUsername ? `@${ownerUsername}` : "SerialAnime kullanıcısı"}</span>
-            <span aria-hidden="true">·</span>
-            <span>{items.length} anime</span>
-            <span aria-hidden="true">·</span>
-            <span>{LIST_VISIBILITY_LABELS[list.visibility as ListVisibility]}</span>
-          </span>
-        }
+        description={list.description ? undefined : `${ownerUsername ? `@${ownerUsername}` : "Serialanime kullanıcısı"} tarafından hazırlandı.`}
         actions={
-          <span className="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3 py-1.5 text-xs font-semibold text-accent">
-            <ListVideo className="size-3.5" aria-hidden="true" />
+          <Badge tone={mine ? "accent" : "neutral"}>
+            {mine ? <ListVideo className="size-3" aria-hidden="true" /> : <UserRound className="size-3" aria-hidden="true" />}
             {mine ? "Senin listen" : "Topluluk listesi"}
-          </span>
+          </Badge>
         }
       />
+
+      <dl className="grid grid-cols-3 gap-2.5">
+        <div className="rounded-[var(--radius-card)] border border-line bg-surface p-3.5 text-center shadow-sm">
+          <dt className="text-xs text-muted">Anime</dt>
+          <dd className="mt-0.5 font-display text-xl font-bold tabular-nums">{items.length}</dd>
+        </div>
+        <div className="rounded-[var(--radius-card)] border border-line bg-surface p-3.5 text-center shadow-sm">
+          <dt className="text-xs text-muted">Görünürlük</dt>
+          <dd className="mt-1.5 flex items-center justify-center gap-1.5 text-sm font-semibold">
+            {isPrivate ? <Lock className="size-3.5 text-muted" aria-hidden="true" /> : <Globe className="size-3.5 text-accent" aria-hidden="true" />}
+            {LIST_VISIBILITY_LABELS[list.visibility as ListVisibility]}
+          </dd>
+        </div>
+        <div className="rounded-[var(--radius-card)] border border-line bg-surface p-3.5 text-center shadow-sm">
+          <dt className="text-xs text-muted">Sahibi</dt>
+          <dd className="mt-1.5 truncate text-sm font-semibold">{ownerUsername ? `@${ownerUsername}` : "—"}</dd>
+        </div>
+      </dl>
 
       {list.description ? (
         <Panel tone="sunken" className="text-[0.95rem] leading-relaxed">

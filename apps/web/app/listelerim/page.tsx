@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { BookOpen, ListPlus } from "lucide-react";
 import { LIBRARY_STATUS_LABELS } from "@serialanime/shared";
 import { AnimeCard } from "@/components/anime/AnimeCard";
-import { ButtonLink, EmptyState, PageHeader, TabsNav } from "@/components/ui/kit";
+import { ButtonLink, Callout, EmptyState, PageHeader, TabsNav } from "@/components/ui/kit";
 import { isLibraryFilter, listLibrary, type LibraryFilter, type LibraryListItem } from "@/lib/library/library";
 import { getSessionUser } from "@/lib/auth/viewer";
 
@@ -48,12 +48,14 @@ export default async function LibraryPage({ searchParams }: PageProps) {
     failed = true;
   }
 
+  const watching = filter === "all" ? items.filter((item) => item.status === "watching").length : 0;
+
   return (
-    <div className="flex flex-col gap-5 py-5">
+    <div className="flex flex-col gap-4 py-5">
       <PageHeader
         eyebrow="Kütüphane"
         title="Listelerim"
-        description={`${items.length} anime · durumuna göre süz`}
+        description="İzleme durumun, beğendiklerin ve kaydettiklerin tek yerde."
         actions={
           <ButtonLink href="/listelerim/listeler" variant="secondary" size="sm" icon={ListPlus}>
             Özel listeler
@@ -70,24 +72,30 @@ export default async function LibraryPage({ searchParams }: PageProps) {
         }))}
       />
 
+      {!failed ? (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+          <span className="font-display text-lg font-bold text-fg">{items.length}</span>
+          <span>{TAB_LABELS[filter]} · anime</span>
+          {watching > 0 ? <span className="text-xs">({watching} tanesi izleniyor)</span> : null}
+        </div>
+      ) : null}
+
       {failed ? (
-        <p role="status" className="rounded-[var(--radius-card)] border border-line bg-surface p-4 text-sm text-muted">
-          Listen şu an yüklenemiyor. Biraz sonra tekrar dene.
-        </p>
+        <Callout tone="danger">Listen şu an yüklenemiyor. Biraz sonra tekrar dene.</Callout>
       ) : items.length === 0 ? (
         <EmptyState
           icon={BookOpen}
-          title="Burada henüz bir şey yok"
+          title={filter === "all" ? "Kütüphanen henüz boş" : `${TAB_LABELS[filter]} listende bir şey yok`}
           description="Bir animenin sayfasından izleme durumunu seçerek listene ekleyebilirsin."
           action={<ButtonLink href="/anime">Animelere göz at</ButtonLink>}
         />
       ) : (
         <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
           {items.map((item) => (
-            <li key={item.id}>
+            <li key={item.id} className="min-w-0">
               <AnimeCard anime={item} fluid />
               {item.status === "watching" ? (
-                <p className="mt-1 text-xs text-muted">
+                <p className="mt-1.5 inline-flex rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent">
                   {item.episodesWatched}
                   {item.episodes ? ` / ${item.episodes}` : ""} bölüm
                 </p>

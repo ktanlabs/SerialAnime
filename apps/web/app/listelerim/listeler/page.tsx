@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ListVideo, Lock, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, ListVideo, Lock } from "lucide-react";
 import { LIST_VISIBILITY_LABELS, buildIdSlug } from "@serialanime/shared";
-import { ButtonLink, EmptyState, PageHeader, Panel } from "@/components/ui/kit";
+import { Badge, ButtonLink, Callout, EmptyState, PageHeader, Panel } from "@/components/ui/kit";
 import { listMyLists } from "@/lib/library/lists";
 import { getSessionUser } from "@/lib/auth/viewer";
 
@@ -32,8 +32,10 @@ export default async function MyCustomListsPage() {
     failed = true;
   }
 
+  const publicCount = lists.filter((list) => list.visibility === "public").length;
+
   return (
-    <div className="flex flex-col gap-5 py-5">
+    <div className="flex flex-col gap-4 py-5">
       <PageHeader
         eyebrow="Kütüphane"
         title="Özel listelerim"
@@ -45,10 +47,15 @@ export default async function MyCustomListsPage() {
         }
       />
 
-      {failed ? (
-        <p role="status" className="rounded-[var(--radius-card)] border border-line bg-surface p-4 text-sm text-muted">
-          Listelerin şu an yüklenemiyor. Biraz sonra tekrar dene.
+      {!failed && lists.length > 0 ? (
+        <p className="text-sm text-muted">
+          <span className="font-display text-lg font-bold text-fg">{lists.length}</span> liste · {publicCount} herkese
+          açık
         </p>
+      ) : null}
+
+      {failed ? (
+        <Callout tone="danger">Listelerin şu an yüklenemiyor. Biraz sonra tekrar dene.</Callout>
       ) : lists.length === 0 ? (
         <EmptyState
           icon={ListVideo}
@@ -57,28 +64,28 @@ export default async function MyCustomListsPage() {
           action={<ButtonLink href="/anime">Animelere göz at</ButtonLink>}
         />
       ) : (
-        <ul className="grid gap-2 sm:grid-cols-2">
+        <ul className="grid gap-2.5 sm:grid-cols-2">
           {lists.map((list) => (
             <li key={list.id}>
-              <Panel className="p-0 transition-colors hover:border-line-strong">
+              <Panel padded={false} className="h-full transition-colors hover:border-accent/40">
                 <Link
                   href={`/liste/${buildIdSlug(list.name, list.id)}`}
-                  className="flex items-center gap-3 rounded-[var(--radius-card)] p-4"
+                  className="group flex h-full items-center gap-3 rounded-[var(--radius-card)] p-4"
                 >
-                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
-                    <ListVideo className="size-5" aria-hidden="true" />
+                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent" aria-hidden="true">
+                    <ListVideo className="size-5" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold">{list.name}</span>
-                    <span className="block text-sm text-muted">
-                      {list.itemCount} anime · {LIST_VISIBILITY_LABELS[list.visibility]}
+                    <span className="block truncate font-semibold group-hover:text-accent">{list.name}</span>
+                    <span className="mt-1 flex flex-wrap items-center gap-1.5">
+                      <Badge>{list.itemCount} anime</Badge>
+                      <Badge tone={list.visibility === "private" ? "neutral" : "accent"}>
+                        {list.visibility === "private" ? <Lock className="size-3" aria-hidden="true" /> : null}
+                        {LIST_VISIBILITY_LABELS[list.visibility]}
+                      </Badge>
                     </span>
                   </span>
-                  {list.visibility === "private" ? (
-                    <Lock className="size-4 shrink-0 text-muted" aria-hidden="true" />
-                  ) : (
-                    <ArrowUpRight className="size-4 shrink-0 text-muted" aria-hidden="true" />
-                  )}
+                  <ArrowUpRight className="size-4 shrink-0 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:text-accent" aria-hidden="true" />
                 </Link>
               </Panel>
             </li>
