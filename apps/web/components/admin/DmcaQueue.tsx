@@ -96,14 +96,14 @@ export function DmcaQueue() {
             <p className="mt-2 font-semibold">İhlal edildiği iddia edilen yer</p>
             <p className="whitespace-pre-line break-all">{item.infringingLocation}</p>
 
-            <div className="mt-3 grid grid-cols-3 gap-2">
-              <button type="button" disabled={busyId === item.id} onClick={() => void resolve(item.id, "accepted")} className="h-9 rounded-full bg-danger text-xs font-semibold text-white disabled:opacity-50">
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" disabled={busyId === item.id} onClick={() => void resolve(item.id, "accepted")} className="h-9 min-w-0 flex-1 basis-[7rem] rounded-full bg-danger text-xs font-semibold text-white disabled:opacity-50">
                 Kabul et
               </button>
-              <button type="button" disabled={busyId === item.id} onClick={() => void resolve(item.id, "rejected")} className="h-9 rounded-full bg-surface-2 text-xs font-semibold disabled:opacity-50">
+              <button type="button" disabled={busyId === item.id} onClick={() => void resolve(item.id, "rejected")} className="h-9 min-w-0 flex-1 basis-[7rem] rounded-full bg-surface-2 text-xs font-semibold disabled:opacity-50">
                 Reddet
               </button>
-              <button type="button" disabled={busyId === item.id} onClick={() => void resolve(item.id, "counter_noticed")} className="h-9 rounded-full bg-surface-2 text-xs font-semibold disabled:opacity-50">
+              <button type="button" disabled={busyId === item.id} onClick={() => void resolve(item.id, "counter_noticed")} className="h-9 min-w-0 flex-1 basis-[7rem] rounded-full bg-surface-2 text-xs font-semibold disabled:opacity-50">
                 Karşı bildirim
               </button>
             </div>

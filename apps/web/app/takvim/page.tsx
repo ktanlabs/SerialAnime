@@ -46,7 +46,7 @@ export default async function CalendarPage() {
       />
 
       {!failed ? (
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <dl className="grid gap-3 sm:grid-cols-3">
           <div className="rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-sm">
             <dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
               <CalendarClock className="size-3.5 text-accent" aria-hidden="true" />
@@ -55,7 +55,7 @@ export default async function CalendarPage() {
             <dd className="mt-1.5 font-display text-2xl font-bold tabular-nums">{entries.length}</dd>
             <dd className="text-xs text-muted">kayıtlı yayın</dd>
           </div>
-          <div className="col-span-2 rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-sm sm:col-span-2">
+          <div className="rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-sm sm:col-span-2">
             <dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
               <Clock3 className="size-3.5 text-accent" aria-hidden="true" />
               Sıradaki bölüm
@@ -79,7 +79,7 @@ export default async function CalendarPage() {
           <h2 className="font-display text-base font-bold tracking-tight">Gün gün yayınlar</h2>
           <p className="mt-0.5 text-xs text-muted">Bir güne dokun, o günün bölümlerini gör.</p>
         </div>
-        <div className="p-4">
+        <div className="p-4 sm:p-5">
           {failed ? (
             <Callout tone="danger" icon={CalendarOff}>
               Takvim şu an yüklenemiyor. Biraz sonra tekrar dene.

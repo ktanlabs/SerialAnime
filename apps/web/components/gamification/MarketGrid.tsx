@@ -125,7 +125,7 @@ export function MarketGrid() {
             {formatXp(credits)} <span className="text-base font-semibold text-muted">kredi</span>
           </p>
         </div>
-        <Badge tone="accent">{ownedCount} öğe sahibi</Badge>
+        <Badge tone="accent" className="sm:ml-auto">{ownedCount} öğe sahibi</Badge>
       </div>
 
       {error ? (

@@ -73,14 +73,14 @@ export function BugReportQueue() {
             <p className="mt-2 font-mono text-xs text-muted">
               {item.pageUrl} · {item.appVersion ?? "sürüm bilinmiyor"} · {item.buildId ?? "—"}
             </p>
-            <div className="mt-3 grid grid-cols-3 gap-2">
+            <div className="mt-3 flex flex-wrap gap-2">
               {NEXT_ACTIONS.map((action) => (
                 <button
                   key={action.status}
                   type="button"
                   disabled={busyId === item.id}
                   onClick={() => void setStatus(item.id, action.status)}
-                  className="h-9 rounded-full bg-surface-2 text-xs font-semibold disabled:opacity-50"
+                  className="h-9 min-w-0 flex-1 basis-[7rem] rounded-full bg-surface-2 text-xs font-semibold disabled:opacity-50"
                 >
                   {action.label}
                 </button>

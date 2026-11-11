@@ -74,7 +74,7 @@ export function WrappedView({ periodKey }: WrappedViewProps) {
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:items-start">
-      <div className="flex flex-col gap-3">
+      <div className="mx-auto flex w-full max-w-[18rem] flex-col gap-3 lg:mx-0 lg:max-w-none">
         <Panel padded={false} className="overflow-hidden">
           <div className="overflow-hidden" style={{ aspectRatio: "9 / 16" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}

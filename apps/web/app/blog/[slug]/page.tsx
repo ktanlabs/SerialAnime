@@ -55,7 +55,7 @@ export default async function BlogPostPage({ params }: Props) {
         {post.excerpt ? <p className="mt-1 text-[1.05rem] leading-relaxed text-muted">{post.excerpt}</p> : null}
       </header>
 
-      <Panel className="prose-block p-5 sm:p-7">
+      <Panel padded={false} className="prose-block p-5 sm:p-7">
         <BlogBody source={post.body} />
       </Panel>
 

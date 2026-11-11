@@ -63,21 +63,21 @@ export default async function ListPage({ params }: PageProps) {
         }
       />
 
-      <dl className="grid grid-cols-3 gap-2.5">
-        <div className="rounded-[var(--radius-card)] border border-line bg-surface p-3.5 text-center shadow-sm">
+      <dl className="grid gap-2 sm:grid-cols-3 sm:gap-2.5">
+        <div className="flex items-center justify-between gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-3.5 shadow-sm sm:block sm:text-center">
           <dt className="text-xs text-muted">Anime</dt>
-          <dd className="mt-0.5 font-display text-xl font-bold tabular-nums">{items.length}</dd>
+          <dd className="font-display text-xl font-bold tabular-nums sm:mt-0.5">{items.length}</dd>
         </div>
-        <div className="rounded-[var(--radius-card)] border border-line bg-surface p-3.5 text-center shadow-sm">
+        <div className="flex items-center justify-between gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-3.5 shadow-sm sm:block sm:text-center">
           <dt className="text-xs text-muted">Görünürlük</dt>
-          <dd className="mt-1.5 flex items-center justify-center gap-1.5 text-sm font-semibold">
-            {isPrivate ? <Lock className="size-3.5 text-muted" aria-hidden="true" /> : <Globe className="size-3.5 text-accent" aria-hidden="true" />}
+          <dd className="flex min-w-0 items-center gap-1.5 text-sm font-semibold sm:mt-1.5 sm:justify-center">
+            {isPrivate ? <Lock className="size-3.5 shrink-0 text-muted" aria-hidden="true" /> : <Globe className="size-3.5 shrink-0 text-accent" aria-hidden="true" />}
             {LIST_VISIBILITY_LABELS[list.visibility as ListVisibility]}
           </dd>
         </div>
-        <div className="rounded-[var(--radius-card)] border border-line bg-surface p-3.5 text-center shadow-sm">
+        <div className="flex items-center justify-between gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-3.5 shadow-sm sm:block sm:text-center">
           <dt className="text-xs text-muted">Sahibi</dt>
-          <dd className="mt-1.5 truncate text-sm font-semibold">{ownerUsername ? `@${ownerUsername}` : "—"}</dd>
+          <dd className="min-w-0 truncate text-sm font-semibold sm:mt-1.5">{ownerUsername ? `@${ownerUsername}` : "—"}</dd>
         </div>
       </dl>
 

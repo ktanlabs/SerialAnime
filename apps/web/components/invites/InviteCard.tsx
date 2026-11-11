@@ -101,7 +101,7 @@ export function InviteCard() {
         </div>
       </div>
 
-      <dl className="grid grid-cols-2 gap-2.5">
+      <dl className="grid gap-2.5 sm:grid-cols-2">
         <div className="rounded-[var(--radius-card)] border border-line bg-surface p-3.5">
           <dt className="text-xs font-semibold uppercase tracking-wide text-muted">Sen</dt>
           <dd className="mt-1 text-sm font-semibold text-mikan">

@@ -63,7 +63,7 @@ export function QuestList() {
   return (
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-3 gap-2.5">
-        <Panel className="p-3.5 text-center sm:p-4">
+        <Panel padded={false} className="p-3.5 text-center sm:p-4">
           <span className="mx-auto grid size-8 place-items-center rounded-full bg-accent-soft text-accent" aria-hidden="true">
             <Target className="size-4" />
           </span>
@@ -73,14 +73,14 @@ export function QuestList() {
           </p>
           <p className="text-xs text-muted">tamamlandı</p>
         </Panel>
-        <Panel className="p-3.5 text-center sm:p-4">
+        <Panel padded={false} className="p-3.5 text-center sm:p-4">
           <span className="mx-auto grid size-8 place-items-center rounded-full bg-mikan/15 text-mikan" aria-hidden="true">
             <Gift className="size-4" />
           </span>
           <p className="mt-2 font-display text-xl font-bold tabular-nums">{formatXp(totalXp)}</p>
           <p className="text-xs text-muted">XP kazanıldı</p>
         </Panel>
-        <Panel className="p-3.5 text-center sm:p-4">
+        <Panel padded={false} className="p-3.5 text-center sm:p-4">
           <span className="mx-auto grid size-8 place-items-center rounded-full bg-success/15 text-success" aria-hidden="true">
             <Flame className="size-4" />
           </span>

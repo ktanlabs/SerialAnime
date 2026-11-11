@@ -28,7 +28,7 @@ export default async function BlogIndexPage() {
       ) : (
         <div className="flex flex-col gap-5">
           {featured ? (
-            <Panel tone="accent" className="overflow-hidden p-0">
+            <Panel tone="accent" padded={false} className="overflow-hidden">
               <Link href={`/blog/${featured.slug}`} className="group flex flex-col gap-2 p-5 sm:p-6">
                 <span className="flex flex-wrap items-center gap-2 text-xs font-semibold text-muted">
                   <Badge tone="accent">Öne çıkan</Badge>
