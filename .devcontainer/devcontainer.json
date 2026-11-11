@@ -2,13 +2,20 @@
   "name": "SerialAnime",
   "image": "mcr.microsoft.com/devcontainers/typescript-node:1-22-bookworm",
 
-  // Codespace açılınca: pnpm + bağımlılıklar kurulur. Ortam değişkenleri ve migration YALNIZCA Vercel'de (deploy sırasında).
-  "postCreateCommand": "node scripts/setup.mjs",
-  "postStartCommand": "node scripts/setup.mjs",
+  // weeb-cli (Python) oynatıcının video kaynağını çözer; köprü bu Codespace içinde çalışır.
+  "features": {
+    "ghcr.io/devcontainers/features/python:1": { "version": "3.12" }
+  },
 
-  "forwardPorts": [3000],
+  // Codespace açılınca: pnpm + bağımlılıklar kurulur. Ortam değişkenleri ve migration YALNIZCA Vercel'de (deploy sırasında).
+  // Ardından oynatıcı köprüsü: weeb-cli REST sunucusu (8080) + ortak sır kapısı (8081).
+  "postCreateCommand": "node scripts/setup.mjs",
+  "postStartCommand": "node scripts/setup.mjs && bash scripts/weeb-bridge/start.sh",
+
+  "forwardPorts": [3000, 8081],
   "portsAttributes": {
-    "3000": { "label": "SerialAnime", "onAutoForward": "openBrowser" }
+    "3000": { "label": "SerialAnime", "onAutoForward": "openBrowser" },
+    "8081": { "label": "weeb-cli köprüsü", "onAutoForward": "silent", "visibility": "public" }
   },
 
   "customizations": {

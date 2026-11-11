@@ -62,6 +62,24 @@ server {
 
 Sonra uygulamada `WEEB_API_URL=https://weeb.ornek.com` ve `WEEB_API_TOKEN=DEGISTIRILE_CANAK` verin.
 
+## Codespaces ile köprü (VPS yoksa)
+
+Sunucu yoksa köprü Codespace içinde çalışabilir. `.devcontainer/devcontainer.json` her açılışta
+`scripts/weeb-bridge/start.sh`'ı çağırır: weeb-cli kurulur, 8080'de REST sunucusu ve 8081'de
+`x-player-token` doğrulayan kapı (`scripts/weeb-bridge/gate.mjs`) açılır.
+
+1. Repoyu Codespaces'te aç; ilk açılışta weeb-cli kurulumu 1-2 dakika sürer.
+2. Ports sekmesinde **8081** portunun görünürlüğü **Public** olmalı (devcontainer bunu ayarlar).
+3. Terminalde `echo $CODESPACE_NAME` → köprü adresi `https://<ad>-8081.app.github.dev`.
+4. Ortak sır: `cat ~/.weeb-bridge-token`.
+5. Vercel'de `WEEB_API_URL` ve `WEEB_API_TOKEN` olarak gir, yeniden dağıt.
+
+Sınama: `curl -H "x-player-token: <sır>" "https://<ad>-8081.app.github.dev/api/providers"`.
+
+Codespace durunca (varsayılan 30 dakika hareketsizlik) köprü de durur ve site o sırada kaynak
+bulamaz. Ücretsiz kota ayda 60 saattir; Codespaces test ve küçük kullanım içindir, kalıcı site için
+kalıcı bir sunucu gerekir.
+
 ## Sınırlar
 
 - Kaynak sağlayıcılar coğrafi kısıtlama uygulayabilir; sunucunun bulunduğu bölge kaynağı açamazsa
