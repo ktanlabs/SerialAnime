@@ -18,6 +18,33 @@ import { cn } from "@/lib/core/cn";
 const POLL_INTERVAL_MS = 60_000;
 
 /**
+ * lg ve üzerinde yan kolon / çok kolonlu ızgara kuran sayfalar. Dar (3xl) tuvalde yan kolon
+ * ana içeriği sıkıştırdığı için bu yollar lg'de daha geniş tuval alır.
+ */
+const WIDE_PAGE_PREFIXES = [
+  "/topluluk",
+  "/takvim",
+  "/market",
+  "/gorevler",
+  "/profil",
+  "/bildirimler",
+  "/listelerim",
+  "/liste",
+  "/blog",
+  "/wrapped",
+  "/ayarlar",
+  "/davet",
+  "/surum-notlari",
+  "/hata-bildir",
+  "/dmca",
+  "/u",
+] as const;
+
+function isWidePage(pathname: string): boolean {
+  return WIDE_PAGE_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+}
+
+/**
  * Uygulama kabuğu: üst çubuk (kaydırınca gizlenir), alt çubuk, menü/bildirim/arama katmanları
  * ve güncelleme istemi. Okunmamış bildirim sayısı girişli kullanıcı için düzenli yoklanır
  * (gerçek zamanlı itme Faz 5'te Cloudflare Durable Objects ile gelecek).
@@ -91,7 +118,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         tabIndex={-1}
         className={cn(
           "mx-auto w-full px-4 outline-none sm:px-5",
-          pathname === "/" || pathname.startsWith("/topluluk") ? "max-w-3xl lg:max-w-6xl" : "max-w-3xl",
+          pathname === "/"
+            ? "max-w-3xl lg:max-w-6xl"
+            : isWidePage(pathname)
+              ? "max-w-3xl lg:max-w-5xl"
+              : "max-w-3xl",
           chromeHidden
             ? "min-h-dvh"
             : "min-h-dvh pt-[calc(var(--header-h)+env(safe-area-inset-top,0px))] pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px)+0.75rem)] md:pb-10",
