@@ -69,9 +69,9 @@ type Phase = "loading" | "ready" | "error";
 const PROBE_TIMEOUT_MS = 3_500;
 const PROBE_BUDGET_MS = 6_000;
 
-/** Köprü kaynağı çözerken yoklama: 40 × 3 sn ≈ 2 dakika. */
+/** Köprü kaynağı çözerken yoklama: 25 × 3 sn ≈ 75 saniye (daha fazla bekletmek yerine hata). */
 const POLL_INTERVAL_MS = 3_000;
-const MAX_RESOLVE_ATTEMPTS = 40;
+const MAX_RESOLVE_ATTEMPTS = 25;
 
 const ERROR_COPY: Record<string, string> = {
   player_unconfigured: "Video kaynağı bağlanmamış. Sunucuda PLAYER_GITHUB_TOKEN tanımlı olmalı.",
