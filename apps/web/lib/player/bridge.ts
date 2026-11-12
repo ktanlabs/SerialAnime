@@ -57,8 +57,9 @@ export async function readCachedStream(animeId: number, episode: number): Promis
     .catch(() => []);
 
   const row = rows[0];
-  if (!row || row.sources.length === 0) return null;
+  if (!row) return null;
   if (row.expiresAt.getTime() < Date.now() + FRESH_MARGIN_MS) return null;
+  // Köşe durum: "kaynak yok" işareti (boş `sources`) da taze sayılır; rota 404 döner.
   return row;
 }
 

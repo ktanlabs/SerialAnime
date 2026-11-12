@@ -36,7 +36,7 @@ export async function POST(request: Request) {
   const provider = typeof record.provider === "string" ? record.provider.slice(0, MAX_PROVIDER_LENGTH) : null;
   const expiresAtSec = typeof record.expiresAt === "number" ? record.expiresAt : null;
 
-  if (animeId === null || episode === null || !provider || expiresAtSec === null) {
+  if (animeId === null || episode === null || !provider) {
     return jsonError("invalid_request", 400);
   }
 
@@ -55,9 +55,13 @@ export async function POST(request: Request) {
       });
     }
   }
-  if (sources.length === 0) return jsonError("invalid_request", 400);
-
-  const expiresAt = new Date(Math.max(Date.now() + 60_000, expiresAtSec * 1000));
+  // Hiç sağlayıcı kaynak veremediyse "kaynak yok" işareti kısa süreliğine saklanır; oynatıcı
+  // boşuna beklemez, kullanıcı hemen "kaynak bulunamadı" görür.
+  const negative = sources.length === 0;
+  // Kaynak varsa ömrü zorunlu; "kaynak yok" işaretinde gerekmez.
+  if (!negative && expiresAtSec === null) return jsonError("invalid_request", 400);
+  const ttlMs = negative ? 10 * 60_000 : Math.max(60_000, (expiresAtSec ?? 0) * 1000);
+  const expiresAt = new Date(Math.max(Date.now() + 60_000, ttlMs));
 
   await db
     .insert(schema.playerStreamCache)

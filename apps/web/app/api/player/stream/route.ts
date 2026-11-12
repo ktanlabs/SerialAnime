@@ -50,6 +50,8 @@ export async function GET(request: Request) {
 
   const cached = await readCachedStream(anime.id, episode).catch(() => null);
   if (cached) {
+    // Köprü bu bölüm için kaynak bulamadı: yeniden tetiklemeden hızlı yanıt.
+    if (cached.sources.length === 0) return jsonError("no_source", 404);
     return jsonOk({
       provider: cached.provider,
       sources: cached.sources.map((source) => ({

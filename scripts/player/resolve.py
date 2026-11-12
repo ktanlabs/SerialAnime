@@ -16,9 +16,11 @@ import hmac
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -38,10 +40,23 @@ def log(message: str) -> None:
     print(f"[resolve] {message}", flush=True)
 
 
+def cli_path() -> str | None:
+    """`weeb-cli` kurulumu PATH'te olmayabilir (pip --user, farklı sanal ortam)."""
+    found = shutil.which("weeb-cli")
+    if found:
+        return found
+    sibling = os.path.join(os.path.dirname(sys.executable), "weeb-cli")
+    return sibling if os.path.exists(sibling) else None
+
+
 def cli_json(*args: str, timeout: int) -> list | dict | None:
+    executable = cli_path()
+    if executable is None:
+        log("weeb-cli bulunamadı: `pip install weeb-cli` çalıştırıldı mı?")
+        return None
     try:
         result = subprocess.run(
-            ["weeb-cli", "api", *args],
+            [executable, "api", *args],
             capture_output=True,
             text=True,
             timeout=timeout,
@@ -191,15 +206,42 @@ def post(payload: dict) -> int:
         method="POST",
         headers={"content-type": "application/json", "x-bridge-signature": signature},
     )
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return response.status
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return response.status
+    except urllib.error.HTTPError as error:
+        detail = error.read().decode("utf-8", "replace")[:200]
+        log(f"siteye gönderilemedi (http {error.code}): {detail}")
+        if error.code == 403:
+            log("PLAYER_SECRET iki tarafta farklı: Vercel ortam değişkeni ile depo gizli anahtarı aynı olmalı.")
+        return error.code
+    except Exception as error:  # ağ hatası
+        log(f"siteye bağlanılamadı ({os.environ.get('CALLBACK_URL', '')}): {error}")
+        return 0
+
+
+def required(name: str) -> str:
+    value = os.environ.get(name, "").strip()
+    if not value:
+        log(f"eksik ortam değişkeni: {name}")
+        sys.exit(2)
+    return value
 
 
 def main() -> int:
+    anime_id = required("ANIME_ID")
+    episode = required("EPISODE")
+    required("TITLES")
+    required("PLAYER_SECRET")
+    required("CALLBACK_URL")
+
     payload = resolve()
     if payload is None:
         log("hiçbir sağlayıcıdan doğrudan adres alınamadı")
+        # Siteye kısa ömürlü "kaynak yok" işareti bırakılır: oynatıcı 3 dakika boşuna beklemesin.
+        post({"animeId": int(anime_id), "episode": int(episode), "provider": "none", "sources": [], "error": "no_source"})
         return 1
+
     status = post(payload)
     log(f"siteye gönderildi (http {status})")
     return 0 if status < 400 else 1

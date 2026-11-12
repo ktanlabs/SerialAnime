@@ -35,7 +35,19 @@ jobs:
           python-version: "3.12"
 
       - name: weeb-cli kur
-        run: pip install --quiet --disable-pip-version-check "weeb-cli"
+        run: |
+          python -m pip install --quiet --disable-pip-version-check "weeb-cli"
+          python -m pip show weeb-cli | head -2
+          command -v weeb-cli || { echo "::error::weeb-cli kurulamadı (pip install başarısız)"; exit 1; }
+
+      - name: Gerekli ayarlar var mı
+        env:
+          PLAYER_SECRET: ${{ secrets.PLAYER_SECRET }}
+        run: |
+          if [ -z "$PLAYER_SECRET" ]; then
+            echo "::error::PLAYER_SECRET deposu gizli anahtarı tanımlı değil (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
 
       - name: Akışı çöz ve siteye gönder
         env:
@@ -44,4 +56,6 @@ jobs:
           TITLES: ${{ inputs.titles }}
           PLAYER_SECRET: ${{ secrets.PLAYER_SECRET }}
           CALLBACK_URL: ${{ vars.APP_URL || 'https://serialanime.us.ci' }}/api/player/bridge-callback
-        run: python scripts/player/resolve.py
+        run: |
+          echo "Bölüm: $ANIME_ID / $EPISODE · başlıklar: $TITLES"
+          python scripts/player/resolve.py
