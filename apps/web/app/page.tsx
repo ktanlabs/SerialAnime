@@ -7,6 +7,7 @@ import { AiringList } from "@/components/calendar/AiringList";
 import { AnimeRail } from "@/components/anime/AnimeRail";
 import { ContinueWatchingRail } from "@/components/anime/ContinueWatchingRail";
 import { CommunityHighlights } from "@/components/community/CommunityHighlights";
+import { DailyQuestCard } from "@/components/home/DailyQuestCard";
 import { HomeHero } from "@/components/home/HomeHero";
 import { QuickLinks } from "@/components/home/QuickLinks";
 import { RailSkeleton, Skeleton } from "@/components/ui/skeleton";
@@ -54,6 +55,12 @@ export default async function HomePage() {
       </Suspense>
 
       <QuickLinks />
+
+      {sessionUser ? (
+        <Suspense fallback={<Skeleton className="h-20 w-full rounded-[var(--radius-card)]" />}>
+          <DailyQuestCard userId={sessionUser.id} />
+        </Suspense>
+      ) : null}
 
       {sessionUser ? (
         <Suspense fallback={<RailSkeleton />}>

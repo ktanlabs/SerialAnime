@@ -20,6 +20,12 @@ const HIGHLIGHTS = [
   { icon: Users, title: "Gerçek topluluk", text: "Takip et, tartış, aynı anda bölüm izle." },
 ];
 
+const STATS = [
+  { value: "10.000+", label: "anime" },
+  { value: "Günlük", label: "görevler" },
+  { value: "0", label: "reklam" },
+];
+
 /** Poster duvarı: kapağı olan animeler hafif eğimli kartlar hâlinde sağ kenarda belirir. */
 function PosterWall({ artwork }: { artwork: readonly (string | null)[] }) {
   const covers = artwork.filter((url): url is string => Boolean(url)).slice(0, 4);
@@ -69,6 +75,12 @@ export function AuthCard({ title, subtitle, children, footer, artwork = [] }: Au
           className="absolute inset-0 -z-10 bg-[radial-gradient(120%_90%_at_10%_0%,oklch(1_0_0/0.22),transparent_60%)]"
           aria-hidden="true"
         />
+        {/* Derinlik: bulanık renk lekeleri ve ince ızgara dokusu (hareketsiz, GPU dostu). */}
+        <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+          <div className="absolute -left-20 top-10 size-72 rounded-full bg-white/15 blur-3xl" />
+          <div className="absolute -bottom-24 right-0 size-80 rounded-full bg-black/20 blur-3xl" />
+          <div className="absolute inset-0 opacity-[0.14] [background-image:linear-gradient(to_right,white_1px,transparent_1px),linear-gradient(to_bottom,white_1px,transparent_1px)] [background-size:44px_44px]" />
+        </div>
 
         <Link
           href="/"
@@ -107,6 +119,16 @@ export function AuthCard({ title, subtitle, children, footer, artwork = [] }: Au
               <PosterWall artwork={artwork} />
             </div>
           </div>
+
+          <dl className="mt-9 flex max-w-md divide-x divide-white/20 rounded-2xl border border-white/20 bg-white/10 py-3 backdrop-blur-sm">
+            {STATS.map((stat) => (
+              <div key={stat.label} className="flex-1 px-3 text-center">
+                <dt className="sr-only">{stat.label}</dt>
+                <dd className="font-display text-lg font-bold leading-none tabular-nums">{stat.value}</dd>
+                <p className="mt-1 text-[0.7rem] uppercase tracking-wide opacity-75">{stat.label}</p>
+              </div>
+            ))}
+          </dl>
         </div>
 
         <p className="text-xs text-[var(--accent-fg)] opacity-70">
@@ -115,7 +137,12 @@ export function AuthCard({ title, subtitle, children, footer, artwork = [] }: Au
       </aside>
 
       {/* Form paneli */}
-      <div className="safe-top safe-bottom relative flex flex-col px-5 py-5 sm:px-8">
+      <div className="safe-top safe-bottom relative flex flex-col overflow-hidden px-5 py-5 sm:px-8">
+        {/* Mobilde form panelinin üstünde yumuşak marka ışığı */}
+        <div
+          className="pointer-events-none absolute inset-x-0 -top-24 -z-10 h-56 bg-[radial-gradient(70%_100%_at_50%_0%,var(--accent-soft),transparent_70%)] lg:hidden"
+          aria-hidden="true"
+        />
         <div className="flex items-center justify-between">
           <Link href="/" className="inline-flex items-center gap-2 lg:invisible" aria-label="SerialAnime ana sayfa">
             <span className="accent-gradient grid size-9 place-items-center rounded-xl">
