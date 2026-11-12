@@ -309,7 +309,12 @@ def main() -> int:
     required("PLAYER_SECRET")
     required("CALLBACK_URL")
 
-    payload = resolve()
+    try:
+        payload = resolve()
+    except Exception as error:  # beklenmeyen hata: oynatıcı sonsuza kadar beklemesin
+        log(f"çözümleme hatası: {error!r}")
+        payload = None
+
     if payload is None:
         log("hiçbir sağlayıcıdan doğrudan adres alınamadı")
         # Siteye kısa ömürlü "kaynak yok" işareti bırakılır: oynatıcı 3 dakika boşuna beklemesin.

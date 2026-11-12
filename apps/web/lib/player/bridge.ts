@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { and, db, eq, schema } from "@serialanime/db";
+import { and, db, eq, lt, schema } from "@serialanime/db";
 import type { PlayerCachedSource } from "@serialanime/db";
 
 /**
@@ -23,11 +23,13 @@ const TOKEN = process.env.PLAYER_GITHUB_TOKEN?.trim() ?? "";
 
 /** Kaynak, bitmesine bu kadar kaldıysa taze sayılmaz (oynatma sırasında ölmesin). */
 const FRESH_MARGIN_MS = 3 * 60_000;
-/** Aynı bölüm için saniyeler içinde tekrar workflow tetiklenmesin. */
-const DISPATCH_COOLDOWN_MS = 60_000;
-const DISPATCH_MEMORY = 500;
-
-const dispatched = new Map<string, number>();
+/**
+ * Aynı bölüm için eş zamanlı onlarca workflow tetiklenmesini önleyen kilit. Kilit önbellek
+ * tablosunda `provider` alanıyla tutulur; sunucusuz örnekler arasında paylaşılır ve süresi
+ * kendiliğinden dolar.
+ */
+const RESOLVE_LOCK = "__resolving__";
+const RESOLVE_LOCK_MS = 120_000;
 
 export interface CachedStream {
   provider: string;
@@ -58,6 +60,8 @@ export async function readCachedStream(animeId: number, episode: number): Promis
 
   const row = rows[0];
   if (!row) return null;
+  // "Çözülüyor" kilidi kaynak değildir: rota yeniden tetikleme yoluna düşer.
+  if (row.provider === RESOLVE_LOCK) return null;
   if (row.expiresAt.getTime() < Date.now() + FRESH_MARGIN_MS) return null;
   // Köşe durum: "kaynak yok" işareti (boş `sources`) da taze sayılır; rota 404 döner.
   return row;
@@ -71,16 +75,10 @@ export async function requestResolve(input: {
 }): Promise<boolean> {
   if (!TOKEN) return false;
 
-  const key = `${input.animeId}:${input.episode}`;
-  const last = dispatched.get(key) ?? 0;
-  if (Date.now() - last < DISPATCH_COOLDOWN_MS) return true;
-
-  if (dispatched.size >= DISPATCH_MEMORY) {
-    const now = Date.now();
-    for (const [staleKey, at] of dispatched) if (now - at > DISPATCH_COOLDOWN_MS) dispatched.delete(staleKey);
-    if (dispatched.size >= DISPATCH_MEMORY) dispatched.clear();
-  }
-  dispatched.set(key, Date.now());
+  // Başka bir istek (başka bir sunucusuz örnek dâhil) bu bölümü zaten çözüyorsa boşuna
+  // yeni bir workflow tetiklenmez; oynatıcıya "hazırlanıyor" denir.
+  const locked = await acquireResolveLock(input.animeId, input.episode).catch(() => true);
+  if (!locked) return true;
 
   const body = JSON.stringify({
     ref: REF,
@@ -112,14 +110,60 @@ export async function requestResolve(input: {
   }
 
   if (!response?.ok) {
-    // Tetiklenemedi: bir sonraki istekte yeniden denenebilsin.
+    // Tetiklenemedi: kilit bırakılır, bir sonraki istekte yeniden denenir.
     const detail = response ? `http ${response.status}` : "ağ hatası";
     const hint = response?.status === 401 || response?.status === 403 ? " (PLAYER_GITHUB_TOKEN geçersiz/süresi dolmuş)" : "";
     console.error(`[player] workflow tetiklenemedi: ${detail}${hint} — ${REPO}/${WORKFLOW}`);
-    dispatched.delete(key);
+    await releaseResolveLock(input.animeId, input.episode).catch(() => undefined);
     return false;
   }
   return true;
+}
+
+/**
+ * Bu bölüm için workflow tetikleme hakkını alır. `false` dönerse başka bir istek zaten
+ * çözümleme başlatmıştır (workflow çalışmaları sıraya girip beklemeyi uzatmasın).
+ */
+export async function acquireResolveLock(animeId: number, episode: number): Promise<boolean> {
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + RESOLVE_LOCK_MS);
+  const values = { provider: RESOLVE_LOCK, sources: [], expiresAt, resolvedAt: now, updatedAt: now };
+
+  // Süresi dolmuş kayıt varsa kilide çevir.
+  const updated = await db
+    .update(schema.playerStreamCache)
+    .set(values)
+    .where(
+      and(
+        eq(schema.playerStreamCache.animeId, animeId),
+        eq(schema.playerStreamCache.episodeNumber, episode),
+        lt(schema.playerStreamCache.expiresAt, now),
+      ),
+    )
+    .returning({ animeId: schema.playerStreamCache.animeId });
+  if (updated.length > 0) return true;
+
+  // Hiç kayıt yoksa kilidi oluştur; aynı anda gelen istek varsa yarış kaybedilir.
+  const inserted = await db
+    .insert(schema.playerStreamCache)
+    .values({ animeId, episodeNumber: episode, ...values })
+    .onConflictDoNothing()
+    .returning({ animeId: schema.playerStreamCache.animeId });
+  return inserted.length > 0;
+}
+
+/** Tetikleme başarısız olursa kilit hemen bırakılır. */
+async function releaseResolveLock(animeId: number, episode: number): Promise<void> {
+  await db
+    .update(schema.playerStreamCache)
+    .set({ expiresAt: new Date(0) })
+    .where(
+      and(
+        eq(schema.playerStreamCache.animeId, animeId),
+        eq(schema.playerStreamCache.episodeNumber, episode),
+        eq(schema.playerStreamCache.provider, RESOLVE_LOCK),
+      ),
+    );
 }
 
 /** Workflow'un gövde imzası: `PLAYER_SECRET` iki tarafta da aynı olmalı. */
