@@ -1,27 +1,31 @@
 # Oynatıcı ve video kaynağı
 
-Site gömülü (iframe) oynatıcı kullanmaz. Bölüm akışı **weeb-cli** ile çözülür
-([ewgsta/weeb-cli](https://github.com/ewgsta/weeb-cli)) ama sürekli çalışan bir sunucu yerine
+Site gömülü (iframe) oynatıcı kullanmaz. Bölüm akışı **Migurdex** ile çözülür
+([roxyrekt/Migurdex](https://github.com/roxyrekt/Migurdex)) ama sürekli çalışan bir sunucu yerine
 **GitHub Actions** kullanılır: sağlayıcı adresleri imzalı ve saatler içinde öldüğü için önbellekle
-birlikte istek üzerine çözümleme yapılır.
+birlikte istek üzerine çözümleme yapılır. Sadece **Türkçe** kaynaklar servis edilir; yabancı dilli
+sonuçlar (`[GerDub]`, `[EngSub]` gibi) elenir.
 
 ## Akış
 
 1. Oynatıcı `GET /api/player/stream?animeId=&episode=` çağırır.
 2. Önbellekte (`player_stream_cache`) taze kaynak varsa doğrudan döner — oynatma anında başlar.
 3. Yoksa sunucu `.github/workflows/player-resolve.yml` workflow'unu tetikler ve `202 { status:
-   "pending" }` döner. Oynatıcı 4 saniyede bir tekrar sorar (≈3 dakika sınırı).
-4. Workflow `scripts/player/resolve.py` ile sağlayıcıları sırayla dener (animecix → weeb → aniworld →
-   docchi → allanime → turkanime), imzalı m3u8/mp4 adreslerini toplar ve HMAC imzalı olarak
+   "pending" }` döner. Oynatıcı 3 saniyede bir tekrar sorar (≈75 saniye sınırı). Aynı bölüm için
+   eş zamanlı onlarca çalışma başlamasın diye tetikleme hakkı veritabanında 120 saniyelik bir
+   kilit satırıyla tutulur.
+4. Workflow `scripts/player/resolve.py` ile Migurdex'in hazır Linux paketini indirir, yerel HTTP
+   API'sini başlatır ve 15 Türk sağlayıcıda arar (TurkAnime, AniHub, Animexe, AnimPow, TRAnimeci…),
+   bölümü bulup doğrudan m3u8/mp4 adreslerini çözer; ayakta olanları HMAC imzalı olarak
    `/api/player/bridge-callback`'e gönderir.
-5. Geri çağrı satırı yazar (`expiresAt` imzadan hesaplanır). Oynatıcının bir sonraki sorusu kaynağı
-   alır ve video başlar.
+5. Geri çağrı adresleri tek tek yoklar (medya proxy'siyle aynı çıkış IP'si): yanıt vermeyen kaynak
+   hiç önbelleğe yazılmaz. Kalanlar `expiresAt` imzadan hesaplanarak satıra yazılır.
 6. Adresler tarayıcıya ham verilmez: `PLAYER_SECRET` ile imzalanmış `/api/player/media?t=...`
-   proxy'sinden akar (m3u8 içindeki parça/anahtar adresleri yeniden yazılır, gerekli `Referer`
-   eklenir).
+   proxy'sinden akar (m3u8 içindeki parça/anahtar adresleri yeniden yazılır, hoster'ın beklediği
+   `Referer` imzaya gömülüp upstream'e taşınır).
 
-İlk açılış ~40–90 saniye sürebilir (runner başlangıcı + sağlayıcı aramaları). Aynı bölüm ikinci kez
-açıldığında kaynak önbellekten gelir ve anında oynar.
+İlk açılış ~40–70 saniye sürebilir (runner başlangıcı + sağlayıcı aramaları + extractor'lar). Aynı
+bölüm ikinci kez açıldığında kaynak önbellekten gelir ve anında oynar.
 
 ## Kurulum (tek seferlik)
 
@@ -48,4 +52,7 @@ her turda çözmek hem saatlik kota hem de imza ömrü nedeniyle mümkün değil
   player_unconfigured` döner.
 - GitHub Actions dakika kotası (özel depolarda aylık 2000 dk) tükenirse yeni çözümleme yapılamaz;
   önbellekteki bölümler çalışmaya devam eder.
-- Hiçbir sağlayıcı o bölümü vermiyorsa önbellek yazılmaz ve oynatıcı "kaynak bulunamadı" gösterir.
+- Hiçbir sağlayıcı o bölümü vermiyorsa kısa ömürlü (10 dk) "kaynak yok" işareti yazılır ve oynatıcı
+  hemen "Türkçe altyazılı kaynak bulunamadı" gösterir.
+- Workflow herhangi bir adımda düşerse `--notify-failure` adımı aynı işareti bırakır; oynatıcı
+  dakikalarca beklemez.
