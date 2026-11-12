@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Copyright, ExternalLink, Scale } from "lucide-react";
+import { Copyright, ExternalLink, FileText, Scale, ShieldCheck } from "lucide-react";
 import { DmcaForm } from "@/components/legal/DmcaForm";
 import { LegalDocument } from "@/components/legal/LegalDocument";
 import { PageHeader, Panel } from "@/components/ui/kit";
@@ -9,6 +9,24 @@ export const metadata: Metadata = {
   title: "Telif Hakkı ve DMCA",
   description: "Telif hakkı içerik kaldırma talebi gönder.",
 };
+
+const HELP_ITEMS = [
+  {
+    icon: Scale,
+    title: "İnceleme süreci",
+    text: "Talepler yönetim ekibi tarafından incelenir; hatalı veya eksik bildirimler reddedilebilir.",
+  },
+  {
+    icon: Copyright,
+    title: "Platformun rolü",
+    text: "Platform yalnızca tanıtım amaçlı künye bilgisi barındırır; yayın akışı sunmaz.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Kişisel veriler",
+    text: "İletişim bilgilerin yalnızca talebi değerlendirmek için kullanılır, üçüncü taraflarla paylaşılmaz.",
+  },
+] as const;
 
 export default function DmcaPage() {
   return (
@@ -20,29 +38,34 @@ export default function DmcaPage() {
       />
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
-        <div className="flex min-w-0 flex-col gap-4">
-          <Panel className="p-4 sm:p-5">
-            <h2 className="font-display text-lg font-bold tracking-tight">Telif Hakkı Bildirim Formu</h2>
-            <p className="mt-0.5 text-sm text-muted">Formu eksiksiz doldur; talebin sıraya alınır.</p>
-            <div className="mt-4">
-              <DmcaForm />
+        <Panel className="min-w-0">
+          <div className="flex items-start gap-3 border-b border-line pb-3.5">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent" aria-hidden="true">
+              <FileText className="size-4" />
+            </span>
+            <div className="min-w-0">
+              <h2 className="font-display text-lg font-bold tracking-tight">Bildirim formu</h2>
+              <p className="mt-0.5 text-sm text-muted">Formu eksiksiz doldur; talebin sıraya alınır.</p>
             </div>
-          </Panel>
+          </div>
+          <div className="mt-4">
+            <DmcaForm />
+          </div>
+        </Panel>
 
-          <Panel padded={false} className="overflow-hidden">
-            <LegalDocument doc={COPYRIGHT} currentHref="/dmca" />
-          </Panel>
-        </div>
+        <aside className="flex min-w-0 flex-col gap-2.5" aria-label="Telif bilgileri">
+          {HELP_ITEMS.map((item) => (
+            <Panel key={item.title} className="flex items-start gap-2.5">
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent" aria-hidden="true">
+                <item.icon className="size-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold">{item.title}</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted">{item.text}</p>
+              </div>
+            </Panel>
+          ))}
 
-        <aside className="flex flex-col gap-2.5" aria-label="Telif bilgileri">
-          <Panel className="flex items-start gap-2.5 text-sm text-muted">
-            <Scale className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
-            <p>Talepler yönetim ekibi tarafından incelenir; hatalı bildirimler reddedilebilir.</p>
-          </Panel>
-          <Panel className="flex items-start gap-2.5 text-sm text-muted">
-            <Copyright className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
-            <p>Platform yalnızca tanıtım amaçlı künye bilgisi barındırır; yayın akışı sunmaz.</p>
-          </Panel>
           <a
             href="https://www.dmca.com/faq"
             target="_blank"
@@ -54,6 +77,10 @@ export default function DmcaPage() {
           </a>
         </aside>
       </div>
+
+      <section aria-label="Telif hakkı metni" className="border-t border-line pt-5">
+        <LegalDocument doc={COPYRIGHT} currentHref="/dmca" hideHeader />
+      </section>
     </div>
   );
 }

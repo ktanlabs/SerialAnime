@@ -133,7 +133,8 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
         ) : (
           <ul className="flex flex-col gap-1">
             {current.items.map((hit) => (
-              <li key={hit.key}>
+              // Sonuca dokununca arama katmanı kapanır: yön değişimi tek başına katmanı kapatmıyor.
+              <li key={hit.key} onClick={() => onOpenChange(false)}>
                 <SheetClose asChild>
                   <HitRow hit={hit} />
                 </SheetClose>

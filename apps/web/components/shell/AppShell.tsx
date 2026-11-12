@@ -131,7 +131,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      {chromeHidden ? null : <BottomNav />}
+      {chromeHidden ? null : <BottomNav signedIn={Boolean(session?.user)} />}
 
       <MegaMenu
         open={menuOpen}

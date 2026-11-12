@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
-import { BellRing, Link2, LockKeyhole, Palette, ShieldCheck, Sparkles, UserRound } from "lucide-react";
+import { BellRing, Link2, LockKeyhole, Palette, Play, ShieldCheck, Sparkles, UserRound } from "lucide-react";
 import { AppearanceSettings } from "@/components/settings/AppearanceSettings";
 import { AdultContentSetting } from "@/components/settings/AdultContentSetting";
 import { MalConnection } from "@/components/settings/MalConnection";
@@ -13,6 +13,9 @@ import { PasskeyManager } from "@/components/settings/PasskeyManager";
 import { PasswordChange } from "@/components/settings/PasswordChange";
 import { SessionManager } from "@/components/settings/SessionManager";
 import { WrappedVisibilityToggle } from "@/components/settings/WrappedVisibilityToggle";
+import { PlayerSettings } from "@/components/settings/PlayerSettings";
+import { SettingsShell } from "@/components/settings/SettingsShell";
+import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { PrivacyToggle } from "@/components/social/PrivacyToggle";
 import { ButtonLink, Callout, PageHeader, Panel } from "@/components/ui/kit";
 import { getMalLink } from "@/lib/integrations/mal-account";
@@ -61,7 +64,9 @@ function Section({
           {description ? <p className="mt-0.5 text-sm text-muted">{description}</p> : null}
         </div>
       </div>
-      <div className="mt-4">{children}</div>
+      <div className="mt-4">
+        <ErrorBoundary title={`${title} bölümü yüklenemedi`}>{children}</ErrorBoundary>
+      </div>
     </Panel>
   );
 }
@@ -87,6 +92,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
 
   const nav = [
     { id: "gorunum", label: "Görünüm", hint: "Tema ve yerleşim", icon: Palette },
+    { id: "oynatici", label: "Oynatıcı", hint: "Hız, sarma, intro", icon: Play },
     ...(user ? [{ id: "bildirimler", label: "Bildirimler", hint: "Ne zaman haber verilsin", icon: BellRing }] : []),
     { id: "gizlilik", label: "Gizlilik", hint: "Profil ve hassas içerik", icon: ShieldCheck },
     ...(user
@@ -119,31 +125,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
         </Callout>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
-        {/* Bölümler arası geçiş: mobilde yatay kaydırma, geniş ekranda yapışkan liste. */}
-        <nav
-          aria-label="Ayar bölümleri"
-          className="sticky top-[calc(var(--header-h)+env(safe-area-inset-top,0px))] z-20 -mx-4 border-b border-line bg-bg/85 px-4 py-2 backdrop-blur-md sm:-mx-5 sm:px-5 lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:py-0 lg:backdrop-blur-none"
-        >
-          <ul className="no-scrollbar flex gap-2 overflow-x-auto lg:sticky lg:top-[calc(var(--header-h)+1.25rem)] lg:flex-col lg:overflow-visible lg:rounded-[var(--radius-card)] lg:border lg:border-line lg:bg-surface lg:p-2 lg:shadow-sm">
-            {nav.map((item) => (
-              <li key={item.id} className="shrink-0 lg:shrink">
-                <a
-                  href={`#${item.id}`}
-                  className="flex h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-sm font-semibold text-muted transition-colors hover:border-accent/40 hover:text-accent lg:h-auto lg:items-start lg:gap-2.5 lg:rounded-[var(--radius-field)] lg:border-transparent lg:bg-transparent lg:px-2.5 lg:py-2"
-                >
-                  <item.icon className="size-3.5 lg:mt-0.5 lg:size-4" aria-hidden="true" />
-                  <span className="flex flex-col lg:min-w-0">
-                    <span>{item.label}</span>
-                    <span className="hidden text-xs font-normal text-muted lg:block">{item.hint}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div className="flex min-w-0 flex-col gap-4">
+      <SettingsShell sections={nav}>
           <Section
             id="gorunum"
             icon={Palette}
@@ -151,6 +133,15 @@ export default async function SettingsPage({ searchParams }: PageProps) {
             description="Tema, vurgu rengi ve yerleşim tercihlerin bu cihazda saklanır."
           >
             <AppearanceSettings />
+          </Section>
+
+          <Section
+            id="oynatici"
+            icon={Play}
+            title="Oynatıcı"
+            description="Varsayılan hız, sarma adımı ve intro davranışı."
+          >
+            <PlayerSettings />
           </Section>
 
           {user ? (
@@ -231,8 +222,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
               </p>
             </Section>
           )}
-        </div>
-      </div>
+      </SettingsShell>
     </div>
   );
 }

@@ -54,22 +54,35 @@ function TableOfContents({ sections }: { sections: LegalSection[] }) {
  * mobilde katlanır içindekiler ve tek kolon. Uzun metinler 68 karakter
  * satır uzunluğunda kalır, bölümler ince çizgiyle ayrılır.
  */
-export function LegalDocument({ doc, currentHref }: { doc: LegalDoc; currentHref: string }) {
+export function LegalDocument({
+  doc,
+  currentHref,
+  hideHeader = false,
+}: {
+  doc: LegalDoc;
+  currentHref: string;
+  /** Bir sayfada metin gömülü gösterilecekse başlık ve sekme şeridi atlanır. */
+  hideHeader?: boolean;
+}) {
   return (
-    <div className="flex flex-col gap-5 py-5">
-      <PageHeader
-        eyebrow="Yasal"
-        title={doc.title}
-        description={
-          <span className="inline-flex items-center gap-2">
-            <CalendarClock className="size-3.5 text-accent" aria-hidden="true" />
-            Son güncelleme: {LEGAL_LAST_UPDATED}
-          </span>
-        }
-        actions={<Badge tone="accent">{doc.sections.length} bölüm</Badge>}
-      />
+    <div className={hideHeader ? "flex flex-col gap-5" : "flex flex-col gap-5 py-5"}>
+      {hideHeader ? null : (
+        <>
+          <PageHeader
+            eyebrow="Yasal"
+            title={doc.title}
+            description={
+              <span className="inline-flex items-center gap-2">
+                <CalendarClock className="size-3.5 text-accent" aria-hidden="true" />
+                Son güncelleme: {LEGAL_LAST_UPDATED}
+              </span>
+            }
+            actions={<Badge tone="accent">{doc.sections.length} bölüm</Badge>}
+          />
 
-      <LegalTabs currentHref={currentHref} />
+          <LegalTabs currentHref={currentHref} />
+        </>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[16rem_1fr] lg:gap-10">
         <aside className="lg:sticky lg:top-24 lg:self-start">

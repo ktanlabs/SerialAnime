@@ -9,6 +9,7 @@ import {
   Loader2,
   Maximize,
   Minimize,
+  MonitorPlay,
   Music2,
   Pause,
   Play,
@@ -246,7 +247,7 @@ export function AnimePlayer({
   const [levelIndex, setLevelIndex] = useState(-1);
   const [levels, setLevels] = useState<{ index: number; label: string }[]>([]);
   const [activeSubtitle, setActiveSubtitle] = useState(-1);
-  const [menu, setMenu] = useState<null | "quality" | "subtitles" | "settings">(null);
+  const [menu, setMenu] = useState<null | "quality" | "subtitles" | "settings" | "sources">(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
 
@@ -918,6 +919,10 @@ export function AnimePlayer({
   const bufferedPercent = duration > 0 ? Math.min((buffered / duration) * 100, 100) : 0;
   const VolumeIcon = muted || volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
   const activeQuality = levelIndex === -1 ? "Otomatik" : (levels.find((level) => level.index === levelIndex)?.label ?? "Otomatik");
+  const activeSource = sources[sourceIndex] ?? null;
+  const healthySources = sources
+    .map((source, index) => ({ ...source, index }))
+    .filter((source) => !badSources.includes(source.index));
   const subtitleOptions = [
     ...subtitles.map((subtitle) => ({ label: subtitle.label, lang: subtitle.lang })),
     ...embeddedSubs.map((track) => ({ label: track.label, lang: track.lang })),
@@ -1072,6 +1077,33 @@ export function AnimePlayer({
       {/* Ayar menüleri */}
       {menu ? (
         <button type="button" className="absolute inset-0 z-20 cursor-default" onClick={() => setMenu(null)} aria-label="Menüyü kapat" />
+      ) : null}
+
+      {menu === "sources" ? (
+        <div className="absolute bottom-16 right-3 z-30 w-56 overflow-hidden rounded-xl border border-white/15 bg-black/90 p-1 text-white shadow-lg backdrop-blur">
+          <p className="px-3 py-1.5 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">Kaynak</p>
+          {healthySources.length === 0 ? (
+            <p className="px-3 py-2 text-xs text-white/50">Kaynak bulunamadı.</p>
+          ) : (
+            healthySources.map((source) => (
+              <button
+                key={source.index}
+                type="button"
+                onClick={() => {
+                  setSourceIndex(source.index);
+                  setMenu(null);
+                }}
+                className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10"
+              >
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate font-semibold">{source.server ?? `Kaynak ${source.index + 1}`}</span>
+                  <span className="text-[0.68rem] text-white/55">{source.quality ?? "kalite bilinmiyor"}</span>
+                </span>
+                {source.index === sourceIndex ? <Check className="size-4 shrink-0 text-accent" aria-hidden="true" /> : null}
+              </button>
+            ))
+          )}
+        </div>
       ) : null}
 
       {menu === "quality" ? (
@@ -1316,6 +1348,19 @@ export function AnimePlayer({
               className={BTN}
             >
               <Gauge className="size-4.5" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMenu(menu === "sources" ? null : "sources")}
+              aria-label={`Kaynak: ${activeSource?.server ?? "bilinmiyor"}${activeSource?.quality ? ` ${activeSource.quality}` : ""}`}
+              aria-pressed={menu === "sources"}
+              className="flex h-10 shrink-0 items-center gap-1.5 rounded-full px-2 text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:bg-white/25 sm:h-9"
+            >
+              <MonitorPlay className="size-4.5" aria-hidden="true" />
+              <span className="hidden max-w-[6.5rem] truncate text-[0.7rem] font-semibold text-white/85 sm:inline">
+                {activeSource?.server ?? "Kaynak"}
+              </span>
             </button>
 
             <button
