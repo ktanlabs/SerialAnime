@@ -7,6 +7,7 @@ import {
   Check,
   Loader2,
   Maximize,
+  MonitorPlay,
   Minimize,
   Pause,
   Play,
@@ -787,6 +788,27 @@ export function AnimePlayer({
           <VolumeX className="size-3.5" aria-hidden="true" />
           Sesi aç
         </button>
+      ) : null}
+
+      {/* Kaynak seçici: bir kaynak açılıp "video silindi" derse elle diğerine geçilebilsin. */}
+      {phase === "ready" && sources.length > 1 ? (
+        <div className="absolute left-3 top-3 z-30 flex items-center gap-1 rounded-full bg-black/65 p-1 text-white backdrop-blur">
+          <MonitorPlay className="ml-1 size-4 text-white/60" aria-hidden="true" />
+          {sources.map((source, index) => (
+            <button
+              key={`${source.server ?? "kaynak"}-${index}`}
+              type="button"
+              onClick={() => setSourceIndex(index)}
+              aria-pressed={index === sourceIndex}
+              title={`${source.server ?? "Kaynak"}${source.quality ? ` · ${source.quality}` : ""}`}
+              className={`rounded-full px-2.5 py-1 text-[0.7rem] font-bold transition-colors ${
+                index === sourceIndex ? "bg-white text-black" : "text-white/75 hover:bg-white/15"
+              }`}
+            >
+              {source.quality ?? index + 1}
+            </button>
+          ))}
+        </div>
       ) : null}
 
       {/* Kontrol çubuğu */}
