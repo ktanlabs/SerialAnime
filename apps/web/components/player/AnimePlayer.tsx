@@ -733,6 +733,9 @@ export function AnimePlayer({
   const handleSurfaceTap = useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
       if (phase !== "ready" || !started) return;
+      // Düğme, bağlantı ve menülere dokunuşlar kendi işini görür.
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("button, a, input")) return;
       const shell = shellRef.current;
       if (!shell) return;
       const rect = shell.getBoundingClientRect();
@@ -928,6 +931,7 @@ export function AnimePlayer({
       tabIndex={0}
       onKeyDown={handleKeyDown}
       onPointerMove={handleHover}
+      onPointerUp={handleSurfaceTap}
       onPointerDown={() => {
         visibleAtTapRef.current = controlsVisible;
       }}
@@ -975,9 +979,6 @@ export function AnimePlayer({
           <track key={subtitle.url} kind="subtitles" src={subtitle.url} srcLang={subtitle.lang} label={subtitle.label} />
         ))}
       </video>
-
-      {/* Dokunma yüzeyi: tek dokunuş kontrolleri açar/kapatır, çift dokunuş sarar. */}
-      <div className="absolute inset-0 z-10" onPointerUp={handleSurfaceTap} aria-hidden="true" />
 
       {/* Çift dokunuş geri bildirimi */}
       {seekFlash ? (
@@ -1229,7 +1230,7 @@ export function AnimePlayer({
 
       {/* Kontrol çubuğu */}
       <div
-        className={`absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/95 via-black/65 to-transparent px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-14 transition-opacity duration-200 sm:px-4 sm:pb-3 ${
+        className={`absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/95 via-black/65 to-transparent px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-12 transition-opacity duration-200 sm:px-4 sm:pb-3 ${
           controlled ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
         onPointerEnter={keepControls}
