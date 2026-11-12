@@ -196,12 +196,21 @@ def resolve() -> dict | None:
     return None
 
 
-def post(payload: dict) -> int:
+def callback_url() -> str:
+    """`APP_URL` sonunda `/` olabiliyor: çift slash Next.js'te 308 yönlendirmesine yol açıyor."""
+    raw = os.environ.get("CALLBACK_URL", "").strip()
+    parts = urllib.parse.urlsplit(raw)
+    path = re.sub(r"/{2,}", "/", parts.path)
+    return urllib.parse.urlunsplit((parts.scheme, parts.netloc, path, parts.query, parts.fragment))
+
+
+def post(payload: dict, url: str | None = None, hops: int = 0) -> int:
+    target = url or callback_url()
     body = json.dumps(payload).encode()
     secret = os.environ["PLAYER_SECRET"].encode()
     signature = hmac.new(secret, body, hashlib.sha256).hexdigest()
     request = urllib.request.Request(
-        os.environ["CALLBACK_URL"],
+        target,
         data=body,
         method="POST",
         headers={"content-type": "application/json", "x-bridge-signature": signature},
@@ -210,13 +219,18 @@ def post(payload: dict) -> int:
         with urllib.request.urlopen(request, timeout=30) as response:
             return response.status
     except urllib.error.HTTPError as error:
+        # urllib POST'ta 308/307'yi kendiliğinden takip etmiyor; yönlendirmeyi elle izliyoruz.
+        location = error.headers.get("location") if error.headers else None
+        if error.code in (301, 302, 307, 308) and location and hops < 2:
+            log(f"yönlendirme ({error.code}) → {location}")
+            return post(payload, urllib.parse.urljoin(target, location), hops + 1)
         detail = error.read().decode("utf-8", "replace")[:200]
         log(f"siteye gönderilemedi (http {error.code}): {detail}")
         if error.code == 403:
             log("PLAYER_SECRET iki tarafta farklı: Vercel ortam değişkeni ile depo gizli anahtarı aynı olmalı.")
         return error.code
     except Exception as error:  # ağ hatası
-        log(f"siteye bağlanılamadı ({os.environ.get('CALLBACK_URL', '')}): {error}")
+        log(f"siteye bağlanılamadı ({target}): {error}")
         return 0
 
 
