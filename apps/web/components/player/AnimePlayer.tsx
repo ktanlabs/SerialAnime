@@ -690,6 +690,18 @@ export function AnimePlayer({
         </div>
       ) : null}
 
+      {/* Tarayıcı sesli otomatik oynatmayı engellediğinde video sessiz başlar; fark edilsin. */}
+      {phase === "ready" && started && muted ? (
+        <button
+          type="button"
+          onClick={toggleMute}
+          className="absolute right-2.5 top-2.5 z-30 inline-flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur transition-colors hover:bg-black/85"
+        >
+          <VolumeX className="size-3.5" aria-hidden="true" />
+          Sesi aç
+        </button>
+      ) : null}
+
       {/* Kontrol çubuğu */}
       <div
         className={`absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/90 via-black/50 to-transparent px-2.5 pb-2 pt-10 transition-opacity duration-200 sm:px-4 sm:pb-3 ${
