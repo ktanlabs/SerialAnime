@@ -67,11 +67,11 @@ async function fetchAniSkip(malId: number, episode: number): Promise<{ start: nu
   }
 }
 
-async function getJson(url: string): Promise<unknown | null> {
+async function getJson(url: string, timeoutMs = FETCH_TIMEOUT_MS): Promise<unknown | null> {
   try {
     const response = await fetch(url, {
       headers: { accept: "application/json", "user-agent": "serialanime-player" },
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
       cache: "no-store",
     });
     if (!response.ok) return null;
@@ -120,10 +120,15 @@ function firstOpeningFromAnimeThemes(anime: AnimeThemesAnime | undefined): strin
 }
 
 async function themeFromJikan(malId: number): Promise<string | null> {
-  const data = (await getJson(`https://api.jikan.moe/v4/anime/${malId}/themes`)) as
-    | { data?: { openings?: unknown } }
-    | null;
-  return firstTheme(data?.data?.openings);
+  // Jikan yavaş yanıt veriyor: 10 sn tanınıyor, bir kez de yeniden deneniyor.
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const data = (await getJson(`https://api.jikan.moe/v4/anime/${malId}/themes`, 10_000)) as
+      | { data?: { openings?: unknown } }
+      | null;
+    const theme = firstTheme(data?.data?.openings);
+    if (theme) return theme;
+  }
+  return null;
 }
 
 async function themeFromJikanLegacy(malId: number): Promise<string | null> {
@@ -157,16 +162,26 @@ async function themeFromAnimeThemesSearch(titles: string[]): Promise<string | nu
   return null;
 }
 
+interface ThemeTrace {
+  step: string;
+  theme: string | null;
+}
+
 /** Sırayla denenir; ilk bulunan şarkı döner. Hepsi anahtarsız servisler. */
-async function fetchOpeningTheme(malId: number, titles: string[]): Promise<string | null> {
-  const attempts: (() => Promise<string | null>)[] = [
-    () => themeFromJikan(malId),
-    () => themeFromJikanLegacy(malId),
-    () => themeFromAnimeThemesMal(malId),
-    () => themeFromAnimeThemesSearch(titles),
+async function fetchOpeningTheme(
+  malId: number,
+  titles: string[],
+  trace?: ThemeTrace[],
+): Promise<string | null> {
+  const steps: { step: string; run: () => Promise<string | null> }[] = [
+    { step: "jikan-themes", run: () => themeFromJikan(malId) },
+    { step: "jikan-legacy", run: () => themeFromJikanLegacy(malId) },
+    { step: "animethemes-mal", run: () => themeFromAnimeThemesMal(malId) },
+    { step: "animethemes-search", run: () => themeFromAnimeThemesSearch(titles) },
   ];
-  for (const attempt of attempts) {
-    const theme = await attempt().catch(() => null);
+  for (const { step, run } of steps) {
+    const theme = await run().catch(() => null);
+    trace?.push({ step, theme });
     if (theme) return theme;
   }
   return null;
@@ -178,9 +193,10 @@ export async function GET(request: Request) {
   const episode = parsePositiveInt(url.searchParams.get("episode"), 5000);
   if (animeId === null || episode === null) return introResponse({ intro: null, song: null });
 
+  const debug = url.searchParams.get("debug") === "1";
   const key = `${animeId}:${episode}`;
   const hit = cache.get(key);
-  if (hit && Date.now() - hit.at < CACHE_TTL_MS) return introResponse(hit.value);
+  if (!debug && hit && Date.now() - hit.at < CACHE_TTL_MS) return introResponse(hit.value);
 
   const rows = await db
     .select({
@@ -205,7 +221,11 @@ export async function GET(request: Request) {
     (title): title is string => typeof title === "string" && title.trim() !== "",
   );
 
-  const [intro, theme] = await Promise.all([fetchAniSkip(malId, episode), fetchOpeningTheme(malId, titles)]);
+  const trace: ThemeTrace[] = [];
+  const [intro, theme] = await Promise.all([
+    fetchAniSkip(malId, episode),
+    fetchOpeningTheme(malId, titles, debug ? trace : undefined),
+  ]);
   const value: IntroPayload = {
     intro,
     song: theme ? { title: theme, spotifyUrl: spotifyUrl(theme) } : null,
@@ -213,5 +233,8 @@ export async function GET(request: Request) {
   // Eksik veri daha kısa süre önbelleklenir; tam veri 6 saat kalır.
   const ttl = value.song && value.intro ? CACHE_TTL_MS : MISS_TTL_MS;
   cache.set(key, { at: Date.now() - (CACHE_TTL_MS - ttl), value });
+  if (debug) {
+    return NextResponse.json({ ...value, malId, titles, trace }, { headers: { "Cache-Control": "no-store" } });
+  }
   return introResponse(value);
 }
