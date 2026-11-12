@@ -27,6 +27,20 @@ sonuçlar (`[GerDub]`, `[EngSub]` gibi) elenir.
 İlk açılış ~40–70 saniye sürebilir (runner başlangıcı + sağlayıcı aramaları + extractor'lar). Aynı
 bölüm ikinci kez açıldığında kaynak önbellekten gelir ve anında oynar.
 
+## Oynatıcı özellikleri
+
+- **Kaynak seçici:** sol üstteki düğmelerle elle kaynak değiştirilir. Oynatılamayan (ağ hatası,
+  "video silindi") ve 6 saniyeden kısa yer tutucu kaynaklar işaretlenir: seçicide görünmez, oynatıcı
+  otomatik olarak sıradakine geçer ve kaynak `POST /api/player/report` ile sunucudaki önbellekten de
+  düşürülür (başka kullanıcılar da görmesin).
+- **İntro atlama:** `GET /api/player/intro` AniSkip'ten intro aralığını, Jikan/AnimeThemes'ten intro
+  şarkısını getirir. Aralıkta "İntroyu atla" düğmesi çıkar; şarkı varsa Spotify'da açılır. Oynatıcı
+  ayarlarından otomatik atlama açılabilir.
+- **Sarma ve hız:** ileri/geri adımı varsayılan 5 sn (3–30 sn arası seçilir), oynatma hızı
+  0.75x–2x arası; ikisi de tarayıcıda hatırlanır.
+- **Altyazı:** akışa gömülü HLS altyazı izleri menüde listelenir. Animeye özel harici altyazı
+  servisi (ör. OpenSubtitles) API anahtarı gerektirdiği için bağlı değil.
+
 ## Kurulum (tek seferlik)
 
 1. **Vercel → Settings → Environment Variables**
