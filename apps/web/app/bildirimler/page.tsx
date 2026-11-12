@@ -1,16 +1,34 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AtSign, Bell, BellOff, Heart, MessageCircle, Repeat2, UserCheck, UserPlus } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import {
+  AtSign,
+  Bell,
+  BellOff,
+  BellRing,
+  Heart,
+  MessageCircle,
+  Repeat2,
+  Settings2,
+  UserCheck,
+  UserPlus,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import { summarizeActors } from "@serialanime/shared";
 import { LocalTime } from "@/components/calendar/LocalTime";
-import { Badge, ButtonLink, EmptyState, PageHeader, SectionHeader } from "@/components/ui/kit";
+import { ButtonLink, EmptyState, PageHeader, Panel, SectionHeader } from "@/components/ui/kit";
+import { SignedOutCard } from "@/components/ui/SignedOutCard";
 import { listNotifications, markAllNotificationsRead } from "@/lib/community/notifications";
 import { notificationText } from "@/lib/community/notification-text";
 import { getSessionUser } from "@/lib/auth/viewer";
+import { cn } from "@/lib/core/cn";
 
 export const metadata: Metadata = { title: "Bildirimler", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
+
+interface PageProps {
+  searchParams: Promise<{ tur?: string }>;
+}
 
 type Group = Awaited<ReturnType<typeof listNotifications>>[number];
 
@@ -30,12 +48,19 @@ const TONE_STYLES = {
   danger: "bg-danger/12 text-danger",
 } as const;
 
+const FILTERS = [
+  { id: "all", label: "Tümü", icon: Bell, types: null },
+  { id: "etkilesim", label: "Etkileşim", icon: Heart, types: ["like", "reply", "repost"] },
+  { id: "bahsetme", label: "Bahsetme", icon: AtSign, types: ["mention"] },
+  { id: "takip", label: "Takip", icon: Users, types: ["follow", "follow_accept", "follow_request"] },
+] as const;
+
 function hrefFor(group: Group): string {
   if (group.targetType === "post" && group.targetId) return `/topluluk/gonderi/${group.targetId}`;
   if ((group.type === "follow" || group.type === "follow_accept") && group.actors[0]?.username) {
     return `/u/${group.actors[0].username}`;
   }
-  if (group.type === "follow_request") return "/ayarlar";
+  if (group.type === "follow_request") return "/ayarlar?bolum=gizlilik";
   return "#";
 }
 
@@ -61,17 +86,24 @@ function groupByDay(groups: Group[]): Array<{ label: string; items: Group[] }> {
   return Array.from(buckets, ([label, items]) => ({ label, items }));
 }
 
-export default async function NotificationsPage() {
+export default async function NotificationsPage({ searchParams }: PageProps) {
+  const { tur } = await searchParams;
   const user = await getSessionUser();
+
   if (!user) {
     return (
       <div className="flex flex-col gap-5 py-5">
         <PageHeader eyebrow="Hesap" title="Bildirimler" />
-        <EmptyState
+        <SignedOutCard
           icon={BellOff}
-          title="Bildirimlerini görmek için giriş yap"
-          description="Beğeniler, yanıtlar ve takip istekleri burada toplanır."
-          action={<ButtonLink href="/giris">Giriş yap</ButtonLink>}
+          title="Bildirimler için giriş yap"
+          description="Beğeniler, yanıtlar, bahsetmeler ve takipler tek akışta toplanır."
+          bullets={[
+            "Biri gönderini beğendiğinde ya da yanıtladığında anında haberin olur.",
+            "Takip isteklerini ve yeni takipçilerini buradan görürsün.",
+            "Hangi türde bildirim alacağını tek tek kapatabilirsin.",
+          ]}
+          next="/bildirimler"
         />
       </div>
     );
@@ -80,16 +112,19 @@ export default async function NotificationsPage() {
   const groups = await listNotifications(user.id);
   await markAllNotificationsRead(user.id); // sayfayı açmak, tümünü okundu sayar
   const unread = groups.filter((group) => !group.read).length;
-  const days = groupByDay(groups);
+
+  const active = FILTERS.find((item) => item.id === tur) ?? FILTERS[0];
+  const filtered = active.types ? groups.filter((group) => (active.types as readonly string[]).includes(group.type)) : groups;
+  const days = groupByDay(filtered);
 
   return (
     <div className="flex flex-col gap-5 py-5">
       <PageHeader
         eyebrow="Hesap"
         title="Bildirimler"
-        description="Beğeniler, yanıtlar, alıntılar ve takipler — güne göre."
+        description="Beğeniler, yanıtlar, bahsetmeler ve takipler — güne göre gruplanmış."
         actions={
-          <ButtonLink href="/ayarlar#bildirimler" variant="secondary" size="sm">
+          <ButtonLink href="/ayarlar?bolum=bildirimler" variant="secondary" size="sm" icon={Settings2}>
             Tercihler
           </ButtonLink>
         }
@@ -107,48 +142,131 @@ export default async function NotificationsPage() {
           }
         />
       ) : (
-        <div className="flex flex-col gap-5">
-          {unread > 0 ? (
-            <p className="text-xs font-semibold text-muted">
-              <Badge tone="accent">{unread} yeni</Badge> <span className="ml-1">bu sayfayı açınca okundu sayıldı.</span>
-            </p>
-          ) : null}
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
+          <div className="flex min-w-0 flex-col gap-4">
+            {/* Süzgeç */}
+            <div className="rail -mx-4 gap-2 px-4 sm:-mx-5 sm:px-5">
+              {FILTERS.map((item) => {
+                const Icon = item.icon;
+                const count = item.types
+                  ? groups.filter((group) => (item.types as readonly string[]).includes(group.type)).length
+                  : groups.length;
+                const selected = active.id === item.id;
+                return (
+                  <Link
+                    key={item.id}
+                    href={item.id === "all" ? "/bildirimler" : `/bildirimler?tur=${item.id}`}
+                    aria-current={selected ? "page" : undefined}
+                    className={cn(
+                      "flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors",
+                      selected ? "bg-accent text-accent-fg shadow-sm" : "border border-line bg-surface text-muted hover:text-fg",
+                    )}
+                  >
+                    <Icon className="size-3.5" aria-hidden="true" />
+                    {item.label}
+                    <span className="tabular-nums opacity-70">{count}</span>
+                  </Link>
+                );
+              })}
+            </div>
 
-          {days.map((day) => (
-            <section key={day.label} aria-label={day.label} className="flex flex-col gap-2">
-              <SectionHeader title={day.label} />
-              <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-sm">
-                {day.items.map((group) => {
-                  const meta = TYPES[group.type] ?? { icon: Bell, tone: "accent" as const };
-                  const Icon = meta.icon;
-                  return (
-                    <li key={group.id}>
-                      <Link
-                        href={hrefFor(group)}
-                        className="flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-surface-2/70"
-                      >
-                        <span
-                          className={`grid size-9 shrink-0 place-items-center rounded-full ${TONE_STYLES[meta.tone]}`}
-                          aria-hidden="true"
+            {unread > 0 ? (
+              <p className="flex items-center gap-2 rounded-xl border border-accent/30 bg-accent-soft px-3.5 py-2.5 text-sm text-accent">
+                <BellRing className="size-4 shrink-0" aria-hidden="true" />
+                <span className="font-semibold">{unread} yeni bildirim</span>
+                <span className="text-xs opacity-80">bu sayfayı açınca okundu sayıldı.</span>
+              </p>
+            ) : null}
+
+            {filtered.length === 0 ? (
+              <p className="rounded-[var(--radius-card)] border border-dashed border-line px-4 py-8 text-center text-sm text-muted">
+                Bu türde bildirim yok.
+              </p>
+            ) : null}
+
+            {days.map((day) => (
+              <section key={day.label} aria-label={day.label} className="flex flex-col gap-2">
+                <div className="flex items-baseline justify-between gap-2">
+                  <h2 className="font-display text-base font-bold tracking-tight">{day.label}</h2>
+                  <p className="text-xs tabular-nums text-muted">{day.items.length} bildirim</p>
+                </div>
+                <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-sm">
+                  {day.items.map((group) => {
+                    const meta = TYPES[group.type] ?? { icon: Bell, tone: "accent" as const };
+                    const Icon = meta.icon;
+                    const username = group.actors[0]?.username;
+                    const initial = (username ?? "?").slice(0, 1).toLocaleUpperCase("tr");
+                    return (
+                      <li key={group.id}>
+                        <Link
+                          href={hrefFor(group)}
+                          className={cn(
+                            "flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-surface-2/70",
+                            !group.read && "bg-accent-soft/40",
+                          )}
                         >
-                          <Icon className="size-4" />
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-sm leading-snug">
-                            <span className="font-semibold">{summarizeActors(group)}</span> {notificationText(group.type)}
-                          </p>
-                          <p className="mt-0.5 text-xs text-muted">
-                            <LocalTime iso={group.createdAt} mode="datetime" />
-                          </p>
-                        </div>
-                        {!group.read ? <span className="mt-2 size-2 shrink-0 rounded-full bg-accent" aria-hidden="true" /> : null}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ))}
+                          <span className="relative shrink-0" aria-hidden="true">
+                            <span className="grid size-10 place-items-center rounded-full bg-surface-2 font-display text-sm font-bold text-fg">
+                              {initial}
+                            </span>
+                            <span
+                              className={cn(
+                                "absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-full ring-2 ring-surface",
+                                TONE_STYLES[meta.tone],
+                              )}
+                            >
+                              <Icon className="size-3" />
+                            </span>
+                          </span>
+
+                          <span className="min-w-0 flex-1">
+                            <span className="block break-words text-sm leading-snug">
+                              <span className="font-semibold">{summarizeActors(group)}</span> {notificationText(group.type)}
+                            </span>
+                            <span className="mt-1 block text-xs text-muted">
+                              <LocalTime iso={group.createdAt} mode="datetime" />
+                            </span>
+                          </span>
+
+                          {!group.read ? (
+                            <span className="mt-2 size-2 shrink-0 rounded-full bg-accent" aria-label="Okunmadı" />
+                          ) : null}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
+          </div>
+
+          <aside className="flex flex-col gap-3" aria-label="Bildirim kısayolları">
+            <Panel className="flex flex-col gap-3">
+              <SectionHeader title="Bildirim ayarları" eyebrow="Tercihler" />
+              <p className="text-sm leading-relaxed text-muted">
+                Hangi türde bildirim alacağını, sessiz saatleri ve e-posta özetini ayarlardan yönetebilirsin.
+              </p>
+              <ButtonLink href="/ayarlar?bolum=bildirimler" variant="secondary" size="sm" icon={Settings2}>
+                Tercihleri aç
+              </ButtonLink>
+            </Panel>
+
+            <Panel className="flex flex-col gap-2">
+              <SectionHeader title="Topluluk" eyebrow="Keşfet" />
+              <Link href="/topluluk" className="text-sm font-semibold text-accent hover:underline">
+                Akışa git
+              </Link>
+              <Link href="/takvim" className="text-sm font-semibold text-accent hover:underline">
+                Yayın takvimi
+              </Link>
+              <Link
+                href={`/u/${user.username ?? user.id}`}
+                className="text-sm font-semibold text-accent hover:underline"
+              >
+                Herkese açık profilim
+              </Link>
+            </Panel>
+          </aside>
         </div>
       )}
     </div>

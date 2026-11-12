@@ -1,13 +1,27 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Bell, ChevronRight, ExternalLink, ListVideo, MessageSquare, Palette, Sparkles, Trophy, UserPlus } from "lucide-react";
+import {
+  Bell,
+  CalendarDays,
+  ChevronRight,
+  Compass,
+  ExternalLink,
+  ListVideo,
+  MessageSquare,
+  MessagesSquare,
+  Palette,
+  Sparkles,
+  Trophy,
+  UserPlus,
+} from "lucide-react";
 import { LIST_VISIBILITY_LABELS, buildIdSlug, getMarketItem, type ListVisibility } from "@serialanime/shared";
 import { AccountCard } from "@/components/profile/AccountCard";
 import { ProfileHero } from "@/components/profile/ProfileHero";
 import { BadgeShelf } from "@/components/gamification/BadgeShelf";
 import { LevelBar } from "@/components/gamification/LevelBar";
 import { ButtonLink, EmptyState, Panel, SectionHeader } from "@/components/ui/kit";
+import { SignedOutCard } from "@/components/ui/SignedOutCard";
 import { RowListSkeleton } from "@/components/ui/skeleton";
 import { getSessionUser } from "@/lib/auth/viewer";
 import { listMyLists } from "@/lib/library/lists";
@@ -70,12 +84,15 @@ async function MyLists({ userId }: { userId: string }) {
 }
 
 const SHORTCUTS = [
-  { href: "/bildirimler", label: "Bildirimler", hint: "Beğeni, yanıt ve takipler", icon: Bell },
-  { href: "/mesajlar", label: "Mesajlar", hint: "Uçtan uca şifreli sohbetler", icon: MessageSquare },
-  { href: "/wrapped", label: "Wrapped", hint: "Geçen ayın özeti", icon: Sparkles },
-  { href: "/gorevler", label: "Görevler", hint: "XP ve Sakura kazan", icon: Trophy },
-  { href: "/market", label: "Market", hint: "Çerçeve, kapak, isim efekti", icon: Palette },
-  { href: "/davet", label: "Arkadaşını davet et", hint: "İkiniz de Sakura kazanın", icon: UserPlus },
+  { href: "/bildirimler", label: "Bildirimler", hint: "Beğeni, yanıt ve takipler", icon: Bell, requiresAuth: true },
+  { href: "/mesajlar", label: "Mesajlar", hint: "Uçtan uca şifreli sohbetler", icon: MessageSquare, requiresAuth: true },
+  { href: "/wrapped", label: "Wrapped", hint: "Geçen ayın özeti", icon: Sparkles, requiresAuth: true },
+  { href: "/gorevler", label: "Görevler", hint: "XP ve Sakura kazan", icon: Trophy, requiresAuth: true },
+  { href: "/market", label: "Market", hint: "Çerçeve, kapak, isim efekti", icon: Palette, requiresAuth: true },
+  { href: "/davet", label: "Arkadaşını davet et", hint: "İkiniz de Sakura kazanın", icon: UserPlus, requiresAuth: true },
+  { href: "/anime", label: "Anime kataloğu", hint: "Tüm seriler ve bölümler", icon: Compass, requiresAuth: false },
+  { href: "/takvim", label: "Yayın takvimi", hint: "Bu haftanın bölümleri", icon: CalendarDays, requiresAuth: false },
+  { href: "/topluluk", label: "Topluluk", hint: "Gönderiler ve tartışmalar", icon: MessagesSquare, requiresAuth: false },
 ] as const;
 
 const SLOT_LABELS: Record<string, string> = {
@@ -117,25 +134,17 @@ export default async function ProfilePage() {
           isPrivate={user.isPrivate}
         />
       ) : (
-        <Panel className="flex flex-col gap-4 sm:flex-row sm:items-center">
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-accent-soft text-accent" aria-hidden="true">
-            <Sparkles className="size-5" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <h1 className="font-display text-xl font-bold tracking-tight">SerialAnime&apos;ye katıl</h1>
-            <p className="mt-1 text-sm text-muted">
-              Animeni takip et, listeler oluştur, rozet topla ve toplulukla tartış.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <ButtonLink href="/kayit" size="sm">
-              Hesap oluştur
-            </ButtonLink>
-            <ButtonLink href="/giris" size="sm" variant="secondary">
-              Giriş yap
-            </ButtonLink>
-          </div>
-        </Panel>
+        <SignedOutCard
+          icon={Sparkles}
+          title="SerialAnime'ye katıl"
+          description="İzlediklerini takip et, liste oluştur, rozet topla ve toplulukla tartış."
+          bullets={[
+            "Kaldığın bölümden devam et, izleme geçmişin cihazlar arasında eşitlenir.",
+            "Görevleri tamamla, XP ve Sakura kazan; profiline çerçeve ve kapak ekle.",
+            "Gönderi, yorum ve mesajlarla topluluğa katıl.",
+          ]}
+          next="/profil"
+        />
       )}
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
@@ -222,7 +231,7 @@ export default async function ProfilePage() {
           <div className="flex flex-col gap-2">
             <p className="eyebrow px-1">Hızlı erişim</p>
             <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
-              {SHORTCUTS.map((item) => (
+              {(user ? SHORTCUTS : SHORTCUTS.filter((item) => !item.requiresAuth)).map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Flame, Gift, Target } from "lucide-react";
+import { CalendarDays, Check, Rocket, Sparkles, Sun, Target, Trophy, type LucideIcon } from "lucide-react";
 import { formatXp, type QuestKind } from "@serialanime/shared";
 import { Badge, Callout, Panel } from "@/components/ui/kit";
 import { cn } from "@/lib/core/cn";
@@ -18,28 +18,20 @@ interface QuestItem {
   rewardCredits: number;
 }
 
-const KIND_LABELS: Record<QuestKind, string> = {
-  onboarding: "Başlangıç",
-  daily: "Günlük",
-  weekly: "Haftalık",
-  seasonal: "Sezonluk",
+const KIND_META: Record<QuestKind, { label: string; hint: string; icon: LucideIcon }> = {
+  onboarding: { label: "Başlangıç", hint: "Bir kez tamamlanır", icon: Rocket },
+  daily: { label: "Günlük", hint: "Her gün sıfırlanır", icon: Sun },
+  weekly: { label: "Haftalık", hint: "Pazartesi yenilenir", icon: CalendarDays },
+  seasonal: { label: "Sezonluk", hint: "Sezon boyunca geçerli", icon: Trophy },
 };
 
-const KIND_HINTS: Record<QuestKind, string> = {
-  onboarding: "Bir kez tamamlanır, hesabını açarken yol gösterir.",
-  daily: "Her gün sıfırlanır — günü kaçırmamak için seri yap.",
-  weekly: "Hafta başında yenilenir, daha büyük ödül verir.",
-  seasonal: "Sezon boyunca geçerli uzun soluklu hedefler.",
-};
+const KIND_ORDER: QuestKind[] = ["daily", "weekly", "seasonal", "onboarding"];
 
 type LoadState = { status: "loading" } | { status: "error" } | { status: "ready"; quests: QuestItem[] };
 
 const FILTERS: { id: QuestKind | "all"; label: string }[] = [
   { id: "all", label: "Tümü" },
-  { id: "daily", label: "Günlük" },
-  { id: "weekly", label: "Haftalık" },
-  { id: "seasonal", label: "Sezonluk" },
-  { id: "onboarding", label: "Başlangıç" },
+  ...KIND_ORDER.map((kind) => ({ id: kind, label: KIND_META[kind].label })),
 ];
 
 export function QuestList() {
@@ -57,86 +49,98 @@ export function QuestList() {
   }, []);
 
   if (state.status === "loading") {
-    return <div className="h-40 animate-pulse rounded-[var(--radius-card)] bg-surface-2" role="status" aria-label="Görevler yükleniyor" />;
+    return (
+      <div className="flex flex-col gap-3" role="status" aria-label="Görevler yükleniyor">
+        <div className="h-40 animate-pulse rounded-[var(--radius-card)] bg-surface-2" />
+        <div className="grid gap-3 sm:grid-cols-2">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <div key={index} className="h-36 animate-pulse rounded-[var(--radius-card)] bg-surface-2" />
+          ))}
+        </div>
+      </div>
+    );
   }
+
   if (state.status === "error") {
     return <Callout tone="danger">Görevler yüklenemedi. Sayfayı yenileyip tekrar dene.</Callout>;
   }
 
-  const visible = filter === "all" ? state.quests : state.quests.filter((quest) => quest.kind === filter);
-  const groups: QuestKind[] = ["daily", "weekly", "seasonal", "onboarding"];
-  const completed = state.quests.filter((quest) => quest.completed);
+  const quests = state.quests;
+  const completed = quests.filter((quest) => quest.completed);
+  const active = quests.filter((quest) => !quest.completed);
   const totalXp = completed.reduce((sum, quest) => sum + quest.rewardXp, 0);
   const totalCredits = completed.reduce((sum, quest) => sum + quest.rewardCredits, 0);
-  const overallPercent = state.quests.length === 0 ? 0 : Math.round((completed.length / state.quests.length) * 100);
-  const active = state.quests.filter((quest) => !quest.completed);
+  const overallPercent = quests.length === 0 ? 0 : Math.round((completed.length / quests.length) * 100);
+  const visible = filter === "all" ? quests : quests.filter((quest) => quest.kind === filter);
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="grid grid-cols-3 gap-2.5">
-        <Panel padded={false} className="p-3.5 text-center sm:p-4">
-          <span className="mx-auto grid size-8 place-items-center rounded-full bg-accent-soft text-accent" aria-hidden="true">
-            <Target className="size-4" />
-          </span>
-          <p className="mt-2 font-display text-xl font-bold tabular-nums">
-            {completed.length}
-            <span className="text-sm font-semibold text-muted">/{state.quests.length}</span>
-          </p>
-          <p className="text-xs text-muted">tamamlandı</p>
-        </Panel>
-        <Panel padded={false} className="p-3.5 text-center sm:p-4">
-          <span className="mx-auto grid size-8 place-items-center rounded-full bg-mikan/15 text-mikan" aria-hidden="true">
-            <Gift className="size-4" />
-          </span>
-          <p className="mt-2 font-display text-xl font-bold tabular-nums">{formatXp(totalXp)}</p>
-          <p className="text-xs text-muted">XP kazanıldı</p>
-        </Panel>
-        <Panel padded={false} className="p-3.5 text-center sm:p-4">
-          <span className="mx-auto grid size-8 place-items-center rounded-full bg-success/15 text-success" aria-hidden="true">
-            <Flame className="size-4" />
-          </span>
-          <p className="mt-2 font-display text-xl font-bold tabular-nums">{formatXp(totalCredits)}</p>
-          <p className="text-xs text-muted">Sakura kazanıldı</p>
-        </Panel>
-      </div>
+      {/* Genel ilerleme */}
+      <Panel padded={false} className="overflow-hidden">
+        <div className="accent-gradient h-1.5 w-full" aria-hidden="true" />
+        <div className="flex flex-col gap-5 p-5 sm:p-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="min-w-0">
+              <p className="eyebrow flex items-center gap-2">
+                <Target className="size-3.5" aria-hidden="true" />
+                Genel ilerleme
+              </p>
+              <p className="mt-1 font-display text-3xl font-bold leading-none tabular-nums sm:text-4xl">
+                {overallPercent}
+                <span className="text-lg font-semibold text-muted">%</span>
+              </p>
+              <p className="mt-1.5 text-sm text-muted">
+                {completed.length}/{quests.length} görev tamamlandı · {active.length} aktif
+              </p>
+            </div>
 
-      <div className="relative overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface p-4">
-        <div className="flex items-end justify-between gap-3">
-          <div>
-            <p className="eyebrow">Genel ilerleme</p>
-            <p className="mt-1 font-display text-2xl font-bold tabular-nums">
-              {overallPercent}
-              <span className="text-base font-semibold text-muted">%</span>
-            </p>
+            <dl className="flex items-stretch gap-0 divide-x divide-line rounded-xl border border-line bg-surface-2/50">
+              <div className="px-4 py-2.5 text-center">
+                <dt className="text-xs text-muted">Kazanılan XP</dt>
+                <dd className="font-display text-lg font-bold tabular-nums">{formatXp(totalXp)}</dd>
+              </div>
+              <div className="px-4 py-2.5 text-center">
+                <dt className="text-xs text-muted">Kazanılan Sakura</dt>
+                <dd className="font-display text-lg font-bold tabular-nums text-mikan">{formatXp(totalCredits)}</dd>
+              </div>
+            </dl>
           </div>
-          <p className="text-xs text-muted">
-            {completed.length}/{state.quests.length} görev · {active.length} aktif
-          </p>
-        </div>
-        <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface-2">
-          <div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${overallPercent}%` }} />
-        </div>
-      </div>
 
-      <div role="tablist" aria-label="Görev türü" className="no-scrollbar flex gap-2 overflow-x-auto">
-        {FILTERS.map((item) => (
-          <button
-            key={item.id}
-            role="tab"
-            type="button"
-            aria-selected={filter === item.id}
-            onClick={() => setFilter(item.id)}
-            className={cn(
-              "h-9 shrink-0 rounded-full border px-3.5 text-sm font-semibold transition-colors",
-              filter === item.id
-                ? "border-accent bg-accent-soft text-accent"
-                : "border-line bg-surface text-muted hover:text-fg",
-            )}
+          <div
+            className="h-2 overflow-hidden rounded-full bg-surface-2"
+            role="progressbar"
+            aria-valuenow={overallPercent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Genel görev ilerlemesi"
           >
-            {item.label}
-          </button>
-        ))}
-      </div>
+            <div className="h-full rounded-full accent-gradient transition-[width]" style={{ width: `${overallPercent}%` }} />
+          </div>
+
+          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {KIND_ORDER.map((kind) => {
+              const items = quests.filter((quest) => quest.kind === kind);
+              if (items.length === 0) return null;
+              const done = items.filter((quest) => quest.completed).length;
+              const Icon = KIND_META[kind].icon;
+              return (
+                <li key={kind} className="flex items-center gap-2.5 rounded-xl border border-line bg-surface px-3 py-2">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent" aria-hidden="true">
+                    <Icon className="size-4" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-xs font-semibold text-muted">{KIND_META[kind].label}</span>
+                    <span className="block text-sm font-bold tabular-nums">
+                      {done}
+                      <span className="text-xs font-semibold text-muted">/{items.length}</span>
+                    </span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </Panel>
 
       {active.length === 0 ? (
         <Callout tone="success" icon={Check}>
@@ -144,42 +148,82 @@ export function QuestList() {
         </Callout>
       ) : null}
 
-      {groups.map((kind) => {
+      {/* Tür süzgeci */}
+      <div role="tablist" aria-label="Görev türü" className="rail -mx-4 gap-2 px-4 sm:-mx-5 sm:px-5">
+        {FILTERS.map((item) => {
+          const count = item.id === "all" ? quests.length : quests.filter((quest) => quest.kind === item.id).length;
+          if (count === 0) return null;
+          const selected = filter === item.id;
+          return (
+            <button
+              key={item.id}
+              role="tab"
+              type="button"
+              aria-selected={selected}
+              onClick={() => setFilter(item.id)}
+              className={cn(
+                "flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors",
+                selected ? "bg-accent text-accent-fg shadow-sm" : "border border-line bg-surface text-muted hover:text-fg",
+              )}
+            >
+              {item.label}
+              <span className="tabular-nums opacity-70">{count}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {visible.length === 0 ? (
+        <p className="rounded-[var(--radius-card)] border border-dashed border-line px-4 py-6 text-center text-sm text-muted">
+          Bu türde şu an görev yok.
+        </p>
+      ) : null}
+
+      {/* Tür bazlı bölümler */}
+      {KIND_ORDER.map((kind) => {
         const items = visible.filter((quest) => quest.kind === kind);
         if (items.length === 0) return null;
+        const Icon = KIND_META[kind].icon;
         return (
-          <section key={kind} aria-label={KIND_LABELS[kind]} className="flex flex-col gap-2">
-            <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-              <h2 className="font-display text-base font-bold tracking-tight">{KIND_LABELS[kind]}</h2>
-              <p className="text-xs text-muted">{KIND_HINTS[kind]}</p>
+          <section key={kind} aria-label={KIND_META[kind].label} className="flex flex-col gap-3">
+            <header className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 font-display text-base font-bold tracking-tight sm:text-lg">
+                <Icon className="size-4 text-accent" aria-hidden="true" />
+                {KIND_META[kind].label}
+                <span className="text-xs font-semibold text-muted">{items.length}</span>
+              </h2>
+              <p className="text-xs text-muted">{KIND_META[kind].hint}</p>
             </header>
-            <ul className="flex flex-col gap-2">
+
+            <ul className="grid gap-3 sm:grid-cols-2">
               {items.map((quest) => {
                 const percent = Math.min(Math.round((quest.progress / quest.target) * 100), 100);
                 return (
                   <li
                     key={quest.id}
                     className={cn(
-                      "rounded-[var(--radius-card)] border p-4 shadow-sm transition-colors",
-                      quest.completed ? "border-success/40 bg-success/[0.07]" : "border-line bg-surface",
+                      "flex flex-col gap-3 rounded-[var(--radius-card)] border p-4 shadow-sm transition-colors",
+                      quest.completed ? "border-success/35 bg-success/[0.06]" : "border-line bg-surface",
                     )}
                   >
-                    <div className="flex items-start gap-3">
+                    <div className="flex items-start gap-2.5">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className="font-semibold leading-snug">{quest.title}</p>
-                          {quest.completed ? <Badge tone="success">tamam</Badge> : <Badge>{percent}%</Badge>}
+                          <p className="text-sm font-semibold leading-snug">{quest.title}</p>
+                          {quest.completed ? <Badge tone="success">Tamam</Badge> : null}
                         </div>
-                        <p className="mt-0.5 text-sm text-muted">{quest.description}</p>
+                        <p className="mt-1 text-xs leading-relaxed text-muted">{quest.description}</p>
                       </div>
                       {quest.completed ? (
-                        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-success text-white" aria-hidden="true">
-                          <Check className="size-4" />
+                        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-success text-white" aria-hidden="true">
+                          <Check className="size-3.5" />
                         </span>
-                      ) : null}
+                      ) : (
+                        <span className="shrink-0 text-xs font-bold tabular-nums text-muted">{percent}%</span>
+                      )}
                     </div>
 
-                    <div className="mt-3 flex items-center gap-3">
+                    <div className="flex items-center gap-3">
                       <div
                         className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2"
                         role="progressbar"
@@ -198,13 +242,15 @@ export function QuestList() {
                       </span>
                     </div>
 
-                    <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-                      <span className="inline-flex items-center gap-1">
-                        <Gift className="size-3.5 text-mikan" aria-hidden="true" />
-                        <span className="font-semibold text-mikan">{formatXp(quest.rewardXp)} XP</span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-1 text-xs font-semibold text-accent">
+                        <Sparkles className="size-3" aria-hidden="true" />
+                        {formatXp(quest.rewardXp)} XP
                       </span>
-                      <span className="font-semibold text-mikan">{formatXp(quest.rewardCredits)} Sakura</span>
-                    </p>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-mikan/12 px-2 py-1 text-xs font-semibold text-mikan">
+                        {formatXp(quest.rewardCredits)} Sakura
+                      </span>
+                    </div>
                   </li>
                 );
               })}

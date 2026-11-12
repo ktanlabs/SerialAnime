@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Palette, ShoppingBag, Trophy } from "lucide-react";
 import { MarketGrid } from "@/components/gamification/MarketGrid";
-import { ButtonLink, EmptyState, PageHeader } from "@/components/ui/kit";
+import { ButtonLink, PageHeader } from "@/components/ui/kit";
+import { SignedOutCard } from "@/components/ui/SignedOutCard";
 import { getSessionUser } from "@/lib/auth/viewer";
 
 export const metadata: Metadata = { title: "Sakura Market" };
@@ -30,11 +31,16 @@ export default async function MarketPage() {
         }
       />
       {!user ? (
-        <EmptyState
+        <SignedOutCard
           icon={ShoppingBag}
-          title="Market'i kullanmak için giriş yap"
-          description="Sakura bakiyen hesabına bağlıdır; giriş yaptıktan sonra satın alabilir ve kuşanabilirsin."
-          action={<ButtonLink href="/giris">Giriş yap</ButtonLink>}
+          title="Market için giriş yap"
+          description="Sakura bakiyen hesabına bağlıdır. Giriş yaptıktan sonra ürünleri açıp hemen kuşanabilirsin."
+          bullets={[
+            "Avatar çerçeveleri, profil kapakları ve isim efektleri.",
+            "Görevleri tamamlayarak her gün Sakura kazan.",
+            "Açtığın süsler profilde ve gönderilerinde görünür.",
+          ]}
+          next="/market"
         />
       ) : (
         <MarketGrid avatarImage={user.image} displayName={user.name} />
