@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
-const MAX_SOURCES = 4;
+const MAX_SOURCES = 8;
 const MAX_PROVIDER_LENGTH = 40;
 /** Ölü kaynak yoklaması: medya proxy'siyle aynı çıkış IP'sinden denenir. */
 const PROBE_TIMEOUT_MS = 6_000;

@@ -1,20 +1,23 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type Hls from "hls.js";
 import {
   Captions,
   Check,
+  Gauge,
   Loader2,
   Maximize,
   MonitorPlay,
   Minimize,
+  Music2,
   Pause,
   Play,
   PictureInPicture2,
   RotateCcw,
   RotateCw,
   Settings2,
+  SkipForward,
   TriangleAlert,
   Volume1,
   Volume2,
@@ -29,6 +32,69 @@ import {
 
 const SAVE_INTERVAL_MS = 15_000;
 const CONTROLS_HIDE_MS = 2_600;
+/** Bu süreden kısa "videolar" hoster'ın silinmiş/yer tutucu kaydıdır. */
+const PLACEHOLDER_MAX_SECONDS = 6;
+
+interface PlayerPrefs {
+  /** İleri/geri sarma adımı (saniye). */
+  seekStep: number;
+  rate: number;
+  autoSkipIntro: boolean;
+}
+
+const PREFS_KEY = "serialanime.player.prefs";
+const SEEK_STEPS = [3, 5, 10, 15, 30];
+const RATES = [0.75, 1, 1.25, 1.5, 2];
+const DEFAULT_PREFS: PlayerPrefs = { seekStep: 5, rate: 1, autoSkipIntro: false };
+
+interface IntroData {
+  intro: { start: number; end: number } | null;
+  song: { title: string; spotifyUrl: string } | null;
+}
+
+function readPrefs(): PlayerPrefs {
+  try {
+    const raw = window.localStorage.getItem(PREFS_KEY);
+    if (!raw) return DEFAULT_PREFS;
+    const parsed = JSON.parse(raw) as Partial<PlayerPrefs>;
+    return {
+      seekStep: SEEK_STEPS.includes(Number(parsed.seekStep)) ? Number(parsed.seekStep) : DEFAULT_PREFS.seekStep,
+      rate: RATES.includes(Number(parsed.rate)) ? Number(parsed.rate) : DEFAULT_PREFS.rate,
+      autoSkipIntro: parsed.autoSkipIntro === true,
+    };
+  } catch {
+    return DEFAULT_PREFS;
+  }
+}
+
+/**
+ * Oyuncu tercihleri küçük bir dış depoda tutulur: localStorage'dan okuma efekt içinde setState
+ * çağrısı gerektirmeden `useSyncExternalStore` ile yapılır.
+ */
+let prefsCache: PlayerPrefs | null = null;
+const prefListeners = new Set<() => void>();
+
+function prefsSnapshot(): PlayerPrefs {
+  if (!prefsCache) prefsCache = readPrefs();
+  return prefsCache;
+}
+
+function subscribePrefs(listener: () => void): () => void {
+  prefListeners.add(listener);
+  return () => {
+    prefListeners.delete(listener);
+  };
+}
+
+function writePrefs(patch: Partial<PlayerPrefs>): void {
+  prefsCache = { ...prefsSnapshot(), ...patch };
+  try {
+    window.localStorage.setItem(PREFS_KEY, JSON.stringify(prefsCache));
+  } catch {
+    /* depolama kapalıysa oturumluk kalır */
+  }
+  for (const listener of prefListeners) listener();
+}
 
 interface ApiSource {
   url: string;
@@ -150,9 +216,15 @@ export function AnimePlayer({
   const [levelIndex, setLevelIndex] = useState(-1);
   const [levels, setLevels] = useState<{ index: number; label: string }[]>([]);
   const [activeSubtitle, setActiveSubtitle] = useState(-1);
-  const [menu, setMenu] = useState<null | "quality" | "subtitles">(null);
+  const [menu, setMenu] = useState<null | "quality" | "subtitles" | "settings">(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
+
+  const prefs = useSyncExternalStore(subscribePrefs, prefsSnapshot, () => DEFAULT_PREFS);
+  const [intro, setIntro] = useState<{ start: number; end: number } | null>(null);
+  const [song, setSong] = useState<{ title: string; spotifyUrl: string } | null>(null);
+  const [embeddedSubs, setEmbeddedSubs] = useState<{ label: string; lang: string }[]>([]);
+  const [badSources, setBadSources] = useState<number[]>([]);
 
   const hlsRef = useRef<Hls | null>(null);
   const hideTimer = useRef<number | null>(null);
@@ -160,6 +232,72 @@ export function AnimePlayer({
   const positionRef = useRef(initialPositionSec);
   const durationRef = useRef(0);
   const lastSavedRef = useRef(0);
+  const badRef = useRef<Set<number>>(new Set());
+  const sourcesRef = useRef<ApiSource[]>([]);
+
+  useEffect(() => {
+    sourcesRef.current = sources;
+  }, [sources]);
+
+  /* --------------------------------------------------------- tercihler */
+
+  const updatePrefs = useCallback((patch: Partial<PlayerPrefs>) => writePrefs(patch), []);
+
+  useEffect(() => {
+    if (videoRef.current) videoRef.current.playbackRate = prefs.rate;
+  }, [prefs.rate, sourceIndex, phase]);
+
+  /* ------------------------------------------------------------- intro */
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch(`/api/player/intro?animeId=${animeId}&episode=${episodeNumber}`, {
+      signal: controller.signal,
+      cache: "no-store",
+    })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: IntroData | null) => {
+        if (data?.intro) setIntro(data.intro);
+        if (data?.song) setSong(data.song);
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [animeId, episodeNumber]);
+
+  /* ------------------------------------------------ bozuk kaynak takibi */
+
+  const markSourceBad = useCallback(
+    (index: number) => {
+      if (badRef.current.has(index)) return;
+      badRef.current.add(index);
+      setBadSources(Array.from(badRef.current));
+      // Sunucuya bildir: imzalı jeton çözülüp kaynak önbellekten düşürülür.
+      const source = sourcesRef.current[index];
+      const token = source ? new URLSearchParams(source.url.split("?")[1] ?? "").get("t") : null;
+      if (!token) return;
+      void fetch("/api/player/report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ animeId, episode: episodeNumber, token }),
+      }).catch(() => undefined);
+    },
+    [animeId, episodeNumber],
+  );
+
+  /** Sıradaki sağlam kaynağa geçer; kalmadıysa hatayı gösterir. */
+  const advanceSource = useCallback(
+    (from: number, reason: string) => {
+      const next = sources.findIndex((_, index) => index > from && !badRef.current.has(index));
+      if (next !== -1) {
+        setSourceIndex(next);
+        return true;
+      }
+      setMessage(reason);
+      setPhase("error");
+      return false;
+    },
+    [sources],
+  );
 
   /* ---------------------------------------------------------------- kaynak */
 
@@ -207,6 +345,8 @@ export function AnimePlayer({
       const ordered = await orderSourcesByHealth(playable);
       if (cancelled) return;
 
+      badRef.current = new Set();
+      setBadSources([]);
       setSources(ordered);
       setSubtitles(data?.subtitles ?? []);
       setProvider(data?.provider ?? null);
@@ -248,12 +388,8 @@ export function AnimePlayer({
     const failSource = (reason: string) => {
       if (failed || disposed) return;
       failed = true;
-      if (sourceIndex + 1 < sources.length) {
-        setSourceIndex(sourceIndex + 1);
-        return;
-      }
-      setMessage(reason);
-      setPhase("error");
+      markSourceBad(sourceIndex);
+      advanceSource(sourceIndex, reason);
     };
 
     const onVideoError = () => failSource("Bu bölümdeki kaynaklar oynatılamadı.");
@@ -294,6 +430,12 @@ export function AnimePlayer({
             })),
           );
           setLevelIndex(-1);
+          setEmbeddedSubs(
+            (hls?.subtitleTracks ?? []).map((track, index) => ({
+              label: track.name || track.lang || `Altyazı ${index + 1}`,
+              lang: track.lang || "und",
+            })),
+          );
         });
         hls.on(HlsPlayer.Events.ERROR, (_event, data) => {
           if (!data.fatal || failed) return;
@@ -338,7 +480,27 @@ export function AnimePlayer({
       video.removeAttribute("src");
       video.load();
     };
-  }, [sources, sourceIndex, phase]);
+  }, [sources, sourceIndex, phase, markSourceBad, advanceSource]);
+
+  /* ------------------------------------------- silinmiş video (yer tutucu) */
+
+  useEffect(() => {
+    if (phase !== "ready" || !started) return;
+    if (!Number.isFinite(duration) || duration <= 0) return;
+    if (duration > PLACEHOLDER_MAX_SECONDS) return;
+    // 5 saniyelik "video" hoster'ın silinmiş kaydıdır: işaretle ve sıradakine geç.
+    markSourceBad(sourceIndex);
+    advanceSource(sourceIndex, "Bu bölümdeki kaynaklar oynatılamadı.");
+  }, [duration, phase, started, sourceIndex, markSourceBad, advanceSource]);
+
+  /* ------------------------------------------------ introyu otomatik atla */
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !intro || !prefs.autoSkipIntro) return;
+    if (currentTime < intro.start || currentTime > intro.end - 1) return;
+    video.currentTime = intro.end;
+  }, [currentTime, intro, prefs.autoSkipIntro]);
 
   /* ----------------------------------------------------- otomatik oynatma */
 
@@ -516,16 +678,23 @@ export function AnimePlayer({
     setMenu(null);
   }, []);
 
-  /* Altyazı izlerini seçime göre aç/kapat. */
+  /* Altyazı izlerini seçime göre aç/kapat (API altyazıları + akışa gömülü altyazılar). */
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
+    const apiCount = subtitles.length;
     const tracks = video.textTracks;
     for (let index = 0; index < tracks.length; index += 1) {
       const track = tracks[index];
-      if (track) track.mode = index === activeSubtitle ? "showing" : "disabled";
+      if (track) track.mode = index === activeSubtitle && index < apiCount ? "showing" : "disabled";
     }
-  }, [activeSubtitle, subtitles, phase]);
+    const hls = hlsRef.current;
+    if (hls) {
+      const embedded = activeSubtitle >= apiCount ? activeSubtitle - apiCount : -1;
+      hls.subtitleDisplay = embedded !== -1;
+      hls.subtitleTrack = embedded;
+    }
+  }, [activeSubtitle, subtitles, phase, sourceIndex]);
 
   /* --------------------------------------------------------------- olaylar */
 
@@ -569,11 +738,11 @@ export function AnimePlayer({
         break;
       case "ArrowLeft":
         event.preventDefault();
-        skipBy(-5);
+        skipBy(-prefs.seekStep);
         break;
       case "ArrowRight":
         event.preventDefault();
-        skipBy(5);
+        skipBy(prefs.seekStep);
         break;
       case "ArrowUp":
         event.preventDefault();
@@ -606,7 +775,11 @@ export function AnimePlayer({
   const bufferedPercent = duration > 0 ? Math.min((buffered / duration) * 100, 100) : 0;
   const VolumeIcon = muted || volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
   const activeQuality = levelIndex === -1 ? "Otomatik" : (levels.find((level) => level.index === levelIndex)?.label ?? "Otomatik");
-  const subtitleLabel = activeSubtitle === -1 ? "Kapalı" : (subtitles[activeSubtitle]?.label ?? "Kapalı");
+  const subtitleOptions = [
+    ...subtitles.map((subtitle) => ({ label: subtitle.label, lang: subtitle.lang })),
+    ...embeddedSubs.map((track) => ({ label: track.label, lang: track.lang })),
+  ];
+  const subtitleLabel = activeSubtitle === -1 ? "Kapalı" : (subtitleOptions[activeSubtitle]?.label ?? "Kapalı");
   const controlled = controlsVisible || !playing || menu !== null || !started;
 
   return (
@@ -645,6 +818,11 @@ export function AnimePlayer({
         onEnded={() => {
           setPlaying(false);
           persist(true);
+          // Süresi birkaç saniye olan "video" silinmiş kaynaktır: otomatik geç.
+          if (Number.isFinite(durationRef.current) && durationRef.current > 0 && durationRef.current <= PLACEHOLDER_MAX_SECONDS) {
+            markSourceBad(sourceIndex);
+            advanceSource(sourceIndex, "Bu bölümdeki kaynaklar oynatılamadı.");
+          }
         }}
         onVolumeChange={(event) => {
           setVolume(event.currentTarget.volume);
@@ -764,17 +942,93 @@ export function AnimePlayer({
             Kapalı
             {activeSubtitle === -1 ? <Check className="size-4 text-accent" aria-hidden="true" /> : null}
           </button>
-          {subtitles.map((subtitle, index) => (
-            <button
-              key={subtitle.url}
-              type="button"
-              onClick={() => selectSubtitle(index)}
-              className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10"
+          {subtitleOptions.length === 0 ? (
+            <p className="px-3 py-2 text-xs text-white/50">Bu kaynakta altyazı bulunamadı.</p>
+          ) : (
+            subtitleOptions.map((option, index) => (
+              <button
+                key={`${option.label}-${index}`}
+                type="button"
+                onClick={() => selectSubtitle(index)}
+                className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10"
+              >
+                {option.label}
+                {activeSubtitle === index ? <Check className="size-4 text-accent" aria-hidden="true" /> : null}
+              </button>
+            ))
+          )}
+        </div>
+      ) : null}
+
+      {menu === "settings" ? (
+        <div className="absolute bottom-16 right-3 z-30 w-60 overflow-hidden rounded-xl border border-white/15 bg-black/90 p-2 text-white shadow-lg backdrop-blur">
+          <p className="px-1 pb-1 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">Oynatma hızı</p>
+          <div className="mb-2 flex flex-wrap gap-1 px-1">
+            {RATES.map((rate) => (
+              <button
+                key={rate}
+                type="button"
+                onClick={() => updatePrefs({ rate })}
+                aria-pressed={prefs.rate === rate}
+                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                  prefs.rate === rate ? "bg-white text-black" : "bg-white/10 text-white/80 hover:bg-white/20"
+                }`}
+              >
+                {rate}x
+              </button>
+            ))}
+          </div>
+          <p className="px-1 pb-1 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">Atla adımı</p>
+          <div className="mb-2 flex flex-wrap gap-1 px-1">
+            {SEEK_STEPS.map((step) => (
+              <button
+                key={step}
+                type="button"
+                onClick={() => updatePrefs({ seekStep: step })}
+                aria-pressed={prefs.seekStep === step}
+                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                  prefs.seekStep === step ? "bg-white text-black" : "bg-white/10 text-white/80 hover:bg-white/20"
+                }`}
+              >
+                {step}s
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => updatePrefs({ autoSkipIntro: !prefs.autoSkipIntro })}
+            aria-pressed={prefs.autoSkipIntro}
+            className="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-2 text-left text-sm hover:bg-white/10"
+          >
+            İntroyu otomatik atla
+            {prefs.autoSkipIntro ? <Check className="size-4 text-accent" aria-hidden="true" /> : null}
+          </button>
+        </div>
+      ) : null}
+
+      {/* İntro aralığında çıkan atla / şarkı düğmeleri */}
+      {phase === "ready" && started && intro && currentTime >= intro.start && currentTime < intro.end - 2 ? (
+        <div className="absolute left-1/2 top-3 z-30 flex -translate-x-1/2 items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => seekTo(intro.end)}
+            className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-black shadow-lg transition-opacity hover:opacity-90"
+          >
+            <SkipForward className="size-3.5" aria-hidden="true" />
+            İntroyu atla
+          </button>
+          {song ? (
+            <a
+              href={song.spotifyUrl}
+              target="_blank"
+              rel="noreferrer"
+              title={`${song.title} — Spotify'da aç`}
+              className="inline-flex items-center gap-1.5 rounded-full bg-black/75 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur transition-colors hover:bg-black/90"
             >
-              {subtitle.label}
-              {activeSubtitle === index ? <Check className="size-4 text-accent" aria-hidden="true" /> : null}
-            </button>
-          ))}
+              <Music2 className="size-3.5" aria-hidden="true" />
+              İntro şarkısı
+            </a>
+          ) : null}
         </div>
       ) : null}
 
@@ -791,10 +1045,11 @@ export function AnimePlayer({
       ) : null}
 
       {/* Kaynak seçici: bir kaynak açılıp "video silindi" derse elle diğerine geçilebilsin. */}
-      {phase === "ready" && sources.length > 1 ? (
-        <div className="absolute left-3 top-3 z-30 flex items-center gap-1 rounded-full bg-black/65 p-1 text-white backdrop-blur">
+      {phase === "ready" && sources.filter((_, index) => !badSources.includes(index)).length > 1 ? (
+        <div className="absolute left-3 top-3 z-30 flex max-w-[calc(100%-8rem)] flex-wrap items-center gap-1 rounded-2xl bg-black/65 p-1 text-white backdrop-blur">
           <MonitorPlay className="ml-1 size-4 text-white/60" aria-hidden="true" />
-          {sources.map((source, index) => (
+          {sources.map((source, index) =>
+            badSources.includes(index) ? null : (
             <button
               key={`${source.server ?? "kaynak"}-${index}`}
               type="button"
@@ -807,7 +1062,8 @@ export function AnimePlayer({
             >
               {source.quality ?? index + 1}
             </button>
-          ))}
+            ),
+          )}
         </div>
       ) : null}
 
@@ -845,16 +1101,16 @@ export function AnimePlayer({
 
           <button
             type="button"
-            onClick={() => skipBy(-10)}
-            aria-label="10 saniye geri"
+            onClick={() => skipBy(-prefs.seekStep)}
+            aria-label={`${prefs.seekStep} saniye geri`}
             className="hidden size-9 place-items-center rounded-full hover:bg-white/15 sm:grid"
           >
             <RotateCcw className="size-4.5" aria-hidden="true" />
           </button>
           <button
             type="button"
-            onClick={() => skipBy(10)}
-            aria-label="10 saniye ileri"
+            onClick={() => skipBy(prefs.seekStep)}
+            aria-label={`${prefs.seekStep} saniye ileri`}
             className="hidden size-9 place-items-center rounded-full hover:bg-white/15 sm:grid"
           >
             <RotateCw className="size-4.5" aria-hidden="true" />
@@ -879,6 +1135,16 @@ export function AnimePlayer({
               className="grid size-9 place-items-center rounded-full hover:bg-white/15"
             >
               <Captions className="size-4.5" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMenu(menu === "settings" ? null : "settings")}
+              aria-label={`Oynatıcı ayarları · ${prefs.rate}x · ${prefs.seekStep}s`}
+              aria-pressed={menu === "settings"}
+              className="grid size-9 place-items-center rounded-full hover:bg-white/15"
+            >
+              <Gauge className="size-4.5" aria-hidden="true" />
             </button>
 
             <button

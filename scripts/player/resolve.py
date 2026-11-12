@@ -59,9 +59,13 @@ PROVIDER_PRIORITY = [
     "AnimeciX",
 ]
 
-MAX_SOURCES = 4
+# Birden çok sağlayıcıdan toplanır: biri "video silindi" derse elde yedek kalsın.
+MAX_SOURCES = 8
 MAX_TITLES = 2
-MAX_CANDIDATES = 3
+MAX_CANDIDATES = 8
+# Silinmiş/hazırlanmamış hoster'lar 5–20 saniyelik yer tutucu döndürür.
+MIN_DURATION_SECONDS = 90
+MIN_FILE_BYTES = 3_000_000
 MATCH_THRESHOLD = 0.45
 SEARCH_TIMEOUT = 90
 DETAIL_TIMEOUT = 60
@@ -88,6 +92,64 @@ def log(message: str) -> None:
 
 
 # --------------------------------------------------------------------- Migurdex
+
+
+def fetch_text(url: str, referer: str | None, limit: int = 1_500_000) -> str | None:
+    headers = {"user-agent": USER_AGENT, "accept": "*/*"}
+    if referer:
+        headers["referer"] = referer
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=PROBE_TIMEOUT) as response:
+            return response.read(limit).decode("utf-8", "replace")
+    except Exception:
+        return None
+
+
+def hls_duration(url: str, referer: str | None, depth: int = 0) -> float | None:
+    """m3u8'in ilk varyantının toplam süresini saniye cinsinden tahmin eder."""
+    if depth > 2:
+        return None
+    text = fetch_text(url, referer)
+    if not text or not text.lstrip().startswith("#EXTM3U"):
+        return None
+    if "#EXT-X-STREAM-INF" in text:
+        variants = [line.strip() for line in text.splitlines() if line.strip() and not line.startswith("#")]
+        if not variants:
+            return None
+        return hls_duration(urllib.parse.urljoin(url, variants[0]), referer, depth + 1)
+    seconds = sum(float(value) for value in re.findall(r"#EXTINF:([0-9.]+)", text))
+    return seconds or None
+
+
+def mp4_size(url: str, referer: str | None) -> int | None:
+    """Dosya boyutu (byte); sunucu Range'e content-range döndürmezse content-length'e düşülür."""
+    headers = {"user-agent": USER_AGENT, "accept": "*/*", "range": "bytes=0-0"}
+    if referer:
+        headers["referer"] = referer
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=PROBE_TIMEOUT) as response:
+            content_range = response.headers.get("content-range") or ""
+            match = re.search(r"/(\d+)$", content_range)
+            if match:
+                return int(match.group(1))
+            length = response.headers.get("content-length")
+            return int(length) if length and length.isdigit() else None
+    except Exception:
+        return None
+
+
+def looks_real(source: dict) -> bool:
+    """Yer tutucu ("bu video silindi") kaynakları eler."""
+    referer = (source.get("headers") or {}).get("Referer")
+    if source["type"] == "hls":
+        duration = hls_duration(source["url"], referer)
+        if duration is None:
+            return True  # süre okunamadı: HTTP yoklamasına güvenilir
+        return duration >= MIN_DURATION_SECONDS
+    size = mp4_size(source["url"], referer)
+    if size is None:
+        return True
+    return size >= MIN_FILE_BYTES
 
 
 def api_binary() -> Path:
@@ -335,9 +397,7 @@ def playable_sources(provider: str, episode_id: str) -> list[dict]:
     resolved = [source for source in resolved if is_turkish(source)]
     # Yüksek çözünürlük önce; aynı çözünürlükte HLS (uyarlanabilir) tercih edilir.
     resolved.sort(key=lambda source: (resolution(source.get("quality")), source["type"] == "hls"), reverse=True)
-    if not resolved:
-        return []
-    return rank_sources(resolved[: MAX_SOURCES + 3])[:MAX_SOURCES]
+    return resolved
 
 
 def expiry_from_url(url: str) -> int:
@@ -375,38 +435,63 @@ def resolve() -> dict | None:
             return None
         log("adaylar: " + ", ".join(f"{c['provider']}/{c['title']} ({c['score']:.2f})" for c in candidates))
 
+        # Tek sağlayıcıya bağlı kalma: kaynaklar birden çok siteden toplanır.
+        collected: dict[str, dict] = {}
+        used: list[str] = []
+        tried = 0
         for candidate in candidates:
             if time.monotonic() > DEADLINE:
-                log("süre doldu")
                 break
+            # En az iki siteden kaynak toplanır: biri tamamen silkindiğinde elde yedek kalsın.
+            if len(collected) >= MAX_SOURCES and tried >= 2:
+                break
+            tried += 1
             episode_id = find_episode(candidate["provider"], candidate["id"], episode)
             if not episode_id:
                 log(f"{candidate['provider']}: {episode}. bölüm bulunamadı")
                 continue
-            sources = playable_sources(candidate["provider"], episode_id)
-            if not sources:
-                log(f"{candidate['provider']}: oynatılabilir kaynak yok")
+            found = playable_sources(candidate["provider"], episode_id)
+            fresh = [source for source in found if source["url"] not in collected]
+            if not fresh:
+                log(f"{candidate['provider']}: yeni kaynak yok")
                 continue
-            ttl = min(expiry_from_url(source["url"]) for source in sources)
-            expires_at = int(time.time() + max(300, ttl - EXPIRY_MARGIN_SECONDS))
-            log(f"{candidate['provider']}: {len(sources)} Türkçe kaynak, ömür {ttl}s")
-            return {
-                "animeId": anime_id,
-                "episode": episode,
-                "provider": candidate["provider"],
-                "sources": [
-                    {
-                        "url": source["url"],
-                        "type": source["type"],
-                        "server": source["server"],
-                        "quality": source["quality"],
-                        "referer": (source.get("headers") or {}).get("Referer"),
-                    }
-                    for source in sources
-                ],
-                "expiresAt": expires_at,
-            }
-        return None
+            added = 0
+            for source in fresh:
+                if len(collected) >= MAX_SOURCES:
+                    break
+                if not looks_real(source):
+                    log(f"  elendi (silinmiş/yer tutucu): {source.get('server')} {source.get('quality')}")
+                    continue
+                collected[source["url"]] = source
+                added += 1
+            if added:
+                used.append(candidate["provider"])
+                log(f"{candidate['provider']}: {added} kaynak eklendi (toplam {len(collected)})")
+
+        if not collected:
+            return None
+
+        sources = rank_sources(list(collected.values()))
+        ttl = min(expiry_from_url(source["url"]) for source in sources)
+        expires_at = int(time.time() + max(300, ttl - EXPIRY_MARGIN_SECONDS))
+        provider = "+".join(used)[:40]
+        log(f"{provider}: {len(sources)} Türkçe kaynak, ömür {ttl}s")
+        return {
+            "animeId": anime_id,
+            "episode": episode,
+            "provider": provider,
+            "sources": [
+                {
+                    "url": source["url"],
+                    "type": source["type"],
+                    "server": source["server"],
+                    "quality": source["quality"],
+                    "referer": (source.get("headers") or {}).get("Referer"),
+                }
+                for source in sources
+            ],
+            "expiresAt": expires_at,
+        }
     finally:
         api.stop()
 
