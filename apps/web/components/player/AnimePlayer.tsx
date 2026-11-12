@@ -1176,11 +1176,11 @@ export function AnimePlayer({
 
       {/* İntro aralığında çıkan atla / şarkı düğmeleri */}
       {phase === "ready" && started && intro && currentTime >= intro.start && currentTime < intro.end - 2 ? (
-        <div className="absolute left-1/2 top-3 z-30 flex -translate-x-1/2 items-center gap-2">
+        <div className="absolute left-1/2 top-2.5 z-30 flex max-w-[calc(100%-1rem)] -translate-x-1/2 items-center gap-1.5 sm:top-3 sm:gap-2">
           <button
             type="button"
             onClick={() => seekTo(intro.end)}
-            className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-bold text-black shadow-[0_10px_28px_rgba(0,0,0,.45)] transition-transform duration-150 hover:scale-[1.03] sm:text-sm"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-white px-3 py-1.5 text-[0.72rem] font-bold text-black shadow-[0_10px_28px_rgba(0,0,0,.45)] transition-transform duration-150 hover:scale-[1.03] sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
           >
             <SkipForward className="size-4" aria-hidden="true" />
             İntroyu atla
@@ -1194,7 +1194,7 @@ export function AnimePlayer({
                 ? `${song.title} — Spotify'da aç`
                 : `${title} opening — Spotify'da ara (şarkı adı henüz bilinmiyor)`
             }
-            className="inline-flex items-center gap-2 rounded-xl bg-black/75 px-4 py-2 text-xs font-semibold text-white shadow-[0_10px_28px_rgba(0,0,0,.45)] backdrop-blur transition-colors hover:bg-black/90 sm:text-sm"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-black/75 px-3 py-1.5 text-[0.72rem] font-semibold text-white shadow-[0_10px_28px_rgba(0,0,0,.45)] backdrop-blur transition-colors hover:bg-black/90 sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
           >
             <Music2 className="size-4" aria-hidden="true" />
             {song ? "İntro şarkısı" : "Şarkıyı ara"}
