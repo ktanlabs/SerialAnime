@@ -153,8 +153,27 @@ export function AuthCard({ title, subtitle, children, footer, artwork = [] }: Au
           <ThemeToggle />
         </div>
 
-        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-8 sm:py-10">
-          <h1 className="font-display text-[1.9rem] font-bold leading-tight tracking-tight sm:text-[2.1rem]">{title}</h1>
+        {/* Mobil marka bloğu: masaüstü paneli yerine kompakt, gradyanlı karşılama. */}
+        <div className="relative mx-auto mt-4 w-full max-w-sm overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface p-4 lg:hidden">
+          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(120%_120%_at_0%_0%,var(--accent-soft),transparent_65%)]" aria-hidden="true" />
+          <p className="font-display text-[1.05rem] font-bold leading-snug tracking-tight">
+            Anime günlüğün, listen ve topluluğun tek yerde.
+          </p>
+          <ul className="mt-3 flex flex-wrap gap-1.5">
+            {HIGHLIGHTS.map((item) => (
+              <li
+                key={item.title}
+                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-bg/60 px-2.5 py-1 text-[0.7rem] font-semibold text-muted"
+              >
+                <item.icon className="size-3 text-accent" aria-hidden="true" />
+                {item.title}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-6 sm:py-10">
+          <h1 className="font-display text-[1.7rem] font-bold leading-tight tracking-tight sm:text-[2.1rem]">{title}</h1>
           {subtitle ? <p className="mt-1.5 text-sm text-muted sm:text-[0.95rem]">{subtitle}</p> : null}
 
           <div className="mt-6">{children}</div>

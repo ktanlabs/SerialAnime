@@ -14,7 +14,8 @@ import { PasswordChange } from "@/components/settings/PasswordChange";
 import { SessionManager } from "@/components/settings/SessionManager";
 import { WrappedVisibilityToggle } from "@/components/settings/WrappedVisibilityToggle";
 import { PlayerSettings } from "@/components/settings/PlayerSettings";
-import { SettingsShell } from "@/components/settings/SettingsShell";
+import { AvatarPicker } from "@/components/profile/AvatarPicker";
+import { SettingsShell, type SettingsSectionMeta } from "@/components/settings/SettingsShell";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { PrivacyToggle } from "@/components/social/PrivacyToggle";
 import { ButtonLink, Callout, PageHeader, Panel } from "@/components/ui/kit";
@@ -90,16 +91,17 @@ export default async function SettingsPage({ searchParams }: PageProps) {
 
   const malStatus = mal ? MAL_STATUS_MESSAGES[mal] : undefined;
 
-  const nav = [
-    { id: "gorunum", label: "Görünüm", hint: "Tema ve yerleşim", icon: Palette },
-    { id: "oynatici", label: "Oynatıcı", hint: "Hız, sarma, intro", icon: Play },
-    ...(user ? [{ id: "bildirimler", label: "Bildirimler", hint: "Ne zaman haber verilsin", icon: BellRing }] : []),
-    { id: "gizlilik", label: "Gizlilik", hint: "Profil ve hassas içerik", icon: ShieldCheck },
+  const nav: SettingsSectionMeta[] = [
+    ...(user ? [{ id: "profil", label: "Profil", hint: "Avatar ve kimlik", icon: "user" as const }] : []),
+    { id: "gorunum", label: "Görünüm", hint: "Tema ve yerleşim", icon: "palette" },
+    { id: "oynatici", label: "Oynatıcı", hint: "Hız, sarma, intro", icon: "play" },
+    ...(user ? [{ id: "bildirimler", label: "Bildirimler", hint: "Ne zaman haber verilsin", icon: "bell" as const }] : []),
+    { id: "gizlilik", label: "Gizlilik", hint: "Profil ve hassas içerik", icon: "shield" },
     ...(user
       ? [
-          { id: "wrapped", label: "Wrapped", hint: "Aylık özet görünürlüğü", icon: Sparkles },
-          { id: "guvenlik", label: "Güvenlik", hint: "E-posta, şifre, oturumlar", icon: LockKeyhole },
-          { id: "baglantilar", label: "Bağlantılar", hint: "MyAnimeList eşitleme", icon: Link2 },
+          { id: "wrapped", label: "Wrapped", hint: "Aylık özet görünürlüğü", icon: "sparkles" as const },
+          { id: "guvenlik", label: "Güvenlik", hint: "E-posta, şifre, oturumlar", icon: "lock" as const },
+          { id: "baglantilar", label: "Bağlantılar", hint: "MyAnimeList eşitleme", icon: "link" as const },
         ]
       : []),
   ];
@@ -126,6 +128,17 @@ export default async function SettingsPage({ searchParams }: PageProps) {
       ) : null}
 
       <SettingsShell sections={nav}>
+          {user ? (
+            <Section
+              id="profil"
+              icon={UserRound}
+              title="Profil görünümü"
+              description="Hazır anime avatarlarından birini seç; profilinde ve gönderilerinde görünür."
+            >
+              <AvatarPicker initialImage={user.image} />
+            </Section>
+          ) : null}
+
           <Section
             id="gorunum"
             icon={Palette}

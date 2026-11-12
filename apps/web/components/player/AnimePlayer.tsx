@@ -943,7 +943,7 @@ export function AnimePlayer({
       onPointerEnter={handleHover}
       onFocus={showControls}
       aria-label={`${title} ${episodeNumber}. bölüm oynatıcısı`}
-      className="group/player relative aspect-video w-full select-none overflow-hidden bg-black outline-none focus-visible:ring-2 focus-visible:ring-accent sm:rounded-[var(--radius-card)] touch-manipulation"
+      className="group/player relative aspect-video w-full select-none overflow-hidden bg-black outline-none focus-visible:ring-2 focus-visible:ring-accent sm:rounded-[var(--radius-card)] touch-manipulation [&:fullscreen]:h-full [&:fullscreen]:w-full [&:fullscreen]:max-w-none [&:fullscreen]:aspect-auto [&:fullscreen]:rounded-none [&::backdrop]:bg-black"
     >
       <video
         ref={videoRef}
@@ -1161,7 +1161,7 @@ export function AnimePlayer({
       ) : null}
 
       {menu === "settings" ? (
-        <div className="absolute bottom-16 right-3 z-30 w-60 overflow-hidden rounded-xl border border-white/15 bg-black/90 p-2 text-white shadow-lg backdrop-blur">
+        <div className="absolute bottom-14 right-2 z-30 max-h-[70%] w-[min(19rem,calc(100%-1rem))] overflow-y-auto rounded-xl border border-white/15 bg-black/90 p-2 text-white shadow-lg backdrop-blur sm:bottom-16 sm:right-3">
           <p className="px-1 pb-1 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">Oynatma hızı</p>
           <div className="mb-2 flex flex-wrap gap-1 px-1">
             {RATES.map((rate) => (
@@ -1203,12 +1203,67 @@ export function AnimePlayer({
             İntroyu otomatik atla
             {prefs.autoSkipIntro ? <Check className="size-4 text-accent" aria-hidden="true" /> : null}
           </button>
+
+          {/* Dar ekranda kaynak ve kalite seçimi burada; geniş ekranda kontrol çubuğunda ayrı düğmeler var. */}
+          <p className="px-1 pb-1 pt-2 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">Kaynak</p>
+          <div className="mb-2 flex flex-col gap-0.5 px-1">
+            {healthySources.length === 0 ? (
+              <p className="text-xs text-white/50">Kaynak bulunamadı.</p>
+            ) : (
+              healthySources.map((source) => (
+                <button
+                  key={source.index}
+                  type="button"
+                  onClick={() => {
+                    setSourceIndex(source.index);
+                    setMenu(null);
+                  }}
+                  className="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-white/10"
+                >
+                  <span className="truncate">
+                    {source.server ?? `Kaynak ${source.index + 1}`}
+                    <span className="ml-1.5 text-[0.7rem] text-white/50">{source.quality ?? ""}</span>
+                  </span>
+                  {source.index === sourceIndex ? <Check className="size-4 shrink-0 text-accent" aria-hidden="true" /> : null}
+                </button>
+              ))
+            )}
+          </div>
+
+          {levels.length > 0 ? (
+            <>
+              <p className="px-1 pb-1 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">Kalite</p>
+              <div className="flex flex-wrap gap-1 px-1">
+                <button
+                  type="button"
+                  onClick={() => selectLevel(-1)}
+                  className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                    levelIndex === -1 ? "bg-white text-black" : "bg-white/10 text-white/80 hover:bg-white/20"
+                  }`}
+                >
+                  Otomatik
+                </button>
+                {levels.map((level) => (
+                  <button
+                    key={level.index}
+                    type="button"
+                    onClick={() => selectLevel(level.index)}
+                    className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                      levelIndex === level.index ? "bg-white text-black" : "bg-white/10 text-white/80 hover:bg-white/20"
+                    }`}
+                  >
+                    {level.label}
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : null}
         </div>
       ) : null}
 
       {/* İntro aralığında çıkan atla / şarkı düğmeleri */}
       {phase === "ready" && started && intro && currentTime >= intro.start && currentTime < intro.end - 2 ? (
-        <div className="absolute left-1/2 top-2.5 z-30 flex max-w-[calc(100%-1rem)] -translate-x-1/2 items-center gap-1.5 sm:top-3 sm:gap-2">
+        <div className="absolute left-1/2 top-2.5 z-30 flex max-w-[calc(100%-1rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-1.5 sm:top-3 sm:gap-2">
           <button
             type="button"
             onClick={() => seekTo(intro.end)}
@@ -1355,10 +1410,10 @@ export function AnimePlayer({
               onClick={() => setMenu(menu === "sources" ? null : "sources")}
               aria-label={`Kaynak: ${activeSource?.server ?? "bilinmiyor"}${activeSource?.quality ? ` ${activeSource.quality}` : ""}`}
               aria-pressed={menu === "sources"}
-              className="flex h-10 shrink-0 items-center gap-1.5 rounded-full px-2 text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:bg-white/25 sm:h-9"
+              className="hidden h-10 shrink-0 items-center gap-1.5 rounded-full px-2 text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:bg-white/25 sm:flex sm:h-9"
             >
               <MonitorPlay className="size-4.5" aria-hidden="true" />
-              <span className="hidden max-w-[6.5rem] truncate text-[0.7rem] font-semibold text-white/85 sm:inline">
+              <span className="hidden max-w-[6.5rem] truncate text-[0.7rem] font-semibold text-white/85 lg:inline">
                 {activeSource?.server ?? "Kaynak"}
               </span>
             </button>
@@ -1367,7 +1422,7 @@ export function AnimePlayer({
               type="button"
               onClick={() => setMenu(menu === "quality" ? null : "quality")}
               aria-label={`Kalite: ${activeQuality}`}
-              className="flex h-10 shrink-0 items-center gap-1.5 rounded-full px-2 text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:bg-white/25 sm:h-9"
+              className="hidden h-10 shrink-0 items-center gap-1.5 rounded-full px-2 text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:bg-white/25 sm:flex sm:h-9"
             >
               <Settings2 className="size-4.5" aria-hidden="true" />
               <span className="hidden text-[0.7rem] font-semibold text-white/80 sm:inline">{activeQuality}</span>

@@ -1,14 +1,38 @@
 "use client";
 
 import { Children, isValidElement, useState, type ReactNode } from "react";
-import type { LucideIcon } from "lucide-react";
+import {
+  BellRing,
+  Link2,
+  LockKeyhole,
+  Palette,
+  Play,
+  ShieldCheck,
+  Sparkles,
+  UserRound,
+  type LucideIcon,
+} from "lucide-react";
 import { cn } from "@/lib/core/cn";
+
+/** İkon adları sunucudan metin olarak gelir: bileşen referansı RSC sınırından geçemez. */
+export type SettingsIconName = "palette" | "play" | "bell" | "shield" | "sparkles" | "lock" | "link" | "user";
+
+const ICONS: Record<SettingsIconName, LucideIcon> = {
+  palette: Palette,
+  play: Play,
+  bell: BellRing,
+  shield: ShieldCheck,
+  sparkles: Sparkles,
+  lock: LockKeyhole,
+  link: Link2,
+  user: UserRound,
+};
 
 export interface SettingsSectionMeta {
   id: string;
   label: string;
   hint?: string;
-  icon: LucideIcon;
+  icon: SettingsIconName;
 }
 
 interface SettingsShellProps {
@@ -18,9 +42,8 @@ interface SettingsShellProps {
 }
 
 /**
- * Ayarlar düzeni: solda bölüm listesi, sağda yalnızca seçili bölüm.
- * Bölümler sunucuda render edilir, istemci sadece hangisinin görüneceğini seçer —
- * böylece tek bir sayfada onlarca form aynı anda çizilmez.
+ * Ayarlar düzeni: mobilde yatay kaydırmalı bölüm şeridi, geniş ekranda yapışkan liste.
+ * Yalnızca seçili bölüm render edilir; tek bir form çökse diğerleri etkilenmez.
  */
 export function SettingsShell({ sections, children }: SettingsShellProps) {
   const [active, setActive] = useState(sections[0]?.id ?? "");
@@ -32,10 +55,11 @@ export function SettingsShell({ sections, children }: SettingsShellProps) {
     <div className="grid gap-4 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
       <nav
         aria-label="Ayar bölümleri"
-        className="sticky top-[calc(var(--header-h)+env(safe-area-inset-top,0px))] z-20 -mx-4 border-b border-line bg-bg/85 px-4 py-2 backdrop-blur-md sm:-mx-5 sm:px-5 lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:py-0 lg:backdrop-blur-none"
+        className="sticky top-[calc(var(--header-h)+env(safe-area-inset-top,0px))] z-20 -mx-4 border-b border-line bg-bg/90 px-4 py-2 backdrop-blur-md sm:-mx-5 sm:px-5 lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:py-0 lg:backdrop-blur-none"
       >
         <ul className="no-scrollbar flex gap-2 overflow-x-auto lg:sticky lg:top-[calc(var(--header-h)+1.25rem)] lg:flex-col lg:overflow-visible lg:rounded-[var(--radius-card)] lg:border lg:border-line lg:bg-surface lg:p-2 lg:shadow-sm">
           {sections.map((item) => {
+            const Icon = ICONS[item.icon];
             const selected = item.id === active;
             return (
               <li key={item.id} className="shrink-0 lg:shrink">
@@ -44,13 +68,13 @@ export function SettingsShell({ sections, children }: SettingsShellProps) {
                   onClick={() => setActive(item.id)}
                   aria-current={selected ? "true" : undefined}
                   className={cn(
-                    "flex h-9 w-full items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold transition-colors lg:h-auto lg:items-start lg:gap-2.5 lg:rounded-[var(--radius-field)] lg:border-transparent lg:px-2.5 lg:py-2 lg:text-left",
+                    "flex h-10 w-full items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-semibold transition-colors lg:h-auto lg:items-start lg:gap-2.5 lg:rounded-[var(--radius-field)] lg:border-transparent lg:px-2.5 lg:py-2 lg:text-left",
                     selected
-                      ? "border-accent/40 bg-accent-soft text-accent lg:bg-accent-soft"
+                      ? "border-accent/40 bg-accent-soft text-accent"
                       : "border-line bg-surface text-muted hover:border-accent/40 hover:text-accent lg:bg-transparent",
                   )}
                 >
-                  <item.icon className="size-3.5 shrink-0 lg:mt-0.5 lg:size-4" aria-hidden="true" />
+                  <Icon className="size-4 shrink-0 lg:mt-0.5" aria-hidden="true" />
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate">{item.label}</span>
                     {item.hint ? (

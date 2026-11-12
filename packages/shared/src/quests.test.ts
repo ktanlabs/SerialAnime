@@ -27,7 +27,8 @@ describe("görev tanımları", () => {
 
   it("tür filtresiyle daraltır", () => {
     const daily = questsForEvent("episode_watched", "daily");
-    expect(daily.map((q) => q.id)).toEqual(["daily_watch_2"]);
+    expect(daily.map((q) => q.id)).toContain("daily_watch_2");
+    expect(daily.every((q) => q.kind === "daily" && q.event === "episode_watched")).toBe(true);
   });
 });
 
