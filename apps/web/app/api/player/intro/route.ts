@@ -67,16 +67,22 @@ async function fetchAniSkip(malId: number, episode: number): Promise<{ start: nu
   }
 }
 
-async function getJson(url: string, timeoutMs = FETCH_TIMEOUT_MS): Promise<unknown | null> {
+async function getJson(
+  url: string,
+  timeoutMs = FETCH_TIMEOUT_MS,
+  report?: (status: string) => void,
+): Promise<unknown | null> {
   try {
     const response = await fetch(url, {
       headers: { accept: "application/json", "user-agent": "serialanime-player" },
       signal: AbortSignal.timeout(timeoutMs),
       cache: "no-store",
     });
+    report?.(String(response.status));
     if (!response.ok) return null;
     return (await response.json()) as unknown;
-  } catch {
+  } catch (error) {
+    report?.(error instanceof Error && error.name === "TimeoutError" ? "timeout" : "error");
     return null;
   }
 }
@@ -119,10 +125,10 @@ function firstOpeningFromAnimeThemes(anime: AnimeThemesAnime | undefined): strin
   return cleanTheme(opening?.song?.title);
 }
 
-async function themeFromJikan(malId: number): Promise<string | null> {
+async function themeFromJikan(malId: number, report?: (status: string) => void): Promise<string | null> {
   // Jikan yavaş yanıt veriyor: 10 sn tanınıyor, bir kez de yeniden deneniyor.
   for (let attempt = 0; attempt < 2; attempt += 1) {
-    const data = (await getJson(`https://api.jikan.moe/v4/anime/${malId}/themes`, 10_000)) as
+    const data = (await getJson(`https://api.jikan.moe/v4/anime/${malId}/themes`, 10_000, report)) as
       | { data?: { openings?: unknown } }
       | null;
     const theme = firstTheme(data?.data?.openings);
@@ -138,9 +144,11 @@ async function themeFromJikanLegacy(malId: number): Promise<string | null> {
   return firstTheme(data?.data?.opening_themes);
 }
 
-async function themeFromAnimeThemesMal(malId: number): Promise<string | null> {
+async function themeFromAnimeThemesMal(malId: number, report?: (status: string) => void): Promise<string | null> {
   const data = (await getJson(
     `https://api.animethemes.moe/anime?filter%5Bmal_id%5D=${malId}&include=animethemes.song`,
+    FETCH_TIMEOUT_MS,
+    report,
   )) as { anime?: AnimeThemesAnime[] } | null;
   return firstOpeningFromAnimeThemes(data?.anime?.[0]);
 }
@@ -165,6 +173,8 @@ async function themeFromAnimeThemesSearch(titles: string[]): Promise<string | nu
 interface ThemeTrace {
   step: string;
   theme: string | null;
+  /** `?debug=1` için: son HTTP kodu ya da timeout/error. */
+  status?: string;
 }
 
 /** Sırayla denenir; ilk bulunan şarkı döner. Hepsi anahtarsız servisler. */
@@ -173,15 +183,16 @@ async function fetchOpeningTheme(
   titles: string[],
   trace?: ThemeTrace[],
 ): Promise<string | null> {
-  const steps: { step: string; run: () => Promise<string | null> }[] = [
-    { step: "jikan-themes", run: () => themeFromJikan(malId) },
+  const steps: { step: string; run: (report: (status: string) => void) => Promise<string | null> }[] = [
+    { step: "jikan-themes", run: (report) => themeFromJikan(malId, report) },
     { step: "jikan-legacy", run: () => themeFromJikanLegacy(malId) },
-    { step: "animethemes-mal", run: () => themeFromAnimeThemesMal(malId) },
+    { step: "animethemes-mal", run: (report) => themeFromAnimeThemesMal(malId, report) },
     { step: "animethemes-search", run: () => themeFromAnimeThemesSearch(titles) },
   ];
   for (const { step, run } of steps) {
-    const theme = await run().catch(() => null);
-    trace?.push({ step, theme });
+    const statuses: string[] = [];
+    const theme = await run((status) => statuses.push(status)).catch(() => null);
+    trace?.push({ step, theme, status: statuses.join(",") || undefined });
     if (theme) return theme;
   }
   return null;
