@@ -117,7 +117,41 @@ export async function requestResolve(input: {
     await releaseResolveLock(input.animeId, input.episode).catch(() => undefined);
     return false;
   }
+  // Teşhis: çalışma sonradan düşerse sebebi Vercel loglarında görünsün.
+  void logLatestRun();
   return true;
+}
+
+/** Son workflow çalışmasının durumunu Vercel loglarına yazar (token zaten sunucuda). */
+async function logLatestRun(): Promise<void> {
+  if (!TOKEN) return;
+  try {
+    const response = await fetch(
+      `https://api.github.com/repos/${REPO}/actions/workflows/${WORKFLOW}/runs?per_page=1`,
+      {
+        headers: {
+          authorization: `Bearer ${TOKEN}`,
+          accept: "application/vnd.github+json",
+          "user-agent": "serialanime-player",
+          "x-github-api-version": "2022-11-28",
+        },
+        cache: "no-store",
+        signal: AbortSignal.timeout(8_000),
+      },
+    );
+    if (!response.ok) return;
+    const data = (await response.json()) as {
+      workflow_runs?: { run_number?: number; status?: string; conclusion?: string | null; html_url?: string }[];
+    };
+    const run = data.workflow_runs?.[0];
+    if (run) {
+      console.log(
+        `[player] son çalışma: #${run.run_number ?? "?"} ${run.status ?? "?"}/${run.conclusion ?? "-"} ${run.html_url ?? ""}`,
+      );
+    }
+  } catch {
+    /* teşhis isteği başarısız olsa da akış devam eder */
+  }
 }
 
 /**

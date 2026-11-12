@@ -326,5 +326,28 @@ def main() -> int:
     return 0 if status < 400 else 1
 
 
+def notify_failure() -> int:
+    """Workflow herhangi bir adımda düşerse siteye "kaynak yok" işareti bırakır.
+
+    Böylece oynatıcı dakikalarca beklemez, kullanıcı hemen hata görür.
+    """
+    try:
+        anime_id = int(os.environ.get("ANIME_ID", "0") or 0)
+        episode = int(os.environ.get("EPISODE", "0") or 0)
+    except ValueError:
+        return 1
+    if anime_id <= 0 or episode <= 0:
+        log("bildirim için ANIME_ID/EPISODE eksik")
+        return 1
+    if not os.environ.get("PLAYER_SECRET") or not os.environ.get("CALLBACK_URL"):
+        log("bildirim için PLAYER_SECRET/CALLBACK_URL eksik")
+        return 1
+    status = post({"animeId": anime_id, "episode": episode, "provider": "none", "sources": [], "error": "resolver_failed"})
+    log(f"arıza bildirildi (http {status})")
+    return 0
+
+
 if __name__ == "__main__":
+    if "--notify-failure" in sys.argv:
+        sys.exit(notify_failure())
     sys.exit(main())

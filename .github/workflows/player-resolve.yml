@@ -59,3 +59,14 @@ jobs:
         run: |
           echo "Bölüm: $ANIME_ID / $EPISODE · başlıklar: $TITLES"
           python scripts/player/resolve.py
+
+      # Çözümleme herhangi bir nedenle düşerse oynatıcı sonsuza kadar beklemesin:
+      # siteye kısa ömürlü "kaynak yok" işareti bırakılır.
+      - name: Arıza bildir
+        if: failure()
+        env:
+          ANIME_ID: ${{ inputs.animeId }}
+          EPISODE: ${{ inputs.episode }}
+          PLAYER_SECRET: ${{ secrets.PLAYER_SECRET }}
+          CALLBACK_URL: ${{ vars.APP_URL || 'https://serialanime.us.ci' }}/api/player/bridge-callback
+        run: python scripts/player/resolve.py --notify-failure
