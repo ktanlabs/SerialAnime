@@ -35,7 +35,11 @@ export function BottomNav({ signedIn }: { signedIn: boolean }) {
   const items = signedIn ? TAB_ITEMS.map((item) => ({ ...item, icon: ICONS[item.icon] })) : GUEST_ITEMS;
 
   return (
-    <nav aria-label="Ana gezinme" className="safe-bottom pointer-events-none fixed inset-x-0 bottom-0 z-40 md:hidden">
+    <nav
+      aria-label="Ana gezinme"
+      data-tour="bottom-nav"
+      className="safe-bottom pointer-events-none fixed inset-x-0 bottom-0 z-40 md:hidden"
+    >
       <div className="pointer-events-auto mx-auto mb-2 w-[min(28rem,calc(100%-1rem))] px-1">
         <ul className="glass flex items-stretch gap-0.5 rounded-full border p-1.5 shadow-float">
           {items.map((item) => {

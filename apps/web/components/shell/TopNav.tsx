@@ -127,6 +127,7 @@ export function TopNav({
             type="button"
             onClick={onOpenSearch}
             aria-label="Ara"
+            data-tour="search"
             className={cn(
               "group flex h-10 items-center gap-2 rounded-full border border-line bg-surface/70 px-2.5 text-muted",
               "transition-colors hover:border-line-strong hover:text-fg sm:pr-3.5",
@@ -142,6 +143,7 @@ export function TopNav({
           <Link
             href="/gorevler"
             aria-label="Günlük görevler"
+            data-tour="tasks"
             className="relative hidden size-11 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg sm:grid"
           >
             <Sparkles className="size-[1.3rem]" aria-hidden="true" />
@@ -150,6 +152,7 @@ export function TopNav({
           <IconButton
             label={withCount("Bildirimler", unreadNotifications)}
             aria-haspopup="dialog"
+            data-tour="notifications"
             onClick={onOpenNotifications}
             className="text-muted hover:text-fg"
           >
@@ -161,6 +164,7 @@ export function TopNav({
             <Link
               href="/profil"
               aria-label={`Profil: ${user.name}`}
+              data-tour="profile"
               className="relative ml-0.5 size-9 shrink-0 overflow-hidden rounded-full bg-surface-2 ring-1 ring-line transition-shadow hover:ring-accent"
             >
               {user.image ? (
@@ -186,6 +190,7 @@ export function TopNav({
           <IconButton
             label="Menüyü aç"
             aria-haspopup="dialog"
+            data-tour="menu"
             onClick={onOpenMenu}
             className="text-muted hover:text-fg"
           >

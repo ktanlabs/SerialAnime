@@ -26,7 +26,8 @@ import { RowListSkeleton } from "@/components/ui/skeleton";
 import { getSessionUser } from "@/lib/auth/viewer";
 import { listMyLists } from "@/lib/library/lists";
 import { db, eq, schema } from "@serialanime/db";
-import { getEquippedItems } from "@/lib/engagement/gamification";
+import { getBalance, getEquippedItems } from "@/lib/engagement/gamification";
+import { StartChecklist, type StartStep } from "@/components/onboarding/StartChecklist";
 import { styleFromEquipped } from "@/lib/profile/styles";
 
 export const metadata: Metadata = { title: "Profil" };
@@ -105,7 +106,7 @@ export default async function ProfilePage() {
   const user = await getSessionUser();
   const handle = user?.username ?? user?.id;
 
-  const [equipped, profileRows] = user
+  const [equipped, profileRows, myLists, balance] = user
     ? await Promise.all([
         getEquippedItems(user.id).catch(() => ({})),
         db
@@ -114,8 +115,38 @@ export default async function ProfilePage() {
           .where(eq(schema.user.id, user.id))
           .limit(1)
           .catch(() => []),
+        listMyLists(user.id).catch(() => []),
+        getBalance(user.id).catch(() => ({ credits: 0, totalXp: 0 })),
       ])
-    : [{}, []];
+    : [{}, [], [], { credits: 0, totalXp: 0 }];
+
+  const bio = profileRows[0]?.bio ?? null;
+  const startSteps: StartStep[] = [
+    {
+      title: "Bir avatar seç",
+      description: "Hazır anime avatarlarından birini seç; profilin ve gönderilerin kişiselleşsin.",
+      href: "/ayarlar?bolum=profil",
+      done: Boolean(user?.image),
+    },
+    {
+      title: "Durum cümlesi yaz",
+      description: "Kısa bir cümleyle kendini tanıt; profilinde görünür.",
+      href: "/ayarlar?bolum=profil",
+      done: Boolean(bio),
+    },
+    {
+      title: "İlk listeni oluştur",
+      description: "İzlediklerini ve planladıklarını listelere ayır.",
+      href: "/listelerim/listeler",
+      done: myLists.length > 0,
+    },
+    {
+      title: "İlk görevini tamamla",
+      description: "Bir bölüm izle ya da gönderi paylaş; XP ve Sakura kazan.",
+      href: "/gorevler",
+      done: balance.totalXp > 0,
+    },
+  ];
 
   const profileStyle = styleFromEquipped(equipped);
   const showcase = Object.entries(equipped)
@@ -129,7 +160,7 @@ export default async function ProfilePage() {
           name={user.name}
           handle={handle ?? user.id}
           image={user.image}
-          bio={profileRows[0]?.bio ?? null}
+          bio={bio}
           style={profileStyle}
           isPrivate={user.isPrivate}
         />
@@ -149,6 +180,8 @@ export default async function ProfilePage() {
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <div className="flex min-w-0 flex-col gap-4">
+          {user ? <StartChecklist steps={startSteps} /> : null}
+
           {user ? (
             <Panel className="flex flex-col gap-3">
               <SectionHeader
