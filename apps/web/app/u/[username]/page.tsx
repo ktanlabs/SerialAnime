@@ -11,6 +11,7 @@ import { getPresence } from "@/lib/community/realtime/presence";
 import { getMarketItem, monthLabelTr, previousMonthKey } from "@serialanime/shared";
 import { findProfileByUsername, getViewerRelation } from "@/lib/community/social";
 import { getEquippedItems } from "@/lib/engagement/gamification";
+import { styleFromEquipped } from "@/lib/profile/styles";
 import { getPublicWrapped } from "@/lib/engagement/wrapped";
 import { listUserPosts } from "@/lib/community/posts";
 import { getSessionUser } from "@/lib/auth/viewer";
@@ -44,6 +45,7 @@ export default async function ProfilePage({ params }: PageProps) {
   const posts = canSeePosts ? await listUserPosts(profile.id, sessionUser?.id ?? null) : [];
   const equipped = await getEquippedItems(profile.id);
   const gradient = equipped.profile_gradient ? getMarketItem(equipped.profile_gradient) : null;
+  const profileStyle = styleFromEquipped(equipped);
   const wrappedPeriod = previousMonthKey();
   const wrapped = profile.wrappedPublic ? await getPublicWrapped(profile.id, wrappedPeriod).catch(() => null) : null;
 
@@ -65,7 +67,7 @@ export default async function ProfilePage({ params }: PageProps) {
         </div>
         <div className="px-4 pb-4 sm:px-5 sm:pb-5">
           <div className="-mt-9 flex flex-wrap items-end justify-between gap-3">
-            <Avatar name={profile.username} size="lg" className="ring-4 ring-[var(--surface)]" />
+            <Avatar name={profile.username} size="lg" className={profileStyle.frameClass || "ring-4 ring-[var(--surface)]"} />
             <div className="flex items-center gap-2 pb-1">
               <FollowButton username={profile.username} initialState={followState} />
               {sessionUser && followState !== "self" ? (
@@ -83,7 +85,7 @@ export default async function ProfilePage({ params }: PageProps) {
 
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <h2 className="flex items-center gap-2 font-display text-2xl font-bold tracking-tight">
-              @{profile.username}
+              <span className={profileStyle.nameClass}>@{profile.username}</span>
               <PresenceDot online={Boolean(online)} />
             </h2>
             {profile.isPrivate ? (

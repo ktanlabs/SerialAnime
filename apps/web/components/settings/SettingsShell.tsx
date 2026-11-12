@@ -55,9 +55,9 @@ export function SettingsShell({ sections, children }: SettingsShellProps) {
     <div className="grid gap-4 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
       <nav
         aria-label="Ayar bölümleri"
-        className="sticky top-[calc(var(--header-h)+env(safe-area-inset-top,0px))] z-20 -mx-4 border-b border-line bg-bg/90 px-4 py-2 backdrop-blur-md sm:-mx-5 sm:px-5 lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:py-0 lg:backdrop-blur-none"
+        className="sticky top-[calc(var(--header-h)+env(safe-area-inset-top,0px))] z-20 -mx-4 border-b border-line bg-bg/95 px-4 py-1.5 backdrop-blur-md sm:-mx-5 sm:px-5 lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:py-0 lg:backdrop-blur-none"
       >
-        <ul className="no-scrollbar flex gap-2 overflow-x-auto lg:sticky lg:top-[calc(var(--header-h)+1.25rem)] lg:flex-col lg:overflow-visible lg:rounded-[var(--radius-card)] lg:border lg:border-line lg:bg-surface lg:p-2 lg:shadow-sm">
+        <ul className="flex flex-wrap gap-1.5 lg:sticky lg:top-[calc(var(--header-h)+1.25rem)] lg:flex-col lg:flex-nowrap lg:gap-1 lg:rounded-[var(--radius-card)] lg:border lg:border-line lg:bg-surface lg:p-2 lg:shadow-sm">
           {sections.map((item) => {
             const Icon = ICONS[item.icon];
             const selected = item.id === active;
@@ -68,13 +68,13 @@ export function SettingsShell({ sections, children }: SettingsShellProps) {
                   onClick={() => setActive(item.id)}
                   aria-current={selected ? "true" : undefined}
                   className={cn(
-                    "flex h-10 w-full items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-semibold transition-colors lg:h-auto lg:items-start lg:gap-2.5 lg:rounded-[var(--radius-field)] lg:border-transparent lg:px-2.5 lg:py-2 lg:text-left",
+                    "flex h-9 w-auto items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-[0.8rem] font-semibold transition-colors sm:h-10 sm:px-3.5 sm:text-sm lg:h-auto lg:w-full lg:items-start lg:gap-2.5 lg:rounded-[var(--radius-field)] lg:border-transparent lg:px-2.5 lg:py-2 lg:text-left lg:text-sm",
                     selected
                       ? "border-accent/40 bg-accent-soft text-accent"
                       : "border-line bg-surface text-muted hover:border-accent/40 hover:text-accent lg:bg-transparent",
                   )}
                 >
-                  <Icon className="size-4 shrink-0 lg:mt-0.5" aria-hidden="true" />
+                  <Icon className="size-3.5 shrink-0 sm:size-4 lg:mt-0.5" aria-hidden="true" />
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate">{item.label}</span>
                     {item.hint ? (

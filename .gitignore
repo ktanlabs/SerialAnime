@@ -12,3 +12,6 @@ coverage
 next-env.d.ts
 *.tsbuildinfo
 .DS_Store
+
+# Yerel ekran görüntüleri/çıktılar
+artifacts/

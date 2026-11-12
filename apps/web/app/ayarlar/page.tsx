@@ -15,6 +15,7 @@ import { SessionManager } from "@/components/settings/SessionManager";
 import { WrappedVisibilityToggle } from "@/components/settings/WrappedVisibilityToggle";
 import { PlayerSettings } from "@/components/settings/PlayerSettings";
 import { AvatarPicker } from "@/components/profile/AvatarPicker";
+import { ProfileCustomizer } from "@/components/profile/ProfileCustomizer";
 import { SettingsShell, type SettingsSectionMeta } from "@/components/settings/SettingsShell";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { PrivacyToggle } from "@/components/social/PrivacyToggle";
@@ -24,6 +25,9 @@ import { getAccountSettings } from "@/lib/core/settings";
 import { DEFAULT_NOTIFICATION_PREFERENCES } from "@/lib/core/notification-prefs";
 import { listPendingFollowRequests } from "@/lib/community/social";
 import { getSessionUser } from "@/lib/auth/viewer";
+import { db, eq, schema } from "@serialanime/db";
+import { getBalance, getEquippedItems, listOwnedItems } from "@/lib/engagement/gamification";
+import { buildEquippables } from "@/lib/profile/styles";
 
 export const metadata: Metadata = { title: "Ayarlar" };
 export const dynamic = "force-dynamic";
@@ -55,14 +59,14 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <Panel id={id} className="scroll-mt-32">
-      <div className="flex items-start gap-3 border-b border-line pb-3.5">
-        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent" aria-hidden="true">
-          <Icon className="size-4" />
+    <Panel id={id} className="min-w-0 scroll-mt-32">
+      <div className="flex items-start gap-2.5 border-b border-line pb-3 sm:gap-3 sm:pb-3.5">
+        <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent sm:size-9" aria-hidden="true">
+          <Icon className="size-3.5 sm:size-4" />
         </span>
-        <div className="min-w-0">
-          <h2 className="font-display text-lg font-bold tracking-tight">{title}</h2>
-          {description ? <p className="mt-0.5 text-sm text-muted">{description}</p> : null}
+        <div className="min-w-0 flex-1">
+          <h2 className="break-words font-display text-base font-bold tracking-tight sm:text-lg">{title}</h2>
+          {description ? <p className="mt-0.5 break-words text-[0.82rem] text-muted sm:text-sm">{description}</p> : null}
         </div>
       </div>
       <div className="mt-4">
@@ -88,6 +92,18 @@ export default async function SettingsPage({ searchParams }: PageProps) {
         getMalLink(user.id).catch(() => null),
       ])
     : [[], FALLBACK_SETTINGS, null];
+
+  const [equipped, ownedItems, balance, bioRow] = user
+    ? await Promise.all([
+        getEquippedItems(user.id).catch(() => ({})),
+        listOwnedItems(user.id).catch(() => new Set<string>()),
+        getBalance(user.id).catch(() => ({ credits: 0, totalXp: 0 })),
+        db.select({ bio: schema.user.bio }).from(schema.user).where(eq(schema.user.id, user.id)).limit(1).catch(() => []),
+      ])
+    : [{}, new Set<string>(), { credits: 0 }, []];
+
+  const equippables = buildEquippables(ownedItems, equipped);
+  const currentBio = bioRow[0]?.bio ?? null;
 
   const malStatus = mal ? MAL_STATUS_MESSAGES[mal] : undefined;
 
@@ -133,9 +149,15 @@ export default async function SettingsPage({ searchParams }: PageProps) {
               id="profil"
               icon={UserRound}
               title="Profil görünümü"
-              description="Hazır anime avatarlarından birini seç; profilinde ve gönderilerinde görünür."
+              description="Avatar, durum cümlesi ve marketten açtığın çerçeve, kapak ile isim efektleri."
             >
-              <AvatarPicker initialImage={user.image} />
+              <div className="flex flex-col gap-6">
+                <AvatarPicker initialImage={user.image} />
+                <div className="border-t border-line pt-5">
+                  <SubHeading>Vitrin</SubHeading>
+                  <ProfileCustomizer initialBio={currentBio} equippables={equippables} credits={balance.credits} />
+                </div>
+              </div>
             </Section>
           ) : null}
 

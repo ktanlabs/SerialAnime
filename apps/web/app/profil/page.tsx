@@ -4,9 +4,13 @@ import { Suspense } from "react";
 import { Bell, ChevronRight, ExternalLink, ListVideo, MessageSquare, Sparkles, Trophy, UserPlus } from "lucide-react";
 import { LIST_VISIBILITY_LABELS, buildIdSlug, type ListVisibility } from "@serialanime/shared";
 import { ProfileOverview } from "@/components/profile/ProfileOverview";
+import { ProfileShowcase } from "@/components/profile/ProfileShowcase";
 import { ButtonLink, EmptyState, PageHeader, Panel, SectionHeader } from "@/components/ui/kit";
 import { RowListSkeleton } from "@/components/ui/skeleton";
 import { getSessionUser } from "@/lib/auth/viewer";
+import { db, eq, schema } from "@serialanime/db";
+import { getEquippedItems } from "@/lib/engagement/gamification";
+import { styleFromEquipped } from "@/lib/profile/styles";
 import { listMyLists } from "@/lib/library/lists";
 
 export const metadata: Metadata = { title: "Profil" };
@@ -75,6 +79,13 @@ export default async function ProfilePage() {
   const user = await getSessionUser();
   const handle = user?.username ?? user?.id;
 
+  const [equipped, bioRows] = user
+    ? await Promise.all([
+        getEquippedItems(user.id).catch(() => ({})),
+        db.select({ bio: schema.user.bio }).from(schema.user).where(eq(schema.user.id, user.id)).limit(1).catch(() => []),
+      ])
+    : [{}, []];
+
   return (
     <div className="flex flex-col gap-5 py-5">
       <PageHeader
@@ -92,6 +103,16 @@ export default async function ProfilePage() {
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
         <div className="flex min-w-0 flex-col gap-4">
+          {user ? (
+            <ProfileShowcase
+              name={user.name}
+              handle={handle ?? user.id}
+              image={user.image}
+              bio={bioRows[0]?.bio ?? null}
+              style={styleFromEquipped(equipped)}
+            />
+          ) : null}
+
           <ProfileOverview />
 
           {user ? (
