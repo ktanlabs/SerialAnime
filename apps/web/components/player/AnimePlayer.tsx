@@ -199,6 +199,11 @@ async function orderSourcesByHealth(list: ApiSource[]): Promise<ApiSource[]> {
     .filter((source): source is ApiSource => source !== undefined);
 }
 
+/** Şarkı adı bulunamadığında doğrudan Spotify aramasını açan adres. */
+function spotifySearchUrl(title: string): string {
+  return `https://open.spotify.com/search/${encodeURIComponent(`${title} opening theme`)}`;
+}
+
 function formatTime(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
   const total = Math.floor(seconds);
@@ -1179,18 +1184,20 @@ export function AnimePlayer({
             <SkipForward className="size-4" aria-hidden="true" />
             İntroyu atla
           </button>
-          {song ? (
-            <a
-              href={song.spotifyUrl}
-              target="_blank"
-              rel="noreferrer"
-              title={`${song.title} — Spotify'da aç`}
-              className="inline-flex items-center gap-2 rounded-xl bg-black/75 px-4 py-2 text-xs font-semibold text-white shadow-[0_10px_28px_rgba(0,0,0,.45)] backdrop-blur transition-colors hover:bg-black/90 sm:text-sm"
-            >
-              <Music2 className="size-4" aria-hidden="true" />
-              İntro şarkısı
-            </a>
-          ) : null}
+          <a
+            href={song?.spotifyUrl ?? spotifySearchUrl(title)}
+            target="_blank"
+            rel="noreferrer"
+            title={
+              song
+                ? `${song.title} — Spotify'da aç`
+                : `${title} opening — Spotify'da ara (şarkı adı henüz bilinmiyor)`
+            }
+            className="inline-flex items-center gap-2 rounded-xl bg-black/75 px-4 py-2 text-xs font-semibold text-white shadow-[0_10px_28px_rgba(0,0,0,.45)] backdrop-blur transition-colors hover:bg-black/90 sm:text-sm"
+          >
+            <Music2 className="size-4" aria-hidden="true" />
+            {song ? "İntro şarkısı" : "Şarkıyı ara"}
+          </a>
         </div>
       ) : null}
 

@@ -126,15 +126,10 @@ function firstOpeningFromAnimeThemes(anime: AnimeThemesAnime | undefined): strin
 }
 
 async function themeFromJikan(malId: number, report?: (status: string) => void): Promise<string | null> {
-  // Jikan yavaş yanıt veriyor: 10 sn tanınıyor, bir kez de yeniden deneniyor.
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    const data = (await getJson(`https://api.jikan.moe/v4/anime/${malId}/themes`, 10_000, report)) as
-      | { data?: { openings?: unknown } }
-      | null;
-    const theme = firstTheme(data?.data?.openings);
-    if (theme) return theme;
-  }
-  return null;
+  const data = (await getJson(`https://api.jikan.moe/v4/anime/${malId}/themes`, 5_000, report)) as
+    | { data?: { openings?: unknown } }
+    | null;
+  return firstTheme(data?.data?.openings);
 }
 
 async function themeFromJikanLegacy(malId: number): Promise<string | null> {
@@ -177,7 +172,10 @@ interface ThemeTrace {
   status?: string;
 }
 
-/** Sırayla denenir; ilk bulunan şarkı döner. Hepsi anahtarsız servisler. */
+/**
+ * Tüm kaynaklar AYNI ANDA denenir; ilk (tercih sırasına göre) bulunan şarkı döner. Sırayla denemek
+ * erişilemeyen bir servis yüzünden intro yanıtını 20 saniyeye kadar geciktiriyordu.
+ */
 async function fetchOpeningTheme(
   malId: number,
   titles: string[],
@@ -189,13 +187,15 @@ async function fetchOpeningTheme(
     { step: "animethemes-mal", run: (report) => themeFromAnimeThemesMal(malId, report) },
     { step: "animethemes-search", run: () => themeFromAnimeThemesSearch(titles) },
   ];
-  for (const { step, run } of steps) {
-    const statuses: string[] = [];
-    const theme = await run((status) => statuses.push(status)).catch(() => null);
-    trace?.push({ step, theme, status: statuses.join(",") || undefined });
-    if (theme) return theme;
-  }
-  return null;
+  const results = await Promise.all(
+    steps.map(async ({ step, run }) => {
+      const statuses: string[] = [];
+      const theme = await run((status) => statuses.push(status)).catch(() => null);
+      trace?.push({ step, theme, status: statuses.join(",") || undefined });
+      return theme;
+    }),
+  );
+  return results.find((theme) => Boolean(theme)) ?? null;
 }
 
 export async function GET(request: Request) {
