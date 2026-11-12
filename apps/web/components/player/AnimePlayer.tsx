@@ -8,7 +8,6 @@ import {
   Loader2,
   Maximize,
   Minimize,
-  MonitorPlay,
   Pause,
   Play,
   PictureInPicture2,
@@ -64,43 +63,50 @@ interface AnimePlayerProps {
 type Phase = "loading" | "ready" | "error";
 
 /**
- * Kaynaklar yoklanırken bir sunucunun yanıt vermesi için tanınan süre. Ölü sunucu (ör. upstream
- * 403 dönen CDN) oynatıcıyı kilitlemesin diye çalışan kaynaklar listenin başına alınır.
+ * Kaynak yoklaması: çalışan kaynak bulunur bulunmaz oynatma başlar, ölü sunucular için
+ * harcanan toplam süre `PROBE_BUDGET_MS` ile sınırlıdır (kullanıcı uzun beklemez).
  */
-const PROBE_TIMEOUT_MS = 8_000;
+const PROBE_TIMEOUT_MS = 3_500;
+const PROBE_BUDGET_MS = 6_000;
 
-/** Köprü kaynağı çözerken yoklama: 45 × 4 sn ≈ 3 dakika. */
-const POLL_INTERVAL_MS = 4_000;
-const MAX_RESOLVE_ATTEMPTS = 45;
+/** Köprü kaynağı çözerken yoklama: 40 × 3 sn ≈ 2 dakika. */
+const POLL_INTERVAL_MS = 3_000;
+const MAX_RESOLVE_ATTEMPTS = 40;
 
 const ERROR_COPY: Record<string, string> = {
   player_unconfigured: "Video kaynağı bağlanmamış. Sunucuda PLAYER_GITHUB_TOKEN tanımlı olmalı.",
   bridge_unavailable: "Kaynak çözücü başlatılamadı. Birkaç dakika sonra tekrar dene.",
-  no_source: "Bu bölüm için hiçbir sağlayıcıda kaynak bulunamadı.",
+  no_source: "Bu bölüm için Türkçe altyazılı kaynak bulunamadı.",
   forbidden: "Bu bölümü izlemek için yaş doğrulaması gerekiyor.",
   invalid_request: "Bölüm bilgisi geçersiz.",
   not_found: "Bölüm bulunamadı.",
 };
 
-/** Aynı adresten gelen kaynakları hızlıca yoklar: çalışanlar öne, yanıt vermeyenler sona. */
+/**
+ * Kaynakları sırayla yoklar ve ilk çalısanı listenin başına alır; kalanlar yedek olarak durur.
+ * Böylece ölü CDN yüzünden oynatıcı uzun süre beklemez.
+ */
 async function orderSourcesByHealth(list: ApiSource[]): Promise<ApiSource[]> {
-  const checks = await Promise.all(
-    list.map(async (source) => {
-      try {
-        const response = await fetch(source.url, {
-          cache: "no-store",
-          signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
-        });
-        void response.body?.cancel().catch(() => undefined);
-        return { source, ok: response.ok };
-      } catch {
-        return { source, ok: false };
+  const deadline = Date.now() + PROBE_BUDGET_MS;
+  for (let index = 0; index < list.length; index += 1) {
+    const source = list[index];
+    if (!source) continue;
+    const remaining = deadline - Date.now();
+    if (remaining < 400) break;
+    try {
+      const response = await fetch(source.url, {
+        cache: "no-store",
+        signal: AbortSignal.timeout(Math.min(PROBE_TIMEOUT_MS, remaining)),
+      });
+      void response.body?.cancel().catch(() => undefined);
+      if (response.ok) {
+        return [source, ...list.filter((_, position) => position !== index)];
       }
-    }),
-  );
-  return [...checks.filter((check) => check.ok), ...checks.filter((check) => !check.ok)].map(
-    (check) => check.source,
-  );
+    } catch {
+      /* kaynak yanıt vermedi: sıradakine geç */
+    }
+  }
+  return list;
 }
 
 function formatTime(seconds: number): string {
@@ -266,7 +272,16 @@ export function AnimePlayer({
       if (disposed) return;
 
       if (HlsPlayer.isSupported()) {
-        hls = new HlsPlayer({ enableWorker: true, backBufferLength: 90, maxBufferLength: 40 });
+        hls = new HlsPlayer({
+          enableWorker: true,
+          backBufferLength: 90,
+          maxBufferLength: 30,
+          // Ölü kaynakta uzun süre beklemek yerine hızlıca yedek kaynağa geçilir.
+          manifestLoadingTimeOut: 8_000,
+          manifestLoadingMaxRetry: 1,
+          levelLoadingMaxRetry: 2,
+          fragLoadingMaxRetry: 2,
+        });
         hlsRef.current = hls;
         hls.loadSource(source.url);
         hls.attachMedia(video);
@@ -281,7 +296,12 @@ export function AnimePlayer({
         });
         hls.on(HlsPlayer.Events.ERROR, (_event, data) => {
           if (!data.fatal || failed) return;
-          // Ağ/kod çözme hatalarında kısa süre toparlanma denenir; olmazsa yedek kaynak.
+          // Yedek kaynak varsa ağ hatasında hiç beklenmez.
+          if (data.type === HlsPlayer.ErrorTypes.NETWORK_ERROR && sourceIndex + 1 < sources.length) {
+            failSource("Bu bölümdeki kaynaklar oynatılamadı.");
+            return;
+          }
+          // Ağ/kod çözme hatalarında kısa süre toparlanma denenir; olmazsa hata gösterilir.
           if (data.type === HlsPlayer.ErrorTypes.NETWORK_ERROR && networkRetries < 2) {
             networkRetries += 1;
             hls?.startLoad();
@@ -889,28 +909,6 @@ export function AnimePlayer({
         </div>
       </div>
 
-      {/* Kaynak değiştirme: ilk kaynak oynamazsa yedek sunucular */}
-      {phase === "ready" && sources.length > 1 ? (
-        <div className="absolute right-3 top-3 z-20 flex items-center gap-1 rounded-full bg-black/60 p-1 text-white backdrop-blur">
-          <MonitorPlay className="ml-1 size-4 text-white/60" aria-hidden="true" />
-          {sources.map((source, index) => (
-            <button
-              key={`${source.server ?? "kaynak"}-${index}`}
-              type="button"
-              onClick={() => {
-                setSourceIndex(index);
-                resumedRef.current = true;
-              }}
-              aria-pressed={index === sourceIndex}
-              className={`rounded-full px-2.5 py-1 text-[0.7rem] font-bold ${
-                index === sourceIndex ? "bg-white text-black" : "text-white/70 hover:bg-white/15"
-              }`}
-            >
-              {index + 1}
-            </button>
-          ))}
-        </div>
-      ) : null}
     </div>
   );
 }

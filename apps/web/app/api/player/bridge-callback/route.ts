@@ -5,9 +5,29 @@ import type { PlayerCachedSource } from "@serialanime/db";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
+export const maxDuration = 30;
 
 const MAX_SOURCES = 4;
 const MAX_PROVIDER_LENGTH = 40;
+/** Ölü kaynak yoklaması: medya proxy'siyle aynı çıkış IP'sinden denenir. */
+const PROBE_TIMEOUT_MS = 6_000;
+const USER_AGENT =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+
+async function isAlive(url: string): Promise<boolean> {
+  try {
+    const response = await fetch(url, {
+      headers: { "user-agent": USER_AGENT, accept: "*/*" },
+      redirect: "follow",
+      cache: "no-store",
+      signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
+    });
+    void response.body?.cancel().catch(() => undefined);
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
 
 /**
  * GitHub Actions (`player-resolve.yml`) çözümleme sonucunu buraya yazar.
@@ -40,14 +60,14 @@ export async function POST(request: Request) {
     return jsonError("invalid_request", 400);
   }
 
-  const sources: PlayerCachedSource[] = [];
+  const incoming: PlayerCachedSource[] = [];
   if (Array.isArray(record.sources)) {
     for (const item of record.sources.slice(0, MAX_SOURCES)) {
       if (typeof item !== "object" || item === null) continue;
       const source = item as Record<string, unknown>;
       const url = typeof source.url === "string" ? source.url : null;
       if (!url || !/^https:\/\//i.test(url)) continue;
-      sources.push({
+      incoming.push({
         url,
         type: source.type === "hls" ? "hls" : "file",
         server: typeof source.server === "string" ? source.server.slice(0, 80) : null,
@@ -55,6 +75,10 @@ export async function POST(request: Request) {
       });
     }
   }
+
+  // Ölü kaynaklar (upstream 403/502) önbelleğe yazılmaz: oynatıcı hiçbir kullanıcıya göstermez.
+  const checks = await Promise.all(incoming.map(async (source) => ({ source, alive: await isAlive(source.url) })));
+  const sources: PlayerCachedSource[] = checks.filter((check) => check.alive).map((check) => check.source);
   // Hiç sağlayıcı kaynak veremediyse "kaynak yok" işareti kısa süreliğine saklanır; oynatıcı
   // boşuna beklemez, kullanıcı hemen "kaynak bulunamadı" görür.
   const negative = sources.length === 0;

@@ -14,6 +14,17 @@ const MAX_EPISODE = 5000;
 /** Oynatıcının yoklama aralığı (saniye). */
 const RETRY_AFTER_SEC = 4;
 
+/** Yalnızca Türkçe altyazılı kaynaklar servis edilir. */
+const TURKISH_MARKERS = ["tur", "türk", "trsub", "trdub", "altyazı"];
+const FOREIGN_MARKERS = ["eng", "ger", "deu", "pol", "spa", "esp", "fre", "fra", "ita", "rus", "jap", "ara", "hin"];
+
+function isTurkishSource(quality: string | null): boolean {
+  const label = (quality ?? "").toLowerCase();
+  if (!label) return true;
+  if (TURKISH_MARKERS.some((marker) => label.includes(marker))) return true;
+  return !FOREIGN_MARKERS.some((marker) => label.includes(marker));
+}
+
 /**
  * Bölüm akışı.
  *
@@ -50,11 +61,13 @@ export async function GET(request: Request) {
 
   const cached = await readCachedStream(anime.id, episode).catch(() => null);
   if (cached) {
+    // Yabancı dilli kaynaklar (ör. aniworld'un [GerDub]/[EngSub] etiketleri) gösterilmez.
+    const turkish = cached.sources.filter((source) => isTurkishSource(source.quality));
     // Köprü bu bölüm için kaynak bulamadı: yeniden tetiklemeden hızlı yanıt.
-    if (cached.sources.length === 0) return jsonError("no_source", 404);
+    if (turkish.length === 0) return jsonError("no_source", 404);
     return jsonOk({
       provider: cached.provider,
-      sources: cached.sources.map((source) => ({
+      sources: turkish.map((source) => ({
         url: mediaPath(source.url, null),
         type: source.type,
         quality: source.quality,

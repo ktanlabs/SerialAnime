@@ -25,16 +25,23 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-# Türkçe sağlayıcılar önce; coğrafi engel olursa sırayla diğerleri denenir.
-PROVIDERS = ["animecix", "weeb", "aniworld", "docchi", "allanime", "turkanime"]
+# Yalnızca Türkçe altyazılı kaynaklar: yabancı sağlayıcılar (aniworld/docchi/allanime) hiç denenmez.
+PROVIDERS = ["animecix", "turkanime", "weeb"]
+# Kaynak etiketi bu işaretlerden birini taşıyorsa Türkçe değildir.
+FOREIGN_MARKERS = ("eng", "ger", "deu", "pol", "spa", "esp", "fre", "fra", "ita", "rus", "jap", "ara", "hin")
+TURKISH_MARKERS = ("tur", "türk", "trsub", "trdub", "altyazı")
 SEASONS = (1, 2)
 MAX_SOURCES = 4
-SEARCH_TIMEOUT = 75
-STREAM_TIMEOUT = 110
+SEARCH_TIMEOUT = 60
+STREAM_TIMEOUT = 90
+# Tüm çözümleme için üst sınır: oynatıcı çok beklemesin.
+TOTAL_BUDGET_SECONDS = 150
+MAX_TITLES = 2
 MATCH_THRESHOLD = 0.45
 # İmza süresi okunamazsa bu kadar güvenilir sayılır.
 DEFAULT_TTL_SECONDS = 2 * 3600
-PROBE_TIMEOUT = 20
+PROBE_TIMEOUT = 12
+DEADLINE = time.monotonic() + TOTAL_BUDGET_SECONDS
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
@@ -129,6 +136,14 @@ def stream_type(url: str) -> str:
     return "hls" if ".m3u8" in urllib.parse.urlparse(url).path.lower() else "file"
 
 
+def is_turkish(source: dict) -> bool:
+    """Kaynak Türkçe mi? Etikette EngSub/GerDub gibi yabancı işaret varsa elenir."""
+    label = f"{source.get('quality') or ''} {source.get('server') or ''}".lower()
+    if any(marker in label for marker in TURKISH_MARKERS):
+        return True
+    return not any(marker in label for marker in FOREIGN_MARKERS)
+
+
 def expiry_from_url(url: str) -> int:
     """İmzalı adresin ömrünü (saniye) çıkarır: `e` süre ya da bitiş damgası olabilir."""
     query = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
@@ -182,6 +197,9 @@ def rank_sources(sources: list[dict]) -> list[dict]:
 
 def collect_sources(provider: str, anime_id: str, episode: int) -> list[dict]:
     for season in SEASONS:
+        if time.monotonic() > DEADLINE:
+            log("süre doldu")
+            return []
         payload = cli_json("streams", anime_id, "-e", str(episode), "-s", str(season), "-p", provider, timeout=STREAM_TIMEOUT)
         if not isinstance(payload, list):
             continue
@@ -200,6 +218,7 @@ def collect_sources(provider: str, anime_id: str, episode: int) -> list[dict]:
                     "quality": item.get("quality") if isinstance(item.get("quality"), str) else None,
                 }
             )
+        sources = [source for source in sources if is_turkish(source)]
         if sources:
             return rank_sources(sources[:MAX_SOURCES])
     return []
@@ -208,10 +227,13 @@ def collect_sources(provider: str, anime_id: str, episode: int) -> list[dict]:
 def resolve() -> dict | None:
     anime_id = os.environ["ANIME_ID"].strip()
     episode = int(os.environ["EPISODE"])
-    titles = [title for title in json.loads(os.environ["TITLES"]) if isinstance(title, str) and title.strip()]
+    titles = [title for title in json.loads(os.environ["TITLES"]) if isinstance(title, str) and title.strip()][:MAX_TITLES]
 
     for provider in PROVIDERS:
         for title in titles:
+            if time.monotonic() > DEADLINE:
+                log("süre doldu")
+                return None
             results = cli_json("search", title, "-p", provider, timeout=SEARCH_TIMEOUT)
             if not isinstance(results, list) or not results:
                 continue
@@ -223,7 +245,7 @@ def resolve() -> dict | None:
             if sources:
                 ttl = min(expiry_from_url(source["url"]) for source in sources)
                 expires_at = int(time.time() + max(300, ttl - EXPIRY_MARGIN_SECONDS))
-                log(f"{provider}: {len(sources)} kaynak, ömür {ttl}s")
+                log(f"{provider}: {len(sources)} Türkçe kaynak, ömür {ttl}s")
                 return {
                     "animeId": int(anime_id),
                     "episode": episode,
