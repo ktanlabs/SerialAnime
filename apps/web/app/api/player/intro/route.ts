@@ -14,6 +14,8 @@ export const runtime = "nodejs";
  */
 
 const CACHE_TTL_MS = 6 * 60 * 60_000;
+/** Şarkı bulunamadıysa kısa süre önbelleklenir: dış servis kesintisi kalıcı sanılmasın. */
+const MISS_TTL_MS = 15 * 60_000;
 const FETCH_TIMEOUT_MS = 6_000;
 
 interface IntroPayload {
@@ -51,20 +53,42 @@ async function fetchAniSkip(malId: number, episode: number): Promise<{ start: nu
   }
 }
 
-async function fetchOpeningTheme(malId: number): Promise<string | null> {
+async function getJson(url: string): Promise<unknown | null> {
   try {
-    const response = await fetch(`https://api.jikan.moe/v4/anime/${malId}`, {
+    const response = await fetch(url, {
       headers: { accept: "application/json", "user-agent": "serialanime-player" },
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
       cache: "no-store",
     });
     if (!response.ok) return null;
-    const data = (await response.json()) as { data?: { opening_themes?: { theme?: string }[] } };
-    const first = data.data?.opening_themes?.[0]?.theme;
-    return typeof first === "string" && first.trim() ? first.trim().slice(0, 160) : null;
+    return (await response.json()) as unknown;
   } catch {
     return null;
   }
+}
+
+function cleanTheme(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value.trim().slice(0, 160) : null;
+}
+
+/**
+ * İntro şarkısı: Jikan (MAL) birincil, AnimeThemes yedek. İkisi de anahtarsız.
+ */
+async function fetchOpeningTheme(malId: number): Promise<string | null> {
+  const jikan = (await getJson(`https://api.jikan.moe/v4/anime/${malId}`)) as
+    | { data?: { opening_themes?: { theme?: string }[] } }
+    | null;
+  const fromJikan = cleanTheme(jikan?.data?.opening_themes?.[0]?.theme);
+  if (fromJikan) return fromJikan;
+
+  const themes = (await getJson(
+    `https://api.animethemes.moe/anime?filter%5Bmal_id%5D=${malId}&include=animethemes.song`,
+  )) as { anime?: { animethemes?: { type?: string; sequence?: number; song?: { title?: string } }[] }[] } | null;
+  const list = themes?.anime?.[0]?.animethemes ?? [];
+  const opening = list
+    .filter((entry) => entry.type === "OP")
+    .sort((left, right) => (left.sequence ?? 0) - (right.sequence ?? 0))[0];
+  return cleanTheme(opening?.song?.title);
 }
 
 export async function GET(request: Request) {
@@ -96,6 +120,8 @@ export async function GET(request: Request) {
     intro,
     song: theme ? { title: theme, spotifyUrl: spotifyUrl(theme) } : null,
   };
-  cache.set(key, { at: Date.now(), value });
+  // Eksik veri (şarkı yok / intro bulunamadı) kısa süre önbelleklenir; sonra yeniden denenir.
+  const ttl = value.song && value.intro ? CACHE_TTL_MS : MISS_TTL_MS;
+  cache.set(key, { at: Date.now() - (CACHE_TTL_MS - ttl), value });
   return jsonOk(value);
 }
