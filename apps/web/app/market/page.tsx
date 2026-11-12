@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { ShoppingBag, Trophy } from "lucide-react";
+import { Palette, ShoppingBag, Trophy } from "lucide-react";
 import { MarketGrid } from "@/components/gamification/MarketGrid";
 import { ButtonLink, EmptyState, PageHeader } from "@/components/ui/kit";
 import { getSessionUser } from "@/lib/auth/viewer";
 
-export const metadata: Metadata = { title: "XP Market" };
+export const metadata: Metadata = { title: "Sakura Market" };
 export const dynamic = "force-dynamic";
 
 export default async function MarketPage() {
@@ -13,14 +13,19 @@ export default async function MarketPage() {
   return (
     <div className="flex flex-col gap-5 py-5">
       <PageHeader
-        eyebrow="Kazan"
-        title="XP Market"
-        description="Görevlerden kazandığın kredilerle profil süslerini ve rozetleri aç."
+        eyebrow="Kazan ve kuşan"
+        title="Sakura Market"
+        description="Görevlerden kazandığın Sakura ile avatar çerçevesi, profil kapağı ve isim efekti aç; hemen kuşan."
         actions={
           user ? (
-            <ButtonLink href="/gorevler" variant="secondary" size="sm" icon={Trophy}>
-              Görevler
-            </ButtonLink>
+            <>
+              <ButtonLink href="/ayarlar?bolum=profil" variant="secondary" size="sm" icon={Palette}>
+                Vitrin
+              </ButtonLink>
+              <ButtonLink href="/gorevler" size="sm" icon={Trophy}>
+                Görevler
+              </ButtonLink>
+            </>
           ) : undefined
         }
       />
@@ -28,11 +33,11 @@ export default async function MarketPage() {
         <EmptyState
           icon={ShoppingBag}
           title="Market'i kullanmak için giriş yap"
-          description="Krediler hesabına bağlıdır; giriş yaptıktan sonra satın alabilirsin."
+          description="Sakura bakiyen hesabına bağlıdır; giriş yaptıktan sonra satın alabilir ve kuşanabilirsin."
           action={<ButtonLink href="/giris">Giriş yap</ButtonLink>}
         />
       ) : (
-        <MarketGrid />
+        <MarketGrid avatarImage={user.image} displayName={user.name} />
       )}
     </div>
   );

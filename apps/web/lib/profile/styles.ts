@@ -21,6 +21,15 @@ const NAME_EFFECT_CLASSES: Record<string, string> = {
   shimmer: "bg-gradient-to-r from-accent via-mikan to-accent bg-clip-text text-transparent",
 };
 
+/** Market önizlemelerinde tek bir değerin sınıfını almak için. */
+export function frameClass(value: string): string {
+  return FRAME_CLASSES[value] ?? "";
+}
+
+export function nameEffectClass(value: string): string {
+  return NAME_EFFECT_CLASSES[value] ?? "text-fg";
+}
+
 /** Sunucudan gelen `equipped_items` kaydını görsel sınıflara çevirir. */
 export interface ProfileStyle {
   /** Kapak arka planı (CSS background değeri) ya da null. */
