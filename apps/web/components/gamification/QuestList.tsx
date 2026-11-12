@@ -34,8 +34,17 @@ const KIND_HINTS: Record<QuestKind, string> = {
 
 type LoadState = { status: "loading" } | { status: "error" } | { status: "ready"; quests: QuestItem[] };
 
+const FILTERS: { id: QuestKind | "all"; label: string }[] = [
+  { id: "all", label: "Tümü" },
+  { id: "daily", label: "Günlük" },
+  { id: "weekly", label: "Haftalık" },
+  { id: "seasonal", label: "Sezonluk" },
+  { id: "onboarding", label: "Başlangıç" },
+];
+
 export function QuestList() {
   const [state, setState] = useState<LoadState>({ status: "loading" });
+  const [filter, setFilter] = useState<QuestKind | "all">("all");
 
   useEffect(() => {
     fetch("/api/quests", { cache: "no-store" })
@@ -54,10 +63,12 @@ export function QuestList() {
     return <Callout tone="danger">Görevler yüklenemedi. Sayfayı yenileyip tekrar dene.</Callout>;
   }
 
+  const visible = filter === "all" ? state.quests : state.quests.filter((quest) => quest.kind === filter);
   const groups: QuestKind[] = ["daily", "weekly", "seasonal", "onboarding"];
   const completed = state.quests.filter((quest) => quest.completed);
   const totalXp = completed.reduce((sum, quest) => sum + quest.rewardXp, 0);
   const totalCredits = completed.reduce((sum, quest) => sum + quest.rewardCredits, 0);
+  const overallPercent = state.quests.length === 0 ? 0 : Math.round((completed.length / state.quests.length) * 100);
   const active = state.quests.filter((quest) => !quest.completed);
 
   return (
@@ -85,8 +96,46 @@ export function QuestList() {
             <Flame className="size-4" />
           </span>
           <p className="mt-2 font-display text-xl font-bold tabular-nums">{formatXp(totalCredits)}</p>
-          <p className="text-xs text-muted">kredi kazanıldı</p>
+          <p className="text-xs text-muted">Sakura kazanıldı</p>
         </Panel>
+      </div>
+
+      <div className="relative overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface p-4">
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <p className="eyebrow">Genel ilerleme</p>
+            <p className="mt-1 font-display text-2xl font-bold tabular-nums">
+              {overallPercent}
+              <span className="text-base font-semibold text-muted">%</span>
+            </p>
+          </div>
+          <p className="text-xs text-muted">
+            {completed.length}/{state.quests.length} görev · {active.length} aktif
+          </p>
+        </div>
+        <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface-2">
+          <div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${overallPercent}%` }} />
+        </div>
+      </div>
+
+      <div role="tablist" aria-label="Görev türü" className="no-scrollbar flex gap-2 overflow-x-auto">
+        {FILTERS.map((item) => (
+          <button
+            key={item.id}
+            role="tab"
+            type="button"
+            aria-selected={filter === item.id}
+            onClick={() => setFilter(item.id)}
+            className={cn(
+              "h-9 shrink-0 rounded-full border px-3.5 text-sm font-semibold transition-colors",
+              filter === item.id
+                ? "border-accent bg-accent-soft text-accent"
+                : "border-line bg-surface text-muted hover:text-fg",
+            )}
+          >
+            {item.label}
+          </button>
+        ))}
       </div>
 
       {active.length === 0 ? (
@@ -96,7 +145,7 @@ export function QuestList() {
       ) : null}
 
       {groups.map((kind) => {
-        const items = state.quests.filter((quest) => quest.kind === kind);
+        const items = visible.filter((quest) => quest.kind === kind);
         if (items.length === 0) return null;
         return (
           <section key={kind} aria-label={KIND_LABELS[kind]} className="flex flex-col gap-2">
@@ -154,7 +203,7 @@ export function QuestList() {
                         <Gift className="size-3.5 text-mikan" aria-hidden="true" />
                         <span className="font-semibold text-mikan">{formatXp(quest.rewardXp)} XP</span>
                       </span>
-                      <span className="font-semibold text-mikan">{formatXp(quest.rewardCredits)} kredi</span>
+                      <span className="font-semibold text-mikan">{formatXp(quest.rewardCredits)} Sakura</span>
                     </p>
                   </li>
                 );

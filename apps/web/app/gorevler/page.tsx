@@ -15,7 +15,7 @@ export default async function QuestsPage() {
       <PageHeader
         eyebrow="Kazan"
         title="Görevler"
-        description="Günlük görevleri tamamla, XP ve kredi kazan."
+        description="Günlük, haftalık ve sezonluk görevleri tamamla; XP ve Sakura kazan."
         actions={
           user ? (
             <ButtonLink href="/market" variant="secondary" size="sm" icon={ShoppingBag}>
@@ -28,7 +28,7 @@ export default async function QuestsPage() {
         <EmptyState
           icon={Trophy}
           title="Görevlerini görmek için giriş yap"
-          description="Bölüm izlemek, yorum yapmak ve topluluğa katılmak XP kazandırır."
+          description="Bölüm izlemek, yorum yapmak ve topluluğa katılmak XP ile Sakura kazandırır."
           action={<ButtonLink href="/giris">Giriş yap</ButtonLink>}
         />
       ) : (
