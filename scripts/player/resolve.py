@@ -4,7 +4,7 @@ Migurdex ile bir bölümün Türkçe video adreslerini çözer ve siteye geri g�
 
 GitHub Actions içinde çalışır (bkz. .github/workflows/player-resolve.yml). Site tarafı önbellekte
 taze kaynak bulamayınca workflow'u tetikler; bu betik Migurdex'in hazır Linux paketini indirir,
-yerel HTTP API'sini başlatır, 15 Türk sağlayıcıda arar ve çözülen doğrudan m3u8/mp4 adreslerini
+yerel HTTP API'sini başlatır, 14 Türk sağlayıcıda arar ve çözülen doğrudan m3u8/mp4 adreslerini
 HMAC imzasıyla `/api/player/bridge-callback` uç noktasına gönderir.
 
 Migurdex: https://github.com/roxyrekt/Migurdex (GPL-3.0)
@@ -54,7 +54,7 @@ PROVIDER_PRIORITY = [
     "CizgiMax",
     "SonAnime",
     "OpenAnime",
-    "Anizium",
+    # Anizium bilinçli olarak listede yok: ücretli bir kaynak, çekmek sorun çıkarıyor.
     "Animim",
     "AnimeciX",
 ]

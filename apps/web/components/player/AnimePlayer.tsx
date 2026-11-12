@@ -30,7 +30,16 @@ import {
  */
 
 const SAVE_INTERVAL_MS = 15_000;
-const CONTROLS_HIDE_MS = 2_600;
+/** Kontroller bu süre sonra kendiliğinden gizlenir (oynatma sırasında). */
+const CONTROLS_HIDE_MS = 3_200;
+/** Tek dokunuşun çift dokunuştan ayrılması için beklenecek süre. */
+const DOUBLE_TAP_MS = 320;
+/** Dokunarak gizledikten hemen sonra fare hareketi kontrolleri geri açmasın. */
+const HOVER_GRACE_MS = 400;
+
+/** Kontrol düğmeleri: mobilde 40px, masaüstünde 36px dokunma alanı. */
+const BTN =
+  "grid size-10 shrink-0 place-items-center rounded-full text-white transition-colors duration-150 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:bg-white/25 sm:size-9";
 /** Bu süreden kısa "videolar" hoster'ın silinmiş/yer tutucu kaydıdır. */
 const PLACEHOLDER_MAX_SECONDS = 6;
 
@@ -145,8 +154,7 @@ type Phase = "loading" | "ready" | "error";
  * Kaynak yoklaması: çalışan kaynak bulunur bulunmaz oynatma başlar, ölü sunucular için
  * harcanan toplam süre `PROBE_BUDGET_MS` ile sınırlıdır (kullanıcı uzun beklemez).
  */
-const PROBE_TIMEOUT_MS = 3_500;
-const PROBE_BUDGET_MS = 6_000;
+const PROBE_TIMEOUT_MS = 3_000;
 
 /** Köprü kaynağı çözerken yoklama: 25 × 3 sn ≈ 75 saniye (daha fazla bekletmek yerine hata). */
 const POLL_INTERVAL_MS = 3_000;
@@ -162,30 +170,33 @@ const ERROR_COPY: Record<string, string> = {
 };
 
 /**
- * Kaynakları sırayla yoklar ve ilk çalısanı listenin başına alır; kalanlar yedek olarak durur.
- * Böylece ölü CDN yüzünden oynatıcı uzun süre beklemez.
+ * Tüm kaynakları AYNI ANDA yoklar ve en hızlı yanıt vereni listenin başına alır; kalanlar yedek
+ * olarak durur. Sırayla denemek ilk kaynağın ağ hatasında 6 saniyeye kadar bekletiyordu.
  */
 async function orderSourcesByHealth(list: ApiSource[]): Promise<ApiSource[]> {
-  const deadline = Date.now() + PROBE_BUDGET_MS;
-  for (let index = 0; index < list.length; index += 1) {
-    const source = list[index];
-    if (!source) continue;
-    const remaining = deadline - Date.now();
-    if (remaining < 400) break;
-    try {
-      const response = await fetch(source.url, {
-        cache: "no-store",
-        signal: AbortSignal.timeout(Math.min(PROBE_TIMEOUT_MS, remaining)),
-      });
-      void response.body?.cancel().catch(() => undefined);
-      if (response.ok) {
-        return [source, ...list.filter((_, position) => position !== index)];
+  const results = await Promise.all(
+    list.map(async (source, index) => {
+      const started = performance.now();
+      try {
+        const response = await fetch(source.url, {
+          cache: "no-store",
+          signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
+        });
+        void response.body?.cancel().catch(() => undefined);
+        return { index, ok: response.ok, ms: performance.now() - started };
+      } catch {
+        return { index, ok: false, ms: Number.POSITIVE_INFINITY };
       }
-    } catch {
-      /* kaynak yanıt vermedi: sıradakine geç */
-    }
-  }
-  return list;
+    }),
+  );
+  const alive = results
+    .filter((item) => item.ok)
+    .sort((left, right) => left.ms - right.ms)
+    .map((item) => item.index);
+  const dead = results.filter((item) => !item.ok).map((item) => item.index);
+  return [...alive, ...dead]
+    .map((index) => list[index])
+    .filter((source): source is ApiSource => source !== undefined);
 }
 
 function formatTime(seconds: number): string {
@@ -454,13 +465,28 @@ export function AnimePlayer({
       if (HlsPlayer.isSupported()) {
         hls = new HlsPlayer({
           enableWorker: true,
-          backBufferLength: 90,
-          maxBufferLength: 30,
+          lowLatencyMode: false,
+          // Mobilde ve küçük ekranda gereksiz 1080p indirip donmayı önler: seviye oynatıcı boyutuna göre
+          // sınırlanır, tampon kısa tutulur, parça hatalarında hızlıca yeniden denenir.
+          capLevelToPlayerSize: true,
+          testBandwidth: false,
+          startFragPrefetch: true,
+          abrEwmaDefaultEstimate: 800_000,
+          maxBufferLength: 24,
+          maxMaxBufferLength: 60,
+          maxBufferSize: 30 * 1000 * 1000,
+          backBufferLength: 30,
           // Ölü kaynakta uzun süre beklemek yerine hızlıca yedek kaynağa geçilir.
           manifestLoadingTimeOut: 8_000,
           manifestLoadingMaxRetry: 1,
-          levelLoadingMaxRetry: 2,
-          fragLoadingMaxRetry: 2,
+          levelLoadingTimeOut: 8_000,
+          levelLoadingMaxRetry: 3,
+          levelLoadingRetryDelay: 400,
+          fragLoadingMaxRetry: 4,
+          fragLoadingRetryDelay: 300,
+          fragLoadingMaxRetryTimeout: 8_000,
+          appendErrorMaxRetry: 3,
+          nudgeMaxRetry: 5,
         });
         hlsRef.current = hls;
         hls.loadSource(source.url);
@@ -639,13 +665,32 @@ export function AnimePlayer({
     }, 700);
   }, []);
 
+  const hoveringRef = useRef(false);
+  const hiddenAtRef = useRef(0);
+  const visibleAtTapRef = useRef(true);
+
   const showControls = useCallback(() => {
     setControlsVisible(true);
     if (hideTimer.current !== null) window.clearTimeout(hideTimer.current);
     hideTimer.current = window.setTimeout(() => {
+      if (hoveringRef.current) return;
       if (!videoRef.current?.paused) setControlsVisible(false);
     }, CONTROLS_HIDE_MS);
   }, []);
+
+  /** Kontrol çubuğunun üzerindeyken gizlenmeyi durdurur. */
+  const keepControls = useCallback(() => {
+    hoveringRef.current = true;
+    if (hideTimer.current !== null) window.clearTimeout(hideTimer.current);
+    hideTimer.current = null;
+    setControlsVisible(true);
+  }, []);
+
+  /** Fareyle oynatıcı üzerinde gezinmek kontrolleri geri getirir; dokunarak gizlemeden hemen sonra değil. */
+  const handleHover = useCallback(() => {
+    if (performance.now() - hiddenAtRef.current < HOVER_GRACE_MS) return;
+    if (!hideTimer.current) showControls();
+  }, [showControls]);
 
   useEffect(
     () => () => {
@@ -688,7 +733,7 @@ export function AnimePlayer({
       const rect = shell.getBoundingClientRect();
       const side: -1 | 1 = event.clientX - rect.left < rect.width / 2 ? -1 : 1;
       const now = performance.now();
-      if (now - tapRef.current < 320) {
+      if (now - tapRef.current < DOUBLE_TAP_MS) {
         tapRef.current = 0;
         skipBy(side * prefs.seekStep);
         flashSeek(side);
@@ -696,13 +741,20 @@ export function AnimePlayer({
         return;
       }
       tapRef.current = now;
-      if (controlsVisible) {
-        if (!videoRef.current?.paused) setControlsVisible(false);
+      // Tek dokunuş videoyu durdurmaz: yalnızca kontrolleri açar ya da kapatır.
+      // Kapatma kararı dokunuş anındaki duruma göre verilir (pointerdown bunu kaydediyor).
+      if (visibleAtTapRef.current) {
+        if (!videoRef.current?.paused) {
+          hiddenAtRef.current = performance.now();
+          if (hideTimer.current !== null) window.clearTimeout(hideTimer.current);
+          hideTimer.current = null;
+          setControlsVisible(false);
+        }
       } else {
         showControls();
       }
     },
-    [controlsVisible, flashSeek, phase, prefs.seekStep, showControls, skipBy, started],
+    [flashSeek, phase, prefs.seekStep, showControls, skipBy, started],
   );
 
   const changeVolume = useCallback((next: number) => {
@@ -870,8 +922,11 @@ export function AnimePlayer({
       ref={shellRef}
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      onPointerMove={showControls}
-      onPointerDown={showControls}
+      onPointerMove={handleHover}
+      onPointerDown={() => {
+        visibleAtTapRef.current = controlsVisible;
+      }}
+      onPointerEnter={handleHover}
       onFocus={showControls}
       aria-label={`${title} ${episodeNumber}. bölüm oynatıcısı`}
       className="group/player relative aspect-video w-full select-none overflow-hidden bg-black outline-none focus-visible:ring-2 focus-visible:ring-accent sm:rounded-[var(--radius-card)] touch-manipulation"
@@ -1167,9 +1222,14 @@ export function AnimePlayer({
 
       {/* Kontrol çubuğu */}
       <div
-        className={`absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/90 via-black/50 to-transparent px-2.5 pb-2 pt-10 transition-opacity duration-200 sm:px-4 sm:pb-3 ${
+        className={`absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/95 via-black/65 to-transparent px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-14 transition-opacity duration-200 sm:px-4 sm:pb-3 ${
           controlled ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
+        onPointerEnter={keepControls}
+        onPointerLeave={() => {
+          hoveringRef.current = false;
+          showControls();
+        }}
       >
         <div className="group/bar relative mb-1.5 h-1 w-full rounded-full bg-white/20 transition-[height] duration-150 hover:h-1.5 sm:mb-2">
           <div className="absolute inset-y-0 left-0 rounded-full bg-white/35" style={{ width: `${bufferedPercent}%` }} />
@@ -1197,7 +1257,7 @@ export function AnimePlayer({
             type="button"
             onClick={togglePlay}
             aria-label={playing ? "Duraklat" : "Oynat"}
-            className="grid size-9 place-items-center rounded-full hover:bg-white/15"
+            className={BTN}
           >
             {playing ? <Pause className="size-5 fill-current" aria-hidden="true" /> : <Play className="size-5 fill-current" aria-hidden="true" />}
           </button>
@@ -1206,7 +1266,7 @@ export function AnimePlayer({
             type="button"
             onClick={() => skipBy(-prefs.seekStep)}
             aria-label={`${prefs.seekStep} saniye geri`}
-            className="hidden size-9 place-items-center rounded-full hover:bg-white/15 sm:grid"
+            className={BTN}
           >
             <RotateCcw className="size-4.5" aria-hidden="true" />
           </button>
@@ -1214,12 +1274,12 @@ export function AnimePlayer({
             type="button"
             onClick={() => skipBy(prefs.seekStep)}
             aria-label={`${prefs.seekStep} saniye ileri`}
-            className="hidden size-9 place-items-center rounded-full hover:bg-white/15 sm:grid"
+            className={BTN}
           >
             <RotateCw className="size-4.5" aria-hidden="true" />
           </button>
 
-          <span className="ml-1 text-[0.7rem] font-semibold tabular-nums text-white/80 sm:text-xs">
+          <span className="ml-0.5 shrink-0 text-[0.7rem] font-semibold tabular-nums text-white/85 sm:ml-1.5 sm:text-xs">
             {formatTime(currentTime)} / {formatTime(duration)}
           </span>
 
@@ -1235,7 +1295,7 @@ export function AnimePlayer({
               onClick={() => setMenu(menu === "subtitles" ? null : "subtitles")}
               aria-label={`Altyazı: ${subtitleLabel}`}
               aria-pressed={activeSubtitle !== -1}
-              className="grid size-9 place-items-center rounded-full hover:bg-white/15"
+              className={BTN}
             >
               <Captions className="size-4.5" aria-hidden="true" />
             </button>
@@ -1245,7 +1305,7 @@ export function AnimePlayer({
               onClick={() => setMenu(menu === "settings" ? null : "settings")}
               aria-label={`Oynatıcı ayarları · ${prefs.rate}x · ${prefs.seekStep}s`}
               aria-pressed={menu === "settings"}
-              className="grid size-9 place-items-center rounded-full hover:bg-white/15"
+              className={BTN}
             >
               <Gauge className="size-4.5" aria-hidden="true" />
             </button>
@@ -1254,7 +1314,7 @@ export function AnimePlayer({
               type="button"
               onClick={() => setMenu(menu === "quality" ? null : "quality")}
               aria-label={`Kalite: ${activeQuality}`}
-              className="flex h-9 items-center gap-1.5 rounded-full px-2 hover:bg-white/15"
+              className="flex h-10 shrink-0 items-center gap-1.5 rounded-full px-2 text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:bg-white/25 sm:h-9"
             >
               <Settings2 className="size-4.5" aria-hidden="true" />
               <span className="hidden text-[0.7rem] font-semibold text-white/80 sm:inline">{activeQuality}</span>
@@ -1264,7 +1324,7 @@ export function AnimePlayer({
               type="button"
               onClick={toggleMute}
               aria-label={muted ? "Sesi aç" : "Sesi kapat"}
-              className="hidden size-9 place-items-center rounded-full hover:bg-white/15 sm:grid"
+              className={`${BTN} hidden sm:grid`}
             >
               <VolumeIcon className="size-4.5" aria-hidden="true" />
             </button>
@@ -1283,7 +1343,7 @@ export function AnimePlayer({
               type="button"
               onClick={togglePip}
               aria-label="Küçük pencere"
-              className="hidden size-9 place-items-center rounded-full hover:bg-white/15 sm:grid"
+              className={`${BTN} hidden sm:grid`}
             >
               <PictureInPicture2 className="size-4.5" aria-hidden="true" />
             </button>
@@ -1292,7 +1352,7 @@ export function AnimePlayer({
               type="button"
               onClick={toggleFullscreen}
               aria-label={isFullscreen ? "Tam ekrandan çık" : "Tam ekran"}
-              className="grid size-9 place-items-center rounded-full hover:bg-white/15"
+              className={BTN}
             >
               {isFullscreen ? <Minimize className="size-4.5" aria-hidden="true" /> : <Maximize className="size-4.5" aria-hidden="true" />}
             </button>

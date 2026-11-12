@@ -15,7 +15,8 @@ sonuçlar (`[GerDub]`, `[EngSub]` gibi) elenir.
    eş zamanlı onlarca çalışma başlamasın diye tetikleme hakkı veritabanında 120 saniyelik bir
    kilit satırıyla tutulur.
 4. Workflow `scripts/player/resolve.py` ile Migurdex'in hazır Linux paketini indirir, yerel HTTP
-   API'sini başlatır ve 15 Türk sağlayıcıda arar (TurkAnime, AniHub, Animexe, AnimPow, TRAnimeci…),
+   API'sini başlatır ve 14 Türk sağlayıcıda arar (TurkAnime, AniHub, Animexe, AnimPow, TRAnimeci…).
+   Anizium listede yok: ücretli kaynak olduğu için çekilmiyor.
    bölümü bulup doğrudan m3u8/mp4 adreslerini çözer; ayakta olanları HMAC imzalı olarak
    `/api/player/bridge-callback`'e gönderir.
 5. Geri çağrı adresleri tek tek yoklar (medya proxy'siyle aynı çıkış IP'si): yanıt vermeyen kaynak
@@ -41,6 +42,9 @@ bölüm ikinci kez açıldığında kaynak önbellekten gelir ve anında oynar.
   sağ yarıya çift dokunma ileri, sol yarıya çift dokunma geri sarar.
 - **Sarma ve hız:** ileri/geri adımı varsayılan 5 sn (3–30 sn arası seçilir), oynatma hızı
   0.75x–2x arası; ikisi de tarayıcıda hatırlanır.
+- **Akıcı oynatma:** kaynaklar sırayla değil aynı anda yoklanır (en hızlısı başa alınır), hls.js
+  tamponu mobil için kısalır, kalite oynatıcı boyutuna göre sınırlanır; medya parçaları tarayıcı ve
+  CDN tarafında önbelleklenir, küçük segmentler fonksiyon belleğinde tutulur.
 - **Altyazı:** akışa gömülü HLS altyazı izleri menüde listelenir. Animeye özel harici altyazı
   servisi (ör. OpenSubtitles) API anahtarı gerektirdiği için bağlı değil.
 

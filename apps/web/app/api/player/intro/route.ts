@@ -1,5 +1,6 @@
+import { NextResponse } from "next/server";
 import { db, eq, schema } from "@serialanime/db";
-import { jsonOk, parsePositiveInt } from "@/lib/core/http";
+import { parsePositiveInt } from "@/lib/core/http";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -8,13 +9,15 @@ export const runtime = "nodejs";
  * Bölümün intro (opening) aralığı ve intro şarkısı.
  *
  * - Aralık: AniSkip (https://api.aniskip.com) — MAL kimliğiyle, anahtarsız.
- * - Şarkı: Jikan (MAL) `opening_themes` alanı; Spotify'da arama bağlantısı üretilir.
+ * - Şarkı: Jikan'ın `/anime/{id}/themes` uç noktası (MAL açılış şarkıları), yedekler:
+ *   Jikan eski `opening_themes` alanı ve AnimeThemes (MAL kimliği + başlık araması).
  *
- * Sonuçlar süreç içinde önbelleklenir: aynı bölüm için dış servislere tekrar gidilmez.
+ * Sonuçlar süreç içinde önbelleklenir ve CDN'e `s-maxage` ile verilir: aynı bölüm için dış
+ * servislere tekrar gidilmez, siteye yük binmez.
  */
 
 const CACHE_TTL_MS = 6 * 60 * 60_000;
-/** Şarkı bulunamadıysa kısa süre önbelleklenir: dış servis kesintisi kalıcı sanılmasın. */
+/** Şarkı/intro bulunamadıysa kısa süre önbelleklenir: dış servis kesintisi kalıcı sanılmasın. */
 const MISS_TTL_MS = 15 * 60_000;
 const FETCH_TIMEOUT_MS = 6_000;
 
@@ -27,6 +30,17 @@ const cache = new Map<string, { at: number; value: IntroPayload }>();
 
 function spotifyUrl(theme: string): string {
   return `https://open.spotify.com/search/${encodeURIComponent(theme)}`;
+}
+
+function introResponse(value: IntroPayload) {
+  const complete = Boolean(value.song && value.intro);
+  return NextResponse.json(value, {
+    headers: {
+      "Cache-Control": complete
+        ? "public, s-maxage=21600, stale-while-revalidate=86400"
+        : "public, s-maxage=600, stale-while-revalidate=600",
+    },
+  });
 }
 
 async function fetchAniSkip(malId: number, episode: number): Promise<{ start: number; end: number } | null> {
@@ -67,42 +81,114 @@ async function getJson(url: string): Promise<unknown | null> {
   }
 }
 
+/** MAL tema dizeleri "the WORLD by Nightmare (eps 1-19)" gibi gelir: bölüm aralığı atılır. */
 function cleanTheme(value: unknown): string | null {
-  return typeof value === "string" && value.trim() ? value.trim().slice(0, 160) : null;
+  if (typeof value !== "string") return null;
+  const text = value
+    .replace(/\s*\((?:ep|eps|episode|episodes)\b[^)]*\)/gi, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return text ? text.slice(0, 160) : null;
 }
 
-/**
- * İntro şarkısı: Jikan (MAL) birincil, AnimeThemes yedek. İkisi de anahtarsız.
- */
-async function fetchOpeningTheme(malId: number): Promise<string | null> {
-  const jikan = (await getJson(`https://api.jikan.moe/v4/anime/${malId}`)) as
-    | { data?: { opening_themes?: { theme?: string }[] } }
-    | null;
-  const fromJikan = cleanTheme(jikan?.data?.opening_themes?.[0]?.theme);
-  if (fromJikan) return fromJikan;
+/** `["a by b", …]` ya da `[{ theme: "a by b" }, …]` biçimlerinin ilkini döndürür. */
+function firstTheme(entries: unknown): string | null {
+  if (!Array.isArray(entries)) return null;
+  for (const entry of entries) {
+    const raw =
+      typeof entry === "string"
+        ? entry
+        : entry && typeof entry === "object"
+          ? (entry as { theme?: unknown }).theme
+          : null;
+    const theme = cleanTheme(raw);
+    if (theme) return theme;
+  }
+  return null;
+}
 
-  const themes = (await getJson(
-    `https://api.animethemes.moe/anime?filter%5Bmal_id%5D=${malId}&include=animethemes.song`,
-  )) as { anime?: { animethemes?: { type?: string; sequence?: number; song?: { title?: string } }[] }[] } | null;
-  const list = themes?.anime?.[0]?.animethemes ?? [];
+interface AnimeThemesAnime {
+  animethemes?: { type?: string; sequence?: number; song?: { title?: string } }[];
+}
+
+function firstOpeningFromAnimeThemes(anime: AnimeThemesAnime | undefined): string | null {
+  const list = anime?.animethemes ?? [];
   const opening = list
     .filter((entry) => entry.type === "OP")
     .sort((left, right) => (left.sequence ?? 0) - (right.sequence ?? 0))[0];
   return cleanTheme(opening?.song?.title);
 }
 
+async function themeFromJikan(malId: number): Promise<string | null> {
+  const data = (await getJson(`https://api.jikan.moe/v4/anime/${malId}/themes`)) as
+    | { data?: { openings?: unknown } }
+    | null;
+  return firstTheme(data?.data?.openings);
+}
+
+async function themeFromJikanLegacy(malId: number): Promise<string | null> {
+  const data = (await getJson(`https://api.jikan.moe/v4/anime/${malId}`)) as
+    | { data?: { opening_themes?: unknown } }
+    | null;
+  return firstTheme(data?.data?.opening_themes);
+}
+
+async function themeFromAnimeThemesMal(malId: number): Promise<string | null> {
+  const data = (await getJson(
+    `https://api.animethemes.moe/anime?filter%5Bmal_id%5D=${malId}&include=animethemes.song`,
+  )) as { anime?: AnimeThemesAnime[] } | null;
+  return firstOpeningFromAnimeThemes(data?.anime?.[0]);
+}
+
+async function themeFromAnimeThemesSearch(titles: string[]): Promise<string | null> {
+  for (const title of titles.slice(0, 3)) {
+    const search = (await getJson(`https://api.animethemes.moe/search?q=${encodeURIComponent(title)}`)) as
+      | { search?: { anime?: { slug?: string }[] } }
+      | null;
+    const slug = search?.search?.anime?.[0]?.slug;
+    if (!slug) continue;
+    const detail = (await getJson(
+      `https://api.animethemes.moe/anime/${encodeURIComponent(slug)}?include=animethemes.song`,
+    )) as { anime?: AnimeThemesAnime | AnimeThemesAnime[] } | null;
+    const anime = Array.isArray(detail?.anime) ? detail?.anime[0] : detail?.anime;
+    const theme = firstOpeningFromAnimeThemes(anime);
+    if (theme) return theme;
+  }
+  return null;
+}
+
+/** Sırayla denenir; ilk bulunan şarkı döner. Hepsi anahtarsız servisler. */
+async function fetchOpeningTheme(malId: number, titles: string[]): Promise<string | null> {
+  const attempts: (() => Promise<string | null>)[] = [
+    () => themeFromJikan(malId),
+    () => themeFromJikanLegacy(malId),
+    () => themeFromAnimeThemesMal(malId),
+    () => themeFromAnimeThemesSearch(titles),
+  ];
+  for (const attempt of attempts) {
+    const theme = await attempt().catch(() => null);
+    if (theme) return theme;
+  }
+  return null;
+}
+
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const animeId = parsePositiveInt(url.searchParams.get("animeId"));
   const episode = parsePositiveInt(url.searchParams.get("episode"), 5000);
-  if (animeId === null || episode === null) return jsonOk({ intro: null, song: null } satisfies IntroPayload);
+  if (animeId === null || episode === null) return introResponse({ intro: null, song: null });
 
   const key = `${animeId}:${episode}`;
   const hit = cache.get(key);
-  if (hit && Date.now() - hit.at < CACHE_TTL_MS) return jsonOk(hit.value);
+  if (hit && Date.now() - hit.at < CACHE_TTL_MS) return introResponse(hit.value);
 
   const rows = await db
-    .select({ malId: schema.anime.malId, anilistId: schema.anime.anilistId })
+    .select({
+      malId: schema.anime.malId,
+      titleRomaji: schema.anime.titleRomaji,
+      titleEnglish: schema.anime.titleEnglish,
+      displayTitle: schema.anime.displayTitle,
+    })
     .from(schema.anime)
     .where(eq(schema.anime.id, animeId))
     .limit(1)
@@ -112,16 +198,20 @@ export async function GET(request: Request) {
   if (!malId) {
     const empty: IntroPayload = { intro: null, song: null };
     cache.set(key, { at: Date.now(), value: empty });
-    return jsonOk(empty);
+    return introResponse(empty);
   }
 
-  const [intro, theme] = await Promise.all([fetchAniSkip(malId, episode), fetchOpeningTheme(malId)]);
+  const titles = [rows[0]?.titleRomaji, rows[0]?.titleEnglish, rows[0]?.displayTitle].filter(
+    (title): title is string => typeof title === "string" && title.trim() !== "",
+  );
+
+  const [intro, theme] = await Promise.all([fetchAniSkip(malId, episode), fetchOpeningTheme(malId, titles)]);
   const value: IntroPayload = {
     intro,
     song: theme ? { title: theme, spotifyUrl: spotifyUrl(theme) } : null,
   };
-  // Eksik veri (şarkı yok / intro bulunamadı) kısa süre önbelleklenir; sonra yeniden denenir.
+  // Eksik veri daha kısa süre önbelleklenir; tam veri 6 saat kalır.
   const ttl = value.song && value.intro ? CACHE_TTL_MS : MISS_TTL_MS;
   cache.set(key, { at: Date.now() - (CACHE_TTL_MS - ttl), value });
-  return jsonOk(value);
+  return introResponse(value);
 }
