@@ -2,6 +2,8 @@ import { mediaPath, verifyMediaToken } from "@/lib/player/sign";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
+// Parça aktarımı varsayılan süre sınırını aşarsa Vercel fonksiyonu ortada kesiyor ve tarayıcı 502
+export const maxDuration = 60;
 
 /**
  * İmzalı medya proxy'si. İki iş yapar:
@@ -15,6 +17,7 @@ export const runtime = "nodejs";
 const USER_AGENT =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const UPSTREAM_TIMEOUT_MS = 20_000;
+const UPSTREAM_ATTEMPTS = 2;
 const PLAYLIST_MAX_BYTES = 4 * 1024 * 1024;
 
 function isPlaylist(contentType: string, upstreamUrl: string): boolean {
@@ -64,18 +67,27 @@ export async function GET(request: Request) {
   const range = request.headers.get("range");
   if (range) headers.range = range;
 
-  let upstream: Response;
-  try {
-    upstream = await fetch(claims.u, {
-      headers,
-      cache: "no-store",
-      redirect: "follow",
-      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
-    });
-  } catch {
-    return new Response("kaynağa ulaşılamadı", { status: 502 });
+  // Kaynak sunucular ara sıra boş yanıt/5xx veriyor; tek seferlik hata oynatmayı düşürmesin.
+  let upstream: Response | null = null;
+  for (let attempt = 1; attempt <= UPSTREAM_ATTEMPTS; attempt += 1) {
+    try {
+      upstream = await fetch(claims.u, {
+        headers,
+        cache: "no-store",
+        redirect: "follow",
+        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+      });
+    } catch {
+      upstream = null;
+    }
+    const retryable = upstream === null || upstream.status >= 500;
+    if (!retryable || attempt === UPSTREAM_ATTEMPTS) break;
+    await new Promise((resolve) => setTimeout(resolve, 400));
   }
-  if (!upstream.ok && upstream.status !== 206) return new Response("kaynak hatası", { status: 502 });
+  if (!upstream) return new Response("kaynağa ulaşılamadı", { status: 502 });
+  if (!upstream.ok && upstream.status !== 206) {
+    return new Response(`kaynak hatası (${upstream.status})`, { status: 502 });
+  }
 
   const contentType = upstream.headers.get("content-type") ?? "";
 

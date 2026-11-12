@@ -63,6 +63,12 @@ interface AnimePlayerProps {
 
 type Phase = "loading" | "ready" | "error";
 
+/**
+ * Kaynaklar yoklanırken bir sunucunun yanıt vermesi için tanınan süre. Ölü sunucu (ör. upstream
+ * 403 dönen CDN) oynatıcıyı kilitlemesin diye çalışan kaynaklar listenin başına alınır.
+ */
+const PROBE_TIMEOUT_MS = 8_000;
+
 /** Köprü kaynağı çözerken yoklama: 45 × 4 sn ≈ 3 dakika. */
 const POLL_INTERVAL_MS = 4_000;
 const MAX_RESOLVE_ATTEMPTS = 45;
@@ -75,6 +81,27 @@ const ERROR_COPY: Record<string, string> = {
   invalid_request: "Bölüm bilgisi geçersiz.",
   not_found: "Bölüm bulunamadı.",
 };
+
+/** Aynı adresten gelen kaynakları hızlıca yoklar: çalışanlar öne, yanıt vermeyenler sona. */
+async function orderSourcesByHealth(list: ApiSource[]): Promise<ApiSource[]> {
+  const checks = await Promise.all(
+    list.map(async (source) => {
+      try {
+        const response = await fetch(source.url, {
+          cache: "no-store",
+          signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
+        });
+        void response.body?.cancel().catch(() => undefined);
+        return { source, ok: response.ok };
+      } catch {
+        return { source, ok: false };
+      }
+    }),
+  );
+  return [...checks.filter((check) => check.ok), ...checks.filter((check) => !check.ok)].map(
+    (check) => check.source,
+  );
+}
 
 function formatTime(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
@@ -169,7 +196,11 @@ export function AnimePlayer({
         return;
       }
 
-      setSources(playable);
+      setMessage("Kaynaklar deneniyor…");
+      const ordered = await orderSourcesByHealth(playable);
+      if (cancelled) return;
+
+      setSources(ordered);
       setSubtitles(data?.subtitles ?? []);
       setProvider(data?.provider ?? null);
       setSourceIndex(0);
@@ -199,10 +230,32 @@ export function AnimePlayer({
 
     let disposed = false;
     let hls: Hls | null = null;
+    let networkRetries = 0;
+    let mediaRetries = 0;
+    let failed = false;
+
+    /**
+     * Kaynak açılamazsa sıradaki sunucuya geçilir (kaynak listesi sağlıklı olanlara göre
+     * sıralanmıştır). Böylece ölü CDN yüzünden oynatıcı sonsuza dek "yükleniyor" durumunda kalmaz.
+     */
+    const failSource = (reason: string) => {
+      if (failed || disposed) return;
+      failed = true;
+      if (sourceIndex + 1 < sources.length) {
+        setSourceIndex(sourceIndex + 1);
+        return;
+      }
+      setMessage(reason);
+      setPhase("error");
+    };
+
+    const onVideoError = () => failSource("Bu bölümdeki kaynaklar oynatılamadı.");
+    video.addEventListener("error", onVideoError);
 
     if (source.type === "file") {
       video.src = source.url;
       return () => {
+        video.removeEventListener("error", onVideoError);
         video.removeAttribute("src");
         video.load();
       };
@@ -227,17 +280,19 @@ export function AnimePlayer({
           setLevelIndex(-1);
         });
         hls.on(HlsPlayer.Events.ERROR, (_event, data) => {
-          if (!data.fatal) return;
-          if (data.type === HlsPlayer.ErrorTypes.NETWORK_ERROR) {
+          if (!data.fatal || failed) return;
+          // Ağ/kod çözme hatalarında kısa süre toparlanma denenir; olmazsa yedek kaynak.
+          if (data.type === HlsPlayer.ErrorTypes.NETWORK_ERROR && networkRetries < 2) {
+            networkRetries += 1;
             hls?.startLoad();
             return;
           }
-          if (data.type === HlsPlayer.ErrorTypes.MEDIA_ERROR) {
+          if (data.type === HlsPlayer.ErrorTypes.MEDIA_ERROR && mediaRetries < 2) {
+            mediaRetries += 1;
             hls?.recoverMediaError();
             return;
           }
-          setMessage("Video oynatılamadı.");
-          setPhase("error");
+          failSource("Bu bölümdeki kaynaklar oynatılamadı.");
         });
         return;
       }
@@ -250,12 +305,13 @@ export function AnimePlayer({
       setMessage("Tarayıcı bu video biçimini desteklemiyor.");
       setPhase("error");
     })().catch(() => {
-      setMessage("Oynatıcı yüklenemedi.");
-      setPhase("error");
+      if (disposed) return;
+      failSource("Oynatıcı yüklenemedi.");
     });
 
     return () => {
       disposed = true;
+      video.removeEventListener("error", onVideoError);
       hls?.destroy();
       hlsRef.current = null;
       video.removeAttribute("src");
@@ -264,6 +320,17 @@ export function AnimePlayer({
   }, [sources, sourceIndex, phase]);
 
   /* ----------------------------------------------------- otomatik oynatma */
+
+  const firstSourceRef = useRef(true);
+
+  // Yedek kaynağa geçildiğinde yeni akışın da kendiliğinden başlaması gerekir.
+  useEffect(() => {
+    if (firstSourceRef.current) {
+      firstSourceRef.current = false;
+      return;
+    }
+    setStarted(false);
+  }, [sourceIndex]);
 
   useEffect(() => {
     const video = videoRef.current;

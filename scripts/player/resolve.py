@@ -11,6 +11,7 @@ Girdi (ortam değişkenleri): ANIME_ID, EPISODE, TITLES (JSON dizi), CALLBACK_UR
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import hmac
 import json
@@ -33,6 +34,11 @@ STREAM_TIMEOUT = 110
 MATCH_THRESHOLD = 0.45
 # İmza süresi okunamazsa bu kadar güvenilir sayılır.
 DEFAULT_TTL_SECONDS = 2 * 3600
+PROBE_TIMEOUT = 20
+USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+)
 EXPIRY_MARGIN_SECONDS = 600
 
 
@@ -142,6 +148,38 @@ def expiry_from_url(url: str) -> int:
     return int(max(300, min(12 * 3600, ttl)))
 
 
+def probe(source: dict) -> bool:
+    """Adres gerçekten oynatılabilir mi? Ölü CDN'ler (ör. 403 dönen VOE) listeye girmesin."""
+    headers = {"user-agent": USER_AGENT, "accept": "*/*"}
+    if source["type"] == "file":
+        headers["range"] = "bytes=0-1023"
+    request = urllib.request.Request(source["url"], headers=headers, method="GET")
+    try:
+        with urllib.request.urlopen(request, timeout=PROBE_TIMEOUT) as response:
+            if response.status not in (200, 206):
+                return False
+            head = response.read(1024)
+    except Exception:
+        return False
+    if source["type"] == "hls":
+        return head.lstrip().startswith(b"#EXTM3U")
+    return len(head) > 0
+
+
+def rank_sources(sources: list[dict]) -> list[dict]:
+    """Yanıt veren kaynaklar öne alınır; hiçbiri yanıt vermezse liste korunur."""
+    if not sources:
+        return sources
+    with ThreadPoolExecutor(max_workers=min(4, len(sources))) as pool:
+        healthy = list(pool.map(probe, sources))
+    for source, ok in zip(sources, healthy):
+        log(f"  yoklama: {source.get('server') or '?'} -> {'yanıt verdi' if ok else 'yanıt yok'}")
+    ranked = [source for source, ok in zip(sources, healthy) if ok] + [
+        source for source, ok in zip(sources, healthy) if not ok
+    ]
+    return ranked
+
+
 def collect_sources(provider: str, anime_id: str, episode: int) -> list[dict]:
     for season in SEASONS:
         payload = cli_json("streams", anime_id, "-e", str(episode), "-s", str(season), "-p", provider, timeout=STREAM_TIMEOUT)
@@ -163,7 +201,7 @@ def collect_sources(provider: str, anime_id: str, episode: int) -> list[dict]:
                 }
             )
         if sources:
-            return sources[:MAX_SOURCES]
+            return rank_sources(sources[:MAX_SOURCES])
     return []
 
 

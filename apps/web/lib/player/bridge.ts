@@ -82,29 +82,40 @@ export async function requestResolve(input: {
   }
   dispatched.set(key, Date.now());
 
-  const response = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${WORKFLOW}/dispatches`, {
-    method: "POST",
-    headers: {
-      authorization: `Bearer ${TOKEN}`,
-      accept: "application/vnd.github+json",
-      "content-type": "application/json",
-      "user-agent": "serialanime-player",
-      "x-github-api-version": "2022-11-28",
+  const body = JSON.stringify({
+    ref: REF,
+    inputs: {
+      animeId: String(input.animeId),
+      episode: String(input.episode),
+      titles: JSON.stringify(input.titles.slice(0, 4)),
     },
-    body: JSON.stringify({
-      ref: REF,
-      inputs: {
-        animeId: String(input.animeId),
-        episode: String(input.episode),
-        titles: JSON.stringify(input.titles.slice(0, 4)),
+  });
+
+  // GitHub ara sıra 5xx/bağlantı hatası veriyor; bir kez daha denenir.
+  let response: Response | null = null;
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    response = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${WORKFLOW}/dispatches`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${TOKEN}`,
+        accept: "application/vnd.github+json",
+        "content-type": "application/json",
+        "user-agent": "serialanime-player",
+        "x-github-api-version": "2022-11-28",
       },
-    }),
-    cache: "no-store",
-    signal: AbortSignal.timeout(10_000),
-  }).catch(() => null);
+      body,
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    }).catch(() => null);
+    if (response?.ok || (response && response.status < 500)) break;
+    if (attempt === 1) await new Promise((resolve) => setTimeout(resolve, 500));
+  }
 
   if (!response?.ok) {
     // Tetiklenemedi: bir sonraki istekte yeniden denenebilsin.
+    const detail = response ? `http ${response.status}` : "ağ hatası";
+    const hint = response?.status === 401 || response?.status === 403 ? " (PLAYER_GITHUB_TOKEN geçersiz/süresi dolmuş)" : "";
+    console.error(`[player] workflow tetiklenemedi: ${detail}${hint} — ${REPO}/${WORKFLOW}`);
     dispatched.delete(key);
     return false;
   }
