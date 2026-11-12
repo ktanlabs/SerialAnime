@@ -68,7 +68,8 @@ export async function GET(request: Request) {
     return jsonOk({
       provider: cached.provider,
       sources: turkish.map((source) => ({
-        url: mediaPath(source.url, null),
+        // Hoster'ın beklediği Referer imzaya gömülür; proxy onu upstream'e taşır.
+        url: mediaPath(source.url, source.referer ?? null),
         type: source.type,
         quality: source.quality,
         server: source.server,

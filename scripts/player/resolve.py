@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """
-weeb-cli ile bir bölümün doğrudan video adreslerini çözer ve siteye geri gönderir.
+Migurdex ile bir bölümün Türkçe video adreslerini çözer ve siteye geri gönderir.
 
 GitHub Actions içinde çalışır (bkz. .github/workflows/player-resolve.yml). Site tarafı önbellekte
-taze kaynak bulamayınca workflow'u tetikler; bu betik sağlayıcıları sırayla dener, imzalı m3u8/mp4
-adreslerini toplar ve `/api/player/bridge-callback` uç noktasına HMAC imzasıyla gönderir.
+taze kaynak bulamayınca workflow'u tetikler; bu betik Migurdex'in hazır Linux paketini indirir,
+yerel HTTP API'sini başlatır, 15 Türk sağlayıcıda arar ve çözülen doğrudan m3u8/mp4 adreslerini
+HMAC imzasıyla `/api/player/bridge-callback` uç noktasına gönderir.
+
+Migurdex: https://github.com/roxyrekt/Migurdex (GPL-3.0)
 
 Girdi (ortam değişkenleri): ANIME_ID, EPISODE, TITLES (JSON dizi), CALLBACK_URL, PLAYER_SECRET.
 """
@@ -16,79 +19,151 @@ import hashlib
 import hmac
 import json
 import os
+from pathlib import Path
 import re
 import shutil
 import subprocess
 import sys
+import tarfile
+import tempfile
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 
-# Yalnızca Türkçe altyazılı kaynaklar: yabancı sağlayıcılar (aniworld/docchi/allanime) hiç denenmez.
-PROVIDERS = ["animecix", "turkanime", "weeb"]
-# Kaynak etiketi bu işaretlerden birini taşıyorsa Türkçe değildir.
-FOREIGN_MARKERS = ("eng", "ger", "deu", "pol", "spa", "esp", "fre", "fra", "ita", "rus", "jap", "ara", "hin")
-TURKISH_MARKERS = ("tur", "türk", "trsub", "trdub", "altyazı")
-SEASONS = (1, 2)
+ARCHIVE_URL = os.environ.get(
+    "MIGURDEX_ARCHIVE_URL",
+    "https://github.com/roxyrekt/Migurdex/releases/latest/download/migurdex-linux-x64.tar.gz",
+)
+HOME_DIR = Path(os.environ.get("MIGURDEX_HOME", "/tmp/migurdex"))
+API_HOST = os.environ.get("MIGURDEX_HOST", "127.0.0.1")
+API_PORT = int(os.environ.get("MIGURDEX_PORT", "7045"))
+API_BASE = f"http://{API_HOST}:{API_PORT}"
+
+# Tür sağlayıcılar; sıra yalnızca eşit başlık eşleşmesinde tercih olarak kullanılır.
+PROVIDER_PRIORITY = [
+    "TurkAnime",
+    "AniHub",
+    "Animexe",
+    "AnimPow",
+    "TRAnimeci",
+    "TrAnimeIzle",
+    "Anizm",
+    "Acheriya",
+    "AsyaAnimeleri",
+    "CizgiMax",
+    "SonAnime",
+    "OpenAnime",
+    "Anizium",
+    "Animim",
+    "AnimeciX",
+]
+
 MAX_SOURCES = 4
-SEARCH_TIMEOUT = 60
-STREAM_TIMEOUT = 90
-# Tüm çözümleme için üst sınır: oynatıcı çok beklemesin.
-TOTAL_BUDGET_SECONDS = 150
 MAX_TITLES = 2
+MAX_CANDIDATES = 3
 MATCH_THRESHOLD = 0.45
-# İmza süresi okunamazsa bu kadar güvenilir sayılır.
+SEARCH_TIMEOUT = 90
+DETAIL_TIMEOUT = 60
+SOURCES_TIMEOUT = 150
+PROBE_TIMEOUT = 10
+API_BOOT_TIMEOUT = 90
+# Tüm çözümleme için üst sınır: oynatıcı çok beklemesin.
+TOTAL_BUDGET_SECONDS = 240
 DEFAULT_TTL_SECONDS = 2 * 3600
-PROBE_TIMEOUT = 12
+EXPIRY_MARGIN_SECONDS = 300
+
 DEADLINE = time.monotonic() + TOTAL_BUDGET_SECONDS
+
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
-EXPIRY_MARGIN_SECONDS = 600
+FOREIGN_MARKERS = ("eng", "ger", "deu", "pol", "spa", "esp", "fre", "fra", "ita", "rus", "jap", "ara", "hin")
+TURKISH_MARKERS = ("tur", "türk", "trsub", "trdub", "altyazı")
 
 
 def log(message: str) -> None:
     print(f"[resolve] {message}", flush=True)
 
 
-def cli_path() -> str | None:
-    """`weeb-cli` kurulumu PATH'te olmayabilir (pip --user, farklı sanal ortam)."""
-    found = shutil.which("weeb-cli")
-    if found:
-        return found
-    sibling = os.path.join(os.path.dirname(sys.executable), "weeb-cli")
-    return sibling if os.path.exists(sibling) else None
+# --------------------------------------------------------------------- Migurdex
 
 
-def cli_json(*args: str, timeout: int) -> list | dict | None:
-    executable = cli_path()
-    if executable is None:
-        log("weeb-cli bulunamadı: `pip install weeb-cli` çalıştırıldı mı?")
-        return None
-    try:
-        result = subprocess.run(
-            [executable, "api", *args],
-            capture_output=True,
-            text=True,
-            timeout=timeout,
+def api_binary() -> Path:
+    return HOME_DIR / "api" / "Migurdex.Api"
+
+
+def ensure_migurdex() -> Path:
+    """Hazır Linux paketini indirip açar; zaten varsa tekrar indirmez."""
+    binary = api_binary()
+    if binary.exists():
+        return binary
+
+    HOME_DIR.mkdir(parents=True, exist_ok=True)
+    archive = Path(tempfile.gettempdir()) / "migurdex-linux-x64.tar.gz"
+    if not archive.exists():
+        log(f"indiriliyor: {ARCHIVE_URL}")
+        request = urllib.request.Request(ARCHIVE_URL, headers={"user-agent": USER_AGENT})
+        with urllib.request.urlopen(request, timeout=180) as response, archive.open("wb") as handle:
+            shutil.copyfileobj(response, handle)
+    log(f"açılıyor: {archive} ({archive.stat().st_size // 1_048_576} MB)")
+    with tarfile.open(archive) as tar:
+        tar.extractall(HOME_DIR, filter="data")
+    if not binary.exists():
+        raise RuntimeError("Migurdex paketi açıldı ama api/Migurdex.Api bulunamadı")
+    binary.chmod(0o755)
+    return binary
+
+
+class Api:
+    def __init__(self) -> None:
+        self.process: subprocess.Popen[bytes] | None = None
+
+    def start(self) -> None:
+        ensure_migurdex()
+        env = os.environ.copy()
+        env["ASPNETCORE_URLS"] = API_BASE
+        env["DOTNET_NOLOGO"] = "1"
+        env["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1"
+        log_file = Path(tempfile.gettempdir()) / "migurdex-api.log"
+        handle = log_file.open("wb")
+        self.process = subprocess.Popen(
+            [str(api_binary())],
+            cwd=str(HOME_DIR / "api"),
+            env=env,
+            stdout=handle,
+            stderr=subprocess.STDOUT,
         )
-    except subprocess.TimeoutExpired:
-        log(f"zaman aşımı: {' '.join(args)}")
-        return None
-    if result.returncode != 0:
-        log(f"hata ({result.returncode}): {' '.join(args)} — {result.stderr.strip()[:200]}")
-        return None
-    payload = result.stdout.strip()
-    if not payload.startswith(("[", "{")):
-        log(f"beklenmeyen çıktı: {payload[:120]}")
-        return None
-    try:
-        return json.loads(payload)
-    except json.JSONDecodeError:
-        log(f"JSON çözülemedi: {payload[:120]}")
-        return None
+        deadline = time.monotonic() + API_BOOT_TIMEOUT
+        while time.monotonic() < deadline:
+            if self.process.poll() is not None:
+                raise RuntimeError(f"Migurdex API kapandı (log: {log_file})")
+            try:
+                health = self.get("/health", timeout=5)
+            except Exception:
+                time.sleep(1.5)
+                continue
+            log(f"API hazır: sürüm {health.get('version')} · {health.get('providers')} sağlayıcı · {health.get('extractors')} extractor")
+            return
+        raise RuntimeError("Migurdex API zamanında açılmadı")
+
+    def stop(self) -> None:
+        if self.process and self.process.poll() is None:
+            self.process.terminate()
+            try:
+                self.process.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                self.process.kill()
+
+    @staticmethod
+    def get(path: str, timeout: int) -> dict | list:
+        request = urllib.request.Request(f"{API_BASE}{path}", headers={"accept": "application/json"})
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return json.loads(response.read().decode("utf-8"))
+
+
+# ------------------------------------------------------------------- eşleştirme
 
 
 def normalize(value: str) -> str:
@@ -113,61 +188,30 @@ def title_score(query: str, candidate: str) -> float:
     return 0.55 * (hits / max(len(left_tokens), len(right_tokens)))
 
 
-def pick_best(results: list, titles: list[str]) -> dict | None:
-    best, best_score = None, 0.0
-    for item in results:
-        if not isinstance(item, dict):
-            continue
-        title = item.get("title")
-        if not isinstance(title, str):
-            continue
-        score = max(title_score(candidate, title) for candidate in titles)
-        if score > best_score:
-            best, best_score = item, score
-    return best if best_score >= MATCH_THRESHOLD else None
-
-
-def is_direct(url: str) -> bool:
-    path = urllib.parse.urlparse(url).path.lower()
-    return path.endswith((".m3u8", ".mp4"))
-
-
-def stream_type(url: str) -> str:
-    return "hls" if ".m3u8" in urllib.parse.urlparse(url).path.lower() else "file"
-
-
 def is_turkish(source: dict) -> bool:
-    """Kaynak Türkçe mi? Etikette EngSub/GerDub gibi yabancı işaret varsa elenir."""
-    label = f"{source.get('quality') or ''} {source.get('server') or ''}".lower()
+    label = f"{source.get('quality') or ''} {source.get('hoster') or ''} {source.get('group') or ''}".lower()
     if any(marker in label for marker in TURKISH_MARKERS):
         return True
     return not any(marker in label for marker in FOREIGN_MARKERS)
 
 
-def expiry_from_url(url: str) -> int:
-    """İmzalı adresin ömrünü (saniye) çıkarır: `e` süre ya da bitiş damgası olabilir."""
-    query = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
-    try:
-        e_value = float(query.get("e", ["0"])[0] or 0)
-        s_value = float(query.get("s", ["0"])[0] or 0)
-    except ValueError:
-        return DEFAULT_TTL_SECONDS
+def resolution(quality: str | None) -> int:
+    match = re.search(r"(\d{3,4})p", quality or "")
+    if match:
+        return int(match.group(1))
+    return 0
 
-    ttl = DEFAULT_TTL_SECONDS
-    if 0 < e_value < 86_400:  # süre (saniye)
-        ttl = e_value
-    elif e_value > 1_000_000_000:  # bitiş damgası
-        ttl = e_value - time.time()
-    elif s_value > 1_000_000_000 and 0 < e_value < 86_400:
-        ttl = s_value + e_value - time.time()
-    return int(max(300, min(12 * 3600, ttl)))
+
+# ------------------------------------------------------------------ kaynak testi
 
 
 def probe(source: dict) -> bool:
-    """Adres gerçekten oynatılabilir mi? Ölü CDN'ler (ör. 403 dönen VOE) listeye girmesin."""
     headers = {"user-agent": USER_AGENT, "accept": "*/*"}
-    if source["type"] == "file":
-        headers["range"] = "bytes=0-1023"
+    referer = (source.get("headers") or {}).get("Referer")
+    if referer:
+        headers["referer"] = referer
+    if source["type"] != "hls":
+        headers["range"] = "bytes=0-2047"
     request = urllib.request.Request(source["url"], headers=headers, method="GET")
     try:
         with urllib.request.urlopen(request, timeout=PROBE_TIMEOUT) as response:
@@ -182,78 +226,192 @@ def probe(source: dict) -> bool:
 
 
 def rank_sources(sources: list[dict]) -> list[dict]:
-    """Yanıt veren kaynaklar öne alınır; hiçbiri yanıt vermezse liste korunur."""
-    if not sources:
-        return sources
-    with ThreadPoolExecutor(max_workers=min(4, len(sources))) as pool:
-        healthy = list(pool.map(probe, sources))
-    for source, ok in zip(sources, healthy):
-        log(f"  yoklama: {source.get('server') or '?'} -> {'yanıt verdi' if ok else 'yanıt yok'}")
-    ranked = [source for source, ok in zip(sources, healthy) if ok] + [
-        source for source, ok in zip(sources, healthy) if not ok
+    with ThreadPoolExecutor(max_workers=min(6, len(sources))) as pool:
+        alive = list(pool.map(probe, sources))
+    for source, ok in zip(sources, alive):
+        log(f"  yoklama: {source.get('server') or '?'} {source.get('quality') or ''} -> {'yanıt verdi' if ok else 'yanıt yok'}")
+    ranked = [source for source, ok in zip(sources, alive) if ok] + [
+        source for source, ok in zip(sources, alive) if not ok
     ]
     return ranked
 
 
-def collect_sources(provider: str, anime_id: str, episode: int) -> list[dict]:
-    for season in SEASONS:
+# ------------------------------------------------------------------- çözümleme
+
+
+def search_titles(titles: list[str]) -> list[dict]:
+    """Tek aramada tüm sağlayıcılar taranır; her başlık için en iyi adaylar döner."""
+    candidates: dict[tuple[str, str], dict] = {}
+    for title in titles:
         if time.monotonic() > DEADLINE:
-            log("süre doldu")
-            return []
-        payload = cli_json("streams", anime_id, "-e", str(episode), "-s", str(season), "-p", provider, timeout=STREAM_TIMEOUT)
+            break
+        query = urllib.parse.quote(title)
+        try:
+            payload = Api.get(f"/api/v1/anime/search?q={query}", timeout=SEARCH_TIMEOUT)
+        except Exception as error:
+            log(f"arama hatası ({title}): {error!r}")
+            continue
         if not isinstance(payload, list):
             continue
-        sources: list[dict] = []
-        for item in payload:
-            if not isinstance(item, dict):
+        for entry in payload:
+            if not isinstance(entry, dict):
                 continue
-            url = item.get("url")
-            if not isinstance(url, str) or not url.startswith("http") or not is_direct(url):
+            provider = entry.get("provider")
+            items = entry.get("data")
+            if not provider or not isinstance(items, list):
                 continue
-            sources.append(
-                {
-                    "url": url,
-                    "type": stream_type(url),
-                    "server": item.get("server") if isinstance(item.get("server"), str) else None,
-                    "quality": item.get("quality") if isinstance(item.get("quality"), str) else None,
-                }
-            )
-        sources = [source for source in sources if is_turkish(source)]
-        if sources:
-            return rank_sources(sources[:MAX_SOURCES])
-    return []
+            for item in items:
+                if not isinstance(item, dict) or not isinstance(item.get("id"), str):
+                    continue
+                score = max(title_score(candidate, str(item.get("title") or "")) for candidate in titles)
+                if score < MATCH_THRESHOLD:
+                    continue
+                key = (provider, item["id"])
+                previous = candidates.get(key)
+                if previous is None or previous["score"] < score:
+                    priority = PROVIDER_PRIORITY.index(provider) if provider in PROVIDER_PRIORITY else len(PROVIDER_PRIORITY)
+                    candidates[key] = {
+                        "provider": provider,
+                        "id": item["id"],
+                        "title": item.get("title"),
+                        "score": score,
+                        "priority": priority,
+                    }
+    ordered = sorted(candidates.values(), key=lambda c: (-c["score"], c["priority"]))
+    return ordered[:MAX_CANDIDATES]
+
+
+def find_episode(provider: str, anime_id: str, episode: int) -> str | None:
+    try:
+        details = Api.get(
+            f"/api/v1/anime/{urllib.parse.quote(provider)}/{urllib.parse.quote(anime_id, safe='')}",
+            timeout=DETAIL_TIMEOUT,
+        )
+    except Exception as error:
+        log(f"detay hatası ({provider}): {error!r}")
+        return None
+    episodes = details.get("episodes") if isinstance(details, dict) else None
+    if not isinstance(episodes, list):
+        return None
+    exact = [item for item in episodes if isinstance(item, dict) and item.get("number") == episode]
+    if not exact:
+        return None
+    # Tek sezon varsa doğrudan; çok sezonda ilk sezon tercih edilir.
+    exact.sort(key=lambda item: item.get("season") or 1)
+    episode_id = exact[0].get("id")
+    return str(episode_id) if episode_id is not None else None
+
+
+def playable_sources(provider: str, episode_id: str) -> list[dict]:
+    query = urllib.parse.urlencode({"episodeId": episode_id})
+    try:
+        payload = Api.get(f"/api/v1/anime/{urllib.parse.quote(provider)}/sources?{query}", timeout=SOURCES_TIMEOUT)
+    except Exception as error:
+        log(f"kaynak hatası ({provider}): {error!r}")
+        return []
+    if not isinstance(payload, dict):
+        return []
+
+    resolved: list[dict] = []
+    for item in payload.get("sources") or []:
+        if not isinstance(item, dict):
+            continue
+        url = item.get("url")
+        if not isinstance(url, str) or not url.startswith("https://"):
+            continue
+        kind = "hls" if (".m3u8" in urllib.parse.urlparse(url).path.lower() or str(item.get("type")).lower() == "m3u8") else "file"
+        headers = item.get("headers") if isinstance(item.get("headers"), dict) else {}
+        referer = headers.get("Referer") if isinstance(headers.get("Referer"), str) else None
+        resolved.append(
+            {
+                "url": url,
+                "type": kind,
+                "server": item.get("hoster") if isinstance(item.get("hoster"), str) else None,
+                "quality": item.get("quality") if isinstance(item.get("quality"), str) else None,
+                "group": item.get("group") if isinstance(item.get("group"), str) else None,
+                "headers": {"Referer": referer} if referer else None,
+            }
+        )
+    resolved = [source for source in resolved if is_turkish(source)]
+    # Yüksek çözünürlük önce; aynı çözünürlükte HLS (uyarlanabilir) tercih edilir.
+    resolved.sort(key=lambda source: (resolution(source.get("quality")), source["type"] == "hls"), reverse=True)
+    if not resolved:
+        return []
+    return rank_sources(resolved[: MAX_SOURCES + 3])[:MAX_SOURCES]
+
+
+def expiry_from_url(url: str) -> int:
+    """İmzalı adresin ömrünü (saniye) çıkarır: `e` süre ya da bitiş damgası olabilir."""
+    query = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+    try:
+        e_value = float(query.get("e", ["0"])[0] or 0)
+        s_value = float(query.get("s", ["0"])[0] or 0)
+    except ValueError:
+        return DEFAULT_TTL_SECONDS
+
+    ttl = DEFAULT_TTL_SECONDS
+    if 0 < e_value < 86_400:
+        ttl = e_value
+    elif e_value > 1_000_000_000:
+        ttl = e_value - time.time()
+    elif s_value > 1_000_000_000 and 0 < e_value < 86_400:
+        ttl = s_value + e_value - time.time()
+    return int(max(300, min(12 * 3600, ttl)))
 
 
 def resolve() -> dict | None:
-    anime_id = os.environ["ANIME_ID"].strip()
+    anime_id = int(os.environ["ANIME_ID"])
     episode = int(os.environ["EPISODE"])
     titles = [title for title in json.loads(os.environ["TITLES"]) if isinstance(title, str) and title.strip()][:MAX_TITLES]
+    if not titles:
+        return None
 
-    for provider in PROVIDERS:
-        for title in titles:
+    api = Api()
+    api.start()
+    try:
+        candidates = search_titles(titles)
+        if not candidates:
+            log("hiçbir sağlayıcıda başlık eşleşmedi")
+            return None
+        log("adaylar: " + ", ".join(f"{c['provider']}/{c['title']} ({c['score']:.2f})" for c in candidates))
+
+        for candidate in candidates:
             if time.monotonic() > DEADLINE:
                 log("süre doldu")
-                return None
-            results = cli_json("search", title, "-p", provider, timeout=SEARCH_TIMEOUT)
-            if not isinstance(results, list) or not results:
+                break
+            episode_id = find_episode(candidate["provider"], candidate["id"], episode)
+            if not episode_id:
+                log(f"{candidate['provider']}: {episode}. bölüm bulunamadı")
                 continue
-            best = pick_best(results, titles)
-            if not best or not isinstance(best.get("id"), str):
+            sources = playable_sources(candidate["provider"], episode_id)
+            if not sources:
+                log(f"{candidate['provider']}: oynatılabilir kaynak yok")
                 continue
-            log(f"{provider}: '{title}' → {best.get('title')} ({best['id']})")
-            sources = collect_sources(provider, best["id"], episode)
-            if sources:
-                ttl = min(expiry_from_url(source["url"]) for source in sources)
-                expires_at = int(time.time() + max(300, ttl - EXPIRY_MARGIN_SECONDS))
-                log(f"{provider}: {len(sources)} Türkçe kaynak, ömür {ttl}s")
-                return {
-                    "animeId": int(anime_id),
-                    "episode": episode,
-                    "provider": provider,
-                    "sources": sources,
-                    "expiresAt": expires_at,
-                }
-    return None
+            ttl = min(expiry_from_url(source["url"]) for source in sources)
+            expires_at = int(time.time() + max(300, ttl - EXPIRY_MARGIN_SECONDS))
+            log(f"{candidate['provider']}: {len(sources)} Türkçe kaynak, ömür {ttl}s")
+            return {
+                "animeId": anime_id,
+                "episode": episode,
+                "provider": candidate["provider"],
+                "sources": [
+                    {
+                        "url": source["url"],
+                        "type": source["type"],
+                        "server": source["server"],
+                        "quality": source["quality"],
+                        "referer": (source.get("headers") or {}).get("Referer"),
+                    }
+                    for source in sources
+                ],
+                "expiresAt": expires_at,
+            }
+        return None
+    finally:
+        api.stop()
+
+
+# --------------------------------------------------------------------- callback
 
 
 def callback_url() -> str:
@@ -317,7 +475,7 @@ def main() -> int:
 
     if payload is None:
         log("hiçbir sağlayıcıdan doğrudan adres alınamadı")
-        # Siteye kısa ömürlü "kaynak yok" işareti bırakılır: oynatıcı 3 dakika boşuna beklemesin.
+        # Siteye kısa ömürlü "kaynak yok" işareti bırakılır: oynatıcı boşuna beklemesin.
         post({"animeId": int(anime_id), "episode": int(episode), "provider": "none", "sources": [], "error": "no_source"})
         return 1
 
@@ -327,10 +485,7 @@ def main() -> int:
 
 
 def notify_failure() -> int:
-    """Workflow herhangi bir adımda düşerse siteye "kaynak yok" işareti bırakır.
-
-    Böylece oynatıcı dakikalarca beklemez, kullanıcı hemen hata görür.
-    """
+    """Workflow herhangi bir adımda düşerse siteye "kaynak yok" işareti bırakır."""
     try:
         anime_id = int(os.environ.get("ANIME_ID", "0") or 0)
         episode = int(os.environ.get("EPISODE", "0") or 0)

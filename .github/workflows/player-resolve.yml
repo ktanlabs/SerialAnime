@@ -1,8 +1,9 @@
 name: Player resolve
 
 # Oynatıcı köprüsü: sunucusuz çalışma modeli.
-# Site önbellekte taze akış bulamayınca bu workflow'u tetikler; workflow weeb-cli ile bölümün
-# imzalı video adreslerini çözer ve sonucu HMAC imzasıyla /api/player/bridge-callback'e gönderir.
+# Site önbellekte taze akış bulamayınca bu workflow'u tetikler; workflow Migurdex'in yerel HTTP
+# API'siyle Türkçe sağlayıcılarda bölümü çözer ve sonucu HMAC imzasıyla
+# /api/player/bridge-callback'e gönderir.
 on:
   workflow_dispatch:
     inputs:
@@ -23,10 +24,13 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  MIGURDEX_HOME: ${{ github.workspace }}/.cache/migurdex
+
 jobs:
   resolve:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -34,11 +38,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: weeb-cli kur
-        run: |
-          python -m pip install --quiet --disable-pip-version-check "weeb-cli"
-          python -m pip show weeb-cli | head -2
-          command -v weeb-cli || { echo "::error::weeb-cli kurulamadı (pip install başarısız)"; exit 1; }
+      # Migurdex paketi ~55 MB; her çalışmada yeniden indirmemek için önbelleğe alınır.
+      - name: Migurdex paketini önbellekten al
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.MIGURDEX_HOME }}
+          key: migurdex-linux-x64-v1
 
       - name: Gerekli ayarlar var mı
         env:

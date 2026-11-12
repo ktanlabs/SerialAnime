@@ -2,12 +2,14 @@ import { sql } from "drizzle-orm";
 import { integer, jsonb, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { anime } from "./catalog";
 
-/** weeb-cli'nin döndürdüğü doğrudan oynatılabilir adres. */
+/** Çözücünün (Migurdex) döndürdüğü doğrudan oynatılabilir adres. */
 export interface PlayerCachedSource {
   url: string;
   type: "hls" | "file";
   server: string | null;
   quality: string | null;
+  /** Kaynak sunucunun beklediği Referer (bazı hoster'lar zorunlu tutuyor). */
+  referer?: string | null;
 }
 
 /**
