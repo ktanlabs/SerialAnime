@@ -6,7 +6,7 @@ import { canViewItem, listEpisodeNumbers, parseAnimeSlugId } from "@serialanime/
 import { and, db, eq, schema } from "@serialanime/db";
 import { AgeRestricted } from "@/components/anime/AgeRestricted";
 import { CommentsSection } from "@/components/anime/CommentsSection";
-import { AnimePlayer } from "@/components/player/AnimePlayer";
+import { EpisodePlayer } from "@/components/player/EpisodePlayer";
 import { ButtonLink } from "@/components/ui/kit";
 import { findAnimeByAnilistId } from "@/lib/catalog/catalog";
 import { getSessionUser } from "@/lib/auth/viewer";
@@ -89,17 +89,15 @@ export default async function EpisodePage({ params }: PageProps) {
         </span>
       </nav>
 
-      <div className="-mx-4 overflow-hidden border-y border-line bg-black sm:mx-0 sm:rounded-[var(--radius-card)] sm:border">
-        <AnimePlayer
-          key={`${anime.id}-${episodeNumber}`}
-          animeId={anime.id}
-          episodeNumber={episodeNumber}
-          title={anime.displayTitle}
-          posterUrl={httpsOrNull(anime.bannerUrl) ?? httpsOrNull(anime.coverUrl)}
-          signedIn={sessionUser !== null}
-          initialPositionSec={saved[0]?.positionSec ?? 0}
-        />
-      </div>
+      <EpisodePlayer
+        key={`${anime.id}-${episodeNumber}`}
+        animeId={anime.id}
+        episodeNumber={episodeNumber}
+        title={anime.displayTitle}
+        posterUrl={httpsOrNull(anime.bannerUrl) ?? httpsOrNull(anime.coverUrl)}
+        signedIn={sessionUser !== null}
+        initialPositionSec={saved[0]?.positionSec ?? 0}
+      />
 
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">

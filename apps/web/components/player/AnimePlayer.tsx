@@ -8,7 +8,6 @@ import {
   Gauge,
   Loader2,
   Maximize,
-  MonitorPlay,
   Minimize,
   Music2,
   Pause,
@@ -118,6 +117,15 @@ interface StreamResponse {
   error?: string;
 }
 
+/** Sayfadaki kaynak listesinin çizmesi için oynatıcının dışa verdiği bilgi. */
+export interface PlayerSourceInfo {
+  index: number;
+  server: string | null;
+  quality: string | null;
+  bad: boolean;
+  active: boolean;
+}
+
 interface AnimePlayerProps {
   animeId: number;
   episodeNumber: number;
@@ -125,6 +133,10 @@ interface AnimePlayerProps {
   posterUrl: string | null;
   signedIn: boolean;
   initialPositionSec: number;
+  /** Kaynak listesi/seçim değiştikçe çağrılır; seçici sayfada çizilir. */
+  onSourcesChange?: (sources: PlayerSourceInfo[]) => void;
+  /** Sayfadan yapılan seçim; her seçimde `tick` artar. */
+  sourceRequest?: { index: number; tick: number } | null;
 }
 
 type Phase = "loading" | "ready" | "error";
@@ -193,6 +205,8 @@ export function AnimePlayer({
   posterUrl,
   signedIn,
   initialPositionSec,
+  onSourcesChange,
+  sourceRequest,
 }: AnimePlayerProps) {
   const shellRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -238,6 +252,35 @@ export function AnimePlayer({
   useEffect(() => {
     sourcesRef.current = sources;
   }, [sources]);
+
+  /* ------------------------------------------- kaynak listesini sayfaya ver */
+
+  const sourcesCallbackRef = useRef(onSourcesChange);
+  useEffect(() => {
+    sourcesCallbackRef.current = onSourcesChange;
+  }, [onSourcesChange]);
+
+  useEffect(() => {
+    sourcesCallbackRef.current?.(
+      sources.map((source, index) => ({
+        index,
+        server: source.server,
+        quality: source.quality,
+        bad: badRef.current.has(index),
+        active: index === sourceIndex,
+      })),
+    );
+  }, [sources, sourceIndex, badSources]);
+
+  /* Sayfadaki listeden kaynak seçimi */
+  const requestTick = sourceRequest?.tick ?? 0;
+  useEffect(() => {
+    if (!sourceRequest) return;
+    const { index } = sourceRequest;
+    if (index < 0 || index >= sourcesRef.current.length) return;
+    if (badRef.current.has(index)) return;
+    setSourceIndex(index);
+  }, [requestTick, sourceRequest]);
 
   /* --------------------------------------------------------- tercihler */
 
@@ -585,6 +628,17 @@ export function AnimePlayer({
 
   /* ------------------------------------------------------------ kontroller */
 
+  const [seekFlash, setSeekFlash] = useState<{ dir: -1 | 1; id: number } | null>(null);
+  const tapRef = useRef(0);
+
+  const flashSeek = useCallback((dir: -1 | 1) => {
+    const id = Date.now();
+    setSeekFlash({ dir, id });
+    window.setTimeout(() => {
+      setSeekFlash((current) => (current && current.id === id ? null : current));
+    }, 700);
+  }, []);
+
   const showControls = useCallback(() => {
     setControlsVisible(true);
     if (hideTimer.current !== null) window.clearTimeout(hideTimer.current);
@@ -620,6 +674,35 @@ export function AnimePlayer({
       if (video) seekTo(video.currentTime + delta);
     },
     [seekTo],
+  );
+
+  /**
+   * Dokunma yüzeyi: tek dokunuş yalnızca kontrolleri açar/kapatır (videoyu durdurmaz),
+   * aynı yarıya çift dokunuş ileri/geri sarar.
+   */
+  const handleSurfaceTap = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      if (phase !== "ready" || !started) return;
+      const shell = shellRef.current;
+      if (!shell) return;
+      const rect = shell.getBoundingClientRect();
+      const side: -1 | 1 = event.clientX - rect.left < rect.width / 2 ? -1 : 1;
+      const now = performance.now();
+      if (now - tapRef.current < 320) {
+        tapRef.current = 0;
+        skipBy(side * prefs.seekStep);
+        flashSeek(side);
+        showControls();
+        return;
+      }
+      tapRef.current = now;
+      if (controlsVisible) {
+        if (!videoRef.current?.paused) setControlsVisible(false);
+      } else {
+        showControls();
+      }
+    },
+    [controlsVisible, flashSeek, phase, prefs.seekStep, showControls, skipBy, started],
   );
 
   const changeVolume = useCallback((next: number) => {
@@ -791,7 +874,7 @@ export function AnimePlayer({
       onPointerDown={showControls}
       onFocus={showControls}
       aria-label={`${title} ${episodeNumber}. bölüm oynatıcısı`}
-      className="group/player relative aspect-video w-full select-none overflow-hidden bg-black outline-none focus-visible:ring-2 focus-visible:ring-accent sm:rounded-[var(--radius-card)]"
+      className="group/player relative aspect-video w-full select-none overflow-hidden bg-black outline-none focus-visible:ring-2 focus-visible:ring-accent sm:rounded-[var(--radius-card)] touch-manipulation"
     >
       <video
         ref={videoRef}
@@ -799,7 +882,6 @@ export function AnimePlayer({
         playsInline
         preload="metadata"
         className="size-full bg-black object-contain"
-        onClick={togglePlay}
         onLoadedMetadata={handleLoadedMetadata}
         onTimeUpdate={handleTimeUpdate}
         onProgress={handleTimeUpdate}
@@ -833,6 +915,31 @@ export function AnimePlayer({
           <track key={subtitle.url} kind="subtitles" src={subtitle.url} srcLang={subtitle.lang} label={subtitle.label} />
         ))}
       </video>
+
+      {/* Dokunma yüzeyi: tek dokunuş kontrolleri açar/kapatır, çift dokunuş sarar. */}
+      <div className="absolute inset-0 z-10" onPointerUp={handleSurfaceTap} aria-hidden="true" />
+
+      {/* Çift dokunuş geri bildirimi */}
+      {seekFlash ? (
+        <div
+          key={seekFlash.id}
+          className={`pointer-events-none absolute inset-y-0 z-20 grid w-1/2 place-items-center ${
+            seekFlash.dir === -1 ? "left-0" : "right-0"
+          }`}
+        >
+          <span className="flex flex-col items-center gap-1 rounded-2xl bg-black/60 px-5 py-3 text-white shadow-lg backdrop-blur-sm">
+            {seekFlash.dir === -1 ? (
+              <RotateCcw className="size-6" aria-hidden="true" />
+            ) : (
+              <RotateCw className="size-6" aria-hidden="true" />
+            )}
+            <span className="text-sm font-bold tabular-nums">
+              {seekFlash.dir === -1 ? "−" : "+"}
+              {prefs.seekStep} sn
+            </span>
+          </span>
+        </div>
+      ) : null}
 
       {/* Yükleniyor */}
       {phase === "loading" ? (
@@ -880,7 +987,7 @@ export function AnimePlayer({
             setStarted(true);
             void videoRef.current?.play().catch(() => undefined);
           }}
-          className="absolute inset-0 z-10 grid place-items-center bg-gradient-to-t from-black/70 via-black/20 to-black/40"
+          className="absolute inset-0 z-20 grid place-items-center bg-gradient-to-t from-black/70 via-black/20 to-black/40"
           aria-label="Oynat"
         >
           <span className="flex flex-col items-center gap-3">
@@ -1008,13 +1115,13 @@ export function AnimePlayer({
 
       {/* İntro aralığında çıkan atla / şarkı düğmeleri */}
       {phase === "ready" && started && intro && currentTime >= intro.start && currentTime < intro.end - 2 ? (
-        <div className="absolute left-1/2 top-3 z-30 flex -translate-x-1/2 items-center gap-1.5">
+        <div className="absolute left-1/2 top-3 z-30 flex -translate-x-1/2 items-center gap-2">
           <button
             type="button"
             onClick={() => seekTo(intro.end)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-black shadow-lg transition-opacity hover:opacity-90"
+            className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-bold text-black shadow-[0_10px_28px_rgba(0,0,0,.45)] transition-transform duration-150 hover:scale-[1.03] sm:text-sm"
           >
-            <SkipForward className="size-3.5" aria-hidden="true" />
+            <SkipForward className="size-4" aria-hidden="true" />
             İntroyu atla
           </button>
           {song ? (
@@ -1023,13 +1130,27 @@ export function AnimePlayer({
               target="_blank"
               rel="noreferrer"
               title={`${song.title} — Spotify'da aç`}
-              className="inline-flex items-center gap-1.5 rounded-full bg-black/75 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur transition-colors hover:bg-black/90"
+              className="inline-flex items-center gap-2 rounded-xl bg-black/75 px-4 py-2 text-xs font-semibold text-white shadow-[0_10px_28px_rgba(0,0,0,.45)] backdrop-blur transition-colors hover:bg-black/90 sm:text-sm"
             >
-              <Music2 className="size-3.5" aria-hidden="true" />
+              <Music2 className="size-4" aria-hidden="true" />
               İntro şarkısı
             </a>
           ) : null}
         </div>
+      ) : null}
+
+      {/* Duraklatıldığında ortada büyük oynat düğmesi */}
+      {phase === "ready" && started && !playing && !waiting && menu === null ? (
+        <button
+          type="button"
+          onClick={togglePlay}
+          aria-label="Oynat"
+          className="absolute inset-0 z-20 grid place-items-center bg-black/25"
+        >
+          <span className="grid size-16 place-items-center rounded-full bg-white/95 text-black shadow-[0_12px_32px_rgba(0,0,0,.55)] transition-transform duration-150 hover:scale-105">
+            <Play className="size-7 translate-x-0.5 fill-current" aria-hidden="true" />
+          </span>
+        </button>
       ) : null}
 
       {/* Tarayıcı sesli otomatik oynatmayı engellediğinde video sessiz başlar; fark edilsin. */}
@@ -1044,38 +1165,20 @@ export function AnimePlayer({
         </button>
       ) : null}
 
-      {/* Kaynak seçici: bir kaynak açılıp "video silindi" derse elle diğerine geçilebilsin. */}
-      {phase === "ready" && sources.filter((_, index) => !badSources.includes(index)).length > 1 ? (
-        <div className="absolute left-3 top-3 z-30 flex max-w-[calc(100%-8rem)] flex-wrap items-center gap-1 rounded-2xl bg-black/65 p-1 text-white backdrop-blur">
-          <MonitorPlay className="ml-1 size-4 text-white/60" aria-hidden="true" />
-          {sources.map((source, index) =>
-            badSources.includes(index) ? null : (
-            <button
-              key={`${source.server ?? "kaynak"}-${index}`}
-              type="button"
-              onClick={() => setSourceIndex(index)}
-              aria-pressed={index === sourceIndex}
-              title={`${source.server ?? "Kaynak"}${source.quality ? ` · ${source.quality}` : ""}`}
-              className={`rounded-full px-2.5 py-1 text-[0.7rem] font-bold transition-colors ${
-                index === sourceIndex ? "bg-white text-black" : "text-white/75 hover:bg-white/15"
-              }`}
-            >
-              {source.quality ?? index + 1}
-            </button>
-            ),
-          )}
-        </div>
-      ) : null}
-
       {/* Kontrol çubuğu */}
       <div
         className={`absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/90 via-black/50 to-transparent px-2.5 pb-2 pt-10 transition-opacity duration-200 sm:px-4 sm:pb-3 ${
           controlled ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       >
-        <div className="relative mb-1.5 h-1.5 w-full rounded-full bg-white/25 sm:mb-2">
+        <div className="group/bar relative mb-1.5 h-1 w-full rounded-full bg-white/20 transition-[height] duration-150 hover:h-1.5 sm:mb-2">
           <div className="absolute inset-y-0 left-0 rounded-full bg-white/35" style={{ width: `${bufferedPercent}%` }} />
           <div className="absolute inset-y-0 left-0 rounded-full bg-accent" style={{ width: `${progress}%` }} />
+          <span
+            aria-hidden="true"
+            className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_0_3px_rgba(0,0,0,.25)] transition-transform duration-150 group-hover/bar:scale-110"
+            style={{ left: `${progress}%` }}
+          />
           <input
             type="range"
             min={0}
