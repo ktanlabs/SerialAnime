@@ -263,6 +263,45 @@ export function AnimePlayer({
     };
   }, [sources, sourceIndex, phase]);
 
+  /* ----------------------------------------------------- otomatik oynatma */
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || phase !== "ready" || started) return;
+
+    let cancelled = false;
+
+    // Tarayıcılar sesli otomatik oynatmayı engelleyebilir: engellenirse sessize alınıp tekrar denenir.
+    // O da olmazsa "Oynat" katmanı kalır, kullanıcı bir dokunuşla başlatır.
+    const start = async () => {
+      if (cancelled) return;
+      try {
+        await video.play();
+        if (!cancelled) setStarted(true);
+        return;
+      } catch {
+        /* sesli otomatik oynatma engellendi */
+      }
+      try {
+        video.muted = true;
+        await video.play();
+        if (cancelled) return;
+        setMuted(true);
+        setStarted(true);
+      } catch {
+        /* kullanıcı dokunmalı */
+      }
+    };
+
+    if (video.readyState >= 3) void start();
+    else video.addEventListener("canplay", start, { once: true });
+
+    return () => {
+      cancelled = true;
+      video.removeEventListener("canplay", start);
+    };
+  }, [phase, started, sources, sourceIndex, reloadKey]);
+
   /* --------------------------------------------------------- ilerleme kaydı */
 
   const persist = useCallback(
@@ -578,8 +617,13 @@ export function AnimePlayer({
           className="absolute inset-0 z-10 grid place-items-center bg-gradient-to-t from-black/70 via-black/20 to-black/40"
           aria-label="Oynat"
         >
-          <span className="grid size-16 place-items-center rounded-full bg-accent text-accent-fg shadow-card transition-transform duration-150 group-hover/player:scale-105">
-            <Play className="size-7 translate-x-0.5 fill-current" aria-hidden="true" />
+          <span className="flex flex-col items-center gap-3">
+            <span className="grid size-16 place-items-center rounded-full bg-accent text-accent-fg shadow-card transition-transform duration-150 group-hover/player:scale-105">
+              <Play className="size-7 translate-x-0.5 fill-current" aria-hidden="true" />
+            </span>
+            <span className="rounded-full bg-black/50 px-3 py-1 text-xs font-medium text-white/80">
+              Oynatmak için dokun
+            </span>
           </span>
         </button>
       ) : null}
