@@ -273,11 +273,14 @@ function EpisodesSlide({ count }: { count: number }) {
 }
 
 function HoursSlide({ hours }: { hours: number }) {
-  const value = useCountUp(hours, true);
+  // Ondalık için sayaç 10 ile ölçeklenir (18,5 saat → 185 → 18,5).
+  const value = useCountUp(Math.round(hours * 10), true) / 10;
   return (
     <>
       <SlideLabel>İzleme süresi</SlideLabel>
-      <p className="font-display text-7xl font-bold tabular-nums leading-none tracking-[-0.04em]">{value}</p>
+      <p className="font-display text-7xl font-bold tabular-nums leading-none tracking-[-0.04em]">
+        {value.toFixed(1).replace(".", ",")}
+      </p>
       <p className="font-display text-xl font-semibold text-white/85">saat</p>
       <p className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white/75">
         <Clock3 className="size-3.5" aria-hidden="true" />
