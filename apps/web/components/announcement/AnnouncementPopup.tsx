@@ -1,0 +1,127 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { AlertTriangle, Megaphone, X } from "lucide-react";
+
+interface Announcement {
+  id: string;
+  message: string;
+  tone: "info" | "warning";
+  linkHref: string | null;
+  linkLabel: string | null;
+  isFresh?: boolean;
+}
+
+/**
+ * Yeni duyurular (son 3 gün) açılışta bir kez popup olarak gösterilir; kapatılan duyuru
+ * bu cihazda bir daha açılmaz. Eski duyurular üstteki şeritte kalır.
+ */
+export function AnnouncementPopup() {
+  const [item, setItem] = useState<Announcement | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/announcement")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { announcement?: Announcement | null } | null) => {
+        const announcement = data?.announcement;
+        if (!alive || !announcement?.isFresh) return;
+        let dismissed = false;
+        try {
+          dismissed = window.localStorage.getItem(`serialanime.announcement.${announcement.id}`) === "1";
+        } catch {
+          // Depolama kapalıysa popup gösterilir.
+        }
+        if (!dismissed) setItem(announcement);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const close = useCallback(() => {
+    if (item) {
+      try {
+        window.localStorage.setItem(`serialanime.announcement.${item.id}`, "1");
+      } catch {
+        // Yoksay.
+      }
+    }
+    setItem(null);
+  }, [item]);
+
+  useEffect(() => {
+    if (!item) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [item, close]);
+
+  if (!item) return null;
+
+  const Icon = item.tone === "warning" ? AlertTriangle : Megaphone;
+
+  return (
+    <div
+      className="fixed inset-0 z-[80] flex items-end justify-center bg-black/45 p-3 backdrop-blur-[2px] sm:items-center"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="announcement-popup-title"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) close();
+      }}
+    >
+      <div className="w-full max-w-md rounded-[var(--radius-card)] border border-line bg-surface p-5 shadow-card transition-all starting:translate-y-3 starting:opacity-0">
+        <div className="flex items-start gap-3">
+          <span
+            className={
+              item.tone === "warning"
+                ? "grid size-10 shrink-0 place-items-center rounded-xl bg-danger/12 text-danger"
+                : "grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent"
+            }
+            aria-hidden="true"
+          >
+            <Icon className="size-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 id="announcement-popup-title" className="font-display text-lg font-bold tracking-tight">
+              Duyuru
+            </h2>
+            <p className="mt-1 whitespace-pre-line break-words text-sm leading-relaxed text-fg/90">{item.message}</p>
+          </div>
+          <button
+            type="button"
+            onClick={close}
+            aria-label="Duyuruyu kapat"
+            className="-mr-1 -mt-1 grid size-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+          >
+            <X className="size-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="mt-4 flex items-center justify-end gap-2">
+          {item.linkHref && item.linkLabel ? (
+            <Link
+              href={item.linkHref}
+              onClick={close}
+              className="inline-flex h-10 items-center rounded-full border border-line px-4 text-sm font-semibold text-muted transition-colors hover:text-fg"
+            >
+              {item.linkLabel}
+            </Link>
+          ) : null}
+          <button
+            type="button"
+            onClick={close}
+            className="accent-gradient inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold text-accent-fg shadow-card"
+          >
+            Anladım
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

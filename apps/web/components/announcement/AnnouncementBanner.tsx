@@ -10,6 +10,7 @@ interface Announcement {
   tone: "info" | "warning";
   linkHref: string | null;
   linkLabel: string | null;
+  isFresh?: boolean;
 }
 
 const STORAGE_KEY = "serialanime_dismissed_announcement";
@@ -24,7 +25,8 @@ export function AnnouncementBanner() {
       .then((response) => (response.ok ? response.json() : null))
       .then((data: { announcement?: Announcement | null } | null) => {
         const announcement = data?.announcement;
-        if (!alive || !announcement) return;
+        // Yeni duyurular açılışta popup olarak gösterilir; şerit yalnızca eskiler için.
+        if (!alive || !announcement || announcement.isFresh) return;
         let dismissed: string | null = null;
         try {
           dismissed = window.localStorage.getItem(STORAGE_KEY);

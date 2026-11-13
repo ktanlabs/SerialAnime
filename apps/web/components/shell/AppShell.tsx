@@ -8,6 +8,8 @@ import { NotificationSheet } from "@/components/shell/NotificationSheet";
 import { SearchOverlay } from "@/components/shell/SearchOverlay";
 import { TopNav } from "@/components/shell/TopNav";
 import { AnnouncementBanner } from "@/components/announcement/AnnouncementBanner";
+import { AnnouncementPopup } from "@/components/announcement/AnnouncementPopup";
+import { MaintenanceScreen } from "@/components/system/MaintenanceScreen";
 import { OnboardingGate } from "@/components/auth/OnboardingGate";
 import { OnboardingTour } from "@/components/onboarding/OnboardingTour";
 import { QuestCelebration } from "@/components/gamification/QuestCelebration";
@@ -59,6 +61,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [canModerate, setCanModerate] = useState(false);
+  const [maintenance, setMaintenance] = useState<{ active: boolean; message: string | null }>({
+    active: false,
+    message: null,
+  });
 
   const { data: session } = authClient.useSession();
   const chromeHidden = shouldHideChrome(pathname);
@@ -81,6 +87,20 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => window.clearInterval(interval);
   }, [refreshUnread]);
 
+  // Bakım modu ve duyuru durumu: yönetim izni olanlar bakım ekranını görmez.
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/system/status", { cache: "no-store" })
+      .then((response) => (response.ok ? (response.json() as Promise<{ maintenance: boolean; announcement?: { message: string } | null }>) : Promise.reject()))
+      .then((data) => {
+        if (alive) setMaintenance({ active: data.maintenance, message: data.announcement?.message ?? null });
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [session]);
+
   useEffect(() => {
     if (!session) {
       setCanModerate(false);
@@ -102,6 +122,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
 
       <AnnouncementBanner />
+      <AnnouncementPopup />
 
       {chromeHidden ? null : (
         <TopNav
@@ -115,7 +136,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         />
       )}
 
-      <main
+            <main
         id="icerik"
         tabIndex={-1}
         className={cn(
@@ -130,7 +151,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             : "min-h-dvh pt-[calc(var(--header-h)+env(safe-area-inset-top,0px))] pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px)+0.75rem)] md:pb-10",
         )}
       >
-        {children}
+        {maintenance.active ? <MaintenanceScreen message={maintenance.message} /> : children}
       </main>
 
       {chromeHidden ? null : <BottomNav signedIn={Boolean(session?.user)} />}

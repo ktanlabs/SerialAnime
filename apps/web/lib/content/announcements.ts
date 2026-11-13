@@ -9,7 +9,12 @@ export interface PublicAnnouncement {
   tone: AnnouncementTone;
   linkHref: string | null;
   linkLabel: string | null;
+  createdAt: string;
+  /** Son 3 günde yayınlandıysa açılışta popup olarak gösterilir (banner yerine). */
+  isFresh: boolean;
 }
+
+const FRESH_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
 
 /** Şu an gösterilecek duyuru: etkin, başlamış ve süresi dolmamış olanların en yenisi. */
 export async function getActiveAnnouncement(): Promise<PublicAnnouncement | null> {
@@ -32,6 +37,8 @@ export async function getActiveAnnouncement(): Promise<PublicAnnouncement | null
     tone: row.tone === "warning" ? "warning" : "info",
     linkHref: row.linkHref,
     linkLabel: row.linkLabel,
+    createdAt: row.createdAt.toISOString(),
+    isFresh: Date.now() - row.createdAt.getTime() < FRESH_WINDOW_MS,
   };
 }
 

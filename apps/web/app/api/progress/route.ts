@@ -1,5 +1,5 @@
 import { isEpisodeComplete, isLibraryStatus, normalizeLibraryProgress, validateProgress } from "@serialanime/shared";
-import { db, schema, sql } from "@serialanime/db";
+import { and, db, eq, schema, sql } from "@serialanime/db";
 import { awardOncePerItemDailyCapped, recordQuestEvent } from "@/lib/engagement/gamification";
 import { findViewableAnime } from "@/lib/catalog/catalog";
 import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/core/http";
@@ -93,3 +93,31 @@ export async function PUT(request: Request) {
   return jsonOk({ ok: true, completed });
 }
 
+
+/**
+ * "Kaldığın yerden devam et" rafından bir bölümü kaldırır: yalnızca ilerleme satırı silinir,
+ * kütüphane kaydı ve izleme geçmişi istatistikleri etkilenmez.
+ */
+export async function DELETE(request: Request) {
+  const user = await sessionUserFromHeaders(request.headers);
+  if (!user) return jsonError("unauthorized", 401);
+
+  const body = await readJsonObject(request);
+  if (!body) return jsonError("invalid_body", 400);
+
+  const animeId = parsePositiveInt(body.animeId);
+  const episode = parsePositiveInt(body.episode, MAX_EPISODE);
+  if (animeId === null || episode === null) return jsonError("invalid_body", 400);
+
+  await db
+    .delete(schema.watchProgress)
+    .where(
+      and(
+        eq(schema.watchProgress.userId, user.id),
+        eq(schema.watchProgress.animeId, animeId),
+        eq(schema.watchProgress.episodeNumber, episode),
+      ),
+    );
+
+  return jsonOk({ ok: true });
+}
