@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Heart } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Heart, Loader2, MessageSquare, Pencil, Reply, Send, ShieldAlert, Trash2 } from "lucide-react";
 import { COMMENT_MAX_LENGTH, relativeTimeTr } from "@serialanime/shared";
 import { ReportButton } from "@/components/moderation/ReportButton";
 import type { CommentNode } from "@/lib/community/comments";
@@ -29,6 +29,10 @@ const GENERIC_ERROR = "Bir şeyler ters gitti. Lütfen tekrar dene.";
 
 type LoadState = { status: "loading" } | { status: "error" } | { status: "ready"; comments: CommentNode[]; signedIn: boolean };
 
+function countComments(nodes: CommentNode[]): number {
+  return nodes.reduce((total, node) => total + (node.deleted ? 0 : 1) + countComments(node.replies), 0);
+}
+
 export function CommentsSection({ animeId, episode }: CommentsSectionProps) {
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
@@ -47,19 +51,41 @@ export function CommentsSection({ animeId, episode }: CommentsSectionProps) {
   }, [animeId, episode]);
 
   useEffect(() => {
-    void load();
+    // Bir sonraki görevde başlatılır: efekt gövdesinde doğrudan durum yazılmaz.
+    const timer = window.setTimeout(() => {
+      void load();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [load]);
+
+  const total = state.status === "ready" ? countComments(state.comments) : 0;
 
   return (
     <section aria-label="Yorumlar" className="flex flex-col gap-4">
-      <h2 className="font-display text-xl font-semibold">Yorumlar</h2>
+      <header className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <p className="eyebrow flex items-center gap-2">
+            <MessageSquare className="size-3.5 text-accent" aria-hidden="true" />
+            {episode === null ? "Seri tartışması" : `${episode}. bölüm`}
+          </p>
+          <h2 className="font-display text-xl font-bold tracking-tight">Yorumlar</h2>
+        </div>
+        {state.status === "ready" && total > 0 ? (
+          <span className="rounded-full bg-surface-2 px-2.5 py-1 text-xs font-bold tabular-nums text-muted">
+            {total} yorum
+          </span>
+        ) : null}
+      </header>
 
       {state.status === "loading" ? (
-        <div className="h-24 animate-pulse rounded-card bg-surface-2" role="status" aria-label="Yorumlar yükleniyor" />
+        <div className="space-y-2" role="status" aria-label="Yorumlar yükleniyor">
+          <div className="h-24 animate-pulse rounded-[var(--radius-card)] bg-surface-2" />
+          <div className="h-16 animate-pulse rounded-[var(--radius-card)] bg-surface-2" />
+        </div>
       ) : null}
 
       {state.status === "error" ? (
-        <div role="alert" className="rounded-card border border-line bg-surface p-4 text-sm">
+        <div role="alert" className="rounded-[var(--radius-card)] border border-line bg-surface p-4 text-sm">
           <p className="text-danger">Yorumlar yüklenemedi.</p>
           <button type="button" onClick={() => void load()} className="mt-2 font-semibold text-accent">
             Tekrar dene
@@ -74,11 +100,11 @@ export function CommentsSection({ animeId, episode }: CommentsSectionProps) {
               animeId={animeId}
               episode={episode}
               parentId={null}
-              placeholder="Ne düşünüyorsun?"
+              placeholder="Bu bölüm hakkında ne düşünüyorsun?"
               onPosted={() => void load()}
             />
           ) : (
-            <p className="rounded-card border border-dashed border-line bg-surface p-4 text-sm text-muted">
+            <p className="rounded-[var(--radius-card)] border border-dashed border-line bg-surface p-4 text-sm text-muted">
               Yorum yazmak için{" "}
               <Link href="/giris" className="font-semibold text-accent">
                 giriş yap
@@ -88,9 +114,13 @@ export function CommentsSection({ animeId, episode }: CommentsSectionProps) {
           )}
 
           {state.comments.length === 0 ? (
-            <p className="text-sm text-muted">Henüz yorum yok. İlk yorumu sen yaz.</p>
+            <div className="rounded-[var(--radius-card)] border border-dashed border-line bg-surface px-4 py-8 text-center">
+              <MessageSquare className="mx-auto size-5 text-muted" aria-hidden="true" />
+              <p className="mt-2 text-sm font-semibold">Henüz yorum yok</p>
+              <p className="mt-0.5 text-xs text-muted">İlk yorumu sen yaz, tartışmayı başlat.</p>
+            </div>
           ) : (
-            <ul className="flex flex-col gap-4">
+            <ul className="flex flex-col gap-2.5">
               {state.comments.map((node) => (
                 <CommentItem
                   key={node.id}
@@ -158,7 +188,7 @@ function Composer({ animeId, episode, parentId, placeholder, onPosted, onCancel 
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-2">
+    <form onSubmit={submit} className={cn("flex flex-col gap-2 rounded-[var(--radius-card)] border border-line bg-surface p-3", parentId ? "bg-surface-2/40" : "shadow-sm")}>
       <label className="sr-only" htmlFor={`composer-${parentId ?? "root"}`}>
         Yorum
       </label>
@@ -168,41 +198,43 @@ function Composer({ animeId, episode, parentId, placeholder, onPosted, onCancel 
         onChange={(event) => setText(event.target.value)}
         rows={parentId ? 2 : 3}
         placeholder={placeholder}
-        className="w-full resize-y rounded-xl border border-line bg-surface p-3 text-fg outline-none placeholder:text-muted focus:border-accent"
+        className="w-full resize-y rounded-xl border border-line bg-bg/60 p-3 text-fg outline-none placeholder:text-muted focus:border-accent"
       />
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <label className="flex min-h-11 items-center gap-2 text-sm">
+        <label className="flex min-h-10 items-center gap-2 text-xs font-semibold text-muted">
           <input
             type="checkbox"
             checked={spoiler}
             onChange={(event) => setSpoiler(event.target.checked)}
-            className="size-5 accent-[var(--accent)]"
+            className="size-4 accent-[var(--accent)]"
           />
-          Spoiler içeriyor
+          <ShieldAlert className="size-3.5" aria-hidden="true" />
+          Spoiler
         </label>
-        <span className={cn("text-xs tabular-nums", tooLong ? "text-danger" : "text-muted")}>
-          {length} / {COMMENT_MAX_LENGTH}
-        </span>
+        <div className="flex items-center gap-2">
+          <span className={cn("text-xs tabular-nums", tooLong ? "text-danger" : "text-muted")}>
+            {length} / {COMMENT_MAX_LENGTH}
+          </span>
+          {onCancel ? (
+            <button type="button" onClick={onCancel} className="h-9 rounded-full px-3 text-sm font-semibold text-muted hover:text-fg">
+              Vazgeç
+            </button>
+          ) : null}
+          <button
+            type="submit"
+            disabled={!canSubmit}
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent px-4 text-sm font-semibold text-accent-fg transition-opacity disabled:opacity-40"
+          >
+            {posting ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Send className="size-4" aria-hidden="true" />}
+            {posting ? "Gönderiliyor" : parentId ? "Yanıtla" : "Gönder"}
+          </button>
+        </div>
       </div>
       {error ? (
         <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       ) : null}
-      <div className="flex gap-2">
-        <button
-          type="submit"
-          disabled={!canSubmit}
-          className="h-11 rounded-full bg-accent px-6 font-semibold text-accent-fg disabled:opacity-50"
-        >
-          {posting ? "Gönderiliyor…" : parentId ? "Yanıtla" : "Yorum yap"}
-        </button>
-        {onCancel ? (
-          <button type="button" onClick={onCancel} className="h-11 rounded-full bg-surface-2 px-5 font-semibold">
-            Vazgeç
-          </button>
-        ) : null}
-      </div>
     </form>
   );
 }
@@ -222,20 +254,19 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
   const [revealed, setRevealed] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleteError, setDeleteError] = useState(false);
-  const [liked, setLiked] = useState(node.likedByMe);
-  const [likeCount, setLikeCount] = useState(node.likeCount);
+  // Beğeni durumu sunucu verisinden türetilir; iyimser dokunuş ayrı bir katmanda tutulur.
+  const [likeOverride, setLikeOverride] = useState<{ liked: boolean; count: number } | null>(null);
+  const liked = likeOverride?.liked ?? node.likedByMe;
+  const likeCount = likeOverride?.count ?? node.likeCount;
   const [likeBusy, setLikeBusy] = useState(false);
-  useEffect(() => {
-    setLiked(node.likedByMe);
-    setLikeCount(node.likeCount);
-  }, [node.likedByMe, node.likeCount]);
 
   async function toggleLike() {
     if (likeBusy) return;
-    const nextLiked = !liked;
+    const baseLiked = likeOverride?.liked ?? node.likedByMe;
+    const baseCount = likeOverride?.count ?? node.likeCount;
+    const nextLiked = !baseLiked;
     setLikeBusy(true);
-    setLiked(nextLiked); // iyimser güncelleme; hata olursa geri alınır
-    setLikeCount((count) => Math.max(0, count + (nextLiked ? 1 : -1)));
+    setLikeOverride({ liked: nextLiked, count: Math.max(0, baseCount + (nextLiked ? 1 : -1)) });
     try {
       const response = await fetch("/api/comments/like", {
         method: nextLiked ? "POST" : "DELETE",
@@ -244,10 +275,9 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
       });
       if (!response.ok) throw new Error();
       const data = (await response.json()) as { likeCount?: number };
-      if (typeof data.likeCount === "number") setLikeCount(data.likeCount);
+      if (typeof data.likeCount === "number") setLikeOverride({ liked: nextLiked, count: data.likeCount });
     } catch {
-      setLiked(!nextLiked);
-      setLikeCount((count) => Math.max(0, count + (nextLiked ? -1 : 1)));
+      setLikeOverride({ liked: baseLiked, count: baseCount });
     } finally {
       setLikeBusy(false);
     }
@@ -294,142 +324,169 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
   }
 
   const hidden = node.isSpoiler && !revealed;
+  const username = node.author?.username ?? "kullanıcı";
+  const initial = username.charAt(0).toLocaleUpperCase("tr");
 
   return (
-    <li className={cn(node.depth > 0 && "border-l-2 border-line pl-3")}>
+    <li className={cn(node.depth > 0 && "ml-3 border-l-2 border-line pl-3 sm:ml-5")}>
       {node.deleted ? (
-        <p className="text-sm italic text-muted">Bu yorum silindi.</p>
+        <p className="rounded-xl border border-dashed border-line px-3 py-2 text-sm italic text-muted">Bu yorum silindi.</p>
       ) : (
-        <article>
-          <header className="flex items-baseline gap-2 text-sm">
-            <span className="font-semibold">@{node.author?.username ?? "kullanıcı"}</span>
-            <span className="text-xs text-muted">
-              {isClient ? relativeTimeTr(node.createdAt) : ""}
-              {node.editedAt ? " · düzenlendi" : ""}
+        <article className="rounded-xl border border-line bg-surface p-3 shadow-sm">
+          <div className="flex items-start gap-2.5">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-soft text-xs font-bold text-accent" aria-hidden="true">
+              {initial}
             </span>
-          </header>
-
-          {editing ? (
-            <div className="mt-1 flex flex-col gap-2">
-              <label className="sr-only" htmlFor={`edit-${node.id}`}>
-                Yorumu düzenle
-              </label>
-              <textarea
-                id={`edit-${node.id}`}
-                value={editText}
-                onChange={(event) => setEditText(event.target.value)}
-                rows={3}
-                className="w-full resize-y rounded-xl border border-line bg-surface p-3 text-fg outline-none focus:border-accent"
-              />
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="flex min-h-11 items-center gap-2 text-sm">
-                  <input type="checkbox" checked={editSpoiler} onChange={(event) => setEditSpoiler(event.target.checked)} className="size-5 accent-[var(--accent)]" />
-                  Spoiler içeriyor
-                </label>
-                <span className={cn("text-xs tabular-nums", editText.length > COMMENT_MAX_LENGTH ? "text-danger" : "text-muted")}>
-                  {editText.length} / {COMMENT_MAX_LENGTH}
+            <div className="min-w-0 flex-1">
+              <header className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <Link href={`/u/${encodeURIComponent(username)}`} className="truncate text-sm font-bold hover:text-accent">
+                  @{username}
+                </Link>
+                <span className="text-[0.68rem] text-muted">
+                  {isClient ? relativeTimeTr(node.createdAt) : ""}
+                  {node.editedAt ? " · düzenlendi" : ""}
                 </span>
+              </header>
+
+              {editing ? (
+                <div className="mt-1.5 flex flex-col gap-2">
+                  <label className="sr-only" htmlFor={`edit-${node.id}`}>
+                    Yorumu düzenle
+                  </label>
+                  <textarea
+                    id={`edit-${node.id}`}
+                    value={editText}
+                    onChange={(event) => setEditText(event.target.value)}
+                    rows={3}
+                    className="w-full resize-y rounded-xl border border-line bg-bg/60 p-3 text-fg outline-none focus:border-accent"
+                  />
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label className="flex min-h-10 items-center gap-2 text-xs font-semibold text-muted">
+                      <input
+                        type="checkbox"
+                        checked={editSpoiler}
+                        onChange={(event) => setEditSpoiler(event.target.checked)}
+                        className="size-4 accent-[var(--accent)]"
+                      />
+                      Spoiler
+                    </label>
+                    <span className={cn("text-xs tabular-nums", editText.length > COMMENT_MAX_LENGTH ? "text-danger" : "text-muted")}>
+                      {editText.length} / {COMMENT_MAX_LENGTH}
+                    </span>
+                  </div>
+                  {editError ? (
+                    <p role="alert" className="text-sm text-danger">
+                      {editError}
+                    </p>
+                  ) : null}
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      disabled={saving || editText.trim().length === 0 || editText.length > COMMENT_MAX_LENGTH}
+                      onClick={() => void saveEdit()}
+                      className="h-9 rounded-full bg-accent px-4 text-sm font-semibold text-accent-fg disabled:opacity-50"
+                    >
+                      {saving ? "Kaydediliyor…" : "Kaydet"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditing(false);
+                        setEditError(null);
+                        setEditText(node.body);
+                        setEditSpoiler(node.isSpoiler);
+                      }}
+                      className="h-9 rounded-full px-3 text-sm font-semibold text-muted"
+                    >
+                      Vazgeç
+                    </button>
+                  </div>
+                </div>
+              ) : hidden ? (
+                <button
+                  type="button"
+                  onClick={() => setRevealed(true)}
+                  className="mt-1.5 flex items-center gap-1.5 rounded-xl bg-surface-2 px-3 py-2 text-left text-sm text-muted transition-colors hover:text-fg"
+                >
+                  <ShieldAlert className="size-3.5 shrink-0" aria-hidden="true" />
+                  Spoiler içeriyor. Göstermek için dokun.
+                </button>
+              ) : (
+                <p className="mt-1 whitespace-pre-line break-words text-[0.93rem] leading-relaxed">{node.body}</p>
+              )}
+
+              <div className="mt-1.5 flex flex-wrap items-center gap-0.5 text-xs font-semibold">
+                {signedIn ? (
+                  <button
+                    type="button"
+                    onClick={() => void toggleLike()}
+                    aria-pressed={liked}
+                    aria-label={liked ? "Beğeniyi geri al" : "Beğen"}
+                    className={cn(
+                      "flex min-h-9 items-center gap-1 rounded-full px-2.5 transition-colors",
+                      liked ? "text-sakura" : "text-muted hover:text-fg",
+                    )}
+                  >
+                    <Heart className="size-3.5" aria-hidden="true" fill={liked ? "currentColor" : "none"} />
+                    {likeCount > 0 ? <span className="tabular-nums">{likeCount}</span> : null}
+                  </button>
+                ) : likeCount > 0 ? (
+                  <span className="flex min-h-9 items-center gap-1 px-2.5 text-muted">
+                    <Heart className="size-3.5" aria-hidden="true" />
+                    <span className="tabular-nums">{likeCount}</span>
+                  </span>
+                ) : null}
+                {signedIn ? (
+                  <button
+                    type="button"
+                    onClick={() => setReplyingTo(replyingTo === node.id ? null : node.id)}
+                    className="flex min-h-9 items-center gap-1 rounded-full px-2.5 text-muted transition-colors hover:text-fg"
+                  >
+                    <Reply className="size-3.5" aria-hidden="true" />
+                    Yanıtla
+                  </button>
+                ) : null}
+                {!node.mine && signedIn ? <ReportButton targetType="comment" targetId={node.id} /> : null}
+                {node.mine && !editing ? (
+                  <button
+                    type="button"
+                    onClick={() => setEditing(true)}
+                    className="flex min-h-9 items-center gap-1 rounded-full px-2.5 text-muted transition-colors hover:text-fg"
+                  >
+                    <Pencil className="size-3.5" aria-hidden="true" />
+                    Düzenle
+                  </button>
+                ) : null}
+                {node.mine ? (
+                  confirmingDelete ? (
+                    <>
+                      <button type="button" onClick={() => void remove()} className="min-h-9 rounded-full px-2.5 text-danger">
+                        Evet, sil
+                      </button>
+                      <button type="button" onClick={() => setConfirmingDelete(false)} className="min-h-9 rounded-full px-2.5 text-muted">
+                        Vazgeç
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmingDelete(true)}
+                      aria-label="Yorumu sil"
+                      className="flex min-h-9 items-center gap-1 rounded-full px-2.5 text-muted transition-colors hover:text-danger"
+                    >
+                      <Trash2 className="size-3.5" aria-hidden="true" />
+                      Sil
+                    </button>
+                  )
+                ) : null}
               </div>
-              {editError ? (
-                <p role="alert" className="text-sm text-danger">
-                  {editError}
+              {deleteError ? (
+                <p role="alert" className="text-xs text-danger">
+                  Silinemedi. Tekrar dene.
                 </p>
               ) : null}
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  disabled={saving || editText.trim().length === 0 || editText.length > COMMENT_MAX_LENGTH}
-                  onClick={() => void saveEdit()}
-                  className="h-11 rounded-full bg-accent px-6 font-semibold text-accent-fg disabled:opacity-50"
-                >
-                  {saving ? "Kaydediliyor…" : "Kaydet"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditing(false);
-                    setEditError(null);
-                    setEditText(node.body);
-                    setEditSpoiler(node.isSpoiler);
-                  }}
-                  className="h-11 rounded-full bg-surface-2 px-5 font-semibold"
-                >
-                  Vazgeç
-                </button>
-              </div>
             </div>
-          ) : hidden ? (
-            <button
-              type="button"
-              onClick={() => setRevealed(true)}
-              className="mt-1 rounded-xl bg-surface-2 px-3 py-2 text-left text-sm text-muted"
-            >
-              Bu yorum spoiler içeriyor. Göstermek için dokun.
-            </button>
-          ) : (
-            <p className="mt-1 whitespace-pre-line break-words text-[0.95rem] leading-relaxed">{node.body}</p>
-          )}
-
-          <div className="mt-1 flex items-center gap-1 text-sm">
-            {signedIn ? (
-              <button
-                type="button"
-                onClick={() => void toggleLike()}
-                aria-pressed={liked}
-                aria-label={liked ? "Beğeniyi geri al" : "Beğen"}
-                className={cn("flex min-h-11 items-center gap-1 rounded-full px-3 font-semibold", liked ? "text-accent" : "text-muted hover:text-fg")}
-              >
-                <Heart className="size-4" aria-hidden="true" fill={liked ? "currentColor" : "none"} />
-                {likeCount > 0 ? <span className="tabular-nums">{likeCount}</span> : null}
-              </button>
-            ) : likeCount > 0 ? (
-              <span className="flex min-h-11 items-center gap-1 px-3 text-muted">
-                <Heart className="size-4" aria-hidden="true" />
-                <span className="tabular-nums">{likeCount}</span>
-                <span className="sr-only">beğeni</span>
-              </span>
-            ) : null}
-            {signedIn ? (
-              <button
-                type="button"
-                onClick={() => setReplyingTo(replyingTo === node.id ? null : node.id)}
-                className="min-h-11 rounded-full px-3 font-semibold text-muted hover:text-fg"
-              >
-                Yanıtla
-              </button>
-            ) : null}
-            {!node.mine && signedIn ? <ReportButton targetType="comment" targetId={node.id} /> : null}
-            {node.mine && !editing ? (
-              <button type="button" onClick={() => setEditing(true)} className="min-h-11 rounded-full px-3 font-semibold text-muted hover:text-fg">
-                Düzenle
-              </button>
-            ) : null}
-            {node.mine ? (
-              confirmingDelete ? (
-                <>
-                  <button type="button" onClick={() => void remove()} className="min-h-11 rounded-full px-3 font-semibold text-danger">
-                    Evet, sil
-                  </button>
-                  <button type="button" onClick={() => setConfirmingDelete(false)} className="min-h-11 rounded-full px-3 font-semibold text-muted">
-                    Vazgeç
-                  </button>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setConfirmingDelete(true)}
-                  className="min-h-11 rounded-full px-3 font-semibold text-muted hover:text-danger"
-                >
-                  Sil
-                </button>
-              )
-            ) : null}
           </div>
-          {deleteError ? (
-            <p role="alert" className="text-sm text-danger">
-              Silinemedi. Tekrar dene.
-            </p>
-          ) : null}
         </article>
       )}
 
@@ -439,7 +496,7 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
             animeId={animeId}
             episode={episode}
             parentId={node.id}
-            placeholder={`@${node.author?.username ?? "kullanıcı"} kişisine yanıt`}
+            placeholder={`@${username} kişisine yanıt`}
             onPosted={() => {
               setReplyingTo(null);
               onChanged();
@@ -450,7 +507,7 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
       ) : null}
 
       {node.replies.length > 0 ? (
-        <ul className="mt-3 flex flex-col gap-3">
+        <ul className="mt-2 flex flex-col gap-2">
           {node.replies.map((reply) => (
             <CommentItem
               key={reply.id}

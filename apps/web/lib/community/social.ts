@@ -15,12 +15,14 @@ import {
 export interface PublicProfile {
   id: string;
   username: string;
+  image: string | null;
   bio: string | null;
   isPrivate: boolean;
   showOnlineStatus: boolean;
   wrappedPublic: boolean;
   followerCount: number;
   followingCount: number;
+  createdAt: Date;
 }
 
 export async function findProfileByUsername(username: string): Promise<PublicProfile | null> {
@@ -28,10 +30,12 @@ export async function findProfileByUsername(username: string): Promise<PublicPro
     .select({
       id: schema.user.id,
       username: schema.user.username,
+      image: schema.user.image,
       bio: schema.user.bio,
       isPrivate: schema.user.isPrivate,
       showOnlineStatus: schema.user.showOnlineStatus,
       wrappedPublic: schema.user.wrappedPublic,
+      createdAt: schema.user.createdAt,
     })
     .from(schema.user)
     .where(eq(schema.user.username, username.toLowerCase()))
@@ -44,12 +48,14 @@ export async function findProfileByUsername(username: string): Promise<PublicPro
   return {
     id: row.id,
     username: row.username,
+    image: row.image,
     bio: row.bio,
     isPrivate: row.isPrivate,
     showOnlineStatus: row.showOnlineStatus,
     wrappedPublic: row.wrappedPublic,
     followerCount: followers?.n ?? 0,
     followingCount: following?.n ?? 0,
+    createdAt: row.createdAt,
   };
 }
 

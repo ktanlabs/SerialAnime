@@ -2,11 +2,11 @@
 
 import { useMemo, useState, useEffect } from "react";
 import Link from "next/link";
-import { Check, Frame, Loader2, ShoppingBag, Sparkles, Store } from "lucide-react";
+import { Check, Frame, ImageIcon, Loader2, PanelTop, ShoppingBag, Sparkles, Store } from "lucide-react";
 import { MARKET_ITEM_KIND_LABELS, formatXp, type MarketItemDefinition, type MarketItemKind } from "@serialanime/shared";
 import { Badge, Callout } from "@/components/ui/kit";
 import { cn } from "@/lib/core/cn";
-import { frameClass, nameEffectClass } from "@/lib/profile/styles";
+import { bannerClass, frameClass, nameEffectClass } from "@/lib/profile/styles";
 
 interface MarketItem extends MarketItemDefinition {
   owned: boolean;
@@ -23,13 +23,32 @@ const GENERIC_ERROR = "Bir şeyler ters gitti. Tekrar dene.";
 
 const KIND_ICONS: Record<MarketItemKind, typeof Frame> = {
   avatar_frame: Frame,
+  profile_banner: PanelTop,
   name_effect: Sparkles,
   profile_gradient: Store,
+  avatar: ImageIcon,
   badge_showcase_slot: Check,
 };
 
 /** Kart içi görsel önizleme: her öğe türü kendi gerçek görünümüyle gösterilir. */
 function Preview({ item, avatarImage, initial }: { item: MarketItemDefinition; avatarImage?: string | null; initial: string }) {
+  if (item.kind === "profile_banner") {
+    return (
+      <div className={cn("h-24 w-full overflow-hidden rounded-xl", bannerClass(item.value))} aria-hidden="true">
+        <span className="ml-3 mt-10 block size-12 rounded-full border-2 border-white/60 bg-surface/50" />
+      </div>
+    );
+  }
+
+  if (item.kind === "avatar") {
+    return (
+      <div className="grid h-24 w-full place-items-center rounded-xl bg-surface-2" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element -- sabit boyutlu küçük önizleme */}
+        <img src={item.value} alt="" className="size-16 rounded-full object-cover ring-2 ring-line" />
+      </div>
+    );
+  }
+
   if (item.kind === "profile_gradient") {
     return (
       <div className="h-24 w-full overflow-hidden rounded-xl" style={{ background: item.value }} aria-hidden="true">

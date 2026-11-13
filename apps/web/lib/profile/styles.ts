@@ -1,4 +1,4 @@
-import { MARKET_ITEMS, getMarketItem } from "@serialanime/shared";
+import { MARKET_ITEMS, getMarketItem, type MarketItemKind } from "@serialanime/shared";
 
 /**
  * Market öğelerinin görsel karşılıkları. Sınıflar bilerek burada (statik) yazılı:
@@ -13,6 +13,23 @@ const FRAME_CLASSES: Record<string, string> = {
   holo: "ring-2 ring-emerald-300 shadow-[0_0_18px_rgb(110_231_183/0.55)]",
   aurora: "ring-2 ring-teal-300 shadow-[0_0_20px_rgb(45_212_191/0.5)]",
   pixel: "ring-2 ring-lime-400 shadow-[0_0_0_3px_rgb(163_230_53/0.25)]",
+  aurora_flow: "ring-2 ring-teal-300 frame-anim-aurora",
+  flame_dance: "ring-2 ring-orange-400 frame-anim-flame",
+  cyber_glitch: "ring-2 ring-fuchsia-400 frame-anim-cyber",
+  rainbow_orbit: "ring-2 ring-sky-400 frame-anim-rainbow",
+  heartbeat: "ring-2 ring-pink-400 frame-anim-heartbeat",
+  snowfall: "ring-2 ring-sky-200 frame-anim-snow",
+  thunder: "ring-2 ring-yellow-300 frame-anim-thunder",
+  pulse: "ring-2 ring-accent frame-anim-pulse",
+};
+
+const BANNER_CLASSES: Record<string, string> = {
+  banner_aurora: "banner-aurora",
+  banner_sunset_wave: "banner-sunset-wave",
+  banner_cyber_grid: "banner-cyber-grid",
+  banner_sakura_wind: "banner-sakura-wind",
+  banner_starry_night: "banner-starry-night",
+  banner_ember: "banner-ember",
 };
 
 const NAME_EFFECT_CLASSES: Record<string, string> = {
@@ -30,21 +47,33 @@ export function nameEffectClass(value: string): string {
   return NAME_EFFECT_CLASSES[value] ?? "text-fg";
 }
 
+export function bannerClass(value: string): string {
+  return BANNER_CLASSES[value] ?? "";
+}
+
 /** Sunucudan gelen `equipped_items` kaydını görsel sınıflara çevirir. */
 export interface ProfileStyle {
   /** Kapak arka planı (CSS background değeri) ya da null. */
   cover: string | null;
+  /** Hareketli banner sınıfı; varsa kapağın üstünde çizilir. */
+  bannerClass: string;
+  /** Marketten kuşanılmış avatar yolu. */
+  avatar: string | null;
   frameClass: string;
   nameClass: string;
 }
 
 export function styleFromEquipped(equipped: Record<string, string>): ProfileStyle {
   const frame = equipped.avatar_frame ? getMarketItem(equipped.avatar_frame) : null;
+  const banner = equipped.profile_banner ? getMarketItem(equipped.profile_banner) : null;
   const gradient = equipped.profile_gradient ? getMarketItem(equipped.profile_gradient) : null;
   const nameEffect = equipped.name_effect ? getMarketItem(equipped.name_effect) : null;
+  const avatar = equipped.avatar ? getMarketItem(equipped.avatar) : null;
 
   return {
     cover: gradient?.kind === "profile_gradient" ? gradient.value : null,
+    bannerClass: banner?.kind === "profile_banner" ? bannerClass(banner.value) : "",
+    avatar: avatar?.kind === "avatar" ? avatar.value : null,
     frameClass: frame ? (FRAME_CLASSES[frame.value] ?? "") : "",
     nameClass: nameEffect ? (NAME_EFFECT_CLASSES[nameEffect.value] ?? "") : "text-fg",
   };
@@ -52,7 +81,7 @@ export function styleFromEquipped(equipped: Record<string, string>): ProfileStyl
 
 export interface EquippableItem {
   id: string;
-  kind: "avatar_frame" | "profile_gradient" | "name_effect" | "badge_showcase_slot";
+  kind: MarketItemKind;
   title: string;
   value: string;
   owned: boolean;

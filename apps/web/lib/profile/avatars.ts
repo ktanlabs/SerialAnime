@@ -3,14 +3,16 @@
  * saklanır (AniList karakter görsellerinden üretildi); dış istek yapılmaz, hızlı yüklenir.
  */
 
+import { EXTRA_AVATAR_OPTIONS } from "./avatars-extra";
+
 export interface AvatarOption {
-  /** Stabil anahtar: `user.image` alanına `/avatars/<key>.webp` olarak yazılır. */
+  /** Stabil anahtar: `user.image` alanına `/avatars/<key>.<uzantı>` olarak yazılır. */
   key: string;
   name: string;
   src: string;
 }
 
-export const AVATAR_OPTIONS: readonly AvatarOption[] = [
+const BASE_AVATAR_OPTIONS: readonly AvatarOption[] = [
   { key: "127691", name: "Satoru Gojou", src: "/avatars/127691.webp" },
   { key: "45627", name: "Levi", src: "/avatars/45627.webp" },
   { key: "40", name: "Luffy Monkey", src: "/avatars/40.webp" },
@@ -36,6 +38,9 @@ export const AVATAR_OPTIONS: readonly AvatarOption[] = [
   { key: "127222", name: "Mai Sakurajima", src: "/avatars/127222.webp" },
   { key: "130102", name: "Denji", src: "/avatars/130102.webp" },
 ] as const;
+
+/** Hazır avatarlar: 24 elle seçilmiş klasik + AniList favorilerinden 74 karakter. */
+export const AVATAR_OPTIONS: readonly AvatarOption[] = [...BASE_AVATAR_OPTIONS, ...EXTRA_AVATAR_OPTIONS];
 
 const BY_SRC = new Map(AVATAR_OPTIONS.map((option) => [option.src, option]));
 

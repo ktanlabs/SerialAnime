@@ -7,9 +7,10 @@ import { AnimeRail } from "@/components/anime/AnimeRail";
 import { ContinueWatchingRail } from "@/components/anime/ContinueWatchingRail";
 import { CommunityHighlights } from "@/components/community/CommunityHighlights";
 import { DailyQuestCard } from "@/components/home/DailyQuestCard";
-import { UpcomingTimeline } from "@/components/home/UpcomingTimeline";
 import { HomeHero } from "@/components/home/HomeHero";
 import { QuickLinks } from "@/components/home/QuickLinks";
+import { TrendingBoard } from "@/components/home/TrendingBoard";
+import { UpcomingTimeline } from "@/components/home/UpcomingTimeline";
 import { RailSkeleton, Skeleton } from "@/components/ui/skeleton";
 import { listAiringBetween, listNewest, listSeason, listSpotlight, listTrending } from "@/lib/catalog/catalog";
 import { getSessionUser, getViewer } from "@/lib/auth/viewer";
@@ -36,8 +37,10 @@ const FEATURED_GENRES = [
 ] as const;
 
 /**
- * Ana Sayfa: vitrin → kısayollar → (günün görevi, kaldığın yer) → sıradaki bölümler + topluluk →
- * trend, sezon, yeni eklenenler → türe göre gez.
+ * Ana Sayfa — "yayın masası".
+ *
+ * Vitrin → kısayollar → kişisel masa (devam + görev) → 24 saatlik yayın akışı + topluluk →
+ * trend panosu → iki sütunlu keşif (sezon / yeni) → türler.
  *
  * Her bölüm kendi verisini `Suspense` sınırı içinde çeker: veritabanı yavaşsa sayfa iskeletlerle
  * anında boyanır, bölümler hazır oldukça yerine oturur; bir bölüm hata verirse yalnızca o bölüm
@@ -49,7 +52,7 @@ export default async function HomePage() {
   const season = currentSeason(new Date());
 
   return (
-    <div className="flex flex-col gap-8 py-4 sm:gap-10 sm:py-6">
+    <div className="flex flex-col gap-6 py-4 sm:gap-8 sm:py-5">
       <Suspense fallback={<HeroSkeleton />}>
         <HeroSection viewer={viewer} greeting={sessionUser?.username ? `Hoş geldin, ${sessionUser.username}` : null} />
       </Suspense>
@@ -57,17 +60,17 @@ export default async function HomePage() {
       <QuickLinks />
 
       {sessionUser ? (
-        <div className="flex flex-col gap-5">
-          <Suspense fallback={<Skeleton className="h-20 w-full rounded-[var(--radius-card)]" />}>
-            <DailyQuestCard userId={sessionUser.id} />
-          </Suspense>
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
           <Suspense fallback={<RailSkeleton />}>
             <ContinueWatchingSection viewer={viewer} userId={sessionUser.id} />
+          </Suspense>
+          <Suspense fallback={<Skeleton className="h-36 w-full rounded-[var(--radius-card)]" />}>
+            <DailyQuestCard userId={sessionUser.id} />
           </Suspense>
         </div>
       ) : null}
 
-      <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:gap-10">
+      <div className="grid gap-6 lg:grid-cols-[1.25fr_0.75fr] lg:gap-8">
         <Suspense fallback={<RailSkeleton count={4} />}>
           <UpcomingSection viewer={viewer} />
         </Suspense>
@@ -76,17 +79,18 @@ export default async function HomePage() {
         </Suspense>
       </div>
 
-      <Suspense fallback={<RailSkeleton />}>
+      <Suspense fallback={<RailSkeleton count={6} />}>
         <TrendingSection viewer={viewer} />
       </Suspense>
 
-      <Suspense fallback={<RailSkeleton />}>
-        <SeasonSection viewer={viewer} season={season} />
-      </Suspense>
-
-      <Suspense fallback={<RailSkeleton />}>
-        <NewestSection viewer={viewer} />
-      </Suspense>
+      <div className="grid gap-6 xl:grid-cols-2 xl:gap-8">
+        <Suspense fallback={<RailSkeleton />}>
+          <SeasonSection viewer={viewer} season={season} />
+        </Suspense>
+        <Suspense fallback={<RailSkeleton />}>
+          <NewestSection viewer={viewer} />
+        </Suspense>
+      </div>
 
       <GenreStrip />
     </div>
@@ -97,7 +101,7 @@ function HeroSkeleton() {
   return (
     <div className="flex flex-col gap-3" role="status" aria-busy="true">
       <span className="sr-only">Vitrin yükleniyor…</span>
-      <Skeleton className="h-[25rem] w-full rounded-[var(--radius-sheet)] sm:h-[27rem] lg:h-[30rem]" />
+      <Skeleton className="h-[26rem] w-full rounded-[var(--radius-sheet)] sm:h-[29rem] lg:h-[32rem]" />
     </div>
   );
 }
@@ -130,22 +134,11 @@ async function ContinueWatchingSection({ viewer, userId }: { viewer: ContentView
 
 async function TrendingSection({ viewer }: { viewer: ContentViewer | null }) {
   const items = await listTrending(viewer, 14).catch(() => []);
-  return (
-    <AnimeRail
-      eyebrow="Bu hafta"
-      title="Trend olanlar"
-      items={items}
-      ranked
-      emptyText="Katalog hazırlanıyor. Animeler kısa süre içinde burada olacak."
-      href="/anime?sirala=skor"
-      actionLabel="Tüm animeler"
-      prioritizeFirst
-    />
-  );
+  return <TrendingBoard items={items} />;
 }
 
 async function SeasonSection({ viewer, season }: { viewer: ContentViewer | null; season: ReturnType<typeof currentSeason> }) {
-  const items = await listSeason(viewer, season, 14).catch(() => []);
+  const items = await listSeason(viewer, season, 10).catch(() => []);
   return (
     <AnimeRail
       eyebrow={`${SEASON_LABELS[season.season] ?? ""} ${season.year}`}
@@ -159,7 +152,7 @@ async function SeasonSection({ viewer, season }: { viewer: ContentViewer | null;
 }
 
 async function NewestSection({ viewer }: { viewer: ContentViewer | null }) {
-  const items = await listNewest(viewer, 14).catch(() => []);
+  const items = await listNewest(viewer, 10).catch(() => []);
   return (
     <AnimeRail
       eyebrow="Taze"
@@ -188,7 +181,10 @@ function GenreStrip() {
   return (
     <section aria-label="Türler">
       <div className="flex items-end justify-between gap-3">
-        <h2 className="font-display text-xl font-bold tracking-tight sm:text-[1.4rem]">Türe göre gez</h2>
+        <div>
+          <p className="eyebrow">Keşif</p>
+          <h2 className="font-display text-xl font-bold tracking-tight sm:text-[1.4rem]">Türe göre gez</h2>
+        </div>
         <Link href="/anime" className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-accent">
           Tüm katalog
           <ArrowRight className="size-4" aria-hidden="true" />

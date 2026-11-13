@@ -98,8 +98,10 @@ const SHORTCUTS = [
 ] as const;
 
 const SLOT_LABELS: Record<string, string> = {
+  avatar: "Fotoğraf",
   avatar_frame: "Çerçeve",
-  profile_gradient: "Kapak",
+  profile_banner: "Banner",
+  profile_gradient: "Gradyan",
   name_effect: "İsim efekti",
 };
 
@@ -157,7 +159,7 @@ export default async function ProfilePage() {
     .filter((entry) => entry.item !== null);
 
   return (
-    <div className="flex flex-col gap-4 py-5">
+    <div className="flex flex-col gap-4 py-4">
       {user ? (
         <ProfileHero
           name={user.name}
@@ -166,6 +168,11 @@ export default async function ProfilePage() {
           bio={bio}
           style={profileStyle}
           isPrivate={user.isPrivate}
+          stats={[
+            { value: myLists.length, label: "liste" },
+            { value: balance.totalXp.toLocaleString("tr-TR"), label: "XP" },
+            { value: showcase.length, label: "süs" },
+          ]}
         />
       ) : (
         <SignedOutCard
@@ -181,52 +188,51 @@ export default async function ProfilePage() {
         />
       )}
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
         <div className="flex min-w-0 flex-col gap-4">
           {user ? <StartChecklist steps={startSteps} /> : null}
 
           {user ? (
-            <Panel className="flex flex-col gap-3">
-              <SectionHeader
-                title="Seviye ve Sakura"
-                eyebrow="İlerleme"
-                action={
-                  <Link href="/gorevler" className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline">
-                    Görevler
-                    <ChevronRight className="size-3.5" aria-hidden="true" />
-                  </Link>
-                }
-              />
-              <LevelBar />
-            </Panel>
-          ) : null}
-
-          {user ? (
-            <Panel className="flex flex-col gap-3">
-              <SectionHeader
-                title="Wrapped"
-                eyebrow={wrapped.isOpen ? `${monthLabelTr(wrapped.periodKey)} · açık` : "Aylık özet"}
-                action={
-                  wrapped.isOpen ? (
-                    <Link href="/wrapped" className="text-sm font-semibold text-accent hover:underline">
-                      Aç
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Panel className="flex flex-col gap-3">
+                <SectionHeader
+                  title="Seviye"
+                  eyebrow="İlerleme"
+                  action={
+                    <Link href="/gorevler" className="text-sm font-semibold text-accent hover:underline">
+                      Görevler
                     </Link>
-                  ) : undefined
-                }
-              />
-              {wrapped.isOpen ? (
-                <>
-                  <p className="text-sm leading-relaxed text-muted">
-                    Bu ayın Wrapped&apos;ı hazır. Tam ekran sunumda bölüm sayın, süren ve favori serilerin seni bekliyor.
-                  </p>
-                  <ButtonLink href="/wrapped" size="sm" className="self-start">
-                    Wrapped&apos;a bak
-                  </ButtonLink>
-                </>
-              ) : (
-                <WrappedCountdown periodKey={wrapped.periodKey} opensAt={wrapped.opensAt.toISOString()} />
-              )}
-            </Panel>
+                  }
+                />
+                <LevelBar />
+              </Panel>
+
+              <Panel className="flex flex-col gap-3">
+                <SectionHeader
+                  title="Wrapped"
+                  eyebrow={wrapped.isOpen ? monthLabelTr(wrapped.periodKey) : "Aylık özet"}
+                  action={
+                    wrapped.isOpen ? (
+                      <Link href="/wrapped" className="text-sm font-semibold text-accent hover:underline">
+                        Aç
+                      </Link>
+                    ) : undefined
+                  }
+                />
+                {wrapped.isOpen ? (
+                  <>
+                    <p className="text-sm leading-relaxed text-muted">
+                      Bu ayın özeti hazır: bölüm sayın, süren ve favori serilerin.
+                    </p>
+                    <ButtonLink href="/wrapped" size="sm" className="self-start">
+                      Wrapped&apos;a bak
+                    </ButtonLink>
+                  </>
+                ) : (
+                  <WrappedCountdown periodKey={wrapped.periodKey} opensAt={wrapped.opensAt.toISOString()} />
+                )}
+              </Panel>
+            </div>
           ) : null}
 
           {user ? (
@@ -269,14 +275,21 @@ export default async function ProfilePage() {
                 <ul className="flex flex-col gap-2">
                   {showcase.map(({ kind, item }) => (
                     <li key={kind} className="flex items-center justify-between gap-3 rounded-xl bg-surface-2/60 px-3 py-2">
-                      <span className="text-xs font-semibold uppercase tracking-wider text-muted">
+                      <span className="text-[0.68rem] font-semibold uppercase tracking-wider text-muted">
                         {SLOT_LABELS[kind] ?? kind}
                       </span>
-                      <span className="flex items-center gap-2 truncate text-sm font-semibold">
+                      <span className="flex min-w-0 items-center gap-2 truncate text-sm font-semibold">
                         {kind === "profile_gradient" ? (
                           <span className="size-3.5 shrink-0 rounded-full" style={{ background: item!.value }} aria-hidden="true" />
                         ) : null}
-                        {item!.title}
+                        {kind === "profile_banner" ? (
+                          <span className="size-4 shrink-0 rounded-sm bg-accent" aria-hidden="true" />
+                        ) : null}
+                        {kind === "avatar" ? (
+                          // eslint-disable-next-line @next/next/no-img-element -- 16px önizleme
+                          <img src={item!.value} alt="" className="size-4 shrink-0 rounded-full object-cover" />
+                        ) : null}
+                        <span className="truncate">{item!.title}</span>
                       </span>
                     </li>
                   ))}

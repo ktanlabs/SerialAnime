@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
-import { ArrowLeft, BellRing, Link2, LockKeyhole, Palette, Play, ShieldCheck, Sparkles, UserRound } from "lucide-react";
+import { ArrowLeft, BellRing, ChevronDown, Link2, LockKeyhole, Palette, Play, ShieldCheck, Sparkles, UserRound } from "lucide-react";
 import { AppearanceSettings } from "@/components/settings/AppearanceSettings";
 import { AdultContentSetting } from "@/components/settings/AdultContentSetting";
 import { MalConnection } from "@/components/settings/MalConnection";
@@ -64,21 +64,27 @@ function Section({
 }) {
   return (
     <Panel id={id} padded={false} className="min-w-0 scroll-mt-24 overflow-hidden">
-      <header className="flex items-start gap-3 border-b border-line bg-surface-2/40 px-4 py-4 sm:px-6 sm:py-5">
-        <span
-          className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent"
-          aria-hidden="true"
-        >
-          <Icon className="size-5" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h2 className="break-words font-display text-lg font-bold tracking-tight sm:text-xl">{title}</h2>
-          {description ? <p className="mt-1 break-words text-sm leading-relaxed text-muted">{description}</p> : null}
+      <details open className="group/section">
+        <summary className="flex min-h-16 cursor-pointer list-none items-start gap-3 border-b border-line bg-surface-2/40 px-4 py-4 transition-colors hover:bg-surface-2/70 sm:px-6 sm:py-5 [&::-webkit-details-marker]:hidden">
+          <span
+            className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent"
+            aria-hidden="true"
+          >
+            <Icon className="size-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="break-words font-display text-lg font-bold tracking-tight sm:text-xl">{title}</h2>
+            {description ? <p className="mt-1 break-words text-sm leading-relaxed text-muted">{description}</p> : null}
+          </div>
+          <ChevronDown
+            className="mt-1 size-4 shrink-0 text-muted transition-transform group-open/section:rotate-180"
+            aria-hidden="true"
+          />
+        </summary>
+        <div className="px-4 py-5 sm:px-6 sm:py-6">
+          <ErrorBoundary title={`${title} bölümü yüklenemedi`}>{children}</ErrorBoundary>
         </div>
-      </header>
-      <div className="px-4 py-5 sm:px-6 sm:py-6">
-        <ErrorBoundary title={`${title} bölümü yüklenemedi`}>{children}</ErrorBoundary>
-      </div>
+      </details>
     </Panel>
   );
 }

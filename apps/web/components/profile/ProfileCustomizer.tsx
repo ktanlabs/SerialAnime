@@ -4,23 +4,14 @@ import Link from "next/link";
 import { useState } from "react";
 import { Check, Loader2, Lock, Save, ShoppingBag, Sparkles } from "lucide-react";
 import { MARKET_ITEM_KIND_LABELS, type MarketItemKind } from "@serialanime/shared";
-import type { EquippableItem } from "@/lib/profile/styles";
+import { bannerClass, frameClass, type EquippableItem } from "@/lib/profile/styles";
 import { cn } from "@/lib/core/cn";
 
-const PREVIEW_RING: Record<string, string> = {
-  sakura: "ring-2 ring-pink-300",
-  neon: "ring-2 ring-cyan-400 shadow-[0_0_16px_rgb(34_211_238/0.6)]",
-  galaxy: "ring-2 ring-violet-400 shadow-[0_0_20px_rgb(139_92_246/0.6)]",
-  gold: "ring-2 ring-amber-400 shadow-[0_0_18px_rgb(251_191_36/0.55)]",
-  fire: "ring-2 ring-orange-500 shadow-[0_0_18px_rgb(249_115_22/0.6)]",
-  holo: "ring-2 ring-emerald-300 shadow-[0_0_18px_rgb(110_231_183/0.55)]",
-  aurora: "ring-2 ring-teal-300 shadow-[0_0_20px_rgb(45_212_191/0.5)]",
-  pixel: "ring-2 ring-lime-400",
-};
-
 const SECTIONS: { kind: MarketItemKind; title: string; hint: string }[] = [
-  { kind: "avatar_frame", title: "Avatar çerçevesi", hint: "Profil resminin etrafında görünür." },
-  { kind: "profile_gradient", title: "Profil kapağı", hint: "Profil üst kısmındaki renk geçişi." },
+  { kind: "avatar", title: "Profil fotoğrafı", hint: "Marketten açtığın karakter fotoğrafını kuşan." },
+  { kind: "avatar_frame", title: "Avatar çerçevesi", hint: "Profil resminin etrafında canlı bir hâle." },
+  { kind: "profile_banner", title: "Profil bannerı", hint: "Profil üst kısmında hareket eden kapak." },
+  { kind: "profile_gradient", title: "Profil gradyanı", hint: "Banner yokken görünen renk geçişi." },
   { kind: "name_effect", title: "İsim efekti", hint: "Kullanıcı adının görünümü." },
 ];
 
@@ -177,8 +168,15 @@ export function ProfileCustomizer({ initialBio, equippables, credits }: ProfileC
                     {section.kind === "profile_gradient" ? (
                       <span className="size-3.5 rounded-full" style={{ background: item.value }} aria-hidden="true" />
                     ) : null}
+                    {section.kind === "profile_banner" ? (
+                      <span className={cn("size-4 rounded-sm", bannerClass(item.value))} aria-hidden="true" />
+                    ) : null}
+                    {section.kind === "avatar" ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- 16px önizleme
+                      <img src={item.value} alt="" className="size-4 rounded-full object-cover" />
+                    ) : null}
                     {section.kind === "avatar_frame" ? (
-                      <span className={cn("size-3.5 rounded-full bg-surface-2", PREVIEW_RING[item.value])} aria-hidden="true" />
+                      <span className={cn("size-3.5 rounded-full bg-surface-2", frameClass(item.value))} aria-hidden="true" />
                     ) : null}
                     {section.kind === "name_effect" ? <Sparkles className="size-3.5" aria-hidden="true" /> : null}
                     {item.title}
@@ -199,7 +197,7 @@ export function ProfileCustomizer({ initialBio, equippables, credits }: ProfileC
       })}
 
       <p className="text-xs text-muted">
-        Satın aldığın süsler burada görünür; markette yeni çerçeveler ve kapaklar düzenli eklenir.
+        Satın aldığın süsler burada görünür. Market avatarı seçtiğinde profil fotoğrafın da o karakter olur; hazır avatarlardan birini seçmek bu kuşanmayı kaldırır.
       </p>
     </div>
   );

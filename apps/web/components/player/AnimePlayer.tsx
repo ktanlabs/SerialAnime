@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type Hls from "hls.js";
+import { clearClientStream, readClientStream, writeClientStream, type ClientStream } from "@/lib/player/stream-cache";
 import {
   Captions,
   Check,
@@ -122,6 +123,7 @@ interface StreamResponse {
   provider?: string;
   sources?: ApiSource[];
   subtitles?: ApiSubtitle[];
+  expiresAt?: string;
   /** Köprü kaynak çözerken `"pending"` döner (202). */
   status?: string;
   error?: string;
@@ -367,6 +369,56 @@ export function AnimePlayer({
     let timer: number | null = null;
     let attempts = 0;
 
+    /** Türkçe altyazı izlerini getirir; kaynak hazır olduktan sonra arka planda çalışır. */
+    const fetchSubtitles = async (): Promise<ApiSubtitle[]> => {
+      try {
+        const response = await fetch(`/api/player/subtitles?animeId=${animeId}&episode=${episodeNumber}`, {
+          signal: controller.signal,
+          cache: "no-store",
+        });
+        if (!response.ok) return [];
+        const data = (await response.json().catch(() => null)) as { subtitles?: ApiSubtitle[] } | null;
+        return Array.isArray(data?.subtitles) ? data.subtitles : [];
+      } catch {
+        return [];
+      }
+    };
+
+    /** Kaynak listesini sağlık sırasına koyup oynatıcıyı hazır duruma geçirir. */
+    const applyStream = async (stream: ClientStream, subtitleCache: boolean): Promise<void> => {
+      setMessage("Kaynaklar deneniyor…");
+      const ordered = await orderSourcesByHealth(stream.sources);
+      if (cancelled) return;
+
+      badRef.current = new Set();
+      setBadSources([]);
+      setSources(ordered);
+      setProvider(stream.provider);
+      setSourceIndex(0);
+      setSubtitles(stream.subtitles);
+      setMessage(null);
+      setPhase("ready");
+
+      if (subtitleCache && stream.subtitles.length === 0) {
+        const subs = await fetchSubtitles();
+        if (cancelled || subs.length === 0) return;
+        setSubtitles(subs);
+        writeClientStream(animeId, episodeNumber, { ...stream, subtitles: subs });
+      }
+    };
+
+    // Kullanıcı "yeniden dene" derse eski kayıt atılır; aksi halde kaynak yeniden aranmaz.
+    if (reloadKey !== 0) clearClientStream(animeId, episodeNumber);
+    // Aynı bölüm bu sekmede daha önce açıldıysa kaynak yeniden aranmaz.
+    const cached = reloadKey === 0 ? readClientStream(animeId, episodeNumber) : null;
+    if (cached) {
+      void applyStream(cached, true).catch(() => undefined);
+      return () => {
+        cancelled = true;
+        controller.abort();
+      };
+    }
+
     const request = async (): Promise<void> => {
       attempts += 1;
       const response = await fetch(`/api/player/stream?animeId=${animeId}&episode=${episodeNumber}`, {
@@ -401,18 +453,14 @@ export function AnimePlayer({
         return;
       }
 
-      setMessage("Kaynaklar deneniyor…");
-      const ordered = await orderSourcesByHealth(playable);
-      if (cancelled) return;
-
-      badRef.current = new Set();
-      setBadSources([]);
-      setSources(ordered);
-      setSubtitles(data?.subtitles ?? []);
-      setProvider(data?.provider ?? null);
-      setSourceIndex(0);
-      setMessage(null);
-      setPhase("ready");
+      const stream: ClientStream = {
+        provider: data?.provider ?? null,
+        sources: playable,
+        subtitles: data?.subtitles ?? [],
+        expiresAt: data?.expiresAt ?? new Date(Date.now() + 30 * 60_000).toISOString(),
+      };
+      writeClientStream(animeId, episodeNumber, stream);
+      await applyStream(stream, true);
     };
 
     void request().catch((error: unknown) => {

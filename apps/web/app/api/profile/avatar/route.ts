@@ -1,4 +1,4 @@
-import { db, eq, schema } from "@serialanime/db";
+import { and, db, eq, schema } from "@serialanime/db";
 import { jsonError, jsonOk } from "@/lib/core/http";
 import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 import { AVATAR_OPTIONS } from "@/lib/profile/avatars";
@@ -18,13 +18,27 @@ export async function POST(request: Request) {
   const key = typeof body?.key === "string" ? body.key : "";
 
   if (key === "reset") {
-    await db.update(schema.user).set({ image: null }).where(eq(schema.user.id, user.id));
+    await Promise.all([
+      db.update(schema.user).set({ image: null }).where(eq(schema.user.id, user.id)),
+      clearEquippedAvatar(user.id),
+    ]);
     return jsonOk({ image: null });
   }
 
   const option = AVATAR_OPTIONS.find((item) => item.key === key);
   if (!option) return jsonError("invalid_avatar", 400);
 
-  await db.update(schema.user).set({ image: option.src }).where(eq(schema.user.id, user.id));
+  await Promise.all([
+    db.update(schema.user).set({ image: option.src }).where(eq(schema.user.id, user.id)),
+    // Hazır avatar seçimi, market avatarının kuşanmasını geçersiz kılar.
+    clearEquippedAvatar(user.id),
+  ]);
   return jsonOk({ image: option.src, name: option.name });
+}
+
+async function clearEquippedAvatar(userId: string): Promise<void> {
+  await db
+    .delete(schema.equippedItem)
+    .where(and(eq(schema.equippedItem.userId, userId), eq(schema.equippedItem.kind, "avatar")))
+    .catch(() => undefined);
 }

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { CalendarDays, Layers, Play, Star } from "lucide-react";
+import { ArrowUpRight, CalendarDays, ChevronRight, Layers, Play, Radio, Star } from "lucide-react";
 import { FORMAT_LABELS, GENRE_LABELS, labelOf } from "@serialanime/shared";
 import type { SpotlightData } from "@/lib/catalog/catalog";
 import { cn } from "@/lib/core/cn";
@@ -16,30 +16,35 @@ interface HeroSpotlightProps {
 }
 
 /**
- * Ana sayfa vitrini: tek büyük afiş, yanında "sırada" listesi.
- * Afişe tıklamak yerine listeden seçim yapılır; seçim anında değişir (kendiliğinden dönen slayt yok).
- * Mobilde görselin üstündeki üç çubuk, masaüstünde sağdaki liste seçim işini görür.
+ * Ana sayfa vitrini: "yayın masası".
+ *
+ * Tek bir büyük afişe tıklamak yerine sağdaki kuşaktan seçim yapılır; seçim anında değişir
+ * (kendiliğinden dönen slayt yok). Solda başlık ve künye, sağda sıradaki yayınlar durur.
  */
 export function HomeHero({ items, greeting }: HeroSpotlightProps) {
   const [index, setIndex] = useState(0);
   const active = items[Math.min(index, items.length - 1)] ?? null;
-  const chapters = items.slice(0, 3);
+  const lineup = items.slice(0, 3);
 
   if (!active) {
     return (
       <section aria-label="Öne çıkan anime" className="rise-in">
-        <div className="relative isolate overflow-hidden rounded-[var(--radius-sheet)] border border-line bg-surface-2">
-          <div className="accent-gradient absolute inset-0 -z-10" aria-hidden="true" />
-          <div className="flex min-h-[18rem] flex-col justify-end gap-4 p-6 sm:min-h-[22rem] sm:p-9">
-            <h1 className="max-w-xl font-display text-[2rem] font-bold leading-[1.05] tracking-[-0.02em] text-accent-fg sm:text-[2.7rem]">
+        <div className="relative isolate overflow-hidden rounded-[var(--radius-sheet)] bg-[oklch(0.16_0.03_275)] text-white shadow-float">
+          <div className="accent-gradient absolute inset-0 -z-10 opacity-80" aria-hidden="true" />
+          <div className="flex min-h-[19rem] flex-col justify-end gap-4 p-6 sm:min-h-[23rem] sm:p-9">
+            <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-white/70">
+              <Radio className="size-3.5" aria-hidden="true" />
+              Yayın masası
+            </p>
+            <h1 className="max-w-xl font-display text-[2.2rem] font-bold leading-[1.02] tracking-[-0.03em] sm:text-[3rem]">
               İzlediğin her bölüm burada biriksin
             </h1>
-            <p className="max-w-lg text-sm leading-relaxed text-accent-fg/85 sm:text-base">
+            <p className="max-w-lg text-sm leading-relaxed text-white/80 sm:text-base">
               Kaldığın yerden devam et, sezonun öne çıkanlarını keşfet, arkadaşlarınla aynı akşamı paylaş.
             </p>
             <Link
               href="/kayit"
-              className="inline-flex h-11 w-fit items-center rounded-full bg-surface px-5 text-sm font-bold text-fg shadow-float"
+              className="inline-flex h-12 w-fit items-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-black shadow-float"
             >
               Ücretsiz katıl
             </Link>
@@ -49,15 +54,17 @@ export function HomeHero({ items, greeting }: HeroSpotlightProps) {
     );
   }
 
-  const meta = [labelOf(FORMAT_LABELS, active.format), active.seasonYear, active.episodes ? `${active.episodes} bölüm` : null].filter(
-    Boolean,
-  );
+  const meta = [
+    labelOf(FORMAT_LABELS, active.format),
+    active.seasonYear,
+    active.episodes ? `${active.episodes} bölüm` : null,
+  ].filter(Boolean);
   const score = active.averageScore ? (active.averageScore / 20).toFixed(1) : null;
   const genres = active.genres.slice(0, 3);
 
   return (
-    <section aria-label="Öne çıkan anime">
-      <div className="relative isolate overflow-hidden rounded-[var(--radius-sheet)] border border-line bg-surface-2 shadow-card">
+    <section aria-label="Öne çıkan anime" className="rise-in">
+      <div className="relative isolate overflow-hidden rounded-[var(--radius-sheet)] bg-[oklch(0.145_0.025_275)] text-white shadow-float">
         {(active.bannerUrl ?? active.coverUrl) ? (
           <Image
             key={active.id}
@@ -67,52 +74,67 @@ export function HomeHero({ items, greeting }: HeroSpotlightProps) {
             priority={index === 0}
             unoptimized
             sizes="(min-width: 1024px) 1024px, 100vw"
-            className="-z-10 scale-105 object-cover object-[center_22%]"
+            className="-z-10 scale-105 object-cover object-[center_24%] opacity-60"
           />
         ) : (
-          <div className="accent-gradient absolute inset-0 -z-10" aria-hidden="true" />
+          <div className="accent-gradient absolute inset-0 -z-10 opacity-80" aria-hidden="true" />
         )}
 
-        {/* Okunabilirlik: alttan yukarı koyulaşan örtü + solda ek koyulaşma. */}
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,oklch(0.11_0.02_275/0.97),oklch(0.11_0.02_275/0.74)_42%,oklch(0.11_0.02_275/0.2))]" aria-hidden="true" />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,oklch(0.11_0.02_275/0.8),transparent_70%)]" aria-hidden="true" />
+        {/* Sinema salonu: üstten alta koyulaşan perde + soldan sağa okunabilirlik. */}
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,oklch(0.11_0.03_275/0.98),oklch(0.11_0.03_275/0.6)_46%,oklch(0.11_0.03_275/0.3))]" aria-hidden="true" />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,oklch(0.11_0.03_275/0.9),transparent_62%)]" aria-hidden="true" />
+        <div
+          className="pointer-events-none absolute -left-24 -top-24 -z-10 size-80 rounded-full bg-[oklch(0.75_0.18_280/0.22)] blur-3xl"
+          aria-hidden="true"
+        />
 
-        <div className="flex min-h-[25rem] flex-col justify-between gap-6 p-5 sm:min-h-[27rem] sm:p-8 lg:min-h-[30rem] lg:p-10">
-          <div className="flex items-start justify-between gap-3">
-            <p className="text-sm font-semibold text-white/70">{greeting ?? "Şu an trend"}</p>
+        <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <div className="flex min-h-[26rem] flex-col justify-between gap-8 p-5 sm:min-h-[29rem] sm:p-8 lg:min-h-[32rem] lg:p-10">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="inline-flex items-center gap-2 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-white/65">
+                <span className="relative flex size-2">
+                  <span className="absolute inset-0 animate-ping rounded-full bg-[oklch(0.8_0.17_25)] opacity-60" />
+                  <span className="relative size-2 rounded-full bg-[oklch(0.8_0.17_25)]" />
+                </span>
+                Şu an yayında
+                <span className="text-white/35">/</span>
+                {greeting ?? "Sezon vitrini"}
+              </p>
 
-            {chapters.length > 1 ? (
-              <div className="flex gap-1.5 lg:hidden">
-                {chapters.map((chapter, chapterIndex) => (
-                  <button
-                    key={chapter.id}
-                    type="button"
-                    onClick={() => setIndex(chapterIndex)}
-                    aria-label={`${chapter.title} öne çıkar`}
-                    aria-pressed={chapterIndex === index}
-                    className="grid h-8 w-9 place-items-center"
-                  >
-                    <span
-                      className={cn(
-                        "block h-1 w-full rounded-full transition-colors",
-                        chapterIndex === index ? "bg-white" : "bg-white/35",
-                      )}
-                    />
-                  </button>
-                ))}
-              </div>
-            ) : null}
-          </div>
+              {lineup.length > 1 ? (
+                <div className="flex gap-1.5 lg:hidden">
+                  {lineup.map((chapter, chapterIndex) => (
+                    <button
+                      key={chapter.id}
+                      type="button"
+                      onClick={() => setIndex(chapterIndex)}
+                      aria-label={`${chapter.title} öne çıkar`}
+                      aria-pressed={chapterIndex === index}
+                      className="grid h-8 w-9 place-items-center"
+                    >
+                      <span
+                        className={cn(
+                          "block h-1 w-full rounded-full transition-colors",
+                          chapterIndex === index ? "bg-white" : "bg-white/30",
+                        )}
+                      />
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
 
-          <div className="grid items-end gap-6 lg:grid-cols-[minmax(0,1fr)_17.5rem] lg:gap-10">
-            <div className="max-w-xl">
-              <h1 className="font-display text-[2.1rem] font-bold leading-[1.03] tracking-[-0.03em] text-white sm:text-[2.8rem] lg:text-[3.3rem]">
+            <div className="max-w-2xl">
+              <h1 className="font-display text-[2.35rem] font-bold leading-[0.98] tracking-[-0.035em] text-white sm:text-[3.2rem] lg:text-[3.75rem]">
                 {active.title}
               </h1>
 
-              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-semibold text-white/80">
+              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-semibold text-white/75">
                 {meta.map((part) => (
-                  <span key={part}>{part}</span>
+                  <span key={part} className="inline-flex items-center gap-1.5">
+                    <span className="size-1 rounded-full bg-white/35" aria-hidden="true" />
+                    {part}
+                  </span>
                 ))}
                 {score ? (
                   <span className="inline-flex items-center gap-1 text-white">
@@ -120,79 +142,119 @@ export function HomeHero({ items, greeting }: HeroSpotlightProps) {
                     {score}
                   </span>
                 ) : null}
-                {genres.length > 0 ? (
-                  <span className="text-white/60">{genres.map((genre) => labelOf(GENRE_LABELS, genre)).join(", ")}</span>
-                ) : null}
               </div>
 
               {active.synopsis ? (
-                <p className="mt-3 hidden max-w-lg text-sm leading-relaxed text-white/75 sm:line-clamp-2 sm:block">
+                <p className="mt-4 hidden max-w-xl text-sm leading-relaxed text-white/72 sm:line-clamp-3 sm:block">
                   {active.synopsis.replace(/<[^>]*>/g, "").replace(/\s+/g, " ")}
                 </p>
               ) : null}
 
-              <div className="mt-6 flex flex-wrap items-center gap-2.5">
+              <div className="mt-7 flex flex-wrap items-center gap-2.5">
                 <Link
                   href={`/anime/${active.slug}`}
                   className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-black shadow-float transition-transform active:scale-[0.98]"
                 >
                   <Play className="size-4 fill-current" aria-hidden="true" />
-                  İzle
+                  İzlemeye başla
                 </Link>
                 <Link
-                  href="/anime"
+                  href={`/anime/${active.slug}#bolumler`}
                   className="inline-flex h-12 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 text-sm font-bold text-white backdrop-blur-sm transition-colors hover:bg-white/20"
                 >
-                  Kataloğa göz at
+                  Bölümler
+                  <ChevronRight className="size-4" aria-hidden="true" />
                 </Link>
               </div>
+
+              {genres.length > 0 ? (
+                <ul className="mt-5 flex flex-wrap gap-1.5">
+                  {genres.map((genre) => (
+                    <li key={genre}>
+                      <Link
+                        href={`/anime?tur=${encodeURIComponent(genre)}`}
+                        className="inline-flex h-7 items-center rounded-full border border-white/15 bg-white/5 px-2.5 text-[0.7rem] font-semibold text-white/70 transition-colors hover:border-white/35 hover:text-white"
+                      >
+                        {labelOf(GENRE_LABELS, genre)}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </div>
 
-            {chapters.length > 1 ? (
-              <ol className="hidden flex-col gap-1 lg:flex" aria-label="Sıradaki öne çıkanlar">
-                {chapters.map((chapter, chapterIndex) => {
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/10 pt-4 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-white/50">
+              <span className="inline-flex items-center gap-1.5">
+                <CalendarDays className="size-3.5" aria-hidden="true" />
+                Her gün yeni bölüm
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Layers className="size-3.5" aria-hidden="true" />
+                Türkçe altyazı
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Radio className="size-3.5" aria-hidden="true" />
+                Reklamsız
+              </span>
+            </div>
+          </div>
+
+          {/* Sıradaki kuşak: masaüstünde dikey, mobilde yatay kaydırılabilir. */}
+          <div className="border-t border-white/10 bg-black/25 p-4 backdrop-blur-sm sm:p-5 lg:border-l lg:border-t-0 lg:p-6">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-white/55">Sıradaki</p>
+              <Link href="/anime" className="inline-flex items-center gap-1 text-xs font-semibold text-white/70 hover:text-white">
+                Katalog
+                <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+
+            {lineup.length > 1 ? (
+              <ol className="rail mt-3 gap-2 lg:flex-col lg:overflow-visible">
+                {lineup.map((chapter, chapterIndex) => {
                   const isActive = chapterIndex === index;
                   return (
-                    <li key={chapter.id}>
+                    <li key={chapter.id} className="w-[15rem] shrink-0 lg:w-auto">
                       <button
                         type="button"
                         onClick={() => setIndex(chapterIndex)}
                         aria-pressed={isActive}
                         className={cn(
-                          "flex w-full items-center gap-3 rounded-[var(--radius-card)] border p-1.5 pr-3 text-left transition-colors",
+                          "group flex w-full items-center gap-3 rounded-[var(--radius-card)] border p-2 pr-3 text-left transition-colors",
                           isActive
-                            ? "border-white/40 bg-white/15 backdrop-blur-md"
-                            : "border-white/10 bg-black/30 backdrop-blur-md hover:border-white/25 hover:bg-black/45",
+                            ? "border-white/40 bg-white/15"
+                            : "border-white/10 bg-white/[0.04] hover:border-white/25 hover:bg-white/10",
                         )}
                       >
-                        <span className="relative aspect-[2/3] w-10 shrink-0 overflow-hidden rounded-[calc(var(--radius-card)-0.5rem)] bg-white/10">
+                        <span className="relative aspect-[2/3] w-11 shrink-0 overflow-hidden rounded-[calc(var(--radius-card)-0.55rem)] bg-white/10">
                           {chapter.coverUrl ? (
-                            <Image src={chapter.coverUrl} alt="" fill unoptimized sizes="40px" className="object-cover" />
+                            <Image src={chapter.coverUrl} alt="" fill unoptimized sizes="44px" className="object-cover" />
                           ) : null}
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[0.82rem] font-semibold text-white">{chapter.title}</span>
-                          <span className="mt-0.5 flex items-center gap-2 text-[0.7rem] text-white/60">
-                            {chapter.seasonYear ? (
-                              <span className="inline-flex items-center gap-1">
-                                <CalendarDays className="size-3" aria-hidden="true" />
-                                {chapter.seasonYear}
-                              </span>
-                            ) : null}
-                            {chapter.episodes ? (
-                              <span className="inline-flex items-center gap-1">
-                                <Layers className="size-3" aria-hidden="true" />
-                                {chapter.episodes}
-                              </span>
-                            ) : null}
+                          <span className="block text-[0.65rem] font-bold uppercase tracking-wider text-white/45">
+                            {String(chapterIndex + 1).padStart(2, "0")}
+                          </span>
+                          <span className="mt-0.5 block truncate text-sm font-semibold text-white">{chapter.title}</span>
+                          <span className="mt-0.5 block truncate text-[0.7rem] text-white/55">
+                            {[chapter.seasonYear, chapter.episodes ? `${chapter.episodes} bölüm` : null].filter(Boolean).join(" · ")}
                           </span>
                         </span>
+                        <ChevronRight
+                          className={cn(
+                            "size-4 shrink-0 text-white/35 transition-transform group-hover:translate-x-0.5",
+                            isActive && "text-white/80",
+                          )}
+                          aria-hidden="true"
+                        />
                       </button>
                     </li>
                   );
                 })}
               </ol>
-            ) : null}
+            ) : (
+              <p className="mt-3 text-sm text-white/60">Katalog hazırlanıyor.</p>
+            )}
           </div>
         </div>
       </div>

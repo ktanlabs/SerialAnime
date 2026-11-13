@@ -1,4 +1,5 @@
 import { MARKET_ITEM_KINDS, getMarketItem } from "@serialanime/shared";
+import { db, eq, schema } from "@serialanime/db";
 import { equipItem, listOwnedItems } from "@/lib/engagement/gamification";
 import { jsonError, jsonOk, readJsonObject } from "@/lib/core/http";
 import { sessionUserFromHeaders } from "@/lib/auth/viewer";
@@ -19,6 +20,10 @@ export async function POST(request: Request) {
       return jsonError("invalid_body", 400);
     }
     await equipItem(user.id, body.kind, null);
+    // Avatar kuşanması kaldırılınca profil fotoğrafı da temizlenir.
+    if (body.kind === "avatar") {
+      await db.update(schema.user).set({ image: null }).where(eq(schema.user.id, user.id));
+    }
     return jsonOk({ ok: true });
   }
 
@@ -29,5 +34,9 @@ export async function POST(request: Request) {
   if (!owned.has(item.id)) return jsonError("not_owned", 403);
 
   await equipItem(user.id, item.kind, item.id);
+  // Avatar öğeleri yalnızca kuşanma kaydı değildir: profil fotoğrafını da değiştirir.
+  if (item.kind === "avatar") {
+    await db.update(schema.user).set({ image: item.value }).where(eq(schema.user.id, user.id));
+  }
   return jsonOk({ ok: true });
 }

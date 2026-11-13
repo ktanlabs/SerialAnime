@@ -560,3 +560,102 @@
     animation: overlay-out 120ms ease-in forwards;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Market süsleri: "GIF gibi" hissettiren canlı çerçeveler ve bannerlar.
+   Yalnızca box-shadow/background-position/filter hareket eder; düzen kaymaz.
+   --------------------------------------------------------------------------- */
+
+@keyframes frame-aurora {
+  0%, 100% { box-shadow: 0 0 0 2px oklch(0.82 0.14 175), 0 0 18px oklch(0.82 0.14 175 / 0.55); }
+  33% { box-shadow: 0 0 0 2px oklch(0.78 0.16 285), 0 0 22px oklch(0.78 0.16 285 / 0.6); }
+  66% { box-shadow: 0 0 0 2px oklch(0.84 0.12 145), 0 0 18px oklch(0.84 0.12 145 / 0.5); }
+}
+@keyframes frame-flame {
+  0%, 100% { box-shadow: 0 0 0 2px oklch(0.72 0.18 45), 0 0 14px oklch(0.72 0.18 45 / 0.65); }
+  50% { box-shadow: 0 0 0 2px oklch(0.78 0.2 68), 0 0 26px oklch(0.78 0.2 68 / 0.8); }
+}
+@keyframes frame-cyber {
+  0%, 100% { box-shadow: 0 0 0 2px oklch(0.78 0.2 330), 0 0 16px oklch(0.78 0.2 330 / 0.6); }
+  50% { box-shadow: 0 0 0 2px oklch(0.82 0.16 220), 0 0 24px oklch(0.82 0.16 220 / 0.65); }
+}
+@keyframes frame-rainbow {
+  0% { box-shadow: 0 0 0 2px oklch(0.75 0.2 20), 0 0 18px oklch(0.75 0.2 20 / 0.55); }
+  25% { box-shadow: 0 0 0 2px oklch(0.8 0.18 90), 0 0 20px oklch(0.8 0.18 90 / 0.6); }
+  50% { box-shadow: 0 0 0 2px oklch(0.78 0.17 160), 0 0 20px oklch(0.78 0.17 160 / 0.55); }
+  75% { box-shadow: 0 0 0 2px oklch(0.74 0.18 270), 0 0 22px oklch(0.74 0.18 270 / 0.6); }
+  100% { box-shadow: 0 0 0 2px oklch(0.75 0.2 20), 0 0 18px oklch(0.75 0.2 20 / 0.55); }
+}
+@keyframes frame-heartbeat {
+  0%, 100% { box-shadow: 0 0 0 2px oklch(0.76 0.17 8), 0 0 12px oklch(0.76 0.17 8 / 0.45); }
+  14% { box-shadow: 0 0 0 3px oklch(0.8 0.19 8), 0 0 24px oklch(0.8 0.19 8 / 0.7); }
+  28% { box-shadow: 0 0 0 2px oklch(0.76 0.17 8), 0 0 14px oklch(0.76 0.17 8 / 0.5); }
+}
+@keyframes frame-snow {
+  0%, 100% { box-shadow: 0 0 0 2px oklch(0.88 0.06 230), 0 0 14px oklch(0.88 0.06 230 / 0.5); }
+  50% { box-shadow: 0 0 0 2px oklch(0.92 0.04 240), 0 0 22px oklch(0.92 0.04 240 / 0.7); }
+}
+@keyframes frame-thunder {
+  0%, 88%, 100% { box-shadow: 0 0 0 2px oklch(0.85 0.17 95), 0 0 10px oklch(0.85 0.17 95 / 0.4); }
+  90%, 94% { box-shadow: 0 0 0 3px oklch(0.95 0.18 100), 0 0 28px oklch(0.9 0.18 280 / 0.85); }
+}
+@keyframes frame-pulse {
+  0%, 100% { box-shadow: 0 0 0 2px var(--accent), 0 0 0 0 var(--accent-ring); }
+  50% { box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px transparent; }
+}
+
+.frame-anim-aurora { animation: frame-aurora 5s ease-in-out infinite; }
+.frame-anim-flame { animation: frame-flame 1.8s ease-in-out infinite; }
+.frame-anim-cyber { animation: frame-cyber 2.4s steps(2, end) infinite; }
+.frame-anim-rainbow { animation: frame-rainbow 6s linear infinite; }
+.frame-anim-heartbeat { animation: frame-heartbeat 2.2s ease-in-out infinite; }
+.frame-anim-snow { animation: frame-snow 3.6s ease-in-out infinite; }
+.frame-anim-thunder { animation: frame-thunder 4.5s linear infinite; }
+.frame-anim-pulse { animation: frame-pulse 2s ease-in-out infinite; }
+
+/* Bannerlar: iki degrade katmanı yavaşça kayar; yüksekliği ebeveyn belirler. */
+.banner-aurora,
+.banner-sunset-wave,
+.banner-cyber-grid,
+.banner-sakura-wind,
+.banner-starry-night,
+.banner-ember {
+  background-size: 220% 220%;
+  animation: banner-drift 14s ease-in-out infinite;
+}
+.banner-aurora { background-image: linear-gradient(120deg, oklch(0.35 0.12 200), oklch(0.55 0.16 290), oklch(0.45 0.14 155), oklch(0.35 0.12 200)); }
+.banner-sunset-wave { background-image: linear-gradient(110deg, oklch(0.62 0.18 30), oklch(0.72 0.16 350), oklch(0.55 0.17 300), oklch(0.62 0.18 30)); }
+.banner-cyber-grid {
+  background-color: oklch(0.2 0.04 270);
+  background-image:
+    linear-gradient(oklch(0.8 0.18 320 / 0.55) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(0.8 0.18 200 / 0.45) 1px, transparent 1px),
+    linear-gradient(140deg, oklch(0.25 0.06 280), oklch(0.4 0.14 320));
+  background-size: 26px 26px, 26px 26px, 220% 220%;
+  animation: banner-grid 8s linear infinite, banner-drift 16s ease-in-out infinite;
+}
+.banner-sakura-wind { background-image: linear-gradient(120deg, oklch(0.86 0.08 350), oklch(0.72 0.14 340), oklch(0.8 0.1 20), oklch(0.86 0.08 350)); }
+.banner-starry-night {
+  background-color: oklch(0.18 0.05 275);
+  background-image:
+    radial-gradient(1.5px 1.5px at 20% 30%, oklch(0.95 0.02 250 / 0.9), transparent),
+    radial-gradient(1.5px 1.5px at 70% 60%, oklch(0.95 0.02 250 / 0.8), transparent),
+    radial-gradient(2px 2px at 45% 80%, oklch(0.95 0.02 250 / 0.7), transparent),
+    linear-gradient(135deg, oklch(0.2 0.06 275), oklch(0.38 0.12 300));
+  background-size: 90px 90px, 130px 130px, 170px 170px, 220% 220%;
+  animation: banner-stars 24s linear infinite, banner-drift 18s ease-in-out infinite;
+}
+.banner-ember { background-image: linear-gradient(125deg, oklch(0.22 0.04 40), oklch(0.42 0.13 42), oklch(0.28 0.08 20), oklch(0.22 0.04 40)); }
+
+@keyframes banner-drift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@keyframes banner-grid {
+  from { background-position: 0 0, 0 0, 0% 50%; }
+  to { background-position: 26px 26px, 26px 26px, 100% 50%; }
+}
+@keyframes banner-stars {
+  from { background-position: 0 0, 0 0, 0 0, 0% 50%; }
+  to { background-position: 90px 60px, 130px -40px, 170px 80px, 100% 50%; }
+}
