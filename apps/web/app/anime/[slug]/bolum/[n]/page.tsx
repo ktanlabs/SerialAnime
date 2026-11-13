@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { ArrowLeft, ArrowRight, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, ListVideo, Play } from "lucide-react";
 import { canViewItem, listEpisodeNumbers, parseAnimeSlugId } from "@serialanime/shared";
 import { and, db, eq, schema } from "@serialanime/db";
 import { AgeRestricted } from "@/components/anime/AgeRestricted";
@@ -99,49 +99,65 @@ export default async function EpisodePage({ params }: PageProps) {
         initialPositionSec={saved[0]?.positionSec ?? 0}
       />
 
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <header className="flex flex-col gap-3">
         <div className="min-w-0">
           <p className="eyebrow">Şimdi oynuyor</p>
-          <h1 className="font-display text-2xl font-bold leading-tight tracking-tight">
+          <h1 className="mt-0.5 font-display text-[1.6rem] font-bold leading-tight tracking-tight sm:text-3xl">
             {anime.displayTitle}
             <span className="text-muted"> · {episodeNumber}. bölüm</span>
           </h1>
+          <p className="mt-1 text-sm text-muted">
+            {anime.episodes ? `${anime.episodes} bölümden ${episodeNumber}.` : "Türkçe altyazılı"}
+            {anime.durationMin ? ` · ~${anime.durationMin} dk` : ""}
+          </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="grid grid-cols-2 gap-2">
           {prev ? (
             <ButtonLink
               href={`/anime/${anime.slug}/bolum/${prev}`}
               variant="secondary"
-              size="sm"
+              size="md"
               icon={ArrowLeft}
+              className="w-full"
             >
-              Önceki
+              Önceki bölüm
             </ButtonLink>
           ) : (
-            <span className="inline-flex h-9 items-center rounded-full border border-line px-3.5 text-sm font-semibold text-muted opacity-40">
+            <span className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-line px-4 text-sm font-semibold text-muted opacity-40">
+              <ArrowLeft className="size-4" aria-hidden="true" />
               Önceki
             </span>
           )}
           {next ? (
-            <ButtonLink href={`/anime/${anime.slug}/bolum/${next}`} size="sm" icon={Play}>
+            <ButtonLink href={`/anime/${anime.slug}/bolum/${next}`} size="md" icon={Play} className="w-full">
               Sonraki bölüm
             </ButtonLink>
           ) : (
-            <span className="inline-flex h-9 items-center gap-2 rounded-full border border-line px-3.5 text-sm font-semibold text-muted opacity-40">
+            <span className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-line px-4 text-sm font-semibold text-muted opacity-40">
               Son bölüm
+              <ArrowRight className="size-4" aria-hidden="true" />
             </span>
           )}
         </div>
-      </div>
 
-      <Link
-        href={`/anime/${anime.slug}`}
-        className="inline-flex w-fit items-center gap-1.5 rounded-full text-sm font-semibold text-accent"
-      >
-        Anime sayfasına git
-        <ArrowRight className="size-4" aria-hidden="true" />
-      </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href={`/anime/${anime.slug}#bolumler`}
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-sm font-semibold text-muted transition-colors hover:text-fg"
+          >
+            <ListVideo className="size-4" aria-hidden="true" />
+            Tüm bölümler
+          </Link>
+          <Link
+            href={`/anime/${anime.slug}`}
+            className="inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold text-accent"
+          >
+            Anime sayfası
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+        </div>
+      </header>
 
       <section aria-label="Bölüm yorumları" className="border-t border-line pt-5">
         <CommentsSection animeId={anime.id} episode={episodeNumber} />

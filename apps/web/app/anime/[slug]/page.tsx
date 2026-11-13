@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound, permanentRedirect } from "next/navigation";
-import { Building2, CalendarDays, Clock, Layers, Play, ShieldAlert, Star } from "lucide-react";
+import { Building2, CalendarDays, ChevronRight, Clock, Layers, Play, ShieldAlert, Star } from "lucide-react";
 import { and, db, desc, eq, schema } from "@serialanime/db";
 import {
   EMPTY_LIBRARY_ENTRY,
@@ -91,7 +91,7 @@ function formatDate(value: string | null): string | null {
 
 function Fact({ icon: Icon, label, value }: { icon: typeof Star; label: string; value: string }) {
   return (
-    <div className="flex items-center gap-2.5 rounded-[var(--radius-card)] border border-line bg-surface px-3 py-2.5">
+    <div className="flex items-center gap-2.5 rounded-[var(--radius-card)] border border-line bg-surface px-3 py-2.5 shadow-sm">
       <Icon className="size-4 shrink-0 text-accent" aria-hidden="true" />
       <span className="min-w-0">
         <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted">{label}</span>
@@ -260,33 +260,42 @@ export default async function AnimePage({ params }: PageProps) {
         <div className="flex flex-col gap-4 lg:col-start-1 lg:row-start-1">
           <Link
             href={`/anime/${anime.slug}/bolum/${watchTarget.episodeNumber}`}
-            className="accent-gradient group relative flex items-center gap-4 overflow-hidden rounded-[var(--radius-card)] px-4 py-4 text-accent-fg shadow-card transition-transform active:scale-[0.995]"
+            className="accent-gradient group relative flex flex-col gap-3 overflow-hidden rounded-[var(--radius-card)] px-4 py-4 text-accent-fg shadow-card transition-transform active:scale-[0.995]"
           >
-            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-accent-fg/15 backdrop-blur-sm transition-transform group-hover:scale-105" aria-hidden="true">
-              <Play className="size-5 fill-current" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block font-display text-base font-bold leading-tight">
-                {isResume ? `${resumeAt.episodeNumber}. bölümden devam et` : `${watchTarget.episodeNumber}. bölümü izle`}
+            <span className="flex items-center gap-3.5">
+              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-accent-fg/15 backdrop-blur-sm transition-transform group-hover:scale-105" aria-hidden="true">
+                <Play className="size-5 fill-current" />
               </span>
-              <span className="mt-0.5 block text-sm opacity-90">
-                {isResume && resumeAt.positionSec !== null
-                  ? `Kaldığın yer: ${formatWatchTime(resumeAt.positionSec)}`
-                  : anime.durationMin
-                    ? `${anime.durationMin} dk · Türkçe altyazılı`
-                    : "Oynatıcıda aç"}
+              <span className="min-w-0 flex-1">
+                <span className="block text-[11px] font-bold uppercase tracking-[0.08em] opacity-80">
+                  {isResume ? "Kaldığın yerden" : "Hemen başla"}
+                </span>
+                <span className="mt-0.5 block font-display text-[1.05rem] font-bold leading-tight">
+                  {isResume ? `${resumeAt.episodeNumber}. bölümden devam et` : `${watchTarget.episodeNumber}. bölümü izle`}
+                </span>
+                <span className="mt-1 block text-sm opacity-90">
+                  {isResume && resumeAt.positionSec !== null
+                    ? `${formatWatchTime(resumeAt.positionSec)} kaldığın yer · ${resumeAt.episodeNumber}. bölüm`
+                    : anime.durationMin
+                      ? `~${anime.durationMin} dk · Türkçe altyazılı`
+                      : "Oynatıcıda aç"}
+                </span>
               </span>
+              <ChevronRight
+                className="size-5 shrink-0 opacity-80 transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
             </span>
-          </Link>
 
-          {progressPercent !== null ? (
-            <div className="-mt-2 px-1">
-              <div className="h-1.5 overflow-hidden rounded-full bg-surface-2" role="presentation">
-                <div className="accent-gradient h-full rounded-full" style={{ width: `${progressPercent}%` }} />
-              </div>
-              <p className="mt-1.5 text-xs text-muted">Bu bölümün %{progressPercent} kadarını izledin.</p>
-            </div>
-          ) : null}
+            {progressPercent !== null ? (
+              <span className="block">
+                <span className="block h-1.5 overflow-hidden rounded-full bg-accent-fg/20" role="presentation">
+                  <span className="block h-full rounded-full bg-accent-fg" style={{ width: `${progressPercent}%` }} />
+                </span>
+                <span className="mt-1.5 block text-xs opacity-90">Bu bölümün %{progressPercent} kadarını izledin.</span>
+              </span>
+            ) : null}
+          </Link>
 
           {anime.nextEpisode && anime.nextAiringAt ? (
             <div className="flex items-center gap-2.5 rounded-[var(--radius-card)] border border-accent/25 bg-accent-soft/60 px-3.5 py-3 text-sm">

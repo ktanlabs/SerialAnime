@@ -8,6 +8,16 @@ export const FEATURE_FLAGS = {
     description: "Açıkken ziyaretçiler bakım ekranı görür (ekrandaki mesaj aktif duyurudan gelir); yönetim izni olanlar siteyi normal kullanır.",
     default: false,
   },
+  maintenance_catalog: {
+    label: "Katalog bakımı",
+    description: "Açıkken yalnızca katalog ve bölüm sayfaları bakım ekranı gösterir.",
+    default: false,
+  },
+  maintenance_community: {
+    label: "Topluluk bakımı",
+    description: "Açıkken yalnızca topluluk ve gönderi sayfaları bakım ekranı gösterir.",
+    default: false,
+  },
   signups_enabled: { label: "Yeni kayıtlar", description: "Kapalıyken yeni hesap açılamaz (mevcut kullanıcılar etkilenmez).", default: true },
   comments_enabled: { label: "Yorum yazma", description: "Kapalıyken yeni yorum gönderilemez (okuma açık kalır).", default: true },
   messages_enabled: { label: "Mesajlaşma", description: "Kapalıyken yeni mesaj gönderilemez ve yeni konuşma başlatılamaz (okuma açık kalır).", default: true },

@@ -1,4 +1,4 @@
-import { hasPermission } from "@serialanime/shared";
+import { MAINTENANCE_SCOPES, hasPermission } from "@serialanime/shared";
 import { jsonOk } from "@/lib/core/http";
 import { isFeatureEnabled } from "@/lib/system/flags";
 import { getPermissionsForUser } from "@/lib/auth/rbac";
@@ -14,16 +14,23 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const user = await sessionUserFromHeaders(request.headers).catch(() => null);
 
-  const [maintenance, canManage, announcement] = await Promise.all([
+  const [maintenance, canManage, announcement, scopeFlags] = await Promise.all([
     isFeatureEnabled("maintenance_mode").catch(() => false),
     user ? getPermissionsForUser(user.id).then((perms) => hasPermission(perms, "flags.edit")).catch(() => false) : Promise.resolve(false),
     getActiveAnnouncement().catch(() => null),
+    Promise.all(
+      MAINTENANCE_SCOPES.map(async (scope) => [scope.flag, await isFeatureEnabled(scope.flag).catch(() => false)] as const),
+    ),
   ]);
+
+  // Kapsam bayrakları yalnızca site geneli bakım kapalıyken anlamlı.
+  const scopes = Object.fromEntries(scopeFlags.map(([flag, enabled]) => [flag, enabled && !maintenance])) as Record<string, boolean>;
 
   return jsonOk({
     maintenance: maintenance && !canManage,
     maintenanceEnabled: maintenance,
     canManage,
+    scopes,
     announcement,
   });
 }

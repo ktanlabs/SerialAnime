@@ -3,11 +3,12 @@ import { Mail, RefreshCw, Wrench } from "lucide-react";
 import { SITE_NAME, SITE_URL } from "@/lib/core/site";
 
 interface MaintenanceScreenProps {
+  title?: string;
   message?: string | null;
 }
 
 /** Bakım modu ekranı: ziyaretçi yönetim izni olmadan siteyi kullanırken görür. */
-export function MaintenanceScreen({ message }: MaintenanceScreenProps) {
+export function MaintenanceScreen({ title = "Bakım yapıyoruz", message }: MaintenanceScreenProps) {
   return (
     <section
       aria-label="Bakım modu"
@@ -19,7 +20,7 @@ export function MaintenanceScreen({ message }: MaintenanceScreenProps) {
 
       <div>
         <p className="eyebrow justify-center">Kısa bir ara</p>
-        <h1 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-3xl">Bakım yapıyoruz</h1>
+        <h1 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
         <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
           {message?.trim()
             ? message

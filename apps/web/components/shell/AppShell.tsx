@@ -17,6 +17,7 @@ import { UpdatePrompt } from "@/components/update/UpdatePrompt";
 import { authClient } from "@/lib/auth/auth-client";
 import { useHideOnScroll } from "@/lib/core/hooks";
 import { shouldHideChrome } from "@/lib/core/routes";
+import { maintenanceScopeForPath } from "@serialanime/shared";
 import { cn } from "@/lib/core/cn";
 
 const POLL_INTERVAL_MS = 60_000;
@@ -61,13 +62,16 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [canModerate, setCanModerate] = useState(false);
-  const [maintenance, setMaintenance] = useState<{ active: boolean; message: string | null }>({
-    active: false,
-    message: null,
-  });
+  const [maintenance, setMaintenance] = useState<{
+    active: boolean;
+    message: string | null;
+    scopes: Record<string, boolean>;
+  }>({ active: false, message: null, scopes: {} });
 
   const { data: session } = authClient.useSession();
   const chromeHidden = shouldHideChrome(pathname);
+  const scope = maintenanceScopeForPath(pathname);
+  const lockedScope = scope && maintenance.scopes[scope.flag] ? scope : null;
 
   const refreshUnread = useCallback(async () => {
     if (!session) return;
@@ -91,9 +95,23 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     let alive = true;
     fetch("/api/system/status", { cache: "no-store" })
-      .then((response) => (response.ok ? (response.json() as Promise<{ maintenance: boolean; announcement?: { message: string } | null }>) : Promise.reject()))
+      .then((response) =>
+        response.ok
+          ? (response.json() as Promise<{
+              maintenance: boolean;
+              scopes?: Record<string, boolean>;
+              announcement?: { message: string } | null;
+            }>)
+          : Promise.reject(),
+      )
       .then((data) => {
-        if (alive) setMaintenance({ active: data.maintenance, message: data.announcement?.message ?? null });
+        if (alive) {
+          setMaintenance({
+            active: data.maintenance,
+            message: data.announcement?.message ?? null,
+            scopes: data.scopes ?? {},
+          });
+        }
       })
       .catch(() => undefined);
     return () => {
@@ -151,7 +169,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             : "min-h-dvh pt-[calc(var(--header-h)+env(safe-area-inset-top,0px))] pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px)+0.75rem)] md:pb-10",
         )}
       >
-        {maintenance.active ? <MaintenanceScreen message={maintenance.message} /> : children}
+        {lockedScope ? (
+          <MaintenanceScreen title={lockedScope.title} message={lockedScope.description} />
+        ) : maintenance.active ? (
+          <MaintenanceScreen message={maintenance.message} />
+        ) : (
+          children
+        )}
       </main>
 
       {chromeHidden ? null : <BottomNav signedIn={Boolean(session?.user)} />}

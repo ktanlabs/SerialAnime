@@ -31,7 +31,11 @@ export function EpisodeGrid({ slug, episodes, resumeEpisode = null }: EpisodeGri
   const page = season?.pages[pageIndex] ?? season?.pages[0];
 
   return (
-    <section aria-label="Bölümler" className="rounded-[var(--radius-card)] border border-line bg-surface shadow-sm">
+    <section
+      id="bolumler"
+      aria-label="Bölümler"
+      className="scroll-mt-[calc(var(--header-h)+1rem)] rounded-[var(--radius-card)] border border-line bg-surface shadow-sm"
+    >
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-4 py-3 sm:px-5">
         <h2 className="font-display text-lg font-bold tracking-tight">Bölümler</h2>
         {episodes.length > 0 ? (

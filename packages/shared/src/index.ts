@@ -33,6 +33,7 @@ export * from "./blog";
 export * from "./dmca-targets";
 export * from "./e2ee-v1";
 export * from "./feature-flags";
+export * from "./maintenance";
 export * from "./markdown";
 export * from "./mal-import";
 export * from "./user-agent";
