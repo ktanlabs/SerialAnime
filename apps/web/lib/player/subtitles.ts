@@ -39,6 +39,19 @@ export interface TurkishSubtitle {
 const searchCache = new Map<string, { expiresAt: number; entries: SubtitleEntry[] }>();
 const vttCache = new Map<string, { expiresAt: number; subtitle: TurkishSubtitle | null }>();
 
+/** `S02E27`, `Episode 15`, `Ep09` ve `- 01` gibi sürüm adlarından bölüm numarasını yakalar. */
+function releaseMatchesEpisode(release: string, episode: number): boolean {
+  if (!release) return false;
+  const n = String(episode);
+  const patterns = [
+    new RegExp(`s\\d{1,2}\\s*e0*${n}\\b`, "i"),
+    new RegExp(`\\bepisode\\s*0*${n}\\b`, "i"),
+    new RegExp(`\\bep\\.?\\s*0*${n}\\b`, "i"),
+    new RegExp(`-\\s*0*${n}\\b`),
+  ];
+  return patterns.some((pattern) => pattern.test(release));
+}
+
 function decodeEntities(value: string): string {
   return value
     .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
@@ -236,16 +249,22 @@ export async function findTurkishSubtitle(input: {
     }
 
     const candidates = input.isMovie
-      ? cachedList.entries
-      : cachedList.entries.filter((entry) => entry.episode === input.episode);
+      ? cachedList.entries.map((entry) => ({ entry, exact: true }))
+      : cachedList.entries
+          .map((entry) => ({ entry, exact: entry.episode === input.episode }))
+          .filter(({ entry, exact }) => exact || releaseMatchesEpisode(entry.release, input.episode));
+
     chosen =
       candidates
         .slice()
         .sort((left, right) => {
-          const leftYear = input.year && left.year ? Math.abs(left.year - input.year) : 999;
-          const rightYear = input.year && right.year ? Math.abs(right.year - input.year) : 999;
-          return leftYear - rightYear || right.downloads - left.downloads;
-        })[0] ?? null;
+          // Önce doğrudan bölüm alanı eşleşmesi, sonra sürüm adındaki bölüm numarası.
+          const rank = Number(right.exact) - Number(left.exact);
+          const leftYear = input.year && left.entry.year ? Math.abs(left.entry.year - input.year) : 999;
+          const rightYear = input.year && right.entry.year ? Math.abs(right.entry.year - input.year) : 999;
+          return rank || leftYear - rightYear || right.entry.downloads - left.entry.downloads;
+        })
+        .map(({ entry }) => entry)[0] ?? null;
     if (chosen) break;
   }
 
