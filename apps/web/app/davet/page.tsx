@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Gift, Share2, UserPlus } from "lucide-react";
 import { InviteCard } from "@/components/invites/InviteCard";
-import { ButtonLink, EmptyState, PageHeader, Panel } from "@/components/ui/kit";
+import { PageHeader, Panel } from "@/components/ui/kit";
+import { SignedOutCard } from "@/components/ui/SignedOutCard";
 import { getSessionUser } from "@/lib/auth/viewer";
 
 export const metadata: Metadata = { title: "Arkadaşını Davet Et", robots: { index: false, follow: false } };
@@ -24,11 +25,16 @@ export default async function InvitePage() {
         description="Davet bağlantını paylaş; arkadaşın katıldığında ikiniz de kredi kazanın."
       />
       {!user ? (
-        <EmptyState
+        <SignedOutCard
           icon={UserPlus}
           title="Davet bağlantını almak için giriş yap"
-          description="Davetler hesabına bağlıdır."
-          action={<ButtonLink href="/giris">Giriş yap</ButtonLink>}
+          description="Davetler hesabına bağlıdır; arkadaşın katıldığında krediler ikinize de işlenir."
+          bullets={[
+            "Kişisel davet bağlantın hesabına bağlı olarak üretilir.",
+            "Arkadaşın bağlantıyla kaydolduğunda kredi anında işlenir.",
+            "Kredileri markette çerçeve, kapak ve isim efektine harcarsın.",
+          ]}
+          next="/davet"
         />
       ) : (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">

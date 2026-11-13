@@ -1,16 +1,16 @@
-import { PageSkeleton, Skeleton } from "@/components/ui/skeleton";
+import { PageSkeleton } from "@/components/ui/skeleton";
 
 export default function Loading() {
   return (
     <PageSkeleton>
-      <Skeleton className="h-16 w-full rounded-[var(--radius-card)]" />
-      <div className="grid grid-cols-2 gap-3">
+      <div className="flex gap-2">
+        {Array.from({ length: 4 }, (_, i) => (
+          <div key={i} className="skeleton h-9 w-24 shrink-0 rounded-full" />
+        ))}
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {Array.from({ length: 6 }, (_, i) => (
-          <div key={i} className="flex flex-col gap-2 rounded-[var(--radius-card)] border border-line bg-surface p-3">
-            <Skeleton className="h-16 w-full rounded-xl" />
-            <Skeleton className="h-3 w-3/5" />
-            <Skeleton className="h-9 w-full rounded-full" />
-          </div>
+          <div key={i} className="skeleton h-44 rounded-[var(--radius-card)]" />
         ))}
       </div>
     </PageSkeleton>

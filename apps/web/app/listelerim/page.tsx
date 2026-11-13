@@ -3,6 +3,7 @@ import { BookOpen, ListPlus } from "lucide-react";
 import { LIBRARY_STATUS_LABELS } from "@serialanime/shared";
 import { AnimeCard } from "@/components/anime/AnimeCard";
 import { ButtonLink, Callout, EmptyState, PageHeader, TabsNav } from "@/components/ui/kit";
+import { SignedOutCard } from "@/components/ui/SignedOutCard";
 import { isLibraryFilter, listLibrary, type LibraryFilter, type LibraryListItem } from "@/lib/library/library";
 import { getSessionUser } from "@/lib/auth/viewer";
 
@@ -30,11 +31,16 @@ export default async function LibraryPage({ searchParams }: PageProps) {
     return (
       <div className="flex flex-col gap-5 py-5">
         <PageHeader eyebrow="Kütüphane" title="Listelerim" description="İzlediklerin, planların ve favorilerin." />
-        <EmptyState
+        <SignedOutCard
           icon={BookOpen}
           title="Listelerini görmek için giriş yap"
           description="İzleme durumun, beğendiklerin ve kaydettiklerin hesabında saklanır."
-          action={<ButtonLink href="/giris">Giriş yap</ButtonLink>}
+          bullets={[
+            "İzlediklerini, planlarını ve yarıda bıraktıklarını tek yerde tut.",
+            "Özel listeler oluştur, istersen herkese açık yap.",
+            "Kaldığın bölüm ana sayfadaki raftan tek dokunuşla açılır.",
+          ]}
+          next="/listelerim"
         />
       </div>
     );

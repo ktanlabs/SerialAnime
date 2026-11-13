@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Bookmark } from "lucide-react";
 import { Timeline, type TimelineViewer } from "@/components/community/Timeline";
-import { EmptyState } from "@/components/ui/kit";
+import { SignedOutCard } from "@/components/ui/SignedOutCard";
 import { listBookmarkedPosts } from "@/lib/community/posts";
 import { getSessionUser } from "@/lib/auth/viewer";
 
@@ -14,15 +14,16 @@ export default async function BookmarksPage() {
   if (!user) {
     return (
       <div className="py-4 sm:py-6">
-        <EmptyState
+        <SignedOutCard
           icon={Bookmark}
           title="Kaydedilenler için giriş yap"
           description="Beğendiğin gönderileri kaydet, sonra buradan oku."
-          action={
-            <Link href="/giris" className="inline-flex h-10 items-center rounded-full bg-accent px-5 text-sm font-bold text-accent-fg">
-              Giriş yap
-            </Link>
-          }
+          bullets={[
+            "Gönderilerin altındaki yer imi simgesiyle tek dokunuşta kaydet.",
+            "Kaydettiklerin yalnızca sana görünür.",
+            "Akış kaldığın yerden devam eder.",
+          ]}
+          next="/topluluk/kaydedilenler"
         />
       </div>
     );

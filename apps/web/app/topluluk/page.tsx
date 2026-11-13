@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Bookmark, Users } from "lucide-react";
 import { CommunitySidebar } from "@/components/community/CommunitySidebar";
 import { Timeline, type TimelineViewer } from "@/components/community/Timeline";
+import { EmptyState } from "@/components/ui/kit";
 import { listTimeline, listTrends } from "@/lib/community/posts";
 import { getSessionUser } from "@/lib/auth/viewer";
 
@@ -45,22 +46,12 @@ export default async function CommunityPage() {
             action={savedLink}
           />
         ) : (
-          <section className="overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-sm">
-            <header className="border-b border-line px-4 py-3 sm:px-5">
-              <p className="eyebrow flex items-center gap-2">
-                <span className="h-px w-5 shrink-0 bg-accent" aria-hidden="true" />
-                Topluluk
-              </p>
-              <h1 className="font-display text-xl font-bold tracking-tight">Akış</h1>
-            </header>
-            <div className="flex flex-col items-center gap-2 px-5 py-12 text-center">
-              <span className="grid size-11 place-items-center rounded-full bg-accent-soft text-accent">
-                <Users className="size-5" aria-hidden="true" />
-              </span>
-              <p className="font-semibold">Akış şu an yüklenemedi</p>
-              <p className="max-w-sm text-sm text-muted">Bağlantı sorunu olabilir. Sayfayı yenilediğinde yeniden denenecek.</p>
-            </div>
-          </section>
+          <EmptyState
+            icon={Users}
+            title="Akış şu an yüklenemedi"
+            description="Bağlantı sorunu olabilir. Sayfayı yenilediğinde yeniden denenecek."
+            className="bg-surface"
+          />
         )}
         <CommunitySidebar trends={trends} />
       </div>

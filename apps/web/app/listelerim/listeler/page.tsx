@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight, ListVideo, Lock } from "lucide-react";
 import { LIST_VISIBILITY_LABELS, buildIdSlug } from "@serialanime/shared";
 import { Badge, ButtonLink, Callout, EmptyState, PageHeader, Panel } from "@/components/ui/kit";
+import { SignedOutCard } from "@/components/ui/SignedOutCard";
 import { listMyLists } from "@/lib/library/lists";
 import { getSessionUser } from "@/lib/auth/viewer";
 
@@ -15,10 +16,16 @@ export default async function MyCustomListsPage() {
     return (
       <div className="flex flex-col gap-5 py-5">
         <PageHeader eyebrow="Kütüphane" title="Özel listelerim" />
-        <EmptyState
+        <SignedOutCard
           icon={Lock}
-          title="Listelerini görmek için giriş yap"
-          action={<ButtonLink href="/giris">Giriş yap</ButtonLink>}
+          title="Özel listeler için giriş yap"
+          description="Kendi başlıkların altında anime topla; istediğin listeyi herkese açık yap."
+          bullets={[
+            "Sınırsız başlıkta liste oluştur ve sırala.",
+            "Listeleri herkese açık ya da yalnızca sana özel tut.",
+            "Listelerin profilinde sergilensin.",
+          ]}
+          next="/listelerim/listeler"
         />
       </div>
     );
