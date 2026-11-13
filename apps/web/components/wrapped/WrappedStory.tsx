@@ -230,10 +230,11 @@ export function WrappedStory({ summary, onClose }: WrappedStoryProps) {
         <a
           href={`${cardUrl}?indir=1`}
           download={`serialanime-wrapped-${summary.periodKey}.png`}
+          aria-label="Tüm istatistikleri PNG olarak indir"
           className="inline-flex h-10 items-center gap-2 rounded-full border border-white/15 px-4 text-sm font-semibold text-white/85 transition-colors hover:bg-white/10"
         >
           <Download className="size-4" aria-hidden="true" />
-          Tüm istatistikleri PNG indir
+          PNG indir
         </a>
         <button
           type="button"
