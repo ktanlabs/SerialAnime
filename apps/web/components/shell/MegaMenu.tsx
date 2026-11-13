@@ -1,7 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { Search, X } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import {
+  Bug,
+  CalendarDays,
+  Compass,
+  Cookie,
+  Copyright,
+  Gift,
+  ListVideo,
+  Newspaper,
+  Rocket,
+  ScrollText,
+  Search,
+  Shield,
+  ShieldCheck,
+  ShoppingBag,
+  SlidersHorizontal,
+  Sparkles,
+  Trophy,
+  Users,
+  X,
+} from "lucide-react";
 import { IconButton } from "@/components/ui/IconButton";
 import { Sheet, SheetClose } from "@/components/ui/Sheet";
 import { MEGA_MENU_GROUPS } from "@/lib/core/routes";
@@ -13,7 +34,36 @@ interface MegaMenuProps {
   canModerate: boolean;
 }
 
-/** Üç çizgi menüsü: tam ekran sheet. Moderasyon Paneli girişi yalnızca yetkili rollere görünür. */
+const ICONS: Record<string, LucideIcon> = {
+  "/anime": Compass,
+  "/takvim": CalendarDays,
+  "/listelerim": ListVideo,
+  "/gorevler": Trophy,
+  "/market": ShoppingBag,
+  "/davet": Gift,
+  "/wrapped": Sparkles,
+  "/blog": Newspaper,
+  "/surum-notlari": Rocket,
+  "/hata-bildir": Bug,
+  "/dmca": Copyright,
+  "/gizlilik": ShieldCheck,
+  "/sartlar": ScrollText,
+  "/topluluk-kurallari": Users,
+  "/cerezler": Cookie,
+};
+
+/** Menünün en üstündeki dört kısayol: en sık gidilen yerlere tek dokunuş. */
+const SHORTCUTS: readonly { href: string; label: string; icon: LucideIcon }[] = [
+  { href: "/anime", label: "Katalog", icon: Compass },
+  { href: "/takvim", label: "Takvim", icon: CalendarDays },
+  { href: "/listelerim", label: "Listelerim", icon: ListVideo },
+  { href: "/gorevler", label: "Görevler", icon: Trophy },
+];
+
+/**
+ * Üç çizgi menüsü: sağdan açılan tam yükseklik panel.
+ * Arama → dört kısayol → gruplu bağlantı listesi → ayarlar. Moderasyon girişi yalnızca yetkililere görünür.
+ */
 export function MegaMenu({ open, onOpenChange, onOpenSearch, canModerate }: MegaMenuProps) {
   return (
     <Sheet
@@ -21,69 +71,93 @@ export function MegaMenu({ open, onOpenChange, onOpenSearch, canModerate }: Mega
       onOpenChange={onOpenChange}
       title="Menü"
       hideTitle
-      contentClassName="sheet-side safe-top safe-bottom inset-y-0 right-0 flex w-full max-w-md flex-col bg-bg text-fg shadow-xl"
+      contentClassName="sheet-side safe-top safe-bottom inset-y-0 right-0 flex w-full max-w-sm flex-col bg-bg text-fg shadow-xl"
     >
-      <div className="flex items-center justify-between py-2 pl-5 pr-2">
-        <h2 className="font-display text-xl font-bold">Menü</h2>
+      <div className="flex items-center justify-between border-b border-line py-2 pl-5 pr-2">
+        <h2 className="font-display text-lg font-bold tracking-tight">Menü</h2>
         <SheetClose asChild>
           <IconButton label="Menüyü kapat">
-            <X className="size-6" aria-hidden="true" />
+            <X className="size-5" aria-hidden="true" />
           </IconButton>
         </SheetClose>
       </div>
 
-      <div className="px-4 pb-2">
+      <nav aria-label="Menü" className="flex-1 overflow-y-auto px-4 pb-8">
         <button
           type="button"
           onClick={() => {
             onOpenChange(false);
             onOpenSearch();
           }}
-          className="flex h-12 w-full items-center gap-3 rounded-full border border-line bg-surface px-4 text-left text-muted"
+          className="mt-3 flex h-12 w-full items-center gap-3 rounded-[var(--radius-field)] border border-line bg-surface px-4 text-left text-sm text-muted shadow-sm transition-colors hover:border-line-strong hover:text-fg"
         >
-          <Search className="size-5" aria-hidden="true" />
-          <span>Anime, kullanıcı veya gönderi ara</span>
+          <Search className="size-4 shrink-0" aria-hidden="true" />
+          Anime, kullanıcı veya gönderi ara
         </button>
-      </div>
 
-      <nav aria-label="Menü" className="flex-1 overflow-y-auto px-4 pb-6">
+        <ul className="mt-3 grid grid-cols-4 gap-2">
+          {SHORTCUTS.map((shortcut) => (
+            <li key={shortcut.href}>
+              <SheetClose asChild>
+                <Link
+                  href={shortcut.href}
+                  className="flex flex-col items-center gap-1.5 rounded-[var(--radius-field)] border border-line bg-surface py-3 text-center transition-colors hover:border-accent/40 hover:bg-accent-soft/40"
+                >
+                  <shortcut.icon className="size-5 text-accent" aria-hidden="true" />
+                  <span className="text-[0.7rem] font-semibold">{shortcut.label}</span>
+                </Link>
+              </SheetClose>
+            </li>
+          ))}
+        </ul>
+
         {MEGA_MENU_GROUPS.map((group) => (
-          <section key={group.title} className="mt-5">
-            <h3 className="px-2 text-sm font-semibold text-muted">{group.title}</h3>
-            <ul className="mt-1">
-              {group.items.map((item) => (
-                <li key={item.href}>
-                  <SheetClose asChild>
-                    <Link
-                      href={item.href}
-                      className="flex h-12 items-center rounded-xl px-2 text-base font-medium hover:bg-surface-2 active:bg-surface-2"
-                    >
-                      {item.label}
-                    </Link>
-                  </SheetClose>
-                </li>
-              ))}
+          <section key={group.title} className="mt-6">
+            <h3 className="px-1 text-xs font-semibold text-muted">{group.title}</h3>
+            <ul className="mt-2 overflow-hidden rounded-[var(--radius-field)] border border-line bg-surface">
+              {group.items.map((item, index) => {
+                const Icon = ICONS[item.href] ?? Sparkles;
+                return (
+                  <li key={item.href} className={index === 0 ? "" : "border-t border-line"}>
+                    <SheetClose asChild>
+                      <Link
+                        href={item.href}
+                        className="flex h-11 items-center gap-3 px-3 text-sm font-medium transition-colors hover:bg-surface-2 active:bg-surface-2"
+                      >
+                        <Icon className="size-4 shrink-0 text-muted" aria-hidden="true" />
+                        {item.label}
+                      </Link>
+                    </SheetClose>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         ))}
 
-        {canModerate ? (
-          <section className="mt-5">
-            <h3 className="px-2 text-sm font-semibold text-muted">Yönetim</h3>
-            <ul className="mt-1">
-              <li>
-                <SheetClose asChild>
-                  <Link
-                    href="/moderasyon"
-                    className="flex h-12 items-center rounded-xl px-2 text-base font-medium hover:bg-surface-2 active:bg-surface-2"
-                  >
-                    Moderasyon Paneli
-                  </Link>
-                </SheetClose>
-              </li>
-            </ul>
-          </section>
-        ) : null}
+        <div className="mt-6 flex flex-col gap-2">
+          <SheetClose asChild>
+            <Link
+              href="/ayarlar"
+              className="flex h-11 items-center gap-3 rounded-[var(--radius-field)] border border-line bg-surface px-3 text-sm font-medium transition-colors hover:bg-surface-2"
+            >
+              <SlidersHorizontal className="size-4 shrink-0 text-muted" aria-hidden="true" />
+              Görünüm ve ayarlar
+            </Link>
+          </SheetClose>
+
+          {canModerate ? (
+            <SheetClose asChild>
+              <Link
+                href="/moderasyon"
+                className="flex h-11 items-center gap-3 rounded-[var(--radius-field)] border border-accent/30 bg-accent-soft px-3 text-sm font-semibold text-accent transition-colors hover:border-accent/60"
+              >
+                <Shield className="size-4 shrink-0" aria-hidden="true" />
+                Moderasyon paneli
+              </Link>
+            </SheetClose>
+          ) : null}
+        </div>
       </nav>
     </Sheet>
   );
