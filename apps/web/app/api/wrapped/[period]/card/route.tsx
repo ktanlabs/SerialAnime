@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { monthLabelTr } from "@serialanime/shared";
-import { getOrComputeWrapped } from "@/lib/engagement/wrapped";
+import { getLiveWrapped } from "@/lib/engagement/wrapped";
 import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 import { SITE_URL } from "@/lib/core/site";
 
@@ -14,9 +14,8 @@ interface Context {
 }
 
 /**
- * Paylaşılabilir 9:16 Wrapped kartı (yalnızca hesap sahibi indirebilir — bkz. ADR 0011).
- * DOĞRULANMADI: `next/og` `ImageResponse`'un bu Next.js sürümünde Node çalışma zamanında (Edge
- * belirtilmeden) çalışıp çalışmadığı bu ortamda denenemedi.
+ * Paylaşılabilir 9:16 Wrapped kartı: tüm istatistikler + site adresi.
+ * Yalnızca hesap sahibi indirebilir (bkz. ADR 0011). `?indir=1` dosya indirmeye zorlar.
  */
 export async function GET(request: Request, context: Context) {
   const user = await sessionUserFromHeaders(request.headers);
@@ -25,12 +24,16 @@ export async function GET(request: Request, context: Context) {
   const { period } = await context.params;
   if (!PERIOD_RE.test(period)) return new Response("invalid_period", { status: 400 });
 
-  const summary = await getOrComputeWrapped(user.id, period);
+  const summary = await getLiveWrapped(user.id, period);
   if (!summary) return new Response("not_found", { status: 404 });
 
-  const topTitle = summary.topAnime[0]?.title ?? null;
+  const topTitles = summary.topAnime.map((anime) => anime.title).slice(0, 3);
+  const weekday =
+    summary.mostActiveWeekday !== null
+      ? ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"][summary.mostActiveWeekday]
+      : null;
 
-  return new ImageResponse(
+  const image = new ImageResponse(
     (
       <div
         style={{
@@ -39,38 +42,76 @@ export async function GET(request: Request, context: Context) {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: 64,
-          background: "linear-gradient(160deg, #12101d 0%, #1c1830 60%, #2a1f45 100%)",
-          color: "#fff",
+          padding: 72,
+          background: "linear-gradient(160deg, #0B0D14 0%, #1A1430 55%, #2C1E46 100%)",
+          color: "#ffffff",
           fontFamily: "sans-serif",
         }}
       >
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <span style={{ fontSize: 32, opacity: 0.75 }}>SerialAnime Wrapped</span>
-          <span style={{ fontSize: 48, fontWeight: 700, marginTop: 8 }}>{monthLabelTr(summary.periodKey)}</span>
+          <span style={{ fontSize: 28, letterSpacing: 8, opacity: 0.55 }}>SERIALANIME</span>
+          <span style={{ fontSize: 76, fontWeight: 800, marginTop: 14, lineHeight: 1 }}>
+            {monthLabelTr(summary.periodKey)}
+          </span>
+          <span style={{ fontSize: 52, fontWeight: 700, opacity: 0.8, marginTop: 4 }}>Wrapped</span>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-          <Stat label="İzlenen bölüm" value={String(summary.episodesWatched)} />
-          <Stat label="İzleme süresi" value={`${summary.hoursWatched} saat`} />
-          {summary.topGenre ? <Stat label="En çok izlenen tür" value={summary.topGenre} /> : null}
-          {topTitle ? <Stat label="Bu ayın favorisi" value={topTitle} /> : null}
-          <Stat label="Seri" value={`${summary.streakDays} gün`} />
-          <Stat label="Kazanılan XP" value={String(summary.xpEarned)} />
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 32 }}>
+          <Stat label="BÖLÜM" value={String(summary.episodesWatched)} />
+          <Stat label="SAAT" value={String(summary.hoursWatched).replace(".", ",")} />
+          <Stat label="XP" value={String(summary.xpEarned)} />
+          {summary.topGenre ? <Stat label="TÜR" value={summary.topGenre} /> : null}
+          <Stat label="SERİ" value={`${summary.streakDays} gün`} />
+          {weekday ? <Stat label="EN AKTİF GÜN" value={weekday} /> : null}
         </div>
 
-        <span style={{ fontSize: 24, opacity: 0.6 }}>{SITE_HOST}</span>
+        {topTitles.length > 0 ? (
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <span style={{ fontSize: 24, letterSpacing: 4, opacity: 0.55 }}>BU AYIN FAVORİLERİ</span>
+            {topTitles.map((title, index) => (
+              <span key={title} style={{ fontSize: 34, fontWeight: 600, opacity: 0.95 }}>
+                {index + 1}. {title}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <div style={{ display: "flex" }} />
+        )}
+
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <span
+            style={{
+              display: "flex",
+              alignItems: "center",
+              padding: "16px 30px",
+              borderRadius: 999,
+              background: "rgba(255,255,255,0.12)",
+              fontSize: 30,
+              fontWeight: 700,
+            }}
+          >
+            {SITE_HOST}
+          </span>
+          <span style={{ fontSize: 22, opacity: 0.5 }}>serialanime&#39;de izle</span>
+        </div>
       </div>
     ),
     { width: 1080, height: 1920 },
   );
+
+  const download = new URL(request.url).searchParams.get("indir") === "1";
+  if (!download) return image;
+
+  const headers = new Headers(image.headers);
+  headers.set("Content-Disposition", `attachment; filename="serialanime-wrapped-${period}.png"`);
+  return new Response(image.body, { status: 200, headers });
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column" }}>
-      <span style={{ fontSize: 26, opacity: 0.7 }}>{label}</span>
-      <span style={{ fontSize: 56, fontWeight: 700 }}>{value}</span>
+    <div style={{ display: "flex", flexDirection: "column", width: 400 }}>
+      <span style={{ fontSize: 24, letterSpacing: 3, opacity: 0.55 }}>{label}</span>
+      <span style={{ fontSize: 62, fontWeight: 800, lineHeight: 1.1 }}>{value}</span>
     </div>
   );
 }

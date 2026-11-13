@@ -8,7 +8,7 @@ import { FollowButton } from "@/components/social/FollowButton";
 import { PresenceDot } from "@/components/social/PresenceDot";
 import { Avatar, Badge, ButtonLink, EmptyState, PageHeader, Panel, SectionHeader, Stat } from "@/components/ui/kit";
 import { getPresence } from "@/lib/community/realtime/presence";
-import { getMarketItem, monthLabelTr, previousMonthKey } from "@serialanime/shared";
+import { getMarketItem, monthLabelTr, wrappedWindow } from "@serialanime/shared";
 import { findProfileByUsername, getViewerRelation } from "@/lib/community/social";
 import { getEquippedItems } from "@/lib/engagement/gamification";
 import { styleFromEquipped } from "@/lib/profile/styles";
@@ -46,8 +46,11 @@ export default async function ProfilePage({ params }: PageProps) {
   const equipped = await getEquippedItems(profile.id);
   const gradient = equipped.profile_gradient ? getMarketItem(equipped.profile_gradient) : null;
   const profileStyle = styleFromEquipped(equipped);
-  const wrappedPeriod = previousMonthKey();
-  const wrapped = profile.wrappedPublic ? await getPublicWrapped(profile.id, wrappedPeriod).catch(() => null) : null;
+  // Wrapped yalnızca ayın son 7 gününde ve yalnızca kullanıcı herkese açık yaptıysa görünür.
+  const wrappedWindowNow = wrappedWindow();
+  const wrapped = profile.wrappedPublic && wrappedWindowNow.isOpen
+    ? await getPublicWrapped(profile.id, wrappedWindowNow.periodKey).catch(() => null)
+    : null;
 
   return (
     <div className="flex flex-col gap-4 py-5">
@@ -115,7 +118,7 @@ export default async function ProfilePage({ params }: PageProps) {
             <Sparkles className="size-5" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block font-display text-base font-bold">{monthLabelTr(wrappedPeriod)} Wrapped</span>
+            <span className="block font-display text-base font-bold">{monthLabelTr(wrapped.periodKey)} Wrapped</span>
             <span className="block text-xs text-muted">
               {wrapped.episodesWatched} bölüm · {wrapped.hoursWatched} saat · {wrapped.streakDays} gün seri
             </span>

@@ -15,7 +15,7 @@ import {
   Trophy,
   UserPlus,
 } from "lucide-react";
-import { LIST_VISIBILITY_LABELS, buildIdSlug, getMarketItem, type ListVisibility } from "@serialanime/shared";
+import { LIST_VISIBILITY_LABELS, buildIdSlug, getMarketItem, monthLabelTr, wrappedWindow, type ListVisibility } from "@serialanime/shared";
 import { AccountCard } from "@/components/profile/AccountCard";
 import { ProfileHero } from "@/components/profile/ProfileHero";
 import { BadgeShelf } from "@/components/gamification/BadgeShelf";
@@ -27,6 +27,7 @@ import { getSessionUser } from "@/lib/auth/viewer";
 import { listMyLists } from "@/lib/library/lists";
 import { db, eq, schema } from "@serialanime/db";
 import { getBalance, getEquippedItems } from "@/lib/engagement/gamification";
+import { WrappedCountdown } from "@/components/wrapped/WrappedCountdown";
 import { StartChecklist, type StartStep } from "@/components/onboarding/StartChecklist";
 import { styleFromEquipped } from "@/lib/profile/styles";
 
@@ -105,6 +106,8 @@ const SLOT_LABELS: Record<string, string> = {
 export default async function ProfilePage() {
   const user = await getSessionUser();
   const handle = user?.username ?? user?.id;
+
+  const wrapped = wrappedWindow();
 
   const [equipped, profileRows, myLists, balance] = user
     ? await Promise.all([
@@ -195,6 +198,34 @@ export default async function ProfilePage() {
                 }
               />
               <LevelBar />
+            </Panel>
+          ) : null}
+
+          {user ? (
+            <Panel className="flex flex-col gap-3">
+              <SectionHeader
+                title="Wrapped"
+                eyebrow={wrapped.isOpen ? `${monthLabelTr(wrapped.periodKey)} · açık` : "Aylık özet"}
+                action={
+                  wrapped.isOpen ? (
+                    <Link href="/wrapped" className="text-sm font-semibold text-accent hover:underline">
+                      Aç
+                    </Link>
+                  ) : undefined
+                }
+              />
+              {wrapped.isOpen ? (
+                <>
+                  <p className="text-sm leading-relaxed text-muted">
+                    Bu ayın Wrapped&apos;ı hazır. Tam ekran sunumda bölüm sayın, süren ve favori serilerin seni bekliyor.
+                  </p>
+                  <ButtonLink href="/wrapped" size="sm" className="self-start">
+                    Wrapped&apos;a bak
+                  </ButtonLink>
+                </>
+              ) : (
+                <WrappedCountdown periodKey={wrapped.periodKey} opensAt={wrapped.opensAt.toISOString()} />
+              )}
             </Panel>
           ) : null}
 

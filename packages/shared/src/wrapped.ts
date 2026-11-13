@@ -27,7 +27,43 @@ export function monthLabelTr(periodKey: string): string {
   return `${MONTH_NAMES_TR[start.getUTCMonth()]} ${start.getUTCFullYear()}`;
 }
 
-/** Bir önceki ayın anahtarı. Wrapped her zaman TAMAMLANMIŞ ayı gösterir (içinde bulunulan ay değil). */
+/** Wrapped'ın açık olduğu son gün sayısı (ayın son bir haftası). */
+export const WRAPPED_WINDOW_DAYS = 7;
+
+export interface WrappedWindow {
+  periodKey: string;
+  /** Wrapped'ın açıldığı an (ayın son 7 gününün başlangıcı). */
+  opensAt: Date;
+  /** Ayın bittiği an (bu andan sonra yeni ayın penceresi geçerli). */
+  closesAt: Date;
+  isOpen: boolean;
+  /** Açılmaya kalan süre (açıksa 0). */
+  msUntilOpen: number;
+  /** Pencerenin kalan süresi (kapalıysa 0). */
+  msRemaining: number;
+}
+
+/**
+ * Wrapped yalnızca ayın son 7 gününde görüntülenebilir ve o anki ayı özetler.
+ * Tüm hesaplar UTC'dir; özet hesabı da UTC aralığıyla çalışır.
+ */
+export function wrappedWindow(date: Date = new Date()): WrappedWindow {
+  const periodKey = monthKeyFor(date);
+  const { end } = monthRangeFor(periodKey);
+  const opensAt = new Date(end.getTime() - WRAPPED_WINDOW_DAYS * 24 * 60 * 60 * 1000);
+  const isOpen = date >= opensAt && date < end;
+
+  return {
+    periodKey,
+    opensAt,
+    closesAt: end,
+    isOpen,
+    msUntilOpen: isOpen ? 0 : Math.max(opensAt.getTime() - date.getTime(), 0),
+    msRemaining: isOpen ? Math.max(end.getTime() - date.getTime(), 0) : 0,
+  };
+}
+
+/** Bir önceki ayın anahtarı (geçmiş dönem bağlantıları için). */
 export function previousMonthKey(date: Date = new Date()): string {
   const prev = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() - 1, 1));
   return monthKeyFor(prev);

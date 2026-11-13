@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { longestConsecutiveRun, monthKeyFor, monthLabelTr, monthRangeFor, previousMonthKey } from "./wrapped";
+import { longestConsecutiveRun, monthKeyFor, monthLabelTr, monthRangeFor, previousMonthKey, wrappedWindow } from "./wrapped";
 
 describe("monthKeyFor / previousMonthKey", () => {
   it("UTC ay-yıl anahtarı üretir", () => {
@@ -60,5 +60,29 @@ describe("longestConsecutiveRun", () => {
     const input = ["2026-09-02", "2026-09-01"];
     longestConsecutiveRun(input);
     expect(input).toEqual(["2026-09-02", "2026-09-01"]);
+  });
+});
+
+describe("wrappedWindow", () => {
+  it("ayın son 7 gününde açıktır", () => {
+    const inside = wrappedWindow(new Date("2026-11-25T12:00:00Z"));
+    expect(inside.isOpen).toBe(true);
+    expect(inside.periodKey).toBe("2026-11");
+    expect(inside.msUntilOpen).toBe(0);
+    expect(inside.closesAt.toISOString()).toBe("2026-12-01T00:00:00.000Z");
+  });
+
+  it("ayın başında kapalıdır ve açılışa kalan süreyi verir", () => {
+    const before = wrappedWindow(new Date("2026-11-13T00:00:00Z"));
+    expect(before.isOpen).toBe(false);
+    expect(before.opensAt.toISOString()).toBe("2026-11-24T00:00:00.000Z");
+    expect(before.msUntilOpen).toBe(11 * 24 * 60 * 60 * 1000);
+    expect(before.msRemaining).toBe(0);
+  });
+
+  it("kısa ayda da son yedi günü kapsar", () => {
+    const feb = wrappedWindow(new Date("2026-02-22T10:00:00Z"));
+    expect(feb.isOpen).toBe(true);
+    expect(feb.opensAt.toISOString()).toBe("2026-02-22T00:00:00.000Z");
   });
 });

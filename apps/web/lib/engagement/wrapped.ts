@@ -95,6 +95,27 @@ export async function getOrComputeWrapped(userId: string, periodKey: string): Pr
   return toSummary(finalRow);
 }
 
+/**
+ * İçinde bulunulan ayın özeti: ay devam ettiği için her ziyarette yeniden hesaplanır ve
+ * önbelleğe yazılır (satır güncellenir). Ay kapandığında son hâli kalır.
+ */
+export async function getLiveWrapped(userId: string, periodKey: string): Promise<WrappedSummary | null> {
+  const computed = await computeWrapped(userId, monthRangeFor(periodKey));
+  if (computed.episodesWatched === 0) return null;
+
+  const [row] = await db
+    .insert(schema.wrappedSummary)
+    .values({ userId, periodKey, ...computed })
+    .onConflictDoUpdate({
+      target: [schema.wrappedSummary.userId, schema.wrappedSummary.periodKey],
+      set: { ...computed, computedAt: sql`now()` },
+    })
+    .returning(summaryCols);
+
+  if (!row) throw new Error("Wrapped hesaplanamadı.");
+  return toSummary(row);
+}
+
 interface ComputedFields {
   episodesWatched: number;
   hoursWatched: number;
@@ -182,7 +203,8 @@ async function computeWrapped(userId: string, range: MonthRange): Promise<Comput
 export async function getPublicWrapped(targetUserId: string, periodKey: string): Promise<WrappedSummary | null> {
   const [row] = await db.select({ wrappedPublic: schema.user.wrappedPublic }).from(schema.user).where(eq(schema.user.id, targetUserId)).limit(1);
   if (!row?.wrappedPublic) return null;
-  return getOrComputeWrapped(targetUserId, periodKey);
+  // İçinde bulunulan ay değişmeye devam ettiği için her seferinde taze hesaplanır.
+  return getLiveWrapped(targetUserId, periodKey);
 }
 
 export async function setWrappedPublic(userId: string, isPublic: boolean): Promise<void> {
