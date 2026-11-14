@@ -34,16 +34,34 @@ export function BlogManager() {
 
   const fail = (code?: string) => setMessage({ tone: "danger", text: (code && ERRORS[code]) || GENERIC_ERROR });
 
-  const load = useCallback(async () => {
+  const fetchPosts = useCallback(async (): Promise<PostRow[]> => {
     const response = await fetch("/api/admin/blog");
     const data = (await response.json().catch(() => ({}))) as { posts?: PostRow[]; error?: string };
-    if (!response.ok || !data.posts) return fail(data.error);
-    setPosts(data.posts);
+    if (!response.ok || !data.posts) throw new Error(data.error ?? "blog_load_failed");
+    return data.posts;
   }, []);
 
+  const load = useCallback(async () => {
+    try {
+      setPosts(await fetchPosts());
+    } catch (error) {
+      fail(error instanceof Error ? error.message : undefined);
+    }
+  }, [fetchPosts]);
+
   useEffect(() => {
-    void load();
-  }, [load]);
+    let alive = true;
+    fetchPosts()
+      .then((next) => {
+        if (alive) setPosts(next);
+      })
+      .catch((error: unknown) => {
+        if (alive) fail(error instanceof Error ? error.message : undefined);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [fetchPosts]);
 
   function reset() {
     setEditingId(null);

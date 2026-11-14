@@ -1,4 +1,5 @@
-import { MARKET_ITEMS, getMarketItem, type MarketItemKind } from "@serialanime/shared";
+import { FEATURES, MARKET_ITEMS, getMarketItem, type MarketItemKind } from "@serialanime/shared";
+import { BANNER_EQUIP_KIND, bannerFromEquipped } from "./banners";
 
 /**
  * Market öğelerinin görsel karşılıkları. Sınıflar bilerek burada (statik) yazılı:
@@ -131,6 +132,23 @@ export interface ProfileStyle {
 }
 
 export function styleFromEquipped(equipped: Record<string, string>): ProfileStyle {
+  // Kozmetikler kapalıyken kuşanılmış market parçaları görünmez; yalnızca varsayılan banner kalır.
+  if (!FEATURES.cosmetics) {
+    return {
+      cover: null,
+      bannerClass: bannerFromEquipped(equipped[BANNER_EQUIP_KIND]).className,
+      backgroundClass: "",
+      effectClass: "",
+      avatar: null,
+      frameClass: "",
+      frameValue: null,
+      nameClass: "text-fg",
+      nameFontClass: "",
+      plaque: null,
+      flair: null,
+    };
+  }
+
   const itemOf = (kind: MarketItemKind) => {
     const id = equipped[kind];
     return id ? getMarketItem(id) : null;

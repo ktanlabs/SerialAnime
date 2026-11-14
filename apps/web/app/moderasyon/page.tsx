@@ -111,9 +111,6 @@ export default async function AdminOverviewPage() {
             can("catalog.edit") || can("flags.edit") || can("blog.publish") || can("releases.publish")
               ? { href: "/moderasyon/icerik", label: "İçerik & katalog", text: "Katalog doldurma, duyurular, bayraklar, sürümler" }
               : null,
-            can("xp.configure")
-              ? { href: "/moderasyon/ekonomi", label: "Ekonomi & market", text: "Satışlar, katalog sağlığı, hediye ve Sakura yükleme" }
-              : null,
             { href: "/moderasyon/kayitlar", label: "Denetim günlüğü", text: "Son yönetim işlemlerinin kaydı" },
           ]
             .filter((item): item is { href: string; label: string; text: string } => item !== null)

@@ -1,3 +1,4 @@
+import { FEATURES } from "@serialanime/shared";
 import { requirePermission } from "@/lib/auth/require-permission";
 import { findProfileByUsername } from "@/lib/community/social";
 import { grantCredits, grantMarketItem } from "@/lib/admin/economy";
@@ -18,6 +19,8 @@ const ERRORS: Record<string, { status: number; code: string }> = {
  * Her iki işlem `xp.configure` izni ister ve denetim günlüğüne yazılır.
  */
 export async function POST(request: Request) {
+  if (!FEATURES.xpMarket) return jsonError("not_found", 404);
+
   const check = await requirePermission(request, "xp.configure");
   if (!check.ok) return check.response;
 

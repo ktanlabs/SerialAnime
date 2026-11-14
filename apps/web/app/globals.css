@@ -1181,3 +1181,66 @@
 .page-enter {
   animation: page-enter 220ms var(--ease-out) both;
 }
+
+/* ---- Varsayılan profil bannerları (market dışı) -------------------------- */
+/* Altı sahne; hepsi CSS ile çizilir, görsel dosyası ve dış istek yok. */
+.banner-preset-sakura {
+  background-color: #2a1622;
+  background-image:
+    radial-gradient(ellipse 9% 4% at 16% 28%, rgb(255 198 220 / 0.9), transparent 72%),
+    radial-gradient(ellipse 7% 3.5% at 33% 19%, rgb(244 150 190 / 0.75), transparent 72%),
+    radial-gradient(ellipse 11% 5% at 46% 62%, rgb(255 214 231 / 0.5), transparent 74%),
+    radial-gradient(ellipse 6% 3% at 72% 24%, rgb(240 120 169 / 0.7), transparent 72%),
+    radial-gradient(ellipse 8% 4% at 84% 52%, rgb(255 198 220 / 0.55), transparent 74%),
+    radial-gradient(ellipse 120% 90% at 82% 118%, rgb(240 120 169 / 0.3), transparent 62%),
+    linear-gradient(115deg, #22121b 0%, #4d2434 48%, #2a1622 100%);
+}
+
+.banner-preset-ink {
+  background-color: #ded7c9;
+  background-image:
+    radial-gradient(circle at 77% 30%, #b23a2d 0 6.4%, transparent 6.7%),
+    linear-gradient(145deg, transparent 49.6%, #4a4844 49.8%) left bottom / 64% 88% no-repeat,
+    linear-gradient(215deg, transparent 49.4%, #76736c 49.6%) right bottom / 58% 70% no-repeat,
+    linear-gradient(180deg, #f0eadf 0%, #d8d1c3 100%);
+}
+
+.banner-preset-dawn {
+  background-color: #221a35;
+  background-image:
+    radial-gradient(circle at 28% 78%, #ffd6a3 0 5.6%, rgb(255 214 163 / 0.2) 5.9% 11%, transparent 11.5%),
+    repeating-linear-gradient(180deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 22px),
+    linear-gradient(180deg, #18152e 0%, #472b4d 46%, #a7555f 72%, #e2a06f 100%);
+}
+
+.banner-preset-tide {
+  background-color: #0d2b34;
+  background-image:
+    radial-gradient(ellipse 92% 46% at 18% 116%, #1d6b78 0 60%, transparent 60.6%),
+    radial-gradient(ellipse 110% 50% at 82% 122%, #164e5c 0 62%, transparent 62.6%),
+    radial-gradient(ellipse 65% 32% at 52% 112%, #2b8b93 0 58%, transparent 58.6%),
+    linear-gradient(180deg, #0b222a 0%, #104953 100%);
+}
+
+.banner-preset-night {
+  background-color: #0b1022;
+  background-image:
+    radial-gradient(circle at 74% 28%, #f4e8d2 0 5.2%, rgb(244 232 210 / 0.16) 5.6% 10.5%, transparent 11%),
+    radial-gradient(circle at 12% 24%, #fff 0 1.2px, transparent 1.5px),
+    radial-gradient(circle at 22% 62%, #fff 0 1px, transparent 1.4px),
+    radial-gradient(circle at 38% 18%, #fff 0 1.3px, transparent 1.6px),
+    radial-gradient(circle at 55% 48%, #fff 0 1px, transparent 1.4px),
+    radial-gradient(circle at 66% 74%, #fff 0 1.2px, transparent 1.5px),
+    radial-gradient(circle at 88% 58%, #fff 0 1px, transparent 1.4px),
+    radial-gradient(circle at 47% 82%, #fff 0 1px, transparent 1.4px),
+    linear-gradient(160deg, #090d1c 0%, #1b2347 58%, #0b1022 100%);
+}
+
+.banner-preset-paper {
+  background-color: #e7ddc9;
+  background-image:
+    radial-gradient(circle at 82% 38%, transparent 0 3.1%, rgb(178 58 72 / 0.9) 3.2% 5.8%, transparent 6%),
+    repeating-linear-gradient(0deg, rgb(92 70 48 / 0.06) 0 1px, transparent 1px 17px),
+    repeating-linear-gradient(90deg, rgb(92 70 48 / 0.045) 0 1px, transparent 1px 23px),
+    linear-gradient(120deg, #f4ecdc 0%, #ddd0b8 100%);
+}

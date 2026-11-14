@@ -15,19 +15,35 @@ export function FlagManager() {
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
+  const fetchFlags = useCallback(async (): Promise<Flag[]> => {
     const response = await fetch("/api/admin/flags");
     const data = (await response.json().catch(() => ({}))) as { flags?: Flag[] };
-    if (!response.ok || !data.flags) {
-      setError("Bayraklar yüklenemedi.");
-      return;
-    }
-    setFlags(data.flags);
+    if (!response.ok || !data.flags) throw new Error();
+    return data.flags;
   }, []);
 
+  const load = useCallback(async () => {
+    try {
+      setFlags(await fetchFlags());
+      setError(null);
+    } catch {
+      setError("Bayraklar yüklenemedi.");
+    }
+  }, [fetchFlags]);
+
   useEffect(() => {
-    void load();
-  }, [load]);
+    let alive = true;
+    fetchFlags()
+      .then((rows) => {
+        if (alive) setFlags(rows);
+      })
+      .catch(() => {
+        if (alive) setError("Bayraklar yüklenemedi.");
+      });
+    return () => {
+      alive = false;
+    };
+  }, [fetchFlags]);
 
   async function toggle(flag: Flag) {
     setBusyKey(flag.key);

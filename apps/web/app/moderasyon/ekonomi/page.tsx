@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ArrowUpRight, Coins, Gift, ShoppingBag, Sparkles, Wallet } from "lucide-react";
-import { hasPermission, MARKET_ITEM_KIND_LABELS, MARKET_RARITY_LABELS, formatXp, type Permission } from "@serialanime/shared";
+import { FEATURES, hasPermission, MARKET_ITEM_KIND_LABELS, MARKET_RARITY_LABELS, formatXp, type Permission } from "@serialanime/shared";
 import { AdminSection } from "@/components/admin/AdminSection";
 import { EconomyGrantForm } from "@/components/admin/EconomyGrantForm";
 import { EmptyState } from "@/components/ui/kit";
@@ -41,6 +42,8 @@ function Tile({
  * hediye araçları. Katalog kod içinde tanımlıdır; bu ekran satış ve envanteri görünür kılar.
  */
 export default async function AdminEconomyPage() {
+  if (!FEATURES.xpMarket) redirect("/moderasyon");
+
   const user = await getSessionUser();
   const permissions = user ? await getPermissionsForUser(user.id) : new Set<Permission>();
   const can = (permission: Permission) => hasPermission(permissions, permission);

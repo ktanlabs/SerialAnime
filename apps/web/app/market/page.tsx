@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { FEATURES } from "@serialanime/shared";
 import { Palette, ShoppingBag, Trophy } from "lucide-react";
 import { MarketGrid } from "@/components/gamification/MarketGrid";
 import { ButtonLink, PageHeader } from "@/components/ui/kit";
@@ -9,6 +11,8 @@ export const metadata: Metadata = { title: "Sakura Market" };
 export const dynamic = "force-dynamic";
 
 export default async function MarketPage() {
+  if (!FEATURES.xpMarket) redirect("/profil");
+
   const user = await getSessionUser();
 
   return (

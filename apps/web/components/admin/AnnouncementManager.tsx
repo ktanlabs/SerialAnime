@@ -30,15 +30,29 @@ export function AnnouncementManager() {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ tone: "success" | "danger"; text: string } | null>(null);
 
-  const load = useCallback(async () => {
+  const fetchRows = useCallback(async (): Promise<Row[]> => {
     const response = await fetch("/api/admin/announcements");
     const data = (await response.json().catch(() => ({}))) as { announcements?: Row[] };
-    if (response.ok && data.announcements) setRows(data.announcements);
+    if (!response.ok || !data.announcements) throw new Error();
+    return data.announcements;
   }, []);
 
+  const load = useCallback(async () => {
+    const rows = await fetchRows().catch(() => null);
+    if (rows) setRows(rows);
+  }, [fetchRows]);
+
   useEffect(() => {
-    void load();
-  }, [load]);
+    let alive = true;
+    fetchRows()
+      .then((next) => {
+        if (alive) setRows(next);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [fetchRows]);
 
   async function create() {
     setBusy(true);

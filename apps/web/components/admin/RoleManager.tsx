@@ -30,20 +30,37 @@ export function RoleManager() {
   const [assignUsername, setAssignUsername] = useState("");
   const [assignRoleId, setAssignRoleId] = useState("");
 
+  async function fetchRoles(): Promise<RoleItem[]> {
+    const response = await fetch("/api/admin/roles", { cache: "no-store" });
+    if (!response.ok) throw new Error();
+    const data = (await response.json()) as { roles: RoleItem[] };
+    return data.roles;
+  }
+
   async function load() {
     try {
-      const response = await fetch("/api/admin/roles", { cache: "no-store" });
-      if (!response.ok) throw new Error();
-      const data = (await response.json()) as { roles: RoleItem[] };
-      setRoles(data.roles);
-      setAssignRoleId((current) => current || data.roles[0]?.id || "");
+      const rows = await fetchRoles();
+      setRoles(rows);
+      setAssignRoleId((current) => current || rows[0]?.id || "");
     } catch {
       setLoadError(true);
     }
   }
 
   useEffect(() => {
-    void load();
+    let alive = true;
+    fetchRoles()
+      .then((rows) => {
+        if (!alive) return;
+        setRoles(rows);
+        setAssignRoleId((current) => current || rows[0]?.id || "");
+      })
+      .catch(() => {
+        if (alive) setLoadError(true);
+      });
+    return () => {
+      alive = false;
+    };
   }, []);
 
   async function call(url: string, method: "POST" | "DELETE", body: unknown, successText: string) {

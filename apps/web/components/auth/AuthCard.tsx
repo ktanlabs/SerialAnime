@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ListVideo, Play, Users } from "lucide-react";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
-import { BrandLockup, SwMark } from "@/components/brand/BrandMark";
+import { BrandLockup, BrandMark } from "@/components/brand/BrandMark";
 import { cn } from "@/lib/core/cn";
 
 interface AuthCardProps {
@@ -84,7 +84,7 @@ export function AuthCard({ title, subtitle, children, footer, artwork = [] }: Au
         </div>
 
         <Link href="/" className="inline-flex w-fit items-center gap-3" aria-label="SerialAnime ana sayfa">
-          <SwMark className="size-11 shadow-float" />
+          <BrandMark className="size-11 shadow-float" />
           <span className="flex flex-col leading-none">
             <span className="font-display text-xl font-extrabold tracking-[-0.03em] text-white">
               Serial<span className="text-[oklch(0.82_0.14_352)]">Anime</span>

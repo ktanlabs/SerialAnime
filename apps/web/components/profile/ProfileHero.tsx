@@ -190,7 +190,12 @@ export function ProfileHero({
         </p>
 
         {stats.length > 0 ? (
-          <dl className="mt-4 grid grid-cols-3 divide-x divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface-2/50">
+          <dl
+            className={cn(
+              "mt-4 grid divide-x divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface-2/50",
+              stats.length === 2 ? "grid-cols-2" : "grid-cols-3",
+            )}
+          >
             {stats.map((stat) => (
               <div key={stat.label} className="px-2 py-2.5 text-center">
                 <dt className="sr-only">{stat.label}</dt>

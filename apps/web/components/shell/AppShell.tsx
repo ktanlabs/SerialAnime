@@ -18,7 +18,7 @@ import { QuestCelebration } from "@/components/gamification/QuestCelebration";
 import { UpdatePrompt } from "@/components/update/UpdatePrompt";
 import { authClient } from "@/lib/auth/auth-client";
 import { useHideOnScroll } from "@/lib/core/hooks";
-import { shouldHideChrome } from "@/lib/core/routes";
+import { AUTH_ROUTES, shouldHideChrome } from "@/lib/core/routes";
 import { maintenanceScopeForPath } from "@serialanime/shared";
 import { cn } from "@/lib/core/cn";
 
@@ -31,7 +31,6 @@ const POLL_INTERVAL_MS = 30_000;
 const WIDE_PAGE_PREFIXES = [
   "/topluluk",
   "/takvim",
-  "/market",
   "/gorevler",
   "/profil",
   "/bildirimler",
@@ -65,6 +64,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [unreadMessages, setUnreadMessages] = useState(0);
   const [canModerate, setCanModerate] = useState(false);
+  const [canModerateUserId, setCanModerateUserId] = useState<string | null>(null);
+  const [accountUserId, setAccountUserId] = useState<string | null>(null);
   const [account, setAccount] = useState<{
     banned: boolean;
     emailVerified: boolean;
@@ -78,62 +79,62 @@ export function AppShell({ children }: { children: ReactNode }) {
   }>({ active: false, message: null, scopes: {} });
 
   const { data: session } = authClient.useSession();
+  const sessionUserId = session?.user?.id ?? null;
+  // Oturum değiştiğinde eski kullanıcının durumu bir an bile görünmesin.
+  const visibleAccount = account && accountUserId === sessionUserId ? account : null;
+  const visibleCanModerate = canModerate && canModerateUserId === sessionUserId;
   const chromeHidden = shouldHideChrome(pathname);
   const scope = maintenanceScopeForPath(pathname);
   const lockedScope = scope && maintenance.scopes[scope.flag] ? scope : null;
+  // Bakım modu açıkken giriş/kayıt ekranları kapanmamalı: yönetici oturum açıp
+  // bakımı kapatabilsin, engellenen kullanıcı da hesabına erişebilsin.
+  const authRoute = AUTH_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));
 
-  const refreshUnread = useCallback(async () => {
+  const refreshUnread = useCallback(() => {
     if (!session) return;
-    try {
-      const response = await fetch("/api/notifications", { cache: "no-store" });
-      if (!response.ok) return;
-      const data = (await response.json()) as { unreadCount: number };
-      setUnreadNotifications(data.unreadCount);
-    } catch {
-      // Sessizce yoksay: bir sonraki yoklamada tekrar denenir.
-    }
+    fetch("/api/notifications", { cache: "no-store" })
+      .then((response) => (response.ok ? (response.json() as Promise<{ unreadCount: number }>) : Promise.reject()))
+      .then((data) => setUnreadNotifications(data.unreadCount))
+      .catch(() => undefined);
   }, [session]);
 
   useEffect(() => {
-    void refreshUnread();
-    const interval = window.setInterval(() => void refreshUnread(), POLL_INTERVAL_MS);
+    refreshUnread();
+    const interval = window.setInterval(refreshUnread, POLL_INTERVAL_MS);
     return () => window.clearInterval(interval);
   }, [refreshUnread]);
 
-  const refreshUnreadMessages = useCallback(async () => {
+  const refreshUnreadMessages = useCallback(() => {
     if (!session) return;
-    try {
-      const response = await fetch("/api/conversations", { cache: "no-store" });
-      if (!response.ok) return;
-      const data = (await response.json()) as { conversations?: { unread?: number }[] };
-      setUnreadMessages((data.conversations ?? []).reduce((total, item) => total + (item.unread ?? 0), 0));
-    } catch {
-      // Sessizce yoksay.
-    }
+    fetch("/api/conversations", { cache: "no-store" })
+      .then((response) =>
+        response.ok ? (response.json() as Promise<{ conversations?: { unread?: number }[] }>) : Promise.reject(),
+      )
+      .then((data) => setUnreadMessages((data.conversations ?? []).reduce((total, item) => total + (item.unread ?? 0), 0)))
+      .catch(() => undefined);
   }, [session]);
 
   useEffect(() => {
-    void refreshUnreadMessages();
-    const interval = window.setInterval(() => void refreshUnreadMessages(), 10_000);
+    refreshUnreadMessages();
+    const interval = window.setInterval(refreshUnreadMessages, 10_000);
     return () => window.clearInterval(interval);
   }, [refreshUnreadMessages]);
 
   useEffect(() => {
-    if (!session) {
-      setAccount(null);
-      return;
-    }
+    if (!sessionUserId) return;
     let alive = true;
     fetch("/api/account/status", { cache: "no-store" })
       .then((response) => (response.ok ? (response.json() as Promise<typeof account>) : Promise.reject()))
       .then((data) => {
-        if (alive) setAccount(data);
+        if (!alive || !data) return;
+        setAccount(data);
+        setAccountUserId(sessionUserId);
       })
       .catch(() => undefined);
     return () => {
       alive = false;
     };
-  }, [session]);
+  }, [sessionUserId]);
 
   // Bakım modu ve duyuru durumu: yönetim izni olanlar bakım ekranını görmez.
   useEffect(() => {
@@ -164,27 +165,32 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [session]);
 
   useEffect(() => {
-    if (!session) {
-      setCanModerate(false);
-      return;
-    }
+    if (!sessionUserId) return;
+    let alive = true;
     fetch("/api/me/permissions", { cache: "no-store" })
       .then((response) => (response.ok ? (response.json() as Promise<{ canModerate: boolean }>) : Promise.reject()))
-      .then((data) => setCanModerate(data.canModerate))
-      .catch(() => setCanModerate(false));
-  }, [session]);
+      .then((data) => {
+        if (!alive) return;
+        setCanModerate(data.canModerate);
+        setCanModerateUserId(sessionUserId);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [sessionUserId]);
 
-  if (account?.banned) {
+  if (visibleAccount?.banned) {
     return (
       <AccountBlockedScreen
-        reason={account.reason}
-        expiresAt={account.expiresAt}
+        reason={visibleAccount.reason}
+        expiresAt={visibleAccount.expiresAt}
         email={session?.user?.email ?? null}
       />
     );
   }
 
-  if (lockedScope || maintenance.active) {
+  if ((lockedScope || maintenance.active) && !authRoute) {
     return (
       <main className="grid min-h-dvh place-items-center bg-bg px-4">
         <MaintenanceScreen title={lockedScope?.title} message={lockedScope?.description ?? maintenance.message} />
@@ -240,7 +246,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         open={menuOpen}
         onOpenChange={setMenuOpen}
         onOpenSearch={() => setSearchOpen(true)}
-        canModerate={canModerate}
+        canModerate={visibleCanModerate}
       />
       <NotificationSheet
         open={notificationsOpen}
@@ -255,7 +261,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <OnboardingTour />
       <OnboardingGate />
       <UpdatePrompt />
-      {account && !account.emailVerified ? <EmailVerificationGate email={session?.user?.email ?? null} /> : null}
+      {visibleAccount && !visibleAccount.emailVerified ? <EmailVerificationGate email={session?.user?.email ?? null} /> : null}
     </>
   );
 }

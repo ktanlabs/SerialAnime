@@ -35,11 +35,7 @@ export function ListAddAnime({ listId, existingIds, onAdded }: ListAddAnimeProps
 
   useEffect(() => {
     const trimmed = query.trim();
-    if (trimmed.length < 2) {
-      setHits([]);
-      setSearching(false);
-      return;
-    }
+    if (trimmed.length < 2) return;
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       setSearching(true);
@@ -98,7 +94,15 @@ export function ListAddAnime({ listId, existingIds, onAdded }: ListAddAnimeProps
         autoComplete="off"
         placeholder="Anime adı yaz…"
         value={query}
-        onChange={(event) => setQuery(event.target.value)}
+        onChange={(event) => {
+          const next = event.target.value;
+          setQuery(next);
+          if (next.trim().length < 2) {
+            setHits([]);
+            setSearching(false);
+            setMessage(null);
+          }
+        }}
         className="h-11 w-full rounded-card border border-line bg-surface-2 px-3 text-base"
       />
 

@@ -62,7 +62,6 @@ export function NotificationSheet({ open, onOpenChange, onMarkedRead }: Notifica
 
   useEffect(() => {
     if (!open) return;
-    setState({ status: "loading" });
     fetch("/api/notifications", { cache: "no-store" })
       .then((response) => {
         if (!response.ok) throw new Error();

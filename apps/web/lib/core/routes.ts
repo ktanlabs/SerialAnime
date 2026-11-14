@@ -1,3 +1,5 @@
+import { FEATURES } from "@serialanime/shared";
+
 /**
  * Gezinme yapılandırması — tek kaynak.
  * Not: "Keşfet" sayfası/bölümü YOK. Trend içerik Ana Sayfa'dadır; arama üst çubuktadır.
@@ -68,7 +70,7 @@ export const MEGA_MENU_GROUPS: readonly MenuGroup[] = [
     title: "Kazan ve kişiselleştir",
     items: [
       { href: "/gorevler", label: "Görevler" },
-      { href: "/market", label: "XP Market" },
+      ...(FEATURES.xpMarket ? [{ href: "/market", label: "XP Market" }] : []),
       { href: "/davet", label: "Arkadaş Davet Et" },
       { href: "/wrapped", label: "Wrapped" },
     ],

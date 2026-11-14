@@ -17,9 +17,9 @@ const STEPS: readonly Step[] = [
   { target: "search", title: "Buradan ara", body: "Anime, bölüm ya da kullanıcı ara. Klavyeden / tuşu da arama kutusunu açar." },
   { target: "tasks", title: "Günlük görevler", body: "Her gün yeni görevler açılır; tamamlayınca XP ve Sakura kazanırsın." },
   { target: "notifications", title: "Bildirimler", body: "Beğeniler, yanıtlar, bahsetmeler ve takipler tek yerde toplanır." },
-  { target: "profile", title: "Profilin", body: "Seviye, rozet, liste ve vitrinin burada. Süsleri marketten açıp kuşanabilirsin." },
+  { target: "profile", title: "Profilin", body: "Seviye, rozet ve listelerin burada; bannerını ayarlardan seçebilirsin." },
   { target: "bottom-nav", title: "Alt menü", body: "Mobilde ana sayfa, topluluk, profil ve ayarlara tek dokunuşla geç." },
-  { target: "menu", title: "Tüm menü", body: "Katalog, takvim, market ve daha fazlası bu menüde." },
+  { target: "menu", title: "Tüm menü", body: "Katalog, takvim, topluluk ve daha fazlası bu menüde." },
 ];
 
 interface Rect {

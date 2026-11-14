@@ -6,16 +6,14 @@ import {
   CalendarDays,
   ChevronRight,
   Compass,
-  ExternalLink,
   ListVideo,
   MessageSquare,
   MessagesSquare,
-  Palette,
   Sparkles,
   Trophy,
   UserPlus,
 } from "lucide-react";
-import { LIST_VISIBILITY_LABELS, buildIdSlug, getMarketItem, monthLabelTr, wrappedWindow, type ListVisibility } from "@serialanime/shared";
+import { LIST_VISIBILITY_LABELS, buildIdSlug, monthLabelTr, wrappedWindow, type ListVisibility } from "@serialanime/shared";
 import { AccountCard } from "@/components/profile/AccountCard";
 import { ProfileHero } from "@/components/profile/ProfileHero";
 import { BadgeShelf } from "@/components/gamification/BadgeShelf";
@@ -90,26 +88,12 @@ const SHORTCUTS = [
   { href: "/bildirimler", label: "Bildirimler", hint: "Beğeni, yanıt ve takipler", icon: Bell, requiresAuth: true },
   { href: "/mesajlar", label: "Mesajlar", hint: "Uçtan uca şifreli sohbetler", icon: MessageSquare, requiresAuth: true },
   { href: "/wrapped", label: "Wrapped", hint: "Geçen ayın özeti", icon: Sparkles, requiresAuth: true },
-  { href: "/gorevler", label: "Görevler", hint: "XP ve Sakura kazan", icon: Trophy, requiresAuth: true },
-  { href: "/market", label: "Market", hint: "Çerçeve, sahne, efekt, plaket", icon: Palette, requiresAuth: true },
+  { href: "/gorevler", label: "Görevler", hint: "XP kazan, rozet topla", icon: Trophy, requiresAuth: true },
   { href: "/davet", label: "Arkadaşını davet et", hint: "İkiniz de Sakura kazanın", icon: UserPlus, requiresAuth: true },
   { href: "/anime", label: "Anime kataloğu", hint: "Tüm seriler ve bölümler", icon: Compass, requiresAuth: false },
   { href: "/takvim", label: "Yayın takvimi", hint: "Bu haftanın bölümleri", icon: CalendarDays, requiresAuth: false },
   { href: "/topluluk", label: "Topluluk", hint: "Gönderiler ve tartışmalar", icon: MessagesSquare, requiresAuth: false },
 ] as const;
-
-const SLOT_LABELS: Record<string, string> = {
-  avatar: "Fotoğraf",
-  avatar_frame: "Çerçeve",
-  profile_banner: "Banner",
-  profile_background: "Arka plan",
-  profile_effect: "Efekt",
-  profile_gradient: "Gradyan",
-  name_effect: "İsim efekti",
-  name_font: "İsim fontu",
-  profile_plaque: "Plaket",
-  animated_badge: "Rozet",
-};
 
 export default async function ProfilePage() {
   const user = await getSessionUser();
@@ -161,9 +145,6 @@ export default async function ProfilePage() {
   ];
 
   const profileStyle = styleFromEquipped(equipped);
-  const showcase = Object.entries(equipped)
-    .map(([kind, itemId]) => ({ kind, item: getMarketItem(itemId) }))
-    .filter((entry) => entry.item !== null);
 
   return (
     <div className="flex flex-col gap-4 py-4">
@@ -179,7 +160,6 @@ export default async function ProfilePage() {
           stats={[
             { value: myLists.length, label: "liste" },
             { value: balance.totalXp.toLocaleString("tr-TR"), label: "XP" },
-            { value: showcase.length, label: "süs" },
           ]}
         />
       ) : (
@@ -189,7 +169,7 @@ export default async function ProfilePage() {
           description="İzlediklerini takip et, liste oluştur, rozet topla ve toplulukla tartış."
           bullets={[
             "Kaldığın bölümden devam et, izleme geçmişin cihazlar arasında eşitlenir.",
-            "Görevleri tamamla, XP ve Sakura kazan; profiline çerçeve ve kapak ekle.",
+            "Görevleri tamamla, XP ve Sakura kazan; rozetlerini topla.",
             "Gönderi, yorum ve mesajlarla topluluğa katıl.",
           ]}
           next="/profil"
@@ -269,50 +249,6 @@ export default async function ProfilePage() {
         </div>
 
         <aside className="flex min-w-0 flex-col gap-3" aria-label="Hesap ve kısayollar">
-          {user ? (
-            <Panel className="flex flex-col gap-3">
-              <SectionHeader title="Vitrin" eyebrow="Görünüm" />
-              {showcase.length === 0 ? (
-                <p className="text-sm text-muted">
-                  Henüz süs kuşanmadın.{" "}
-                  <Link href="/market" className="font-semibold text-accent hover:underline">
-                    Markete göz at
-                  </Link>
-                </p>
-              ) : (
-                <ul className="flex flex-col gap-2">
-                  {showcase.map(({ kind, item }) => (
-                    <li key={kind} className="flex items-center justify-between gap-3 rounded-xl bg-surface-2/60 px-3 py-2">
-                      <span className="text-[0.68rem] font-semibold uppercase tracking-wider text-muted">
-                        {SLOT_LABELS[kind] ?? kind}
-                      </span>
-                      <span className="flex min-w-0 items-center gap-2 truncate text-sm font-semibold">
-                        {kind === "profile_gradient" ? (
-                          <span className="size-3.5 shrink-0 rounded-full" style={{ background: item!.value }} aria-hidden="true" />
-                        ) : null}
-                        {kind === "profile_banner" ? (
-                          <span className="size-4 shrink-0 rounded-sm bg-accent" aria-hidden="true" />
-                        ) : null}
-                        {kind === "avatar" ? (
-                          // eslint-disable-next-line @next/next/no-img-element -- 16px önizleme
-                          <img src={item!.value} alt="" className="size-4 shrink-0 rounded-full object-cover" />
-                        ) : null}
-                        <span className="truncate">{item!.title}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <Link
-                href="/ayarlar?bolum=profil"
-                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-line text-sm font-semibold text-muted transition-colors hover:border-accent/40 hover:text-accent"
-              >
-                Vitrini düzenle
-                <ExternalLink className="size-3.5" aria-hidden="true" />
-              </Link>
-            </Panel>
-          ) : null}
-
           <div className="flex flex-col gap-2">
             <p className="eyebrow px-1">Hızlı erişim</p>
             <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">

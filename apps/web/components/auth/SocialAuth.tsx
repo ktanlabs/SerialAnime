@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { KeyRound } from "lucide-react";
 import { authClient } from "@/lib/auth/auth-client";
 
@@ -25,16 +25,20 @@ function GoogleMark() {
   );
 }
 
+function subscribePasskeySupport() {
+  return () => undefined;
+}
+
+function hasPasskeySupport() {
+  return typeof window !== "undefined" && "PublicKeyCredential" in window;
+}
+
 /** "Google ile devam et" ve "Geçiş anahtarıyla giriş yap" düğmeleri. */
 export function SocialAuth({ googleEnabled, mode }: SocialAuthProps) {
   const router = useRouter();
   const [busy, setBusy] = useState<"google" | "passkey" | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [passkeySupported, setPasskeySupported] = useState(false);
-
-  useEffect(() => {
-    setPasskeySupported(typeof window !== "undefined" && "PublicKeyCredential" in window);
-  }, []);
+  const passkeySupported = useSyncExternalStore(subscribePasskeySupport, hasPasskeySupport, () => false);
 
   const showPasskey = mode === "login" && passkeySupported;
   if (!googleEnabled && !showPasskey) return null;

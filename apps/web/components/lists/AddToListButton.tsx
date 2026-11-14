@@ -19,10 +19,6 @@ interface AddToListButtonProps {
   signedIn: boolean;
 }
 
-const ERRORS: Record<string, string> = {
-  list_full: "Bu liste dolu (en fazla 500 anime).",
-  unauthorized: "Bunun için giriş yapmalısın.",
-};
 const GENERIC_ERROR = "Bir şeyler ters gitti. Lütfen tekrar dene.";
 
 /** Anime sayfasında "Listeye ekle": açılan sheet'te mevcut listeler + yeni liste oluşturma. */
@@ -35,14 +31,23 @@ export function AddToListButton({ animeId, signedIn }: AddToListButtonProps) {
 
   useEffect(() => {
     if (!open || !signedIn) return;
-    setError(null);
+    let alive = true;
     fetch(`/api/lists?animeId=${animeId}`)
       .then((response) => {
         if (!response.ok) throw new Error();
         return response.json() as Promise<{ lists: ListRow[] }>;
       })
-      .then((data) => setLists(data.lists))
-      .catch(() => setError(GENERIC_ERROR));
+      .then((data) => {
+        if (!alive) return;
+        setLists(data.lists);
+        setError(null);
+      })
+      .catch(() => {
+        if (alive) setError(GENERIC_ERROR);
+      });
+    return () => {
+      alive = false;
+    };
   }, [open, animeId, signedIn]);
 
   async function toggle(list: ListRow) {

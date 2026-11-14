@@ -1,7 +1,10 @@
+"use client";
+
+import { useState } from "react";
 import { cn } from "@/lib/core/cn";
 
 /**
- * SerialAnime markası — "SW" monogramı.
+ * SerialAnime markası — "SW" monogramı (geçici yedek).
  *
  * Beyaz harfler mürekkep bir zeminde durur; pembe saç tutamları harflerin arkasından
  * geçip yanlara dökülür, iki küçük el harflerin kenarından tutar. Amblem tek renge
@@ -86,6 +89,28 @@ export function SwMark({ className, title }: { className?: string; title?: strin
   );
 }
 
+/**
+ * Uygulamadaki marka görseli. `public/brand/logo.png` yüklendiğinde onu kullanır;
+ * dosya yoksa ya da okunamazsa yerleşik SVG monogramına düşer.
+ */
+export function BrandMark({ className, title }: { className?: string; title?: string }) {
+  const [failed, setFailed] = useState(false);
+
+  if (failed) return <SwMark className={className} title={title} />;
+
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- statik marka dosyası, boyut sınıfla sabit
+    <img
+      src="/brand/logo.png"
+      alt={title ?? ""}
+      aria-hidden={title ? undefined : true}
+      draggable={false}
+      onError={() => setFailed(true)}
+      className={cn("shrink-0 rounded-[26%] object-contain", className)}
+    />
+  );
+}
+
 /** Amblem + kelime markası. Üst çubuk ve giriş ekranları aynı kilidi kullanır. */
 export function BrandLockup({
   className,
@@ -96,7 +121,7 @@ export function BrandLockup({
 }) {
   return (
     <span className={cn("flex items-center gap-2.5", className)}>
-      <SwMark className={compact ? "size-9" : "size-10"} />
+      <BrandMark className={compact ? "size-9" : "size-10"} />
       <span className={cn("min-w-0 flex-col leading-none", compact ? "hidden min-[380px]:flex" : "flex")}>
         <span className="font-display text-[1.15rem] font-extrabold tracking-[-0.03em] text-fg">
           Serial<span className="text-sakura">Anime</span>

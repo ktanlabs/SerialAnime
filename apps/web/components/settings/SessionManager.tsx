@@ -34,27 +34,44 @@ export function SessionManager() {
   const [confirmingAll, setConfirmingAll] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const fetchSessions = useCallback(async (): Promise<SessionRow[]> => {
+    const result = await authClient.listSessions();
+    if (result.error || !result.data) throw new Error();
+    return (result.data as unknown as Record<string, unknown>[]).map((item) => ({
+      token: String(item.token),
+      userAgent: typeof item.userAgent === "string" ? item.userAgent : null,
+      createdAt: toIso(item.createdAt),
+      updatedAt: toIso(item.updatedAt ?? item.createdAt),
+    }));
+  }, []);
+
   const load = useCallback(async () => {
     try {
-      const result = await authClient.listSessions();
-      if (result.error || !result.data) throw new Error();
-      const rows = (result.data as unknown as Record<string, unknown>[]).map((item) => ({
-        token: String(item.token),
-        userAgent: typeof item.userAgent === "string" ? item.userAgent : null,
-        createdAt: toIso(item.createdAt),
-        updatedAt: toIso(item.updatedAt ?? item.createdAt),
-      }));
-      setSessions(rows);
+      setSessions(await fetchSessions());
       setError(null);
     } catch {
       setSessions(null);
       setError("Oturumlar yüklenemedi. Sayfayı yenileyip tekrar dene.");
     }
-  }, []);
+  }, [fetchSessions]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let alive = true;
+    fetchSessions()
+      .then((rows) => {
+        if (!alive) return;
+        setSessions(rows);
+        setError(null);
+      })
+      .catch(() => {
+        if (!alive) return;
+        setSessions(null);
+        setError("Oturumlar yüklenemedi. Sayfayı yenileyip tekrar dene.");
+      });
+    return () => {
+      alive = false;
+    };
+  }, [fetchSessions]);
 
   async function revoke(token: string) {
     setBusyToken(token);

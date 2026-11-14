@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { BookOpenCheck, ShieldAlert } from "lucide-react";
-import { MODERATION_ENTRY_PERMISSIONS, hasAnyPermission, hasPermission, type Permission } from "@serialanime/shared";
+import { FEATURES, MODERATION_ENTRY_PERMISSIONS, hasAnyPermission, hasPermission, type Permission } from "@serialanime/shared";
 import { AdminNav, type AdminNavItem } from "@/components/admin/AdminNav";
 import { ButtonLink, EmptyState, PageHeader } from "@/components/ui/kit";
 import { getPermissionsForUser } from "@/lib/auth/rbac";
@@ -55,7 +55,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     can("catalog.edit") || can("flags.edit") || can("blog.publish") || can("releases.publish")
       ? { href: "/moderasyon/icerik", label: "İçerik & katalog", icon: "content" }
       : null,
-    can("xp.configure") ? { href: "/moderasyon/ekonomi", label: "Ekonomi & market", icon: "economy" } : null,
+    can("xp.configure") && FEATURES.xpMarket ? { href: "/moderasyon/ekonomi", label: "Ekonomi & market", icon: "economy" } : null,
     { href: "/moderasyon/kayitlar", label: "Denetim günlüğü", icon: "audit" },
   ] as Array<AdminNavItem | null>).filter((item): item is AdminNavItem => item !== null);
 

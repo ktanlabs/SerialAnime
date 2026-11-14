@@ -1,4 +1,5 @@
-import { Wrench } from "lucide-react";
+import Link from "next/link";
+import { LogIn, Wrench } from "lucide-react";
 
 interface MaintenanceScreenProps {
   title?: string;
@@ -22,6 +23,13 @@ export function MaintenanceScreen({ title = "Bakımdayız", message }: Maintenan
       <p className="max-w-md text-sm leading-relaxed text-muted sm:text-base">
         {message?.trim() || "Kısa bir bakım çalışması yapıyoruz. Çok yakında yeniden buradayız."}
       </p>
+      <Link
+        href="/giris"
+        className="mt-1 inline-flex h-10 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm font-semibold text-fg transition-colors hover:border-accent/40 hover:text-accent"
+      >
+        <LogIn className="size-4" aria-hidden="true" />
+        Yönetici girişi
+      </Link>
     </section>
   );
 }

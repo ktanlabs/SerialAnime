@@ -16,7 +16,7 @@ import { WrappedVisibilityToggle } from "@/components/settings/WrappedVisibility
 import { PlayerSettings } from "@/components/settings/PlayerSettings";
 import { SafeModeSetting } from "@/components/settings/SafeModeSetting";
 import { AvatarPicker } from "@/components/profile/AvatarPicker";
-import { ProfileCustomizer } from "@/components/profile/ProfileCustomizer";
+import { ProfileBasics } from "@/components/profile/ProfileBasics";
 import { SettingsNav, type SettingsSectionMeta } from "@/components/settings/SettingsNav";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { PrivacyToggle } from "@/components/social/PrivacyToggle";
@@ -27,8 +27,8 @@ import { DEFAULT_NOTIFICATION_PREFERENCES } from "@/lib/core/notification-prefs"
 import { listPendingFollowRequests } from "@/lib/community/social";
 import { getSessionUser } from "@/lib/auth/viewer";
 import { db, eq, schema } from "@serialanime/db";
-import { getBalance, getEquippedItems, listOwnedItems } from "@/lib/engagement/gamification";
-import { buildEquippables } from "@/lib/profile/styles";
+import { getEquippedItems } from "@/lib/engagement/gamification";
+import { BANNER_EQUIP_KIND, bannerFromEquipped } from "@/lib/profile/banners";
 import { cn } from "@/lib/core/cn";
 
 export const metadata: Metadata = { title: "Ayarlar" };
@@ -101,11 +101,9 @@ export default async function SettingsPage({ searchParams }: PageProps) {
       ])
     : [[], FALLBACK_SETTINGS, null];
 
-  const [equipped, ownedItems, balance, bioRow] = user
+  const [equipped, bioRow]: [Record<string, string>, { bio: string | null }[]] = user
     ? await Promise.all([
         getEquippedItems(user.id).catch(() => ({})),
-        listOwnedItems(user.id).catch(() => new Set<string>()),
-        getBalance(user.id).catch(() => ({ credits: 0, totalXp: 0 })),
         db
           .select({ bio: schema.user.bio })
           .from(schema.user)
@@ -113,16 +111,16 @@ export default async function SettingsPage({ searchParams }: PageProps) {
           .limit(1)
           .catch(() => []),
       ])
-    : [{}, new Set<string>(), { credits: 0, totalXp: 0 }, []];
+    : [{}, []];
 
-  const equippables = buildEquippables(ownedItems, equipped);
   const currentBio = bioRow[0]?.bio ?? null;
+  const bannerKey = bannerFromEquipped(equipped[BANNER_EQUIP_KIND]).key;
   const malStatus = mal ? MAL_STATUS_MESSAGES[mal] : undefined;
 
   const sections: SettingsSectionMeta[] = [
     ...(user
       ? [
-          { id: "profil", label: "Profil", hint: "Avatar, durum ve vitrin", icon: "user" as const, group: "Hesap" },
+          { id: "profil", label: "Profil", hint: "Avatar, banner ve durum", icon: "user" as const, group: "Hesap" },
           { id: "guvenlik", label: "Güvenlik", hint: "E-posta, şifre, oturumlar", icon: "lock" as const, group: "Hesap" },
           { id: "baglantilar", label: "Bağlantılar", hint: "MyAnimeList eşitlemesi", icon: "link" as const, group: "Hesap" },
         ]
@@ -148,7 +146,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
           id="profil"
           icon={UserRound}
           title="Profil görünümü"
-          description="Avatarını seç, kısa bir durum cümlesi yaz; marketten açtığın çerçeve, kapak ve isim efektlerini kuşan."
+          description="Avatarını ve bannerını seç, kısa bir durum cümlesi yaz."
         >
           <div className="flex flex-col gap-8">
             <details className="group/avatar rounded-xl border border-line bg-surface">
@@ -174,8 +172,8 @@ export default async function SettingsPage({ searchParams }: PageProps) {
               </div>
             </details>
             <div className="border-t border-line pt-6">
-              <SubHeading>Vitrin ve durum</SubHeading>
-              <ProfileCustomizer initialBio={currentBio} equippables={equippables} credits={balance.credits} />
+              <SubHeading>Banner ve durum</SubHeading>
+              <ProfileBasics initialBio={currentBio} bannerKey={bannerKey} />
             </div>
           </div>
         </Section>

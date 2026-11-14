@@ -23,19 +23,25 @@ export function ReportQueue() {
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  async function load() {
-    try {
-      const response = await fetch("/api/admin/reports?status=pending", { cache: "no-store" });
-      if (!response.ok) throw new Error();
-      const data = (await response.json()) as { reports: ReportItem[] };
-      setItems(data.reports);
-    } catch {
-      setError("Raporlar yüklenemedi.");
-    }
+  async function fetchReports(): Promise<ReportItem[]> {
+    const response = await fetch("/api/admin/reports?status=pending", { cache: "no-store" });
+    if (!response.ok) throw new Error();
+    const data = (await response.json()) as { reports: ReportItem[] };
+    return data.reports;
   }
 
   useEffect(() => {
-    void load();
+    let alive = true;
+    fetchReports()
+      .then((rows) => {
+        if (alive) setItems(rows);
+      })
+      .catch(() => {
+        if (alive) setError("Raporlar yüklenemedi.");
+      });
+    return () => {
+      alive = false;
+    };
   }, []);
 
   async function resolve(id: string, action: "dismiss" | "remove_content") {

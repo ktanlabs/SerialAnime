@@ -53,7 +53,8 @@ export function UpdatePrompt() {
   }, []);
 
   useEffect(() => {
-    void checkForUpdate();
+    // İlk kontrolü bir sonraki göreve bırak: effect gövdesinde doğrudan durum güncellemeyiz.
+    const initial = window.setTimeout(() => void checkForUpdate(), 0);
     const interval = window.setInterval(() => void checkForUpdate(), CHECK_INTERVAL_MS);
     const onVisibility = () => {
       if (document.visibilityState === "visible") void checkForUpdate();
@@ -73,6 +74,7 @@ export function UpdatePrompt() {
     window.addEventListener("unhandledrejection", onRejection);
 
     return () => {
+      window.clearTimeout(initial);
       window.clearInterval(interval);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener(CHECK_EVENT, checkForUpdate);

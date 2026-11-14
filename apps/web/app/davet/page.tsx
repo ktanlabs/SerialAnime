@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 const STEPS = [
   { icon: Share2, title: "Bağlantını paylaş", text: "Davet bağlantını arkadaşınla paylaş — mesaj, story ya da doğrudan." },
   { icon: UserPlus, title: "Arkadaşın katılsın", text: "Bağlantıyla gelen arkadaşın hesabını oluşturduğunda bağlantı sayılır." },
-  { icon: Gift, title: "İkiniz de kazanın", text: "Ödüller anında hesabına işlenir; kredileri markette harcayabilirsin." },
+  { icon: Gift, title: "İkiniz de kazanın", text: "Ödüller anında hesabına işlenir; Sakura bakiyende birikir." },
 ] as const;
 
 export default async function InvitePage() {
@@ -32,7 +32,7 @@ export default async function InvitePage() {
           bullets={[
             "Kişisel davet bağlantın hesabına bağlı olarak üretilir.",
             "Arkadaşın bağlantıyla kaydolduğunda kredi anında işlenir.",
-            "Kredileri markette çerçeve, kapak ve isim efektine harcarsın.",
+            "Kazandığın Sakura hesabında birikir; etkinlik ödüllerinde kullanılır.",
           ]}
           next="/davet"
         />

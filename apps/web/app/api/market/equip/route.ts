@@ -1,4 +1,4 @@
-import { MARKET_ITEM_KINDS, getMarketItem } from "@serialanime/shared";
+import { FEATURES, MARKET_ITEM_KINDS, getMarketItem } from "@serialanime/shared";
 import { db, eq, schema } from "@serialanime/db";
 import { equipItem, listOwnedItems } from "@/lib/engagement/gamification";
 import { jsonError, jsonOk, readJsonObject } from "@/lib/core/http";
@@ -8,6 +8,8 @@ export const dynamic = "force-dynamic";
 
 /** `{ itemId: string | null }` — null, o türdeki öğeyi çıkarır (varsayılana döner). */
 export async function POST(request: Request) {
+  if (!FEATURES.cosmetics) return jsonError("not_found", 404);
+
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return jsonError("unauthorized", 401);
 

@@ -1,15 +1,28 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { Shield } from "lucide-react";
 import { Switch } from "@/components/ui/Switch";
 
 const COOKIE = "sa_safe_mode";
+const listeners = new Set<() => void>();
 
-function initialState(): boolean {
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function readSafeMode(): boolean {
   if (typeof document === "undefined") return false;
   return document.cookie.split("; ").some((part) => part === `${COOKIE}=1`);
+}
+
+function writeSafeMode(next: boolean) {
+  document.cookie = `${COOKIE}=${next ? "1" : "0"}; path=/; max-age=31536000; samesite=lax`;
+  for (const listener of listeners) listener();
 }
 
 /**
@@ -18,15 +31,10 @@ function initialState(): boolean {
  */
 export function SafeModeSetting() {
   const router = useRouter();
-  const [enabled, setEnabled] = useState(false);
-
-  useEffect(() => {
-    setEnabled(initialState());
-  }, []);
+  const enabled = useSyncExternalStore(subscribe, readSafeMode, () => false);
 
   function toggle(next: boolean) {
-    setEnabled(next);
-    document.cookie = `${COOKIE}=${next ? "1" : "0"}; path=/; max-age=31536000; samesite=lax`;
+    writeSafeMode(next);
     router.refresh();
   }
 

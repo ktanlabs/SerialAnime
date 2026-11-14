@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { KeyRound } from "lucide-react";
 import { authClient } from "@/lib/auth/auth-client";
 
@@ -10,34 +10,54 @@ interface PasskeyRow {
   createdAt: string | null;
 }
 
+function subscribePasskeySupport() {
+  return () => undefined;
+}
+
+function hasPasskeySupport() {
+  return typeof window !== "undefined" && "PublicKeyCredential" in window;
+}
+
 /** Geçiş anahtarları (parmak izi / yüz tanıma / cihaz PIN'i): ekle, listele, sil. Şifresiz ve oltalamaya dayanıklı giriş sağlar. */
 export function PasskeyManager() {
   const [passkeys, setPasskeys] = useState<PasskeyRow[] | null>(null);
-  const [supported, setSupported] = useState(true);
+  // Sunucuda çoğu tarayıcıyı varsay: desteklemeyen tarayıcı hidrasyondan sonra uyarıya döner.
+  const supported = useSyncExternalStore(subscribePasskeySupport, hasPasskeySupport, () => true);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<{ tone: "success" | "danger"; text: string } | null>(null);
 
+  const fetchPasskeys = useCallback(async (): Promise<PasskeyRow[]> => {
+    const result = await authClient.passkey.listUserPasskeys();
+    if (result.error || !result.data) throw new Error();
+    return (result.data as unknown as Record<string, unknown>[]).map((item) => ({
+      id: String(item.id),
+      name: typeof item.name === "string" && item.name !== "" ? item.name : "Geçiş anahtarı",
+      createdAt: item.createdAt ? new Date(String(item.createdAt)).toISOString() : null,
+    }));
+  }, []);
+
   const load = useCallback(async () => {
     try {
-      const result = await authClient.passkey.listUserPasskeys();
-      if (result.error || !result.data) throw new Error();
-      setPasskeys(
-        (result.data as unknown as Record<string, unknown>[]).map((item) => ({
-          id: String(item.id),
-          name: typeof item.name === "string" && item.name !== "" ? item.name : "Geçiş anahtarı",
-          createdAt: item.createdAt ? new Date(String(item.createdAt)).toISOString() : null,
-        })),
-      );
+      setPasskeys(await fetchPasskeys());
     } catch {
       setPasskeys([]);
     }
-  }, []);
+  }, [fetchPasskeys]);
 
   useEffect(() => {
-    setSupported(typeof window !== "undefined" && "PublicKeyCredential" in window);
-    void load();
-  }, [load]);
+    let alive = true;
+    fetchPasskeys()
+      .then((rows) => {
+        if (alive) setPasskeys(rows);
+      })
+      .catch(() => {
+        if (alive) setPasskeys([]);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [fetchPasskeys]);
 
   async function add() {
     setBusy("add");

@@ -122,7 +122,7 @@ export function AvatarPicker({ initialImage }: AvatarPickerProps) {
 
       {filtered.length === 0 ? (
         <p className="rounded-xl border border-dashed border-line px-3 py-6 text-center text-sm text-muted">
-          "{query}" için avatar bulunamadı. Farklı bir isim dene.
+          &quot;{query}&quot; için avatar bulunamadı. Farklı bir isim dene.
         </p>
       ) : (
       <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6">

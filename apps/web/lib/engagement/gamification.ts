@@ -6,7 +6,6 @@ import {
   QUEST_DEFINITIONS,
   QUEST_KINDS,
   advanceQuestProgress,
-  badgesForEvent,
   getMarketItem,
   levelFromXp,
   periodKeyFor,

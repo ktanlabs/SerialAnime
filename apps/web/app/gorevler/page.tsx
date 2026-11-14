@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { ShoppingBag, Trophy } from "lucide-react";
+import { Trophy } from "lucide-react";
 import { QuestList } from "@/components/gamification/QuestList";
-import { ButtonLink, PageHeader } from "@/components/ui/kit";
+import { PageHeader } from "@/components/ui/kit";
 import { SignedOutCard } from "@/components/ui/SignedOutCard";
 import { getSessionUser } from "@/lib/auth/viewer";
 
@@ -16,14 +16,7 @@ export default async function QuestsPage() {
       <PageHeader
         eyebrow="Kazan"
         title="Görevler"
-        description="Günlük, haftalık ve sezonluk görevleri tamamla; XP ile Sakura biriktir."
-        actions={
-          user ? (
-            <ButtonLink href="/market" variant="secondary" size="sm" icon={ShoppingBag}>
-              Market
-            </ButtonLink>
-          ) : undefined
-        }
+        description="Günlük, haftalık ve sezonluk görevleri tamamla; XP ve Sakura biriktir."
       />
 
       {!user ? (
@@ -34,7 +27,7 @@ export default async function QuestsPage() {
           bullets={[
             "Bölüm izle, yorum yap, liste oluştur — her biri XP ve Sakura kazandırır.",
             "Günlük görevler her gün, haftalık görevler pazartesi yenilenir.",
-            "Kazandığın Sakura ile marketten çerçeve, kapak ve isim efekti açabilirsin.",
+            "Seviye atladıkça rozet açılır; rozetler profilde ve gönderilerinde görünür.",
           ]}
           next="/gorevler"
         />

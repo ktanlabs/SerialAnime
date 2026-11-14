@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FEATURES } from "@serialanime/shared";
 import { CalendarDays, ListVideo, ShoppingBag, Sparkles, Trophy } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -14,7 +15,7 @@ const LINKS: readonly { href: string; label: string; icon: LucideIcon }[] = [
 export function QuickLinks() {
   return (
     <nav aria-label="Kısayollar" className="rail -mx-4 px-4 sm:-mx-5 sm:px-5">
-      {LINKS.map((link) => (
+      {LINKS.filter((link) => FEATURES.xpMarket || link.href !== "/market").map((link) => (
         <Link
           key={link.href}
           href={link.href}

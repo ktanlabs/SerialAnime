@@ -17,20 +17,39 @@ export function E2eeDevices({ userId }: { userId: string }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const fetchDevices = useCallback(async (): Promise<DeviceRow[]> => {
+    const response = await fetch("/api/e2ee/devices", { cache: "no-store" });
+    if (!response.ok) throw new Error();
+    return ((await response.json()) as { devices: DeviceRow[] }).devices;
+  }, []);
+
   const load = useCallback(async () => {
     try {
-      const response = await fetch("/api/e2ee/devices", { cache: "no-store" });
-      if (!response.ok) throw new Error();
-      setDevices(((await response.json()) as { devices: DeviceRow[] }).devices);
+      setDevices(await fetchDevices());
     } catch {
       setError("Cihazlar yüklenemedi.");
     }
     setThisDevice(await currentDeviceId(userId).catch(() => null));
-  }, [userId]);
+  }, [fetchDevices, userId]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let alive = true;
+    fetchDevices()
+      .then((rows) => {
+        if (alive) setDevices(rows);
+      })
+      .catch(() => {
+        if (alive) setError("Cihazlar yüklenemedi.");
+      });
+    currentDeviceId(userId)
+      .then((id) => {
+        if (alive) setThisDevice(id);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [fetchDevices, userId]);
 
   async function remove(deviceId: string) {
     setBusy(deviceId);

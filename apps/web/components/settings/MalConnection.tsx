@@ -101,12 +101,11 @@ export function MalConnection({ initialLink }: MalConnectionProps) {
   return (
     <div>
       <p className="text-sm text-muted">Puanlarını ve listeni MyAnimeList ile bağla.</p>
-      <a
-        href="/api/integrations/mal/start"
-        className="mt-3 inline-flex h-10 items-center rounded-full bg-surface-2 px-5 text-sm font-semibold"
-      >
-        MyAnimeList&apos;i Bağla
-      </a>
+      <form action="/api/integrations/mal/start" method="get" className="mt-3">
+        <button type="submit" className="inline-flex h-10 items-center rounded-full bg-surface-2 px-5 text-sm font-semibold">
+          MyAnimeList&apos;i Bağla
+        </button>
+      </form>
       {error ? (
         <p role="alert" className="mt-2 text-sm text-danger">
           {error}
