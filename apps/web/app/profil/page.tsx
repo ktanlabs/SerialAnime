@@ -91,7 +91,7 @@ const SHORTCUTS = [
   { href: "/mesajlar", label: "Mesajlar", hint: "Uçtan uca şifreli sohbetler", icon: MessageSquare, requiresAuth: true },
   { href: "/wrapped", label: "Wrapped", hint: "Geçen ayın özeti", icon: Sparkles, requiresAuth: true },
   { href: "/gorevler", label: "Görevler", hint: "XP ve Sakura kazan", icon: Trophy, requiresAuth: true },
-  { href: "/market", label: "Market", hint: "Çerçeve, kapak, isim efekti", icon: Palette, requiresAuth: true },
+  { href: "/market", label: "Market", hint: "Çerçeve, sahne, efekt, plaket", icon: Palette, requiresAuth: true },
   { href: "/davet", label: "Arkadaşını davet et", hint: "İkiniz de Sakura kazanın", icon: UserPlus, requiresAuth: true },
   { href: "/anime", label: "Anime kataloğu", hint: "Tüm seriler ve bölümler", icon: Compass, requiresAuth: false },
   { href: "/takvim", label: "Yayın takvimi", hint: "Bu haftanın bölümleri", icon: CalendarDays, requiresAuth: false },
@@ -102,8 +102,13 @@ const SLOT_LABELS: Record<string, string> = {
   avatar: "Fotoğraf",
   avatar_frame: "Çerçeve",
   profile_banner: "Banner",
+  profile_background: "Arka plan",
+  profile_effect: "Efekt",
   profile_gradient: "Gradyan",
   name_effect: "İsim efekti",
+  name_font: "İsim fontu",
+  profile_plaque: "Plaket",
+  animated_badge: "Rozet",
 };
 
 export default async function ProfilePage() {

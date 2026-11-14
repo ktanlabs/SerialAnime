@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Figtree } from "next/font/google";
+import { Bebas_Neue, Bricolage_Grotesque, Caveat, Figtree } from "next/font/google";
 import { AppShell } from "@/components/shell/AppShell";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { IS_PRODUCTION_DEPLOY, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/core/site";
@@ -20,6 +20,10 @@ const sans = Figtree({
   variable: "--font-figtree",
   display: "swap",
 });
+
+// Market isim fontları: yalnızca kullanıcı ilgili öğeyi kuşandığında devreye girer.
+const bebas = Bebas_Neue({ subsets: ["latin", "latin-ext"], weight: "400", variable: "--font-bebas", display: "swap" });
+const caveat = Caveat({ subsets: ["latin", "latin-ext"], variable: "--font-caveat", display: "swap" });
 
 const DEFAULT_TITLE = `${SITE_NAME} — anime günlüğün ve topluluğun`;
 
@@ -52,8 +56,8 @@ export const viewport: Viewport = {
   // NOT: maximumScale / userScalable KASITLI olarak yok — pinch-zoom erişilebilirlik için açık kalır.
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f8f9fb" },
-    { media: "(prefers-color-scheme: dark)", color: "#12151a" },
+    { media: "(prefers-color-scheme: light)", color: "#fbf7f8" },
+    { media: "(prefers-color-scheme: dark)", color: "#141018" },
   ],
 };
 
@@ -64,7 +68,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {/* Tema özniteliğini next-themes ilk boyamadan önce yazar; görünüm tercihleri de aynı anda uygulanır. */}
         <script dangerouslySetInnerHTML={{ __html: APPEARANCE_INIT_SCRIPT }} />
       </head>
-      <body className={`${display.variable} ${sans.variable} font-sans antialiased`}>
+      <body className={`${display.variable} ${sans.variable} ${bebas.variable} ${caveat.variable} font-sans antialiased`}>
         <ThemeProvider>
           <RouteProgress />
           <AppShell>{children}</AppShell>

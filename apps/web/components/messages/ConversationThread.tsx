@@ -11,7 +11,9 @@ import { cn } from "@/lib/core/cn";
 import {
   computeSafetyNumber,
   decryptMessages,
+  describeE2eeError,
   ensureDevice,
+  E2eeError,
   isE2eeSupported,
   sendEncrypted,
   type DecryptedMessage,
@@ -117,11 +119,7 @@ export function ConversationThread({ conversationId, userId }: { conversationId:
           .then((code) => alive && setSafety(code))
           .catch(() => undefined);
       } catch (cause) {
-        setFatal(
-          (cause as Error).message === "too_many_devices"
-            ? "Çok fazla cihazın var. Ayarlar'dan eskilerini kaldır."
-            : "Şifreleme hazırlanamadı. Sayfayı yenile.",
-        );
+        setFatal(describeE2eeError(cause));
       }
     }
     void start();
@@ -150,7 +148,11 @@ export function ConversationThread({ conversationId, userId }: { conversationId:
       await pull();
       draftRef.current?.focus();
     } catch (cause) {
-      setError(SEND_ERRORS[(cause as Error).message] ?? "Mesaj gönderilemedi. Tekrar dene.");
+      setError(
+        cause instanceof E2eeError
+          ? describeE2eeError(cause)
+          : SEND_ERRORS[(cause as Error).message] ?? "Mesaj gönderilemedi. Tekrar dene.",
+      );
     } finally {
       setSending(false);
     }

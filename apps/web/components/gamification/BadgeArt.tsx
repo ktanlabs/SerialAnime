@@ -4,11 +4,71 @@ import { useId } from "react";
 import type { BadgeRarity, BadgeSymbol } from "@serialanime/shared";
 import { cn } from "@/lib/core/cn";
 
-const PALETTES: Record<BadgeRarity, { from: string; via: string; to: string; glow: string; line: string }> = {
-  common: { from: "#8fb7c9", via: "#4c7f97", to: "#294a5e", glow: "#9fd8ef", line: "#d7f1ff" },
-  rare: { from: "#7cc7ff", via: "#3f7ae0", to: "#213a86", glow: "#6fc8ff", line: "#d5edff" },
-  epic: { from: "#d7a7ff", via: "#8b5cf6", to: "#43217a", glow: "#c084fc", line: "#f0dcff" },
-  legendary: { from: "#ffe08a", via: "#f59e0b", to: "#7c2d12", glow: "#ffd166", line: "#fff5d1" },
+/**
+ * Rozet madalyonları.
+ *
+ * Her nadirlik farklı bir gövde silueti kullanır (disk → kalkan → altıgen → defne tacı),
+ * her sembolün de kendi vurgu rengi vardır. Böylece rozetler 40 px'te bile birbirinden
+ * ayrılır; süsleme yerine biçim ve renk konuşur.
+ */
+const RARITY: Record<
+  BadgeRarity,
+  { from: string; via: string; to: string; line: string; rim: string; plate: string; glow: string }
+> = {
+  common: {
+    from: "#B9C6CE",
+    via: "#7C8F9B",
+    to: "#475A66",
+    line: "#E9F2F6",
+    rim: "#D6E2E8",
+    plate: "#22303A",
+    glow: "#9FC4D6",
+  },
+  rare: {
+    from: "#8FD8EA",
+    via: "#3E93B8",
+    to: "#1E4F6B",
+    line: "#DFF6FF",
+    rim: "#A9E4F4",
+    plate: "#12303F",
+    glow: "#5FC8E8",
+  },
+  epic: {
+    from: "#F3A7C4",
+    via: "#C2517F",
+    to: "#68213F",
+    line: "#FFE1EC",
+    rim: "#F7BBD1",
+    plate: "#3A1124",
+    glow: "#F27BA8",
+  },
+  legendary: {
+    from: "#FFE49A",
+    via: "#D9A032",
+    to: "#7A4C10",
+    line: "#FFF6D6",
+    rim: "#FFD97A",
+    plate: "#3A2606",
+    glow: "#FFC94D",
+  },
+};
+
+/** Sembolün kendi vurgu rengi: aynı nadirlikteki rozetler bile farklı okunur. */
+const SYMBOL_ACCENT: Record<BadgeSymbol, string> = {
+  spark: "#FFE9A8",
+  heart: "#FFB3CC",
+  quill: "#D7E4F2",
+  star: "#FFD37A",
+  moon: "#C9D6FF",
+  book: "#E8D9C0",
+  wave: "#9FE8E0",
+  bolt: "#FFE066",
+  flame: "#FFB37A",
+  crown: "#FFDF8A",
+  sakura: "#FFC2DA",
+  eye: "#B9F0E4",
+  compass: "#BFE3FF",
+  ribbon: "#F6B7C9",
 };
 
 /** Her rozetin merkezindeki özgün amblem (24x24 kutuya ortalanmış çizimler). */
@@ -40,15 +100,13 @@ interface BadgeArtProps {
   title?: string;
 }
 
-/**
- * Rozet madalyonu: katmanlı yıldız gövde, iç halka ve rozete özel amblem.
- * Düz ikon yerine her kademenin kendi renk paleti ve ışıması vardır.
- */
 export function BadgeArt({ symbol, rarity, earned = true, size = 56, className, title }: BadgeArtProps) {
   const rawId = useId();
   const id = rawId.replace(/[^a-zA-Z0-9_-]/g, "");
-  const palette = PALETTES[rarity];
-  const gradientId = `badge-grad-${id}`;
+  const palette = RARITY[rarity];
+  const accent = SYMBOL_ACCENT[symbol];
+  const gradientId = `badge-metal-${id}`;
+  const shadeId = `badge-shade-${id}`;
   const glowId = `badge-glow-${id}`;
   const symbolPath = SYMBOL_PATHS[symbol];
 
@@ -60,66 +118,137 @@ export function BadgeArt({ symbol, rarity, earned = true, size = 56, className, 
       role={title ? "img" : undefined}
       aria-hidden={title ? undefined : true}
       aria-label={title}
-      className={cn("shrink-0", !earned && "opacity-40 saturate-0", className)}
+      className={cn("shrink-0", !earned && "opacity-35 saturate-0", className)}
     >
       <defs>
-        <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={gradientId} x1="0.1" y1="0" x2="0.9" y2="1">
           <stop offset="0%" stopColor={palette.from} />
-          <stop offset="52%" stopColor={palette.via} />
+          <stop offset="46%" stopColor={palette.via} />
           <stop offset="100%" stopColor={palette.to} />
         </linearGradient>
-        <radialGradient id={glowId} cx="50%" cy="42%" r="58%">
-          <stop offset="0%" stopColor={palette.glow} stopOpacity="0.85" />
+        <radialGradient id={shadeId} cx="38%" cy="28%" r="76%">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.34" />
+          <stop offset="55%" stopColor="#000000" stopOpacity="0" />
+          <stop offset="100%" stopColor="#000000" stopOpacity="0.38" />
+        </radialGradient>
+        <radialGradient id={glowId} cx="50%" cy="46%" r="55%">
+          <stop offset="0%" stopColor={palette.glow} stopOpacity="0.5" />
           <stop offset="100%" stopColor={palette.glow} stopOpacity="0" />
         </radialGradient>
       </defs>
 
-      {earned ? <circle cx="32" cy="32" r="30" fill={`url(#${glowId})`} /> : null}
+      {earned ? <circle cx="32" cy="32" r="31" fill={`url(#${glowId})`} /> : null}
 
-      {/* Sekiz köşeli dış yıldız */}
-      <path
-        d="M32 2l5.2 10.3L48 8.4l-3.4 11.1L56 24l-10.3 5.2L50.3 40l-11.1-3.4L32 47.4l-5.2-10.8L15.7 40l3.4-10.8L8 24l11.3-4.5L15.9 8.4l10.8 3.9L32 2z"
-        fill={`url(#${gradientId})`}
-        opacity="0.55"
-      />
+      {/* Gövde: nadirliğe göre siluet */}
+      {rarity === "common" ? (
+        <g>
+          <circle cx="32" cy="32" r="26.5" fill={`url(#${gradientId})`} stroke={palette.rim} strokeWidth="1.6" />
+          <circle cx="32" cy="32" r="21.5" fill="none" stroke={palette.line} strokeOpacity="0.55" strokeWidth="1" />
+        </g>
+      ) : null}
 
-      {/* Altıgen madalyon gövdesi */}
-      <path
-        d="M32 5.5l20.8 12v29L32 58.5l-20.8-12v-29L32 5.5z"
-        fill={`url(#${gradientId})`}
-        stroke={palette.line}
-        strokeWidth="1.4"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M32 10.5l16.4 9.5v23L32 52.5l-16.4-9.5v-23L32 10.5z"
-        fill="rgba(9, 12, 22, 0.42)"
-        stroke={palette.line}
-        strokeOpacity="0.45"
-        strokeWidth="0.9"
-        strokeLinejoin="round"
-      />
+      {rarity === "rare" ? (
+        <g>
+          <path
+            d="M32 4l22 7v19c0 13-10 23-22 29C20 53 10 43 10 30V11z"
+            fill={`url(#${gradientId})`}
+            stroke={palette.rim}
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M32 9l17 5.4V30c0 10.4-7.6 18.8-17 24-9.4-5.2-17-13.6-17-24V14.4z"
+            fill="none"
+            stroke={palette.line}
+            strokeOpacity="0.4"
+            strokeWidth="1"
+          />
+        </g>
+      ) : null}
 
-      {/* İç halka ve süs noktaları */}
-      <circle cx="32" cy="31" r="15.2" fill="rgba(9, 12, 22, 0.35)" stroke={palette.line} strokeOpacity="0.7" strokeWidth="0.9" />
-      <circle cx="32" cy="6.5" r="1.4" fill={palette.line} />
-      <circle cx="32" cy="55.5" r="1.4" fill={palette.line} />
-      <circle cx="7.5" cy="19.8" r="1.1" fill={palette.line} opacity="0.8" />
-      <circle cx="56.5" cy="19.8" r="1.1" fill={palette.line} opacity="0.8" />
-      <circle cx="7.5" cy="44.2" r="1.1" fill={palette.line} opacity="0.8" />
-      <circle cx="56.5" cy="44.2" r="1.1" fill={palette.line} opacity="0.8" />
+      {rarity === "epic" ? (
+        <g>
+          <path
+            d="M32 3l24 14.5v27L32 59 8 44.5v-27z"
+            fill={`url(#${gradientId})`}
+            stroke={palette.rim}
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+          <path d="M32 8l19.5 11.8v22.4L32 54 12.5 42.2V19.8z" fill="none" stroke={palette.line} strokeOpacity="0.4" />
+          <g stroke={palette.line} strokeOpacity="0.6" strokeWidth="1.2" strokeLinecap="round">
+            <path d="M10 24l-6 2M54 24l6 2M10 40l-6 2M54 40l6 2" />
+          </g>
+        </g>
+      ) : null}
 
-      {/* Amblem */}
-      <g transform="translate(20 19)">
+      {rarity === "legendary" ? (
+        <g>
+          <circle cx="32" cy="32" r="25" fill={`url(#${gradientId})`} stroke={palette.rim} strokeWidth="1.8" />
+          <circle cx="32" cy="32" r="20.4" fill="none" stroke={palette.line} strokeOpacity="0.5" />
+          {/* Defne yaprakları */}
+          <g fill={palette.line} opacity="0.8">
+            {[0, 1, 2, 3, 4].map((index) => (
+              <ellipse
+                key={`ll-${index}`}
+                cx={10 + index * 1.9}
+                cy={42 - index * 6}
+                rx="3.4"
+                ry="1.7"
+                transform={`rotate(${-55 + index * 14} ${10 + index * 1.9} ${42 - index * 6})`}
+              />
+            ))}
+            {[0, 1, 2, 3, 4].map((index) => (
+              <ellipse
+                key={`lr-${index}`}
+                cx={54 - index * 1.9}
+                cy={42 - index * 6}
+                rx="3.4"
+                ry="1.7"
+                transform={`rotate(${55 - index * 14} ${54 - index * 1.9} ${42 - index * 6})`}
+              />
+            ))}
+          </g>
+          <path d="M32 1.8l2.5 5.2 5.7.8-4.1 4 1 5.7L32 14.8l-5.1 2.7 1-5.7-4.1-4 5.7-.8z" fill={palette.line} />
+        </g>
+      ) : null}
+
+      <g fill={`url(#${shadeId})`}>
+        {rarity === "common" ? <circle cx="32" cy="32" r="26.5" /> : null}
+        {rarity === "rare" ? <path d="M32 4l22 7v19c0 13-10 23-22 29C20 53 10 43 10 30V11z" /> : null}
+        {rarity === "epic" ? <path d="M32 3l24 14.5v27L32 59 8 44.5v-27z" /> : null}
+        {rarity === "legendary" ? <circle cx="32" cy="32" r="25" /> : null}
+      </g>
+
+      {/* Gövde üzerindeki kadran çizgileri: madalya hissi */}
+      <g stroke={palette.line} strokeOpacity="0.35" strokeWidth="0.8">
+        {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => (
+          <path
+            key={angle}
+            d="M32 7.6v3.2"
+            transform={`rotate(${angle} 32 32)`}
+            strokeLinecap="round"
+          />
+        ))}
+      </g>
+
+      {/* Sembol plakası — vurgu rengi sembole göre değişir */}
+      <circle cx="32" cy="33" r="14.6" fill={palette.plate} fillOpacity="0.86" stroke={accent} strokeOpacity="0.5" strokeWidth="1" />
+      <g transform="translate(20 21)">
         {STROKE_SYMBOLS.has(symbol) ? (
-          <path d={symbolPath} fill="none" stroke={palette.line} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+          <path d={symbolPath} fill="none" stroke={accent} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         ) : (
-          <path d={symbolPath} fill={palette.line} stroke={palette.to} strokeWidth="0.7" strokeLinejoin="round" />
+          <path d={symbolPath} fill={accent} stroke={palette.plate} strokeWidth="0.5" strokeLinejoin="round" />
         )}
       </g>
 
+      {/* Alt şerit: nadirlikte üç çentik */}
       {rarity === "legendary" ? (
-        <path d="M32 3l2.6 5.2 5.7.8-4.1 4 1 5.7L32 16l-5.2 2.7 1-5.7-4.1-4 5.7-.8L32 3z" fill={palette.line} opacity="0.55" />
+        <g fill={palette.line}>
+          <circle cx="26" cy="52.4" r="1.2" />
+          <circle cx="32" cy="53" r="1.4" />
+          <circle cx="38" cy="52.4" r="1.2" />
+        </g>
       ) : null}
     </svg>
   );

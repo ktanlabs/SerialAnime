@@ -3,16 +3,22 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Check, Loader2, Lock, Save, ShoppingBag, Sparkles } from "lucide-react";
-import { MARKET_ITEM_KIND_LABELS, type MarketItemKind } from "@serialanime/shared";
-import { bannerClass, frameClass, type EquippableItem } from "@/lib/profile/styles";
+import { MARKET_ITEM_KIND_LABELS, MARKET_RARITY_LABELS, type MarketItemKind, type MarketRarity } from "@serialanime/shared";
+import { BadgeFlair, ProfilePlaque } from "@/components/profile/AvatarFrame";
+import { backgroundClass, bannerClass, frameClass, nameFontClass, type EquippableItem } from "@/lib/profile/styles";
 import { cn } from "@/lib/core/cn";
 
 const SECTIONS: { kind: MarketItemKind; title: string; hint: string }[] = [
-  { kind: "avatar", title: "Profil fotoğrafı", hint: "Marketten açtığın karakter fotoğrafını kuşan." },
-  { kind: "avatar_frame", title: "Avatar çerçevesi", hint: "Profil resminin etrafında canlı bir hâle." },
+  { kind: "avatar", title: "Karakter fotoğrafı", hint: "Marketten açtığın karakter fotoğrafını kuşan." },
+  { kind: "avatar_frame", title: "Karakter çerçevesi", hint: "Avatarının etrafında canlı bir süs." },
   { kind: "profile_banner", title: "Profil bannerı", hint: "Profil üst kısmında hareket eden kapak." },
+  { kind: "profile_background", title: "Profil arka planı", hint: "Banner yokken görünen sahne." },
+  { kind: "profile_effect", title: "Profil efekti", hint: "Kapak üzerinde süzülen parçacıklar." },
+  { kind: "name_effect", title: "İsim efekti", hint: "Kullanıcı adının renk ve ışık görünümü." },
+  { kind: "name_font", title: "İsim fontu", hint: "Kullanıcı adının tipografisi." },
+  { kind: "profile_plaque", title: "Profil plaketi", hint: "İsminin altında duran rütbe mührü." },
+  { kind: "animated_badge", title: "Animasyonlu rozet", hint: "İsminin yanında duran küçük amblem." },
   { kind: "profile_gradient", title: "Profil gradyanı", hint: "Banner yokken görünen renk geçişi." },
-  { kind: "name_effect", title: "İsim efekti", hint: "Kullanıcı adının görünümü." },
 ];
 
 interface ProfileCustomizerProps {
@@ -179,8 +185,22 @@ export function ProfileCustomizer({ initialBio, equippables, credits }: ProfileC
                       <span className={cn("size-3.5 rounded-full bg-surface-2", frameClass(item.value))} aria-hidden="true" />
                     ) : null}
                     {section.kind === "name_effect" ? <Sparkles className="size-3.5" aria-hidden="true" /> : null}
+                    {section.kind === "profile_background" ? (
+                      <span className={cn("size-4 rounded-sm", backgroundClass(item.value))} aria-hidden="true" />
+                    ) : null}
+                    {section.kind === "profile_effect" ? <Sparkles className="size-3.5" aria-hidden="true" /> : null}
+                    {section.kind === "name_font" ? (
+                      <span className={cn("text-[0.7rem]", nameFontClass(item.value))}>Aa</span>
+                    ) : null}
+                    {section.kind === "profile_plaque" ? (
+                      <ProfilePlaque value={item.value} title={item.title} />
+                    ) : null}
+                    {section.kind === "animated_badge" ? <BadgeFlair value={item.value} className="size-3.5" /> : null}
                     {item.title}
                     {item.equipped ? <Check className="size-3.5" aria-hidden="true" /> : null}
+                    <span className="sr-only">
+                      {MARKET_RARITY_LABELS[item.rarity as MarketRarity] ?? ""}
+                    </span>
                   </button>
                 ))}
               </div>

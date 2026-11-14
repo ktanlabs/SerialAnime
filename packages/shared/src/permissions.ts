@@ -74,4 +74,6 @@ export const MODERATION_ENTRY_PERMISSIONS: readonly Permission[] = [
   "users.ban",
   "roles.manage",
   "dmca.review",
+  // Ekonomi yöneticisi de panele girebilmeli; bölümün kendi sayfası izni ayrıca zorlar.
+  "xp.configure",
 ];

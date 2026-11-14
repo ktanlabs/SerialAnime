@@ -10,9 +10,9 @@ interface BadgeItem extends BadgeDefinition {
 }
 
 const RARITY_TEXT: Record<BadgeRarity, string> = {
-  common: "text-sky-600 dark:text-sky-300",
-  rare: "text-blue-600 dark:text-blue-300",
-  epic: "text-violet-600 dark:text-violet-300",
+  common: "text-slate-500 dark:text-slate-300",
+  rare: "text-teal-600 dark:text-teal-300",
+  epic: "text-rose-600 dark:text-rose-300",
   legendary: "text-amber-600 dark:text-amber-300",
 };
 

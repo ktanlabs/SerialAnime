@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { BadgeCheck, CalendarDays, ExternalLink, Lock, PenLine, Sparkles } from "lucide-react";
 import { cn } from "@/lib/core/cn";
 import type { ProfileStyle } from "@/lib/profile/styles";
+import { AvatarFrame, BadgeFlair, ProfilePlaque } from "@/components/profile/AvatarFrame";
 
 interface ProfileStat {
   value: ReactNode;
@@ -55,18 +56,19 @@ export function ProfileHero({
       className="overflow-hidden rounded-[var(--radius-sheet)] border border-line bg-surface shadow-card"
     >
       <div
-        className={cn("relative h-40 overflow-hidden sm:h-56", style.bannerClass)}
+        className={cn("relative h-40 overflow-hidden sm:h-56", style.bannerClass || style.backgroundClass)}
         style={
-          !style.bannerClass
+          !style.bannerClass && !style.backgroundClass
             ? style.cover
               ? { background: style.cover }
               : undefined
             : undefined
         }
       >
-        {!style.bannerClass && !style.cover ? (
+        {!style.bannerClass && !style.backgroundClass && !style.cover ? (
           <div className="accent-gradient absolute inset-0 opacity-95" aria-hidden="true" />
         ) : null}
+        {style.effectClass ? <span aria-hidden="true" className={cn("pointer-events-none absolute inset-0 overflow-hidden", style.effectClass)} /> : null}
         <span
           className="absolute inset-0 opacity-50 mix-blend-soft-light"
           style={{
@@ -84,18 +86,21 @@ export function ProfileHero({
 
       <div className="px-4 pb-5 sm:px-6 sm:pb-7">
         <div className="-mt-14 flex flex-wrap items-end gap-x-4 gap-y-3 sm:-mt-20">
-          <span
-            className={cn(
-              "relative grid size-24 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-surface bg-surface-2 font-display text-3xl font-bold text-accent shadow-card sm:size-32",
-              style.frameClass,
-            )}
-          >
-            {avatar ? (
-              // eslint-disable-next-line @next/next/no-img-element -- avatar boyutu sabit
-              <img src={avatar} alt="" className="size-full object-cover" />
-            ) : (
-              <span className="accent-gradient grid size-full place-items-center text-accent-fg">{initial}</span>
-            )}
+          <span className="relative shrink-0">
+            <AvatarFrame value={style.frameValue ?? ""} />
+            <span
+              className={cn(
+                "relative grid size-24 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-surface bg-surface-2 font-display text-3xl font-bold text-accent shadow-card sm:size-32",
+                style.frameClass,
+              )}
+            >
+              {avatar ? (
+                // eslint-disable-next-line @next/next/no-img-element -- avatar boyutu sabit
+                <img src={avatar} alt="" className="size-full object-cover" />
+              ) : (
+                <span className="accent-gradient grid size-full place-items-center text-accent-fg">{initial}</span>
+              )}
+            </span>
           </span>
 
           <div className="min-w-0 flex-1 pb-1">
@@ -104,10 +109,12 @@ export function ProfileHero({
                 className={cn(
                   "min-w-0 max-w-full break-words font-display text-[1.65rem] font-bold leading-tight tracking-[-0.03em] sm:text-[2.1rem]",
                   style.nameClass,
+                  style.nameFontClass,
                 )}
               >
                 {name}
               </h1>
+              {style.flair ? <BadgeFlair value={style.flair} className="mb-0.5" /> : null}
               {roleLabel ? (
                 <span
                   className={cn(
@@ -128,6 +135,9 @@ export function ProfileHero({
                   Gizli
                 </span>
               ) : null}
+            </div>
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-muted">
+              {style.plaque ? <ProfilePlaque value={style.plaque.value} title={style.plaque.title} /> : null}
             </div>
             <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
               <span className="truncate">@{handle}</span>

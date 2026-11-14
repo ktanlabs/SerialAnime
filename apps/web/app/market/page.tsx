@@ -16,7 +16,7 @@ export default async function MarketPage() {
       <PageHeader
         eyebrow="Kazan ve kuşan"
         title="Sakura Market"
-        description="Görevlerden kazandığın Sakura ile avatar çerçevesi, profil kapağı ve isim efekti aç; hemen kuşan."
+        description="Görevlerden kazandığın Sakura ile karakter çerçevesi, profil sahnesi, efekt, isim stili ve rütbe plaketi aç; hemen kuşan."
         actions={
           user ? (
             <>
@@ -36,7 +36,7 @@ export default async function MarketPage() {
           title="Market için giriş yap"
           description="Sakura bakiyen hesabına bağlıdır. Giriş yaptıktan sonra ürünleri açıp hemen kuşanabilirsin."
           bullets={[
-            "Avatar çerçeveleri, profil kapakları ve isim efektleri.",
+            "Karakter çerçeveleri, profil sahneleri, efektler ve isim stilleri.",
             "Görevleri tamamlayarak her gün Sakura kazan.",
             "Açtığın süsler profilde ve gönderilerinde görünür.",
           ]}

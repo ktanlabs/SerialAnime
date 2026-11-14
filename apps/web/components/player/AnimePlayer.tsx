@@ -1404,7 +1404,7 @@ export function AnimePlayer({
           showControls();
         }}
       >
-        <div className="group/bar relative mb-1.5 h-1 w-full rounded-full bg-white/20 transition-[height] duration-150 hover:h-1.5 sm:mb-2">
+        <div className="group/bar relative mb-2 h-1.5 w-full rounded-full bg-white/20 transition-[height] duration-150 hover:h-2 sm:mb-2 sm:h-1">
           <div className="absolute inset-y-0 left-0 rounded-full bg-white/35" style={{ width: `${bufferedPercent}%` }} />
           <div className="absolute inset-y-0 left-0 rounded-full bg-accent" style={{ width: `${progress}%` }} />
           <span
@@ -1421,7 +1421,7 @@ export function AnimePlayer({
             onChange={(event) => seekTo(Number(event.target.value))}
             aria-label="İlerleme"
             aria-valuetext={`${formatTime(currentTime)} / ${formatTime(duration)}`}
-            className="absolute inset-x-0 -top-2 z-10 h-5 w-full cursor-pointer appearance-none bg-transparent opacity-0"
+            className="absolute inset-x-0 -top-3.5 z-10 h-8 w-full cursor-pointer touch-none appearance-none bg-transparent opacity-0 sm:-top-2 sm:h-5"
           />
         </div>
 

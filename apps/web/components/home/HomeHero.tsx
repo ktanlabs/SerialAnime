@@ -89,7 +89,7 @@ export function HomeHero({ items, greeting }: HeroSpotlightProps) {
         />
 
         <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <div className="flex min-h-[26rem] flex-col justify-between gap-8 p-5 sm:min-h-[29rem] sm:p-8 lg:min-h-[32rem] lg:p-10">
+          <div className="flex min-h-[23rem] flex-col justify-between gap-6 p-4 sm:min-h-[29rem] sm:gap-8 sm:p-8 lg:min-h-[32rem] lg:p-10">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="inline-flex items-center gap-2 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-white/65">
                 <span className="relative flex size-2">
@@ -125,7 +125,7 @@ export function HomeHero({ items, greeting }: HeroSpotlightProps) {
             </div>
 
             <div className="max-w-2xl">
-              <h1 className="font-display text-[2.35rem] font-bold leading-[0.98] tracking-[-0.035em] text-white sm:text-[3.2rem] lg:text-[3.75rem]">
+              <h1 className="text-balance break-words font-display text-[2rem] font-bold leading-[1.02] tracking-[-0.035em] text-white sm:text-[3.2rem] sm:leading-[0.98] lg:text-[3.75rem]">
                 {active.title}
               </h1>
 
@@ -150,7 +150,7 @@ export function HomeHero({ items, greeting }: HeroSpotlightProps) {
                 </p>
               ) : null}
 
-              <div className="mt-7 flex flex-wrap items-center gap-2.5">
+              <div className="mt-5 flex flex-wrap items-center gap-2.5 sm:mt-7">
                 <Link
                   href={`/anime/${active.slug}`}
                   className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-black shadow-float transition-transform active:scale-[0.98]"

@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ListVideo, Play, Users } from "lucide-react";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { BrandLockup, SwMark } from "@/components/brand/BrandMark";
 import { cn } from "@/lib/core/cn";
 
 interface AuthCardProps {
@@ -82,15 +83,16 @@ export function AuthCard({ title, subtitle, children, footer, artwork = [] }: Au
           <div className="absolute inset-0 opacity-[0.14] [background-image:linear-gradient(to_right,white_1px,transparent_1px),linear-gradient(to_bottom,white_1px,transparent_1px)] [background-size:44px_44px]" />
         </div>
 
-        <Link
-          href="/"
-          className="inline-flex w-fit items-center gap-2.5 text-[var(--accent-fg)]"
-          aria-label="SerialAnime ana sayfa"
-        >
-          <span className="grid size-10 place-items-center rounded-xl bg-white/20 backdrop-blur-sm">
-            <Play className="size-5 fill-current" aria-hidden="true" />
+        <Link href="/" className="inline-flex w-fit items-center gap-3" aria-label="SerialAnime ana sayfa">
+          <SwMark className="size-11 shadow-float" />
+          <span className="flex flex-col leading-none">
+            <span className="font-display text-xl font-extrabold tracking-[-0.03em] text-white">
+              Serial<span className="text-[oklch(0.82_0.14_352)]">Anime</span>
+            </span>
+            <span className="mt-1 text-[0.56rem] font-bold uppercase tracking-[0.24em] text-white/55">
+              Anime günlüğü
+            </span>
           </span>
-          <span className="font-display text-xl font-bold tracking-tight">SerialAnime</span>
         </Link>
 
         <div className="max-w-lg text-[var(--accent-fg)]">
@@ -144,11 +146,8 @@ export function AuthCard({ title, subtitle, children, footer, artwork = [] }: Au
           aria-hidden="true"
         />
         <div className="flex items-center justify-between">
-          <Link href="/" className="inline-flex items-center gap-2 lg:invisible" aria-label="SerialAnime ana sayfa">
-            <span className="accent-gradient grid size-9 place-items-center rounded-xl">
-              <Play className="size-4 fill-[var(--accent-fg)] text-[var(--accent-fg)]" aria-hidden="true" />
-            </span>
-            <span className="font-display text-lg font-bold tracking-tight">SerialAnime</span>
+          <Link href="/" className="inline-flex lg:invisible" aria-label="SerialAnime ana sayfa">
+            <BrandLockup compact />
           </Link>
           <ThemeToggle />
         </div>

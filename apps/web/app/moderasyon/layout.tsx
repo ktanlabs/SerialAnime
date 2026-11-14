@@ -55,6 +55,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     can("catalog.edit") || can("flags.edit") || can("blog.publish") || can("releases.publish")
       ? { href: "/moderasyon/icerik", label: "İçerik & katalog", icon: "content" }
       : null,
+    can("xp.configure") ? { href: "/moderasyon/ekonomi", label: "Ekonomi & market", icon: "economy" } : null,
     { href: "/moderasyon/kayitlar", label: "Denetim günlüğü", icon: "audit" },
   ] as Array<AdminNavItem | null>).filter((item): item is AdminNavItem => item !== null);
 

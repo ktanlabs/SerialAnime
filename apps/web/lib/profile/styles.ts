@@ -29,6 +29,16 @@ const FRAME_CLASSES: Record<string, string> = {
   solar_flare: "ring-2 ring-orange-400 frame-anim-solar",
   frost_crown: "ring-2 ring-sky-200 frame-anim-frost",
   neon_heart: "ring-2 ring-fuchsia-500 frame-anim-neon-heart",
+  // Yeni nesil çerçeveler: asıl süs SVG ile çizilir, bu sınıf geri düşüş halkasıdır.
+  matcha_glow: "ring-2 ring-emerald-300/80",
+  kintsugi: "ring-2 ring-amber-300/80",
+  ink_brush: "ring-2 ring-neutral-500/80",
+  oni: "ring-2 ring-red-400/80",
+  butterfly: "ring-2 ring-violet-300/80",
+  sakura_crown: "ring-2 ring-pink-300/80",
+  shinigami: "ring-2 ring-purple-300/70",
+  kitsune_fire: "ring-2 ring-orange-400/80",
+  titan_verdict: "ring-2 ring-amber-500/80",
 };
 
 const BANNER_CLASSES: Record<string, string> = {
@@ -42,6 +52,19 @@ const BANNER_CLASSES: Record<string, string> = {
   neon_district: "banner-neon-district",
   petal_sea: "banner-petal-sea",
   aurora_peak: "banner-aurora-peak",
+  banner_crimson_dusk: "banner-crimson-dusk",
+  banner_ink_wash: "banner-ink-wash",
+  banner_neon_shrine: "banner-neon-shrine",
+  banner_sakura_night: "banner-sakura-night",
+};
+
+const BACKGROUND_CLASSES: Record<string, string> = {
+  pbg_petal_drift: "pbg-petal-drift",
+  pbg_winter_lake: "pbg-winter-lake",
+  pbg_dusk_shrine: "pbg-dusk-shrine",
+  pbg_ink_forest: "pbg-ink-forest",
+  pbg_neon_alley: "pbg-neon-alley",
+  pbg_blood_moon: "pbg-blood-moon",
 };
 
 const NAME_EFFECT_CLASSES: Record<string, string> = {
@@ -52,6 +75,16 @@ const NAME_EFFECT_CLASSES: Record<string, string> = {
   gold_leaf: "name-anim-gold",
   neon_pulse: "name-anim-neon",
   ink_bleed: "name-anim-ink",
+  name_ember: "name-ember",
+  name_frost: "name-frost",
+  name_rose: "name-rose",
+  name_chrome: "name-chrome",
+};
+
+const NAME_FONT_CLASSES: Record<string, string> = {
+  mono: "name-font-mono",
+  condensed: "name-font-condensed",
+  hand: "name-font-hand",
 };
 
 /** Market önizlemelerinde tek bir değerin sınıfını almak için. */
@@ -63,8 +96,16 @@ export function nameEffectClass(value: string): string {
   return NAME_EFFECT_CLASSES[value] ?? "text-fg";
 }
 
+export function nameFontClass(value: string | null | undefined): string {
+  return value ? (NAME_FONT_CLASSES[value] ?? "") : "";
+}
+
 export function bannerClass(value: string): string {
   return BANNER_CLASSES[value] ?? "";
+}
+
+export function backgroundClass(value: string): string {
+  return BACKGROUND_CLASSES[value] ?? "";
 }
 
 /** Sunucudan gelen `equipped_items` kaydını görsel sınıflara çevirir. */
@@ -73,25 +114,51 @@ export interface ProfileStyle {
   cover: string | null;
   /** Hareketli banner sınıfı; varsa kapağın üstünde çizilir. */
   bannerClass: string;
+  /** Marketten kuşanılmış profil arka planı sınıfı. */
+  backgroundClass: string;
+  /** Profil efekti katmanının sınıfı. */
+  effectClass: string;
   /** Marketten kuşanılmış avatar yolu. */
   avatar: string | null;
   frameClass: string;
+  frameValue: string | null;
   nameClass: string;
+  nameFontClass: string;
+  /** Rütbe plaketi: görünen ad ve ton. */
+  plaque: { title: string; value: string } | null;
+  /** İsim yanındaki animasyonlu amblem değeri. */
+  flair: string | null;
 }
 
 export function styleFromEquipped(equipped: Record<string, string>): ProfileStyle {
-  const frame = equipped.avatar_frame ? getMarketItem(equipped.avatar_frame) : null;
-  const banner = equipped.profile_banner ? getMarketItem(equipped.profile_banner) : null;
-  const gradient = equipped.profile_gradient ? getMarketItem(equipped.profile_gradient) : null;
-  const nameEffect = equipped.name_effect ? getMarketItem(equipped.name_effect) : null;
-  const avatar = equipped.avatar ? getMarketItem(equipped.avatar) : null;
+  const itemOf = (kind: MarketItemKind) => {
+    const id = equipped[kind];
+    return id ? getMarketItem(id) : null;
+  };
+
+  const frame = itemOf("avatar_frame");
+  const banner = itemOf("profile_banner");
+  const background = itemOf("profile_background");
+  const effect = itemOf("profile_effect");
+  const gradient = itemOf("profile_gradient");
+  const nameEffect = itemOf("name_effect");
+  const nameFont = itemOf("name_font");
+  const plaque = itemOf("profile_plaque");
+  const flair = itemOf("animated_badge");
+  const avatar = itemOf("avatar");
 
   return {
     cover: gradient?.kind === "profile_gradient" ? gradient.value : null,
     bannerClass: banner?.kind === "profile_banner" ? bannerClass(banner.value) : "",
+    backgroundClass: background?.kind === "profile_background" ? backgroundClass(background.value) : "",
+    effectClass: effect?.kind === "profile_effect" ? effect.value.replace(/_/g, "-") : "",
     avatar: avatar?.kind === "avatar" ? avatar.value : null,
     frameClass: frame ? (FRAME_CLASSES[frame.value] ?? "") : "",
+    frameValue: frame?.value ?? null,
     nameClass: nameEffect ? (NAME_EFFECT_CLASSES[nameEffect.value] ?? "") : "text-fg",
+    nameFontClass: nameFont?.kind === "name_font" ? nameFontClass(nameFont.value) : "",
+    plaque: plaque?.kind === "profile_plaque" ? { title: plaque.title, value: plaque.value } : null,
+    flair: flair?.kind === "animated_badge" ? flair.value : null,
   };
 }
 
@@ -100,6 +167,7 @@ export interface EquippableItem {
   kind: MarketItemKind;
   title: string;
   value: string;
+  rarity: string;
   owned: boolean;
   equipped: boolean;
 }
@@ -111,6 +179,7 @@ export function buildEquippables(owned: Set<string>, equipped: Record<string, st
     kind: item.kind,
     title: item.title,
     value: item.value,
+    rarity: item.rarity,
     owned: owned.has(item.id),
     equipped: equipped[item.kind] === item.id,
   }));

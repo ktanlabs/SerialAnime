@@ -4,7 +4,7 @@ export type BadgeRarity = (typeof BADGE_RARITIES)[number];
 export const BADGE_RARITY_LABELS: Record<BadgeRarity, string> = {
   common: "Yaygın",
   rare: "Nadir",
-  epic: "Efsanevi",
+  epic: "Destansı",
   legendary: "Mitik",
 };
 

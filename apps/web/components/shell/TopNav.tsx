@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell, Menu, MessageCircle, Search, Sparkles } from "lucide-react";
 import { IconButton } from "@/components/ui/IconButton";
+import { BrandLockup } from "@/components/brand/BrandMark";
 import { cn } from "@/lib/core/cn";
 
 export interface TopNavUser {
@@ -51,23 +52,6 @@ function withCount(label: string, count: number): string {
   return count > 0 ? `${label}, ${count} okunmamış` : label;
 }
 
-function Wordmark() {
-  return (
-    <span className="flex items-center gap-2.5">
-      <span className="accent-gradient grid size-9 place-items-center rounded-[0.7rem] shadow-card">
-        <svg viewBox="0 0 32 32" className="size-6" aria-hidden="true">
-          <path
-            d="M8 9.5A2.5 2.5 0 0 1 10.5 7h11A2.5 2.5 0 0 1 24 9.5v8a2.5 2.5 0 0 1-2.5 2.5H15l-4.5 4v-4h0A2.5 2.5 0 0 1 8 17.5z"
-            fill="var(--accent-fg)"
-          />
-          <path d="M14 11.2v5.6l4.6-2.8z" fill="var(--accent)" />
-        </svg>
-      </span>
-      <span className="font-display text-[1.15rem] font-bold tracking-tight">SerialAnime</span>
-    </span>
-  );
-}
-
 /**
  * Üst çubuk: mobilde kompakt (logo + arama + bildirim + avatar), masaüstünde cam yüzeyli
  * gezinme bağlantılarıyla. Aşağı kaydırınca gizlenir, yukarı kaydırınca geri gelir.
@@ -97,7 +81,7 @@ export function TopNav({
           aria-label="SerialAnime ana sayfa"
           className="flex shrink-0 items-center rounded-xl py-1 pr-1"
         >
-          <Wordmark />
+          <BrandLockup compact />
         </Link>
 
         <nav aria-label="Ana gezinme" className="ml-4 hidden items-center gap-1 md:flex">

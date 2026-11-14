@@ -6,7 +6,7 @@ import { ChevronRight, Inbox, Trash2 } from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/kit";
 import { RowListSkeleton } from "@/components/ui/skeleton";
-import { ensureDevice, isE2eeSupported } from "@/lib/community/e2ee/client";
+import { describeE2eeError, ensureDevice, isE2eeSupported } from "@/lib/community/e2ee/client";
 
 interface Conversation {
   id: string;
@@ -35,6 +35,8 @@ export function MessagesInbox({ userId }: { userId: string }) {
     () => true,
   );
   const [error, setError] = useState<string | null>(null);
+  const [keyError, setKeyError] = useState<string | null>(null);
+  const [keyAttempt, setKeyAttempt] = useState(0);
   const [target, setTarget] = useState<Conversation | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -51,23 +53,25 @@ export function MessagesInbox({ userId }: { userId: string }) {
 
   useEffect(() => {
     if (!supported) return;
-    ensureDevice(userId).catch((cause: unknown) => {
-      setError(
-        (cause as Error).message === "too_many_devices"
-          ? "Çok fazla cihazın var. Ayarlar → Şifreli mesaj cihazları bölümünden eskilerini kaldır."
-          : "Şifreleme anahtarı hazırlanamadı.",
-      );
-    });
+    let alive = true;
+    ensureDevice(userId)
+      .then(() => {
+        if (alive) setKeyError(null);
+      })
+      .catch((cause: unknown) => {
+        if (alive) setKeyError(describeE2eeError(cause));
+      });
     // İlk yükleme ilk boyamadan SONRA başlar: liste zaten iskeletle çizildi, veri beklerken arayüz donmaz.
     const kickoff = window.setTimeout(() => void load(), 0);
     const timer = setInterval(() => {
       if (document.visibilityState === "visible") void load();
     }, 8_000);
     return () => {
+      alive = false;
       window.clearTimeout(kickoff);
       clearInterval(timer);
     };
-  }, [userId, load, supported]);
+  }, [userId, load, supported, keyAttempt]);
 
   async function remove() {
     if (!target) return;
@@ -105,6 +109,22 @@ export function MessagesInbox({ userId }: { userId: string }) {
           düğmesini kullan; sohbet doğrudan <span className="whitespace-nowrap font-mono text-xs">/mesajlar/@kullanıcı</span> adresinde açılır.
         </p>
       </div>
+
+      {keyError ? (
+        <div role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[var(--radius-card)] border border-danger/40 bg-danger/10 px-3.5 py-3 text-sm text-danger">
+          <p className="min-w-0 flex-1">{keyError}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setKeyError(null);
+              setKeyAttempt((value) => value + 1);
+            }}
+            className="h-8 shrink-0 rounded-full border border-danger/40 px-3 text-xs font-semibold transition-colors hover:bg-danger/10"
+          >
+            Tekrar dene
+          </button>
+        </div>
+      ) : null}
 
       {error ? (
         <p role="alert" className="text-sm text-danger">

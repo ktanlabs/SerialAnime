@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FileClock, Gauge, LayoutGrid, ShieldAlert, Users } from "lucide-react";
+import { Coins, FileClock, Gauge, LayoutGrid, ShieldAlert, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/core/cn";
 
@@ -10,13 +10,14 @@ import { cn } from "@/lib/core/cn";
  * Bölüm simgeleri ada göre çözülür: simge bileşeni sunucudan istemciye prop olarak
  * geçirilemediği için (serileştirilemez) yalnızca anahtar taşınır.
  */
-export type AdminNavIcon = "overview" | "reports" | "users" | "content" | "audit";
+export type AdminNavIcon = "overview" | "reports" | "users" | "content" | "economy" | "audit";
 
 const ICONS: Record<AdminNavIcon, LucideIcon> = {
   overview: Gauge,
   reports: ShieldAlert,
   users: Users,
   content: LayoutGrid,
+  economy: Coins,
   audit: FileClock,
 };
 

@@ -57,8 +57,10 @@ export interface Appearance {
 }
 
 export const DEFAULT_APPEARANCE: Appearance = {
-  accent: "ramune",
-  hue: 232,
+  // Marka rengi sakura pembesi: varsayılan görünüm mor-mavi degradeye değil,
+  // mürekkep zemin + pembe vurguya dayanır.
+  accent: "sakura",
+  hue: 355,
   radius: "soft",
   fontSize: "normal",
   motion: "full",
@@ -151,4 +153,4 @@ export function applyAppearance(next: Appearance): void {
  */
 export const APPEARANCE_INIT_SCRIPT = `(function(){try{var r=document.documentElement;var raw=localStorage.getItem(${JSON.stringify(
   APPEARANCE_STORAGE_KEY,
-)});var a={accent:"ramune",hue:215,radius:"soft",fontSize:"normal",motion:"full",glow:true};if(raw){var p=JSON.parse(raw);for(var k in a){if(p[k]!==undefined)a[k]=p[k]}}var hue={ramune:215,sakura:355,mikan:60,matcha:150,lavanta:292,mercan:28,altin:85,gok:250}[a.accent];if(hue===undefined)hue=Number(a.hue)||215;r.dataset.accent=a.accent;r.dataset.radius=a.radius;r.dataset.font=a.fontSize;r.dataset.motion=a.motion;r.dataset.glow=a.glow?"on":"off";r.style.setProperty("--accent-h",String(hue))}catch(e){}})();`;
+)});var a={accent:"sakura",hue:355,radius:"soft",fontSize:"normal",motion:"full",glow:true};if(raw){var p=JSON.parse(raw);for(var k in a){if(p[k]!==undefined)a[k]=p[k]}}var hue={ramune:215,sakura:355,mikan:60,matcha:150,lavanta:292,mercan:28,altin:85,gok:250}[a.accent];if(hue===undefined)hue=Number(a.hue)||355;r.dataset.accent=a.accent;r.dataset.radius=a.radius;r.dataset.font=a.fontSize;r.dataset.motion=a.motion;r.dataset.glow=a.glow?"on":"off";r.style.setProperty("--accent-h",String(hue))}catch(e){}})();`;
