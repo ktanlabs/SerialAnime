@@ -33,7 +33,7 @@ export interface MarketItemDefinition {
  * Market kataloğu (Modül 9/10). Kod içinde sabit — DB'de yalnızca SATIN ALMA kaydı tutulur.
  * Yeni öğe eklemek bir dağıtımdır; canlı düzenleme Faz 7'de admin panelinden gelecek.
  */
-export const MARKET_ITEMS: readonly MarketItemDefinition[] = [
+const LEGACY_MARKET_ITEMS: readonly MarketItemDefinition[] = [
   {
     id: "frame_sakura",
     kind: "avatar_frame",
@@ -354,8 +354,179 @@ export const MARKET_ITEMS: readonly MarketItemDefinition[] = [
   },
 ];
 
+/**
+ * Güncel market kataloğu. Eski katalog yalnızca sahiplik/kuşanma kayıtları çözülebilsin diye
+ * `LEGACY_MARKET_ITEMS` altında tutulur; satışta görünmez.
+ */
+export const MARKET_ITEMS: readonly MarketItemDefinition[] = [
+  /* ---- Premium animasyonlu çerçeveler ---- */
+  {
+    id: "frame_celestial",
+    kind: "avatar_frame",
+    title: "Göksel Taç",
+    description: "Altın yörüngelerde dönen, yıldız tozuyla çevrili prestij çerçevesi.",
+    priceCredits: 640,
+    value: "celestial",
+  },
+  {
+    id: "frame_void_bloom",
+    kind: "avatar_frame",
+    title: "Boşluk Çiçeği",
+    description: "Karanlığın içinden açan mor bir enerji halkası.",
+    priceCredits: 580,
+    value: "void_bloom",
+  },
+  {
+    id: "frame_prism_cycle",
+    kind: "avatar_frame",
+    title: "Prizma Döngüsü",
+    description: "Tüm renk tayfını yumuşakça döndüren, cam gibi parlak bir çerçeve.",
+    priceCredits: 520,
+    value: "prism_cycle",
+  },
+  {
+    id: "frame_sakura_storm",
+    kind: "avatar_frame",
+    title: "Sakura Fırtınası",
+    description: "Pembe taç yaprakların savrulduğu romantik bir hâle.",
+    priceCredits: 460,
+    value: "sakura_storm",
+  },
+  {
+    id: "frame_abyss_current",
+    kind: "avatar_frame",
+    title: "Derin Akıntı",
+    description: "Lacivert ve turkuazın nefes alan dalgaları.",
+    priceCredits: 480,
+    value: "abyss_current",
+  },
+  {
+    id: "frame_solar_flare",
+    kind: "avatar_frame",
+    title: "Güneş Patlaması",
+    description: "Kor hâlinde yanıp sönen turuncu bir güç halkası.",
+    priceCredits: 500,
+    value: "solar_flare",
+},
+  {
+    id: "frame_frost_crown",
+    kind: "avatar_frame",
+    title: "Buz Tacı",
+    description: "Kırılan buz kristallerinin soğuk mavi parıltısı.",
+    priceCredits: 440,
+    value: "frost_crown",
+  },
+  {
+    id: "frame_neon_heart",
+    kind: "avatar_frame",
+    title: "Neon Kalp",
+    description: "Pembe-mavi neonun nabız gibi attığı cesur bir çerçeve.",
+    priceCredits: 430,
+    value: "neon_heart",
+  },
+
+  /* ---- Sahne gibi akan profil kapakları ---- */
+  {
+    id: "banner_moonlit_torii",
+    kind: "profile_banner",
+    title: "Mehtaplı Torii",
+    description: "Ay ışığında süzülen sis ve kızıl torii kapısı hissi.",
+    priceCredits: 420,
+    value: "moonlit_torii",
+  },
+  {
+    id: "banner_neon_district",
+    kind: "profile_banner",
+    title: "Neon Mahalle",
+    description: "Yağmurlu gecede akan neon tabelalar ve yansımalar.",
+    priceCredits: 400,
+    value: "neon_district",
+  },
+  {
+    id: "banner_petal_sea",
+    kind: "profile_banner",
+    title: "Yaprak Denizi",
+    description: "Ufka doğru savrulan pembe taç yapraklarından bir dalga.",
+    priceCredits: 380,
+    value: "petal_sea",
+  },
+  {
+    id: "banner_aurora_peak",
+    kind: "profile_banner",
+    title: "Kutup Zirvesi",
+    description: "Karlı dağların üzerinde yeşil-mor aurora perdesi.",
+    priceCredits: 450,
+    value: "aurora_peak",
+  },
+
+  /* ---- Işıltılı isim efektleri ---- */
+  {
+    id: "name_aurora_shine",
+    kind: "name_effect",
+    title: "Aurora Işıltısı",
+    description: "İsminin üzerinden yeşil-mor bir ışık dalgası geçer.",
+    priceCredits: 360,
+    value: "aurora_shine",
+  },
+  {
+    id: "name_gold_leaf",
+    kind: "name_effect",
+    title: "Altın Varak",
+    description: "Yaldızlı, sıcak bir parıltıyla akan isim.",
+    priceCredits: 340,
+    value: "gold_leaf",
+  },
+  {
+    id: "name_neon_pulse",
+    kind: "name_effect",
+    title: "Neon Nabız",
+    description: "Pembe neonun ritmik olarak parladığı bir isim.",
+    priceCredits: 320,
+    value: "neon_pulse",
+  },
+  {
+    id: "name_ink_bleed",
+    kind: "name_effect",
+    title: "Mürekkep İzi",
+    description: "Kâğıda yayılan mürekkep gibi yumuşak, edebi bir efekt.",
+    priceCredits: 300,
+    value: "ink_bleed",
+  },
+
+  /* ---- Profil gradyanları ---- */
+  {
+    id: "gradient_tsuki",
+    kind: "profile_gradient",
+    title: "Tsuki",
+    description: "Gece mavisi ile gümüş ay ışığının buluşması.",
+    priceCredits: 220,
+    value: "linear-gradient(135deg, oklch(0.24 0.07 265), oklch(0.62 0.05 250), oklch(0.36 0.1 300))",
+  },
+  {
+    id: "gradient_kitsune",
+    kind: "profile_gradient",
+    title: "Kitsune",
+    description: "Kızıl turuncu ve altın tonlarında sıcak bir kapak.",
+    priceCredits: 220,
+    value: "linear-gradient(135deg, oklch(0.58 0.17 40), oklch(0.76 0.14 75), oklch(0.48 0.15 25))",
+  },
+  {
+    id: "gradient_matcha",
+    kind: "profile_gradient",
+    title: "Matcha",
+    description: "Yumuşak yeşil ve krem tonlarında sakin bir kapak.",
+    priceCredits: 200,
+    value: "linear-gradient(135deg, oklch(0.66 0.11 135), oklch(0.88 0.05 100), oklch(0.54 0.1 155))",
+  },
+];
+
 export function getMarketItem(id: string): MarketItemDefinition | null {
-  return MARKET_ITEMS.find((item) => item.id === id) ?? null;
+  return MARKET_ITEMS.find((item) => item.id === id) ?? LEGACY_MARKET_ITEMS.find((item) => item.id === id) ?? null;
+}
+
+/** Eski katalogdaki bir öğe market vitrinine dâhil edilmez ama sahiplik kaydı korunur. */
+export function isLegacyMarketItem(id: string): boolean {
+  return LEGACY_MARKET_ITEMS.some((item) => item.id === id);
 }
 
 export type PurchaseError = "not_found" | "already_owned" | "insufficient_credits";

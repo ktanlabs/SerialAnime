@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ageBracketFromBirthDate } from "@serialanime/shared";
 import { authClient } from "@/lib/auth/auth-client";
+import { Switch } from "@/components/ui/Switch";
 
 /**
  * 18+ içerik tercihi (Modül 18). Arayüz yalnızca kolaylıktır: asıl kısıtı sunucu uç noktası
@@ -64,21 +65,13 @@ export function AdultContentSetting() {
 
   return (
     <div>
-      <label className="flex min-h-12 items-start gap-3">
-        <input
-          type="checkbox"
-          checked={Boolean(adultContentEnabled)}
-          disabled={saving}
-          onChange={(event) => void toggle(event.target.checked)}
-          className="mt-0.5 size-6 accent-[var(--accent)]"
-        />
-        <span>
-          <span className="block font-medium">18+ içerikleri göster</span>
-          <span className="block text-sm text-muted">
-            Kapalıyken 18+ animeler katalogda, aramada ve önerilerde görünmez.
-          </span>
-        </span>
-      </label>
+      <div className="flex min-h-12 items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-medium">18+ içerikleri göster</p>
+          <p className="text-sm text-muted">Kapalıyken 18+ animeler katalogda, aramada ve önerilerde görünmez.</p>
+        </div>
+        <Switch checked={Boolean(adultContentEnabled)} onChange={(next) => void toggle(next)} disabled={saving} label="18+ içerik" />
+      </div>
       {error ? (
         <p role="alert" className="mt-2 text-sm text-danger">
           {error}

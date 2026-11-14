@@ -62,7 +62,7 @@ export function MessagesInbox({ userId }: { userId: string }) {
     const kickoff = window.setTimeout(() => void load(), 0);
     const timer = setInterval(() => {
       if (document.visibilityState === "visible") void load();
-    }, 20_000);
+    }, 8_000);
     return () => {
       window.clearTimeout(kickoff);
       clearInterval(timer);

@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useEffect } from "react";
 import Link from "next/link";
-import { Check, Frame, ImageIcon, Loader2, PanelTop, ShoppingBag, Sparkles, Store } from "lucide-react";
+import { Check, Frame, ImageIcon, Loader2, PanelTop, ShoppingBag, Sparkles, Store, X } from "lucide-react";
 import { MARKET_ITEM_KIND_LABELS, formatXp, type MarketItemDefinition, type MarketItemKind } from "@serialanime/shared";
 import { Badge, Callout } from "@/components/ui/kit";
 import { cn } from "@/lib/core/cn";
@@ -101,6 +101,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
   const [filter, setFilter] = useState<"all" | MarketItemKind>("all");
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [pending, setPending] = useState<MarketItem | null>(null);
 
   const initial = (displayName?.trim().charAt(0) || "S").toLocaleUpperCase("tr");
 
@@ -139,6 +140,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
       }
       setCredits(data.newBalance ?? credits - item.priceCredits);
       setItems((current) => current?.map((entry) => (entry.id === item.id ? { ...entry, owned: true } : entry)) ?? current);
+      setPending(null);
     } catch {
       setError("Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.");
     } finally {
@@ -329,7 +331,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
             ) : (
               <button
                 type="button"
-                onClick={() => void buy(item)}
+                onClick={() => setPending(item)}
                 disabled={busyId === item.id || credits < item.priceCredits}
                 className="flex h-10 items-center justify-center gap-1.5 rounded-full bg-mikan text-sm font-semibold text-white transition-opacity disabled:opacity-50"
               >
@@ -339,6 +341,73 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
           </li>
         ))}
       </ul>
+
+      {pending ? (
+        <div
+          className="fixed inset-0 z-[70] grid place-items-end bg-black/55 p-0 backdrop-blur-sm sm:place-items-center sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="market-confirm-title"
+          onClick={() => setPending(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-t-[var(--radius-card)] border border-line bg-surface p-4 shadow-float sm:rounded-[var(--radius-card)] sm:p-5"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="eyebrow">Satın alma onayı</p>
+                <h3 id="market-confirm-title" className="mt-0.5 font-display text-lg font-bold leading-snug">
+                  {pending.title} alınsın mı?
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPending(null)}
+                aria-label="Vazgeç"
+                className="grid size-9 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+              >
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="mt-3">
+              <Preview item={pending} avatarImage={avatarImage} initial={initial} />
+            </div>
+            <p className="mt-3 text-sm leading-relaxed text-muted">{pending.description}</p>
+
+            <dl className="mt-4 grid grid-cols-2 gap-2 rounded-xl bg-surface-2 p-3 text-sm">
+              <div>
+                <dt className="text-xs text-muted">Fiyat</dt>
+                <dd className="font-semibold tabular-nums">{formatXp(pending.priceCredits)} Sakura</dd>
+              </div>
+              <div className="text-right">
+                <dt className="text-xs text-muted">Kalan bakiye</dt>
+                <dd className="font-semibold tabular-nums">{formatXp(Math.max(credits - pending.priceCredits, 0))} Sakura</dd>
+              </div>
+            </dl>
+
+            <div className="mt-4 flex gap-2">
+              <button
+                type="button"
+                onClick={() => setPending(null)}
+                className="h-11 flex-1 rounded-full border border-line bg-surface text-sm font-semibold transition-colors hover:bg-surface-2"
+              >
+                Vazgeç
+              </button>
+              <button
+                type="button"
+                onClick={() => void buy(pending)}
+                disabled={busyId === pending.id || credits < pending.priceCredits}
+                className="flex h-11 flex-[1.4] items-center justify-center gap-1.5 rounded-full bg-accent text-sm font-semibold text-accent-fg transition-opacity disabled:opacity-50"
+              >
+                {busyId === pending.id ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : "Onayla ve satın al"}
+              </button>
+            </div>
+            <p className="mt-2 text-center text-[0.7rem] text-muted">Satın alma geri alınamaz; öğe kalıcı olarak hesabına eklenir.</p>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

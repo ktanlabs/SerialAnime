@@ -57,7 +57,7 @@ export async function POST(request: Request) {
   if (!(await findViewableAnime(user.viewer, animeId))) return jsonError("not_found", 404);
 
   const result = await createComment({
-    user: { id: user.id, username: user.username },
+    user: { id: user.id, username: user.username, image: user.image },
     animeId,
     episode,
     parentId,

@@ -16,8 +16,11 @@ export interface StartStep {
  */
 export function StartChecklist({ steps }: { steps: StartStep[] }) {
   const done = steps.filter((step) => step.done).length;
-  const percent = Math.round((done / steps.length) * 100);
-  const allDone = done === steps.length;
+  const percent = steps.length === 0 ? 100 : Math.round((done / steps.length) * 100);
+  const allDone = steps.length === 0 || done === steps.length;
+
+  // Yüzde yüz tamamlanan kart bir daha görünmez; kullanıcıya kalıcı bir "kurulum" yükü kalmaz.
+  if (allDone) return null;
 
   return (
     <section
@@ -30,13 +33,9 @@ export function StartChecklist({ steps }: { steps: StartStep[] }) {
             <Sparkles className="size-3.5" aria-hidden="true" />
             Başlangıç
           </p>
-          <h2 className="mt-0.5 font-display text-lg font-bold tracking-tight">
-            {allDone ? "Hazırsın" : "SerialAnime'yi kur"}
-          </h2>
+          <h2 className="mt-0.5 font-display text-lg font-bold tracking-tight">SerialAnime&apos;yi kur</h2>
           <p className="mt-1 text-sm text-muted">
-            {allDone
-              ? "Tüm başlangıç adımları tamam. Görevlerden XP ve Sakura kazanmaya devam et."
-              : `${done}/${steps.length} adım tamamlandı — birkaç dakikada kurulumu bitir.`}
+            {`${done}/${steps.length} adım tamamlandı — birkaç dakikada kurulumu bitir.`}
           </p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">

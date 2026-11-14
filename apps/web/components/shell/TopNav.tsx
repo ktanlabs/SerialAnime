@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, Menu, Search, Sparkles } from "lucide-react";
+import { Bell, Menu, MessageCircle, Search, Sparkles } from "lucide-react";
 import { IconButton } from "@/components/ui/IconButton";
 import { cn } from "@/lib/core/cn";
 
@@ -149,16 +149,29 @@ export function TopNav({
             <Sparkles className="size-[1.3rem]" aria-hidden="true" />
           </Link>
 
-          <IconButton
-            label={withCount("Bildirimler", unreadNotifications)}
-            aria-haspopup="dialog"
-            data-tour="notifications"
-            onClick={onOpenNotifications}
-            className="text-muted hover:text-fg"
-          >
-            <Bell className="size-[1.3rem]" aria-hidden="true" />
-            <Badge count={unreadNotifications} />
-          </IconButton>
+          {user ? (
+            <IconButton
+              label={withCount("Bildirimler", unreadNotifications)}
+              aria-haspopup="dialog"
+              data-tour="notifications"
+              onClick={onOpenNotifications}
+              className="text-muted hover:text-fg"
+            >
+              <Bell className="size-[1.3rem]" aria-hidden="true" />
+              <Badge count={unreadNotifications} />
+            </IconButton>
+          ) : null}
+
+          {user ? (
+            <Link
+              href="/mesajlar"
+              aria-label={withCount("Mesajlar", unreadMessages)}
+              className="relative grid size-11 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+            >
+              <MessageCircle className="size-[1.3rem]" aria-hidden="true" />
+              <Badge count={unreadMessages} />
+            </Link>
+          ) : null}
 
           {user ? (
             <Link
@@ -174,9 +187,6 @@ export function TopNav({
                   {(user.username ?? user.name).slice(0, 1).toUpperCase()}
                 </span>
               )}
-              {unreadMessages > 0 ? (
-                <span className="absolute inset-0 rounded-full ring-2 ring-sakura" aria-hidden="true" />
-              ) : null}
             </Link>
           ) : (
             <Link

@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Bell, X } from "lucide-react";
+import { Bell, CheckCheck, Sparkles, X } from "lucide-react";
 import { relativeTimeTr, summarizeActors, type NotificationGroup } from "@serialanime/shared";
 import { IconButton } from "@/components/ui/IconButton";
 import { Sheet, SheetClose } from "@/components/ui/Sheet";
 import { notificationText } from "@/lib/community/notification-text";
 import { useIsClient } from "@/lib/core/use-is-client";
+import { cn } from "@/lib/core/cn";
 
 interface NotificationSheetProps {
   open: boolean;
@@ -17,7 +18,44 @@ interface NotificationSheetProps {
 
 type LoadState = { status: "loading" } | { status: "error" } | { status: "ready"; groups: NotificationGroup[] };
 
-/** Mobilde alt sheet, ≥ 768 px'te üst çubuğa bağlı popover. Açılınca son bildirimleri getirir. */
+function AvatarStack({ group }: { group: NotificationGroup }) {
+  const actors = group.actors.slice(0, 3);
+  if (actors.length === 0) {
+    return (
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft text-accent" aria-hidden="true">
+        <Bell className="size-4" />
+      </span>
+    );
+  }
+  return (
+    <span className="flex shrink-0 -space-x-2.5" aria-hidden="true">
+      {actors.map((actor, index) => (
+        <span
+          key={actor.id}
+          className="relative grid size-9 place-items-center overflow-hidden rounded-full border-2 border-surface bg-surface-2 text-xs font-bold text-accent"
+          style={{ zIndex: actors.length - index }}
+        >
+          {actor.image ? (
+            // eslint-disable-next-line @next/next/no-img-element -- 36px avatar
+            <img src={actor.image} alt="" className="size-full object-cover" />
+          ) : (
+            (actor.username ?? "?").charAt(0).toLocaleUpperCase("tr")
+          )}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function groupDay(group: NotificationGroup): "new" | "earlier" {
+  const created = Date.parse(group.createdAt);
+  return Number.isFinite(created) && Date.now() - created < 24 * 3600 * 1000 ? "new" : "earlier";
+}
+
+/**
+ * Mobilde tam genişlik alt sayfa, masaüstünde üst çubuğa bağlı popover.
+ * Okunmamışlar üstte ve vurgulu; satırlar avatar yığını + tek cümlelik özetle taranabilir.
+ */
 export function NotificationSheet({ open, onOpenChange, onMarkedRead }: NotificationSheetProps) {
   const isClient = useIsClient();
   const [state, setState] = useState<LoadState>({ status: "loading" });
@@ -30,22 +68,25 @@ export function NotificationSheet({ open, onOpenChange, onMarkedRead }: Notifica
         if (!response.ok) throw new Error();
         return response.json() as Promise<{ groups: NotificationGroup[] }>;
       })
-      .then((data) => setState({ status: "ready", groups: data.groups.slice(0, 10) }))
+      .then((data) => setState({ status: "ready", groups: data.groups.slice(0, 24) }))
       .catch(() => setState({ status: "error" }));
   }, [open]);
 
   async function markAllRead() {
     if (state.status !== "ready") return;
-    setState({ status: "ready", groups: state.groups.map((g) => ({ ...g, read: true })) });
+    setState({ status: "ready", groups: state.groups.map((group) => ({ ...group, read: true })) });
     onMarkedRead();
     try {
       await fetch("/api/notifications/read", { method: "POST" });
     } catch {
-      // Sessizce yoksay: bir sonraki açılışta gerçek durum tekrar çekilir.
+      // Bir sonraki açılışta gerçek durum tekrar çekilir.
     }
   }
 
-  const hasUnread = state.status === "ready" && state.groups.some((g) => !g.read);
+  const hasUnread = state.status === "ready" && state.groups.some((group) => !group.read);
+  const unreadCount = state.status === "ready" ? state.groups.filter((group) => !group.read).length : 0;
+  const fresh = state.status === "ready" ? state.groups.filter((group) => groupDay(group) === "new") : [];
+  const earlier = state.status === "ready" ? state.groups.filter((group) => groupDay(group) === "earlier") : [];
 
   return (
     <Sheet
@@ -55,70 +96,132 @@ export function NotificationSheet({ open, onOpenChange, onMarkedRead }: Notifica
       hideTitle
       overlayClassName="md:bg-transparent"
       contentClassName={[
-        "sheet-popover flex max-h-[85dvh] flex-col bg-surface text-fg shadow-xl",
-        "inset-x-0 bottom-0 rounded-t-sheet",
-        "md:inset-x-auto md:bottom-auto md:right-4 md:w-96 md:rounded-card md:border md:border-line",
+        "sheet-popover flex max-h-[88dvh] flex-col overflow-hidden border-line bg-surface text-fg shadow-float",
+        "inset-x-0 bottom-0 rounded-t-[1.75rem] border-t",
+        "md:inset-x-auto md:bottom-auto md:right-4 md:w-[24rem] md:rounded-[var(--radius-card)] md:border",
         "md:top-[calc(var(--header-h)+env(safe-area-inset-top,0px)+0.5rem)]",
       ].join(" ")}
     >
-      <div className="flex items-center justify-between border-b border-line py-2 pl-5 pr-2">
-        <h2 className="font-display text-lg font-semibold">Bildirimler</h2>
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => void markAllRead()}
-            disabled={!hasUnread}
-            className="rounded-full px-3 py-2 text-sm font-medium text-accent disabled:text-muted"
-          >
-            Tümünü okundu yap
-          </button>
-          <SheetClose asChild>
-            <IconButton label="Kapat">
-              <X className="size-5" aria-hidden="true" />
-            </IconButton>
-          </SheetClose>
+      <div className="relative overflow-hidden border-b border-line">
+        <div className="accent-gradient absolute inset-x-0 top-0 h-24 opacity-20" aria-hidden="true" />
+        <div className="relative px-4 pb-3 pt-2 sm:px-5">
+          <span className="mx-auto mb-2 block h-1 w-10 rounded-full bg-line-strong md:hidden" aria-hidden="true" />
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="grid size-9 place-items-center rounded-full bg-accent-soft text-accent" aria-hidden="true">
+                <Bell className="size-4" />
+              </span>
+              <div className="min-w-0">
+                <h2 className="font-display text-lg font-bold leading-tight">Bildirimler</h2>
+                <p className="text-xs text-muted">
+                  {unreadCount > 0 ? `${unreadCount} yeni bildirim` : "Hepsi okundu"}
+                </p>
+              </div>
+            </div>
+            <div className="flex shrink-0 items-center gap-0.5">
+              <button
+                type="button"
+                onClick={() => void markAllRead()}
+                disabled={!hasUnread}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold text-accent transition-colors hover:bg-accent-soft disabled:text-muted disabled:hover:bg-transparent"
+              >
+                <CheckCheck className="size-3.5" aria-hidden="true" />
+                Okundu
+              </button>
+              <SheetClose asChild>
+                <IconButton label="Kapat">
+                  <X className="size-5" aria-hidden="true" />
+                </IconButton>
+              </SheetClose>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto" aria-live="polite">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" aria-live="polite">
         {state.status === "loading" ? (
-          <div className="h-32 animate-pulse bg-surface-2" role="status" aria-label="Bildirimler yükleniyor" />
+          <div className="space-y-2 p-3" role="status" aria-label="Bildirimler yükleniyor">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <div key={index} className="h-16 animate-pulse rounded-2xl bg-surface-2" />
+            ))}
+          </div>
         ) : state.status === "error" ? (
-          <p className="p-6 text-center text-sm text-danger">Bildirimler yüklenemedi.</p>
+          <p className="p-6 text-center text-sm text-danger">Bildirimler yüklenemedi. Sayfayı yenileyip tekrar dene.</p>
         ) : state.groups.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 px-6 py-10 text-center">
-            <span className="grid size-12 place-items-center rounded-full bg-surface-2 text-muted">
-              <Bell className="size-6" aria-hidden="true" />
+          <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
+            <span className="grid size-14 place-items-center rounded-full bg-surface-2 text-muted">
+              <Sparkles className="size-6" aria-hidden="true" />
             </span>
-            <p className="font-medium">Henüz bildirimin yok</p>
-            <p className="text-sm text-muted">
-              Biri seni takip ettiğinde ya da gönderine yanıt verdiğinde burada görürsün.
+            <p className="font-display text-base font-bold">Henüz bildirimin yok</p>
+            <p className="max-w-xs text-sm leading-relaxed text-muted">
+              Biri seni takip ettiğinde, gönderini beğendiğinde ya da yanıt verdiğinde burada görürsün.
             </p>
           </div>
         ) : (
-          <ul>
-            {state.groups.map((group) => (
-              <li key={group.id} className={group.read ? "" : "bg-accent-soft/40"}>
-                <Link href={notificationHref(group)} className="block px-5 py-3">
-                  <p className="text-sm">
-                    <span className="font-semibold">{summarizeActors(group)}</span> {notificationText(group.type)}
-                  </p>
-                  <p className="mt-0.5 text-xs text-muted">{isClient ? relativeTimeTr(group.createdAt) : ""}</p>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <div className="p-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] sm:p-3">
+            {fresh.length > 0 ? <NotificationGroupList title="Yeni" groups={fresh} onNavigate={() => onOpenChange(false)} isClient={isClient} /> : null}
+            {earlier.length > 0 ? (
+              <NotificationGroupList title="Daha önce" groups={earlier} onNavigate={() => onOpenChange(false)} isClient={isClient} />
+            ) : null}
+          </div>
         )}
       </div>
 
-      <div className="safe-bottom border-t border-line md:pb-0">
+      <div className="safe-bottom border-t border-line bg-surface/95 p-2.5 md:pb-2.5">
         <SheetClose asChild>
-          <Link href="/bildirimler" className="block px-5 py-3.5 text-center text-sm font-semibold text-accent">
-            Tümünü gör
+          <Link
+            href="/bildirimler"
+            className="flex h-11 items-center justify-center rounded-full bg-surface-2 text-sm font-semibold text-accent transition-colors hover:bg-accent-soft"
+          >
+            Tüm bildirimleri gör
           </Link>
         </SheetClose>
       </div>
     </Sheet>
+  );
+}
+
+function NotificationGroupList({
+  title,
+  groups,
+  onNavigate,
+  isClient,
+}: {
+  title: string;
+  groups: NotificationGroup[];
+  onNavigate: () => void;
+  isClient: boolean;
+}) {
+  return (
+    <section className="mb-2 last:mb-0" aria-label={title}>
+      <p className="px-2 pb-1 pt-1 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-muted">{title}</p>
+      <ul className="flex flex-col gap-1">
+        {groups.map((group) => (
+          <li key={group.id}>
+            <Link
+              href={notificationHref(group)}
+              onClick={onNavigate}
+              className={cn(
+                "flex items-start gap-3 rounded-2xl px-2.5 py-2.5 transition-colors",
+                group.read ? "hover:bg-surface-2/70" : "bg-accent-soft/50 hover:bg-accent-soft/70",
+              )}
+            >
+              <AvatarStack group={group} />
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm leading-snug">
+                  <span className="font-semibold">{summarizeActors(group)}</span>{" "}
+                  <span className="text-fg/85">{notificationText(group.type)}</span>
+                </span>
+                <span className="mt-1 flex items-center gap-2 text-[0.7rem] text-muted">
+                  {isClient ? relativeTimeTr(group.createdAt) : ""}
+                  {!group.read ? <span className="size-1.5 rounded-full bg-accent" aria-label="Okunmadı" /> : null}
+                </span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -127,6 +230,6 @@ function notificationHref(group: NotificationGroup): string {
   if (group.type === "follow" || group.type === "follow_accept") {
     return group.actors[0]?.username ? `/u/${group.actors[0].username}` : "/bildirimler";
   }
-  if (group.type === "follow_request") return "/ayarlar";
+  if (group.type === "follow_request") return "/ayarlar?bolum=gizlilik";
   return "/bildirimler";
 }

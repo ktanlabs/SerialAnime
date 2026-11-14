@@ -18,6 +18,7 @@ export async function listNotifications(userId: string, limit = 60) {
         type: schema.notification.type,
         actorId: schema.notification.actorId,
         actorUsername: schema.user.username,
+        actorImage: schema.user.image,
         targetType: schema.notification.targetType,
         targetId: schema.notification.targetId,
         createdAt: schema.notification.createdAt,
@@ -37,7 +38,7 @@ export async function listNotifications(userId: string, limit = 60) {
     .map((row) => ({
       id: row.id,
       type: row.type as NotificationType,
-      actor: row.actorId ? { id: row.actorId, username: row.actorUsername } : null,
+      actor: row.actorId ? { id: row.actorId, username: row.actorUsername, image: row.actorImage } : null,
       targetType: row.targetType,
       targetId: row.targetId,
       createdAt: row.createdAt.toISOString(),

@@ -10,6 +10,8 @@ import { TopNav } from "@/components/shell/TopNav";
 import { AnnouncementBanner } from "@/components/announcement/AnnouncementBanner";
 import { AnnouncementPopup } from "@/components/announcement/AnnouncementPopup";
 import { MaintenanceScreen } from "@/components/system/MaintenanceScreen";
+import { AccountBlockedScreen } from "@/components/system/AccountBlockedScreen";
+import { EmailVerificationGate } from "@/components/system/EmailVerificationGate";
 import { OnboardingGate } from "@/components/auth/OnboardingGate";
 import { OnboardingTour } from "@/components/onboarding/OnboardingTour";
 import { QuestCelebration } from "@/components/gamification/QuestCelebration";
@@ -20,7 +22,7 @@ import { shouldHideChrome } from "@/lib/core/routes";
 import { maintenanceScopeForPath } from "@serialanime/shared";
 import { cn } from "@/lib/core/cn";
 
-const POLL_INTERVAL_MS = 60_000;
+const POLL_INTERVAL_MS = 30_000;
 
 /**
  * lg ve üzerinde yan kolon / çok kolonlu ızgara kuran sayfalar. Dar (3xl) tuvalde yan kolon
@@ -61,7 +63,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
+  const [unreadMessages, setUnreadMessages] = useState(0);
   const [canModerate, setCanModerate] = useState(false);
+  const [account, setAccount] = useState<{
+    banned: boolean;
+    emailVerified: boolean;
+    reason: string | null;
+    expiresAt: string | null;
+  } | null>(null);
   const [maintenance, setMaintenance] = useState<{
     active: boolean;
     message: string | null;
@@ -90,6 +99,41 @@ export function AppShell({ children }: { children: ReactNode }) {
     const interval = window.setInterval(() => void refreshUnread(), POLL_INTERVAL_MS);
     return () => window.clearInterval(interval);
   }, [refreshUnread]);
+
+  const refreshUnreadMessages = useCallback(async () => {
+    if (!session) return;
+    try {
+      const response = await fetch("/api/conversations", { cache: "no-store" });
+      if (!response.ok) return;
+      const data = (await response.json()) as { conversations?: { unread?: number }[] };
+      setUnreadMessages((data.conversations ?? []).reduce((total, item) => total + (item.unread ?? 0), 0));
+    } catch {
+      // Sessizce yoksay.
+    }
+  }, [session]);
+
+  useEffect(() => {
+    void refreshUnreadMessages();
+    const interval = window.setInterval(() => void refreshUnreadMessages(), 10_000);
+    return () => window.clearInterval(interval);
+  }, [refreshUnreadMessages]);
+
+  useEffect(() => {
+    if (!session) {
+      setAccount(null);
+      return;
+    }
+    let alive = true;
+    fetch("/api/account/status", { cache: "no-store" })
+      .then((response) => (response.ok ? (response.json() as Promise<typeof account>) : Promise.reject()))
+      .then((data) => {
+        if (alive) setAccount(data);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [session]);
 
   // Bakım modu ve duyuru durumu: yönetim izni olanlar bakım ekranını görmez.
   useEffect(() => {
@@ -130,6 +174,24 @@ export function AppShell({ children }: { children: ReactNode }) {
       .catch(() => setCanModerate(false));
   }, [session]);
 
+  if (account?.banned) {
+    return (
+      <AccountBlockedScreen
+        reason={account.reason}
+        expiresAt={account.expiresAt}
+        email={session?.user?.email ?? null}
+      />
+    );
+  }
+
+  if (lockedScope || maintenance.active) {
+    return (
+      <main className="grid min-h-dvh place-items-center bg-bg px-4">
+        <MaintenanceScreen title={lockedScope?.title} message={lockedScope?.description ?? maintenance.message} />
+      </main>
+    );
+  }
+
   return (
     <>
       <a
@@ -146,7 +208,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <TopNav
           hidden={navHidden}
           unreadNotifications={unreadNotifications}
-          unreadMessages={0}
+          unreadMessages={unreadMessages}
           user={session?.user ?? null}
           onOpenSearch={() => setSearchOpen(true)}
           onOpenNotifications={() => setNotificationsOpen(true)}
@@ -169,13 +231,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             : "min-h-dvh pt-[calc(var(--header-h)+env(safe-area-inset-top,0px))] pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px)+0.75rem)] md:pb-10",
         )}
       >
-        {lockedScope ? (
-          <MaintenanceScreen title={lockedScope.title} message={lockedScope.description} />
-        ) : maintenance.active ? (
-          <MaintenanceScreen message={maintenance.message} />
-        ) : (
-          children
-        )}
+        {children}
       </main>
 
       {chromeHidden ? null : <BottomNav signedIn={Boolean(session?.user)} />}
@@ -199,6 +255,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <OnboardingTour />
       <OnboardingGate />
       <UpdatePrompt />
+      {account && !account.emailVerified ? <EmailVerificationGate email={session?.user?.email ?? null} /> : null}
     </>
   );
 }

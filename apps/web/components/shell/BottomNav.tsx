@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, LogIn, MessagesSquare, Settings, User, UserPlus, type LucideIcon } from "lucide-react";
+import { Home, LogIn, MessageCircle, MessagesSquare, Settings, User, UserPlus, type LucideIcon } from "lucide-react";
 import { TAB_ITEMS, type TabIcon } from "@/lib/core/routes";
 import { cn } from "@/lib/core/cn";
 
 const ICONS: Record<TabIcon, LucideIcon> = {
   home: Home,
   community: MessagesSquare,
+  messages: MessageCircle,
   profile: User,
   settings: Settings,
 };

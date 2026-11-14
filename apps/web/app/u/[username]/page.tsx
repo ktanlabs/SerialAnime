@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Lock, MessageSquare, Sparkles } from "lucide-react";
+import { CalendarDays, Globe2, Lock, MessageSquare, ShieldCheck, Sparkles, Users } from "lucide-react";
 import { canViewProfilePosts, followStateFor } from "@serialanime/shared";
 import { PostCard } from "@/components/community/PostCard";
 import { ProfileHero } from "@/components/profile/ProfileHero";
@@ -16,6 +16,7 @@ import { styleFromEquipped } from "@/lib/profile/styles";
 import { getPublicWrapped } from "@/lib/engagement/wrapped";
 import { listUserPosts } from "@/lib/community/posts";
 import { getSessionUser } from "@/lib/auth/viewer";
+import { getRoleLabel } from "@/lib/auth/rbac";
 
 export const dynamic = "force-dynamic";
 
@@ -44,7 +45,7 @@ export default async function ProfilePage({ params }: PageProps) {
   const canSeePosts = canViewProfilePosts({ userId: profile.id, isPrivate: profile.isPrivate }, relation);
 
   const posts = canSeePosts ? await listUserPosts(profile.id, sessionUser?.id ?? null) : [];
-  const equipped = await getEquippedItems(profile.id);
+  const [equipped, roleLabel] = await Promise.all([getEquippedItems(profile.id), getRoleLabel(profile.id).catch(() => null)]);
   const profileStyle = styleFromEquipped(equipped);
   // Wrapped yalnızca ayın son 7 gününde ve yalnızca kullanıcı herkese açık yaptıysa görünür.
   const wrappedWindowNow = wrappedWindow();
@@ -64,6 +65,7 @@ export default async function ProfilePage({ params }: PageProps) {
         image={profile.image}
         bio={profile.bio}
         style={profileStyle}
+        roleLabel={roleLabel}
         isPrivate={profile.isPrivate}
         isSelf={isSelf}
         joinedLabel={`${joinedLabel} katıldı`}
@@ -114,33 +116,90 @@ export default async function ProfilePage({ params }: PageProps) {
         </Link>
       ) : null}
 
-      {!canSeePosts ? (
-        <EmptyState
-          icon={Lock}
-          title="Bu hesap gizli"
-          description="Gönderileri görmek için takip isteği göndermen ve onaylanması gerekiyor."
-        />
-      ) : posts.length === 0 ? (
-        <EmptyState icon={MessageSquare} title="Henüz gönderi yok" description="İlk paylaşımı yaptığında burada görünecek." />
-      ) : (
-        <section className="flex flex-col gap-2.5" aria-label="Gönderiler">
-          <SectionHeader
-            title="Gönderiler"
-            action={
-              <Link href="/topluluk" className="text-sm font-semibold text-accent hover:underline">
-                Toplulukta daha fazlası
-              </Link>
-            }
-          />
-          <ul className="flex flex-col gap-3">
-            {posts.map((post) => (
-              <li key={post.id}>
-                <PostCard post={post} mine={post.author.id === sessionUser?.id} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
+        <div className="flex min-w-0 flex-col gap-4">
+          {!canSeePosts ? (
+            <EmptyState
+              icon={Lock}
+              title="Bu hesap gizli"
+              description="Gönderileri görmek için takip isteği göndermen ve onaylanması gerekiyor."
+            />
+          ) : posts.length === 0 ? (
+            <EmptyState icon={MessageSquare} title="Henüz gönderi yok" description="İlk paylaşımı yaptığında burada görünecek." />
+          ) : (
+            <section className="flex flex-col gap-2.5" aria-label="Gönderiler">
+              <SectionHeader
+                title="Gönderiler"
+                action={
+                  <Link href="/topluluk" className="text-sm font-semibold text-accent hover:underline">
+                    Toplulukta daha fazlası
+                  </Link>
+                }
+              />
+              <ul className="flex flex-col gap-3">
+                {posts.map((post) => (
+                  <li key={post.id}>
+                    <PostCard post={post} mine={post.author.id === sessionUser?.id} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+
+        <aside className="order-first flex flex-col gap-3 lg:order-none" aria-label="Profil bilgileri">
+          <section className="rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-sm">
+            <h2 className="font-display text-base font-bold">Hakkında</h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-muted">
+              {profile.bio?.trim() || `${profile.username} henüz bir tanıtım yazısı eklemedi.`}
+            </p>
+            <dl className="mt-3.5 flex flex-col gap-2.5 border-t border-line pt-3.5 text-sm">
+              <div className="flex items-center gap-2.5">
+                <CalendarDays className="size-4 shrink-0 text-muted" aria-hidden="true" />
+                <dt className="sr-only">Katılım</dt>
+                <dd>{joinedLabel} tarihinde katıldı</dd>
+              </div>
+              <div className="flex items-center gap-2.5">
+                {roleLabel ? (
+                  <ShieldCheck className="size-4 shrink-0 text-accent" aria-hidden="true" />
+                ) : (
+                  <Users className="size-4 shrink-0 text-muted" aria-hidden="true" />
+                )}
+                <dt className="sr-only">Rol</dt>
+                <dd className={roleLabel ? "font-semibold text-accent" : undefined}>{roleLabel ?? "Topluluk üyesi"}</dd>
+              </div>
+              <div className="flex items-center gap-2.5">
+                {profile.isPrivate ? (
+                  <Lock className="size-4 shrink-0 text-muted" aria-hidden="true" />
+                ) : (
+                  <Globe2 className="size-4 shrink-0 text-muted" aria-hidden="true" />
+                )}
+                <dt className="sr-only">Gizlilik</dt>
+                <dd>{profile.isPrivate ? "Gizli hesap" : "Herkese açık hesap"}</dd>
+              </div>
+              {online !== null ? (
+                <div className="flex items-center gap-2.5">
+                  <PresenceDot online={Boolean(online)} />
+                  <dt className="sr-only">Durum</dt>
+                  <dd>{online ? "Şu an çevrimiçi" : "Çevrimdışı"}</dd>
+                </div>
+              ) : null}
+            </dl>
+          </section>
+
+          {!isSelf && sessionUser ? (
+            <ButtonLink
+              href={`/mesajlar/@${encodeURIComponent(profile.username)}`}
+              variant="secondary"
+              size="sm"
+              icon={MessageSquare}
+              className="w-full"
+            >
+              Mesaj gönder
+            </ButtonLink>
+          ) : null}
+        </aside>
+      </div>
     </div>
   );
 }

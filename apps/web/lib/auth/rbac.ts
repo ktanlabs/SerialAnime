@@ -51,6 +51,19 @@ export async function getPermissionsForUser(userId: string): Promise<Set<Permiss
   return permissions;
 }
 
+/** Profilde isim yanında gösterilecek yetkili etiketi. En yüksek rol kazanır. */
+export async function getRoleLabel(userId: string): Promise<"Kurucu" | "Moderatör" | null> {
+  const rows = await db
+    .select({ id: schema.role.id })
+    .from(schema.userRole)
+    .innerJoin(schema.role, eq(schema.userRole.roleId, schema.role.id))
+    .where(eq(schema.userRole.userId, userId));
+  const ids = new Set(rows.map((row) => row.id));
+  if (ids.has("kurucu")) return "Kurucu";
+  if (ids.has("moderator")) return "Moderatör";
+  return null;
+}
+
 export interface RoleSummary {
   id: string;
   name: string;

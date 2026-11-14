@@ -21,6 +21,7 @@ export function DmcaQueue() {
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [confirmRemoveId, setConfirmRemoveId] = useState<number | null>(null);
 
   useEffect(() => {
     fetch("/api/admin/dmca?status=pending", { cache: "no-store" })
@@ -29,22 +30,26 @@ export function DmcaQueue() {
       .catch(() => setError("DMCA talepleri yüklenemedi."));
   }, []);
 
-  async function resolve(id: number, status: Resolution) {
+  async function resolve(id: number, status: Resolution, removeAnime = false) {
     setBusyId(id);
     setError(null);
     setNotice(null);
+    setConfirmRemoveId(null);
     try {
       const response = await fetch(`/api/admin/dmca/${id}/resolve`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status }),
+        body: JSON.stringify({ status, removeAnime }),
       });
       if (!response.ok) throw new Error();
       if (status === "accepted") {
-        const data = (await response.json().catch(() => ({}))) as { disabledSources?: number };
+        const data = (await response.json().catch(() => ({}))) as { disabledSources?: number; removedAnime?: number };
+        const parts: string[] = [];
+        if (data.disabledSources) parts.push(`${data.disabledSources} video kaynağı otomatik kapatıldı`);
+        if (data.removedAnime) parts.push(`${data.removedAnime} anime katalogdan kaldırıldı`);
         setNotice(
-          data.disabledSources
-            ? `Kabul edildi: ${data.disabledSources} video kaynağı otomatik kapatıldı.`
+          parts.length > 0
+            ? `Kabul edildi: ${parts.join(", ")}.`
             : "Kabul edildi. Talepteki adreslerle eşleşen kaynak bulunamadı; içeriği Video kaynakları bölümünden elle kapat.",
         );
       }
@@ -95,6 +100,41 @@ export function DmcaQueue() {
             <p className="whitespace-pre-line break-words">{item.copyrightedWork}</p>
             <p className="mt-2 font-semibold">İhlal edildiği iddia edilen yer</p>
             <p className="whitespace-pre-line break-all">{item.infringingLocation}</p>
+
+            {confirmRemoveId === item.id ? (
+              <div className="mt-3 rounded-xl border border-danger/40 bg-danger/5 p-3">
+                <p className="text-xs font-semibold text-danger">Anime katalogdan kalıcı olarak silinecek</p>
+                <p className="mt-1 text-xs leading-relaxed text-muted">
+                  Talepteki anime adresleriyle eşleşen tüm animeler, bölümleri, yorumları ve kaynakları silinir. Bu işlem geri alınamaz.
+                </p>
+                <div className="mt-2.5 flex gap-2">
+                  <button
+                    type="button"
+                    disabled={busyId === item.id}
+                    onClick={() => void resolve(item.id, "accepted", true)}
+                    className="h-9 flex-1 rounded-full bg-danger text-xs font-semibold text-white disabled:opacity-50"
+                  >
+                    Evet, kaldır
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmRemoveId(null)}
+                    className="h-9 flex-1 rounded-full border border-line bg-surface text-xs font-semibold"
+                  >
+                    Vazgeç
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                disabled={busyId === item.id}
+                onClick={() => setConfirmRemoveId(item.id)}
+                className="mt-2 h-9 w-full rounded-full border border-danger/40 text-xs font-semibold text-danger transition-colors hover:bg-danger/10 disabled:opacity-50"
+              >
+                Animeyi sistemden kaldır
+              </button>
+            )}
 
             <div className="mt-3 flex flex-wrap gap-2">
               <button type="button" disabled={busyId === item.id} onClick={() => void resolve(item.id, "accepted")} className="h-9 min-w-0 flex-1 basis-[7rem] rounded-full bg-danger text-xs font-semibold text-white disabled:opacity-50">

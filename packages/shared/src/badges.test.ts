@@ -18,6 +18,6 @@ describe("rozet tanımları", () => {
 
   it("olaya göre filtreler", () => {
     const watched = badgesForEvent("episode_watched");
-    expect(watched.map((b) => b.id).sort()).toEqual(["efsane_izleyici", "maratoncu"]);
+    expect(watched.map((b) => b.id).sort()).toEqual(["efsane_izleyici", "gece_kusu", "maratoncu"]);
   });
 });

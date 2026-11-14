@@ -21,7 +21,10 @@ export async function POST(request: Request, context: Context) {
   const status = body?.status;
   if (typeof status !== "string" || !VALID_STATUSES.has(status)) return jsonError("invalid_body", 400);
 
-  const result = await resolveDmcaRequest(id, check.user.id, status as "accepted" | "rejected" | "counter_noticed");
+  const removeAnime = body?.removeAnime === true;
+  const result = await resolveDmcaRequest(id, check.user.id, status as "accepted" | "rejected" | "counter_noticed", {
+    removeAnime: status === "accepted" && removeAnime,
+  });
   if (!result.ok) return jsonError(result.error, 404);
-  return jsonOk({ ok: true, disabledSources: result.disabledSources });
+  return jsonOk({ ok: true, disabledSources: result.disabledSources, removedAnime: result.removedAnime });
 }

@@ -10,9 +10,8 @@ import { DailyQuestCard } from "@/components/home/DailyQuestCard";
 import { HomeHero } from "@/components/home/HomeHero";
 import { QuickLinks } from "@/components/home/QuickLinks";
 import { TrendingBoard } from "@/components/home/TrendingBoard";
-import { UpcomingTimeline } from "@/components/home/UpcomingTimeline";
 import { RailSkeleton, Skeleton } from "@/components/ui/skeleton";
-import { listAiringBetween, listNewest, listSeason, listSpotlight, listTrending } from "@/lib/catalog/catalog";
+import { listNewest, listSeason, listSpotlight, listTrending } from "@/lib/catalog/catalog";
 import { getSessionUser, getViewer } from "@/lib/auth/viewer";
 import { listTimeline } from "@/lib/community/posts";
 import { listContinueWatching } from "@/lib/library/continue-watching";
@@ -39,8 +38,8 @@ const FEATURED_GENRES = [
 /**
  * Ana Sayfa — "yayın masası".
  *
- * Vitrin → kısayollar → kişisel masa (devam + görev) → 24 saatlik yayın akışı + topluluk →
- * trend panosu → iki sütunlu keşif (sezon / yeni) → türler.
+ * Vitrin → kısayollar → kişisel masa (devam + görev) → topluluk → trend panosu →
+ * iki sütunlu keşif (sezon / yeni) → türler.
  *
  * Her bölüm kendi verisini `Suspense` sınırı içinde çeker: veritabanı yavaşsa sayfa iskeletlerle
  * anında boyanır, bölümler hazır oldukça yerine oturur; bir bölüm hata verirse yalnızca o bölüm
@@ -52,7 +51,7 @@ export default async function HomePage() {
   const season = currentSeason(new Date());
 
   return (
-    <div className="flex flex-col gap-6 py-4 sm:gap-8 sm:py-5">
+    <div className="flex min-w-0 flex-col gap-6 overflow-x-clip py-4 sm:gap-8 sm:py-5">
       <Suspense fallback={<HeroSkeleton />}>
         <HeroSection viewer={viewer} greeting={sessionUser?.username ? `Hoş geldin, ${sessionUser.username}` : null} />
       </Suspense>
@@ -70,14 +69,9 @@ export default async function HomePage() {
         </div>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-[1.25fr_0.75fr] lg:gap-8">
-        <Suspense fallback={<RailSkeleton count={4} />}>
-          <UpcomingSection viewer={viewer} />
-        </Suspense>
-        <Suspense fallback={<RailSkeleton count={3} />}>
-          <CommunitySection viewerId={sessionUser?.id ?? null} />
-        </Suspense>
-      </div>
+      <Suspense fallback={<RailSkeleton count={3} />}>
+        <CommunitySection viewerId={sessionUser?.id ?? null} />
+      </Suspense>
 
       <Suspense fallback={<RailSkeleton count={6} />}>
         <TrendingSection viewer={viewer} />
@@ -163,12 +157,6 @@ async function NewestSection({ viewer }: { viewer: ContentViewer | null }) {
       actionLabel="Tümü"
     />
   );
-}
-
-async function UpcomingSection({ viewer }: { viewer: ContentViewer | null }) {
-  const now = new Date();
-  const entries = await listAiringBetween(viewer, now, new Date(now.getTime() + 24 * 3600 * 1000), 8).catch(() => []);
-  return <UpcomingTimeline entries={entries} />;
 }
 
 async function CommunitySection({ viewerId }: { viewerId: string | null }) {

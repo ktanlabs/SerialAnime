@@ -6,6 +6,7 @@ import { Avatar } from "@/components/ui/kit";
 import { PostText } from "@/components/community/PostText";
 import type { EmbeddedPost, PostDto } from "@/lib/community/posts";
 import { cn } from "@/lib/core/cn";
+import { requestQuestCheck } from "@/lib/core/quest-events";
 
 interface PostComposerProps {
   viewer: { name: string; image: string | null; username: string | null } | null;
@@ -77,6 +78,7 @@ export function PostComposer({
       }
       setText("");
       if (textareaRef.current) textareaRef.current.style.height = "auto";
+      requestQuestCheck();
       onPosted(data.post);
     } catch {
       setError("Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.");

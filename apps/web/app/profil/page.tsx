@@ -24,6 +24,7 @@ import { ButtonLink, EmptyState, Panel, SectionHeader } from "@/components/ui/ki
 import { SignedOutCard } from "@/components/ui/SignedOutCard";
 import { RowListSkeleton } from "@/components/ui/skeleton";
 import { getSessionUser } from "@/lib/auth/viewer";
+import { getRoleLabel } from "@/lib/auth/rbac";
 import { listMyLists } from "@/lib/library/lists";
 import { db, eq, schema } from "@serialanime/db";
 import { getBalance, getEquippedItems } from "@/lib/engagement/gamification";
@@ -111,7 +112,7 @@ export default async function ProfilePage() {
 
   const wrapped = wrappedWindow();
 
-  const [equipped, profileRows, myLists, balance] = user
+  const [equipped, profileRows, myLists, balance, roleLabel] = user
     ? await Promise.all([
         getEquippedItems(user.id).catch(() => ({})),
         db
@@ -122,8 +123,9 @@ export default async function ProfilePage() {
           .catch(() => []),
         listMyLists(user.id).catch(() => []),
         getBalance(user.id).catch(() => ({ credits: 0, totalXp: 0 })),
+        getRoleLabel(user.id).catch(() => null),
       ])
-    : [{}, [], [], { credits: 0, totalXp: 0 }];
+    : [{}, [], [], { credits: 0, totalXp: 0 }, null];
 
   const bio = profileRows[0]?.bio ?? null;
   const startSteps: StartStep[] = [
@@ -167,6 +169,7 @@ export default async function ProfilePage() {
           image={user.image}
           bio={bio}
           style={profileStyle}
+          roleLabel={roleLabel}
           isPrivate={user.isPrivate}
           stats={[
             { value: myLists.length, label: "liste" },

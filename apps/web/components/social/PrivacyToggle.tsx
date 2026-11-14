@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { FollowRequests } from "@/components/social/FollowRequests";
+import { Switch } from "@/components/ui/Switch";
 
 interface PrivacyToggleProps {
   initialIsPrivate: boolean;
@@ -38,21 +39,15 @@ export function PrivacyToggle({ initialIsPrivate, initialPending }: PrivacyToggl
 
   return (
     <div>
-      <label className="flex min-h-12 items-start gap-3">
-        <input
-          type="checkbox"
-          checked={isPrivate}
-          disabled={saving}
-          onChange={(event) => void toggle(event.target.checked)}
-          className="mt-0.5 size-6 accent-[var(--accent)]"
-        />
-        <span>
-          <span className="block font-medium">Hesabımı gizle</span>
-          <span className="block text-sm text-muted">
+      <div className="flex min-h-12 items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-medium">Hesabımı gizle</p>
+          <p className="text-sm text-muted">
             Gizliyken gönderilerini yalnızca onayladığın takipçiler görür; seni takip etmeyenler önce istek göndermeli.
-          </span>
-        </span>
-      </label>
+          </p>
+        </div>
+        <Switch checked={isPrivate} onChange={(next) => void toggle(next)} disabled={saving} label="Hesabımı gizle" />
+      </div>
       {error ? (
         <p role="alert" className="mt-2 text-sm text-danger">
           {error}

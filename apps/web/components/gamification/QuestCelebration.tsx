@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Sparkles, Trophy, X } from "lucide-react";
 import { formatXp } from "@serialanime/shared";
+import { QUEST_CHECK_EVENT } from "@/lib/core/quest-events";
 
 const SEEN_KEY = "serialanime.quests.seen";
 const TOAST_MS = 6_000;
@@ -17,57 +18,65 @@ interface CompletedQuest {
 }
 
 /**
- * Sayfalar arasında gezinirken tamamlanan görevleri kutlar.
- * Sunucudan itme yok: her yön değişiminde (kısa gecikmeyle) görev durumu sorulur ve
- * localStorage'daki "görülen" listesiyle karşılaştırılır — ek istek yükü yok denecek kadar az.
+ * Tamamlanan görevleri anında kutlar.
+ *
+ * Sayfa geçişlerinde ve görünürlükte yoklanır; ayrıca görev üreten bir işlem (yorum, gönderi,
+ * bölüm ilerlemesi, liste) başarıyla bitince `requestQuestCheck()` olayı ile beklemeden kontrol
+ * edilir. Böylece bildirim sayfa yenilemesini beklemez.
  */
 export function QuestCelebration() {
   const pathname = usePathname();
   const [queue, setQueue] = useState<CompletedQuest[]>([]);
-  const askedRef = useRef<string | null>(null);
+  const lastCheck = useRef(0);
+
+  const check = useCallback(async (force: boolean) => {
+    const now = Date.now();
+    if (!force && now - lastCheck.current < 700) return;
+    lastCheck.current = now;
+    try {
+      const response = await fetch("/api/quests", { cache: "no-store" });
+      if (!response.ok) return;
+      const data = (await response.json()) as { quests?: CompletedQuest[] };
+      const completed = (data.quests ?? []).filter((quest) => quest.completed);
+      if (completed.length === 0) return;
+
+      const raw = window.localStorage.getItem(SEEN_KEY);
+      if (raw === null && !force) {
+        // İlk ziyaret: geçmiş tamamlananlar için kutlama gösterilmez.
+        window.localStorage.setItem(SEEN_KEY, JSON.stringify(completed.map((quest) => quest.id)));
+        return;
+      }
+
+      let seen: string[] = [];
+      try {
+        seen = raw ? (JSON.parse(raw) as string[]) : [];
+      } catch {
+        seen = [];
+      }
+      const seenSet = new Set(seen);
+      const fresh = completed.filter((quest) => !seenSet.has(quest.id));
+      window.localStorage.setItem(SEEN_KEY, JSON.stringify(completed.map((quest) => quest.id)));
+      if (fresh.length > 0) {
+        setQueue((current) => [
+          ...current,
+          ...fresh.filter((quest) => !current.some((existing) => existing.id === quest.id)),
+        ]);
+      }
+    } catch {
+      // Bir sonraki kontrol tekrar dener.
+    }
+  }, []);
 
   useEffect(() => {
-    if (askedRef.current === pathname) return;
-    askedRef.current = pathname;
+    const timer = window.setTimeout(() => void check(false), 900);
+    return () => window.clearTimeout(timer);
+  }, [pathname, check]);
 
-    let cancelled = false;
-    const timer = window.setTimeout(() => {
-      void (async () => {
-        try {
-          const response = await fetch("/api/quests", { cache: "no-store" });
-          if (!response.ok) return;
-          const data = (await response.json()) as { quests?: CompletedQuest[] };
-          const completed = (data.quests ?? []).filter((quest) => quest.completed);
-          if (completed.length === 0) return;
-
-          const raw = window.localStorage.getItem(SEEN_KEY);
-          if (raw === null) {
-            // İlk ziyaret: geçmiş tamamlananlar için kutlama gösterilmez.
-            window.localStorage.setItem(SEEN_KEY, JSON.stringify(completed.map((quest) => quest.id)));
-            return;
-          }
-
-          let seen: string[] = [];
-          try {
-            seen = JSON.parse(raw) as string[];
-          } catch {
-            seen = [];
-          }
-          const seenSet = new Set(seen);
-          const fresh = completed.filter((quest) => !seenSet.has(quest.id));
-          window.localStorage.setItem(SEEN_KEY, JSON.stringify(completed.map((quest) => quest.id)));
-          if (!cancelled && fresh.length > 0) setQueue(fresh);
-        } catch {
-          /* sessizce yoksay: bir sonraki sayfada tekrar denenir */
-        }
-      })();
-    }, 1_500);
-
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [pathname]);
+  useEffect(() => {
+    const onQuestCheck = () => void check(true);
+    window.addEventListener(QUEST_CHECK_EVENT, onQuestCheck);
+    return () => window.removeEventListener(QUEST_CHECK_EVENT, onQuestCheck);
+  }, [check]);
 
   useEffect(() => {
     if (queue.length === 0) return;

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type Hls from "hls.js";
 import { clearClientStream, readClientStream, writeClientStream, type ClientStream } from "@/lib/player/stream-cache";
+import { requestQuestCheck } from "@/lib/core/quest-events";
 import {
   Captions,
   Check,
@@ -265,6 +266,7 @@ export function AnimePlayer({
   const positionRef = useRef(initialPositionSec);
   const durationRef = useRef(0);
   const lastSavedRef = useRef(0);
+  const questNudgedRef = useRef(false);
   const badRef = useRef<Set<number>>(new Set());
   const sourcesRef = useRef<ApiSource[]>([]);
 
@@ -688,7 +690,15 @@ export function AnimePlayer({
         headers: { "Content-Type": "application/json" },
         keepalive: true,
         body: JSON.stringify({ animeId, episode: episodeNumber, positionSec, durationSec }),
-      }).catch(() => undefined);
+      })
+        .then(() => {
+          // İzleme görevi eşiği aşıldığında kutlamayı beklemeden tetikle.
+          if (!questNudgedRef.current && positionSec / durationSec >= 0.8) {
+            questNudgedRef.current = true;
+            requestQuestCheck();
+          }
+        })
+        .catch(() => undefined);
       lastSavedRef.current = Date.now();
     },
     [animeId, episodeNumber, signedIn],
@@ -871,14 +881,20 @@ export function AnimePlayer({
   }, []);
 
   /* Altyazı izlerini seçime göre aç/kapat (API altyazıları + akışa gömülü altyazılar). */
-  useEffect(() => {
+  const applySubtitleSelection = useCallback(() => {
     const video = videoRef.current;
     if (!video) return;
     const apiCount = subtitles.length;
     const tracks = video.textTracks;
     for (let index = 0; index < tracks.length; index += 1) {
       const track = tracks[index];
-      if (track) track.mode = index === activeSubtitle && index < apiCount ? "showing" : "disabled";
+      if (!track) continue;
+      const shouldShow = index === activeSubtitle && index < apiCount;
+      try {
+        track.mode = shouldShow ? "showing" : "disabled";
+      } catch {
+        // İz henüz yüklenmediyse bir sonraki denemede ayarlanır.
+      }
     }
     const hls = hlsRef.current;
     if (hls) {
@@ -886,7 +902,14 @@ export function AnimePlayer({
       hls.subtitleDisplay = embedded !== -1;
       hls.subtitleTrack = embedded;
     }
-  }, [activeSubtitle, subtitles, phase, sourceIndex]);
+  }, [activeSubtitle, subtitles.length]);
+
+  useEffect(() => {
+    applySubtitleSelection();
+    // <track> öğeleri ve HLS'in kendi izleri bir tık sonra hazır olabilir: kısa bir tekrar deneme.
+    const timer = window.setTimeout(applySubtitleSelection, 180);
+    return () => window.clearTimeout(timer);
+  }, [applySubtitleSelection, phase, sourceIndex]);
 
   /* --------------------------------------------------------------- olaylar */
 
@@ -1029,7 +1052,14 @@ export function AnimePlayer({
         }}
       >
         {subtitles.map((subtitle) => (
-          <track key={subtitle.url} kind="subtitles" src={subtitle.url} srcLang={subtitle.lang} label={subtitle.label} />
+          <track
+            key={subtitle.url}
+            kind="subtitles"
+            src={subtitle.url}
+            srcLang={subtitle.lang}
+            label={subtitle.label}
+            onLoad={applySubtitleSelection}
+          />
         ))}
       </video>
 
@@ -1128,7 +1158,7 @@ export function AnimePlayer({
       ) : null}
 
       {menu === "sources" ? (
-        <div className="absolute bottom-16 right-3 z-30 w-56 overflow-hidden rounded-xl border border-white/15 bg-black/90 p-1 text-white shadow-lg backdrop-blur">
+        <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] right-2 z-40 max-h-[60%] w-56 overflow-y-auto rounded-xl border border-white/15 bg-black/90 p-1 text-white shadow-lg backdrop-blur sm:right-3">
           <p className="px-3 py-1.5 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">Kaynak</p>
           {healthySources.length === 0 ? (
             <p className="px-3 py-2 text-xs text-white/50">Kaynak bulunamadı.</p>
@@ -1155,7 +1185,7 @@ export function AnimePlayer({
       ) : null}
 
       {menu === "quality" ? (
-        <div className="absolute bottom-16 right-3 z-30 w-44 overflow-hidden rounded-xl border border-white/15 bg-black/90 p-1 text-white shadow-lg backdrop-blur">
+        <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] right-2 z-40 w-44 overflow-hidden rounded-xl border border-white/15 bg-black/90 p-1 text-white shadow-lg backdrop-blur sm:right-3">
           <p className="px-3 py-1.5 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">Kalite</p>
           <button
             type="button"
@@ -1180,7 +1210,7 @@ export function AnimePlayer({
       ) : null}
 
       {menu === "subtitles" ? (
-        <div className="absolute bottom-16 right-3 z-30 w-48 overflow-hidden rounded-xl border border-white/15 bg-black/90 p-1 text-white shadow-lg backdrop-blur">
+        <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] right-2 z-40 max-h-[60%] w-52 overflow-y-auto rounded-xl border border-white/15 bg-black/90 p-1 text-white shadow-lg backdrop-blur sm:right-3">
           <p className="px-3 py-1.5 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">Altyazı</p>
           <button
             type="button"
@@ -1209,7 +1239,7 @@ export function AnimePlayer({
       ) : null}
 
       {menu === "settings" ? (
-        <div className="absolute bottom-14 right-2 z-30 max-h-[70%] w-[min(19rem,calc(100%-1rem))] overflow-y-auto rounded-xl border border-white/15 bg-black/90 p-2 text-white shadow-lg backdrop-blur sm:bottom-16 sm:right-3">
+        <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] right-2 z-40 max-h-[60%] w-[min(19rem,calc(100%-1rem))] overflow-y-auto rounded-xl border border-white/15 bg-black/90 p-2 text-white shadow-lg backdrop-blur sm:right-3">
           <p className="px-1 pb-1 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">Oynatma hızı</p>
           <div className="mb-2 flex flex-wrap gap-1 px-1">
             {RATES.map((rate) => (

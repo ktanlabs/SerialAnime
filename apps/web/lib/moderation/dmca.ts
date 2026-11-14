@@ -54,7 +54,7 @@ export async function listDmcaRequests(status: DmcaStatus, limit = 50): Promise<
   return rows.map((row) => ({ ...row, status: toDmcaStatus(row.status), createdAt: row.createdAt.toISOString() }));
 }
 
-export type ResolveDmcaResult = { ok: true; disabledSources: number } | { ok: false; error: "not_found" };
+export type ResolveDmcaResult = { ok: true; disabledSources: number; removedAnime: number } | { ok: false; error: "not_found" };
 
 /**
  * DMCA kabul edilince, talepteki adreslerin eşleştiği video kaynakları OTOMATİK kapatılır:
@@ -98,7 +98,39 @@ export async function disableSourcesForDmca(requestId: number, targets: DmcaTarg
   return total;
 }
 
-export async function resolveDmcaRequest(id: number, moderatorId: string, status: Exclude<DmcaStatus, "pending">): Promise<ResolveDmcaResult> {
+/**
+ * DMCA talebi kabul edilirken istenirse eşleşen animeleri katalogdan tamamen kaldırır.
+ * İlişkili kayıtlar (bölümler, yorumlar, kaynaklar) şemadaki cascade kurallarıyla birlikte silinir;
+ * bu yüzden yalnızca açık onayla çağrılır ve denetim kaydına yazılır.
+ */
+export async function removeAnimeForDmca(requestId: number, moderatorId: string, targets: DmcaTargets): Promise<number> {
+  if (targets.animes.length === 0) return 0;
+
+  const rows = await db
+    .select({ id: schema.anime.id, title: schema.anime.displayTitle, anilistId: schema.anime.anilistId })
+    .from(schema.anime)
+    .where(inArray(schema.anime.anilistId, targets.animes));
+  if (rows.length === 0) return 0;
+
+  await db.delete(schema.anime).where(inArray(schema.anime.id, rows.map((row) => row.id)));
+
+  await writeAuditLog({
+    actorId: moderatorId,
+    action: "dmca.remove_anime",
+    targetType: "dmca_request",
+    targetId: String(requestId),
+    metadata: { removed: rows.map((row) => ({ id: row.id, anilistId: row.anilistId, title: row.title })) },
+  });
+
+  return rows.length;
+}
+
+export async function resolveDmcaRequest(
+  id: number,
+  moderatorId: string,
+  status: Exclude<DmcaStatus, "pending">,
+  options: { removeAnime?: boolean } = {},
+): Promise<ResolveDmcaResult> {
   const [updated] = await db
     .update(schema.dmcaRequest)
     .set({ status, handledBy: moderatorId, handledAt: sql`now()` })
@@ -106,15 +138,16 @@ export async function resolveDmcaRequest(id: number, moderatorId: string, status
     .returning({ id: schema.dmcaRequest.id, infringingLocation: schema.dmcaRequest.infringingLocation });
   if (!updated) return { ok: false, error: "not_found" };
 
-  const disabledSources =
-    status === "accepted" ? await disableSourcesForDmca(id, extractDmcaTargets(updated.infringingLocation, new URL(SITE_URL).host)) : 0;
+  const targets = status === "accepted" ? extractDmcaTargets(updated.infringingLocation, new URL(SITE_URL).host) : null;
+  const disabledSources = targets ? await disableSourcesForDmca(id, targets) : 0;
+  const removedAnime = targets && options.removeAnime ? await removeAnimeForDmca(id, moderatorId, targets) : 0;
 
   await writeAuditLog({
     actorId: moderatorId,
     action: "dmca.resolve",
     targetType: "dmca_request",
     targetId: String(id),
-    metadata: { status, disabledSources },
+    metadata: { status, disabledSources, removedAnime },
   });
-  return { ok: true, disabledSources };
+  return { ok: true, disabledSources, removedAnime };
 }

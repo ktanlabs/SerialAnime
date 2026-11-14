@@ -10,6 +10,8 @@ import type { AgeBracket } from "./age";
 export interface ContentViewer {
   ageBracket: AgeBracket | "unknown";
   adultContentEnabled: boolean;
+  /** Safe Mode: ecchi türündeki başlıkları katalog ve önerilerden çıkarır. */
+  safeMode?: boolean;
 }
 
 export function canViewAdultContent(viewer: ContentViewer | null): boolean {
@@ -20,10 +22,12 @@ export function canViewAdultContent(viewer: ContentViewer | null): boolean {
 export interface ContentFilter {
   /** `false` ise sorgu `isAdult = false` koşulunu eklemelidir. */
   includeAdult: boolean;
+  /** `true` ise sorgu Ecchi türünü dışlamalıdır. */
+  excludeEcchi: boolean;
 }
 
 export function contentFilterFor(viewer: ContentViewer | null): ContentFilter {
-  return { includeAdult: canViewAdultContent(viewer) };
+  return { includeAdult: canViewAdultContent(viewer), excludeEcchi: Boolean(viewer?.safeMode) };
 }
 
 /** Bir kaydın bu izleyiciye gösterilip gösterilmeyeceği (tekil kayıt / doğrudan URL kontrolü). */

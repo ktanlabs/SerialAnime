@@ -44,6 +44,17 @@ function adultCondition(viewer: ContentViewer | null) {
   return contentFilterFor(viewer).includeAdult ? undefined : eq(schema.anime.isAdult, false);
 }
 
+/** Safe Mode açıkken Ecchi türündeki başlıklar hiçbir liste/arama/doğrudan erişimde dönmez. */
+function safeModeCondition(viewer: ContentViewer | null) {
+  return contentFilterFor(viewer).excludeEcchi
+    ? sql`not (${schema.anime.genres} @> ARRAY['Ecchi']::text[])`
+    : undefined;
+}
+
+function visibilityCondition(viewer: ContentViewer | null) {
+  return and(adultCondition(viewer), safeModeCondition(viewer));
+}
+
 /** Ana sayfa vitrini için kart verisinin yanında özet, banner ve türleri de taşır. */
 export interface SpotlightData extends AnimeCardData {
   bannerUrl: string | null;
@@ -64,7 +75,7 @@ export async function listSpotlight(viewer: ContentViewer | null, limit = 3): Pr
       durationMin: schema.anime.durationMin,
     })
     .from(schema.anime)
-    .where(and(adultCondition(viewer), sql`${schema.anime.trending} is not null`))
+    .where(and(visibilityCondition(viewer), sql`${schema.anime.trending} is not null`))
     .orderBy(desc(schema.anime.trending), desc(schema.anime.popularity))
     .limit(limit);
 }
@@ -74,7 +85,7 @@ export async function listNewest(viewer: ContentViewer | null, limit = 12): Prom
   return db
     .select(cardColumns)
     .from(schema.anime)
-    .where(adultCondition(viewer))
+    .where(visibilityCondition(viewer))
     .orderBy(desc(schema.anime.createdAt), desc(schema.anime.id))
     .limit(limit);
 }
@@ -83,7 +94,7 @@ export async function listTrending(viewer: ContentViewer | null, limit = 12): Pr
   return db
     .select(cardColumns)
     .from(schema.anime)
-    .where(and(adultCondition(viewer), sql`${schema.anime.trending} is not null`))
+    .where(and(visibilityCondition(viewer), sql`${schema.anime.trending} is not null`))
     .orderBy(desc(schema.anime.trending), desc(schema.anime.popularity))
     .limit(limit);
 }
@@ -97,7 +108,7 @@ export async function listSeason(
     .select(cardColumns)
     .from(schema.anime)
     .where(
-      and(adultCondition(viewer), eq(schema.anime.season, target.season), eq(schema.anime.seasonYear, target.year)),
+      and(visibilityCondition(viewer), eq(schema.anime.season, target.season), eq(schema.anime.seasonYear, target.year)),
     )
     .orderBy(desc(schema.anime.popularity))
     .limit(limit);
@@ -120,7 +131,7 @@ export async function listAiringBetween(
     })
     .from(schema.airingSchedule)
     .innerJoin(schema.anime, eq(schema.airingSchedule.animeId, schema.anime.id))
-    .where(and(gte(schema.airingSchedule.airingAt, from), lte(schema.airingSchedule.airingAt, to), adultCondition(viewer)))
+    .where(and(gte(schema.airingSchedule.airingAt, from), lte(schema.airingSchedule.airingAt, to), visibilityCondition(viewer)))
     .orderBy(asc(schema.airingSchedule.airingAt))
     .limit(limit);
 
@@ -149,7 +160,7 @@ export async function browseAnime(
     .from(schema.anime)
     .where(
       and(
-        adultCondition(viewer),
+        visibilityCondition(viewer),
         filters.genre ? sql`${schema.anime.genres} @> ARRAY[${filters.genre}]::text[]` : undefined,
         filters.season ? eq(schema.anime.season, filters.season) : undefined,
         filters.year ? eq(schema.anime.seasonYear, filters.year) : undefined,
@@ -196,7 +207,7 @@ export async function searchAnime(
     .from(schema.anime)
     .where(
       and(
-        adultCondition(viewer),
+        visibilityCondition(viewer),
         or(
           ilike(schema.anime.displayTitle, contains),
           ilike(schema.anime.titleRomaji, contains),
@@ -229,10 +240,11 @@ export async function listForSitemap(limit = 5000) {
  */
 export async function findViewableAnime(viewer: ContentViewer | null, id: number) {
   const [row] = await db
-    .select({ id: schema.anime.id, isAdult: schema.anime.isAdult, episodes: schema.anime.episodes })
+    .select({ id: schema.anime.id, isAdult: schema.anime.isAdult, episodes: schema.anime.episodes, genres: schema.anime.genres })
     .from(schema.anime)
     .where(eq(schema.anime.id, id))
     .limit(1);
   if (!row || !canViewItem(viewer, { isAdult: row.isAdult })) return null;
+  if (contentFilterFor(viewer).excludeEcchi && row.genres.includes("Ecchi")) return null;
   return row;
 }

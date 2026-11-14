@@ -659,3 +659,138 @@
   from { background-position: 0 0, 0 0, 0 0, 0% 50%; }
   to { background-position: 90px 60px, 130px -40px, 170px 80px, 100% 50%; }
 }
+
+/* ---- Premium market süsleri ---- */
+@keyframes frame-celestial {
+  0%, 100% { box-shadow: 0 0 0 2px oklch(0.86 0.14 85), 0 0 18px oklch(0.86 0.14 85 / 0.55), 0 0 34px oklch(0.7 0.13 70 / 0.25); }
+  50% { box-shadow: 0 0 0 2px oklch(0.94 0.1 95), 0 0 28px oklch(0.94 0.1 95 / 0.8), 0 0 46px oklch(0.8 0.12 60 / 0.4); }
+}
+@keyframes frame-void {
+  0%, 100% { box-shadow: 0 0 0 2px oklch(0.5 0.18 300), 0 0 16px oklch(0.5 0.18 300 / 0.6); }
+  50% { box-shadow: 0 0 0 3px oklch(0.68 0.2 320), 0 0 30px oklch(0.55 0.2 290 / 0.85); }
+}
+@keyframes frame-prism {
+  0% { box-shadow: 0 0 0 2px oklch(0.78 0.2 20), 0 0 20px oklch(0.78 0.2 20 / 0.55); }
+  33% { box-shadow: 0 0 0 2px oklch(0.8 0.17 160), 0 0 24px oklch(0.8 0.17 160 / 0.6); }
+  66% { box-shadow: 0 0 0 2px oklch(0.74 0.2 280), 0 0 24px oklch(0.74 0.2 280 / 0.6); }
+  100% { box-shadow: 0 0 0 2px oklch(0.78 0.2 20), 0 0 20px oklch(0.78 0.2 20 / 0.55); }
+}
+@keyframes frame-sakura-storm {
+  0%, 100% { box-shadow: 0 0 0 2px oklch(0.84 0.13 350), 0 0 16px oklch(0.84 0.13 350 / 0.55); }
+  50% { box-shadow: 0 0 0 3px oklch(0.9 0.1 10), 0 0 28px oklch(0.86 0.14 340 / 0.8); }
+}
+@keyframes frame-abyss {
+  0%, 100% { box-shadow: 0 0 0 2px oklch(0.62 0.13 220), 0 0 16px oklch(0.62 0.13 220 / 0.5); }
+  50% { box-shadow: 0 0 0 2px oklch(0.72 0.14 195), 0 0 28px oklch(0.62 0.14 210 / 0.75); }
+}
+@keyframes frame-solar {
+  0%, 100% { box-shadow: 0 0 0 2px oklch(0.72 0.19 50), 0 0 14px oklch(0.72 0.19 50 / 0.55); }
+  45% { box-shadow: 0 0 0 3px oklch(0.88 0.19 80), 0 0 32px oklch(0.82 0.2 60 / 0.85); }
+}
+@keyframes frame-frost {
+  0%, 100% { box-shadow: 0 0 0 2px oklch(0.88 0.07 220), 0 0 14px oklch(0.88 0.07 220 / 0.5); }
+  50% { box-shadow: 0 0 0 3px oklch(0.95 0.04 230), 0 0 26px oklch(0.9 0.08 210 / 0.75); }
+}
+@keyframes frame-neon-heart {
+  0%, 100% { box-shadow: 0 0 0 2px oklch(0.7 0.22 330), 0 0 14px oklch(0.7 0.22 330 / 0.6); }
+  50% { box-shadow: 0 0 0 3px oklch(0.8 0.2 210), 0 0 30px oklch(0.75 0.22 300 / 0.85); }
+}
+.frame-anim-celestial { animation: frame-celestial 4.2s ease-in-out infinite; }
+.frame-anim-void { animation: frame-void 3.4s ease-in-out infinite; }
+.frame-anim-prism { animation: frame-prism 7s linear infinite; }
+.frame-anim-sakura-storm { animation: frame-sakura-storm 3s ease-in-out infinite; }
+.frame-anim-abyss { animation: frame-abyss 4.8s ease-in-out infinite; }
+.frame-anim-solar { animation: frame-solar 2.6s ease-in-out infinite; }
+.frame-anim-frost { animation: frame-frost 4.4s ease-in-out infinite; }
+.frame-anim-neon-heart { animation: frame-neon-heart 2.2s ease-in-out infinite; }
+
+.banner-moonlit-torii,
+.banner-neon-district,
+.banner-petal-sea,
+.banner-aurora-peak {
+  background-size: 220% 220%;
+  animation: banner-drift 16s ease-in-out infinite;
+}
+.banner-moonlit-torii {
+  background-color: oklch(0.2 0.05 265);
+  background-image:
+    radial-gradient(circle at 76% 26%, oklch(0.95 0.04 95 / 0.9) 0 8%, transparent 9%),
+    linear-gradient(180deg, transparent 55%, oklch(0.3 0.08 280 / 0.7)),
+    linear-gradient(120deg, oklch(0.22 0.06 270), oklch(0.38 0.1 300), oklch(0.22 0.06 270));
+  background-size: 100% 100%, 100% 100%, 220% 220%;
+}
+.banner-neon-district {
+  background-color: oklch(0.18 0.05 290);
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 14px, oklch(0.8 0.2 330 / 0.35) 14px 16px, transparent 16px 40px),
+    repeating-linear-gradient(90deg, transparent 0 28px, oklch(0.8 0.16 200 / 0.3) 28px 31px, transparent 31px 64px),
+    linear-gradient(160deg, oklch(0.2 0.07 290), oklch(0.36 0.14 320), oklch(0.24 0.09 250));
+  background-size: 100% 100%, 100% 100%, 220% 220%;
+  animation: banner-neon 9s linear infinite, banner-drift 18s ease-in-out infinite;
+}
+.banner-petal-sea {
+  background-color: oklch(0.88 0.06 345);
+  background-image:
+    radial-gradient(3px 2px at 18% 30%, oklch(0.82 0.14 350 / 0.9), transparent),
+    radial-gradient(4px 3px at 62% 58%, oklch(0.78 0.16 340 / 0.8), transparent),
+    radial-gradient(3px 2px at 42% 76%, oklch(0.9 0.09 20 / 0.9), transparent),
+    linear-gradient(130deg, oklch(0.9 0.06 350), oklch(0.78 0.13 335), oklch(0.88 0.07 15));
+  background-size: 70px 70px, 110px 110px, 140px 140px, 220% 220%;
+  animation: banner-petals 22s linear infinite, banner-drift 15s ease-in-out infinite;
+}
+.banner-aurora-peak {
+  background-color: oklch(0.24 0.06 255);
+  background-image:
+    linear-gradient(115deg, transparent 40%, oklch(0.7 0.16 160 / 0.5) 55%, oklch(0.62 0.18 300 / 0.45) 70%, transparent 85%),
+    linear-gradient(180deg, transparent 45%, oklch(0.35 0.05 250)),
+    linear-gradient(135deg, oklch(0.22 0.06 260), oklch(0.32 0.1 285));
+  background-size: 220% 220%, 100% 100%, 100% 100%;
+  animation: banner-aurora-sweep 12s ease-in-out infinite;
+}
+@keyframes banner-neon {
+  from { background-position: 0 0, 0 0, 0% 50%; }
+  to { background-position: 0 240px, 0 -160px, 100% 50%; }
+}
+@keyframes banner-petals {
+  from { background-position: 0 0, 0 0, 0 0, 0% 50%; }
+  to { background-position: 70px 140px, -110px 110px, 140px -90px, 100% 50%; }
+}
+@keyframes banner-aurora-sweep {
+  0%, 100% { background-position: 0% 50%, 0 0, 0 0; }
+  50% { background-position: 100% 50%, 0 0, 0 0; }
+}
+
+.name-anim-aurora,
+.name-anim-gold,
+.name-anim-neon,
+.name-anim-ink {
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.name-anim-aurora {
+  background-image: linear-gradient(100deg, oklch(0.82 0.13 170), oklch(0.78 0.15 290), oklch(0.86 0.12 145), oklch(0.82 0.13 170));
+  animation: name-sweep 6s linear infinite;
+}
+.name-anim-gold {
+  background-image: linear-gradient(100deg, oklch(0.72 0.14 70), oklch(0.94 0.09 95), oklch(0.68 0.15 55), oklch(0.72 0.14 70));
+  animation: name-sweep 5s linear infinite;
+  filter: drop-shadow(0 0 6px oklch(0.8 0.13 80 / 0.45));
+}
+.name-anim-neon {
+  background-image: linear-gradient(100deg, oklch(0.78 0.22 330), oklch(0.82 0.18 210), oklch(0.78 0.22 330));
+  animation: name-sweep 3.2s linear infinite, name-neon-pulse 2.4s ease-in-out infinite;
+}
+.name-anim-ink {
+  background-image: linear-gradient(100deg, oklch(0.3 0.03 260), oklch(0.55 0.09 280), oklch(0.3 0.03 260));
+  animation: name-sweep 9s ease-in-out infinite;
+}
+@keyframes name-sweep {
+  from { background-position: 0% 50%; }
+  to { background-position: 200% 50%; }
+}
+@keyframes name-neon-pulse {
+  0%, 100% { filter: drop-shadow(0 0 3px oklch(0.8 0.18 320 / 0.4)); }
+  50% { filter: drop-shadow(0 0 11px oklch(0.82 0.18 300 / 0.8)); }
+}

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
-import { ArrowLeft, BellRing, ChevronDown, Link2, LockKeyhole, Palette, Play, ShieldCheck, Sparkles, UserRound } from "lucide-react";
+import { ArrowLeft, BellRing, Link2, LockKeyhole, Palette, Play, ShieldCheck, Sparkles, UserRound } from "lucide-react";
 import { AppearanceSettings } from "@/components/settings/AppearanceSettings";
 import { AdultContentSetting } from "@/components/settings/AdultContentSetting";
 import { MalConnection } from "@/components/settings/MalConnection";
@@ -14,6 +14,7 @@ import { PasswordChange } from "@/components/settings/PasswordChange";
 import { SessionManager } from "@/components/settings/SessionManager";
 import { WrappedVisibilityToggle } from "@/components/settings/WrappedVisibilityToggle";
 import { PlayerSettings } from "@/components/settings/PlayerSettings";
+import { SafeModeSetting } from "@/components/settings/SafeModeSetting";
 import { AvatarPicker } from "@/components/profile/AvatarPicker";
 import { ProfileCustomizer } from "@/components/profile/ProfileCustomizer";
 import { SettingsNav, type SettingsSectionMeta } from "@/components/settings/SettingsNav";
@@ -64,27 +65,21 @@ function Section({
 }) {
   return (
     <Panel id={id} padded={false} className="min-w-0 scroll-mt-24 overflow-hidden">
-      <details open className="group/section">
-        <summary className="flex min-h-16 cursor-pointer list-none items-start gap-3 border-b border-line bg-surface-2/40 px-4 py-4 transition-colors hover:bg-surface-2/70 sm:px-6 sm:py-5 [&::-webkit-details-marker]:hidden">
-          <span
-            className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent"
-            aria-hidden="true"
-          >
-            <Icon className="size-5" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <h2 className="break-words font-display text-lg font-bold tracking-tight sm:text-xl">{title}</h2>
-            {description ? <p className="mt-1 break-words text-sm leading-relaxed text-muted">{description}</p> : null}
-          </div>
-          <ChevronDown
-            className="mt-1 size-4 shrink-0 text-muted transition-transform group-open/section:rotate-180"
-            aria-hidden="true"
-          />
-        </summary>
-        <div className="px-4 py-5 sm:px-6 sm:py-6">
-          <ErrorBoundary title={`${title} bölümü yüklenemedi`}>{children}</ErrorBoundary>
+      <div className="flex min-h-16 items-start gap-3 border-b border-line bg-surface-2/40 px-4 py-4 sm:px-6 sm:py-5">
+        <span
+          className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent"
+          aria-hidden="true"
+        >
+          <Icon className="size-5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="break-words font-display text-lg font-bold tracking-tight sm:text-xl">{title}</h2>
+          {description ? <p className="mt-1 break-words text-sm leading-relaxed text-muted">{description}</p> : null}
         </div>
-      </details>
+      </div>
+      <div className="px-4 py-5 sm:px-6 sm:py-6">
+        <ErrorBoundary title={`${title} bölümü yüklenemedi`}>{children}</ErrorBoundary>
+      </div>
     </Panel>
   );
 }
@@ -156,7 +151,28 @@ export default async function SettingsPage({ searchParams }: PageProps) {
           description="Avatarını seç, kısa bir durum cümlesi yaz; marketten açtığın çerçeve, kapak ve isim efektlerini kuşan."
         >
           <div className="flex flex-col gap-8">
-            <AvatarPicker initialImage={user.image} />
+            <details className="group/avatar rounded-xl border border-line bg-surface">
+              <summary className="flex cursor-pointer list-none items-center gap-3 p-3.5 [&::-webkit-details-marker]:hidden">
+                <span className="relative size-12 shrink-0 overflow-hidden rounded-full bg-surface-2 ring-1 ring-line">
+                  {user.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- sabit boyutlu önizleme
+                    <img src={user.image} alt="" className="size-full object-cover" />
+                  ) : (
+                    <span className="grid size-full place-items-center text-xs font-bold text-muted">PP</span>
+                  )}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold">Profil fotoğrafı</span>
+                  <span className="block text-xs text-muted">Hazır avatarlardan birini seç · değiştirmek için aç</span>
+                </span>
+                <span className="rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-muted group-open/avatar:hidden">
+                  Değiştir
+                </span>
+              </summary>
+              <div className="border-t border-line p-4">
+                <AvatarPicker initialImage={user.image} />
+              </div>
+            </details>
             <div className="border-t border-line pt-6">
               <SubHeading>Vitrin ve durum</SubHeading>
               <ProfileCustomizer initialBio={currentBio} equippables={equippables} credits={balance.credits} />
@@ -218,6 +234,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
           }
         >
           <div className="flex flex-col gap-6">
+            <SafeModeSetting />
             {user ? (
               <PrivacyToggle
                 initialIsPrivate={user.isPrivate}

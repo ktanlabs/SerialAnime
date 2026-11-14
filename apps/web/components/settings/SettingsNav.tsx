@@ -1,7 +1,6 @@
 import Link from "next/link";
 import {
   BellRing,
-  ChevronDown,
   ChevronRight,
   Link2,
   LockKeyhole,
@@ -56,17 +55,11 @@ export function SettingsNav({ sections, active }: SettingsNavProps) {
 
   return (
     <nav aria-label="Ayar bölümleri" className="flex flex-col gap-3">
-      {groups.map((group) => {
-        const hasActive = group.items.some((item) => item.id === active);
-        return (
-          <details key={group.title} open={hasActive} className="group/group rounded-xl">
-            <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between rounded-lg px-3 py-2 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-muted transition-colors hover:bg-surface-2 [&::-webkit-details-marker]:hidden">
+      {groups.map((group) => (
+          <div key={group.title} className="rounded-xl">
+            <p className="flex min-h-9 items-center rounded-lg px-3 py-2 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-muted">
               {group.title}
-              <ChevronDown
-                className="size-3.5 transition-transform group-open/group:rotate-180"
-                aria-hidden="true"
-              />
-            </summary>
+            </p>
             <ul className="mt-1 flex flex-col gap-1">
               {group.items.map((item) => {
                 const Icon = ICONS[item.icon];
@@ -107,9 +100,8 @@ export function SettingsNav({ sections, active }: SettingsNavProps) {
                 );
               })}
             </ul>
-          </details>
-        );
-      })}
+          </div>
+        ))}
     </nav>
   );
 }

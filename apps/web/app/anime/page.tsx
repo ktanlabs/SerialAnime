@@ -13,7 +13,7 @@ import {
   labelOf,
   parseBrowseFilters,
 } from "@serialanime/shared";
-import { SearchX, SlidersHorizontal, X } from "lucide-react";
+import { ChevronDown, SearchX, SlidersHorizontal, X } from "lucide-react";
 import { AnimeCard } from "@/components/anime/AnimeCard";
 import { ButtonLink, EmptyState, PageHeader, Panel } from "@/components/ui/kit";
 import { getViewer } from "@/lib/auth/viewer";
@@ -35,6 +35,73 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 
 const selectClass =
   "h-11 w-full min-w-[8.5rem] shrink-0 appearance-none rounded-full border border-line bg-surface px-4 text-sm font-medium text-fg shadow-sm outline-none transition-colors hover:border-line-strong focus:border-accent";
+
+interface FilterFieldsProps {
+  filters: ReturnType<typeof parseBrowseFilters>;
+  genres: [string, string][];
+  years: number[];
+  mobile?: boolean;
+}
+
+/** Süzgeç alanları: mobilde iki sütunlu kompakt ızgara, masaüstünde tek satır. */
+function FilterFields({ filters, genres, years, mobile = false }: FilterFieldsProps) {
+  const select = mobile
+    ? "h-11 w-full min-w-0 appearance-none rounded-xl border border-line bg-surface px-3 text-sm font-medium text-fg outline-none focus:border-accent"
+    : selectClass;
+
+  return (
+    <div className={mobile ? "grid grid-cols-2 gap-2" : "flex flex-wrap gap-2"}>
+      <select name="tur" defaultValue={filters.genre ?? ""} aria-label="Tür" className={select}>
+        <option value="">Tüm türler</option>
+        {genres.map(([value, label]) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
+      </select>
+      <select name="bicim" defaultValue={filters.format ?? ""} aria-label="Biçim" className={select}>
+        <option value="">Tüm biçimler</option>
+        {Object.entries(FORMAT_LABELS).map(([value, label]) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
+      </select>
+      <select name="sezon" defaultValue={filters.season ?? ""} aria-label="Sezon" className={select}>
+        <option value="">Tüm sezonlar</option>
+        {Object.entries(SEASON_LABELS).map(([value, label]) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
+      </select>
+      <select name="yil" defaultValue={filters.year ? String(filters.year) : ""} aria-label="Yıl" className={select}>
+        <option value="">Tüm yıllar</option>
+        {years.map((year) => (
+          <option key={year} value={year}>
+            {year}
+          </option>
+        ))}
+      </select>
+      <select name="sirala" defaultValue={filters.sort} aria-label="Sıralama" className={select}>
+        {BROWSE_SORTS.map((sort) => (
+          <option key={sort} value={sort}>
+            {BROWSE_SORT_LABELS[sort]}
+          </option>
+        ))}
+      </select>
+      <button
+        type="submit"
+        className={mobile
+          ? "accent-gradient col-span-2 inline-flex h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold text-accent-fg active:scale-[0.99]"
+          : "accent-gradient inline-flex h-11 min-w-[8.5rem] shrink-0 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold text-accent-fg shadow-sm transition-transform active:scale-[0.98]"}
+      >
+        <SlidersHorizontal className="size-4" aria-hidden="true" />
+        Sonuçları göster
+      </button>
+    </div>
+  );
+}
 
 function FilterChip({ label, href }: { label: string; href: string }) {
   return (
@@ -82,58 +149,53 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
         }
       />
 
-      <Panel tone="sunken" className="p-3 sm:p-4">
-        <form method="get" action="/anime" className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-0.5 lg:mx-0 lg:grid lg:grid-cols-6 lg:overflow-visible lg:px-0">
-          <select name="tur" defaultValue={filters.genre ?? ""} aria-label="Tür" className={selectClass}>
-            <option value="">Tüm türler</option>
-            {genres.map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-          <select name="bicim" defaultValue={filters.format ?? ""} aria-label="Biçim" className={selectClass}>
-            <option value="">Tüm biçimler</option>
-            {Object.entries(FORMAT_LABELS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-          <select name="sezon" defaultValue={filters.season ?? ""} aria-label="Sezon" className={selectClass}>
-            <option value="">Tüm sezonlar</option>
-            {Object.entries(SEASON_LABELS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-          <select name="yil" defaultValue={filters.year ? String(filters.year) : ""} aria-label="Yıl" className={selectClass}>
-            <option value="">Tüm yıllar</option>
-            {years.map((year) => (
-              <option key={year} value={year}>
-                {year}
-              </option>
-            ))}
-          </select>
-          <select name="sirala" defaultValue={filters.sort} aria-label="Sıralama" className={selectClass}>
-            {BROWSE_SORTS.map((sort) => (
-              <option key={sort} value={sort}>
-                {BROWSE_SORT_LABELS[sort]}
-              </option>
-            ))}
-          </select>
-          <button
-            type="submit"
-            className="accent-gradient inline-flex h-11 min-w-[8.5rem] shrink-0 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold text-accent-fg shadow-sm transition-transform active:scale-[0.98]"
-          >
-            <SlidersHorizontal className="size-4" aria-hidden="true" />
-            Filtrele
-          </button>
+      {/* Mobil: hızlı sıralama + katlanabilir süzgeç paneli */}
+      <div className="lg:hidden">
+        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+          {BROWSE_SORTS.map((sort) => (
+            <Link
+              key={sort}
+              href={`/anime${browseQueryString({ ...filters, sort }, 1)}`}
+              aria-current={filters.sort === sort ? "page" : undefined}
+              className={
+                filters.sort === sort
+                  ? "flex h-9 shrink-0 items-center rounded-full bg-fg px-3.5 text-xs font-semibold text-canvas"
+                  : "flex h-9 shrink-0 items-center rounded-full border border-line bg-surface px-3.5 text-xs font-semibold text-muted"
+              }
+            >
+              {BROWSE_SORT_LABELS[sort]}
+            </Link>
+          ))}
+        </div>
+
+        <details className="group mt-2 rounded-2xl border border-line bg-surface shadow-sm">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-semibold">
+            <span className="inline-flex items-center gap-2">
+              <SlidersHorizontal className="size-4 text-accent" aria-hidden="true" />
+              Süzgeçler
+              {hasBrowseFilters(filters) ? (
+                <span className="rounded-full bg-accent-soft px-1.5 py-0.5 text-[0.65rem] font-bold text-accent">
+                  {[filters.genre, filters.format, filters.season, filters.year].filter(Boolean).length}
+                </span>
+              ) : null}
+            </span>
+            <ChevronDown className="size-4 text-muted transition-transform group-open:rotate-180" aria-hidden="true" />
+          </summary>
+          <div className="border-t border-line p-3">
+            <form method="get" action="/anime">
+              <FilterFields filters={filters} genres={genres} years={years} mobile />
+            </form>
+          </div>
+        </details>
+      </div>
+
+      <Panel tone="sunken" className={hasBrowseFilters(filters) ? "p-3 sm:p-4" : "hidden p-3 sm:p-4 lg:block"}>
+        <form method="get" action="/anime" className="hidden lg:block">
+          <FilterFields filters={filters} genres={genres} years={years} />
         </form>
 
         {hasBrowseFilters(filters) ? (
-          <ul className="mt-3 flex flex-wrap items-center gap-1.5" aria-label="Etkin süzgeçler">
+          <ul className="mt-0 flex flex-wrap items-center gap-1.5 lg:mt-3" aria-label="Etkin süzgeçler">
             {filters.genre ? (
               <FilterChip label={labelOf(GENRE_LABELS, filters.genre) ?? filters.genre} href={`/anime${browseQueryString({ ...filters, genre: null }, 1)}`} />
             ) : null}
@@ -174,7 +236,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
             <span aria-hidden="true">·</span>
             <span>{BROWSE_SORT_LABELS[filters.sort]}</span>
           </p>
-          <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+          <ul className="grid grid-cols-2 gap-x-2.5 gap-y-5 sm:grid-cols-3 sm:gap-x-3 sm:gap-y-6 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
             {result.items.map((anime, index) => (
               <li key={anime.id}>
                 <AnimeCard anime={anime} priority={index < 4} fluid />

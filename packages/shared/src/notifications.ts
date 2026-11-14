@@ -13,6 +13,7 @@ export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 export interface NotificationActor {
   id: string;
   username: string | null;
+  image?: string | null;
 }
 
 export interface NotificationRow {

@@ -1,18 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Award } from "lucide-react";
 import { BADGE_RARITY_LABELS, type BadgeDefinition, type BadgeRarity } from "@serialanime/shared";
+import { BadgeArt } from "@/components/gamification/BadgeArt";
 import { cn } from "@/lib/core/cn";
 
 interface BadgeItem extends BadgeDefinition {
   earned: boolean;
 }
 
-const RARITY_RING: Record<BadgeRarity, string> = {
-  common: "ring-line",
-  rare: "ring-accent",
-  epic: "ring-mikan",
+const RARITY_TEXT: Record<BadgeRarity, string> = {
+  common: "text-sky-600 dark:text-sky-300",
+  rare: "text-blue-600 dark:text-blue-300",
+  epic: "text-violet-600 dark:text-violet-300",
+  legendary: "text-amber-600 dark:text-amber-300",
 };
 
 /** Kazanılan (ve henüz kazanılmamış, soluk) rozetlerin vitrini. Yalnızca kendi profilinde gösterilir. */
@@ -27,31 +28,44 @@ export function BadgeShelf() {
   }, []);
 
   if (badges === null) {
-    return <div className="h-20 animate-pulse rounded-xl bg-surface-2" role="status" aria-label="Rozetler yükleniyor" />;
+    return <div className="h-24 animate-pulse rounded-xl bg-surface-2" role="status" aria-label="Rozetler yükleniyor" />;
   }
   if (badges.length === 0) return null;
 
+  const earnedCount = badges.filter((badge) => badge.earned).length;
+
   return (
-    <div>
-      <h3 className="mb-2 text-sm font-semibold text-muted">Rozetler</h3>
-      <ul className="flex flex-wrap gap-3">
+    <section aria-labelledby="badge-shelf-title">
+      <div className="mb-2.5 flex items-baseline justify-between gap-3">
+        <h3 id="badge-shelf-title" className="text-sm font-semibold text-muted">
+          Rozetler
+        </h3>
+        <p className="text-xs tabular-nums text-muted">
+          <span className="font-semibold text-fg">{earnedCount}</span> / {badges.length} kazanıldı
+        </p>
+      </div>
+      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {badges.map((badge) => (
-          <li key={badge.id} title={`${badge.title} — ${badge.description}${badge.earned ? "" : " (henüz kazanılmadı)"}`}>
-            <span
-              className={cn(
-                "grid size-12 place-items-center rounded-full bg-surface-2 text-accent ring-2",
-                badge.earned ? RARITY_RING[badge.rarity] : "opacity-30 ring-transparent grayscale",
-              )}
-              aria-hidden="true"
-            >
-              <Award className="size-6" strokeWidth={1.75} />
-            </span>
-            <span className="sr-only">
-              {badge.title} ({BADGE_RARITY_LABELS[badge.rarity]}){badge.earned ? "" : " — henüz kazanılmadı"}
-            </span>
+          <li
+            key={badge.id}
+            className={cn(
+              "flex min-w-0 items-center gap-2.5 rounded-xl border p-2 transition-colors",
+              badge.earned ? "border-line bg-surface" : "border-dashed border-line bg-surface-2/50",
+            )}
+          >
+            <BadgeArt symbol={badge.symbol} rarity={badge.rarity} earned={badge.earned} size={40} />
+            <div className="min-w-0">
+              <p className="truncate text-[0.8rem] font-semibold leading-tight">{badge.title}</p>
+              <p className={cn("truncate text-[0.65rem] font-bold uppercase tracking-wide", RARITY_TEXT[badge.rarity], !badge.earned && "text-muted")}>
+                {BADGE_RARITY_LABELS[badge.rarity]}
+              </p>
+              <p className="truncate text-[0.65rem] text-muted">
+                {badge.earned ? badge.description : `${badge.threshold} kez gerekli`}
+              </p>
+            </div>
           </li>
         ))}
       </ul>
-    </div>
+    </section>
   );
 }

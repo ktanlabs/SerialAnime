@@ -1,6 +1,6 @@
 import "server-only";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { ageBracketFromBirthDate, type ContentViewer } from "@serialanime/shared";
 import { auth } from "@/lib/auth/auth";
 import { getEnforcementState } from "@/lib/moderation/sanctions";
@@ -73,7 +73,13 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   return sessionUserFromHeaders(await headers());
 }
 
-/** İçerik politikasının anladığı izleyici (oturum yoksa `null`). */
-export async function getViewer() {
-  return (await getSessionUser())?.viewer ?? null;
+/**
+ * İçerik politikasının anladığı izleyici. Safe Mode cihaz bazlı bir tercihtir (çerez), bu yüzden
+ * anonim ziyaretçide de uygulanır; oturum yoksa yalnızca bu bayrak taşınır.
+ */
+export async function getViewer(): Promise<ContentViewer> {
+  const [user, cookieStore] = await Promise.all([getSessionUser(), cookies()]);
+  const safeMode = cookieStore.get("sa_safe_mode")?.value === "1";
+  if (!user) return { ageBracket: "unknown", adultContentEnabled: false, safeMode };
+  return { ...user.viewer, safeMode };
 }

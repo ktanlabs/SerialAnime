@@ -25,9 +25,10 @@ describe("canViewAdultContent", () => {
 
 describe("contentFilterFor / canViewItem", () => {
   it("sorgu filtresini üretir", () => {
-    expect(contentFilterFor(adultOptedIn)).toEqual({ includeAdult: true });
-    expect(contentFilterFor(teenForced)).toEqual({ includeAdult: false });
-    expect(contentFilterFor(null)).toEqual({ includeAdult: false });
+    expect(contentFilterFor(adultOptedIn)).toEqual({ includeAdult: true, excludeEcchi: false });
+    expect(contentFilterFor(teenForced)).toEqual({ includeAdult: false, excludeEcchi: false });
+    expect(contentFilterFor(null)).toEqual({ includeAdult: false, excludeEcchi: false });
+    expect(contentFilterFor({ ...adultOptedIn, safeMode: true })).toEqual({ includeAdult: true, excludeEcchi: true });
   });
 
   it("tekil kayıt erişimini denetler", () => {

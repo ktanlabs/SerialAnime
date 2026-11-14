@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
-import { Check, Loader2, RotateCcw } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Check, Loader2, RotateCcw, Search, X } from "lucide-react";
 import { AVATAR_OPTIONS, avatarBySrc } from "@/lib/profile/avatars";
 import { cn } from "@/lib/core/cn";
 
@@ -19,8 +19,17 @@ export function AvatarPicker({ initialImage }: AvatarPickerProps) {
   const [current, setCurrent] = useState<string | null>(initialImage);
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
 
   const selectedPreset = avatarBySrc(current);
+  const normalizedQuery = query.trim().toLocaleLowerCase("tr");
+  const filtered = useMemo(
+    () =>
+      normalizedQuery.length === 0
+        ? AVATAR_OPTIONS
+        : AVATAR_OPTIONS.filter((option) => option.name.toLocaleLowerCase("tr").includes(normalizedQuery)),
+    [normalizedQuery],
+  );
   const isGooglePhoto = Boolean(current && !selectedPreset);
 
   async function save(key: string) {
@@ -84,8 +93,40 @@ export function AvatarPicker({ initialImage }: AvatarPickerProps) {
         </p>
       ) : null}
 
+      <div className="flex items-center gap-2">
+        <label className="relative min-w-0 flex-1">
+          <span className="sr-only">Avatar ara</span>
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Karakter adıyla ara…"
+            className="h-10 w-full rounded-full border border-line bg-surface pl-9 pr-9 text-sm outline-none placeholder:text-muted focus:border-accent"
+          />
+          {query ? (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              aria-label="Aramayı temizle"
+              className="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-fg"
+            >
+              <X className="size-3.5" aria-hidden="true" />
+            </button>
+          ) : null}
+        </label>
+        <span className="shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-xs font-semibold tabular-nums text-muted">
+          {filtered.length}/{AVATAR_OPTIONS.length}
+        </span>
+      </div>
+
+      {filtered.length === 0 ? (
+        <p className="rounded-xl border border-dashed border-line px-3 py-6 text-center text-sm text-muted">
+          "{query}" için avatar bulunamadı. Farklı bir isim dene.
+        </p>
+      ) : (
       <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6">
-        {AVATAR_OPTIONS.map((option) => {
+        {filtered.map((option) => {
           const active = current === option.src;
           return (
             <li key={option.key}>
@@ -125,6 +166,7 @@ export function AvatarPicker({ initialImage }: AvatarPickerProps) {
           );
         })}
       </ul>
+      )}
 
       <p className="text-xs text-muted">
         Profil fotoğrafı yükleme şimdilik kapalı; hazır avatarlardan birini seçebilirsin.

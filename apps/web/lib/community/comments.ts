@@ -16,6 +16,7 @@ const HOURLY_LIMIT = 40;
 export interface CommentAuthor {
   id: string;
   username: string | null;
+  image: string | null;
 }
 
 export interface CommentFlat {
@@ -56,6 +57,7 @@ export async function listComments(params: {
       deletedAt: schema.comment.deletedAt,
       authorId: schema.user.id,
       username: schema.user.username,
+      image: schema.user.image,
       likeCount: sql<number>`(select count(*)::int from ${schema.commentLike} where ${schema.commentLike.commentId} = ${schema.comment.id})`,
       likedByMe: params.viewerUserId
         ? sql<boolean>`exists (select 1 from ${schema.commentLike} where ${schema.commentLike.commentId} = ${schema.comment.id} and ${schema.commentLike.userId} = ${params.viewerUserId})`
@@ -79,7 +81,7 @@ export async function listComments(params: {
       createdAt: row.createdAt.toISOString(),
       editedAt: row.editedAt?.toISOString() ?? null,
       deleted,
-      author: deleted ? null : { id: row.authorId, username: row.username },
+      author: deleted ? null : { id: row.authorId, username: row.username, image: row.image },
       mine: !deleted && params.viewerUserId !== null && row.authorId === params.viewerUserId,
       likeCount: deleted ? 0 : row.likeCount,
       likedByMe: !deleted && row.likedByMe,
@@ -94,7 +96,7 @@ export type CreateCommentResult =
   | { ok: false; error: "rate_limited" | "parent_invalid" };
 
 export async function createComment(params: {
-  user: { id: string; username: string | null };
+  user: { id: string; username: string | null; image: string | null };
   animeId: number;
   episode: number | null;
   parentId: string | null;
@@ -168,7 +170,7 @@ export async function createComment(params: {
       createdAt: created.createdAt.toISOString(),
       editedAt: null,
       deleted: false,
-      author: { id: params.user.id, username: params.user.username },
+      author: { id: params.user.id, username: params.user.username, image: params.user.image },
       mine: true,
       likeCount: 0,
       likedByMe: false,

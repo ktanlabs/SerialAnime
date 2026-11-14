@@ -127,7 +127,7 @@ export function ConversationThread({ conversationId, userId }: { conversationId:
     void start();
     const timer = setInterval(() => {
       if (document.visibilityState === "visible") void pull();
-    }, 4000);
+    }, 2000);
     return () => {
       alive = false;
       clearInterval(timer);

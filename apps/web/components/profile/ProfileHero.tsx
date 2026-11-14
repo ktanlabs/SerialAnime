@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { CalendarDays, ExternalLink, Lock, PenLine, Sparkles } from "lucide-react";
+import { BadgeCheck, CalendarDays, ExternalLink, Lock, PenLine, Sparkles } from "lucide-react";
 import { cn } from "@/lib/core/cn";
 import type { ProfileStyle } from "@/lib/profile/styles";
 
@@ -24,6 +24,8 @@ interface ProfileHeroProps {
   /** Çevrimiçi durumu gibi küçük bir rozet. */
   presence?: ReactNode;
   joinedLabel?: string | null;
+  /** "Kurucu" / "Moderatör" gibi yetkili rol etiketi. */
+  roleLabel?: "Kurucu" | "Moderatör" | null;
 }
 
 /**
@@ -42,6 +44,7 @@ export function ProfileHero({
   stats = [],
   presence,
   joinedLabel,
+  roleLabel = null,
 }: ProfileHeroProps) {
   const initial = name.trim().charAt(0).toLocaleUpperCase("tr") || "S";
   const avatar = style.avatar ?? image;
@@ -52,7 +55,7 @@ export function ProfileHero({
       className="overflow-hidden rounded-[var(--radius-sheet)] border border-line bg-surface shadow-card"
     >
       <div
-        className={cn("relative h-36 overflow-hidden sm:h-48", style.bannerClass)}
+        className={cn("relative h-40 overflow-hidden sm:h-56", style.bannerClass)}
         style={
           !style.bannerClass
             ? style.cover
@@ -73,17 +76,17 @@ export function ProfileHero({
           aria-hidden="true"
         />
         <span className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-surface/85 to-transparent" aria-hidden="true" />
-        <span className="absolute right-4 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/25 px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-white/85 backdrop-blur-sm">
+        <span className="absolute right-4 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/30 px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-white/90 backdrop-blur-sm">
           <Sparkles className="size-3" aria-hidden="true" />
           Profil
         </span>
       </div>
 
-      <div className="px-4 pb-5 sm:px-6 sm:pb-6">
-        <div className="-mt-14 flex flex-wrap items-end gap-x-4 gap-y-3 sm:-mt-16">
+      <div className="px-4 pb-5 sm:px-6 sm:pb-7">
+        <div className="-mt-14 flex flex-wrap items-end gap-x-4 gap-y-3 sm:-mt-20">
           <span
             className={cn(
-              "relative grid size-24 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-surface bg-surface-2 font-display text-3xl font-bold text-accent shadow-card sm:size-28",
+              "relative grid size-24 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-surface bg-surface-2 font-display text-3xl font-bold text-accent shadow-card sm:size-32",
               style.frameClass,
             )}
           >
@@ -96,15 +99,28 @@ export function ProfileHero({
           </span>
 
           <div className="min-w-0 flex-1 pb-1">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
               <h1
                 className={cn(
-                  "max-w-full truncate font-display text-[1.65rem] font-bold leading-tight tracking-[-0.03em] sm:text-[2rem]",
+                  "min-w-0 max-w-full break-words font-display text-[1.65rem] font-bold leading-tight tracking-[-0.03em] sm:text-[2.1rem]",
                   style.nameClass,
                 )}
               >
                 {name}
               </h1>
+              {roleLabel ? (
+                <span
+                  className={cn(
+                    "inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-wide",
+                    roleLabel === "Kurucu"
+                      ? "border-mikan/40 bg-mikan/12 text-mikan"
+                      : "border-accent/35 bg-accent-soft text-accent",
+                  )}
+                >
+                  <BadgeCheck className="size-3.5" aria-hidden="true" />
+                  {roleLabel}
+                </span>
+              ) : null}
               {presence}
               {isPrivate ? (
                 <span className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2.5 py-1 text-xs font-semibold text-muted">
@@ -124,7 +140,7 @@ export function ProfileHero({
             </p>
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-2 pb-1">
+          <div className="flex w-full shrink-0 flex-wrap items-center gap-2 pb-1 sm:w-auto">
             {actions ? (
               actions
             ) : isSelf ? (

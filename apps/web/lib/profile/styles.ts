@@ -21,6 +21,14 @@ const FRAME_CLASSES: Record<string, string> = {
   snowfall: "ring-2 ring-sky-200 frame-anim-snow",
   thunder: "ring-2 ring-yellow-300 frame-anim-thunder",
   pulse: "ring-2 ring-accent frame-anim-pulse",
+  celestial: "ring-2 ring-amber-300 frame-anim-celestial",
+  void_bloom: "ring-2 ring-violet-500 frame-anim-void",
+  prism_cycle: "ring-2 ring-fuchsia-400 frame-anim-prism",
+  sakura_storm: "ring-2 ring-pink-300 frame-anim-sakura-storm",
+  abyss_current: "ring-2 ring-cyan-400 frame-anim-abyss",
+  solar_flare: "ring-2 ring-orange-400 frame-anim-solar",
+  frost_crown: "ring-2 ring-sky-200 frame-anim-frost",
+  neon_heart: "ring-2 ring-fuchsia-500 frame-anim-neon-heart",
 };
 
 const BANNER_CLASSES: Record<string, string> = {
@@ -30,12 +38,20 @@ const BANNER_CLASSES: Record<string, string> = {
   banner_sakura_wind: "banner-sakura-wind",
   banner_starry_night: "banner-starry-night",
   banner_ember: "banner-ember",
+  moonlit_torii: "banner-moonlit-torii",
+  neon_district: "banner-neon-district",
+  petal_sea: "banner-petal-sea",
+  aurora_peak: "banner-aurora-peak",
 };
 
 const NAME_EFFECT_CLASSES: Record<string, string> = {
   sparkle: "text-fg",
   glow: "text-accent drop-shadow-[0_0_8px_var(--accent)]",
   shimmer: "bg-gradient-to-r from-accent via-mikan to-accent bg-clip-text text-transparent",
+  aurora_shine: "name-anim-aurora",
+  gold_leaf: "name-anim-gold",
+  neon_pulse: "name-anim-neon",
+  ink_bleed: "name-anim-ink",
 };
 
 /** Market önizlemelerinde tek bir değerin sınıfını almak için. */

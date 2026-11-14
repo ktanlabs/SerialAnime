@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Switch } from "@/components/ui/Switch";
 
 export function WrappedVisibilityToggle({ initialPublic }: { initialPublic: boolean }) {
   const [isPublic, setIsPublic] = useState(initialPublic);
@@ -24,18 +25,13 @@ export function WrappedVisibilityToggle({ initialPublic }: { initialPublic: bool
 
   return (
     <div>
-      <label className="flex min-h-12 items-start gap-3">
-        <input
-          type="checkbox"
-          checked={isPublic}
-          onChange={(event) => void toggle(event.target.checked)}
-          className="mt-0.5 size-6 accent-[var(--accent)]"
-        />
-        <span>
-          <span className="block font-medium">Wrapped&apos;ımı herkese açık yap</span>
-          <span className="block text-sm text-muted">Açıkken aylık özetin profilinde görünür.</span>
-        </span>
-      </label>
+      <div className="flex min-h-12 items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-medium">Wrapped&apos;ımı herkese açık yap</p>
+          <p className="text-sm text-muted">Açıkken aylık özetin profilinde görünür.</p>
+        </div>
+        <Switch checked={isPublic} onChange={(next) => void toggle(next)} label="Wrapped görünürlüğü" />
+      </div>
       {error ? (
         <p role="alert" className="mt-1 text-sm text-danger">
           {error}

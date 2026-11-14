@@ -8,6 +8,7 @@ import { ReportButton } from "@/components/moderation/ReportButton";
 import type { CommentNode } from "@/lib/community/comments";
 import { cn } from "@/lib/core/cn";
 import { useIsClient } from "@/lib/core/use-is-client";
+import { requestQuestCheck } from "@/lib/core/quest-events";
 
 interface CommentsSectionProps {
   animeId: number;
@@ -179,6 +180,7 @@ function Composer({ animeId, episode, parentId, placeholder, onPosted, onCancel 
       }
       setText("");
       setSpoiler(false);
+      requestQuestCheck();
       onPosted();
     } catch {
       setError("Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.");
@@ -334,8 +336,13 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
       ) : (
         <article className="rounded-xl border border-line bg-surface p-3 shadow-sm">
           <div className="flex items-start gap-2.5">
-            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-soft text-xs font-bold text-accent" aria-hidden="true">
-              {initial}
+            <span className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-accent-soft text-xs font-bold text-accent" aria-hidden="true">
+              {node.author?.image ? (
+                // eslint-disable-next-line @next/next/no-img-element -- 32px yorum avatarı
+                <img src={node.author.image} alt="" className="size-full object-cover" loading="lazy" />
+              ) : (
+                initial
+              )}
             </span>
             <div className="min-w-0 flex-1">
               <header className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
