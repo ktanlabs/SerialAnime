@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { FEATURES } from "@serialanime/shared";
 import { Palette, ShoppingBag, Trophy } from "lucide-react";
 import { MarketGrid } from "@/components/gamification/MarketGrid";
-import { ButtonLink, PageHeader } from "@/components/ui/kit";
+import { ButtonLink, Page, PageHeader } from "@/components/ui/kit";
 import { SignedOutCard } from "@/components/ui/SignedOutCard";
 import { getSessionUser } from "@/lib/auth/viewer";
 
@@ -16,7 +16,7 @@ export default async function MarketPage() {
   const user = await getSessionUser();
 
   return (
-    <div className="flex flex-col gap-5 py-5">
+    <Page width="wide" className="gap-5 sm:gap-6">
       <PageHeader
         eyebrow="Kazan ve kuşan"
         title="Sakura Market"
@@ -49,6 +49,6 @@ export default async function MarketPage() {
       ) : (
         <MarketGrid avatarImage={user.image} displayName={user.name} />
       )}
-    </div>
+    </Page>
   );
 }

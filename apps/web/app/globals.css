@@ -537,6 +537,82 @@
   box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
+/* ---------------------------------------------------------------------------
+   Kaydırmayla açılan bölümler — JS yok, yalnızca opacity + transform.
+   Desteklemeyen tarayıcıda tek seferlik giriş animasyonuna düşer.
+   --------------------------------------------------------------------------- */
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reveal {
+  animation: reveal-rise linear both;
+  animation-timeline: view();
+  animation-range: entry 4% cover 24%;
+}
+
+@supports not (animation-timeline: view()) {
+  .reveal {
+    animation: rise-in 220ms var(--ease-out) both;
+  }
+}
+
+/* Dokunma geri bildirimi: düzen kaydırmaz, yalnızca hafif küçülme. */
+.press {
+  transition:
+    transform 120ms var(--ease-out),
+    background-color 140ms var(--ease-out),
+    border-color 140ms var(--ease-out),
+    color 140ms var(--ease-out);
+}
+.press:active {
+  transform: scale(0.98);
+}
+
+/* Bağlantı kartları: hover'da bir tık yükselir, gölge yerine çizgi koyulaşır. */
+.lift {
+  transition:
+    transform 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    background-color 180ms var(--ease-out);
+}
+@media (hover: hover) {
+  .lift:hover {
+    transform: translateY(-2px);
+    border-color: var(--line-strong);
+  }
+}
+
+/* Görsel üstü yuvarlatılmış örtü: kart kapağı hover'da hafifçe yaklaşır. */
+.cover-zoom img {
+  transition: transform 400ms var(--ease-out);
+}
+@media (hover: hover) {
+  .cover-zoom:hover img {
+    transform: scale(1.03);
+  }
+}
+
+/* İnce çizgili ızgara: kart aralarında çift kenarlık oluşmaz. */
+.hairline-grid {
+  display: grid;
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--line);
+  border-radius: var(--radius-card);
+}
+.hairline-grid > * {
+  background: var(--surface);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

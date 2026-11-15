@@ -26,7 +26,7 @@ export default async function PostThreadPage({ params }: PageProps) {
     : null;
 
   return (
-    <div className="mx-auto w-full max-w-2xl py-4 sm:py-5">
+    <div className="mx-auto w-full max-w-3xl py-5 sm:py-7">
       <Thread post={post} ancestors={ancestors} replies={replies} viewer={viewer} />
     </div>
   );

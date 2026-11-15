@@ -18,7 +18,7 @@ import { AccountCard } from "@/components/profile/AccountCard";
 import { ProfileHero } from "@/components/profile/ProfileHero";
 import { BadgeShelf } from "@/components/gamification/BadgeShelf";
 import { LevelBar } from "@/components/gamification/LevelBar";
-import { ButtonLink, EmptyState, Panel, SectionHeader } from "@/components/ui/kit";
+import { ButtonLink, EmptyState, Page, Section } from "@/components/ui/kit";
 import { SignedOutCard } from "@/components/ui/SignedOutCard";
 import { RowListSkeleton } from "@/components/ui/skeleton";
 import { getSessionUser } from "@/lib/auth/viewer";
@@ -57,24 +57,21 @@ async function MyLists({ userId }: { userId: string }) {
   }
 
   return (
-    <ul className="grid gap-2 sm:grid-cols-2">
+    <ul className="hairline-grid sm:grid-cols-2">
       {lists.slice(0, 4).map((list) => (
         <li key={list.id}>
-          <Link
-            href={`/liste/${buildIdSlug(list.name, list.id)}`}
-            className="group flex h-full items-center gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-3.5 shadow-sm transition-colors hover:border-accent/40 hover:bg-accent-soft/30"
-          >
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent" aria-hidden="true">
+          <Link href={`/liste/${buildIdSlug(list.name, list.id)}`} className="press group flex h-full items-center gap-3 p-3.5 hover:bg-surface-2/60">
+            <span className="grid size-9 shrink-0 place-items-center rounded-[var(--radius-field)] bg-accent-soft text-accent" aria-hidden="true">
               <ListVideo className="size-4" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold">{list.name}</span>
+              <span className="block truncate text-sm font-medium">{list.name}</span>
               <span className="block text-xs text-muted">
                 {list.itemCount} anime · {LIST_VISIBILITY_LABELS[list.visibility as ListVisibility]}
               </span>
             </span>
             <ChevronRight
-              className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
+              className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5"
               aria-hidden="true"
             />
           </Link>
@@ -85,20 +82,19 @@ async function MyLists({ userId }: { userId: string }) {
 }
 
 const SHORTCUTS = [
-  { href: "/bildirimler", label: "Bildirimler", hint: "Beğeni, yanıt ve takipler", icon: Bell, requiresAuth: true },
-  { href: "/mesajlar", label: "Mesajlar", hint: "Uçtan uca şifreli sohbetler", icon: MessageSquare, requiresAuth: true },
-  { href: "/wrapped", label: "Wrapped", hint: "Geçen ayın özeti", icon: Sparkles, requiresAuth: true },
-  { href: "/gorevler", label: "Görevler", hint: "XP kazan, rozet topla", icon: Trophy, requiresAuth: true },
-  { href: "/davet", label: "Arkadaşını davet et", hint: "İkiniz de Sakura kazanın", icon: UserPlus, requiresAuth: true },
-  { href: "/anime", label: "Anime kataloğu", hint: "Tüm seriler ve bölümler", icon: Compass, requiresAuth: false },
-  { href: "/takvim", label: "Yayın takvimi", hint: "Bu haftanın bölümleri", icon: CalendarDays, requiresAuth: false },
-  { href: "/topluluk", label: "Topluluk", hint: "Gönderiler ve tartışmalar", icon: MessagesSquare, requiresAuth: false },
+  { href: "/bildirimler", label: "Bildirimler", icon: Bell, requiresAuth: true },
+  { href: "/mesajlar", label: "Mesajlar", icon: MessageSquare, requiresAuth: true },
+  { href: "/gorevler", label: "Görevler", icon: Trophy, requiresAuth: true },
+  { href: "/wrapped", label: "Wrapped", icon: Sparkles, requiresAuth: true },
+  { href: "/davet", label: "Arkadaşını davet et", icon: UserPlus, requiresAuth: true },
+  { href: "/takvim", label: "Yayın takvimi", icon: CalendarDays, requiresAuth: false },
+  { href: "/topluluk", label: "Topluluk", icon: MessagesSquare, requiresAuth: false },
+  { href: "/anime", label: "Katalog", icon: Compass, requiresAuth: false },
 ] as const;
 
 export default async function ProfilePage() {
   const user = await getSessionUser();
   const handle = user?.username ?? user?.id;
-
   const wrapped = wrappedWindow();
 
   const [equipped, profileRows, myLists, balance, roleLabel] = user
@@ -143,11 +139,10 @@ export default async function ProfilePage() {
       done: balance.totalXp > 0,
     },
   ];
-
   const profileStyle = styleFromEquipped(equipped);
 
   return (
-    <div className="flex flex-col gap-4 py-4">
+    <Page width="wide" className="gap-5 sm:gap-6">
       {user ? (
         <ProfileHero
           name={user.name}
@@ -176,37 +171,31 @@ export default async function ProfilePage() {
         />
       )}
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
-        <div className="flex min-w-0 flex-col gap-4">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-8">
+        <div className="flex min-w-0 flex-col gap-6">
           {user ? <StartChecklist steps={startSteps} /> : null}
 
           {user ? (
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Panel className="flex flex-col gap-3">
-                <SectionHeader
-                  title="Seviye"
-                  eyebrow="İlerleme"
-                  action={
-                    <Link href="/gorevler" className="text-sm font-semibold text-accent hover:underline">
-                      Görevler
-                    </Link>
-                  }
-                />
+            <div className="hairline-grid sm:grid-cols-2">
+              <div className="flex flex-col gap-3 p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs text-muted">Seviye</p>
+                  <Link href="/gorevler" className="press text-xs font-semibold text-accent hover:underline">
+                    Görevler
+                  </Link>
+                </div>
                 <LevelBar />
-              </Panel>
+              </div>
 
-              <Panel className="flex flex-col gap-3">
-                <SectionHeader
-                  title="Wrapped"
-                  eyebrow={wrapped.isOpen ? monthLabelTr(wrapped.periodKey) : "Aylık özet"}
-                  action={
-                    wrapped.isOpen ? (
-                      <Link href="/wrapped" className="text-sm font-semibold text-accent hover:underline">
-                        Aç
-                      </Link>
-                    ) : undefined
-                  }
-                />
+              <div className="flex flex-col gap-3 p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs text-muted">{wrapped.isOpen ? monthLabelTr(wrapped.periodKey) : "Aylık özet"}</p>
+                  {wrapped.isOpen ? (
+                    <Link href="/wrapped" className="press text-xs font-semibold text-accent hover:underline">
+                      Aç
+                    </Link>
+                  ) : null}
+                </div>
                 {wrapped.isOpen ? (
                   <>
                     <p className="text-sm leading-relaxed text-muted">
@@ -219,70 +208,59 @@ export default async function ProfilePage() {
                 ) : (
                   <WrappedCountdown periodKey={wrapped.periodKey} opensAt={wrapped.opensAt.toISOString()} />
                 )}
-              </Panel>
+              </div>
             </div>
           ) : null}
 
           {user ? (
-            <Panel className="flex flex-col gap-3">
-              <SectionHeader title="Rozetler" eyebrow="Başarımlar" />
-              <BadgeShelf />
-            </Panel>
-          ) : null}
-
-          {user ? (
-            <section aria-label="Listelerim" className="flex flex-col gap-3">
-              <SectionHeader
-                title="Listelerim"
-                eyebrow="Kütüphane"
-                action={
-                  <Link href="/listelerim" className="text-sm font-semibold text-accent hover:underline">
-                    Tümü
-                  </Link>
-                }
-              />
+            <Section
+              title="Listelerim"
+              eyebrow="Kütüphane"
+              action={
+                <Link href="/listelerim" className="press text-sm font-medium text-accent hover:underline">
+                  Tümü
+                </Link>
+              }
+            >
               <Suspense fallback={<RowListSkeleton count={2} />}>
                 <MyLists userId={user.id} />
               </Suspense>
-            </section>
+            </Section>
+          ) : null}
+
+          {user ? (
+            <Section title="Rozetler" eyebrow="Başarımlar">
+              <BadgeShelf />
+            </Section>
           ) : null}
         </div>
 
-        <aside className="flex min-w-0 flex-col gap-3" aria-label="Hesap ve kısayollar">
-          <div className="flex flex-col gap-2">
-            <p className="eyebrow px-1">Hızlı erişim</p>
-            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
-              {(user ? SHORTCUTS : SHORTCUTS.filter((item) => !item.requiresAuth)).map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="group flex items-center gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-3 shadow-sm transition-colors hover:border-accent/40 hover:bg-accent-soft/30"
-                  >
-                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-surface-2 text-accent" aria-hidden="true">
-                      <item.icon className="size-4" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold">{item.label}</span>
-                      <span className="block truncate text-xs text-muted">{item.hint}</span>
-                    </span>
-                    <ChevronRight
-                      className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+        <aside className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]" aria-label="Hesap ve kısayollar">
+          <ul className="hairline-grid grid-cols-2 lg:grid-cols-1">
+            {(user ? SHORTCUTS : SHORTCUTS.filter((item) => !item.requiresAuth)).map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className="press group flex h-full items-center gap-3 p-3 hover:bg-surface-2/60">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-[var(--radius-field)] bg-surface-2 text-muted" aria-hidden="true">
+                    <item.icon className="size-4" />
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium">{item.label}</span>
+                  <ChevronRight
+                    className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
 
           {user ? (
-            <Panel className="flex flex-col gap-3">
-              <SectionHeader title="Hesap" eyebrow="Oturum" />
+            <div className="border-t border-line pt-4">
+              <p className="eyebrow mb-2">Oturum</p>
               <AccountCard email={profileRows[0]?.email ?? ""} />
-            </Panel>
+            </div>
           ) : null}
         </aside>
       </div>
-    </div>
+    </Page>
   );
 }

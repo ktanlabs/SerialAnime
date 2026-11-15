@@ -38,7 +38,7 @@ export function AiringCalendar({ entries, nowIso }: AiringCalendarProps) {
   }, [isClient, entries, nowIso]);
 
   if (!model) {
-    return <div className="h-64 animate-pulse rounded-[var(--radius-card)] bg-surface-2" role="status" aria-label="Takvim hazırlanıyor" />;
+    return <div className="h-64 skeleton rounded-[var(--radius-card)]" role="status" aria-label="Takvim hazırlanıyor" />;
   }
 
   const [todayKey, tomorrowKey] = [model.dayKeys[0] as string, model.dayKeys[1] as string];
@@ -46,8 +46,12 @@ export function AiringCalendar({ entries, nowIso }: AiringCalendarProps) {
   const activeEntries = model.groups.get(activeKey) ?? [];
 
   return (
-    <div className="flex flex-col gap-4">
-      <div role="tablist" aria-label="Gün seç" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:-mx-5 sm:px-5">
+    <div className="flex flex-col gap-5">
+      <div
+        role="tablist"
+        aria-label="Gün seç"
+        className="no-scrollbar -mx-1 flex snap-x gap-1.5 overflow-x-auto px-1 pb-1 sm:mx-0 sm:grid sm:grid-cols-7 sm:gap-1.5 sm:px-0"
+      >
         {model.dayKeys.map((key) => {
           const label = dayLabel(key, todayKey, tomorrowKey);
           const active = key === activeKey;
@@ -60,30 +64,32 @@ export function AiringCalendar({ entries, nowIso }: AiringCalendarProps) {
               aria-selected={active}
               onClick={() => setSelected(key)}
               className={cn(
-                "flex min-w-[4.25rem] shrink-0 flex-col items-center gap-0.5 rounded-[var(--radius-card)] border px-3 py-2.5 transition-colors",
+                "press flex min-w-[4.5rem] shrink-0 snap-start flex-col items-center gap-0.5 rounded-[var(--radius-field)] border px-2 py-2.5 sm:min-w-0",
                 active
-                  ? "border-transparent bg-accent text-accent-fg shadow-card"
-                  : "border-line bg-surface text-fg hover:border-line-strong hover:bg-surface-2",
+                  ? "border-accent bg-accent-soft text-fg"
+                  : "border-line bg-surface text-muted hover:border-line-strong hover:text-fg",
               )}
             >
-              <span className="text-xs font-semibold capitalize">{label.top}</span>
-              <span className={cn("font-display text-base font-bold tabular-nums", active ? "text-accent-fg" : "text-fg")}>
-                {label.bottom}
-              </span>
+              <span className={cn("text-[0.7rem] font-medium capitalize", active && "text-accent")}>{label.top}</span>
+              <span className="text-sm font-semibold tabular-nums">{label.bottom}</span>
               <span
                 className={cn(
-                  "mt-0.5 rounded-full px-1.5 py-0.5 text-[0.65rem] font-bold tabular-nums",
-                  active ? "bg-accent-fg/20 text-accent-fg" : count > 0 ? "bg-accent-soft text-accent" : "bg-surface-2 text-muted",
+                  "mt-1 flex items-center gap-1 text-[0.65rem] tabular-nums",
+                  count > 0 ? (active ? "text-accent" : "text-fg") : "text-muted/60",
                 )}
               >
-                {count} bölüm
+                <span
+                  className={cn("size-1 rounded-full", count > 0 ? "bg-current" : "bg-line-strong")}
+                  aria-hidden="true"
+                />
+                {count}
               </span>
             </button>
           );
         })}
       </div>
 
-      <div role="tabpanel" aria-live="polite">
+      <div role="tabpanel" aria-live="polite" key={activeKey} className="rise-in">
         <AiringList entries={activeEntries} emptyText="Bu gün için kayıtlı yayın yok." />
       </div>
     </div>

@@ -7,7 +7,7 @@ import { PostCard } from "@/components/community/PostCard";
 import { ProfileHero } from "@/components/profile/ProfileHero";
 import { FollowButton } from "@/components/social/FollowButton";
 import { PresenceDot } from "@/components/social/PresenceDot";
-import { ButtonLink, EmptyState, SectionHeader } from "@/components/ui/kit";
+import { ButtonLink, EmptyState, Page, Section } from "@/components/ui/kit";
 import { getPresence } from "@/lib/community/realtime/presence";
 import { monthLabelTr, wrappedWindow } from "@serialanime/shared";
 import { findProfileByUsername, getViewerRelation } from "@/lib/community/social";
@@ -58,7 +58,7 @@ export default async function ProfilePage({ params }: PageProps) {
   const isSelf = sessionUser?.id === profile.id;
 
   return (
-    <div className="flex flex-col gap-4 py-4">
+    <Page width="wide" className="gap-5 sm:gap-6">
       <ProfileHero
         name={profile.username}
         handle={profile.username}
@@ -101,23 +101,23 @@ export default async function ProfilePage({ params }: PageProps) {
       {wrapped ? (
         <Link
           href="/wrapped"
-          className="group flex items-center gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-sm transition-colors hover:border-accent/40"
+          className="press flex items-center gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-4 hover:border-line-strong"
         >
-          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-mikan/15 text-mikan" aria-hidden="true">
+          <span className="grid size-10 shrink-0 place-items-center rounded-[var(--radius-field)] bg-accent-soft text-accent" aria-hidden="true">
             <Sparkles className="size-5" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block font-display text-base font-bold">{monthLabelTr(wrapped.periodKey)} Wrapped</span>
+            <span className="block text-sm font-semibold">{monthLabelTr(wrapped.periodKey)} Wrapped</span>
             <span className="block text-xs text-muted">
               {wrapped.episodesWatched} bölüm · {wrapped.hoursWatched} saat · {wrapped.streakDays} gün seri
             </span>
           </span>
-          <span className="text-sm font-semibold text-accent">Aç</span>
+          <span className="text-sm font-medium text-accent">Aç</span>
         </Link>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
-        <div className="flex min-w-0 flex-col gap-4">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-8">
+        <div className="min-w-0">
           {!canSeePosts ? (
             <EmptyState
               icon={Lock}
@@ -125,17 +125,16 @@ export default async function ProfilePage({ params }: PageProps) {
               description="Gönderileri görmek için takip isteği göndermen ve onaylanması gerekiyor."
             />
           ) : posts.length === 0 ? (
-            <EmptyState icon={MessageSquare} title="Henüz gönderi yok" description="İlk paylaşımı yaptığında burada görünecek." />
+            <EmptyState icon={MessageSquare} title="Henüz gönderi yok" description="İlk paylaşım yapıldığında burada görünecek." />
           ) : (
-            <section className="flex flex-col gap-2.5" aria-label="Gönderiler">
-              <SectionHeader
-                title="Gönderiler"
-                action={
-                  <Link href="/topluluk" className="text-sm font-semibold text-accent hover:underline">
-                    Toplulukta daha fazlası
-                  </Link>
-                }
-              />
+            <Section
+              title="Gönderiler"
+              action={
+                <Link href="/topluluk" className="press text-sm font-medium text-accent hover:underline">
+                  Toplulukta daha fazlası
+                </Link>
+              }
+            >
               <ul className="flex flex-col gap-3">
                 {posts.map((post) => (
                   <li key={post.id}>
@@ -143,49 +142,50 @@ export default async function ProfilePage({ params }: PageProps) {
                   </li>
                 ))}
               </ul>
-            </section>
+            </Section>
           )}
         </div>
 
-        <aside className="order-first flex flex-col gap-3 lg:order-none" aria-label="Profil bilgileri">
-          <section className="rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-sm">
-            <h2 className="font-display text-base font-bold">Hakkında</h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-muted">
+        <aside className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]" aria-label="Profil bilgileri">
+          <div>
+            <p className="eyebrow mb-2">Hakkında</p>
+            <p className="text-sm leading-relaxed text-muted text-pretty">
               {profile.bio?.trim() || `${profile.username} henüz bir tanıtım yazısı eklemedi.`}
             </p>
-            <dl className="mt-3.5 flex flex-col gap-2.5 border-t border-line pt-3.5 text-sm">
+          </div>
+
+          <dl className="flex flex-col gap-3 border-t border-line pt-4 text-sm">
+            <div className="flex items-center gap-2.5">
+              <CalendarDays className="size-4 shrink-0 text-muted" aria-hidden="true" />
+              <dt className="sr-only">Katılım</dt>
+              <dd className="text-muted">{joinedLabel} tarihinde katıldı</dd>
+            </div>
+            <div className="flex items-center gap-2.5">
+              {roleLabel ? (
+                <ShieldCheck className="size-4 shrink-0 text-accent" aria-hidden="true" />
+              ) : (
+                <Users className="size-4 shrink-0 text-muted" aria-hidden="true" />
+              )}
+              <dt className="sr-only">Rol</dt>
+              <dd className={roleLabel ? "font-medium text-accent" : "text-muted"}>{roleLabel ?? "Topluluk üyesi"}</dd>
+            </div>
+            <div className="flex items-center gap-2.5">
+              {profile.isPrivate ? (
+                <Lock className="size-4 shrink-0 text-muted" aria-hidden="true" />
+              ) : (
+                <Globe2 className="size-4 shrink-0 text-muted" aria-hidden="true" />
+              )}
+              <dt className="sr-only">Gizlilik</dt>
+              <dd className="text-muted">{profile.isPrivate ? "Gizli hesap" : "Herkese açık hesap"}</dd>
+            </div>
+            {online !== null ? (
               <div className="flex items-center gap-2.5">
-                <CalendarDays className="size-4 shrink-0 text-muted" aria-hidden="true" />
-                <dt className="sr-only">Katılım</dt>
-                <dd>{joinedLabel} tarihinde katıldı</dd>
+                <PresenceDot online={Boolean(online)} />
+                <dt className="sr-only">Durum</dt>
+                <dd className="text-muted">{online ? "Şu an çevrimiçi" : "Çevrimdışı"}</dd>
               </div>
-              <div className="flex items-center gap-2.5">
-                {roleLabel ? (
-                  <ShieldCheck className="size-4 shrink-0 text-accent" aria-hidden="true" />
-                ) : (
-                  <Users className="size-4 shrink-0 text-muted" aria-hidden="true" />
-                )}
-                <dt className="sr-only">Rol</dt>
-                <dd className={roleLabel ? "font-semibold text-accent" : undefined}>{roleLabel ?? "Topluluk üyesi"}</dd>
-              </div>
-              <div className="flex items-center gap-2.5">
-                {profile.isPrivate ? (
-                  <Lock className="size-4 shrink-0 text-muted" aria-hidden="true" />
-                ) : (
-                  <Globe2 className="size-4 shrink-0 text-muted" aria-hidden="true" />
-                )}
-                <dt className="sr-only">Gizlilik</dt>
-                <dd>{profile.isPrivate ? "Gizli hesap" : "Herkese açık hesap"}</dd>
-              </div>
-              {online !== null ? (
-                <div className="flex items-center gap-2.5">
-                  <PresenceDot online={Boolean(online)} />
-                  <dt className="sr-only">Durum</dt>
-                  <dd>{online ? "Şu an çevrimiçi" : "Çevrimdışı"}</dd>
-                </div>
-              ) : null}
-            </dl>
-          </section>
+            ) : null}
+          </dl>
 
           {!isSelf && sessionUser ? (
             <ButtonLink
@@ -200,6 +200,6 @@ export default async function ProfilePage({ params }: PageProps) {
           ) : null}
         </aside>
       </div>
-    </div>
+    </Page>
   );
 }

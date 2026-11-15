@@ -65,15 +65,15 @@ function Section({
 }) {
   return (
     <Panel id={id} padded={false} className="min-w-0 scroll-mt-24 overflow-hidden">
-      <div className="flex min-h-16 items-start gap-3 border-b border-line bg-surface-2/40 px-4 py-4 sm:px-6 sm:py-5">
+      <div className="flex items-start gap-3 border-b border-line px-4 py-4 sm:px-6 sm:py-5">
         <span
-          className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent"
+          className="grid size-9 shrink-0 place-items-center rounded-[var(--radius-field)] bg-accent-soft text-accent"
           aria-hidden="true"
         >
-          <Icon className="size-5" />
+          <Icon className="size-4" />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="break-words text-base font-semibold sm:text-[1.05rem]">{title}</h2>
+          <h2 className="break-words text-[1.05rem] font-semibold">{title}</h2>
           {description ? <p className="mt-1 break-words text-sm leading-relaxed text-muted">{description}</p> : null}
         </div>
       </div>
@@ -321,7 +321,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
   })();
 
   return (
-    <div className="flex flex-col gap-5 py-5">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 py-5 sm:gap-6 sm:py-7">
       <PageHeader
         eyebrow="Hesap"
         title="Ayarlar"
@@ -341,7 +341,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
         </Callout>
       ) : null}
 
-      <div className="grid gap-5 lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start">
+      <div className="grid gap-5 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start">
         <aside className={cn("min-w-0 lg:block", requested ? "hidden" : "block")}>
           <Panel padded={false} className="p-2 lg:sticky lg:top-[calc(var(--header-h)+1.25rem)]">
             <SettingsNav sections={sections} active={activeId} />

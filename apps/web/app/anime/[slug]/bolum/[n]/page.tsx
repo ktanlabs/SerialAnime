@@ -8,9 +8,10 @@ import { and, db, eq, schema } from "@serialanime/db";
 import { AgeRestricted } from "@/components/anime/AgeRestricted";
 import { CommentsSection } from "@/components/anime/CommentsSection";
 import { EpisodePlayer } from "@/components/player/EpisodePlayer";
-import { ButtonLink } from "@/components/ui/kit";
+import { ButtonLink, Section } from "@/components/ui/kit";
 import { findAnimeByAnilistId } from "@/lib/catalog/catalog";
 import { getSessionUser } from "@/lib/auth/viewer";
+import { cn } from "@/lib/core/cn";
 
 export const dynamic = "force-dynamic";
 
@@ -77,16 +78,16 @@ export default async function EpisodePage({ params }: PageProps) {
   const progressLabel = anime.episodes ? `${episodeNumber} / ${anime.episodes}` : String(episodeNumber);
 
   return (
-    <div className="flex flex-col gap-5 py-4">
+    <div className="mx-auto flex w-full max-w-[80rem] flex-col gap-6 py-4 sm:gap-7">
       <nav aria-label="Bölüm gezinmesi" className="flex items-center justify-between gap-3">
         <Link
           href={`/anime/${anime.slug}`}
-          className="inline-flex min-w-0 items-center gap-1.5 text-sm font-semibold text-muted transition-colors hover:text-fg"
+          className="press group inline-flex min-w-0 items-center gap-1.5 text-sm font-semibold text-muted transition-colors hover:text-fg"
         >
-          <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
+          <ArrowLeft className="size-4 shrink-0 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />
           <span className="line-clamp-1">{anime.displayTitle}</span>
         </Link>
-        <span className="shrink-0 rounded-full bg-surface-2 px-3 py-1 text-xs font-bold tabular-nums text-muted">
+        <span className="shrink-0 rounded-[0.375rem] bg-surface-2 px-2.5 py-1 text-xs font-semibold tabular-nums text-muted">
           {progressLabel}. bölüm
         </span>
       </nav>
@@ -101,137 +102,115 @@ export default async function EpisodePage({ params }: PageProps) {
         initialPositionSec={saved[0]?.positionSec ?? 0}
       />
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
-        <div className="flex min-w-0 flex-col gap-4">
-          <header className="flex flex-col gap-3">
-            <div>
-              <p className="eyebrow">Şimdi oynuyor</p>
-              <h1 className="mt-0.5 font-display text-[1.65rem] font-bold leading-[1.05] tracking-[-0.03em] sm:text-[2.1rem]">
-                {anime.displayTitle}
-                <span className="text-muted"> · {episodeNumber}. bölüm</span>
-              </h1>
-              <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-                {anime.episodes ? <span>{anime.episodes} bölümden {episodeNumber}.</span> : null}
-                {anime.durationMin ? (
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="size-3.5" aria-hidden="true" />~{anime.durationMin} dk
-                  </span>
-                ) : null}
-                <span className="inline-flex items-center gap-1 text-accent">
-                  <Subtitles className="size-3.5" aria-hidden="true" />
-                  Türkçe altyazı
-                </span>
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              {prev ? (
-                <Link
-                  href={`/anime/${anime.slug}/bolum/${prev}`}
-                  className="group flex min-h-14 items-center gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-3 shadow-sm transition-colors hover:border-accent/40"
-                >
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-surface-2 text-muted transition-colors group-hover:text-accent" aria-hidden="true">
-                    <ArrowLeft className="size-4" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-[0.68rem] font-semibold uppercase tracking-wide text-muted">Önceki</span>
-                    <span className="block truncate text-sm font-bold">{prev}. bölüm</span>
-                  </span>
-                </Link>
-              ) : (
-                <span className="flex min-h-14 items-center gap-3 rounded-[var(--radius-card)] border border-dashed border-line p-3 text-sm font-semibold text-muted/60">
-                  <ArrowLeft className="size-4" aria-hidden="true" />
-                  İlk bölüm
-                </span>
-              )}
-
-              {next ? (
-                <Link
-                  href={`/anime/${anime.slug}/bolum/${next}`}
-                  className="group flex min-h-14 items-center justify-between gap-3 rounded-[var(--radius-card)] border border-accent/30 bg-accent-soft/60 p-3 shadow-sm transition-colors hover:border-accent"
-                >
-                  <span className="min-w-0">
-                    <span className="block text-[0.68rem] font-semibold uppercase tracking-wide text-accent">Sıradaki</span>
-                    <span className="block truncate text-sm font-bold">{next}. bölüm</span>
-                  </span>
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-accent-fg" aria-hidden="true">
-                    <Play className="size-4 fill-current" />
-                  </span>
-                </Link>
-              ) : (
-                <span className="flex min-h-14 items-center justify-center gap-2 rounded-[var(--radius-card)] border border-dashed border-line p-3 text-sm font-semibold text-muted/60">
-                  Son bölüm
-                  <ArrowRight className="size-4" aria-hidden="true" />
-                </span>
-              )}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <Link
-                href={`/anime/${anime.slug}#bolumler`}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-sm font-semibold text-muted transition-colors hover:text-fg"
-              >
-                <ListVideo className="size-4" aria-hidden="true" />
-                Tüm bölümler
-              </Link>
-              <Link
-                href={`/anime/${anime.slug}`}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold text-accent"
-              >
-                Anime sayfası
-                <ChevronRight className="size-4" aria-hidden="true" />
-              </Link>
-            </div>
-          </header>
-
-          <section
-            id="yorumlar"
-            aria-label="Bölüm yorumları"
-            className="rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-sm sm:p-5"
-          >
-            <CommentsSection animeId={anime.id} episode={episodeNumber} />
-          </section>
+      <header className="flex flex-col gap-4">
+        <div className="min-w-0">
+          <p className="eyebrow">Şimdi oynuyor</p>
+          <h1 className="mt-0.5 text-[1.7rem] leading-[1.08] font-semibold tracking-[-0.035em] text-balance sm:text-[2.1rem]">
+            {anime.displayTitle}
+            <span className="text-muted"> · {episodeNumber}. bölüm</span>
+          </h1>
+          <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+            {anime.episodes ? (
+              <span className="tabular-nums">
+                {anime.episodes} bölümden {episodeNumber}.
+              </span>
+            ) : null}
+            {anime.durationMin ? (
+              <span className="inline-flex items-center gap-1">
+                <Clock className="size-3.5" aria-hidden="true" />~{anime.durationMin} dk
+              </span>
+            ) : null}
+            <span className="inline-flex items-center gap-1">
+              <Subtitles className="size-3.5" aria-hidden="true" />
+              Türkçe altyazı
+            </span>
+          </p>
         </div>
 
-        <aside className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]">
+        <div className="grid grid-cols-2 gap-2.5 sm:max-w-xl">
+          {prev ? (
+            <Link
+              href={`/anime/${anime.slug}/bolum/${prev}`}
+              className={cn(
+                "press group flex min-h-16 items-center gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-3",
+                "hover:border-line-strong",
+              )}
+            >
+              <span
+                className="grid size-9 shrink-0 place-items-center rounded-[var(--radius-field)] bg-surface-2 text-muted"
+                aria-hidden="true"
+              >
+                <ArrowLeft className="size-4" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[0.7rem] text-muted">Önceki</span>
+                <span className="block truncate text-sm font-semibold">{prev}. bölüm</span>
+              </span>
+            </Link>
+          ) : (
+            <span className="flex min-h-16 items-center gap-3 rounded-[var(--radius-card)] border border-dashed border-line p-3 text-sm text-muted/70">
+              <ArrowLeft className="size-4" aria-hidden="true" />
+              İlk bölüm
+            </span>
+          )}
+
           {next ? (
             <Link
               href={`/anime/${anime.slug}/bolum/${next}`}
-              className="group overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-sm transition-colors hover:border-accent/40"
+              className="press group flex min-h-16 items-center justify-between gap-3 rounded-[var(--radius-card)] border border-accent/30 bg-accent-soft/60 p-3 hover:border-accent"
             >
-              <div className="relative aspect-video overflow-hidden bg-surface-2">
-                {anime.bannerUrl ?? anime.coverUrl ? (
-                  <Image
-                    src={(anime.bannerUrl ?? anime.coverUrl) as string}
-                    alt=""
-                    fill
-                    unoptimized
-                    sizes="304px"
-                    className="object-cover opacity-80 transition-transform duration-300 group-hover:scale-105"
-                  />
-                ) : null}
-                <span className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" aria-hidden="true" />
-                <span className="absolute bottom-2 left-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[0.68rem] font-bold text-white backdrop-blur-sm">
-                  <Play className="size-3 fill-current" aria-hidden="true" />
-                  Sıradaki bölüm
-                </span>
-              </div>
-              <div className="p-3">
-                <p className="line-clamp-1 text-sm font-bold">{anime.displayTitle}</p>
-                <p className="mt-0.5 text-xs text-muted">{next}. bölüm · Türkçe altyazı</p>
-              </div>
+              <span className="min-w-0">
+                <span className="block text-[0.7rem] font-medium text-accent">Sıradaki</span>
+                <span className="block truncate text-sm font-semibold">{next}. bölüm</span>
+              </span>
+              <span
+                className="grid size-9 shrink-0 place-items-center rounded-[var(--radius-field)] bg-accent text-accent-fg"
+                aria-hidden="true"
+              >
+                <Play className="size-4 fill-current" />
+              </span>
             </Link>
-          ) : null}
+          ) : (
+            <span className="flex min-h-16 items-center justify-center gap-2 rounded-[var(--radius-card)] border border-dashed border-line p-3 text-sm text-muted/70">
+              Son bölüm
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </span>
+          )}
+        </div>
 
-          <div className="rounded-[var(--radius-card)] border border-line bg-surface p-3.5 shadow-sm">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href={`/anime/${anime.slug}#bolumler`}
+            className="press inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-field)] border border-line bg-surface px-3 text-sm font-medium text-muted hover:text-fg"
+          >
+            <ListVideo className="size-4" aria-hidden="true" />
+            Tüm bölümler
+          </Link>
+          <Link
+            href={`/anime/${anime.slug}`}
+            className="press inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-field)] px-3 text-sm font-medium text-accent hover:bg-accent-soft"
+          >
+            Anime sayfası
+            <ChevronRight className="size-4" aria-hidden="true" />
+          </Link>
+        </div>
+      </header>
+
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
+        <Section id="yorumlar" title="Bölüm yorumları" className="min-w-0">
+          <CommentsSection animeId={anime.id} episode={episodeNumber} />
+        </Section>
+
+        <aside className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]">
+          <div className="rounded-[var(--radius-card)] border border-line bg-surface p-3.5">
             <div className="flex items-start gap-3">
-              <span className="relative aspect-[2/3] w-14 shrink-0 overflow-hidden rounded-lg bg-surface-2">
+              <span className="relative aspect-[2/3] w-14 shrink-0 overflow-hidden rounded-[0.375rem] bg-surface-2">
                 {anime.coverUrl ? (
                   <Image src={anime.coverUrl} alt="" fill unoptimized sizes="56px" className="object-cover" />
                 ) : null}
               </span>
               <div className="min-w-0">
-                <p className="line-clamp-2 font-display text-sm font-bold leading-snug">{anime.displayTitle}</p>
+                <p className="line-clamp-2 text-sm font-semibold leading-snug">{anime.displayTitle}</p>
                 <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-muted">
                   {anime.synopsis?.replace(/<[^>]*>/g, "").replace(/\s+/g, " ") ?? "Bölüm bilgileri"}
                 </p>
@@ -242,7 +221,7 @@ export default async function EpisodePage({ params }: PageProps) {
             </ButtonLink>
           </div>
 
-          <p className="rounded-[var(--radius-card)] border border-dashed border-line px-3.5 py-3 text-xs leading-relaxed text-muted">
+          <p className="text-xs leading-relaxed text-muted">
             Kaynak açılmazsa oynatıcı sıradaki sunucuya geçer. Altyazı yoksa Türkçe altyazı otomatik aranır.
           </p>
         </aside>

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Globe, ListVideo, Lock, UserRound } from "lucide-react";
 import { LIST_VISIBILITY_LABELS, parseTrailingId, type ListVisibility } from "@serialanime/shared";
 import { ListDetail } from "@/components/lists/ListDetail";
-import { Badge, PageHeader, Panel } from "@/components/ui/kit";
+import { Badge, Page, PageHeader, Panel } from "@/components/ui/kit";
 import { canViewList, getListItems, getListRow, getUsername } from "@/lib/library/lists";
 import { getSessionUser } from "@/lib/auth/viewer";
 
@@ -50,11 +50,14 @@ export default async function ListPage({ params }: PageProps) {
   const isPrivate = list.visibility === "private";
 
   return (
-    <div className="flex flex-col gap-4 py-5">
+    <Page width="wide" className="gap-5 sm:gap-6">
       <PageHeader
         eyebrow="Liste"
         title={list.name}
-        description={list.description ? undefined : `${ownerUsername ? `@${ownerUsername}` : "Serialanime kullanıcısı"} tarafından hazırlandı.`}
+        description={
+          list.description ||
+          `${ownerUsername ? `@${ownerUsername}` : "Serialanime kullanıcısı"} tarafından hazırlandı.`
+        }
         actions={
           <Badge tone={mine ? "accent" : "neutral"}>
             {mine ? <ListVideo className="size-3" aria-hidden="true" /> : <UserRound className="size-3" aria-hidden="true" />}
@@ -63,21 +66,25 @@ export default async function ListPage({ params }: PageProps) {
         }
       />
 
-      <dl className="grid gap-2 sm:grid-cols-3 sm:gap-2.5">
-        <div className="flex items-center justify-between gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-3.5 shadow-sm sm:block sm:text-center">
-          <dt className="text-xs text-muted">Anime</dt>
-          <dd className="font-display text-xl font-bold tabular-nums sm:mt-0.5">{items.length}</dd>
+      <dl className="flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-line py-3 text-sm">
+        <div className="flex items-baseline gap-1.5">
+          <dt className="text-muted">Anime</dt>
+          <dd className="font-semibold tabular-nums">{items.length}</dd>
         </div>
-        <div className="flex items-center justify-between gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-3.5 shadow-sm sm:block sm:text-center">
-          <dt className="text-xs text-muted">Görünürlük</dt>
-          <dd className="flex min-w-0 items-center gap-1.5 text-sm font-semibold sm:mt-1.5 sm:justify-center">
-            {isPrivate ? <Lock className="size-3.5 shrink-0 text-muted" aria-hidden="true" /> : <Globe className="size-3.5 shrink-0 text-accent" aria-hidden="true" />}
+        <div className="flex items-center gap-1.5">
+          <dt className="sr-only">Görünürlük</dt>
+          <dd className="flex items-center gap-1.5 text-muted">
+            {isPrivate ? (
+              <Lock className="size-3.5" aria-hidden="true" />
+            ) : (
+              <Globe className="size-3.5" aria-hidden="true" />
+            )}
             {LIST_VISIBILITY_LABELS[list.visibility as ListVisibility]}
           </dd>
         </div>
-        <div className="flex items-center justify-between gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-3.5 shadow-sm sm:block sm:text-center">
-          <dt className="text-xs text-muted">Sahibi</dt>
-          <dd className="min-w-0 truncate text-sm font-semibold sm:mt-1.5">{ownerUsername ? `@${ownerUsername}` : "—"}</dd>
+        <div className="flex items-center gap-1.5">
+          <dt className="text-muted">Sahibi</dt>
+          <dd className="truncate font-medium">{ownerUsername ? `@${ownerUsername}` : "—"}</dd>
         </div>
       </dl>
 
@@ -98,6 +105,6 @@ export default async function ListPage({ params }: PageProps) {
           note: item.note,
         }))}
       />
-    </div>
+    </Page>
   );
 }

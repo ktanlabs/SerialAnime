@@ -236,15 +236,19 @@ export function AppShell({ children }: { children: ReactNode }) {
           id="icerik"
           tabIndex={-1}
           className={cn(
-            "mx-auto w-full px-4 outline-none sm:px-6 lg:px-8",
-            pathname === "/"
-              ? "max-w-3xl lg:max-w-6xl"
-              : isWidePage(pathname)
-                ? "max-w-3xl lg:max-w-5xl"
-                : "max-w-3xl",
+            "w-full outline-none",
+            // Giriş/kayıt ve tam ekran akışları kendi tuvalini kurar: kabuk genişlik/padding dayatmaz.
             chromeHidden
-              ? "min-h-dvh"
-              : "min-h-dvh pt-[calc(var(--header-h)+env(safe-area-inset-top,0px))] pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px))] lg:pb-14",
+              ? "min-h-dvh max-w-none px-0"
+              : cn(
+                  "mx-auto px-4 sm:px-6 lg:px-8",
+                  pathname === "/"
+                    ? "max-w-3xl lg:max-w-6xl"
+                    : isWidePage(pathname)
+                      ? "max-w-3xl lg:max-w-5xl"
+                      : "max-w-3xl",
+                  "min-h-dvh pt-[calc(var(--header-h)+env(safe-area-inset-top,0px))] pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px))] lg:pb-14",
+                ),
           )}
         >
           {children}

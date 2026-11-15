@@ -92,7 +92,7 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
 
   if (!user) {
     return (
-      <div className="flex flex-col gap-5 py-5">
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 py-5 sm:gap-6 sm:py-7">
         <PageHeader eyebrow="Hesap" title="Bildirimler" />
         <SignedOutCard
           icon={BellOff}
@@ -118,7 +118,7 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
   const days = groupByDay(filtered);
 
   return (
-    <div className="flex flex-col gap-5 py-5">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 py-5 sm:gap-6 sm:py-7">
       <PageHeader
         eyebrow="Hesap"
         title="Bildirimler"
@@ -158,8 +158,8 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
                     href={item.id === "all" ? "/bildirimler" : `/bildirimler?tur=${item.id}`}
                     aria-current={selected ? "page" : undefined}
                     className={cn(
-                      "flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors",
-                      selected ? "bg-accent text-accent-fg shadow-sm" : "border border-line bg-surface text-muted hover:text-fg",
+                      "press flex h-9 shrink-0 items-center gap-1.5 rounded-[var(--radius-field)] px-3.5 text-sm font-medium",
+                      selected ? "border-fg bg-fg text-bg" : "border border-line bg-surface text-muted hover:border-line-strong hover:text-fg",
                     )}
                   >
                     <Icon className="size-3.5" aria-hidden="true" />
@@ -171,7 +171,7 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
             </div>
 
             {unread > 0 ? (
-              <p className="flex items-center gap-2 rounded-xl border border-accent/30 bg-accent-soft px-3.5 py-2.5 text-sm text-accent">
+              <p className="flex items-center gap-2 rounded-[var(--radius-field)] border border-accent/30 bg-accent-soft px-3.5 py-2.5 text-sm text-accent">
                 <BellRing className="size-4 shrink-0" aria-hidden="true" />
                 <span className="font-semibold">{unread} yeni bildirim</span>
                 <span className="text-xs opacity-80">bu sayfayı açınca okundu sayıldı.</span>
@@ -187,10 +187,10 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
             {days.map((day) => (
               <section key={day.label} aria-label={day.label} className="flex flex-col gap-2">
                 <div className="flex items-baseline justify-between gap-2">
-                  <h2 className="font-display text-base font-bold tracking-tight">{day.label}</h2>
+                  <h2 className="text-sm font-semibold">{day.label}</h2>
                   <p className="text-xs tabular-nums text-muted">{day.items.length} bildirim</p>
                 </div>
-                <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-sm">
+                <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface">
                   {day.items.map((group) => {
                     const meta = TYPES[group.type] ?? { icon: Bell, tone: "accent" as const };
                     const Icon = meta.icon;
@@ -206,12 +206,12 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
                           )}
                         >
                           <span className="relative shrink-0" aria-hidden="true">
-                            <span className="grid size-10 place-items-center rounded-full bg-surface-2 font-display text-sm font-bold text-fg">
+                            <span className="grid size-10 place-items-center rounded-[var(--radius-field)] bg-surface-2 text-sm font-semibold text-fg">
                               {initial}
                             </span>
                             <span
                               className={cn(
-                                "absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-full ring-2 ring-surface",
+                                "absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-[0.25rem] ring-2 ring-surface",
                                 TONE_STYLES[meta.tone],
                               )}
                             >

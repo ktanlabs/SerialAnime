@@ -3,22 +3,12 @@ import Link from "next/link";
 import { Bookmark, Users } from "lucide-react";
 import { CommunitySidebar } from "@/components/community/CommunitySidebar";
 import { Timeline, type TimelineViewer } from "@/components/community/Timeline";
-import { EmptyState } from "@/components/ui/kit";
+import { EmptyState, Page, PageHeader } from "@/components/ui/kit";
 import { listTimeline, listTrends } from "@/lib/community/posts";
 import { getSessionUser } from "@/lib/auth/viewer";
 
 export const metadata: Metadata = { title: "Topluluk" };
 export const dynamic = "force-dynamic";
-
-const savedLink = (
-  <Link
-    href="/topluluk/kaydedilenler"
-    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-xs font-semibold text-muted transition-colors hover:border-line-strong hover:text-fg"
-  >
-    <Bookmark className="size-3.5" aria-hidden="true" />
-    Kaydedilenler
-  </Link>
-);
 
 export default async function CommunityPage() {
   const user = await getSessionUser();
@@ -33,28 +23,45 @@ export default async function CommunityPage() {
     : null;
 
   return (
-    <div className="flex flex-col gap-4 py-4 sm:gap-5 sm:py-5">
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        {timeline ? (
-          <Timeline
-            initial={timeline}
-            viewer={viewer}
-            eyebrow="Topluluk"
-            title="Akış"
-            subtitle="Herkese açık — gündem, yorumlar ve alıntılar"
-            emptyText="Akış şu an sessiz. İlk gönderiyi sen paylaş."
-            action={savedLink}
-          />
-        ) : (
-          <EmptyState
-            icon={Users}
-            title="Akış şu an yüklenemedi"
-            description="Bağlantı sorunu olabilir. Sayfayı yenilediğinde yeniden denenecek."
-            className="bg-surface"
-          />
-        )}
-        <CommunitySidebar trends={trends} />
+    <Page width="wide" className="gap-5 sm:gap-6">
+      <PageHeader
+        eyebrow="Topluluk"
+        title="Akış"
+        description="Herkese açık: gündem, yorumlar ve alıntılar. Gönderi paylaşmak için giriş yeterli."
+        actions={
+          <Link
+            href="/topluluk/kaydedilenler"
+            className="press inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-field)] border border-line px-3 text-sm font-medium text-muted transition-colors hover:border-line-strong hover:text-fg"
+          >
+            <Bookmark className="size-4" aria-hidden="true" />
+            Kaydedilenler
+          </Link>
+        }
+      />
+
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-8">
+        <div className="min-w-0">
+          {timeline ? (
+            <Timeline
+              initial={timeline}
+              viewer={viewer}
+              title="Gönderiler"
+              subtitle={viewer ? "Yeni gönderi en üstte görünür" : "Gönderi paylaşmak için giriş yap"}
+              emptyText="Akış şu an sessiz. İlk gönderiyi sen paylaş."
+            />
+          ) : (
+            <EmptyState
+              icon={Users}
+              title="Akış şu an yüklenemedi"
+              description="Bağlantı sorunu olabilir. Sayfayı yenilediğinde yeniden denenecek."
+              className="bg-surface"
+            />
+          )}
+        </div>
+        <aside className="lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]" aria-label="Topluluk yan paneli">
+          <CommunitySidebar trends={trends} />
+        </aside>
       </div>
-    </div>
+    </Page>
   );
 }

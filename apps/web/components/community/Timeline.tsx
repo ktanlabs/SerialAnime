@@ -82,17 +82,12 @@ export function Timeline({ initial, viewer, title, subtitle, emptyText, leading,
   }, []);
 
   return (
-    <section className="min-w-0 overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-sm">
+    <section className="min-w-0 overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface">
       <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-4 py-3 sm:px-5">
         {leading}
         <div className="min-w-0 flex-1">
-          {eyebrow ? (
-            <p className="eyebrow flex items-center gap-2">
-              <span className="h-px w-5 shrink-0 bg-accent" aria-hidden="true" />
-              {eyebrow}
-            </p>
-          ) : null}
-          <h1 className="font-display text-xl font-bold leading-tight tracking-tight">{title}</h1>
+          {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
+          <h2 className="text-[1.05rem] font-semibold tracking-[-0.02em]">{title}</h2>
           {subtitle ? <p className="truncate text-xs text-muted">{subtitle}</p> : null}
         </div>
         <div className="ml-auto flex items-center gap-1.5">
@@ -101,7 +96,7 @@ export function Timeline({ initial, viewer, title, subtitle, emptyText, leading,
             type="button"
             onClick={() => void refresh()}
             disabled={refreshing}
-            className="grid size-9 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg disabled:opacity-50"
+            className="press grid size-9 place-items-center rounded-[var(--radius-field)] text-muted hover:bg-surface-2 hover:text-fg disabled:opacity-50"
             aria-label="Akışı yenile"
           >
             <RefreshCw className={cn("size-4", refreshing && "animate-spin")} aria-hidden="true" />
@@ -113,7 +108,7 @@ export function Timeline({ initial, viewer, title, subtitle, emptyText, leading,
         <PostComposer viewer={viewer} onPosted={prepend} />
       ) : (
         <div className="flex flex-col gap-3 border-b border-line bg-accent-soft/40 px-4 py-4 sm:flex-row sm:items-center sm:px-5">
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
+          <span className="grid size-10 shrink-0 place-items-center rounded-[var(--radius-field)] bg-accent-soft text-accent">
             <Sparkles className="size-5" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { BookOpen, ListPlus } from "lucide-react";
 import { LIBRARY_STATUS_LABELS } from "@serialanime/shared";
 import { AnimeCard } from "@/components/anime/AnimeCard";
-import { ButtonLink, Callout, EmptyState, PageHeader, TabsNav } from "@/components/ui/kit";
+import { ButtonLink, Callout, EmptyState, Page, PageHeader, TabsNav } from "@/components/ui/kit";
 import { SignedOutCard } from "@/components/ui/SignedOutCard";
 import { isLibraryFilter, listLibrary, type LibraryFilter, type LibraryListItem } from "@/lib/library/library";
 import { getSessionUser } from "@/lib/auth/viewer";
@@ -29,7 +29,7 @@ export default async function LibraryPage({ searchParams }: PageProps) {
 
   if (!user) {
     return (
-      <div className="flex flex-col gap-5 py-5">
+      <Page>
         <PageHeader eyebrow="Kütüphane" title="Listelerim" description="İzlediklerin, planların ve favorilerin." />
         <SignedOutCard
           icon={BookOpen}
@@ -42,7 +42,7 @@ export default async function LibraryPage({ searchParams }: PageProps) {
           ]}
           next="/listelerim"
         />
-      </div>
+      </Page>
     );
   }
 
@@ -57,7 +57,7 @@ export default async function LibraryPage({ searchParams }: PageProps) {
   const watching = filter === "all" ? items.filter((item) => item.status === "watching").length : 0;
 
   return (
-    <div className="flex flex-col gap-4 py-5">
+    <Page width="wide" className="gap-5 sm:gap-6">
       <PageHeader
         eyebrow="Kütüphane"
         title="Listelerim"
@@ -79,11 +79,11 @@ export default async function LibraryPage({ searchParams }: PageProps) {
       />
 
       {!failed ? (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-          <span className="font-display text-lg font-bold text-fg">{items.length}</span>
-          <span>{TAB_LABELS[filter]} · anime</span>
-          {watching > 0 ? <span className="text-xs">({watching} tanesi izleniyor)</span> : null}
-        </div>
+        <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-muted">
+          <span className="text-lg font-semibold tabular-nums text-fg">{items.length}</span>
+          <span>{TAB_LABELS[filter]} anime</span>
+          {watching > 0 ? <span className="text-xs">· {watching} tanesi izleniyor</span> : null}
+        </p>
       ) : null}
 
       {failed ? (
@@ -96,12 +96,12 @@ export default async function LibraryPage({ searchParams }: PageProps) {
           action={<ButtonLink href="/anime">Animelere göz at</ButtonLink>}
         />
       ) : (
-        <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+        <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
           {items.map((item) => (
             <li key={item.id} className="min-w-0">
               <AnimeCard anime={item} fluid />
               {item.status === "watching" ? (
-                <p className="mt-1.5 inline-flex rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent">
+                <p className="mt-1.5 inline-flex items-center gap-1 rounded-[0.375rem] bg-accent-soft px-1.5 py-0.5 text-[0.7rem] font-medium tabular-nums text-accent">
                   {item.episodesWatched}
                   {item.episodes ? ` / ${item.episodes}` : ""} bölüm
                 </p>
@@ -110,6 +110,6 @@ export default async function LibraryPage({ searchParams }: PageProps) {
           ))}
         </ul>
       )}
-    </div>
+    </Page>
   );
 }

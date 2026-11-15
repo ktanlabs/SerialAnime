@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CalendarClock, CalendarOff, Clock3 } from "lucide-react";
 import { AiringCalendar } from "@/components/calendar/AiringCalendar";
 import { LocalTime } from "@/components/calendar/LocalTime";
-import { ButtonLink, Callout, PageHeader, Panel } from "@/components/ui/kit";
+import { ButtonLink, Callout, Page, PageHeader } from "@/components/ui/kit";
 import { listAiringBetween } from "@/lib/catalog/catalog";
 import { getViewer } from "@/lib/auth/viewer";
 
@@ -28,71 +28,85 @@ export default async function CalendarPage() {
     failed = true;
   }
 
-  const next = entries
+  const upcoming = entries
     .filter((entry) => new Date(entry.airingAt).getTime() > now.getTime())
-    .sort((a, b) => new Date(a.airingAt).getTime() - new Date(b.airingAt).getTime())[0];
+    .sort((a, b) => new Date(a.airingAt).getTime() - new Date(b.airingAt).getTime());
+  const next = upcoming[0];
+  const todayCount = entries.filter(
+    (entry) => new Date(entry.airingAt).toDateString() === now.toDateString(),
+  ).length;
 
   return (
-    <div className="flex flex-col gap-5 py-5">
+    <Page width="wide" className="gap-6 sm:gap-7">
       <PageHeader
         eyebrow="Yayın akışı"
-        title="Yayın Takvimi"
+        title="Yayın takvimi"
         description="Önümüzdeki günlerin bölümleri — saatler bulunduğun dilime göre."
         actions={
-          <ButtonLink href="/anime" variant="secondary" size="sm">
-            Kataloğa git
+          <ButtonLink href="/anime?sirala=yeni" variant="secondary" size="sm">
+            Yeni eklenenler
           </ButtonLink>
         }
       />
 
       {!failed ? (
-        <dl className="grid gap-3 sm:grid-cols-3">
-          <div className="rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-sm">
-            <dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
-              <CalendarClock className="size-3.5 text-accent" aria-hidden="true" />
+        <dl className="hairline-grid grid-cols-1 sm:grid-cols-3">
+          <div className="flex flex-col gap-1 p-4">
+            <dt className="flex items-center gap-1.5 text-xs text-muted">
+              <CalendarClock className="size-3.5" aria-hidden="true" />
               Bu hafta
             </dt>
-            <dd className="mt-1.5 font-display text-2xl font-bold tabular-nums">{entries.length}</dd>
+            <dd className="text-2xl font-semibold tabular-nums">{entries.length}</dd>
             <dd className="text-xs text-muted">kayıtlı yayın</dd>
           </div>
-          <div className="rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-sm sm:col-span-2">
-            <dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
-              <Clock3 className="size-3.5 text-accent" aria-hidden="true" />
-              Sıradaki bölüm
+          <div className="flex flex-col gap-1 p-4">
+            <dt className="flex items-center gap-1.5 text-xs text-muted">
+              <Clock3 className="size-3.5" aria-hidden="true" />
+              Bugün
+            </dt>
+            <dd className="text-2xl font-semibold tabular-nums">{todayCount}</dd>
+            <dd className="text-xs text-muted">bölüm yayınlanıyor</dd>
+          </div>
+          <div className="flex flex-col gap-1 p-4">
+            <dt className="flex items-center gap-1.5 text-xs text-muted">
+              <Clock3 className="size-3.5" aria-hidden="true" />
+              Sıradaki
             </dt>
             {next ? (
               <>
-                <dd className="mt-1.5 truncate font-display text-base font-bold">{next.title}</dd>
+                <dd className="truncate text-sm font-semibold">{next.title}</dd>
                 <dd className="text-xs text-muted">
                   {next.episode}. bölüm · <LocalTime iso={next.airingAt} mode="datetime" />
                 </dd>
               </>
             ) : (
-              <dd className="mt-1.5 text-sm text-muted">Yaklaşan yayın yok.</dd>
+              <dd className="text-sm text-muted">Yaklaşan yayın yok.</dd>
             )}
           </div>
         </dl>
       ) : null}
 
-      <Panel padded={false} className="overflow-hidden">
-        <div className="border-b border-line px-4 py-3">
-          <h2 className="font-display text-base font-bold tracking-tight">Gün gün yayınlar</h2>
-          <p className="mt-0.5 text-xs text-muted">Bir güne dokun, o günün bölümlerini gör.</p>
+      <section aria-label="Gün gün yayınlar" className="flex flex-col gap-3">
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <p className="eyebrow">Hafta</p>
+            <h2 className="mt-0.5 text-[1.05rem] font-semibold tracking-[-0.02em] sm:text-lg">Gün gün yayınlar</h2>
+          </div>
+          <p className="hidden text-xs text-muted sm:block">Bir güne dokun, o günün bölümlerini gör.</p>
         </div>
-        <div className="p-4 sm:p-5">
-          {failed ? (
-            <Callout tone="danger" icon={CalendarOff}>
-              Takvim şu an yüklenemiyor. Biraz sonra tekrar dene.
-            </Callout>
-          ) : entries.length === 0 ? (
-            <Callout icon={CalendarOff}>
-              Bu pencerede kayıtlı yayın yok. Katalogda yayın tarihi girildikçe takvim dolar.
-            </Callout>
-          ) : (
-            <AiringCalendar entries={entries} nowIso={now.toISOString()} />
-          )}
-        </div>
-      </Panel>
-    </div>
+
+        {failed ? (
+          <Callout tone="danger" icon={CalendarOff}>
+            Takvim şu an yüklenemiyor. Biraz sonra tekrar dene.
+          </Callout>
+        ) : entries.length === 0 ? (
+          <Callout icon={CalendarOff}>
+            Bu pencerede kayıtlı yayın yok. Katalogda yayın tarihi girildikçe takvim dolar.
+          </Callout>
+        ) : (
+          <AiringCalendar entries={entries} nowIso={now.toISOString()} />
+        )}
+      </section>
+    </Page>
   );
 }

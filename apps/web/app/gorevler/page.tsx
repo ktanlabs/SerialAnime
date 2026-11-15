@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Trophy } from "lucide-react";
 import { QuestList } from "@/components/gamification/QuestList";
-import { PageHeader } from "@/components/ui/kit";
+import { Page, PageHeader } from "@/components/ui/kit";
 import { SignedOutCard } from "@/components/ui/SignedOutCard";
 import { getSessionUser } from "@/lib/auth/viewer";
 
@@ -12,7 +12,7 @@ export default async function QuestsPage() {
   const user = await getSessionUser();
 
   return (
-    <div className="flex flex-col gap-5 py-5">
+    <Page className="gap-5 sm:gap-6">
       <PageHeader
         eyebrow="Kazan"
         title="Görevler"
@@ -34,6 +34,6 @@ export default async function QuestsPage() {
       ) : (
         <QuestList />
       )}
-    </div>
+    </Page>
   );
 }

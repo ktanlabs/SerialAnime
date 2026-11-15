@@ -1,13 +1,37 @@
 import Link from "next/link";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/core/cn";
 
 /* ---------------------------------------------------------------------------
-   Sayfa yapı taşları — tüm sayfalar aynı hiyerarşiyi kullanır:
-   başlık (etiket + başlık + açıklama + eylemler) → bölüm → panel/liste.
-   Sunucu bileşenleridir; durum tutmazlar.
+   Sayfa yapı taşları.
+
+   Her sayfa aynı ritmi izler: sayfa kabuğu (Page) → başlık (PageHeader) →
+   bölümler (Section) → ana/yan sütun (SplitLayout). Böylece sayfalar arasında
+   boşluk, hiyerarşi ve genişlik tutarlı kalır; her sayfa kendi ölçüsünü
+   uydurmaz. Sunucu bileşenleridir; durum tutmazlar.
    --------------------------------------------------------------------------- */
+
+interface PageProps {
+  children: ReactNode;
+  className?: string;
+  /** İçerik genişliği: form/okuma sayfaları `narrow`, panolar `wide`. */
+  width?: "default" | "wide" | "narrow";
+}
+
+const PAGE_WIDTHS = {
+  narrow: "max-w-3xl",
+  default: "max-w-5xl",
+  wide: "max-w-[80rem]",
+} as const;
+
+export function Page({ children, className, width = "default" }: PageProps) {
+  return (
+    <div className={cn("mx-auto flex w-full min-w-0 flex-col gap-6 py-5 sm:gap-8 sm:py-7", PAGE_WIDTHS[width], className)}>
+      {children}
+    </div>
+  );
+}
 
 interface PageHeaderProps {
   title: string;
@@ -20,14 +44,95 @@ interface PageHeaderProps {
 
 export function PageHeader({ title, eyebrow, description, actions, className }: PageHeaderProps) {
   return (
-    <header className={cn("flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between", className)}>
+    <header
+      className={cn(
+        "flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6",
+        className,
+      )}
+    >
       <div className="min-w-0">
         {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
-        <h1 className="mt-1 text-[1.6rem] leading-[1.1] font-semibold tracking-[-0.03em] sm:text-[2rem]">{title}</h1>
-        {description ? <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">{description}</p> : null}
+        <h1 className="mt-1.5 text-[1.75rem] leading-[1.06] font-semibold tracking-[-0.035em] text-balance sm:text-[2.25rem]">
+          {title}
+        </h1>
+        {description ? (
+          <p className="mt-2.5 max-w-xl text-[0.9rem] leading-relaxed text-muted text-pretty sm:text-sm">{description}</p>
+        ) : null}
       </div>
       {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
     </header>
+  );
+}
+
+interface SectionProps {
+  title?: string;
+  eyebrow?: string;
+  action?: ReactNode;
+  children: ReactNode;
+  className?: string;
+  id?: string;
+  /** Kaydırınca yumuşak açılış (ana içerik blokları için). */
+  reveal?: boolean;
+}
+
+/** Başlık + içerik: sayfa içindeki her blok bu ritmi kullanır. */
+export function Section({ title, eyebrow, action, children, className, id, reveal = false }: SectionProps) {
+  return (
+    <section
+      id={id}
+      aria-label={title}
+      className={cn("flex min-w-0 flex-col gap-3", reveal && "reveal", className)}
+    >
+      {title || action ? (
+        <div className="flex items-end justify-between gap-3">
+          <div className="min-w-0">
+            {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
+            {title ? (
+              <h2 className="mt-0.5 text-[1.05rem] font-semibold tracking-[-0.02em] sm:text-lg">{title}</h2>
+            ) : null}
+          </div>
+          {action}
+        </div>
+      ) : null}
+      {children}
+    </section>
+  );
+}
+
+interface SplitLayoutProps {
+  children: ReactNode;
+  aside: ReactNode;
+  /** Yan sütun genişliği (lg ve üstü). */
+  asideWidth?: string;
+  className?: string;
+  /** Mobilde yan sütun içerikten önce gelsin mi? */
+  asideFirstOnMobile?: boolean;
+}
+
+export function SplitLayout({
+  children,
+  aside,
+  asideWidth = "20rem",
+  className,
+  asideFirstOnMobile = false,
+}: SplitLayoutProps) {
+  return (
+    <div
+      className={cn("grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_var(--aside-w)] lg:gap-8", className)}
+      // Sabit genişlikli yan sütun: lg'de iki kolon, altında tek kolon.
+      style={{ "--aside-w": asideWidth } as CSSProperties}
+    >
+      <div className={cn("flex min-w-0 flex-col gap-6", asideFirstOnMobile && "order-2 lg:order-1")}>{children}</div>
+      <aside
+        className={cn(
+          "flex min-w-0 flex-col gap-4",
+          asideFirstOnMobile && "order-1 lg:order-2 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]",
+        )}
+        aria-label="Yan panel"
+      >
+        {aside}
+      </aside>
+    </div>
   );
 }
 
@@ -95,8 +200,7 @@ export function ButtonLink({ href, children, variant = "primary", size = "md", c
     <Link
       href={href}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-[var(--radius-field)] font-semibold",
-        "transition-colors duration-150 active:scale-[0.995]",
+        "press inline-flex items-center justify-center gap-2 rounded-[var(--radius-field)] font-semibold",
         BUTTON_STYLES[variant],
         BUTTON_SIZES[size],
         className,
@@ -120,15 +224,15 @@ export function EmptyState({ icon: Icon, title, description, action, className }
   return (
     <div
       className={cn(
-        "flex flex-col items-center gap-2 rounded-[var(--radius-card)] border border-dashed border-line px-5 py-10 text-center",
+        "flex flex-col items-center gap-2 rounded-[var(--radius-card)] border border-dashed border-line px-5 py-12 text-center",
         className,
       )}
     >
-      <span className="grid size-10 place-items-center rounded-[var(--radius-field)] bg-surface-2 text-muted">
+      <span className="grid size-11 place-items-center rounded-[var(--radius-field)] bg-surface-2 text-muted">
         <Icon className="size-[1.15rem]" aria-hidden="true" />
       </span>
       <p className="mt-1 text-sm font-semibold">{title}</p>
-      {description ? <p className="max-w-sm text-sm leading-relaxed text-muted">{description}</p> : null}
+      {description ? <p className="max-w-sm text-sm leading-relaxed text-muted text-pretty">{description}</p> : null}
       {action ? <div className="mt-2">{action}</div> : null}
     </div>
   );
@@ -250,7 +354,7 @@ export function TabsNav({ items, label }: TabsNavProps) {
           href={item.href}
           aria-current={item.active ? "page" : undefined}
           className={cn(
-            "relative flex h-10 shrink-0 items-center px-3 text-sm transition-colors first:pl-0",
+            "press relative flex h-11 shrink-0 items-center px-3 text-sm first:pl-0",
             item.active ? "font-semibold text-fg" : "font-medium text-muted hover:text-fg",
           )}
         >
