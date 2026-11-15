@@ -35,7 +35,7 @@ export default async function BlogPostPage({ params }: Props) {
     <article className="mx-auto flex w-full max-w-2xl flex-col gap-4 py-5">
       <Link
         href="/blog"
-        className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-accent"
+        className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-primary"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
         Blog
@@ -43,10 +43,10 @@ export default async function BlogPostPage({ params }: Props) {
 
       <header className="flex flex-col gap-2.5">
         <p className="eyebrow">
-          <span className="h-px w-5 shrink-0 bg-accent" aria-hidden="true" />
+          <span className="h-px w-5 shrink-0 bg-primary" aria-hidden="true" />
           Yazı
         </p>
-        <h1 className="font-display text-3xl font-bold leading-[1.1] tracking-[-0.02em] sm:text-4xl">{post.title}</h1>
+        <h1 className="text-3xl font-bold leading-[1.1] tracking-[-0.02em] sm:text-4xl">{post.title}</h1>
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <Badge>{dateFormat.format(new Date(post.publishedAt))}</Badge>
           {post.authorName ? <Badge tone="accent">@{post.authorName}</Badge> : null}
@@ -59,12 +59,12 @@ export default async function BlogPostPage({ params }: Props) {
         <BlogBody source={post.body} />
       </Panel>
 
-      <footer className="flex items-center justify-between gap-3 border-t border-line pt-4">
-        <Link href="/blog" className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent">
+      <footer className="flex items-center justify-between gap-3 border-t border-border pt-4">
+        <Link href="/blog" className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
           <ArrowLeft className="size-4" aria-hidden="true" />
           Tüm yazılar
         </Link>
-        <Link href="/surum-notlari" className="text-sm font-semibold text-muted-foreground transition-colors hover:text-accent">
+        <Link href="/surum-notlari" className="text-sm font-semibold text-muted-foreground transition-colors hover:text-primary">
           Sürüm notları
         </Link>
       </footer>

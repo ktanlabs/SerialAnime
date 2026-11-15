@@ -80,7 +80,7 @@ export default async function LibraryPage({ searchParams }: PageProps) {
 
       {!failed ? (
         <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-muted-foreground">
-          <span className="text-lg font-semibold tabular-nums text-fg">{items.length}</span>
+          <span className="text-lg font-semibold tabular-nums text-foreground">{items.length}</span>
           <span>{TAB_LABELS[filter]} anime</span>
           {watching > 0 ? <span className="text-xs">· {watching} tanesi izleniyor</span> : null}
         </p>
@@ -101,7 +101,7 @@ export default async function LibraryPage({ searchParams }: PageProps) {
             <li key={item.id} className="min-w-0">
               <AnimeCard anime={item} fluid />
               {item.status === "watching" ? (
-                <p className="mt-1.5 inline-flex items-center gap-1 rounded-[0.375rem] bg-accent-soft px-1.5 py-0.5 text-[0.7rem] font-medium tabular-nums text-accent">
+                <p className="mt-1.5 inline-flex items-center gap-1 rounded-[0.375rem] bg-accent-soft px-1.5 py-0.5 text-[0.7rem] font-medium tabular-nums text-primary">
                   {item.episodesWatched}
                   {item.episodes ? ` / ${item.episodes}` : ""} bölüm
                 </p>

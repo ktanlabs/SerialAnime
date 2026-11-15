@@ -34,10 +34,10 @@ export function EpisodeGrid({ slug, episodes, resumeEpisode = null }: EpisodeGri
     <section
       id="bolumler"
       aria-label="Bölümler"
-      className="scroll-mt-[calc(var(--header-h)+1rem)] rounded-[var(--radius-card)] border border-line bg-surface shadow-sm"
+      className="scroll-mt-[calc(var(--header-h)+1rem)] rounded-xl border border-border bg-card shadow-sm"
     >
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-4 py-3 sm:px-5">
-        <h2 className="font-display text-lg font-bold tracking-tight">Bölümler</h2>
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border px-4 py-3 sm:px-5">
+        <h2 className="text-lg font-bold tracking-tight">Bölümler</h2>
         {episodes.length > 0 ? (
           <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
             <ListVideo className="size-3.5" aria-hidden="true" />
@@ -47,7 +47,7 @@ export function EpisodeGrid({ slug, episodes, resumeEpisode = null }: EpisodeGri
         {resumeEpisode !== null ? (
           <Link
             href={`/anime/${slug}/bolum/${resumeEpisode}`}
-            className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-bold text-accent"
+            className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-bold text-primary"
           >
             <Play className="size-3 fill-current" aria-hidden="true" />
             {resumeEpisode}. bölümden devam et
@@ -72,10 +72,10 @@ export function EpisodeGrid({ slug, episodes, resumeEpisode = null }: EpisodeGri
                     setPageIndex(0);
                   }}
                   className={cn(
-                    "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition-colors",
+                    "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-sm font-semibold transition-colors",
                     index === seasonIndex
-                      ? "bg-accent text-accent-fg shadow-sm"
-                      : "border border-line bg-surface text-muted-foreground hover:text-fg",
+                      ? "bg-primary text-primary-foreground shadow-sm"
+                      : "border border-border bg-card text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {group.label}
@@ -96,8 +96,8 @@ export function EpisodeGrid({ slug, episodes, resumeEpisode = null }: EpisodeGri
                   aria-pressed={index === pageIndex}
                   onClick={() => setPageIndex(index)}
                   className={cn(
-                    "h-8 rounded-full px-3 text-xs font-bold tabular-nums transition-colors",
-                    index === pageIndex ? "bg-accent-soft text-accent ring-1 ring-accent/30" : "text-muted-foreground hover:bg-surface-2",
+                    "h-8 rounded-lg px-3 text-xs font-bold tabular-nums transition-colors",
+                    index === pageIndex ? "bg-accent-soft text-primary ring-1 ring-primary/30" : "text-muted-foreground hover:bg-muted",
                   )}
                 >
                   {range.label}
@@ -116,10 +116,10 @@ export function EpisodeGrid({ slug, episodes, resumeEpisode = null }: EpisodeGri
                     aria-label={`${episode}. bölümü izle${isCurrent ? " (kaldığın bölüm)" : ""}`}
                     aria-current={isCurrent ? "true" : undefined}
                     className={cn(
-                      "group relative flex h-11 items-center justify-center rounded-[var(--radius-field)] border font-semibold tabular-nums transition-colors",
+                      "group relative flex h-11 items-center justify-center rounded-lg border font-semibold tabular-nums transition-colors",
                       isCurrent
-                        ? "border-accent/50 bg-accent-soft text-accent"
-                        : "border-line bg-surface hover:border-accent hover:bg-accent-soft hover:text-accent",
+                        ? "border-primary/50 bg-accent-soft text-primary"
+                        : "border-border bg-card hover:border-primary hover:bg-accent-soft hover:text-primary",
                     )}
                   >
                     <span className="transition-opacity group-hover:opacity-0">{episode}</span>
@@ -128,7 +128,7 @@ export function EpisodeGrid({ slug, episodes, resumeEpisode = null }: EpisodeGri
                       aria-hidden="true"
                     />
                     {isCurrent ? (
-                      <Check className="absolute right-1 top-1 size-3 text-accent group-hover:opacity-0" aria-hidden="true" />
+                      <Check className="absolute right-1 top-1 size-3 text-primary group-hover:opacity-0" aria-hidden="true" />
                     ) : null}
                   </Link>
                 </li>

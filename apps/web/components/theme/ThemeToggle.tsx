@@ -31,7 +31,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       aria-label={`${LABELS[current]} — ${LABELS[next]} olarak değiştir`}
       title={LABELS[current]}
       className={cn(
-        "grid size-10 place-items-center rounded-full border border-line bg-surface text-muted-foreground transition-colors hover:text-fg",
+        "grid size-10 place-items-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:text-foreground",
         className,
       )}
     >

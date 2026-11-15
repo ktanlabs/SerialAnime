@@ -75,29 +75,29 @@ export function AnnouncementPopup() {
         if (event.target === event.currentTarget) close();
       }}
     >
-      <div className="w-full max-w-md rounded-[var(--radius-card)] border border-line bg-surface p-5 shadow-card transition-all starting:translate-y-3 starting:opacity-0">
+      <div className="w-full max-w-md rounded-xl border border-border bg-card p-5 shadow-sm transition-all starting:translate-y-3 starting:opacity-0">
         <div className="flex items-start gap-3">
           <span
             className={
               item.tone === "warning"
-                ? "grid size-10 shrink-0 place-items-center rounded-xl bg-danger/12 text-danger"
-                : "grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent"
+                ? "grid size-10 shrink-0 place-items-center rounded-xl bg-destructive/12 text-destructive"
+                : "grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-primary"
             }
             aria-hidden="true"
           >
             <Icon className="size-5" />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 id="announcement-popup-title" className="font-display text-lg font-bold tracking-tight">
+            <h2 id="announcement-popup-title" className="text-lg font-bold tracking-tight">
               Duyuru
             </h2>
-            <p className="mt-1 whitespace-pre-line break-words text-sm leading-relaxed text-fg/90">{item.message}</p>
+            <p className="mt-1 whitespace-pre-line break-words text-sm leading-relaxed text-foreground/90">{item.message}</p>
           </div>
           <button
             type="button"
             onClick={close}
             aria-label="Duyuruyu kapat"
-            className="-mr-1 -mt-1 grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-surface-2 hover:text-fg"
+            className="-mr-1 -mt-1 grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             <X className="size-4" aria-hidden="true" />
           </button>
@@ -108,7 +108,7 @@ export function AnnouncementPopup() {
             <Link
               href={item.linkHref}
               onClick={close}
-              className="inline-flex h-10 items-center rounded-full border border-line px-4 text-sm font-semibold text-muted-foreground transition-colors hover:text-fg"
+              className="inline-flex h-10 items-center rounded-lg border border-border px-4 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
             >
               {item.linkLabel}
             </Link>
@@ -116,7 +116,7 @@ export function AnnouncementPopup() {
           <button
             type="button"
             onClick={close}
-            className="accent-gradient inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold text-accent-fg shadow-card"
+            className="accent-gradient inline-flex h-10 items-center rounded-lg px-4 text-sm font-semibold text-primary-foreground shadow-sm"
           >
             Anladım
           </button>

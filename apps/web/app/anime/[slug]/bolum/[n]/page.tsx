@@ -82,12 +82,12 @@ export default async function EpisodePage({ params }: PageProps) {
       <nav aria-label="Bölüm gezinmesi" className="flex items-center justify-between gap-3">
         <Link
           href={`/anime/${anime.slug}`}
-          className="press group inline-flex min-w-0 items-center gap-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-fg"
+          className="press group inline-flex min-w-0 items-center gap-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft className="size-4 shrink-0 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />
           <span className="line-clamp-1">{anime.displayTitle}</span>
         </Link>
-        <span className="shrink-0 rounded-[0.375rem] bg-surface-2 px-2.5 py-1 text-xs font-semibold tabular-nums text-muted-foreground">
+        <span className="shrink-0 rounded-[0.375rem] bg-muted px-2.5 py-1 text-xs font-semibold tabular-nums text-muted-foreground">
           {progressLabel}. bölüm
         </span>
       </nav>
@@ -132,12 +132,12 @@ export default async function EpisodePage({ params }: PageProps) {
             <Link
               href={`/anime/${anime.slug}/bolum/${prev}`}
               className={cn(
-                "press group flex min-h-16 items-center gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-3",
-                "hover:border-line-strong",
+                "press group flex min-h-16 items-center gap-3 rounded-xl border border-border bg-card p-3",
+                "hover:border-input",
               )}
             >
               <span
-                className="grid size-9 shrink-0 place-items-center rounded-[var(--radius-field)] bg-surface-2 text-muted-foreground"
+                className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"
                 aria-hidden="true"
               >
                 <ArrowLeft className="size-4" />
@@ -148,7 +148,7 @@ export default async function EpisodePage({ params }: PageProps) {
               </span>
             </Link>
           ) : (
-            <span className="flex min-h-16 items-center gap-3 rounded-[var(--radius-card)] border border-dashed border-line p-3 text-sm text-muted-foreground/70">
+            <span className="flex min-h-16 items-center gap-3 rounded-xl border border-dashed border-border p-3 text-sm text-muted-foreground/70">
               <ArrowLeft className="size-4" aria-hidden="true" />
               İlk bölüm
             </span>
@@ -157,21 +157,21 @@ export default async function EpisodePage({ params }: PageProps) {
           {next ? (
             <Link
               href={`/anime/${anime.slug}/bolum/${next}`}
-              className="press group flex min-h-16 items-center justify-between gap-3 rounded-[var(--radius-card)] border border-accent/30 bg-accent-soft/60 p-3 hover:border-accent"
+              className="press group flex min-h-16 items-center justify-between gap-3 rounded-xl border border-primary/30 bg-accent-soft/60 p-3 hover:border-primary"
             >
               <span className="min-w-0">
-                <span className="block text-[0.7rem] font-medium text-accent">Sıradaki</span>
+                <span className="block text-[0.7rem] font-medium text-primary">Sıradaki</span>
                 <span className="block truncate text-sm font-semibold">{next}. bölüm</span>
               </span>
               <span
-                className="grid size-9 shrink-0 place-items-center rounded-[var(--radius-field)] bg-accent text-accent-fg"
+                className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground"
                 aria-hidden="true"
               >
                 <Play className="size-4 fill-current" />
               </span>
             </Link>
           ) : (
-            <span className="flex min-h-16 items-center justify-center gap-2 rounded-[var(--radius-card)] border border-dashed border-line p-3 text-sm text-muted-foreground/70">
+            <span className="flex min-h-16 items-center justify-center gap-2 rounded-xl border border-dashed border-border p-3 text-sm text-muted-foreground/70">
               Son bölüm
               <ArrowRight className="size-4" aria-hidden="true" />
             </span>
@@ -181,14 +181,14 @@ export default async function EpisodePage({ params }: PageProps) {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href={`/anime/${anime.slug}#bolumler`}
-            className="press inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-field)] border border-line bg-surface px-3 text-sm font-medium text-muted-foreground hover:text-fg"
+            className="press inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-sm font-medium text-muted-foreground hover:text-foreground"
           >
             <ListVideo className="size-4" aria-hidden="true" />
             Tüm bölümler
           </Link>
           <Link
             href={`/anime/${anime.slug}`}
-            className="press inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-field)] px-3 text-sm font-medium text-accent hover:bg-accent-soft"
+            className="press inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-primary hover:bg-accent-soft"
           >
             Anime sayfası
             <ChevronRight className="size-4" aria-hidden="true" />
@@ -202,9 +202,9 @@ export default async function EpisodePage({ params }: PageProps) {
         </Section>
 
         <aside className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]">
-          <div className="rounded-[var(--radius-card)] border border-line bg-surface p-3.5">
+          <div className="rounded-xl border border-border bg-card p-3.5">
             <div className="flex items-start gap-3">
-              <span className="relative aspect-[2/3] w-14 shrink-0 overflow-hidden rounded-[0.375rem] bg-surface-2">
+              <span className="relative aspect-[2/3] w-14 shrink-0 overflow-hidden rounded-[0.375rem] bg-muted">
                 {anime.coverUrl ? (
                   <Image src={anime.coverUrl} alt="" fill unoptimized sizes="56px" className="object-cover" />
                 ) : null}

@@ -30,7 +30,7 @@ export function HomeHero({ items, greeting }: HeroSpotlightProps) {
   if (!active) {
     return (
       <section aria-label="Öne çıkan anime" className="reveal">
-        <div className="overflow-hidden rounded-[var(--radius-sheet)] border border-line bg-card px-5 py-10 sm:px-8 sm:py-14">
+        <div className="overflow-hidden rounded-2xl border border-border bg-card px-5 py-10 sm:px-8 sm:py-14">
           <p className="eyebrow">SerialAnime</p>
           <h1 className="mt-2 max-w-xl text-[2rem] leading-[1.03] font-semibold tracking-[-0.04em] sm:text-[2.75rem]">
             İzlediğin her bölüm burada birikir
@@ -64,7 +64,7 @@ export function HomeHero({ items, greeting }: HeroSpotlightProps) {
     <section aria-label="Öne çıkan anime" className="reveal flex flex-col gap-3">
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-4">
         <article
-          className="relative isolate flex min-h-[26rem] flex-col justify-end overflow-hidden rounded-[var(--radius-sheet)] border border-line bg-card sm:min-h-[22rem] lg:min-h-[26rem]"
+          className="relative isolate flex min-h-[26rem] flex-col justify-end overflow-hidden rounded-2xl border border-border bg-card sm:min-h-[22rem] lg:min-h-[26rem]"
           style={active.coverColor ? { backgroundColor: active.coverColor } : undefined}
         >
           {image ? (
@@ -141,7 +141,7 @@ export function HomeHero({ items, greeting }: HeroSpotlightProps) {
         </article>
 
         {lineup.length > 1 ? (
-          <aside aria-label="Vitrindeki diğer animeler" className="hidden flex-col rounded-[var(--radius-sheet)] border border-line bg-card p-2.5 lg:flex">
+          <aside aria-label="Vitrindeki diğer animeler" className="hidden flex-col rounded-2xl border border-border bg-card p-2.5 lg:flex">
             <div className="flex items-center justify-between px-1 pb-1.5">
               <p className="text-xs text-muted-foreground">Sıradaki</p>
               <Link href="/anime" className="press text-xs font-medium text-muted-foreground hover:text-foreground">
@@ -158,8 +158,8 @@ export function HomeHero({ items, greeting }: HeroSpotlightProps) {
                       onClick={() => setIndex(chapterIndex)}
                       aria-pressed={isActive}
                       className={cn(
-                        "press flex w-full items-center gap-3 rounded-[var(--radius-field)] border p-2 text-left",
-                        isActive ? "border-primary/50 bg-accent text-foreground" : "border-transparent hover:bg-muted",
+                        "press flex w-full items-center gap-3 rounded-lg border p-2 text-left",
+                        isActive ? "border-primary/50 bg-primary text-foreground" : "border-transparent hover:bg-muted",
                       )}
                     >
                       <span className="relative aspect-[2/3] w-10 shrink-0 overflow-hidden rounded-[0.3rem] bg-muted">
@@ -194,8 +194,8 @@ export function HomeHero({ items, greeting }: HeroSpotlightProps) {
               onClick={() => setIndex(chapterIndex)}
               aria-pressed={chapterIndex === index}
               className={cn(
-                "press flex min-w-0 flex-1 items-center gap-2 rounded-[var(--radius-field)] border p-1.5 text-left",
-                chapterIndex === index ? "border-primary/50 bg-accent" : "border-line bg-card",
+                "press flex min-w-0 flex-1 items-center gap-2 rounded-lg border p-1.5 text-left",
+                chapterIndex === index ? "border-primary/50 bg-primary" : "border-border bg-card",
               )}
             >
               <span className="relative aspect-[2/3] w-7 shrink-0 overflow-hidden rounded-[0.25rem] bg-muted">

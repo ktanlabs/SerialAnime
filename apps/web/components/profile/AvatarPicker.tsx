@@ -54,8 +54,8 @@ export function AvatarPicker({ initialImage }: AvatarPickerProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3 rounded-xl border border-line bg-surface-2/60 p-3">
-        <span className="relative size-14 shrink-0 overflow-hidden rounded-full bg-surface-2 ring-2 ring-accent/30">
+      <div className="flex items-center gap-3 rounded-xl border border-border bg-muted/60 p-3">
+        <span className="relative size-14 shrink-0 overflow-hidden rounded-full bg-muted ring-2 ring-primary/30">
           {current ? (
             <Image src={current} alt="" fill unoptimized sizes="56px" className="object-cover" />
           ) : (
@@ -79,7 +79,7 @@ export function AvatarPicker({ initialImage }: AvatarPickerProps) {
             type="button"
             onClick={() => void save("reset")}
             disabled={pending !== null}
-            className="ml-auto inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-line px-3 text-xs font-semibold text-muted-foreground transition-colors hover:text-fg disabled:opacity-50"
+            className="ml-auto inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
           >
             <RotateCcw className="size-3.5" aria-hidden="true" />
             Kaldır
@@ -88,7 +88,7 @@ export function AvatarPicker({ initialImage }: AvatarPickerProps) {
       </div>
 
       {error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       ) : null}
@@ -102,26 +102,26 @@ export function AvatarPicker({ initialImage }: AvatarPickerProps) {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Karakter adıyla ara…"
-            className="h-10 w-full rounded-full border border-line bg-surface pl-9 pr-9 text-sm outline-none placeholder:text-muted-foreground focus:border-accent"
+            className="h-10 w-full rounded-lg border border-border bg-card pl-9 pr-9 text-sm outline-none placeholder:text-muted-foreground focus:border-primary"
           />
           {query ? (
             <button
               type="button"
               onClick={() => setQuery("")}
               aria-label="Aramayı temizle"
-              className="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-surface-2 hover:text-fg"
+              className="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <X className="size-3.5" aria-hidden="true" />
             </button>
           ) : null}
         </label>
-        <span className="shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-xs font-semibold tabular-nums text-muted-foreground">
+        <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs font-semibold tabular-nums text-muted-foreground">
           {filtered.length}/{AVATAR_OPTIONS.length}
         </span>
       </div>
 
       {filtered.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-line px-3 py-6 text-center text-sm text-muted-foreground">
+        <p className="rounded-xl border border-dashed border-border px-3 py-6 text-center text-sm text-muted-foreground">
           &quot;{query}&quot; için avatar bulunamadı. Farklı bir isim dene.
         </p>
       ) : (
@@ -138,8 +138,8 @@ export function AvatarPicker({ initialImage }: AvatarPickerProps) {
                 title={option.name}
                 className={cn(
                   "group relative block aspect-square w-full overflow-hidden rounded-full border-2 transition-transform",
-                  active ? "border-accent" : "border-transparent hover:border-line-strong",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                  active ? "border-primary" : "border-transparent hover:border-input",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                   pending === option.key && "opacity-60",
                 )}
               >

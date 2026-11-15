@@ -101,9 +101,9 @@ export default async function ProfilePage({ params }: PageProps) {
       {wrapped ? (
         <Link
           href="/wrapped"
-          className="press flex items-center gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-4 hover:border-line-strong"
+          className="press flex items-center gap-3 rounded-xl border border-border bg-card p-4 hover:border-input"
         >
-          <span className="grid size-10 shrink-0 place-items-center rounded-[var(--radius-field)] bg-accent-soft text-accent" aria-hidden="true">
+          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-soft text-primary" aria-hidden="true">
             <Sparkles className="size-5" />
           </span>
           <span className="min-w-0 flex-1">
@@ -112,7 +112,7 @@ export default async function ProfilePage({ params }: PageProps) {
               {wrapped.episodesWatched} bölüm · {wrapped.hoursWatched} saat · {wrapped.streakDays} gün seri
             </span>
           </span>
-          <span className="text-sm font-medium text-accent">Aç</span>
+          <span className="text-sm font-medium text-primary">Aç</span>
         </Link>
       ) : null}
 
@@ -130,7 +130,7 @@ export default async function ProfilePage({ params }: PageProps) {
             <Section
               title="Gönderiler"
               action={
-                <Link href="/topluluk" className="press text-sm font-medium text-accent hover:underline">
+                <Link href="/topluluk" className="press text-sm font-medium text-primary hover:underline">
                   Toplulukta daha fazlası
                 </Link>
               }
@@ -154,7 +154,7 @@ export default async function ProfilePage({ params }: PageProps) {
             </p>
           </div>
 
-          <dl className="flex flex-col gap-3 border-t border-line pt-4 text-sm">
+          <dl className="flex flex-col gap-3 border-t border-border pt-4 text-sm">
             <div className="flex items-center gap-2.5">
               <CalendarDays className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               <dt className="sr-only">Katılım</dt>
@@ -162,12 +162,12 @@ export default async function ProfilePage({ params }: PageProps) {
             </div>
             <div className="flex items-center gap-2.5">
               {roleLabel ? (
-                <ShieldCheck className="size-4 shrink-0 text-accent" aria-hidden="true" />
+                <ShieldCheck className="size-4 shrink-0 text-primary" aria-hidden="true" />
               ) : (
                 <Users className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               )}
               <dt className="sr-only">Rol</dt>
-              <dd className={roleLabel ? "font-medium text-accent" : "text-muted-foreground"}>{roleLabel ?? "Topluluk üyesi"}</dd>
+              <dd className={roleLabel ? "font-medium text-primary" : "text-muted-foreground"}>{roleLabel ?? "Topluluk üyesi"}</dd>
             </div>
             <div className="flex items-center gap-2.5">
               {profile.isPrivate ? (

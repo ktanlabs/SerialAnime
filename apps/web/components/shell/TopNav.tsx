@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { Bell, Menu, Search } from "lucide-react";
-import { IconButton } from "@/components/ui/IconButton";
 import { BrandLockup } from "@/components/brand/BrandMark";
 import { cn } from "@/lib/core/cn";
 
@@ -22,12 +21,12 @@ interface TopNavProps {
   onOpenMenu: () => void;
 }
 
-function Badge({ count }: { count: number }) {
+function CountBadge({ count }: { count: number }) {
   if (count <= 0) return null;
   return (
     <span
       aria-hidden="true"
-      className="absolute right-1.5 top-1.5 grid min-w-4 place-items-center rounded-full bg-sakura px-1 text-[10px] font-semibold leading-4 text-white ring-2 ring-[var(--glass-bg)]"
+      className="absolute -right-0.5 -top-0.5 grid min-w-4 place-items-center rounded-full bg-sakura px-1 text-[10px] font-semibold leading-4 text-white ring-2 ring-background"
     >
       {count > 99 ? "99+" : count}
     </span>
@@ -41,8 +40,8 @@ function withCount(label: string, count: number): string {
 /**
  * Üst çubuk.
  *
- * Mobil/tablet: marka, arama, bildirim, menü — dört hedef, tekrar yok.
- * Masaüstünde gezinme yan menüye taşındığı için çubuk yalnızca arama ve bildirimi taşır.
+ * Mobil: marka, arama, bildirim, menü — dört hedef, tekrar yok, hepsi 40 px.
+ * Masaüstü: gezinme yan menüde olduğu için çubuk yalnızca arama ve bildirimi taşır.
  * Aşağı kaydırınca gizlenir, yukarı kaydırınca geri gelir.
  */
 export function TopNav({
@@ -61,52 +60,58 @@ export function TopNav({
         hidden && "-translate-y-[130%]",
       )}
     >
-      <div className="flex h-[var(--header-h)] w-full items-center gap-1 px-3 sm:px-6">
-        <Link href="/" aria-label="SerialAnime ana sayfa" className="rounded-[var(--radius-field)] lg:hidden">
+      <div className="flex h-[var(--header-h)] w-full items-center gap-1.5 px-3 sm:px-6 lg:px-8">
+        <Link
+          href="/"
+          aria-label="SerialAnime ana sayfa"
+          className="press -ml-1 rounded-lg px-1 py-1 lg:hidden"
+        >
           <BrandLockup compact />
         </Link>
 
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-1.5">
           <button
             type="button"
             onClick={onOpenSearch}
             aria-label="Ara"
             data-tour="search"
             className={cn(
-              "flex h-9 items-center gap-2 rounded-[var(--radius-field)] px-2.5 text-muted-foreground",
-              "transition-colors hover:bg-surface-2 hover:text-fg",
-              "lg:w-80 lg:justify-start lg:border lg:border-line lg:bg-surface lg:px-3",
+              "press flex size-10 items-center justify-center rounded-lg text-muted-foreground",
+              "hover:bg-muted hover:text-foreground",
+              "lg:h-10 lg:w-80 lg:justify-start lg:gap-2 lg:border lg:border-input lg:bg-background lg:px-3",
             )}
           >
             <Search className="size-[1.05rem] shrink-0" aria-hidden="true" />
             <span className="hidden text-sm lg:block">Anime, kullanıcı veya gönderi ara</span>
-            <kbd className="ml-auto hidden shrink-0 rounded border border-line px-1.5 py-0.5 font-sans text-[0.65rem] font-medium text-muted-foreground lg:block">
+            <kbd className="ml-auto hidden shrink-0 rounded border border-border bg-muted px-1.5 py-0.5 font-sans text-[0.65rem] font-medium text-muted-foreground lg:block">
               /
             </kbd>
           </button>
 
           {user ? (
-            <IconButton
-              label={withCount("Bildirimler", unreadNotifications)}
+            <button
+              type="button"
+              aria-label={withCount("Bildirimler", unreadNotifications)}
               aria-haspopup="dialog"
               data-tour="notifications"
               onClick={onOpenNotifications}
-              className="size-9 rounded-[var(--radius-field)] text-muted-foreground hover:text-fg"
+              className="press relative grid size-10 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <Bell className="size-[1.05rem]" aria-hidden="true" />
-              <Badge count={unreadNotifications} />
-            </IconButton>
+              <CountBadge count={unreadNotifications} />
+            </button>
           ) : null}
 
-          <IconButton
-            label="Menüyü aç"
+          <button
+            type="button"
+            aria-label="Menüyü aç"
             aria-haspopup="dialog"
             data-tour="menu"
             onClick={onOpenMenu}
-            className="size-9 rounded-[var(--radius-field)] text-muted-foreground hover:text-fg lg:hidden"
+            className="press grid size-10 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground lg:hidden"
           >
             <Menu className="size-[1.15rem]" aria-hidden="true" />
-          </IconButton>
+          </button>
         </div>
       </div>
     </header>

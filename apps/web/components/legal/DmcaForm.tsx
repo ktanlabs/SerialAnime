@@ -60,14 +60,14 @@ export function DmcaForm() {
 
   if (done) {
     return (
-      <p role="status" className="rounded-card border border-line bg-surface p-5 text-sm">
+      <p role="status" className="rounded-card border border-border bg-card p-5 text-sm">
         Talebini aldık. Ekibimiz inceleyecek; gerekirse verdiğin e-posta adresinden sana ulaşacağız.
       </p>
     );
   }
 
-  const field = "h-12 w-full rounded-xl border border-line bg-surface px-4 outline-none focus:border-accent";
-  const area = "w-full resize-y rounded-xl border border-line bg-surface p-3 outline-none focus:border-accent";
+  const field = "h-12 w-full rounded-xl border border-border bg-card px-4 outline-none focus:border-primary";
+  const area = "w-full resize-y rounded-xl border border-border bg-card p-3 outline-none focus:border-primary";
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-3">
@@ -103,12 +103,12 @@ export function DmcaForm() {
       </label>
 
       {error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       ) : null}
 
-      <button type="submit" disabled={submitting} className="h-12 rounded-full bg-accent font-semibold text-accent-fg disabled:opacity-50">
+      <button type="submit" disabled={submitting} className="h-12 rounded-lg bg-primary font-semibold text-primary-foreground disabled:opacity-50">
         {submitting ? "Gönderiliyor…" : "Talebi gönder"}
       </button>
     </form>

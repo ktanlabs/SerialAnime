@@ -113,7 +113,7 @@ export function WrappedStory({ summary, onClose }: WrappedStoryProps) {
           <a
             href={`${cardUrl}?indir=1`}
             download={`serialanime-wrapped-${summary.periodKey}.png`}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/15 px-3 text-xs font-semibold text-white/80 transition-colors hover:bg-white/10"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/15 px-3 text-xs font-semibold text-white/80 transition-colors hover:bg-white/10"
           >
             <Download className="size-3.5" aria-hidden="true" />
             PNG
@@ -131,7 +131,7 @@ export function WrappedStory({ summary, onClose }: WrappedStoryProps) {
 
       <div className="flex min-h-0 flex-1 items-center justify-center px-3 pb-4">
         <div
-          className="relative h-full max-h-full w-full max-w-[26rem] overflow-hidden rounded-[28px] border border-white/10 bg-[#0b0d14] text-white shadow-card"
+          className="relative h-full max-h-full w-full max-w-[26rem] overflow-hidden rounded-[28px] border border-white/10 bg-[#0b0d14] text-white shadow-sm"
           style={{ aspectRatio: "9 / 15.5", maxWidth: "min(100%, calc((100dvh - 7rem) * 9 / 15.5))" }}
           role="group"
           aria-roledescription="Wrapped sunumu"
@@ -149,7 +149,7 @@ export function WrappedStory({ summary, onClose }: WrappedStoryProps) {
           }}
         >
           <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-            <div className="absolute -left-16 -top-20 size-64 rounded-full bg-accent/40 blur-3xl" />
+            <div className="absolute -left-16 -top-20 size-64 rounded-full bg-primary/40 blur-3xl" />
             <div className="absolute -bottom-24 -right-10 size-72 rounded-full bg-[oklch(0.7_0.18_330)]/30 blur-3xl" />
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgb(255_255_255/0.12),transparent_55%)]" />
           </div>
@@ -231,7 +231,7 @@ export function WrappedStory({ summary, onClose }: WrappedStoryProps) {
           href={`${cardUrl}?indir=1`}
           download={`serialanime-wrapped-${summary.periodKey}.png`}
           aria-label="Tüm istatistikleri PNG olarak indir"
-          className="inline-flex h-10 items-center gap-2 rounded-full border border-white/15 px-4 text-sm font-semibold text-white/85 transition-colors hover:bg-white/10"
+          className="inline-flex h-10 items-center gap-2 rounded-lg border border-white/15 px-4 text-sm font-semibold text-white/85 transition-colors hover:bg-white/10"
         >
           <Download className="size-4" aria-hidden="true" />
           PNG indir
@@ -239,7 +239,7 @@ export function WrappedStory({ summary, onClose }: WrappedStoryProps) {
         <button
           type="button"
           onClick={() => void share()}
-          className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-[#0b0d14] transition-opacity hover:opacity-90"
+          className="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-[#0b0d14] transition-opacity hover:opacity-90"
         >
           {copied ? <Check className="size-4" aria-hidden="true" /> : <Link2 className="size-4" aria-hidden="true" />}
           {copied ? "Kopyalandı" : "Bağlantı"}
@@ -258,8 +258,8 @@ function IntroSlide({ month }: { month: string }) {
     <>
       <Sparkles className="size-8 text-white/70" aria-hidden="true" />
       <SlideLabel>SerialAnime</SlideLabel>
-      <p className="font-display text-4xl font-bold leading-[1.05] tracking-[-0.03em]">{month}</p>
-      <p className="font-display text-3xl font-bold leading-tight text-white/85">Wrapped</p>
+      <p className="text-4xl font-bold leading-[1.05] tracking-[-0.03em]">{month}</p>
+      <p className="text-3xl font-bold leading-tight text-white/85">Wrapped</p>
       <p className="mt-2 max-w-[15rem] text-sm leading-relaxed text-white/65">
         Bu ay izlediklerin, en sevdiklerin ve seni en çok tutan tür.
       </p>
@@ -273,8 +273,8 @@ function EpisodesSlide({ count }: { count: number }) {
   return (
     <>
       <SlideLabel>Bu ay</SlideLabel>
-      <p className="font-display text-7xl font-bold tabular-nums leading-none tracking-[-0.04em]">{value}</p>
-      <p className="font-display text-xl font-semibold text-white/85">bölüm tamamladın</p>
+      <p className="text-7xl font-bold tabular-nums leading-none tracking-[-0.04em]">{value}</p>
+      <p className="text-xl font-semibold text-white/85">bölüm tamamladın</p>
       <p className="max-w-[16rem] text-sm leading-relaxed text-white/60">
         {count >= 40
           ? "Ciddi bir tempo — bu ay ekranın epey ısındı."
@@ -292,10 +292,10 @@ function HoursSlide({ hours }: { hours: number }) {
   return (
     <>
       <SlideLabel>İzleme süresi</SlideLabel>
-      <p className="font-display text-7xl font-bold tabular-nums leading-none tracking-[-0.04em]">
+      <p className="text-7xl font-bold tabular-nums leading-none tracking-[-0.04em]">
         {value.toFixed(1).replace(".", ",")}
       </p>
-      <p className="font-display text-xl font-semibold text-white/85">saat</p>
+      <p className="text-xl font-semibold text-white/85">saat</p>
       <p className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white/75">
         <Clock3 className="size-3.5" aria-hidden="true" />
         {Math.floor(hours)} sa {Math.round((hours % 1) * 60)} dk
@@ -309,7 +309,7 @@ function GenreSlide({ genre }: { genre: string | null }) {
     <>
       <SlideLabel>Seni en çok tutan</SlideLabel>
       <Tag className="size-7 text-white/60" aria-hidden="true" />
-      <p className="font-display text-4xl font-bold leading-tight tracking-[-0.02em]">{genre ?? "Henüz belirgin bir tür yok"}</p>
+      <p className="text-4xl font-bold leading-tight tracking-[-0.02em]">{genre ?? "Henüz belirgin bir tür yok"}</p>
       <p className="max-w-[16rem] text-sm leading-relaxed text-white/60">
         {genre ? "Bu ay en çok bu türden bölüm tamamladın." : "Birkaç bölüm daha izle, türün ortaya çıksın."}
       </p>
@@ -322,7 +322,7 @@ function FavoritesSlide({ summary }: { summary: WrappedSummaryDto }) {
     return (
       <>
         <SlideLabel>Favoriler</SlideLabel>
-        <p className="font-display text-2xl font-bold">Bu ay favori listesi oluşmadı</p>
+        <p className="text-2xl font-bold">Bu ay favori listesi oluşmadı</p>
       </>
     );
   }
@@ -355,8 +355,8 @@ function StreakSlide({ summary }: { summary: WrappedSummaryDto }) {
     <>
       <SlideLabel>Seriler</SlideLabel>
       <Flame className="size-7 text-orange-300" aria-hidden="true" />
-      <p className="font-display text-6xl font-bold tabular-nums leading-none">{summary.streakDays}</p>
-      <p className="font-display text-xl font-semibold text-white/85">gün üst üste</p>
+      <p className="text-6xl font-bold tabular-nums leading-none">{summary.streakDays}</p>
+      <p className="text-xl font-semibold text-white/85">gün üst üste</p>
       {weekday ? (
         <p className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white/75">
           <CalendarDays className="size-3.5" aria-hidden="true" />
@@ -372,8 +372,8 @@ function FinalSlide({ summary, cardUrl }: { summary: WrappedSummaryDto; cardUrl:
     <>
       <SlideLabel>Kapanış</SlideLabel>
       <Star className="size-7 text-amber-300" aria-hidden="true" />
-      <p className="font-display text-5xl font-bold tabular-nums leading-none">{formatXp(summary.xpEarned)}</p>
-      <p className="font-display text-xl font-semibold text-white/85">XP kazandın</p>
+      <p className="text-5xl font-bold tabular-nums leading-none">{formatXp(summary.xpEarned)}</p>
+      <p className="text-xl font-semibold text-white/85">XP kazandın</p>
       <p className="max-w-[16rem] text-sm leading-relaxed text-white/60">
         {summary.episodesWatched} bölüm, {summary.hoursWatched} saat ve {summary.streakDays} günlük seri.
       </p>

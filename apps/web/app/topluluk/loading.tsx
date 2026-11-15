@@ -6,24 +6,24 @@ export default function Loading() {
       <span className="sr-only">Akış yükleniyor…</span>
 
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-3 border-b border-line px-4 py-3 sm:px-5">
+        <div className="flex items-center gap-3 border-b border-border px-4 py-3 sm:px-5">
           <Skeleton className="h-5 w-24" />
           <Skeleton className="ml-auto size-9 rounded-full" />
         </div>
 
-        <div className="flex gap-3 border-b border-line px-4 py-3 sm:px-5">
+        <div className="flex gap-3 border-b border-border px-4 py-3 sm:px-5">
           <Skeleton className="size-11 rounded-full" />
           <div className="flex-1 space-y-3">
             <Skeleton className="h-5 w-2/3" />
             <div className="flex justify-end gap-2">
               <Skeleton className="size-6 rounded-full" />
-              <Skeleton className="h-9 w-20 rounded-full" />
+              <Skeleton className="h-9 w-20 rounded-lg" />
             </div>
           </div>
         </div>
 
         {Array.from({ length: 5 }, (_, i) => (
-          <div key={i} className="flex gap-3 border-b border-line px-4 py-3 sm:px-5">
+          <div key={i} className="flex gap-3 border-b border-border px-4 py-3 sm:px-5">
             <Skeleton className="size-11 rounded-full" />
             <div className="flex-1 space-y-2">
               <Skeleton className="h-3.5 w-40" />
@@ -41,7 +41,7 @@ export default function Loading() {
       </div>
 
       <div className="hidden w-80 shrink-0 flex-col gap-4 lg:flex">
-        <div className="rounded-[var(--radius-card)] border border-line bg-surface p-4">
+        <div className="rounded-xl border border-border bg-card p-4">
           <Skeleton className="h-4 w-24" />
           <div className="mt-3 space-y-3">
             {Array.from({ length: 4 }, (_, i) => (
@@ -49,7 +49,7 @@ export default function Loading() {
             ))}
           </div>
         </div>
-        <Skeleton className="h-32 w-full rounded-[var(--radius-card)]" />
+        <Skeleton className="h-32 w-full rounded-xl" />
       </div>
     </div>
   );

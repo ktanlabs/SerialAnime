@@ -8,7 +8,7 @@ interface AgeRestrictedProps {
 export function AgeRestricted({ signedIn }: AgeRestrictedProps) {
   return (
     <div className="flex flex-col items-start gap-3 py-16">
-      <h1 className="font-display text-3xl font-bold tracking-tight">Bu içerik yaş kısıtlı</h1>
+      <h1 className="text-3xl font-bold tracking-tight">Bu içerik yaş kısıtlı</h1>
       <p className="text-muted-foreground">
         {signedIn
           ? "Bu sayfa yalnızca 18 yaşını doldurmuş ve 18+ içerik tercihini açmış kullanıcılara gösterilir."
@@ -18,19 +18,19 @@ export function AgeRestricted({ signedIn }: AgeRestrictedProps) {
         {signedIn ? (
           <Link
             href="/ayarlar"
-            className="inline-flex h-12 items-center justify-center rounded-full bg-accent px-6 font-semibold text-accent-fg"
+            className="inline-flex h-12 items-center justify-center rounded-lg bg-primary px-6 font-semibold text-primary-foreground"
           >
             Ayarlara git
           </Link>
         ) : (
           <Link
             href="/giris"
-            className="inline-flex h-12 items-center justify-center rounded-full bg-accent px-6 font-semibold text-accent-fg"
+            className="inline-flex h-12 items-center justify-center rounded-lg bg-primary px-6 font-semibold text-primary-foreground"
           >
             Giriş yap
           </Link>
         )}
-        <Link href="/" className="inline-flex h-12 items-center justify-center rounded-full bg-surface-2 px-6 font-semibold">
+        <Link href="/" className="inline-flex h-12 items-center justify-center rounded-lg bg-muted px-6 font-semibold">
           Ana sayfaya dön
         </Link>
       </div>

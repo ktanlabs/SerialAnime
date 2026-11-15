@@ -56,7 +56,7 @@ export function ProfileHero({
   return (
     <section
       aria-label="Profil bilgileri"
-      className="overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface"
+      className="overflow-hidden rounded-xl border border-border bg-card"
     >
       <div
         className={cn("relative h-24 overflow-hidden sm:h-32", style.bannerClass || style.backgroundClass)}
@@ -69,7 +69,7 @@ export function ProfileHero({
         }
       >
         {!style.bannerClass && !style.backgroundClass && !style.cover ? (
-          <div className="absolute inset-0 bg-surface-2" aria-hidden="true" />
+          <div className="absolute inset-0 bg-muted" aria-hidden="true" />
         ) : null}
         {style.effectClass ? (
           <span aria-hidden="true" className={cn("pointer-events-none absolute inset-0 overflow-hidden", style.effectClass)} />
@@ -82,7 +82,7 @@ export function ProfileHero({
             <AvatarFrame value={style.frameValue ?? ""} />
             <span
               className={cn(
-                "relative grid size-18 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-surface bg-surface-2 text-2xl font-semibold text-muted-foreground sm:size-24",
+                "relative grid size-18 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-background bg-muted text-2xl font-semibold text-muted-foreground sm:size-24",
                 style.frameClass,
               )}
             >
@@ -111,7 +111,7 @@ export function ProfileHero({
                 <span
                   className={cn(
                     "inline-flex shrink-0 items-center gap-1 rounded-[0.375rem] px-1.5 py-0.5 text-[0.68rem] font-medium",
-                    roleLabel === "Kurucu" ? "bg-mikan/15 text-mikan" : "bg-surface-2 text-muted-foreground",
+                    roleLabel === "Kurucu" ? "bg-mikan/15 text-mikan" : "bg-muted text-muted-foreground",
                   )}
                 >
                   <BadgeCheck className="size-3" aria-hidden="true" />
@@ -119,7 +119,7 @@ export function ProfileHero({
                 </span>
               ) : null}
               {isPrivate ? (
-                <span className="inline-flex items-center gap-1 rounded-[0.375rem] bg-surface-2 px-1.5 py-0.5 text-[0.68rem] font-medium text-muted-foreground">
+                <span className="inline-flex items-center gap-1 rounded-[0.375rem] bg-muted px-1.5 py-0.5 text-[0.68rem] font-medium text-muted-foreground">
                   <Lock className="size-3" aria-hidden="true" />
                   Gizli
                 </span>
@@ -131,13 +131,13 @@ export function ProfileHero({
               <span className="truncate">@{handle}</span>
               {style.plaque ? (
                 <>
-                  <span className="size-1 rounded-full bg-line-strong" aria-hidden="true" />
+                  <span className="size-1 rounded-full bg-input" aria-hidden="true" />
                   <ProfilePlaque value={style.plaque.value} title={style.plaque.title} />
                 </>
               ) : null}
               {joinedLabel ? (
                 <>
-                  <span className="size-1 rounded-full bg-line-strong" aria-hidden="true" />
+                  <span className="size-1 rounded-full bg-input" aria-hidden="true" />
                   <span className="inline-flex items-center gap-1">
                     <CalendarDays className="size-3.5" aria-hidden="true" />
                     {joinedLabel}
@@ -154,14 +154,14 @@ export function ProfileHero({
               <>
                 <Link
                   href="/ayarlar?bolum=profil"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-field)] bg-accent px-3.5 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
                 >
                   <PenLine className="size-4" aria-hidden="true" />
                   Profili düzenle
                 </Link>
                 <Link
                   href={`/u/${handle}`}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-field)] border border-line px-3.5 text-sm font-medium text-fg transition-colors hover:bg-surface-2"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border px-3.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
                 >
                   <ExternalLink className="size-4" aria-hidden="true" />
                   Herkese açık
@@ -171,18 +171,18 @@ export function ProfileHero({
           </div>
         </div>
 
-        {bio ? <p className="mt-3 max-w-2xl break-words text-sm leading-relaxed text-fg/90">{bio}</p> : null}
+        {bio ? <p className="mt-3 max-w-2xl break-words text-sm leading-relaxed text-foreground/90">{bio}</p> : null}
         {!bio && isSelf ? (
           <p className="mt-3 text-sm text-muted-foreground">
             Henüz durum cümlesi yok.{" "}
-            <Link href="/ayarlar?bolum=profil" className="font-medium text-accent hover:underline">
+            <Link href="/ayarlar?bolum=profil" className="font-medium text-primary hover:underline">
               Bir şeyler yaz
             </Link>
           </p>
         ) : null}
 
         {stats.length > 0 ? (
-          <dl className="mt-4 flex divide-x divide-line border-t border-line pt-3">
+          <dl className="mt-4 flex divide-x divide-border border-t border-border pt-3">
             {stats.map((stat) => (
               <div key={stat.label} className="min-w-0 pr-5 pl-0 first:pl-0 [&:not(:first-child)]:pl-5">
                 <dt className="sr-only">{stat.label}</dt>

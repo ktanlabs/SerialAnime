@@ -51,10 +51,10 @@ export function QuestList() {
   if (state.status === "loading") {
     return (
       <div className="flex flex-col gap-3" role="status" aria-label="Görevler yükleniyor">
-        <div className="h-40 animate-pulse rounded-[var(--radius-card)] bg-surface-2" />
+        <div className="h-40 animate-pulse rounded-xl bg-muted" />
         <div className="grid gap-3 sm:grid-cols-2">
           {Array.from({ length: 4 }).map((_, index) => (
-            <div key={index} className="h-36 animate-pulse rounded-[var(--radius-card)] bg-surface-2" />
+            <div key={index} className="h-36 animate-pulse rounded-xl bg-muted" />
           ))}
         </div>
       </div>
@@ -85,7 +85,7 @@ export function QuestList() {
                 <Target className="size-3.5" aria-hidden="true" />
                 Genel ilerleme
               </p>
-              <p className="mt-1 font-display text-3xl font-bold leading-none tabular-nums sm:text-4xl">
+              <p className="mt-1 text-3xl font-bold leading-none tabular-nums sm:text-4xl">
                 {overallPercent}
                 <span className="text-lg font-semibold text-muted-foreground">%</span>
               </p>
@@ -94,20 +94,20 @@ export function QuestList() {
               </p>
             </div>
 
-            <dl className="flex items-stretch gap-0 divide-x divide-line rounded-xl border border-line bg-surface-2/50">
+            <dl className="flex items-stretch gap-0 divide-x divide-border rounded-xl border border-border bg-muted/50">
               <div className="px-4 py-2.5 text-center">
                 <dt className="text-xs text-muted-foreground">Kazanılan XP</dt>
-                <dd className="font-display text-lg font-bold tabular-nums">{formatXp(totalXp)}</dd>
+                <dd className="text-lg font-bold tabular-nums">{formatXp(totalXp)}</dd>
               </div>
               <div className="px-4 py-2.5 text-center">
                 <dt className="text-xs text-muted-foreground">Kazanılan Sakura</dt>
-                <dd className="font-display text-lg font-bold tabular-nums text-mikan">{formatXp(totalCredits)}</dd>
+                <dd className="text-lg font-bold tabular-nums text-mikan">{formatXp(totalCredits)}</dd>
               </div>
             </dl>
           </div>
 
           <div
-            className="h-2 overflow-hidden rounded-full bg-surface-2"
+            className="h-2 overflow-hidden rounded-full bg-muted"
             role="progressbar"
             aria-valuenow={overallPercent}
             aria-valuemin={0}
@@ -124,8 +124,8 @@ export function QuestList() {
               const done = items.filter((quest) => quest.completed).length;
               const Icon = KIND_META[kind].icon;
               return (
-                <li key={kind} className="flex items-center gap-2.5 rounded-xl border border-line bg-surface px-3 py-2">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent" aria-hidden="true">
+                <li key={kind} className="flex items-center gap-2.5 rounded-xl border border-border bg-card px-3 py-2">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-soft text-primary" aria-hidden="true">
                     <Icon className="size-4" />
                   </span>
                   <span className="min-w-0">
@@ -162,8 +162,8 @@ export function QuestList() {
               aria-selected={selected}
               onClick={() => setFilter(item.id)}
               className={cn(
-                "flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors",
-                selected ? "bg-accent text-accent-fg shadow-sm" : "border border-line bg-surface text-muted-foreground hover:text-fg",
+                "flex h-10 shrink-0 items-center gap-1.5 rounded-lg px-4 text-sm font-semibold transition-colors",
+                selected ? "bg-primary text-primary-foreground shadow-sm" : "border border-border bg-card text-muted-foreground hover:text-foreground",
               )}
             >
               {item.label}
@@ -174,7 +174,7 @@ export function QuestList() {
       </div>
 
       {visible.length === 0 ? (
-        <p className="rounded-[var(--radius-card)] border border-dashed border-line px-4 py-6 text-center text-sm text-muted-foreground">
+        <p className="rounded-xl border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
           Bu türde şu an görev yok.
         </p>
       ) : null}
@@ -187,8 +187,8 @@ export function QuestList() {
         return (
           <section key={kind} aria-label={KIND_META[kind].label} className="flex flex-col gap-3">
             <header className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 font-display text-base font-bold tracking-tight sm:text-lg">
-                <Icon className="size-4 text-accent" aria-hidden="true" />
+              <h2 className="flex items-center gap-2 text-base font-bold tracking-tight sm:text-lg">
+                <Icon className="size-4 text-primary" aria-hidden="true" />
                 {KIND_META[kind].label}
                 <span className="text-xs font-semibold text-muted-foreground">{items.length}</span>
               </h2>
@@ -202,8 +202,8 @@ export function QuestList() {
                   <li
                     key={quest.id}
                     className={cn(
-                      "flex flex-col gap-3 rounded-[var(--radius-card)] border p-4 shadow-sm transition-colors",
-                      quest.completed ? "border-success/35 bg-success/[0.06]" : "border-line bg-surface",
+                      "flex flex-col gap-3 rounded-xl border p-4 shadow-sm transition-colors",
+                      quest.completed ? "border-success/35 bg-success/[0.06]" : "border-border bg-card",
                     )}
                   >
                     <div className="flex items-start gap-2.5">
@@ -225,7 +225,7 @@ export function QuestList() {
 
                     <div className="flex items-center gap-3">
                       <div
-                        className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2"
+                        className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
                         role="progressbar"
                         aria-valuenow={percent}
                         aria-valuemin={0}
@@ -233,7 +233,7 @@ export function QuestList() {
                         aria-label={`${quest.title} ilerlemesi`}
                       >
                         <div
-                          className={cn("h-full rounded-full transition-[width]", quest.completed ? "bg-success" : "bg-accent")}
+                          className={cn("h-full rounded-full transition-[width]", quest.completed ? "bg-success" : "bg-primary")}
                           style={{ width: `${percent}%` }}
                         />
                       </div>
@@ -243,7 +243,7 @@ export function QuestList() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-1 text-xs font-semibold text-accent">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-1 text-xs font-semibold text-primary">
                         <Sparkles className="size-3" aria-hidden="true" />
                         {formatXp(quest.rewardXp)} XP
                       </span>

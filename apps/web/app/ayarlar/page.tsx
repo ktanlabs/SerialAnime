@@ -65,9 +65,9 @@ function Section({
 }) {
   return (
     <Panel id={id} padded={false} className="min-w-0 scroll-mt-24 overflow-hidden">
-      <div className="flex items-start gap-3 border-b border-line px-4 py-4 sm:px-6 sm:py-5">
+      <div className="flex items-start gap-3 border-b border-border px-4 py-4 sm:px-6 sm:py-5">
         <span
-          className="grid size-9 shrink-0 place-items-center rounded-[var(--radius-field)] bg-accent-soft text-accent"
+          className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-primary"
           aria-hidden="true"
         >
           <Icon className="size-4" />
@@ -86,7 +86,7 @@ function Section({
 
 /** Bölüm içi alt başlık (güvenlik gibi çok bloklu kartlarda). */
 function SubHeading({ children }: { children: ReactNode }) {
-  return <h3 className="mb-2.5 text-sm font-semibold text-fg">{children}</h3>;
+  return <h3 className="mb-2.5 text-sm font-semibold text-foreground">{children}</h3>;
 }
 
 export default async function SettingsPage({ searchParams }: PageProps) {
@@ -149,9 +149,9 @@ export default async function SettingsPage({ searchParams }: PageProps) {
           description="Avatarını ve bannerını seç, kısa bir durum cümlesi yaz."
         >
           <div className="flex flex-col gap-8">
-            <details className="group/avatar rounded-xl border border-line bg-surface">
+            <details className="group/avatar rounded-xl border border-border bg-card">
               <summary className="flex cursor-pointer list-none items-center gap-3 p-3.5 [&::-webkit-details-marker]:hidden">
-                <span className="relative size-12 shrink-0 overflow-hidden rounded-full bg-surface-2 ring-1 ring-line">
+                <span className="relative size-12 shrink-0 overflow-hidden rounded-full bg-muted ring-1 ring-border">
                   {user.image ? (
                     // eslint-disable-next-line @next/next/no-img-element -- sabit boyutlu önizleme
                     <img src={user.image} alt="" className="size-full object-cover" />
@@ -163,15 +163,15 @@ export default async function SettingsPage({ searchParams }: PageProps) {
                   <span className="block text-sm font-semibold">Profil fotoğrafı</span>
                   <span className="block text-xs text-muted-foreground">Hazır avatarlardan birini seç · değiştirmek için aç</span>
                 </span>
-                <span className="rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-muted-foreground group-open/avatar:hidden">
+                <span className="rounded-full border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground group-open/avatar:hidden">
                   Değiştir
                 </span>
               </summary>
-              <div className="border-t border-line p-4">
+              <div className="border-t border-border p-4">
                 <AvatarPicker initialImage={user.image} />
               </div>
             </details>
-            <div className="border-t border-line pt-6">
+            <div className="border-t border-border pt-6">
               <SubHeading>Banner ve durum</SubHeading>
               <ProfileBasics initialBio={currentBio} bannerKey={bannerKey} />
             </div>
@@ -266,19 +266,19 @@ export default async function SettingsPage({ searchParams }: PageProps) {
               <SubHeading>E-posta adresi</SubHeading>
               <EmailChange />
             </div>
-            <div className="border-t border-line pt-6">
+            <div className="border-t border-border pt-6">
               <SubHeading>Şifre</SubHeading>
               <PasswordChange />
             </div>
-            <div className="border-t border-line pt-6">
+            <div className="border-t border-border pt-6">
               <SubHeading>Geçiş anahtarları</SubHeading>
               <PasskeyManager />
             </div>
-            <div className="border-t border-line pt-6">
+            <div className="border-t border-border pt-6">
               <SubHeading>Şifreli mesaj cihazları</SubHeading>
               <E2eeDevices userId={user.id} />
             </div>
-            <div className="border-t border-line pt-6">
+            <div className="border-t border-border pt-6">
               <SubHeading>Açık oturumlar</SubHeading>
               <SessionManager />
             </div>
@@ -355,7 +355,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
           {requested ? (
             <Link
               href="/ayarlar"
-              className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-accent lg:hidden"
+              className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-primary lg:hidden"
             >
               <ArrowLeft className="size-4" aria-hidden="true" />
               Tüm ayarlar

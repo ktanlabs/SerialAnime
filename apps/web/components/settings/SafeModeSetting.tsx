@@ -39,8 +39,8 @@ export function SafeModeSetting() {
   }
 
   return (
-    <div className="flex items-start gap-3 rounded-xl border border-line bg-surface p-3.5">
-      <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent" aria-hidden="true">
+    <div className="flex items-start gap-3 rounded-xl border border-border bg-card p-3.5">
+      <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-primary" aria-hidden="true">
         <Shield className="size-4" />
       </span>
       <div className="min-w-0 flex-1">

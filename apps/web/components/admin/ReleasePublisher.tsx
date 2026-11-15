@@ -78,9 +78,9 @@ export function ReleasePublisher({ latestVersion: initialLatest }: ReleasePublis
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4">
+    <div className="flex flex-col gap-3 rounded-card border border-border bg-card p-4">
       <p className="text-sm text-muted-foreground">
-        Son yayın: <span className="font-semibold text-fg">{latestVersion ?? "henüz yok"}</span>
+        Son yayın: <span className="font-semibold text-foreground">{latestVersion ?? "henüz yok"}</span>
       </p>
 
       <label className="flex flex-col gap-1 text-sm font-semibold">
@@ -88,7 +88,7 @@ export function ReleasePublisher({ latestVersion: initialLatest }: ReleasePublis
         <select
           value={kind}
           onChange={(event) => setKind(event.target.value as BumpKind)}
-          className="h-11 rounded-xl border border-line bg-bg px-3 font-normal"
+          className="h-11 rounded-xl border border-border bg-bg px-3 font-normal"
         >
           {(Object.keys(KIND_LABELS) as BumpKind[]).map((value) => (
             <option key={value} value={value}>
@@ -103,7 +103,7 @@ export function ReleasePublisher({ latestVersion: initialLatest }: ReleasePublis
         <select
           value={channel}
           onChange={(event) => isReleaseChannel(event.target.value) && setChannel(event.target.value)}
-          className="h-11 rounded-xl border border-line bg-bg px-3 font-normal"
+          className="h-11 rounded-xl border border-border bg-bg px-3 font-normal"
         >
           {(Object.keys(CHANNEL_LABELS) as ReleaseChannel[]).map((value) => (
             <option key={value} value={value}>
@@ -119,11 +119,11 @@ export function ReleasePublisher({ latestVersion: initialLatest }: ReleasePublis
           value={notesText}
           onChange={(event) => setNotesText(event.target.value)}
           rows={4}
-          className="resize-y rounded-xl border border-line bg-bg p-3 font-normal outline-none focus:border-accent"
+          className="resize-y rounded-xl border border-border bg-bg p-3 font-normal outline-none focus:border-primary"
         />
       </label>
       {!notesCheck.ok ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-destructive">
           {RELEASE_NOTES_ERROR_MESSAGES[notesCheck.error]}
         </p>
       ) : null}
@@ -133,7 +133,7 @@ export function ReleasePublisher({ latestVersion: initialLatest }: ReleasePublis
       </p>
 
       {message ? (
-        <p role={message.tone === "danger" ? "alert" : "status"} className={`text-sm ${message.tone === "danger" ? "text-danger" : "text-success"}`}>
+        <p role={message.tone === "danger" ? "alert" : "status"} className={`text-sm ${message.tone === "danger" ? "text-destructive" : "text-success"}`}>
           {message.text}
         </p>
       ) : null}
@@ -144,11 +144,11 @@ export function ReleasePublisher({ latestVersion: initialLatest }: ReleasePublis
             type="button"
             onClick={() => void publish()}
             disabled={publishing || !notesCheck.ok}
-            className="h-11 flex-1 rounded-full bg-accent text-sm font-semibold text-accent-fg disabled:opacity-50"
+            className="h-11 flex-1 rounded-lg bg-primary text-sm font-semibold text-primary-foreground disabled:opacity-50"
           >
             {publishing ? "Yayınlanıyor…" : "Evet, herkese duyur"}
           </button>
-          <button type="button" onClick={() => setConfirming(false)} className="h-11 flex-1 rounded-full bg-surface-2 text-sm font-semibold">
+          <button type="button" onClick={() => setConfirming(false)} className="h-11 flex-1 rounded-lg bg-muted text-sm font-semibold">
             Vazgeç
           </button>
         </div>
@@ -157,7 +157,7 @@ export function ReleasePublisher({ latestVersion: initialLatest }: ReleasePublis
           type="button"
           onClick={() => setConfirming(true)}
           disabled={!notesCheck.ok}
-          className="h-11 rounded-full bg-accent text-sm font-semibold text-accent-fg disabled:opacity-50"
+          className="h-11 rounded-lg bg-primary text-sm font-semibold text-primary-foreground disabled:opacity-50"
         >
           Yayınla
         </button>

@@ -37,7 +37,7 @@ export default async function HashtagPage({ params }: PageProps) {
         leading={
           <Link
             href="/topluluk"
-            className="grid size-9 shrink-0 place-items-center rounded-full border border-line text-muted-foreground transition-colors hover:text-fg"
+            className="grid size-9 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:text-foreground"
             aria-label="Akışa dön"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />

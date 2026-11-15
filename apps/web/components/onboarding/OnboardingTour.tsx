@@ -168,7 +168,7 @@ export function OnboardingTour() {
       {/* Karartma + hedefin etrafındaki aydınlık alan */}
       <div
         aria-hidden="true"
-        className="absolute rounded-2xl border-2 border-accent/80 transition-all duration-200"
+        className="absolute rounded-2xl border-2 border-primary/80 transition-all duration-200"
         style={{
           top: rect.top - 6,
           left: rect.left - 6,
@@ -179,24 +179,24 @@ export function OnboardingTour() {
       />
 
       <div
-        className="pointer-events-auto absolute rounded-2xl border border-line bg-surface p-4 shadow-card"
+        className="pointer-events-auto absolute rounded-2xl border border-border bg-card p-4 shadow-sm"
         style={{ top, left, width }}
       >
         <div className="flex items-start justify-between gap-3">
-          <p className="text-xs font-semibold uppercase tracking-wider text-accent tabular-nums">
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary tabular-nums">
             {index + 1}/{total}
           </p>
           <button
             type="button"
             onClick={finish}
             aria-label="Turu kapat"
-            className="-mr-1 -mt-1 grid size-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-surface-2 hover:text-fg"
+            className="-mr-1 -mt-1 grid size-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             <X className="size-4" aria-hidden="true" />
           </button>
         </div>
 
-        <h2 id="tour-title" className="mt-1 font-display text-base font-bold tracking-tight">
+        <h2 id="tour-title" className="mt-1 text-base font-bold tracking-tight">
           {step.title}
         </h2>
         <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
@@ -205,7 +205,7 @@ export function OnboardingTour() {
           <button
             type="button"
             onClick={finish}
-            className="h-9 rounded-full px-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-fg"
+            className="h-9 rounded-lg px-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
           >
             Atla
           </button>
@@ -214,7 +214,7 @@ export function OnboardingTour() {
               <button
                 type="button"
                 onClick={() => go(index - 1)}
-                className="grid size-9 place-items-center rounded-full border border-line text-muted-foreground transition-colors hover:text-fg"
+                className="grid size-9 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:text-foreground"
                 aria-label="Önceki adım"
               >
                 <ArrowLeft className="size-4" aria-hidden="true" />
@@ -224,7 +224,7 @@ export function OnboardingTour() {
               ref={primaryRef}
               type="button"
               onClick={() => (isLast ? finish() : go(index + 1))}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent px-4 text-sm font-semibold text-accent-fg transition-opacity hover:opacity-95"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-95"
             >
               {isLast ? "Bitir" : "İleri"}
               {isLast ? null : <ArrowRight className="size-4" aria-hidden="true" />}
@@ -236,7 +236,7 @@ export function OnboardingTour() {
           {steps.map((item, dot) => (
             <span
               key={item.target}
-              className={cn("h-1 rounded-full transition-all", dot === index ? "w-5 bg-accent" : "w-1.5 bg-line")}
+              className={cn("h-1 rounded-full transition-all", dot === index ? "w-5 bg-primary" : "w-1.5 bg-line")}
             />
           ))}
         </div>

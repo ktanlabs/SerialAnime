@@ -33,7 +33,7 @@ export default async function PlannedPageRoute({ params }: PageProps) {
 
   return (
     <div className="flex flex-col gap-5 py-8">
-      <h1 className="font-display text-[2rem] font-bold leading-tight tracking-tight sm:text-4xl">{page.title}</h1>
+      <h1 className="text-[2rem] font-bold leading-tight tracking-tight sm:text-4xl">{page.title}</h1>
       <EmptyState
         icon={Construction}
         title="Bu sayfa hazırlanıyor"

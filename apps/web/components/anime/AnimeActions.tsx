@@ -84,19 +84,19 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
 
   if (initialEntry === null) {
     return (
-      <section aria-label="Puan ve liste" className="rounded-card border border-line bg-surface p-5">
-        <h2 className="font-display text-lg font-semibold">Puan ver, kaydet, listene ekle</h2>
+      <section aria-label="Puan ve liste" className="rounded-card border border-border bg-card p-5">
+        <h2 className="text-lg font-semibold">Puan ver, kaydet, listene ekle</h2>
         <p className="mt-1 text-sm text-muted-foreground">Bunun için giriş yapman gerekiyor.</p>
         <div className="mt-4 flex flex-col gap-2 sm:flex-row">
           <Link
             href="/giris"
-            className="inline-flex h-12 flex-1 items-center justify-center rounded-full bg-accent px-6 font-semibold text-accent-fg"
+            className="inline-flex h-12 flex-1 items-center justify-center rounded-lg bg-primary px-6 font-semibold text-primary-foreground"
           >
             Giriş yap
           </Link>
           <Link
             href="/kayit"
-            className="inline-flex h-12 flex-1 items-center justify-center rounded-full bg-surface-2 px-6 font-semibold"
+            className="inline-flex h-12 flex-1 items-center justify-center rounded-lg bg-muted px-6 font-semibold"
           >
             Kayıt ol
           </Link>
@@ -112,15 +112,15 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
   const maxEpisodes = totalEpisodes && totalEpisodes > 0 ? totalEpisodes : 10_000;
 
   return (
-    <section aria-label="Puan ve liste" className="rounded-card border border-line bg-surface p-5">
+    <section aria-label="Puan ve liste" className="rounded-card border border-border bg-card p-5">
       <div className="flex items-center gap-2">
         <button
           type="button"
           onClick={() => setSheetOpen(true)}
           aria-haspopup="dialog"
           className={cn(
-            "flex h-12 flex-1 items-center justify-center gap-2 rounded-full px-5 font-semibold",
-            entry.status ? "bg-accent text-accent-fg" : "bg-surface-2 text-fg",
+            "flex h-12 flex-1 items-center justify-center gap-2 rounded-lg px-5 font-semibold",
+            entry.status ? "bg-primary text-primary-foreground" : "bg-muted text-foreground",
           )}
         >
           {entry.status ? <Check className="size-5" aria-hidden="true" /> : <Plus className="size-5" aria-hidden="true" />}
@@ -144,7 +144,7 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
             aria-pressed={entry.saved}
             onClick={() => save({ saved: !entry.saved })}
           >
-            <Bookmark className={cn("size-6", entry.saved && "fill-accent text-accent")} aria-hidden="true" />
+            <Bookmark className={cn("size-6", entry.saved && "fill-primary text-primary")} aria-hidden="true" />
           </IconButton>
           <span className="-mt-1 text-xs text-muted-foreground tabular-nums">{Math.max(saveCount, 0)}</span>
         </div>
@@ -157,18 +157,18 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
         </p>
       ) : null}
 
-      <div className="mt-4 border-t border-line pt-4">
+      <div className="mt-4 border-t border-border pt-4">
         <StarRating value={entry.rating} onChange={(rating) => save({ rating })} />
         {community.ratingAverage !== null ? (
           <p className="mt-2 text-sm text-muted-foreground">
-            Topluluk puanı: <span className="font-semibold text-fg">{community.ratingAverage.toString().replace(".", ",")}</span> / 5
+            Topluluk puanı: <span className="font-semibold text-foreground">{community.ratingAverage.toString().replace(".", ",")}</span> / 5
             {` (${community.ratingCount} oy)`}
           </p>
         ) : null}
       </div>
 
       {error ? (
-        <p role="alert" className="mt-3 text-sm text-danger">
+        <p role="alert" className="mt-3 text-sm text-destructive">
           {error}
         </p>
       ) : null}
@@ -178,10 +178,10 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
         onOpenChange={setSheetOpen}
         title="İzleme durumu"
         hideTitle
-        contentClassName="sheet-up safe-bottom inset-x-0 bottom-0 mx-auto flex max-h-[85dvh] max-w-md flex-col rounded-t-sheet bg-surface text-fg shadow-xl"
+        contentClassName="sheet-up safe-bottom inset-x-0 bottom-0 mx-auto flex max-h-[85dvh] max-w-md flex-col rounded-t-sheet bg-card text-foreground shadow-xl"
       >
-        <div className="flex items-center justify-between border-b border-line py-2 pl-5 pr-2">
-          <h2 className="font-display text-lg font-semibold">İzleme durumu</h2>
+        <div className="flex items-center justify-between border-b border-border py-2 pl-5 pr-2">
+          <h2 className="text-lg font-semibold">İzleme durumu</h2>
           <SheetClose asChild>
             <IconButton label="Kapat">
               <X className="size-5" aria-hidden="true" />
@@ -200,7 +200,7 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
                 onClick={() => save({ status })}
                 className={cn(
                   "flex h-12 items-center justify-between rounded-xl border px-4 text-left font-medium",
-                  entry.status === status ? "border-accent bg-accent-soft text-accent" : "border-line bg-surface",
+                  entry.status === status ? "border-primary bg-accent-soft text-primary" : "border-border bg-card",
                 )}
               >
                 {LIBRARY_STATUS_LABELS[status]}
@@ -217,11 +217,11 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
                   label="Bir bölüm azalt"
                   disabled={entry.episodesWatched <= 0}
                   onClick={() => save({ episodesWatched: Math.max(entry.episodesWatched - 1, 0) })}
-                  className="border border-line"
+                  className="border border-border"
                 >
                   <Minus className="size-5" aria-hidden="true" />
                 </IconButton>
-                <span className="min-w-16 text-center font-display text-2xl font-semibold tabular-nums">
+                <span className="min-w-16 text-center text-2xl font-semibold tabular-nums">
                   {entry.episodesWatched}
                   {totalEpisodes ? <span className="text-base text-muted-foreground"> / {totalEpisodes}</span> : null}
                 </span>
@@ -229,7 +229,7 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
                   label="Bir bölüm artır"
                   disabled={entry.episodesWatched >= maxEpisodes}
                   onClick={() => save({ episodesWatched: Math.min(entry.episodesWatched + 1, maxEpisodes) })}
-                  className="border border-line"
+                  className="border border-border"
                 >
                   <Plus className="size-5" aria-hidden="true" />
                 </IconButton>
@@ -241,7 +241,7 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
             <button
               type="button"
               onClick={() => save({ status: null, episodesWatched: 0 })}
-              className="mt-5 h-12 w-full rounded-full bg-surface-2 px-6 font-semibold text-danger"
+              className="mt-5 h-12 w-full rounded-lg bg-muted px-6 font-semibold text-destructive"
             >
               Listeden kaldır
             </button>

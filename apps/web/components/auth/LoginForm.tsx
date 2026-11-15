@@ -107,14 +107,14 @@ export function LoginForm({ justVerified, googleEnabled = false, artwork }: Logi
       footer={
         <>
           Hesabın yok mu?{" "}
-          <Link href="/kayit" className="font-semibold text-accent">
+          <Link href="/kayit" className="font-semibold text-primary">
             Kayıt ol
           </Link>
         </>
       }
     >
       {justVerified ? (
-        <p role="status" className="mb-4 rounded-xl bg-surface-2 p-3 text-sm text-success">
+        <p role="status" className="mb-4 rounded-xl bg-muted p-3 text-sm text-success">
           E-posta adresin doğrulandı. Şimdi giriş yapabilirsin.
         </p>
       ) : null}
@@ -148,21 +148,21 @@ export function LoginForm({ justVerified, googleEnabled = false, artwork }: Logi
             />
             Beni hatırla
           </label>
-          <Link href="/sifremi-unuttum" className="text-sm font-semibold text-accent">
+          <Link href="/sifremi-unuttum" className="text-sm font-semibold text-primary">
             Şifremi unuttum
           </Link>
         </div>
 
         {error ? (
-          <div role="alert" className="rounded-xl bg-surface-2 p-3 text-sm">
-            <p className="text-danger">{error}</p>
+          <div role="alert" className="rounded-xl bg-muted p-3 text-sm">
+            <p className="text-destructive">{error}</p>
             {needsVerification && isEmail ? (
               <div className="mt-2">
-                <button type="button" onClick={resendVerification} className="font-semibold text-accent">
+                <button type="button" onClick={resendVerification} className="font-semibold text-primary">
                   Doğrulama bağlantısını tekrar gönder
                 </button>
                 {resendState === "sent" ? <p className="mt-1 text-success">Bağlantıyı tekrar gönderdik.</p> : null}
-                {resendState === "error" ? <p className="mt-1 text-danger">Gönderilemedi. Biraz sonra tekrar dene.</p> : null}
+                {resendState === "error" ? <p className="mt-1 text-destructive">Gönderilemedi. Biraz sonra tekrar dene.</p> : null}
               </div>
             ) : null}
           </div>

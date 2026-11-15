@@ -62,20 +62,20 @@ export function ReportQueue() {
     }
   }
 
-  if (error && !items) return <p className="text-sm text-danger">{error}</p>;
-  if (items === null) return <div className="h-40 animate-pulse rounded-card bg-surface-2" role="status" aria-label="Raporlar yükleniyor" />;
+  if (error && !items) return <p className="text-sm text-destructive">{error}</p>;
+  if (items === null) return <div className="h-40 animate-pulse rounded-card bg-muted" role="status" aria-label="Raporlar yükleniyor" />;
   if (items.length === 0) return <p className="text-sm text-muted-foreground">Bekleyen rapor yok.</p>;
 
   return (
     <div className="flex flex-col gap-3">
       {error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       ) : null}
       <ul className="flex flex-col gap-2">
         {items.map((item) => (
-          <li key={item.id} className="rounded-card border border-line bg-surface p-4">
+          <li key={item.id} className="rounded-card border border-border bg-card p-4">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-muted-foreground">
                 {TARGET_LABELS[item.targetType]} · {REPORT_REASON_LABELS[item.reason]}
@@ -93,7 +93,7 @@ export function ReportQueue() {
                 type="button"
                 onClick={() => void resolve(item.id, "dismiss")}
                 disabled={busyId === item.id}
-                className="h-9 flex-1 rounded-full bg-surface-2 text-sm font-semibold disabled:opacity-50"
+                className="h-9 flex-1 rounded-lg bg-muted text-sm font-semibold disabled:opacity-50"
               >
                 Reddet
               </button>
@@ -101,7 +101,7 @@ export function ReportQueue() {
                 type="button"
                 onClick={() => void resolve(item.id, "remove_content")}
                 disabled={busyId === item.id}
-                className="h-9 flex-1 rounded-full bg-danger text-sm font-semibold text-white disabled:opacity-50"
+                className="h-9 flex-1 rounded-lg bg-destructive text-sm font-semibold text-white disabled:opacity-50"
               >
                 İçeriği kaldır
               </button>

@@ -49,13 +49,13 @@ export function PrivacyToggle({ initialIsPrivate, initialPending }: PrivacyToggl
         <Switch checked={isPrivate} onChange={(next) => void toggle(next)} disabled={saving} label="Hesabımı gizle" />
       </div>
       {error ? (
-        <p role="alert" className="mt-2 text-sm text-danger">
+        <p role="alert" className="mt-2 text-sm text-destructive">
           {error}
         </p>
       ) : null}
 
       {isPrivate ? (
-        <div className="mt-4 border-t border-line pt-4">
+        <div className="mt-4 border-t border-border pt-4">
           <h3 className="mb-2 text-sm font-semibold">Bekleyen takip istekleri</h3>
           <FollowRequests requests={pending} />
         </div>

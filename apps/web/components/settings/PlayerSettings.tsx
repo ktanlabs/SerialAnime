@@ -67,7 +67,7 @@ export function PlayerSettings() {
     <div className="flex flex-col gap-5">
       <div>
         <p className="mb-2 flex items-center gap-1.5 text-[0.8rem] font-bold uppercase tracking-wider text-muted-foreground">
-          <Gauge className="size-3.5 text-accent" aria-hidden="true" />
+          <Gauge className="size-3.5 text-primary" aria-hidden="true" />
           Varsayılan oynatma hızı
         </p>
         <div className="flex flex-wrap gap-1.5">
@@ -78,10 +78,10 @@ export function PlayerSettings() {
               onClick={() => write({ rate })}
               aria-pressed={prefs.rate === rate}
               className={cn(
-                "h-9 rounded-full border px-3.5 text-sm font-semibold transition-colors",
+                "h-9 rounded-lg border px-3.5 text-sm font-semibold transition-colors",
                 prefs.rate === rate
-                  ? "border-accent bg-accent-soft text-accent"
-                  : "border-line bg-surface text-muted-foreground hover:text-fg",
+                  ? "border-primary bg-accent-soft text-primary"
+                  : "border-border bg-card text-muted-foreground hover:text-foreground",
               )}
             >
               {rate}x
@@ -92,7 +92,7 @@ export function PlayerSettings() {
 
       <div>
         <p className="mb-2 flex items-center gap-1.5 text-[0.8rem] font-bold uppercase tracking-wider text-muted-foreground">
-          <SkipForward className="size-3.5 text-accent" aria-hidden="true" />
+          <SkipForward className="size-3.5 text-primary" aria-hidden="true" />
           Sarma adımı
         </p>
         <div className="flex flex-wrap gap-1.5">
@@ -103,10 +103,10 @@ export function PlayerSettings() {
               onClick={() => write({ seekStep: step })}
               aria-pressed={prefs.seekStep === step}
               className={cn(
-                "h-9 rounded-full border px-3.5 text-sm font-semibold transition-colors",
+                "h-9 rounded-lg border px-3.5 text-sm font-semibold transition-colors",
                 prefs.seekStep === step
-                  ? "border-accent bg-accent-soft text-accent"
-                  : "border-line bg-surface text-muted-foreground hover:text-fg",
+                  ? "border-primary bg-accent-soft text-primary"
+                  : "border-border bg-card text-muted-foreground hover:text-foreground",
               )}
             >
               {step} sn
@@ -120,7 +120,7 @@ export function PlayerSettings() {
         type="button"
         onClick={() => write({ autoSkipIntro: !prefs.autoSkipIntro })}
         aria-pressed={prefs.autoSkipIntro}
-        className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface px-3.5 py-3 text-left transition-colors hover:border-accent/40"
+        className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-3.5 py-3 text-left transition-colors hover:border-primary/40"
       >
         <span className="min-w-0">
           <span className="block text-sm font-semibold">İntroyu otomatik atla</span>
@@ -129,7 +129,7 @@ export function PlayerSettings() {
         <span
           className={cn(
             "grid size-6 shrink-0 place-items-center rounded-full border transition-colors",
-            prefs.autoSkipIntro ? "border-accent bg-accent text-accent-fg" : "border-line text-transparent",
+            prefs.autoSkipIntro ? "border-primary bg-primary text-primary-foreground" : "border-border text-transparent",
           )}
         >
           <Check className="size-3.5" aria-hidden="true" />

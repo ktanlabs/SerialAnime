@@ -5,11 +5,11 @@ export default function Loading() {
     <PageSkeleton>
       <div className="flex gap-2">
         {Array.from({ length: 7 }, (_, i) => (
-          <Skeleton key={i} className="h-16 flex-1 rounded-[var(--radius-field)]" />
+          <Skeleton key={i} className="h-16 flex-1 rounded-lg" />
         ))}
       </div>
       {Array.from({ length: 5 }, (_, i) => (
-        <div key={i} className="flex items-center gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-3">
+        <div key={i} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
           <Skeleton className="h-20 w-14 shrink-0 rounded-lg" />
           <div className="flex flex-1 flex-col gap-2">
             <Skeleton className="h-3 w-2/5" />

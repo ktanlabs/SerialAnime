@@ -40,27 +40,27 @@ export function FollowRequests({ requests: initial }: FollowRequestsProps) {
   return (
     <div>
       {error ? (
-        <p role="alert" className="mb-2 text-sm text-danger">
+        <p role="alert" className="mb-2 text-sm text-destructive">
           {error}
         </p>
       ) : null}
       <ul className="flex flex-col gap-2">
         {requests.map((request) =>
           request.username ? (
-            <li key={request.requesterId} className="flex items-center justify-between rounded-xl border border-line bg-surface p-3">
+            <li key={request.requesterId} className="flex items-center justify-between rounded-xl border border-border bg-card p-3">
               <span className="font-semibold">@{request.username}</span>
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => void respond(request.username as string, true)}
-                  className="h-9 rounded-full bg-accent px-4 text-sm font-semibold text-accent-fg"
+                  className="h-9 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"
                 >
                   Onayla
                 </button>
                 <button
                   type="button"
                   onClick={() => void respond(request.username as string, false)}
-                  className="h-9 rounded-full bg-surface-2 px-4 text-sm font-semibold"
+                  className="h-9 rounded-lg bg-muted px-4 text-sm font-semibold"
                 >
                   Reddet
                 </button>

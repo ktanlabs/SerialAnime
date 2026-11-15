@@ -35,7 +35,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 }
 
 const selectClass =
-  "h-10 w-full min-w-0 appearance-none rounded-[var(--radius-field)] border border-line bg-surface px-3 text-sm text-fg outline-none transition-colors hover:border-line-strong focus:border-accent sm:w-auto sm:min-w-[9rem]";
+  "h-10 w-full min-w-0 appearance-none rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none transition-colors hover:border-input focus:border-primary sm:w-auto sm:min-w-[9rem]";
 
 interface FilterFieldsProps {
   filters: ReturnType<typeof parseBrowseFilters>;
@@ -83,7 +83,7 @@ function FilterFields({ filters, years, mobile = false }: FilterFieldsProps) {
       <button
         type="submit"
         className={cn(
-          "press inline-flex h-10 items-center justify-center gap-2 rounded-[var(--radius-field)] bg-accent px-4 text-sm font-semibold text-accent-fg hover:bg-accent-hover",
+          "press inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90",
           mobile && "col-span-2",
         )}
       >
@@ -155,8 +155,8 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
           href={`/anime${browseQueryString({ ...filters, genre: null }, 1)}`}
           aria-current={!filters.genre ? "page" : undefined}
           className={cn(
-            "press flex h-9 shrink-0 items-center rounded-[var(--radius-field)] px-3 text-sm font-medium",
-            !filters.genre ? "bg-fg text-bg" : "border border-line text-muted-foreground hover:border-line-strong hover:text-fg",
+            "press flex h-9 shrink-0 items-center rounded-lg px-3 text-sm font-medium",
+            !filters.genre ? "bg-primary text-primary-foreground" : "border border-border text-muted-foreground hover:border-input hover:text-foreground",
           )}
         >
           Tümü
@@ -169,8 +169,8 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
               href={`/anime${browseQueryString({ ...filters, genre: active ? null : value }, 1)}`}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "press flex h-9 shrink-0 items-center rounded-[var(--radius-field)] px-3 text-sm font-medium",
-                active ? "bg-fg text-bg" : "border border-line text-muted-foreground hover:border-line-strong hover:text-fg",
+                "press flex h-9 shrink-0 items-center rounded-lg px-3 text-sm font-medium",
+                active ? "bg-primary text-primary-foreground" : "border border-border text-muted-foreground hover:border-input hover:text-foreground",
               )}
             >
               {label}
@@ -184,7 +184,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
         <form
           method="get"
           action="/anime"
-          className="glass sticky top-[calc(var(--header-h)+0.5rem)] z-20 -mx-3 flex flex-wrap items-center gap-2 rounded-[var(--radius-card)] border px-3 py-2.5"
+          className="glass sticky top-[calc(var(--header-h)+0.5rem)] z-20 -mx-3 flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2.5"
         >
           <FilterFields filters={filters} years={years} />
           {activeChips.length > 0 ? (
@@ -193,7 +193,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
                 <li key={chip.label}>
                   <Link
                     href={chip.href}
-                    className="press inline-flex items-center gap-1 rounded-[0.375rem] border border-line-strong px-2 py-1 text-xs font-medium text-fg hover:bg-surface-2"
+                    className="press inline-flex items-center gap-1 rounded-[0.375rem] border border-input px-2 py-1 text-xs font-medium text-foreground hover:bg-muted"
                     aria-label={`${chip.label} süzgecini kaldır`}
                   >
                     {chip.label}
@@ -215,8 +215,8 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
               href={`/anime${browseQueryString({ ...filters, sort }, 1)}`}
               aria-current={filters.sort === sort ? "page" : undefined}
               className={cn(
-                "press flex h-8 shrink-0 items-center rounded-[var(--radius-field)] px-3 text-xs font-semibold",
-                filters.sort === sort ? "bg-accent-soft text-accent" : "text-muted-foreground hover:bg-surface-2 hover:text-fg",
+                "press flex h-8 shrink-0 items-center rounded-lg px-3 text-xs font-semibold",
+                filters.sort === sort ? "bg-accent-soft text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground",
               )}
             >
               {BROWSE_SORT_LABELS[sort]}
@@ -224,13 +224,13 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
           ))}
         </div>
 
-        <details className="group rounded-[var(--radius-card)] border border-line bg-surface">
+        <details className="group rounded-xl border border-border bg-card">
           <summary className="press flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
             <span className="inline-flex items-center gap-2">
-              <SlidersHorizontal className="size-4 text-accent" aria-hidden="true" />
+              <SlidersHorizontal className="size-4 text-primary" aria-hidden="true" />
               Biçim, sezon, yıl
               {activeChips.length > 0 ? (
-                <span className="rounded-full bg-accent-soft px-1.5 py-0.5 text-[0.65rem] font-bold text-accent">
+                <span className="rounded-full bg-accent-soft px-1.5 py-0.5 text-[0.65rem] font-bold text-primary">
                   {activeChips.length}
                 </span>
               ) : null}
@@ -238,7 +238,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
             <span className="text-xs font-medium text-muted-foreground group-open:hidden">Aç</span>
             <span className="hidden text-xs font-medium text-muted-foreground group-open:inline">Kapat</span>
           </summary>
-          <div className="border-t border-line p-3">
+          <div className="border-t border-border p-3">
             <form method="get" action="/anime">
               <FilterFields filters={filters} years={years} mobile />
             </form>
@@ -248,7 +248,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
                   <li key={chip.label}>
                     <Link
                       href={chip.href}
-                      className="inline-flex items-center gap-1 rounded-[0.375rem] border border-line-strong px-2 py-1 text-xs font-medium"
+                      className="inline-flex items-center gap-1 rounded-[0.375rem] border border-input px-2 py-1 text-xs font-medium"
                     >
                       {chip.label}
                       <X className="size-3" aria-hidden="true" />
@@ -262,7 +262,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
       </div>
 
       {result === null ? (
-        <p role="status" className="rounded-[var(--radius-card)] border border-line bg-surface px-4 py-6 text-sm text-muted-foreground">
+        <p role="status" className="rounded-xl border border-border bg-card px-4 py-6 text-sm text-muted-foreground">
           Liste şu an yüklenemiyor. Biraz sonra tekrar dene.
         </p>
       ) : result.items.length === 0 ? (
@@ -278,7 +278,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
         />
       ) : (
         <>
-          <div className="flex items-baseline justify-between gap-3 border-b border-line pb-2">
+          <div className="flex items-baseline justify-between gap-3 border-b border-border pb-2">
             <p className="text-sm">
               <span className="font-semibold tabular-nums">{result.items.length}</span>{" "}
               <span className="text-muted-foreground">sonuç · {BROWSE_SORT_LABELS[filters.sort]}</span>
@@ -296,7 +296,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
       )}
 
       {result && (filters.page > 1 || result.hasMore) ? (
-        <nav aria-label="Sayfalar" className="flex items-center justify-between gap-2 border-t border-line pt-4">
+        <nav aria-label="Sayfalar" className="flex items-center justify-between gap-2 border-t border-border pt-4">
           {filters.page > 1 ? (
             <ButtonLink href={`/anime${browseQueryString(filters, filters.page - 1)}`} variant="secondary" size="sm">
               Önceki
@@ -317,7 +317,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
 
       <p className="flex flex-wrap items-center justify-center gap-1 text-center text-xs text-muted-foreground">
         Aradığın anime yok mu?
-        <Link href="/hata-bildir" className="inline-flex items-center gap-1 font-semibold text-accent hover:underline">
+        <Link href="/hata-bildir" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">
           Eksik animeyi bildir
           <ArrowRight className="size-3" aria-hidden="true" />
         </Link>

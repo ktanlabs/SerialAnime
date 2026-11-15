@@ -1068,7 +1068,7 @@ export function AnimePlayer({
       onPointerEnter={handleHover}
       onFocus={showControls}
       aria-label={`${title} ${episodeNumber}. bölüm oynatıcısı`}
-      className="group/player relative aspect-video w-full select-none overflow-hidden bg-black outline-none focus-visible:ring-2 focus-visible:ring-accent sm:rounded-[var(--radius-card)] touch-manipulation [&:fullscreen]:h-full [&:fullscreen]:w-full [&:fullscreen]:max-w-none [&:fullscreen]:aspect-auto [&:fullscreen]:rounded-none [&::backdrop]:bg-black"
+      className="group/player relative aspect-video w-full select-none overflow-hidden bg-black outline-none focus-visible:ring-2 focus-visible:ring-primary sm:rounded-xl touch-manipulation [&:fullscreen]:h-full [&:fullscreen]:w-full [&:fullscreen]:max-w-none [&:fullscreen]:aspect-auto [&:fullscreen]:rounded-none [&::backdrop]:bg-black"
     >
       <video
         ref={videoRef}
@@ -1176,7 +1176,7 @@ export function AnimePlayer({
                 setPhase("loading");
                 setMessage(null);
               }}
-              className="mt-1 inline-flex h-9 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-black transition-opacity hover:opacity-90"
+              className="mt-1 inline-flex h-9 items-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-black transition-opacity hover:opacity-90"
             >
               <RotateCw className="size-4" aria-hidden="true" />
               Tekrar dene
@@ -1197,7 +1197,7 @@ export function AnimePlayer({
           aria-label="Oynat"
         >
           <span className="flex flex-col items-center gap-3">
-            <span className="grid size-16 place-items-center rounded-full bg-accent text-accent-fg shadow-card transition-transform duration-150 group-hover/player:scale-105">
+            <span className="grid size-16 place-items-center rounded-full bg-primary text-primary-foreground shadow-sm transition-transform duration-150 group-hover/player:scale-105">
               <Play className="size-7 translate-x-0.5 fill-current" aria-hidden="true" />
             </span>
             <span className="rounded-full bg-black/50 px-3 py-1 text-xs font-medium text-white/80">
@@ -1239,7 +1239,7 @@ export function AnimePlayer({
                   <span className="truncate font-semibold">{source.server ?? `Kaynak ${source.index + 1}`}</span>
                   <span className="text-[0.68rem] text-white/55">{source.quality ?? "kalite bilinmiyor"}</span>
                 </span>
-                {source.index === sourceIndex ? <Check className="size-4 shrink-0 text-accent" aria-hidden="true" /> : null}
+                {source.index === sourceIndex ? <Check className="size-4 shrink-0 text-primary" aria-hidden="true" /> : null}
               </button>
             ))
           )}
@@ -1255,7 +1255,7 @@ export function AnimePlayer({
             className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm hover:bg-white/10"
           >
             Otomatik
-            {levelIndex === -1 ? <Check className="size-4 text-accent" aria-hidden="true" /> : null}
+            {levelIndex === -1 ? <Check className="size-4 text-primary" aria-hidden="true" /> : null}
           </button>
           {levels.map((level) => (
             <button
@@ -1265,7 +1265,7 @@ export function AnimePlayer({
               className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm hover:bg-white/10"
             >
               {level.label}
-              {levelIndex === level.index ? <Check className="size-4 text-accent" aria-hidden="true" /> : null}
+              {levelIndex === level.index ? <Check className="size-4 text-primary" aria-hidden="true" /> : null}
             </button>
           ))}
         </div>
@@ -1280,7 +1280,7 @@ export function AnimePlayer({
             className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm hover:bg-white/10"
           >
             Kapalı
-            {activeSubtitle === -1 ? <Check className="size-4 text-accent" aria-hidden="true" /> : null}
+            {activeSubtitle === -1 ? <Check className="size-4 text-primary" aria-hidden="true" /> : null}
           </button>
           {subtitleOptions.length === 0 ? (
             <p className="px-3 py-2 text-xs text-white/50">Bu kaynakta altyazı bulunamadı.</p>
@@ -1293,7 +1293,7 @@ export function AnimePlayer({
                 className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10"
               >
                 {option.label}
-                {activeSubtitle === index ? <Check className="size-4 text-accent" aria-hidden="true" /> : null}
+                {activeSubtitle === index ? <Check className="size-4 text-primary" aria-hidden="true" /> : null}
               </button>
             ))
           )}
@@ -1341,7 +1341,7 @@ export function AnimePlayer({
             className="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-2 text-left text-sm hover:bg-white/10"
           >
             İntroyu otomatik atla
-            {prefs.autoSkipIntro ? <Check className="size-4 text-accent" aria-hidden="true" /> : null}
+            {prefs.autoSkipIntro ? <Check className="size-4 text-primary" aria-hidden="true" /> : null}
           </button>
 
           {/* Dar ekranda kaynak ve kalite seçimi burada; geniş ekranda kontrol çubuğunda ayrı düğmeler var. */}
@@ -1364,7 +1364,7 @@ export function AnimePlayer({
                     {source.server ?? `Kaynak ${source.index + 1}`}
                     <span className="ml-1.5 text-[0.7rem] text-white/50">{source.quality ?? ""}</span>
                   </span>
-                  {source.index === sourceIndex ? <Check className="size-4 shrink-0 text-accent" aria-hidden="true" /> : null}
+                  {source.index === sourceIndex ? <Check className="size-4 shrink-0 text-primary" aria-hidden="true" /> : null}
                 </button>
               ))
             )}
@@ -1468,7 +1468,7 @@ export function AnimePlayer({
       >
         <div className="group/bar relative mb-2 h-1.5 w-full rounded-full bg-white/20 transition-[height] duration-150 hover:h-2 sm:mb-2 sm:h-1">
           <div className="absolute inset-y-0 left-0 rounded-full bg-white/35" style={{ width: `${bufferedPercent}%` }} />
-          <div className="absolute inset-y-0 left-0 rounded-full bg-accent" style={{ width: `${progress}%` }} />
+          <div className="absolute inset-y-0 left-0 rounded-full bg-primary" style={{ width: `${progress}%` }} />
           <span
             aria-hidden="true"
             className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_0_3px_rgba(0,0,0,.25)] transition-transform duration-150 group-hover/bar:scale-110"
@@ -1550,7 +1550,7 @@ export function AnimePlayer({
               onClick={() => setMenu(menu === "sources" ? null : "sources")}
               aria-label={`Kaynak: ${activeSource?.server ?? "bilinmiyor"}${activeSource?.quality ? ` ${activeSource.quality}` : ""}`}
               aria-pressed={menu === "sources"}
-              className="hidden h-10 shrink-0 items-center gap-1.5 rounded-full px-2 text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:bg-white/25 sm:flex sm:h-9"
+              className="hidden h-10 shrink-0 items-center gap-1.5 rounded-lg px-2 text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:bg-white/25 sm:flex sm:h-9"
             >
               <MonitorPlay className="size-4.5" aria-hidden="true" />
               <span className="hidden max-w-[6.5rem] truncate text-[0.7rem] font-semibold text-white/85 lg:inline">
@@ -1562,7 +1562,7 @@ export function AnimePlayer({
               type="button"
               onClick={() => setMenu(menu === "quality" ? null : "quality")}
               aria-label={`Kalite: ${activeQuality}`}
-              className="hidden h-10 shrink-0 items-center gap-1.5 rounded-full px-2 text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:bg-white/25 sm:flex sm:h-9"
+              className="hidden h-10 shrink-0 items-center gap-1.5 rounded-lg px-2 text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:bg-white/25 sm:flex sm:h-9"
             >
               <Settings2 className="size-4.5" aria-hidden="true" />
               <span className="hidden text-[0.7rem] font-semibold text-white/80 sm:inline">{activeQuality}</span>

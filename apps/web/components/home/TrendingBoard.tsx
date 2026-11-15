@@ -3,19 +3,22 @@ import Link from "next/link";
 import { ChevronRight, Star, TrendingUp } from "lucide-react";
 import { FORMAT_LABELS, labelOf } from "@serialanime/shared";
 import { AnimeCard } from "@/components/anime/AnimeCard";
+import { SectionHeader } from "@/components/ui/kit";
 import { cn } from "@/lib/core/cn";
 import type { AnimeCardData } from "@/lib/catalog/catalog";
 
 /**
- * Haftanın trend panosu: ilk beş büyük sıralı satır, kalanlar kompakt poster ızgarası.
- * Numaralar gerçek bir sıralamayı anlatır (dekorasyon değil), bu yüzden büyük ve okunaklıdır.
+ * Trend panosu: ilk beş büyük sıralı satır, kalanlar kompakt poster ızgarası.
+ * Numaralar gerçek bir sıralamayı anlatır; renk yalnızca ilk üçü işaretler.
  */
 export function TrendingBoard({ items }: { items: AnimeCardData[] }) {
   if (items.length === 0) {
     return (
-      <section aria-label="Trend olanlar" className="rounded-[var(--radius-card)] border border-dashed border-line px-5 py-10 text-center">
-        <p className="font-semibold">Katalog hazırlanıyor</p>
-        <p className="mt-1 text-sm text-muted-foreground">Animeler kısa süre içinde burada olacak.</p>
+      <section aria-label="Trend olanlar">
+        <SectionHeader title="Trend" eyebrow="Bu hafta" />
+        <p className="mt-3 rounded-xl border border-dashed border-border bg-card/60 px-5 py-8 text-center text-sm text-muted-foreground">
+          Katalog hazırlanıyor. Animeler kısa süre içinde burada olacak.
+        </p>
       </section>
     );
   }
@@ -25,25 +28,22 @@ export function TrendingBoard({ items }: { items: AnimeCardData[] }) {
 
   return (
     <section aria-label="Trend olanlar" className="flex flex-col gap-4">
-      <div className="flex items-end justify-between gap-3">
-        <div>
-          <p className="eyebrow mb-1 flex items-center gap-1.5">
-            <TrendingUp className="size-3.5 text-accent" aria-hidden="true" />
-            Bu hafta
-          </p>
-          <h2 className="text-base font-semibold sm:text-[1.05rem]">Trend panosu</h2>
-        </div>
-        <Link
-          href="/anime?sirala=skor"
-          className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-field)] px-1 py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-fg"
-        >
-          Tüm animeler
-          <ChevronRight className="size-3.5" aria-hidden="true" />
-        </Link>
-      </div>
+      <SectionHeader
+        eyebrow="Bu hafta"
+        title="Trend panosu"
+        action={
+          <Link
+            href="/anime?sirala=skor"
+            className="press -mr-1 inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            Tümü
+            <ChevronRight className="size-3.5" aria-hidden="true" />
+          </Link>
+        }
+      />
 
       <div className="grid gap-5 lg:grid-cols-[1.05fr_0.95fr] lg:gap-6">
-        <ol className="divide-y divide-line border-y border-line">
+        <ol className="divide-y divide-border border-y border-border">
           {top.map((anime, index) => {
             const score = anime.averageScore ? (anime.averageScore / 20).toFixed(1) : null;
             const meta = [labelOf(FORMAT_LABELS, anime.format), anime.seasonYear].filter(Boolean).join(" · ");
@@ -51,12 +51,12 @@ export function TrendingBoard({ items }: { items: AnimeCardData[] }) {
               <li key={anime.id}>
                 <Link
                   href={`/anime/${anime.slug}`}
-                  className="group flex items-center gap-3 py-2.5 pr-1 transition-colors hover:bg-surface-2/50 sm:gap-4"
+                  className="press group flex items-center gap-3 py-2.5 pr-1 hover:bg-muted/50 sm:gap-4"
                 >
                   <span
                     className={cn(
-                      "w-8 shrink-0 text-center text-2xl font-semibold tabular-nums leading-none sm:w-10 sm:text-3xl",
-                      index === 0 ? "text-accent" : index < 3 ? "text-fg" : "text-muted-foreground/60",
+                      "w-7 shrink-0 text-center text-xl font-semibold leading-none tabular-nums sm:w-9 sm:text-2xl",
+                      index === 0 ? "text-primary" : index < 3 ? "text-foreground" : "text-muted-foreground/60",
                     )}
                     aria-label={`${index + 1}. sırada`}
                   >
@@ -64,7 +64,7 @@ export function TrendingBoard({ items }: { items: AnimeCardData[] }) {
                   </span>
 
                   <span
-                    className="relative aspect-[2/3] w-12 shrink-0 overflow-hidden rounded-[calc(var(--radius-card)-0.55rem)] bg-surface-2 sm:w-14"
+                    className="relative aspect-[2/3] w-11 shrink-0 overflow-hidden rounded-md bg-muted ring-1 ring-foreground/10 sm:w-14"
                     style={anime.coverColor ? { backgroundColor: anime.coverColor } : undefined}
                   >
                     {anime.coverUrl ? (
@@ -73,7 +73,7 @@ export function TrendingBoard({ items }: { items: AnimeCardData[] }) {
                   </span>
 
                   <span className="min-w-0 flex-1">
-                    <span className="line-clamp-1 text-[0.95rem] font-semibold leading-tight">{anime.title}</span>
+                    <span className="line-clamp-1 text-[0.92rem] font-semibold leading-tight">{anime.title}</span>
                     <span className="mt-0.5 flex items-center gap-2 truncate text-xs text-muted-foreground">
                       {meta}
                       {score ? (
@@ -86,7 +86,7 @@ export function TrendingBoard({ items }: { items: AnimeCardData[] }) {
                   </span>
 
                   <ChevronRight
-                    className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
+                    className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
                     aria-hidden="true"
                   />
                 </Link>
@@ -101,7 +101,12 @@ export function TrendingBoard({ items }: { items: AnimeCardData[] }) {
               <AnimeCard key={anime.id} anime={anime} fluid rank={index + 6} />
             ))}
           </div>
-        ) : null}
+        ) : (
+          <p className="hidden items-center justify-center rounded-xl border border-dashed border-border text-sm text-muted-foreground lg:flex">
+            <TrendingUp className="mr-2 size-4" aria-hidden="true" />
+            Sıralama bu hafta güncelleniyor.
+          </p>
+        )}
       </div>
     </section>
   );

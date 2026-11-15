@@ -98,7 +98,7 @@ export function PostComposer({
     <form
       onSubmit={submit}
       className={cn(
-        "flex gap-3 border-b border-line px-4 py-3 sm:px-5",
+        "flex gap-3 border-b border-border px-4 py-3 sm:px-5",
         quoteOf && "border-b-0",
       )}
     >
@@ -120,11 +120,11 @@ export function PostComposer({
           rows={2}
           placeholder={placeholder}
           autoFocus={autoFocus}
-          className="w-full resize-none overflow-hidden border-0 bg-transparent py-2 text-[1.0625rem] leading-relaxed text-fg outline-none placeholder:text-muted-foreground"
+          className="w-full resize-none overflow-hidden border-0 bg-transparent py-2 text-[1.0625rem] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground"
         />
 
         {quoteOf ? (
-          <div className="mb-2 rounded-[var(--radius-card)] border border-line p-3">
+          <div className="mb-2 rounded-xl border border-border p-3">
             <span className="flex flex-wrap items-center gap-x-1.5 text-[0.8125rem]">
               <Avatar name={quoteOf.author.name || quoteOf.author.username || "?"} src={quoteOf.author.image} size="sm" className="size-6" />
               <span className="font-semibold">{quoteOf.author.name}</span>
@@ -136,12 +136,12 @@ export function PostComposer({
           </div>
         ) : null}
 
-        <div className="mt-1 flex items-center justify-end gap-3 border-t border-line/70 pt-2.5">
+        <div className="mt-1 flex items-center justify-end gap-3 border-t border-border/70 pt-2.5">
           <span className="hidden text-xs text-muted-foreground sm:inline">Ctrl + Enter ile gönder</span>
 
           <span className={cn("flex items-center gap-1.5 transition-opacity", length === 0 && "pointer-events-none opacity-0")}>
             {remaining <= 20 ? (
-              <span className={cn("text-xs font-semibold tabular-nums", tooLong ? "text-danger" : "text-muted-foreground")}>{remaining}</span>
+              <span className={cn("text-xs font-semibold tabular-nums", tooLong ? "text-destructive" : "text-muted-foreground")}>{remaining}</span>
             ) : null}
             <svg viewBox="0 0 24 24" className="size-6 -rotate-90" aria-hidden="true">
               <circle cx="12" cy="12" r={RING_RADIUS} fill="none" stroke="var(--line)" strokeWidth="2.5" />
@@ -161,7 +161,7 @@ export function PostComposer({
           </span>
 
           {onCancel ? (
-            <button type="button" onClick={onCancel} className="h-9 rounded-full px-4 text-sm font-semibold text-muted-foreground hover:bg-surface-2">
+            <button type="button" onClick={onCancel} className="h-9 rounded-lg px-4 text-sm font-semibold text-muted-foreground hover:bg-muted">
               Vazgeç
             </button>
           ) : null}
@@ -169,14 +169,14 @@ export function PostComposer({
           <button
             type="submit"
             disabled={!canSubmit}
-            className="h-9 rounded-full bg-accent px-5 text-sm font-bold text-accent-fg transition-opacity hover:opacity-90 disabled:opacity-40"
+            className="h-9 rounded-lg bg-primary px-5 text-sm font-bold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
           >
             {posting ? "Gönderiliyor…" : parentId ? "Yanıtla" : quoteOf ? "Alıntıla" : "Gönder"}
           </button>
         </div>
 
         {error ? (
-          <p role="alert" className="mt-2 text-sm text-danger">
+          <p role="alert" className="mt-2 text-sm text-destructive">
             {error}
           </p>
         ) : null}

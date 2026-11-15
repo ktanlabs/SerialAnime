@@ -104,7 +104,7 @@ export function SessionManager() {
 
   if (sessions === null) {
     return error ? (
-      <p role="alert" className="text-sm text-danger">
+      <p role="alert" className="text-sm text-destructive">
         {error}
       </p>
     ) : (
@@ -129,12 +129,12 @@ export function SessionManager() {
           const Icon = DEVICE_ICON[info.device];
           const isCurrent = session.token === currentToken;
           return (
-            <li key={session.token} className="flex items-center gap-3 rounded-card bg-surface-2 p-3">
+            <li key={session.token} className="flex items-center gap-3 rounded-card bg-muted p-3">
               <Icon className="size-6 shrink-0 text-muted-foreground" aria-hidden="true" />
               <div className="min-w-0 flex-1">
                 <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                   {info.browser} · {info.os}
-                  {isCurrent ? <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent">Bu cihaz</span> : null}
+                  {isCurrent ? <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-primary">Bu cihaz</span> : null}
                 </p>
                 <p className="text-xs text-muted-foreground">
                   Son etkinlik {relativeTimeTr(session.updatedAt)} · giriş {relativeTimeTr(session.createdAt)}
@@ -145,7 +145,7 @@ export function SessionManager() {
                   type="button"
                   disabled={busyToken !== null}
                   onClick={() => void revoke(session.token)}
-                  className="h-11 shrink-0 rounded-full bg-surface px-4 text-sm font-semibold disabled:opacity-50"
+                  className="h-11 shrink-0 rounded-lg bg-card px-4 text-sm font-semibold disabled:opacity-50"
                 >
                   {busyToken === session.token ? "…" : "Kapat"}
                 </button>
@@ -163,16 +163,16 @@ export function SessionManager() {
               type="button"
               disabled={busyToken !== null}
               onClick={() => void revokeOthers()}
-              className="h-11 rounded-full bg-danger px-5 text-sm font-semibold text-white disabled:opacity-50"
+              className="h-11 rounded-lg bg-destructive px-5 text-sm font-semibold text-white disabled:opacity-50"
             >
               {busyToken === "*" ? "Kapatılıyor…" : "Evet, kapat"}
             </button>
-            <button type="button" onClick={() => setConfirmingAll(false)} className="h-11 rounded-full bg-surface-2 px-5 text-sm font-semibold">
+            <button type="button" onClick={() => setConfirmingAll(false)} className="h-11 rounded-lg bg-muted px-5 text-sm font-semibold">
               Vazgeç
             </button>
           </div>
         ) : (
-          <button type="button" onClick={() => setConfirmingAll(true)} className="h-11 self-start rounded-full bg-surface-2 px-5 text-sm font-semibold">
+          <button type="button" onClick={() => setConfirmingAll(true)} className="h-11 self-start rounded-lg bg-muted px-5 text-sm font-semibold">
             Diğer tüm oturumları kapat
           </button>
         )
@@ -181,7 +181,7 @@ export function SessionManager() {
       )}
 
       {error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       ) : null}

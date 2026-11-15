@@ -50,10 +50,10 @@ export function SanctionForm() {
     }
   }
 
-  const field = "h-11 rounded-xl border border-line bg-bg px-3 font-normal outline-none focus:border-accent";
+  const field = "h-11 rounded-xl border border-border bg-bg px-3 font-normal outline-none focus:border-primary";
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4">
+    <form onSubmit={submit} className="flex flex-col gap-3 rounded-card border border-border bg-card p-4">
       <label className="flex flex-col gap-1 text-sm font-semibold">
         Kullanıcı adı
         <input value={username} onChange={(e) => setUsername(e.target.value)} autoCapitalize="none" spellCheck={false} className={field} />
@@ -79,16 +79,16 @@ export function SanctionForm() {
 
       <label className="flex flex-col gap-1 text-sm font-semibold">
         Gerekçe (denetim günlüğüne yazılır)
-        <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={2} className="resize-y rounded-xl border border-line bg-bg p-3 font-normal outline-none focus:border-accent" />
+        <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={2} className="resize-y rounded-xl border border-border bg-bg p-3 font-normal outline-none focus:border-primary" />
       </label>
 
       {message ? (
-        <p role={message.tone === "danger" ? "alert" : "status"} className={`text-sm ${message.tone === "danger" ? "text-danger" : "text-success"}`}>
+        <p role={message.tone === "danger" ? "alert" : "status"} className={`text-sm ${message.tone === "danger" ? "text-destructive" : "text-success"}`}>
           {message.text}
         </p>
       ) : null}
 
-      <button type="submit" disabled={submitting || !username.trim() || !reason.trim()} className="h-11 rounded-full bg-danger text-sm font-semibold text-white disabled:opacity-50">
+      <button type="submit" disabled={submitting || !username.trim() || !reason.trim()} className="h-11 rounded-lg bg-destructive text-sm font-semibold text-white disabled:opacity-50">
         {submitting ? "Uygulanıyor…" : "Uygula"}
       </button>
     </form>

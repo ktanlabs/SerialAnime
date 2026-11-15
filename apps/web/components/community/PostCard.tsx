@@ -113,10 +113,10 @@ export function PostActionsStrip({
         <button
           type="button"
           onClick={onReply}
-          className={cn(ACTION, "hover:text-accent")}
+          className={cn(ACTION, "hover:text-primary")}
           aria-label={`Yanıtla (${post.replyCount})`}
         >
-          <span className="grid size-8 place-items-center rounded-full transition-colors group-hover/act:bg-accent/10">
+          <span className="grid size-8 place-items-center rounded-full transition-colors group-hover/act:bg-primary/10">
             <MessageCircle className="size-[17px]" aria-hidden="true" />
           </span>
           <span className="min-w-4 tabular-nums">{post.replyCount || ""}</span>
@@ -140,7 +140,7 @@ export function PostActionsStrip({
           {repostOpen ? (
             <div
               role="menu"
-              className="pop-in absolute bottom-full left-0 z-30 mb-1 w-52 overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface py-1 shadow-float"
+              className="pop-in absolute bottom-full left-0 z-30 mb-1 w-52 overflow-hidden rounded-xl border border-border bg-card py-1 shadow-float"
             >
               <button
                 type="button"
@@ -149,7 +149,7 @@ export function PostActionsStrip({
                   setRepostOpen(false);
                   onRepost(!reposted);
                 }}
-                className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-sm font-semibold hover:bg-surface-2"
+                className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-sm font-semibold hover:bg-muted"
               >
                 <Repeat2 className="size-4" aria-hidden="true" />
                 {reposted ? "Yeniden paylaşımı geri al" : "Yeniden paylaş"}
@@ -161,7 +161,7 @@ export function PostActionsStrip({
                   setRepostOpen(false);
                   onQuote();
                 }}
-                className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-sm font-semibold hover:bg-surface-2"
+                className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-sm font-semibold hover:bg-muted"
               >
                 <Quote className="size-4" aria-hidden="true" />
                 Alıntıla
@@ -186,17 +186,17 @@ export function PostActionsStrip({
         <button
           type="button"
           onClick={onBookmark}
-          className={cn(ACTION, post.bookmarked ? "text-accent" : "hover:text-accent")}
+          className={cn(ACTION, post.bookmarked ? "text-primary" : "hover:text-primary")}
           aria-pressed={post.bookmarked}
           aria-label={post.bookmarked ? "Kaydı kaldır" : "Kaydet"}
         >
-          <span className="grid size-8 place-items-center rounded-full transition-colors group-hover/act:bg-accent/10">
+          <span className="grid size-8 place-items-center rounded-full transition-colors group-hover/act:bg-primary/10">
             <Bookmark className={cn("size-[17px]", post.bookmarked && "fill-current")} aria-hidden="true" />
           </span>
         </button>
 
-        <button type="button" onClick={() => void share()} className={cn(ACTION, "hover:text-accent")} aria-label="Bağlantıyı paylaş">
-          <span className="grid size-8 place-items-center rounded-full transition-colors group-hover/act:bg-accent/10">
+        <button type="button" onClick={() => void share()} className={cn(ACTION, "hover:text-primary")} aria-label="Bağlantıyı paylaş">
+          <span className="grid size-8 place-items-center rounded-full transition-colors group-hover/act:bg-primary/10">
             {copied ? <Check className="size-[17px] text-success" aria-hidden="true" /> : <Share className="size-[17px]" aria-hidden="true" />}
           </span>
         </button>
@@ -215,16 +215,16 @@ function QuotedPost({ post }: { post: NonNullable<PostDto["quoteOf"] | PostDto["
   return (
     <Link
       href={`/topluluk/gonderi/${post.id}`}
-      className="mt-2 block rounded-[var(--radius-card)] border border-line p-3 transition-colors hover:border-line-strong hover:bg-surface-2/50"
+      className="mt-2 block rounded-xl border border-border p-3 transition-colors hover:border-input hover:bg-muted/50"
     >
       <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[0.8125rem]">
         <Avatar name={post.author.name || post.author.username || "?"} src={post.author.image} size="sm" className="size-6" />
-        <span className="font-semibold text-fg">{post.author.name}</span>
+        <span className="font-semibold text-foreground">{post.author.name}</span>
         <span className="text-muted-foreground">@{post.author.username ?? "kullanici"}</span>
         <span className="text-muted-foreground">·</span>
         <span className="text-muted-foreground">{relativeTimeTr(post.createdAt)}</span>
       </span>
-      <p className="mt-1.5 line-clamp-4 whitespace-pre-wrap break-words text-sm leading-relaxed text-fg">{post.body}</p>
+      <p className="mt-1.5 line-clamp-4 whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">{post.body}</p>
     </Link>
   );
 }
@@ -321,8 +321,8 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
     <>
       <article
         className={cn(
-          "group relative flex gap-3 border-b border-line px-4 py-3 transition-colors sm:px-5",
-          !editing && "hover:bg-surface-2/40",
+          "group relative flex gap-3 border-b border-border px-4 py-3 transition-colors sm:px-5",
+          !editing && "hover:bg-muted/40",
         )}
       >
         <Link href={`/u/${display.author.username ?? ""}`} className="shrink-0" tabIndex={-1} aria-hidden="true">
@@ -347,10 +347,10 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
                 rows={4}
-                className="w-full resize-y rounded-[var(--radius-field)] border border-line bg-surface p-3 text-base text-fg outline-none focus:border-accent"
+                className="w-full resize-y rounded-lg border border-border bg-card p-3 text-base text-foreground outline-none focus:border-primary"
               />
               <div className="flex items-center justify-between gap-2">
-                <span className={cn("text-xs tabular-nums", length > POST_MAX_LENGTH ? "text-danger" : "text-muted-foreground")}>
+                <span className={cn("text-xs tabular-nums", length > POST_MAX_LENGTH ? "text-destructive" : "text-muted-foreground")}>
                   {length} / {POST_MAX_LENGTH}
                 </span>
                 <div className="flex gap-2">
@@ -361,7 +361,7 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
                       setDraft(state.body);
                       setError(null);
                     }}
-                    className="h-9 rounded-full px-4 text-sm font-semibold text-muted-foreground hover:bg-surface-2"
+                    className="h-9 rounded-lg px-4 text-sm font-semibold text-muted-foreground hover:bg-muted"
                   >
                     Vazgeç
                   </button>
@@ -369,7 +369,7 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
                     type="button"
                     disabled={saving || draft.trim().length === 0 || length > POST_MAX_LENGTH}
                     onClick={() => void saveEdit()}
-                    className="h-9 rounded-full bg-accent px-4 text-sm font-bold text-accent-fg disabled:opacity-50"
+                    className="h-9 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground disabled:opacity-50"
                   >
                     {saving ? "Kaydediliyor…" : "Kaydet"}
                   </button>
@@ -429,7 +429,7 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
                         setDraft(state.body);
                         setEditing(true);
                       }}
-                      className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-surface-2 hover:text-fg"
+                      className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
                       aria-label="Gönderiyi düzenle"
                     >
                       <Pencil className="size-4" aria-hidden="true" />
@@ -437,7 +437,7 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
                     <button
                       type="button"
                       onClick={() => setConfirmingDelete(true)}
-                      className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-danger/10 hover:text-danger"
+                      className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                       aria-label="Gönderiyi sil"
                     >
                       <Trash2 className="size-4" aria-hidden="true" />
@@ -449,7 +449,7 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
           )}
 
           {error ? (
-            <p role="alert" className="mt-1 text-xs text-danger">
+            <p role="alert" className="mt-1 text-xs text-destructive">
               {error}
             </p>
           ) : null}

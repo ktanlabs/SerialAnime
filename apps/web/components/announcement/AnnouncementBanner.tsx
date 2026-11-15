@@ -55,7 +55,7 @@ export function AnnouncementBanner() {
   return (
     <div
       role="status"
-      className={`flex items-center gap-2 px-4 py-2 text-sm ${item.tone === "warning" ? "bg-danger text-white" : "bg-accent text-accent-fg"}`}
+      className={`flex items-center gap-2 px-4 py-2 text-sm ${item.tone === "warning" ? "bg-destructive text-white" : "bg-primary text-primary-foreground"}`}
     >
       <p className="min-w-0 flex-1">
         {item.message}

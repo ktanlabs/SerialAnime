@@ -48,7 +48,7 @@ export function WrappedCountdown({ periodKey, opensAt, onReached }: WrappedCount
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="flex items-center gap-2 text-sm font-semibold text-accent">
+      <p className="flex items-center gap-2 text-sm font-semibold text-primary">
         <LockKeyhole className="size-4" aria-hidden="true" />
         {monthLabelTr(periodKey)} Wrapped henüz açılmadı
       </p>
@@ -57,9 +57,9 @@ export function WrappedCountdown({ periodKey, opensAt, onReached }: WrappedCount
         {cells.map((cell) => (
           <div
             key={cell.label}
-            className="rounded-xl border border-line bg-surface-2/60 px-2 py-3 text-center"
+            className="rounded-xl border border-border bg-muted/60 px-2 py-3 text-center"
           >
-            <dd className="font-display text-2xl font-bold tabular-nums leading-none sm:text-3xl">
+            <dd className="text-2xl font-bold tabular-nums leading-none sm:text-3xl">
               {String(cell.value).padStart(2, "0")}
             </dd>
             <dt className="mt-1 text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">{cell.label}</dt>
@@ -70,7 +70,7 @@ export function WrappedCountdown({ periodKey, opensAt, onReached }: WrappedCount
       <p className="flex items-start gap-2 text-sm leading-relaxed text-muted-foreground">
         <Clock3 className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <span>
-          Wrapped, her ayın <strong className="text-fg">son 7 gününde</strong> açılır. {openDate} tarihinde bu ayın
+          Wrapped, her ayın <strong className="text-foreground">son 7 gününde</strong> açılır. {openDate} tarihinde bu ayın
           özetini görebileceksin; o güne kadar izlediklerin de özete ekleniyor.
         </span>
       </p>

@@ -63,12 +63,12 @@ export function FlagManager() {
     }
   }
 
-  if (flags === null) return error ? <p role="alert" className="text-sm text-danger">{error}</p> : <p className="text-sm text-muted-foreground">Yükleniyor…</p>;
+  if (flags === null) return error ? <p role="alert" className="text-sm text-destructive">{error}</p> : <p className="text-sm text-muted-foreground">Yükleniyor…</p>;
 
   return (
     <div className="flex flex-col gap-2">
       {flags.map((flag) => (
-        <div key={flag.key} className="flex items-center gap-3 rounded-card bg-surface-2 p-3">
+        <div key={flag.key} className="flex items-center gap-3 rounded-card bg-muted p-3">
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold">{flag.label}</p>
             <p className="text-xs text-muted-foreground">{flag.description}</p>
@@ -80,13 +80,13 @@ export function FlagManager() {
             aria-label={`${flag.label}: ${flag.enabled ? "açık" : "kapalı"}`}
             disabled={busyKey !== null}
             onClick={() => void toggle(flag)}
-            className={`h-11 shrink-0 rounded-full px-5 text-sm font-semibold disabled:opacity-50 ${flag.enabled ? "bg-accent text-accent-fg" : "bg-surface"}`}
+            className={`h-11 shrink-0 rounded-lg px-5 text-sm font-semibold disabled:opacity-50 ${flag.enabled ? "bg-primary text-primary-foreground" : "bg-card"}`}
           >
             {flag.enabled ? "Açık" : "Kapalı"}
           </button>
         </div>
       ))}
-      {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
+      {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
     </div>
   );
 }

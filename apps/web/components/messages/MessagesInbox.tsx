@@ -90,7 +90,7 @@ export function MessagesInbox({ userId }: { userId: string }) {
 
   if (!supported) {
     return (
-      <p className="rounded-[var(--radius-card)] border border-line bg-surface p-4 text-sm text-muted-foreground">
+      <p className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
         Bu tarayıcı şifreli mesajlaşmayı desteklemiyor. Güncel bir tarayıcı kullan.
       </p>
     );
@@ -102,16 +102,16 @@ export function MessagesInbox({ userId }: { userId: string }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex items-start gap-2.5 rounded-[var(--radius-card)] border border-line bg-surface-2/60 px-3.5 py-3 text-sm text-muted-foreground">
-        <Inbox className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
+      <div className="flex items-start gap-2.5 rounded-xl border border-border bg-muted/60 px-3.5 py-3 text-sm text-muted-foreground">
+        <Inbox className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
         <p>
-          Mesajların uçtan uca şifreli. Birine yazmak için profilindeki <strong className="font-semibold text-fg">Mesaj</strong>{" "}
+          Mesajların uçtan uca şifreli. Birine yazmak için profilindeki <strong className="font-semibold text-foreground">Mesaj</strong>{" "}
           düğmesini kullan; sohbet doğrudan <span className="whitespace-nowrap font-mono text-xs">/mesajlar/@kullanıcı</span> adresinde açılır.
         </p>
       </div>
 
       {keyError ? (
-        <div role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[var(--radius-card)] border border-danger/40 bg-danger/10 px-3.5 py-3 text-sm text-danger">
+        <div role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-destructive/40 bg-destructive/10 px-3.5 py-3 text-sm text-destructive">
           <p className="min-w-0 flex-1">{keyError}</p>
           <button
             type="button"
@@ -119,7 +119,7 @@ export function MessagesInbox({ userId }: { userId: string }) {
               setKeyError(null);
               setKeyAttempt((value) => value + 1);
             }}
-            className="h-8 shrink-0 rounded-full border border-danger/40 px-3 text-xs font-semibold transition-colors hover:bg-danger/10"
+            className="h-8 shrink-0 rounded-lg border border-destructive/40 px-3 text-xs font-semibold transition-colors hover:bg-destructive/10"
           >
             Tekrar dene
           </button>
@@ -127,20 +127,20 @@ export function MessagesInbox({ userId }: { userId: string }) {
       ) : null}
 
       {error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       ) : null}
 
       {requests.length > 0 ? (
         <section aria-label="Mesaj istekleri" className="flex flex-col gap-2">
-          <h2 className="font-display text-base font-bold">Mesaj istekleri ({requests.length})</h2>
+          <h2 className="text-base font-bold">Mesaj istekleri ({requests.length})</h2>
           <ConversationList items={requests} onDelete={setTarget} />
         </section>
       ) : null}
 
       <section aria-label="Sohbetler" className="flex flex-col gap-2">
-        <h2 className="font-display text-base font-bold">Sohbetler</h2>
+        <h2 className="text-base font-bold">Sohbetler</h2>
         {loading ? <RowListSkeleton count={4} /> : null}
         {!loading && chats.length === 0 && requests.length === 0 ? (
           <EmptyState
@@ -176,16 +176,16 @@ function ConversationList({ items, onDelete }: { items: Conversation[]; onDelete
           <li key={item.id} className="group relative">
             <Link
               href={`/mesajlar/@${name}`}
-              className="card-hover flex items-center gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-3 pr-12"
+              className="card-hover flex items-center gap-3 rounded-xl border border-border bg-card p-3 pr-12"
             >
-              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent-soft text-base font-bold uppercase text-accent" aria-hidden="true">
+              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent-soft text-base font-bold uppercase text-primary" aria-hidden="true">
                 {name.slice(0, 1)}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2">
                   <span className="truncate font-semibold">@{name}</span>
                   {item.unread > 0 ? (
-                    <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-bold text-accent-fg" aria-label={`${item.unread} okunmamış mesaj`}>
+                    <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-primary-foreground" aria-label={`${item.unread} okunmamış mesaj`}>
                       {item.unread}
                     </span>
                   ) : null}
@@ -200,7 +200,7 @@ function ConversationList({ items, onDelete }: { items: Conversation[]; onDelete
               type="button"
               onClick={() => onDelete(item)}
               aria-label={`@${name} sohbetini sil`}
-              className="absolute right-2.5 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-danger/10 hover:text-danger"
+              className="absolute right-2.5 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
             >
               <Trash2 className="size-4" aria-hidden="true" />
             </button>

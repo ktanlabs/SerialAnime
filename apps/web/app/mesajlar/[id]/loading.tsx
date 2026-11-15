@@ -12,14 +12,14 @@ export default function Loading() {
           <Skeleton className="h-2.5 w-20" />
         </div>
       </div>
-      <Skeleton className="h-12 w-full rounded-[var(--radius-card)]" />
+      <Skeleton className="h-12 w-full rounded-xl" />
       <div className="flex flex-col gap-2 py-2">
         <Skeleton className="ml-auto h-12 w-3/5 rounded-2xl" />
         <Skeleton className="h-16 w-2/3 rounded-2xl" />
         <Skeleton className="ml-auto h-10 w-1/2 rounded-2xl" />
         <Skeleton className="h-12 w-3/5 rounded-2xl" />
       </div>
-      <Skeleton className="mt-auto h-14 w-full rounded-[var(--radius-card)]" />
+      <Skeleton className="mt-auto h-14 w-full rounded-xl" />
     </div>
   );
 }

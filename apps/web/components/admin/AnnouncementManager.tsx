@@ -17,7 +17,7 @@ const ERRORS: Record<string, string> = {
   invalid_end: "Bitiş zamanı geçerli ve gelecekte olmalı.",
   forbidden: "Bu işlem için yetkin yok.",
 };
-const field = "h-11 w-full rounded-card border border-line bg-surface-2 px-3 text-base";
+const field = "h-11 w-full rounded-card border border-border bg-muted px-3 text-base";
 
 /** Site genelindeki duyuru çubuğu: en yeni etkin duyuru gösterilir; kullanıcı kapatınca o duyuruyu bir daha görmez. */
 export function AnnouncementManager() {
@@ -90,7 +90,7 @@ export function AnnouncementManager() {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-2 rounded-card border border-line bg-surface p-4">
+      <div className="flex flex-col gap-2 rounded-card border border-border bg-card p-4">
         <input className={field} placeholder="Duyuru metni (en fazla 200 karakter)" value={message} onChange={(e) => setMessage(e.target.value)} aria-label="Duyuru metni" />
         <select className={field} value={tone} onChange={(e) => setTone(e.target.value)} aria-label="Tür">
           <option value="info">Bilgi</option>
@@ -104,22 +104,22 @@ export function AnnouncementManager() {
           Bitiş zamanı (isteğe bağlı)
           <input className={field} type="datetime-local" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} />
         </label>
-        <button type="button" disabled={busy} onClick={() => void create()} className="h-11 rounded-full bg-accent text-sm font-semibold text-accent-fg disabled:opacity-50">
+        <button type="button" disabled={busy} onClick={() => void create()} className="h-11 rounded-lg bg-primary text-sm font-semibold text-primary-foreground disabled:opacity-50">
           {busy ? "Yayınlanıyor…" : "Duyuruyu yayınla"}
         </button>
         {status ? (
-          <p role={status.tone === "danger" ? "alert" : "status"} className={`text-sm ${status.tone === "danger" ? "text-danger" : "text-success"}`}>
+          <p role={status.tone === "danger" ? "alert" : "status"} className={`text-sm ${status.tone === "danger" ? "text-destructive" : "text-success"}`}>
             {status.text}
           </p>
         ) : null}
       </div>
       <ul className="flex flex-col gap-2">
         {(rows ?? []).map((row) => (
-          <li key={row.id} className="flex items-center gap-3 rounded-card bg-surface-2 p-3 text-sm">
+          <li key={row.id} className="flex items-center gap-3 rounded-card bg-muted p-3 text-sm">
             <span className="min-w-0 flex-1">
               {row.message} <span className="text-muted-foreground">· {row.active ? "etkin" : "kapalı"}</span>
             </span>
-            <button type="button" onClick={() => void setActive(row, !row.active)} className="h-10 shrink-0 rounded-full bg-surface px-4 text-sm font-semibold">
+            <button type="button" onClick={() => void setActive(row, !row.active)} className="h-10 shrink-0 rounded-lg bg-card px-4 text-sm font-semibold">
               {row.active ? "Kapat" : "Aç"}
             </button>
           </li>

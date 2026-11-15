@@ -32,16 +32,16 @@ export default async function ReleaseNotesPage() {
       ) : releases.length === 0 ? (
         <EmptyState icon={Rocket} title="Henüz yayınlanmış bir sürüm yok" description="İlk güncelleme yayınlandığında burada görünecek." />
       ) : (
-        <ol className="relative flex flex-col gap-3 border-l border-line pl-5">
+        <ol className="relative flex flex-col gap-3 border-l border-border pl-5">
           {releases.map((release, index) => (
             <li key={release.id} className="relative">
               <span
-                className="absolute -left-[1.6rem] top-5 size-2.5 rounded-full bg-accent ring-4 ring-[var(--bg)]"
+                className="absolute -left-[1.6rem] top-5 size-2.5 rounded-full bg-primary ring-4 ring-[var(--bg)]"
                 aria-hidden="true"
               />
               <Panel>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="font-display text-lg font-bold tracking-tight">{release.label}</h2>
+                  <h2 className="text-lg font-bold tracking-tight">{release.label}</h2>
                   {index === 0 ? (
                     <Badge tone="accent">
                       <Sparkles className="size-3" aria-hidden="true" />
@@ -56,7 +56,7 @@ export default async function ReleaseNotesPage() {
                   <ul className="mt-3 flex flex-col gap-1.5 text-sm">
                     {release.notes.map((note) => (
                       <li key={note} className="flex gap-2">
-                        <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                        <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
                         <span className="leading-relaxed">{note}</span>
                       </li>
                     ))}

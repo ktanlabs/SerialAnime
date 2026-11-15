@@ -50,15 +50,15 @@ export function BannerPicker({ initialKey }: BannerPickerProps) {
                 disabled={pending !== null}
                 aria-pressed={active}
                 className={cn(
-                  "group block w-full overflow-hidden rounded-[var(--radius-field)] border bg-surface text-left transition-colors",
-                  active ? "border-accent" : "border-line hover:border-line-strong",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                  "group block w-full overflow-hidden rounded-lg border bg-card text-left transition-colors",
+                  active ? "border-primary" : "border-border hover:border-input",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                   pending === banner.key && "opacity-70",
                 )}
               >
                 <span className={cn("relative block aspect-[16/5] w-full", banner.className)} aria-hidden="true">
                   {active ? (
-                    <span className="absolute right-1.5 top-1.5 grid size-5 place-items-center rounded-full bg-accent text-accent-fg shadow-sm">
+                    <span className="absolute right-1.5 top-1.5 grid size-5 place-items-center rounded-full bg-primary text-primary-foreground shadow-sm">
                       <Check className="size-3" />
                     </span>
                   ) : null}
@@ -80,7 +80,7 @@ export function BannerPicker({ initialKey }: BannerPickerProps) {
         })}
       </ul>
       {error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       ) : null}

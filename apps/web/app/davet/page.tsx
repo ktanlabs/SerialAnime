@@ -42,10 +42,10 @@ export default async function InvitePage() {
 
           <aside className="flex flex-col gap-2.5" aria-label="Nasıl çalışır">
             <p className="eyebrow px-1">Nasıl çalışır</p>
-            <Panel padded={false} className="divide-y divide-line">
+            <Panel padded={false} className="divide-y divide-border">
               {STEPS.map((step, index) => (
                 <div key={step.title} className="flex items-start gap-3 p-3.5">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-soft text-accent" aria-hidden="true">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-soft text-primary" aria-hidden="true">
                     <step.icon className="size-4" />
                   </span>
                   <div className="min-w-0">

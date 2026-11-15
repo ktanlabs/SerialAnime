@@ -174,7 +174,7 @@ export function SignUpFlow({
       footer={
         <>
           Zaten hesabın var mı?{" "}
-          <Link href="/giris" className="font-semibold text-accent">
+          <Link href="/giris" className="font-semibold text-primary">
             Giriş yap
           </Link>
         </>
@@ -187,8 +187,8 @@ export function SignUpFlow({
             aria-current={index === step ? "step" : undefined}
             className="flex flex-1 flex-col gap-1.5"
           >
-            <span className={cn("h-1.5 rounded-full", index <= step ? "bg-accent" : "bg-surface-2")} />
-            <span className={cn("text-xs font-medium", index === step ? "text-fg" : "text-muted-foreground")}>
+            <span className={cn("h-1.5 rounded-full", index <= step ? "bg-primary" : "bg-muted")} />
+            <span className={cn("text-xs font-medium", index === step ? "text-foreground" : "text-muted-foreground")}>
               {index + 1}. {label}
             </span>
           </li>
@@ -196,7 +196,7 @@ export function SignUpFlow({
       </ol>
 
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-2">
-        <h2 ref={headingRef} tabIndex={-1} className="font-display text-xl font-semibold outline-none">
+        <h2 ref={headingRef} tabIndex={-1} className="text-xl font-semibold outline-none">
           {step === 0 ? "E-posta ve şifre" : step === 1 ? "Kullanıcı adını seç" : "Doğum tarihin"}
         </h2>
 
@@ -259,7 +259,7 @@ export function SignUpFlow({
               autoFocus
             />
             {birthCheck?.ok && birthCheck.value.ageBracket === "teen" ? (
-              <p className="rounded-xl bg-surface-2 p-3 text-sm">
+              <p className="rounded-xl bg-muted p-3 text-sm">
                 18 yaşından küçük hesaplarda 18+ içerikler her zaman kapalıdır.
               </p>
             ) : null}
@@ -267,7 +267,7 @@ export function SignUpFlow({
         ) : null}
 
         {errors.form ? (
-          <p role="alert" className="rounded-xl bg-surface-2 p-3 text-sm text-danger">
+          <p role="alert" className="rounded-xl bg-muted p-3 text-sm text-destructive">
             {errors.form}
           </p>
         ) : null}
@@ -326,9 +326,9 @@ function VerifyNotice({ email }: { email: string }) {
         </ActionButton>
         {status === "sent" ? <p className="text-center text-sm text-success">Bağlantıyı tekrar gönderdik.</p> : null}
         {status === "error" ? (
-          <p className="text-center text-sm text-danger">Gönderilemedi. Biraz bekleyip tekrar dene.</p>
+          <p className="text-center text-sm text-destructive">Gönderilemedi. Biraz bekleyip tekrar dene.</p>
         ) : null}
-        <Link href="/giris" className="mt-2 text-center text-sm font-semibold text-accent">
+        <Link href="/giris" className="mt-2 text-center text-sm font-semibold text-primary">
           Giriş sayfasına git
         </Link>
       </div>

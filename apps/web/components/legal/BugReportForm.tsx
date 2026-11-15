@@ -49,7 +49,7 @@ export function BugReportForm({ referrerPath }: { referrerPath: string | null })
 
   if (done) {
     return (
-      <p role="status" className="rounded-card border border-line bg-surface p-5 text-sm">
+      <p role="status" className="rounded-card border border-border bg-card p-5 text-sm">
         Bildirimin için teşekkürler, inceleyeceğiz.
       </p>
     );
@@ -59,7 +59,7 @@ export function BugReportForm({ referrerPath }: { referrerPath: string | null })
     <form onSubmit={submit} noValidate className="flex flex-col gap-3">
       <label className="flex flex-col gap-1 text-sm font-semibold">
         Kısa başlık
-        <input value={title} onChange={(e) => setTitle(e.target.value)} className="h-12 rounded-xl border border-line bg-surface px-4 font-normal outline-none focus:border-accent" />
+        <input value={title} onChange={(e) => setTitle(e.target.value)} className="h-12 rounded-xl border border-border bg-card px-4 font-normal outline-none focus:border-primary" />
       </label>
       <label className="flex flex-col gap-1 text-sm font-semibold">
         Ne oldu?
@@ -67,18 +67,18 @@ export function BugReportForm({ referrerPath }: { referrerPath: string | null })
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           rows={5}
-          className="resize-y rounded-xl border border-line bg-surface p-3 font-normal outline-none focus:border-accent"
+          className="resize-y rounded-xl border border-border bg-card p-3 font-normal outline-none focus:border-primary"
         />
       </label>
       <p className="text-xs text-muted-foreground">Sürüm bilgisi ve geldiğin sayfa otomatik olarak eklenir.</p>
 
       {error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       ) : null}
 
-      <button type="submit" disabled={submitting} className="h-12 rounded-full bg-accent font-semibold text-accent-fg disabled:opacity-50">
+      <button type="submit" disabled={submitting} className="h-12 rounded-lg bg-primary font-semibold text-primary-foreground disabled:opacity-50">
         {submitting ? "Gönderiliyor…" : "Gönder"}
       </button>
     </form>

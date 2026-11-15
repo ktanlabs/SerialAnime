@@ -32,7 +32,7 @@ function PosterWall({ artwork }: { artwork: readonly (string | null)[] }) {
         <span
           key={cover}
           className={cn(
-            "relative aspect-[2/3] w-14 shrink-0 overflow-hidden rounded-[var(--radius-field)] border border-line bg-surface-2 sm:w-16",
+            "relative aspect-[2/3] w-14 shrink-0 overflow-hidden rounded-lg border border-border bg-muted sm:w-16",
             index % 2 === 0 ? "-rotate-2" : "rotate-1",
           )}
           style={{ marginBottom: index % 2 === 0 ? 0 : 12 }}
@@ -52,7 +52,7 @@ export function AuthCard({ title, subtitle, children, footer, artwork = [] }: Au
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1fr_minmax(0,30rem)]">
       {/* Marka paneli — yalnızca geniş ekran. */}
-      <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-line bg-surface-2 p-10 lg:flex xl:p-12">
+      <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-border bg-muted p-10 lg:flex xl:p-12">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-[0.5] [background-image:linear-gradient(to_right,var(--line)_1px,transparent_1px),linear-gradient(to_bottom,var(--line)_1px,transparent_1px)] [background-size:48px_48px]"
@@ -64,8 +64,8 @@ export function AuthCard({ title, subtitle, children, footer, artwork = [] }: Au
 
         <Link href="/" className="relative inline-flex w-fit items-center gap-3" aria-label="SerialAnime ana sayfa">
           <BrandMark className="size-9" />
-          <span className="font-display text-lg font-semibold tracking-[-0.02em]">
-            Serial<span className="text-accent">Anime</span>
+          <span className="text-lg font-semibold tracking-[-0.02em]">
+            Serial<span className="text-primary">Anime</span>
           </span>
         </Link>
 
@@ -77,7 +77,7 @@ export function AuthCard({ title, subtitle, children, footer, artwork = [] }: Au
             <ul className="mt-6 flex flex-col gap-2.5">
               {HIGHLIGHTS.map((line) => (
                 <li key={line} className="flex items-start gap-2.5 text-sm leading-relaxed text-muted-foreground">
-                  <span className="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                  <span className="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
                   {line}
                 </li>
               ))}

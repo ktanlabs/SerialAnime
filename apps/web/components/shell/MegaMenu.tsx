@@ -71,9 +71,9 @@ export function MegaMenu({ open, onOpenChange, onOpenSearch, canModerate }: Mega
       onOpenChange={onOpenChange}
       title="Menü"
       hideTitle
-      contentClassName="sheet-side safe-top safe-bottom inset-y-0 right-0 flex w-full max-w-sm flex-col bg-bg text-fg shadow-xl"
+      contentClassName="sheet-side safe-top safe-bottom inset-y-0 right-0 flex w-full max-w-sm flex-col bg-bg text-foreground shadow-xl"
     >
-      <div className="flex items-center justify-between border-b border-line py-2 pl-5 pr-2">
+      <div className="flex items-center justify-between border-b border-border py-2 pl-5 pr-2">
         <h2 className="text-lg font-semibold">Menü</h2>
         <SheetClose asChild>
           <IconButton label="Menüyü kapat">
@@ -89,7 +89,7 @@ export function MegaMenu({ open, onOpenChange, onOpenSearch, canModerate }: Mega
             onOpenChange(false);
             onOpenSearch();
           }}
-          className="mt-3 flex h-12 w-full items-center gap-3 rounded-[var(--radius-field)] border border-line bg-surface px-4 text-left text-sm text-muted-foreground shadow-sm transition-colors hover:border-line-strong hover:text-fg"
+          className="mt-3 flex h-12 w-full items-center gap-3 rounded-lg border border-border bg-card px-4 text-left text-sm text-muted-foreground shadow-sm transition-colors hover:border-input hover:text-foreground"
         >
           <Search className="size-4 shrink-0" aria-hidden="true" />
           Anime, kullanıcı veya gönderi ara
@@ -101,9 +101,9 @@ export function MegaMenu({ open, onOpenChange, onOpenSearch, canModerate }: Mega
               <SheetClose asChild>
                 <Link
                   href={shortcut.href}
-                  className="flex h-11 items-center gap-2.5 rounded-[var(--radius-field)] px-2.5 text-sm font-medium text-fg transition-colors hover:bg-surface-2"
+                  className="flex h-11 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
                 >
-                  <shortcut.icon className="size-[1.15rem] text-accent" aria-hidden="true" />
+                  <shortcut.icon className="size-[1.15rem] text-primary" aria-hidden="true" />
                   <span className="truncate">{shortcut.label}</span>
                 </Link>
               </SheetClose>
@@ -114,15 +114,15 @@ export function MegaMenu({ open, onOpenChange, onOpenSearch, canModerate }: Mega
         {MEGA_MENU_GROUPS.map((group) => (
           <section key={group.title} className="mt-6">
             <h3 className="px-1 text-xs font-semibold text-muted-foreground">{group.title}</h3>
-            <ul className="mt-2 overflow-hidden rounded-[var(--radius-field)] border border-line bg-surface">
+            <ul className="mt-2 overflow-hidden rounded-lg border border-border bg-card">
               {group.items.map((item, index) => {
                 const Icon = ICONS[item.href] ?? Sparkles;
                 return (
-                  <li key={item.href} className={index === 0 ? "" : "border-t border-line"}>
+                  <li key={item.href} className={index === 0 ? "" : "border-t border-border"}>
                     <SheetClose asChild>
                       <Link
                         href={item.href}
-                        className="flex h-11 items-center gap-3 px-3 text-sm font-medium transition-colors hover:bg-surface-2 active:bg-surface-2"
+                        className="flex h-11 items-center gap-3 px-3 text-sm font-medium transition-colors hover:bg-muted active:bg-muted"
                       >
                         <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                         {item.label}
@@ -139,7 +139,7 @@ export function MegaMenu({ open, onOpenChange, onOpenSearch, canModerate }: Mega
           <SheetClose asChild>
             <Link
               href="/ayarlar"
-              className="flex h-11 items-center gap-3 rounded-[var(--radius-field)] border border-line bg-surface px-3 text-sm font-medium transition-colors hover:bg-surface-2"
+              className="flex h-11 items-center gap-3 rounded-lg border border-border bg-card px-3 text-sm font-medium transition-colors hover:bg-muted"
             >
               <SlidersHorizontal className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               Görünüm ve ayarlar
@@ -150,7 +150,7 @@ export function MegaMenu({ open, onOpenChange, onOpenSearch, canModerate }: Mega
             <SheetClose asChild>
               <Link
                 href="/moderasyon"
-                className="flex h-11 items-center gap-3 rounded-[var(--radius-field)] border border-accent/30 bg-accent-soft px-3 text-sm font-semibold text-accent transition-colors hover:border-accent/60"
+                className="flex h-11 items-center gap-3 rounded-lg border border-primary/30 bg-accent-soft px-3 text-sm font-semibold text-primary transition-colors hover:border-primary/60"
               >
                 <Shield className="size-4 shrink-0" aria-hidden="true" />
                 Moderasyon paneli

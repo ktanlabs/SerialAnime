@@ -3,6 +3,8 @@ import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/core/cn";
 import { buttonVariants } from "@/components/ui/button";
+import { Badge as UiBadge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 /* ---------------------------------------------------------------------------
    Sayfa yapı taşları.
@@ -175,12 +177,12 @@ interface PanelProps extends ComponentProps<"div"> {
 
 export function Panel({ className, tone = "default", padded = true, ...rest }: PanelProps) {
   return (
-    <div
+    <Card
       className={cn(
-        "rounded-[var(--radius-card)] border",
-        tone === "default" && "border-line bg-surface",
-        tone === "sunken" && "border-line bg-surface-2/60",
-        tone === "accent" && "border-transparent bg-accent-soft",
+        "gap-0 py-0 ring-1",
+        tone === "default" && "bg-card ring-foreground/10",
+        tone === "sunken" && "bg-muted/50 ring-foreground/8",
+        tone === "accent" && "bg-primary text-accent-foreground ring-primary/20",
         padded && "p-4 sm:p-5",
         className,
       )}
@@ -194,14 +196,26 @@ interface SectionHeaderProps {
   eyebrow?: string;
   action?: ReactNode;
   className?: string;
+  tone?: SectionTone;
 }
 
-export function SectionHeader({ title, eyebrow, action, className }: SectionHeaderProps) {
+export function SectionHeader({ title, eyebrow, action, className, tone }: SectionHeaderProps) {
   return (
     <div className={cn("flex items-end justify-between gap-3", className)}>
       <div className="min-w-0">
-        {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
-        <h2 className="mt-0.5 text-base font-semibold sm:text-[1.05rem]">{title}</h2>
+        {eyebrow ? (
+          <p className="eyebrow flex items-center gap-1.5">
+            {tone ? (
+              <span
+                className="size-1.5 shrink-0 rounded-full"
+                style={{ backgroundColor: `var(--${tone})` }}
+                aria-hidden="true"
+              />
+            ) : null}
+            {eyebrow}
+          </p>
+        ) : null}
+        <h2 className="mt-0.5 text-[1.05rem] font-semibold tracking-[-0.02em] sm:text-lg">{title}</h2>
       </div>
       {action}
     </div>
@@ -250,11 +264,11 @@ export function EmptyState({ icon: Icon, title, description, action, className }
   return (
     <div
       className={cn(
-        "flex flex-col items-center gap-2 rounded-[var(--radius-card)] border border-dashed border-line px-5 py-12 text-center",
+        "flex flex-col items-center gap-2 rounded-xl border border-dashed border-border bg-card/60 px-5 py-12 text-center",
         className,
       )}
     >
-      <span className="grid size-11 place-items-center rounded-[var(--radius-field)] bg-surface-2 text-muted-foreground">
+      <span className="grid size-11 place-items-center rounded-lg bg-muted text-muted-foreground">
         <Icon className="size-[1.15rem]" aria-hidden="true" />
       </span>
       <p className="mt-1 text-sm font-semibold">{title}</p>
@@ -265,8 +279,8 @@ export function EmptyState({ icon: Icon, title, description, action, className }
 }
 
 const CALLOUT_TONES = {
-  info: "border-line bg-surface text-muted-foreground",
-  danger: "border-danger/35 bg-danger/10 text-danger",
+  info: "border-border bg-card text-muted-foreground",
+  danger: "border-destructive/35 bg-destructive/10 text-destructive",
   success: "border-success/35 bg-success/10 text-success",
 } as const;
 
@@ -283,7 +297,7 @@ export function Callout({ children, icon: Icon, tone = "info", className }: Call
     <div
       role={tone === "danger" ? "alert" : "status"}
       className={cn(
-        "flex items-start gap-2.5 rounded-[var(--radius-field)] border px-3.5 py-3 text-sm leading-relaxed",
+        "flex items-start gap-2.5 rounded-lg border px-3.5 py-3 text-sm leading-relaxed",
         CALLOUT_TONES[tone],
         className,
       )}
@@ -302,18 +316,16 @@ interface BadgeProps {
 
 export function Badge({ children, tone = "neutral", className }: BadgeProps) {
   return (
-    <span
+    <UiBadge
+      variant={tone === "accent" ? "default" : tone === "danger" ? "destructive" : "secondary"}
       className={cn(
-        "inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[0.7rem] font-medium",
-        tone === "neutral" && "bg-muted text-muted-foreground",
-        tone === "accent" && "bg-primary text-primary-foreground",
-        tone === "success" && "bg-success/15 text-success",
-        tone === "danger" && "bg-destructive/15 text-destructive",
+        "h-auto shrink-0 gap-1 rounded-md px-1.5 py-0.5 text-[0.68rem] font-medium",
+        tone === "success" && "text-success",
         className,
       )}
     >
       {children}
-    </span>
+    </UiBadge>
   );
 }
 
@@ -331,7 +343,7 @@ export function Avatar({ name, src, size = "md", className }: AvatarProps) {
   return (
     <span
       className={cn(
-        "relative grid shrink-0 place-items-center overflow-hidden rounded-full bg-surface-2 font-semibold text-muted-foreground ring-1 ring-line",
+        "relative grid shrink-0 place-items-center overflow-hidden rounded-full bg-muted font-semibold text-muted-foreground ring-1 ring-border",
         AVATAR_SIZES[size],
         className,
       )}
@@ -373,7 +385,7 @@ interface TabsNavProps {
  */
 export function TabsNav({ items, label }: TabsNavProps) {
   return (
-    <nav aria-label={label} className="rail -mx-3 gap-0 border-b border-line px-3 sm:-mx-5 sm:px-5">
+    <nav aria-label={label} className="rail -mx-3 gap-0 border-b border-border px-3 sm:-mx-5 sm:px-5">
       {items.map((item) => (
         <Link
           key={item.href}
@@ -381,12 +393,12 @@ export function TabsNav({ items, label }: TabsNavProps) {
           aria-current={item.active ? "page" : undefined}
           className={cn(
             "press relative flex h-11 shrink-0 items-center px-3 text-sm first:pl-0",
-            item.active ? "font-semibold text-fg" : "font-medium text-muted-foreground hover:text-fg",
+            item.active ? "font-semibold text-foreground" : "font-medium text-muted-foreground hover:text-foreground",
           )}
         >
           {item.label}
           {item.active ? (
-            <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-accent" aria-hidden="true" />
+            <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-primary" aria-hidden="true" />
           ) : null}
         </Link>
       ))}

@@ -39,12 +39,12 @@ export default function DmcaPage() {
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
         <Panel className="min-w-0">
-          <div className="flex items-start gap-3 border-b border-line pb-3.5">
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent" aria-hidden="true">
+          <div className="flex items-start gap-3 border-b border-border pb-3.5">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-primary" aria-hidden="true">
               <FileText className="size-4" />
             </span>
             <div className="min-w-0">
-              <h2 className="font-display text-lg font-bold tracking-tight">Bildirim formu</h2>
+              <h2 className="text-lg font-bold tracking-tight">Bildirim formu</h2>
               <p className="mt-0.5 text-sm text-muted-foreground">Formu eksiksiz doldur; talebin sıraya alınır.</p>
             </div>
           </div>
@@ -56,7 +56,7 @@ export default function DmcaPage() {
         <aside className="flex min-w-0 flex-col gap-2.5" aria-label="Telif bilgileri">
           {HELP_ITEMS.map((item) => (
             <Panel key={item.title} className="flex items-start gap-2.5">
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent" aria-hidden="true">
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-soft text-primary" aria-hidden="true">
                 <item.icon className="size-4" />
               </span>
               <div className="min-w-0">
@@ -70,7 +70,7 @@ export default function DmcaPage() {
             href="https://www.dmca.com/faq"
             target="_blank"
             rel="noreferrer noopener"
-            className="inline-flex items-center gap-1.5 px-1 text-sm font-semibold text-accent hover:underline"
+            className="inline-flex items-center gap-1.5 px-1 text-sm font-semibold text-primary hover:underline"
           >
             DMCA hakkında
             <ExternalLink className="size-3.5" aria-hidden="true" />
@@ -78,7 +78,7 @@ export default function DmcaPage() {
         </aside>
       </div>
 
-      <section aria-label="Telif hakkı metni" className="border-t border-line pt-5">
+      <section aria-label="Telif hakkı metni" className="border-t border-border pt-5">
         <LegalDocument doc={COPYRIGHT} currentHref="/dmca" hideHeader />
       </section>
     </div>

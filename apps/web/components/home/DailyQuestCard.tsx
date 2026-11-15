@@ -22,24 +22,24 @@ export async function DailyQuestCard({ userId }: { userId: string }) {
   return (
     <Link
       href="/gorevler"
-      className="group flex items-center gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-3.5 transition-colors hover:border-line-strong"
+      className="group flex items-center gap-3 rounded-xl border border-border bg-card p-3.5 transition-colors hover:border-input"
     >
-      <span className="grid size-10 shrink-0 place-items-center rounded-[var(--radius-field)] bg-accent-soft text-accent" aria-hidden="true">
+      <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-soft text-primary" aria-hidden="true">
         {allDone ? <Trophy className="size-5" /> : <Target className="size-5" />}
       </span>
 
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5 text-[0.72rem] font-semibold text-muted-foreground">
-          <Sparkles className="size-3 text-accent" aria-hidden="true" />
+          <Sparkles className="size-3 text-primary" aria-hidden="true" />
           {allDone ? "Günlük görevler tamam" : `Günün görevi · ${done}/${daily.length}`}
         </span>
         <span className="mt-0.5 block truncate text-sm font-semibold">
           {allDone ? "Yeni görevler yarın açılacak" : next.title}
         </span>
         <span className="mt-1.5 flex items-center gap-2">
-          <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2">
+          <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
             <span
-              className={allDone ? "block h-full rounded-full bg-success" : "block h-full rounded-full bg-accent"}
+              className={allDone ? "block h-full rounded-full bg-success" : "block h-full rounded-full bg-primary"}
               style={{ width: `${allDone ? 100 : percent}%` }}
             />
           </span>

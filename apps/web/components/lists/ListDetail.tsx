@@ -69,12 +69,12 @@ export function ListDetail({ listId, editable, initialItems }: ListDetailProps) 
         <ListAddAnime listId={listId} existingIds={items.map((item) => item.id)} onAdded={(item) => setItems((current) => [...current, item])} />
       ) : null}
       {error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       ) : null}
       {items.length === 0 ? (
-        <p className="rounded-card border border-dashed border-line bg-surface p-4 text-sm text-muted-foreground">Bu liste henüz boş.</p>
+        <p className="rounded-card border border-dashed border-border bg-card p-4 text-sm text-muted-foreground">Bu liste henüz boş.</p>
       ) : null}
       <ul className="flex flex-col gap-2">
         {items.map((item, index) => (

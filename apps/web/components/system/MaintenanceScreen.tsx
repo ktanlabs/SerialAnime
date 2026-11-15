@@ -16,16 +16,16 @@ export function MaintenanceScreen({ title = "Bakımdayız", message }: Maintenan
       aria-label="Bakım modu"
       className="mx-auto flex min-h-[70vh] w-full max-w-lg flex-col items-center justify-center gap-4 text-center"
     >
-      <span className="grid size-14 place-items-center rounded-2xl bg-accent-soft text-accent" aria-hidden="true">
+      <span className="grid size-14 place-items-center rounded-2xl bg-accent-soft text-primary" aria-hidden="true">
         <Wrench className="size-6" />
       </span>
-      <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
+      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
       <p className="max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
         {message?.trim() || "Kısa bir bakım çalışması yapıyoruz. Çok yakında yeniden buradayız."}
       </p>
       <Link
         href="/giris"
-        className="mt-1 inline-flex h-10 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm font-semibold text-fg transition-colors hover:border-accent/40 hover:text-accent"
+        className="mt-1 inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
       >
         <LogIn className="size-4" aria-hidden="true" />
         Yönetici girişi

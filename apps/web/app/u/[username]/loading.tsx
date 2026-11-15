@@ -12,13 +12,13 @@ export default function Loading() {
       <Skeleton className="h-3 w-56" />
       <div className="grid grid-cols-3 gap-2">
         {Array.from({ length: 3 }, (_, i) => (
-          <Skeleton key={i} className="h-16 rounded-[var(--radius-card)]" />
+          <Skeleton key={i} className="h-16 rounded-xl" />
         ))}
       </div>
       <Skeleton className="mt-2 h-5 w-28" />
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
         {Array.from({ length: 6 }, (_, i) => (
-          <Skeleton key={i} className="aspect-[2/3] rounded-[var(--radius-card)]" />
+          <Skeleton key={i} className="aspect-[2/3] rounded-xl" />
         ))}
       </div>
     </div>

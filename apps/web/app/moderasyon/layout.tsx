@@ -66,8 +66,8 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         title="Yönetim paneli"
         description="Topluluk, kullanıcılar ve katalog — her araç kendi iznine göre açılır."
         actions={
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-muted-foreground">
-            <BookOpenCheck className="size-3.5 text-accent" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground">
+            <BookOpenCheck className="size-3.5 text-primary" aria-hidden="true" />
             {user.username ?? user.name ?? "Yönetici"}
           </span>
         }

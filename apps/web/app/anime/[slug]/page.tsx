@@ -185,10 +185,10 @@ export default async function AnimePage({ params }: PageProps) {
 
       <article className="pb-14">
         {/* Künye: poster + başlık + tek birincil eylem. */}
-        <header className="border-b border-line bg-surface">
+        <header className="border-b border-border bg-card">
           <div className="mx-auto flex w-full max-w-[80rem] flex-col gap-5 px-4 py-5 sm:flex-row sm:gap-7 sm:py-8 lg:px-8">
             <div
-              className="relative aspect-[2/3] w-28 shrink-0 self-start overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface-2 sm:w-36 lg:w-40"
+              className="relative aspect-[2/3] w-28 shrink-0 self-start overflow-hidden rounded-xl border border-border bg-muted sm:w-36 lg:w-40"
               style={anime.coverColor ? { backgroundColor: anime.coverColor } : undefined}
             >
               {anime.coverUrl ? (
@@ -206,10 +206,10 @@ export default async function AnimePage({ params }: PageProps) {
 
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5 text-[0.7rem] font-medium text-muted-foreground">
-                {format ? <span className="rounded-[0.375rem] bg-surface-2 px-2 py-0.5">{format}</span> : null}
-                {status ? <span className="rounded-[0.375rem] bg-surface-2 px-2 py-0.5">{status}</span> : null}
+                {format ? <span className="rounded-[0.375rem] bg-muted px-2 py-0.5">{format}</span> : null}
+                {status ? <span className="rounded-[0.375rem] bg-muted px-2 py-0.5">{status}</span> : null}
                 {age ? (
-                  <span className="inline-flex items-center gap-1 rounded-[0.375rem] bg-surface-2 px-2 py-0.5">
+                  <span className="inline-flex items-center gap-1 rounded-[0.375rem] bg-muted px-2 py-0.5">
                     <ShieldAlert className="size-3" aria-hidden="true" />
                     {age}
                   </span>
@@ -227,7 +227,7 @@ export default async function AnimePage({ params }: PageProps) {
 
               <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground">
                 {score ? (
-                  <span className="inline-flex items-center gap-1 text-sm font-semibold text-fg">
+                  <span className="inline-flex items-center gap-1 text-sm font-semibold text-foreground">
                     <Star className="size-3.5 fill-current text-mikan" aria-hidden="true" />
                     {score}
                   </span>
@@ -241,7 +241,7 @@ export default async function AnimePage({ params }: PageProps) {
                   .filter((part): part is string => part !== null)
                   .map((part) => (
                     <span key={part} className="inline-flex items-center gap-2.5">
-                      <span className="size-1 rounded-full bg-line-strong" aria-hidden="true" />
+                      <span className="size-1 rounded-full bg-input" aria-hidden="true" />
                       {part}
                     </span>
                   ))}
@@ -256,7 +256,7 @@ export default async function AnimePage({ params }: PageProps) {
               <div className="mt-5 flex flex-wrap items-center gap-2">
                 <Link
                   href={`/anime/${anime.slug}/bolum/${watchTarget.episodeNumber}`}
-                  className="press inline-flex h-11 items-center gap-2 rounded-[var(--radius-field)] bg-accent px-5 text-sm font-semibold text-accent-fg hover:bg-accent-hover"
+                  className="press inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
                 >
                   <Play className="size-4 fill-current" aria-hidden="true" />
                   {isResume ? `${resumeAt.episodeNumber}. bölümden devam et` : `${watchTarget.episodeNumber}. bölümü izle`}
@@ -264,21 +264,21 @@ export default async function AnimePage({ params }: PageProps) {
                 {trailerId ? (
                   <a
                     href="#fragman"
-                    className="press inline-flex h-11 items-center gap-1 rounded-[var(--radius-field)] border border-line-strong px-4 text-sm font-medium text-fg hover:bg-surface-2"
+                    className="press inline-flex h-11 items-center gap-1 rounded-lg border border-input px-4 text-sm font-medium text-foreground hover:bg-muted"
                   >
                     Fragman
                     <ChevronRight className="size-4" aria-hidden="true" />
                   </a>
                 ) : null}
-                <div className="flex h-11 items-center rounded-[var(--radius-field)] border border-line pl-1 pr-1">
+                <div className="flex h-11 items-center rounded-lg border border-border pl-1 pr-1">
                   <AddToListButton animeId={anime.id} signedIn={sessionUser !== null} />
                 </div>
               </div>
 
               {progressPercent !== null ? (
                 <div className="mt-3 flex max-w-sm items-center gap-2 text-xs text-muted-foreground">
-                  <span className="block h-1 flex-1 overflow-hidden rounded-full bg-surface-3">
-                    <span className="block h-full rounded-full bg-accent" style={{ width: `${progressPercent}%` }} />
+                  <span className="block h-1 flex-1 overflow-hidden rounded-full bg-secondary">
+                    <span className="block h-full rounded-full bg-primary" style={{ width: `${progressPercent}%` }} />
                   </span>
                   %{progressPercent} izlendi
                   {resumeAt?.positionSec ? ` · ${formatWatchTime(resumeAt.positionSec)} kaldığın yer` : ""}
@@ -292,7 +292,7 @@ export default async function AnimePage({ params }: PageProps) {
             aria-label="Sayfa bölümleri"
             className="mx-auto w-full max-w-[80rem] px-4 lg:px-8"
           >
-            <div className="rail gap-0 border-t border-line">
+            <div className="rail gap-0 border-t border-border">
               {[
                 { href: "#bolumler", label: `Bölümler${episodeNumbers.length > 0 ? ` (${episodeNumbers.length})` : ""}` },
                 ...(cleanSynopsis ? [{ href: "#ozet", label: "Özet" }] : []),
@@ -304,8 +304,8 @@ export default async function AnimePage({ params }: PageProps) {
                   href={item.href}
                   className={
                     index === 0
-                      ? "flex h-11 shrink-0 items-center border-b-2 border-accent px-4 text-sm font-semibold text-fg first:pl-0"
-                      : "flex h-11 shrink-0 items-center border-b-2 border-transparent px-4 text-sm font-medium text-muted-foreground transition-colors hover:text-fg"
+                      ? "flex h-11 shrink-0 items-center border-b-2 border-primary px-4 text-sm font-semibold text-foreground first:pl-0"
+                      : "flex h-11 shrink-0 items-center border-b-2 border-transparent px-4 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
                   }
                 >
                   {item.label}
@@ -317,8 +317,8 @@ export default async function AnimePage({ params }: PageProps) {
 
         <div className="mx-auto w-full max-w-[80rem] px-4 lg:px-8">
           {anime.nextEpisode && anime.nextAiringAt ? (
-            <p className="mt-5 flex items-start gap-2.5 rounded-[var(--radius-card)] border border-accent/25 bg-accent-soft/60 px-3.5 py-3 text-sm">
-              <CalendarDays className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
+            <p className="mt-5 flex items-start gap-2.5 rounded-xl border border-primary/25 bg-accent-soft/60 px-3.5 py-3 text-sm">
+              <CalendarDays className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
               <span>
                 Sıradaki bölüm: <strong className="font-semibold">{anime.nextEpisode}. bölüm</strong> ·{" "}
                 <LocalTime iso={anime.nextAiringAt.toISOString()} mode="datetime" />
@@ -338,7 +338,7 @@ export default async function AnimePage({ params }: PageProps) {
                       <p className="line-clamp-4 text-[0.95rem] leading-relaxed text-muted-foreground text-pretty group-open:hidden">
                         {cleanSynopsis}
                       </p>
-                      <span className="mt-1.5 inline-flex items-center gap-1 text-sm font-semibold text-accent group-open:hidden">
+                      <span className="mt-1.5 inline-flex items-center gap-1 text-sm font-semibold text-primary group-open:hidden">
                         Devamını oku <ChevronRight className="size-3.5" aria-hidden="true" />
                       </span>
                     </summary>
@@ -350,7 +350,7 @@ export default async function AnimePage({ params }: PageProps) {
 
               {trailerId ? (
                 <Section id="fragman" title="Fragman" className="scroll-mt-[calc(var(--header-h)+1rem)]">
-                  <div className="overflow-hidden rounded-[var(--radius-card)] border border-line">
+                  <div className="overflow-hidden rounded-xl border border-border">
                     <TrailerFacade videoId={trailerId} title={anime.displayTitle} posterUrl={anime.bannerUrl ?? anime.coverUrl} />
                   </div>
                 </Section>
@@ -404,14 +404,14 @@ export default async function AnimePage({ params }: PageProps) {
                   </div>
                 ) : null}
                 {anime.genres.length > 0 ? (
-                  <div className="flex flex-col gap-2 border-t border-line pt-4">
+                  <div className="flex flex-col gap-2 border-t border-border pt-4">
                     <span className="text-muted-foreground">Türler</span>
                     <div className="flex flex-wrap gap-1.5">
                       {anime.genres.map((genre) => (
                         <Link
                           key={genre}
                           href={`/anime?tur=${encodeURIComponent(genre)}`}
-                          className="press rounded-[0.375rem] border border-line px-2 py-1 text-xs font-medium text-fg hover:border-accent hover:text-accent"
+                          className="press rounded-[0.375rem] border border-border px-2 py-1 text-xs font-medium text-foreground hover:border-primary hover:text-primary"
                         >
                           {labelOf(GENRE_LABELS, genre)}
                         </Link>

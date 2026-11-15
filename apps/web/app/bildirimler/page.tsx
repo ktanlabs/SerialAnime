@@ -43,9 +43,9 @@ const TYPES: Record<string, { icon: LucideIcon; tone: "accent" | "success" | "da
 };
 
 const TONE_STYLES = {
-  accent: "bg-accent-soft text-accent",
+  accent: "bg-accent-soft text-primary",
   success: "bg-success/15 text-success",
-  danger: "bg-danger/12 text-danger",
+  danger: "bg-destructive/12 text-destructive",
 } as const;
 
 const FILTERS = [
@@ -158,8 +158,8 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
                     href={item.id === "all" ? "/bildirimler" : `/bildirimler?tur=${item.id}`}
                     aria-current={selected ? "page" : undefined}
                     className={cn(
-                      "press flex h-9 shrink-0 items-center gap-1.5 rounded-[var(--radius-field)] px-3.5 text-sm font-medium",
-                      selected ? "border-fg bg-fg text-bg" : "border border-line bg-surface text-muted-foreground hover:border-line-strong hover:text-fg",
+                      "press flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-sm font-medium",
+                      selected ? "border-fg bg-fg text-bg" : "border border-border bg-card text-muted-foreground hover:border-input hover:text-foreground",
                     )}
                   >
                     <Icon className="size-3.5" aria-hidden="true" />
@@ -171,7 +171,7 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
             </div>
 
             {unread > 0 ? (
-              <p className="flex items-center gap-2 rounded-[var(--radius-field)] border border-accent/30 bg-accent-soft px-3.5 py-2.5 text-sm text-accent">
+              <p className="flex items-center gap-2 rounded-lg border border-primary/30 bg-accent-soft px-3.5 py-2.5 text-sm text-primary">
                 <BellRing className="size-4 shrink-0" aria-hidden="true" />
                 <span className="font-semibold">{unread} yeni bildirim</span>
                 <span className="text-xs opacity-80">bu sayfayı açınca okundu sayıldı.</span>
@@ -179,7 +179,7 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
             ) : null}
 
             {filtered.length === 0 ? (
-              <p className="rounded-[var(--radius-card)] border border-dashed border-line px-4 py-8 text-center text-sm text-muted-foreground">
+              <p className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
                 Bu türde bildirim yok.
               </p>
             ) : null}
@@ -190,7 +190,7 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
                   <h2 className="text-sm font-semibold">{day.label}</h2>
                   <p className="text-xs tabular-nums text-muted-foreground">{day.items.length} bildirim</p>
                 </div>
-                <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface">
+                <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
                   {day.items.map((group) => {
                     const meta = TYPES[group.type] ?? { icon: Bell, tone: "accent" as const };
                     const Icon = meta.icon;
@@ -201,12 +201,12 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
                         <Link
                           href={hrefFor(group)}
                           className={cn(
-                            "flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-surface-2/70",
+                            "flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-muted/70",
                             !group.read && "bg-accent-soft/40",
                           )}
                         >
                           <span className="relative shrink-0" aria-hidden="true">
-                            <span className="grid size-10 place-items-center rounded-[var(--radius-field)] bg-surface-2 text-sm font-semibold text-fg">
+                            <span className="grid size-10 place-items-center rounded-lg bg-muted text-sm font-semibold text-foreground">
                               {initial}
                             </span>
                             <span
@@ -229,7 +229,7 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
                           </span>
 
                           {!group.read ? (
-                            <span className="mt-2 size-2 shrink-0 rounded-full bg-accent" aria-label="Okunmadı" />
+                            <span className="mt-2 size-2 shrink-0 rounded-full bg-primary" aria-label="Okunmadı" />
                           ) : null}
                         </Link>
                       </li>
@@ -253,15 +253,15 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
 
             <Panel className="flex flex-col gap-2">
               <SectionHeader title="Topluluk" eyebrow="Keşfet" />
-              <Link href="/topluluk" className="text-sm font-semibold text-accent hover:underline">
+              <Link href="/topluluk" className="text-sm font-semibold text-primary hover:underline">
                 Akışa git
               </Link>
-              <Link href="/takvim" className="text-sm font-semibold text-accent hover:underline">
+              <Link href="/takvim" className="text-sm font-semibold text-primary hover:underline">
                 Yayın takvimi
               </Link>
               <Link
                 href={`/u/${user.username ?? user.id}`}
-                className="text-sm font-semibold text-accent hover:underline"
+                className="text-sm font-semibold text-primary hover:underline"
               >
                 Herkese açık profilim
               </Link>

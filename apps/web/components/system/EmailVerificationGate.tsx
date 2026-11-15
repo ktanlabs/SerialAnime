@@ -29,16 +29,16 @@ export function EmailVerificationGate({ email }: { email: string | null }) {
       open={open}
       onOpenChange={setOpen}
       title="E-postanı doğrula"
-      contentClassName="sheet-up safe-bottom inset-x-0 bottom-0 mx-auto flex max-w-md flex-col gap-4 rounded-t-sheet border border-line bg-surface p-6 text-fg shadow-float sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[26rem] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[var(--radius-card)]"
+      contentClassName="sheet-up safe-bottom inset-x-0 bottom-0 mx-auto flex max-w-md flex-col gap-4 rounded-t-sheet border border-border bg-card p-6 text-foreground shadow-float sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[26rem] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl"
     >
       <div className="flex items-start gap-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent-soft text-accent" aria-hidden="true">
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent-soft text-primary" aria-hidden="true">
           <MailCheck className="size-5" />
         </span>
         <div className="min-w-0">
-          <p className="font-display text-lg font-bold">E-posta adresini doğrula</p>
+          <p className="text-lg font-bold">E-posta adresini doğrula</p>
           <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-            {email ? <span className="font-semibold text-fg">{email}</span> : "Kayıtlı adresin"} henüz doğrulanmadı.
+            {email ? <span className="font-semibold text-foreground">{email}</span> : "Kayıtlı adresin"} henüz doğrulanmadı.
             Doğrulama, hesabını ve bildirimlerini güvende tutar.
           </p>
         </div>
@@ -50,7 +50,7 @@ export function EmailVerificationGate({ email }: { email: string | null }) {
         </p>
       ) : null}
       {state === "error" ? (
-        <p role="alert" className="rounded-xl bg-danger/10 p-3 text-sm text-danger">
+        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">
           Bağlantı gönderilemedi. Biraz sonra tekrar dene.
         </p>
       ) : null}
@@ -60,7 +60,7 @@ export function EmailVerificationGate({ email }: { email: string | null }) {
           type="button"
           onClick={() => void resend()}
           disabled={!email || state === "sending"}
-          className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-fg disabled:opacity-50"
+          className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"
         >
           <Send className="size-4" aria-hidden="true" />
           {state === "sending" ? "Gönderiliyor…" : "Doğrulama bağlantısı gönder"}
@@ -68,7 +68,7 @@ export function EmailVerificationGate({ email }: { email: string | null }) {
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="h-11 flex-1 rounded-full border border-line bg-surface-2 px-4 text-sm font-semibold text-fg"
+          className="h-11 flex-1 rounded-lg border border-border bg-muted px-4 text-sm font-semibold text-foreground"
         >
           Daha sonra
         </button>

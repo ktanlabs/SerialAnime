@@ -55,7 +55,7 @@ export function EmailChange() {
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-2">
       {currentEmail ? (
         <p className="text-sm text-muted-foreground">
-          Şu anki adres: <span className="font-semibold text-fg">{currentEmail}</span>
+          Şu anki adres: <span className="font-semibold text-foreground">{currentEmail}</span>
         </p>
       ) : null}
       <TextField

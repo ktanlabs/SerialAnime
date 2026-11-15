@@ -48,7 +48,7 @@ export function EpisodePlayer({
 
   return (
     <div className="flex flex-col">
-      <div className="-mx-3 overflow-hidden border-y border-line bg-black sm:mx-0 sm:rounded-[var(--radius-card)] sm:border">
+      <div className="-mx-3 overflow-hidden border-y border-border bg-black sm:mx-0 sm:rounded-xl sm:border">
         <AnimePlayer
           key={`${animeId}-${episodeNumber}`}
           animeId={animeId}
@@ -63,7 +63,7 @@ export function EpisodePlayer({
       </div>
 
       {healthy.length > 0 ? (
-        <section aria-label="Video kaynakları" className="mt-3 rounded-[var(--radius-card)] border border-line bg-surface">
+        <section aria-label="Video kaynakları" className="mt-3 rounded-xl border border-border bg-card">
           <button
             type="button"
             onClick={() => setOpen((current) => !current)}
@@ -81,7 +81,7 @@ export function EpisodePlayer({
                 {healthy.length} sunucu · biri açılmazsa otomatik geçilir
               </span>
             </span>
-            <span className="shrink-0 text-xs font-medium text-accent">{open ? "Kapat" : "Değiştir"}</span>
+            <span className="shrink-0 text-xs font-medium text-primary">{open ? "Kapat" : "Değiştir"}</span>
             <ChevronDown
               className={cn("size-4 shrink-0 text-muted-foreground transition-transform duration-200", open && "rotate-180")}
               aria-hidden="true"
@@ -89,7 +89,7 @@ export function EpisodePlayer({
           </button>
 
           {open ? (
-            <div id="kaynak-listesi" className="rise-in border-t border-line p-2.5">
+            <div id="kaynak-listesi" className="rise-in border-t border-border p-2.5">
               <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
                 {healthy.map((source) => (
                   <button
@@ -98,10 +98,10 @@ export function EpisodePlayer({
                     onClick={() => select(source.index)}
                     aria-pressed={source.active}
                     className={cn(
-                      "press flex items-center gap-2 rounded-[var(--radius-field)] border px-3 py-2.5 text-left",
+                      "press flex items-center gap-2 rounded-lg border px-3 py-2.5 text-left",
                       source.active
-                        ? "border-accent bg-accent-soft text-fg"
-                        : "border-line bg-surface text-muted-foreground hover:border-line-strong hover:text-fg",
+                        ? "border-primary bg-accent-soft text-foreground"
+                        : "border-border bg-card text-muted-foreground hover:border-input hover:text-foreground",
                     )}
                   >
                     <span className="flex min-w-0 flex-1 flex-col">
@@ -111,7 +111,7 @@ export function EpisodePlayer({
                         {source.active ? "Oynatılıyor" : "Bu kaynağa geç"}
                       </span>
                     </span>
-                    {source.active ? <Check className="size-4 shrink-0 text-accent" aria-hidden="true" /> : null}
+                    {source.active ? <Check className="size-4 shrink-0 text-primary" aria-hidden="true" /> : null}
                   </button>
                 ))}
               </div>

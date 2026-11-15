@@ -13,12 +13,12 @@ export function UpcomingTimeline({ entries }: { entries: readonly AiringEntry[] 
     <section aria-label="Önümüzdeki 24 saatte yayınlanacak bölümler">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <h2 className="font-display text-xl font-bold tracking-tight sm:text-[1.4rem]">Sıradaki bölümler</h2>
+          <h2 className="text-xl font-bold tracking-tight sm:text-[1.4rem]">Sıradaki bölümler</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">Önümüzdeki 24 saat · saatler sana göre</p>
         </div>
         <Link
           href="/takvim"
-          className="inline-flex shrink-0 items-center gap-1 rounded-full px-1 text-sm font-semibold text-accent"
+          className="inline-flex shrink-0 items-center gap-1 rounded-full px-1 text-sm font-semibold text-primary"
         >
           Takvim
           <ArrowRight className="size-4" aria-hidden="true" />
@@ -26,36 +26,36 @@ export function UpcomingTimeline({ entries }: { entries: readonly AiringEntry[] 
       </div>
 
       {entries.length === 0 ? (
-        <div className="mt-3 flex items-center gap-3 rounded-[var(--radius-card)] border border-dashed border-line bg-surface/60 p-4 text-sm text-muted-foreground">
+        <div className="mt-3 flex items-center gap-3 rounded-xl border border-dashed border-border bg-card/60 p-4 text-sm text-muted-foreground">
           <CalendarOff className="size-4 shrink-0" aria-hidden="true" />
           Bugün kayıtlı yayın yok. Katalogda yayın tarihi girildikçe burası dolar.
         </div>
       ) : (
-        <ol className="mt-3 overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-sm">
+        <ol className="mt-3 overflow-hidden rounded-xl border border-border bg-card shadow-sm">
           {entries.map((entry, index) => (
-            <li key={`${entry.animeId}-${entry.episode}`} className={index === 0 ? "" : "border-t border-line"}>
+            <li key={`${entry.animeId}-${entry.episode}`} className={index === 0 ? "" : "border-t border-border"}>
               <Link
                 href={`/anime/${entry.slug}`}
-                className="group grid grid-cols-[3.4rem_minmax(0,1fr)] items-center gap-3 px-3 py-2.5 transition-colors hover:bg-surface-2/60 sm:grid-cols-[4rem_minmax(0,1fr)] sm:gap-4 sm:px-4"
+                className="group grid grid-cols-[3.4rem_minmax(0,1fr)] items-center gap-3 px-3 py-2.5 transition-colors hover:bg-muted/60 sm:grid-cols-[4rem_minmax(0,1fr)] sm:gap-4 sm:px-4"
               >
-                <span className="font-display text-base font-bold tabular-nums text-accent sm:text-lg">
+                <span className="text-base font-bold tabular-nums text-primary sm:text-lg">
                   <LocalTime iso={entry.airingAt} />
                 </span>
 
                 <span className="flex min-w-0 items-center gap-3">
-                  <span className="relative h-14 w-10 shrink-0 overflow-hidden rounded-[calc(var(--radius-card)-0.6rem)] bg-surface-2 ring-1 ring-line">
+                  <span className="relative h-14 w-10 shrink-0 overflow-hidden rounded-[calc(var(--radius-card)-0.6rem)] bg-muted ring-1 ring-border">
                     {entry.coverUrl ? (
                       <Image src={entry.coverUrl} alt="" fill unoptimized sizes="40px" className="object-cover" />
                     ) : null}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="line-clamp-1 text-sm font-semibold group-hover:text-accent sm:line-clamp-2">
+                    <span className="line-clamp-1 text-sm font-semibold group-hover:text-primary sm:line-clamp-2">
                       {entry.title}
                     </span>
                     <span className="mt-0.5 block text-xs text-muted-foreground">{entry.episode}. bölüm</span>
                   </span>
                   <ArrowRight
-                    className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
+                    className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
                     aria-hidden="true"
                   />
                 </span>

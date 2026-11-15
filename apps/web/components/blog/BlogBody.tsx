@@ -12,11 +12,11 @@ function Inlines({ inlines }: { inlines: Inline[] }) {
             return <em key={index}>{item.text}</em>;
           case "link":
             return item.href.startsWith("/") ? (
-              <Link key={index} href={item.href} className="font-semibold text-accent underline">
+              <Link key={index} href={item.href} className="font-semibold text-primary underline">
                 {item.text}
               </Link>
             ) : (
-              <a key={index} href={item.href} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent underline">
+              <a key={index} href={item.href} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline">
                 {item.text}
               </a>
             );
@@ -37,11 +37,11 @@ export function BlogBody({ source }: { source: string }) {
         switch (block.type) {
           case "heading":
             return block.level === 2 ? (
-              <h2 key={index} className="mt-4 font-display text-2xl font-bold tracking-tight">
+              <h2 key={index} className="mt-4 text-2xl font-bold tracking-tight">
                 <Inlines inlines={block.inlines} />
               </h2>
             ) : (
-              <h3 key={index} className="mt-2 font-display text-xl font-semibold">
+              <h3 key={index} className="mt-2 text-xl font-semibold">
                 <Inlines inlines={block.inlines} />
               </h3>
             );
@@ -57,7 +57,7 @@ export function BlogBody({ source }: { source: string }) {
             );
           case "quote":
             return (
-              <blockquote key={index} className="border-l-4 border-accent pl-4 text-muted-foreground">
+              <blockquote key={index} className="border-l-4 border-primary pl-4 text-muted-foreground">
                 <Inlines inlines={block.inlines} />
               </blockquote>
             );

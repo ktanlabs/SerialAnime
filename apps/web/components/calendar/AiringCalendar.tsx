@@ -38,7 +38,7 @@ export function AiringCalendar({ entries, nowIso }: AiringCalendarProps) {
   }, [isClient, entries, nowIso]);
 
   if (!model) {
-    return <div className="h-64 skeleton rounded-[var(--radius-card)]" role="status" aria-label="Takvim hazırlanıyor" />;
+    return <div className="h-64 skeleton rounded-xl" role="status" aria-label="Takvim hazırlanıyor" />;
   }
 
   const [todayKey, tomorrowKey] = [model.dayKeys[0] as string, model.dayKeys[1] as string];
@@ -64,22 +64,22 @@ export function AiringCalendar({ entries, nowIso }: AiringCalendarProps) {
               aria-selected={active}
               onClick={() => setSelected(key)}
               className={cn(
-                "press flex min-w-[4.5rem] shrink-0 snap-start flex-col items-center gap-0.5 rounded-[var(--radius-field)] border px-2 py-2.5 sm:min-w-0",
+                "press flex min-w-[4.5rem] shrink-0 snap-start flex-col items-center gap-0.5 rounded-lg border px-2 py-2.5 sm:min-w-0",
                 active
-                  ? "border-accent bg-accent-soft text-fg"
-                  : "border-line bg-surface text-muted-foreground hover:border-line-strong hover:text-fg",
+                  ? "border-primary bg-accent-soft text-foreground"
+                  : "border-border bg-card text-muted-foreground hover:border-input hover:text-foreground",
               )}
             >
-              <span className={cn("text-[0.7rem] font-medium capitalize", active && "text-accent")}>{label.top}</span>
+              <span className={cn("text-[0.7rem] font-medium capitalize", active && "text-primary")}>{label.top}</span>
               <span className="text-sm font-semibold tabular-nums">{label.bottom}</span>
               <span
                 className={cn(
                   "mt-1 flex items-center gap-1 text-[0.65rem] tabular-nums",
-                  count > 0 ? (active ? "text-accent" : "text-fg") : "text-muted-foreground/60",
+                  count > 0 ? (active ? "text-primary" : "text-foreground") : "text-muted-foreground/60",
                 )}
               >
                 <span
-                  className={cn("size-1 rounded-full", count > 0 ? "bg-current" : "bg-line-strong")}
+                  className={cn("size-1 rounded-full", count > 0 ? "bg-current" : "bg-input")}
                   aria-hidden="true"
                 />
                 {count}

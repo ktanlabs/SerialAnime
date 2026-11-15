@@ -93,12 +93,12 @@ export function QuestCelebration() {
       aria-live="polite"
       className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px)+0.75rem)] z-50 flex justify-center px-4 md:bottom-6"
     >
-      <div className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-2xl border border-accent/40 bg-surface p-3.5 shadow-float">
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft text-accent" aria-hidden="true">
+      <div className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-2xl border border-primary/40 bg-card p-3.5 shadow-float">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft text-primary" aria-hidden="true">
           <Trophy className="size-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1.5 text-[0.7rem] font-bold uppercase tracking-wide text-accent">
+          <p className="flex items-center gap-1.5 text-[0.7rem] font-bold uppercase tracking-wide text-primary">
             <Sparkles className="size-3" aria-hidden="true" />
             Görev tamamlandı
           </p>
@@ -111,7 +111,7 @@ export function QuestCelebration() {
           type="button"
           onClick={() => setQueue((current) => current.slice(1))}
           aria-label="Kutlamayı kapat"
-          className="grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-surface-2 hover:text-fg"
+          className="grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           <X className="size-4" aria-hidden="true" />
         </button>

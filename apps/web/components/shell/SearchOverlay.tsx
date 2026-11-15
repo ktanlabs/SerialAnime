@@ -77,7 +77,7 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
       onOpenChange={onOpenChange}
       title="Ara"
       hideTitle
-      contentClassName="fade-scale safe-top safe-bottom inset-0 flex flex-col bg-bg text-fg"
+      contentClassName="fade-scale safe-top safe-bottom inset-0 flex flex-col bg-bg text-foreground"
     >
       <div className="flex items-center gap-2 px-4 py-2">
         <label className="relative flex-1">
@@ -97,10 +97,10 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Anime, kullanıcı, gönderi veya liste"
-            className="h-12 w-full rounded-full border border-line bg-surface pl-12 pr-4 text-fg outline-none placeholder:text-muted-foreground focus:border-accent"
+            className="h-12 w-full rounded-lg border border-border bg-card pl-12 pr-4 text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
           />
         </label>
-        <SheetClose className="h-11 shrink-0 rounded-full px-3 text-sm font-semibold text-accent">Vazgeç</SheetClose>
+        <SheetClose className="h-11 shrink-0 rounded-lg px-3 text-sm font-semibold text-primary">Vazgeç</SheetClose>
       </div>
 
       <div role="tablist" aria-label="Arama türü" className="flex gap-2 overflow-x-auto px-4 pb-3">
@@ -112,8 +112,8 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
             aria-selected={tab === name}
             onClick={() => setTab(name)}
             className={cn(
-              "h-9 shrink-0 rounded-full px-4 text-sm font-medium transition-colors",
-              tab === name ? "bg-accent text-accent-fg" : "bg-surface-2 text-muted-foreground",
+              "h-9 shrink-0 rounded-lg px-4 text-sm font-medium transition-colors",
+              tab === name ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
             )}
           >
             {name}
@@ -127,7 +127,7 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
         ) : current === null ? (
           <p className="px-2 py-10 text-center text-sm text-muted-foreground">Aranıyor…</p>
         ) : current.items === null ? (
-          <p className="px-2 py-10 text-center text-sm text-danger">Arama şu an yapılamıyor. Biraz sonra tekrar dene.</p>
+          <p className="px-2 py-10 text-center text-sm text-destructive">Arama şu an yapılamıyor. Biraz sonra tekrar dene.</p>
         ) : current.items.length === 0 ? (
           <p className="px-2 py-10 text-center text-sm text-muted-foreground">&ldquo;{trimmed}&rdquo; için sonuç bulunamadı.</p>
         ) : (
@@ -150,8 +150,8 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
 function HitRow({ hit }: { hit: SearchHit }) {
   if (hit.kind === "anime") {
     return (
-      <Link href={`/anime/${hit.anime.slug}`} className="flex items-center gap-3 rounded-xl p-2 hover:bg-surface-2">
-        <span className="relative h-16 w-11 shrink-0 overflow-hidden rounded-lg bg-surface-2">
+      <Link href={`/anime/${hit.anime.slug}`} className="flex items-center gap-3 rounded-xl p-2 hover:bg-muted">
+        <span className="relative h-16 w-11 shrink-0 overflow-hidden rounded-lg bg-muted">
           {hit.anime.coverUrl ? (
             <Image src={hit.anime.coverUrl} alt="" fill unoptimized sizes="44px" className="object-cover" />
           ) : null}
@@ -168,8 +168,8 @@ function HitRow({ hit }: { hit: SearchHit }) {
 
   if (hit.kind === "user") {
     return (
-      <Link href={`/u/${hit.username}`} className="flex items-center gap-3 rounded-xl p-2 hover:bg-surface-2">
-        <span className="relative size-11 shrink-0 overflow-hidden rounded-full bg-surface-2">
+      <Link href={`/u/${hit.username}`} className="flex items-center gap-3 rounded-xl p-2 hover:bg-muted">
+        <span className="relative size-11 shrink-0 overflow-hidden rounded-full bg-muted">
           {hit.image ? <Image src={hit.image} alt="" fill unoptimized sizes="44px" className="object-cover" /> : null}
         </span>
         <span className="min-w-0">
@@ -182,7 +182,7 @@ function HitRow({ hit }: { hit: SearchHit }) {
 
   if (hit.kind === "post") {
     return (
-      <Link href={`/topluluk/gonderi/${hit.id}`} className="block rounded-xl p-2 hover:bg-surface-2">
+      <Link href={`/topluluk/gonderi/${hit.id}`} className="block rounded-xl p-2 hover:bg-muted">
         <span className="text-sm text-muted-foreground">
           @{hit.authorUsername ?? "kullanıcı"} · {relativeTimeTr(hit.createdAt)}
         </span>
@@ -192,7 +192,7 @@ function HitRow({ hit }: { hit: SearchHit }) {
   }
 
   return (
-    <Link href={`/liste/${hit.slug}`} className="block rounded-xl p-2 hover:bg-surface-2">
+    <Link href={`/liste/${hit.slug}`} className="block rounded-xl p-2 hover:bg-muted">
       <span className="block font-semibold">{hit.name}</span>
       <span className="text-sm text-muted-foreground">
         @{hit.ownerUsername ?? "kullanıcı"} · {hit.itemCount} anime

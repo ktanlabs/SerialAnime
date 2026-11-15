@@ -139,7 +139,7 @@ export function BrandLockup({
     <span className={cn("flex items-center gap-2.5", className)}>
       <BrandMark className={compact ? "size-9" : "size-10"} />
       <span className={cn("min-w-0 flex-col leading-none", compact ? "hidden min-[380px]:flex" : "flex")}>
-        <span className="font-display text-[1.15rem] font-extrabold tracking-[-0.03em] text-fg">
+        <span className="text-[1.15rem] font-extrabold tracking-[-0.03em] text-foreground">
           Serial<span className="text-sakura">Anime</span>
         </span>
         {!compact ? (

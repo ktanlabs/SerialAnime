@@ -43,7 +43,7 @@ function Segment<T extends string>({
   label: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex gap-1 rounded-full border border-line bg-surface p-1">
+    <div role="radiogroup" aria-label={label} className="flex gap-1 rounded-full border border-border bg-card p-1">
       {options.map((option) => (
         <button
           key={option.id}
@@ -52,8 +52,8 @@ function Segment<T extends string>({
           aria-checked={value === option.id}
           onClick={() => onChange(option.id)}
           className={cn(
-            "h-9 flex-1 rounded-full px-3 text-sm font-semibold transition-colors",
-            value === option.id ? "bg-accent-soft text-accent" : "text-muted-foreground hover:text-fg",
+            "h-9 flex-1 rounded-lg px-3 text-sm font-semibold transition-colors",
+            value === option.id ? "bg-accent-soft text-primary" : "text-muted-foreground hover:text-foreground",
           )}
         >
           {option.label}
@@ -97,17 +97,17 @@ export function AppearanceSettings() {
                 aria-checked={active}
                 onClick={() => setTheme(choice)}
                 className={cn(
-                  "group relative overflow-hidden rounded-[var(--radius-field)] border p-2 text-left transition-colors",
-                  active ? "border-accent bg-accent-soft" : "border-line bg-surface hover:border-line-strong",
+                  "group relative overflow-hidden rounded-lg border p-2 text-left transition-colors",
+                  active ? "border-primary bg-accent-soft" : "border-border bg-card hover:border-input",
                 )}
               >
-                <span className="flex h-10 gap-1 overflow-hidden rounded-md border border-line" aria-hidden="true">
+                <span className="flex h-10 gap-1 overflow-hidden rounded-md border border-border" aria-hidden="true">
                   <span className="flex-1" style={{ background: meta.swatches[0] }} />
                   <span className="flex-1" style={{ background: meta.swatches[1] }} />
                 </span>
                 <span className="mt-1.5 flex items-center justify-between">
                   <span className="text-xs font-bold">{meta.label}</span>
-                  {active ? <Check className="size-3.5 text-accent" aria-hidden="true" /> : null}
+                  {active ? <Check className="size-3.5 text-primary" aria-hidden="true" /> : null}
                 </span>
                 <span className="block text-[0.65rem] text-muted-foreground">{meta.hint}</span>
               </button>
@@ -121,7 +121,7 @@ export function AppearanceSettings() {
         <div className="flex items-center justify-between">
           <h3 className={FIELD_LABEL}>Vurgu rengi</h3>
           <span
-            className="size-5 rounded-full ring-2 ring-line"
+            className="size-5 rounded-full ring-2 ring-border"
             style={{ background: `oklch(var(--accent-l) var(--accent-c) ${activeHue})` }}
             aria-hidden="true"
           />
@@ -203,7 +203,7 @@ export function AppearanceSettings() {
       </div>
 
       {/* Anahtarlar */}
-      <div className="flex flex-col divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface">
+      <div className="flex flex-col divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
         <div className="flex items-center gap-4 px-3.5 py-3">
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold">Arka plan parıltısı</span>
@@ -238,7 +238,7 @@ export function AppearanceSettings() {
             onClick={() => {
               applyAppearance(DEFAULT_APPEARANCE);
             }}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-xs font-semibold text-muted-foreground transition-colors hover:text-fg"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
           >
             <RotateCcw className="size-3.5" aria-hidden="true" />
             Sıfırla

@@ -60,8 +60,8 @@ async function MyLists({ userId }: { userId: string }) {
     <ul className="hairline-grid sm:grid-cols-2">
       {lists.slice(0, 4).map((list) => (
         <li key={list.id}>
-          <Link href={`/liste/${buildIdSlug(list.name, list.id)}`} className="press group flex h-full items-center gap-3 p-3.5 hover:bg-surface-2/60">
-            <span className="grid size-9 shrink-0 place-items-center rounded-[var(--radius-field)] bg-accent-soft text-accent" aria-hidden="true">
+          <Link href={`/liste/${buildIdSlug(list.name, list.id)}`} className="press group flex h-full items-center gap-3 p-3.5 hover:bg-muted/60">
+            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-primary" aria-hidden="true">
               <ListVideo className="size-4" />
             </span>
             <span className="min-w-0 flex-1">
@@ -180,7 +180,7 @@ export default async function ProfilePage() {
               <div className="flex flex-col gap-3 p-4">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs text-muted-foreground">Seviye</p>
-                  <Link href="/gorevler" className="press text-xs font-semibold text-accent hover:underline">
+                  <Link href="/gorevler" className="press text-xs font-semibold text-primary hover:underline">
                     Görevler
                   </Link>
                 </div>
@@ -191,7 +191,7 @@ export default async function ProfilePage() {
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs text-muted-foreground">{wrapped.isOpen ? monthLabelTr(wrapped.periodKey) : "Aylık özet"}</p>
                   {wrapped.isOpen ? (
-                    <Link href="/wrapped" className="press text-xs font-semibold text-accent hover:underline">
+                    <Link href="/wrapped" className="press text-xs font-semibold text-primary hover:underline">
                       Aç
                     </Link>
                   ) : null}
@@ -217,7 +217,7 @@ export default async function ProfilePage() {
               title="Listelerim"
               eyebrow="Kütüphane"
               action={
-                <Link href="/listelerim" className="press text-sm font-medium text-accent hover:underline">
+                <Link href="/listelerim" className="press text-sm font-medium text-primary hover:underline">
                   Tümü
                 </Link>
               }
@@ -239,8 +239,8 @@ export default async function ProfilePage() {
           <ul className="hairline-grid grid-cols-2 lg:grid-cols-1">
             {(user ? SHORTCUTS : SHORTCUTS.filter((item) => !item.requiresAuth)).map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="press group flex h-full items-center gap-3 p-3 hover:bg-surface-2/60">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-[var(--radius-field)] bg-surface-2 text-muted-foreground" aria-hidden="true">
+                <Link href={item.href} className="press group flex h-full items-center gap-3 p-3 hover:bg-muted/60">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground" aria-hidden="true">
                     <item.icon className="size-4" />
                   </span>
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">{item.label}</span>
@@ -254,7 +254,7 @@ export default async function ProfilePage() {
           </ul>
 
           {user ? (
-            <div className="border-t border-line pt-4">
+            <div className="border-t border-border pt-4">
               <p className="eyebrow mb-2">Oturum</p>
               <AccountCard email={profileRows[0]?.email ?? ""} />
             </div>

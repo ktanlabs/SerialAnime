@@ -12,7 +12,7 @@ interface SocialAuthProps {
 }
 
 const buttonClass =
-  "flex h-12 w-full items-center justify-center gap-2 rounded-full border border-line bg-surface font-semibold shadow-sm transition-colors hover:border-line-strong hover:bg-surface-2 disabled:opacity-60";
+  "flex h-12 w-full items-center justify-center gap-2 rounded-lg border border-border bg-card font-semibold shadow-sm transition-colors hover:border-input hover:bg-muted disabled:opacity-60";
 
 function GoogleMark() {
   return (
@@ -93,7 +93,7 @@ export function SocialAuth({ googleEnabled, mode }: SocialAuthProps) {
         </button>
       ) : null}
       {error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       ) : null}

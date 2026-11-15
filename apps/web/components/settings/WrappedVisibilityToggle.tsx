@@ -33,7 +33,7 @@ export function WrappedVisibilityToggle({ initialPublic }: { initialPublic: bool
         <Switch checked={isPublic} onChange={(next) => void toggle(next)} label="Wrapped görünürlüğü" />
       </div>
       {error ? (
-        <p role="alert" className="mt-1 text-sm text-danger">
+        <p role="alert" className="mt-1 text-sm text-destructive">
           {error}
         </p>
       ) : null}

@@ -37,10 +37,10 @@ export function TrailerFacade({ videoId, title, posterUrl }: TrailerFacadeProps)
       type="button"
       onClick={() => setActive(true)}
       aria-label={`${title} fragmanını oynat`}
-      className="relative grid aspect-video w-full place-items-center overflow-hidden rounded-card bg-surface-2"
+      className="relative grid aspect-video w-full place-items-center overflow-hidden rounded-card bg-muted"
     >
       {posterUrl ? <Image src={posterUrl} alt="" fill unoptimized sizes="100vw" className="object-cover opacity-80" /> : null}
-      <span className="relative grid size-16 place-items-center rounded-full bg-accent text-accent-fg shadow-lg">
+      <span className="relative grid size-16 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg">
         <Play className="size-7 fill-current" aria-hidden="true" />
       </span>
     </button>

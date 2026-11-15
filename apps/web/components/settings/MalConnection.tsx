@@ -73,7 +73,7 @@ export function MalConnection({ initialLink }: MalConnectionProps) {
             type="button"
             onClick={() => void disconnect()}
             disabled={disconnecting}
-            className="h-9 rounded-full bg-surface-2 px-4 text-sm font-semibold disabled:opacity-60"
+            className="h-9 rounded-lg bg-muted px-4 text-sm font-semibold disabled:opacity-60"
           >
             {disconnecting ? "…" : "Bağlantıyı kaldır"}
           </button>
@@ -83,13 +83,13 @@ export function MalConnection({ initialLink }: MalConnectionProps) {
             type="button"
             onClick={() => void importList()}
             disabled={importing}
-            className="h-11 self-start rounded-full bg-accent px-5 text-sm font-semibold text-accent-fg disabled:opacity-60"
+            className="h-11 self-start rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-60"
           >
             {importing ? "İçe aktarılıyor… (bir dakika sürebilir)" : "Listemi içe aktar"}
           </button>
           <p className="text-xs text-muted-foreground">Kütüphanende zaten olan kayıtlar değişmez; yalnızca eksikler eklenir.</p>
           {importMessage ? (
-            <p role={importMessage.tone === "danger" ? "alert" : "status"} className={`text-sm ${importMessage.tone === "danger" ? "text-danger" : "text-success"}`}>
+            <p role={importMessage.tone === "danger" ? "alert" : "status"} className={`text-sm ${importMessage.tone === "danger" ? "text-destructive" : "text-success"}`}>
               {importMessage.text}
             </p>
           ) : null}
@@ -102,12 +102,12 @@ export function MalConnection({ initialLink }: MalConnectionProps) {
     <div>
       <p className="text-sm text-muted-foreground">Puanlarını ve listeni MyAnimeList ile bağla.</p>
       <form action="/api/integrations/mal/start" method="get" className="mt-3">
-        <button type="submit" className="inline-flex h-10 items-center rounded-full bg-surface-2 px-5 text-sm font-semibold">
+        <button type="submit" className="inline-flex h-10 items-center rounded-lg bg-muted px-5 text-sm font-semibold">
           MyAnimeList&apos;i Bağla
         </button>
       </form>
       {error ? (
-        <p role="alert" className="mt-2 text-sm text-danger">
+        <p role="alert" className="mt-2 text-sm text-destructive">
           {error}
         </p>
       ) : null}

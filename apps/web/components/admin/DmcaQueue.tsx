@@ -61,8 +61,8 @@ export function DmcaQueue() {
     }
   }
 
-  if (error && !items) return <p className="text-sm text-danger">{error}</p>;
-  if (items === null) return <div className="h-24 animate-pulse rounded-card bg-surface-2" role="status" aria-label="Talepler yükleniyor" />;
+  if (error && !items) return <p className="text-sm text-destructive">{error}</p>;
+  if (items === null) return <div className="h-24 animate-pulse rounded-card bg-muted" role="status" aria-label="Talepler yükleniyor" />;
   if (items.length === 0) {
     return (
       <div className="flex flex-col gap-2">
@@ -79,7 +79,7 @@ export function DmcaQueue() {
   return (
     <div className="flex flex-col gap-3">
       {error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       ) : null}
@@ -90,7 +90,7 @@ export function DmcaQueue() {
       ) : null}
       <ul className="flex flex-col gap-2">
         {items.map((item) => (
-          <li key={item.id} className="rounded-card border border-line bg-surface p-4 text-sm">
+          <li key={item.id} className="rounded-card border border-border bg-card p-4 text-sm">
             <div className="flex items-center justify-between gap-2">
               <span className="font-semibold">{item.complainantName}</span>
               <span className="text-xs text-muted-foreground">{isClient ? relativeTimeTr(item.createdAt) : ""}</span>
@@ -102,8 +102,8 @@ export function DmcaQueue() {
             <p className="whitespace-pre-line break-all">{item.infringingLocation}</p>
 
             {confirmRemoveId === item.id ? (
-              <div className="mt-3 rounded-xl border border-danger/40 bg-danger/5 p-3">
-                <p className="text-xs font-semibold text-danger">Anime katalogdan kalıcı olarak silinecek</p>
+              <div className="mt-3 rounded-xl border border-destructive/40 bg-destructive/5 p-3">
+                <p className="text-xs font-semibold text-destructive">Anime katalogdan kalıcı olarak silinecek</p>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                   Talepteki anime adresleriyle eşleşen tüm animeler, bölümleri, yorumları ve kaynakları silinir. Bu işlem geri alınamaz.
                 </p>
@@ -112,14 +112,14 @@ export function DmcaQueue() {
                     type="button"
                     disabled={busyId === item.id}
                     onClick={() => void resolve(item.id, "accepted", true)}
-                    className="h-9 flex-1 rounded-full bg-danger text-xs font-semibold text-white disabled:opacity-50"
+                    className="h-9 flex-1 rounded-lg bg-destructive text-xs font-semibold text-white disabled:opacity-50"
                   >
                     Evet, kaldır
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmRemoveId(null)}
-                    className="h-9 flex-1 rounded-full border border-line bg-surface text-xs font-semibold"
+                    className="h-9 flex-1 rounded-lg border border-border bg-card text-xs font-semibold"
                   >
                     Vazgeç
                   </button>
@@ -130,20 +130,20 @@ export function DmcaQueue() {
                 type="button"
                 disabled={busyId === item.id}
                 onClick={() => setConfirmRemoveId(item.id)}
-                className="mt-2 h-9 w-full rounded-full border border-danger/40 text-xs font-semibold text-danger transition-colors hover:bg-danger/10 disabled:opacity-50"
+                className="mt-2 h-9 w-full rounded-lg border border-destructive/40 text-xs font-semibold text-destructive transition-colors hover:bg-destructive/10 disabled:opacity-50"
               >
                 Animeyi sistemden kaldır
               </button>
             )}
 
             <div className="mt-3 flex flex-wrap gap-2">
-              <button type="button" disabled={busyId === item.id} onClick={() => void resolve(item.id, "accepted")} className="h-9 min-w-0 flex-1 basis-[7rem] rounded-full bg-danger text-xs font-semibold text-white disabled:opacity-50">
+              <button type="button" disabled={busyId === item.id} onClick={() => void resolve(item.id, "accepted")} className="h-9 min-w-0 flex-1 basis-[7rem] rounded-lg bg-destructive text-xs font-semibold text-white disabled:opacity-50">
                 Kabul et
               </button>
-              <button type="button" disabled={busyId === item.id} onClick={() => void resolve(item.id, "rejected")} className="h-9 min-w-0 flex-1 basis-[7rem] rounded-full bg-surface-2 text-xs font-semibold disabled:opacity-50">
+              <button type="button" disabled={busyId === item.id} onClick={() => void resolve(item.id, "rejected")} className="h-9 min-w-0 flex-1 basis-[7rem] rounded-lg bg-muted text-xs font-semibold disabled:opacity-50">
                 Reddet
               </button>
-              <button type="button" disabled={busyId === item.id} onClick={() => void resolve(item.id, "counter_noticed")} className="h-9 min-w-0 flex-1 basis-[7rem] rounded-full bg-surface-2 text-xs font-semibold disabled:opacity-50">
+              <button type="button" disabled={busyId === item.id} onClick={() => void resolve(item.id, "counter_noticed")} className="h-9 min-w-0 flex-1 basis-[7rem] rounded-lg bg-muted text-xs font-semibold disabled:opacity-50">
                 Karşı bildirim
               </button>
             </div>

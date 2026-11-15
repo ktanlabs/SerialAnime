@@ -40,13 +40,13 @@ export function ForgotPasswordForm() {
       title="Şifreni sıfırla"
       subtitle="E-posta adresini gir, sıfırlama bağlantısını gönderelim."
       footer={
-        <Link href="/giris" className="font-semibold text-accent">
+        <Link href="/giris" className="font-semibold text-primary">
           Girişe dön
         </Link>
       }
     >
       {done ? (
-        <p role="status" className="rounded-xl bg-surface-2 p-4 text-sm">
+        <p role="status" className="rounded-xl bg-muted p-4 text-sm">
           Bu e-posta adresiyle kayıtlı bir hesap varsa sıfırlama bağlantısını gönderdik. Gelen kutunu ve spam
           klasörünü kontrol et.
         </p>

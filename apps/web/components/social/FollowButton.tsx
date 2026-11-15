@@ -51,14 +51,14 @@ export function FollowButton({ username, initialState }: FollowButtonProps) {
         onClick={() => void act()}
         disabled={busy}
         className={cn(
-          "h-10 rounded-full px-5 text-sm font-semibold transition-colors disabled:opacity-60",
-          state === "not_following" ? "bg-accent text-accent-fg" : "bg-surface-2 text-fg",
+          "h-10 rounded-lg px-5 text-sm font-semibold transition-colors disabled:opacity-60",
+          state === "not_following" ? "bg-primary text-primary-foreground" : "bg-muted text-foreground",
         )}
       >
         {label}
       </button>
       {error ? (
-        <p role="alert" className="mt-1 text-xs text-danger">
+        <p role="alert" className="mt-1 text-xs text-destructive">
           {error}
         </p>
       ) : null}

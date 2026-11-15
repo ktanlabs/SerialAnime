@@ -13,7 +13,7 @@ export default function Loading() {
         <Skeleton className="mt-4 h-11 w-full rounded-xl" />
         <Skeleton className="h-11 w-full rounded-xl" />
         <Skeleton className="h-16 w-full rounded-xl" />
-        <Skeleton className="mt-2 h-12 w-full rounded-full" />
+        <Skeleton className="mt-2 h-12 w-full rounded-lg" />
       </div>
     </div>
   );

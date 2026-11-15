@@ -42,10 +42,10 @@ export function ListItemRow({ item, index, count, editable, onMove, onRemove, dr
       onDragEnter={editable ? () => onDragEnter?.(index) : undefined}
       onDrop={editable ? (event) => { event.preventDefault(); onDrop?.(index); } : undefined}
       onDragEnd={editable ? () => onDragEnd?.() : undefined}
-      className={`flex items-center gap-3 rounded-xl border bg-surface p-2 pr-2 ${dropTarget ? "border-accent" : "border-line"} ${dragging ? "opacity-50" : ""}`}
+      className={`flex items-center gap-3 rounded-xl border bg-card p-2 pr-2 ${dropTarget ? "border-primary" : "border-border"} ${dragging ? "opacity-50" : ""}`}
     >
       <Link href={`/anime/${item.slug}`} className="flex min-w-0 flex-1 items-center gap-3">
-        <span className="relative h-16 w-11 shrink-0 overflow-hidden rounded-lg bg-surface-2">
+        <span className="relative h-16 w-11 shrink-0 overflow-hidden rounded-lg bg-muted">
           {item.coverUrl ? <Image src={item.coverUrl} alt="" fill unoptimized sizes="44px" className="object-cover" /> : null}
         </span>
         <span className="min-w-0">
@@ -63,7 +63,7 @@ export function ListItemRow({ item, index, count, editable, onMove, onRemove, dr
             <ChevronDown className="size-5" aria-hidden="true" />
           </IconButton>
           {removing ? (
-            <IconButton label="Kaldırmayı onayla" onClick={() => onRemove(item.id)} className="text-danger">
+            <IconButton label="Kaldırmayı onayla" onClick={() => onRemove(item.id)} className="text-destructive">
               <X className="size-5" aria-hidden="true" />
             </IconButton>
           ) : (

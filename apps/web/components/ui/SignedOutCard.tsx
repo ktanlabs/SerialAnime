@@ -22,16 +22,16 @@ export function SignedOutCard({ icon: Icon, title, description, bullets, next }:
   return (
     <section
       aria-label={title}
-      className="overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-card"
+      className="overflow-hidden rounded-xl border border-border bg-card shadow-sm"
     >
       <div className="accent-gradient h-1.5 w-full" aria-hidden="true" />
       <div className="flex flex-col gap-5 p-5 sm:p-7">
         <div className="flex items-start gap-3">
-          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-accent-soft text-accent" aria-hidden="true">
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-accent-soft text-primary" aria-hidden="true">
             <Icon className="size-5" />
           </span>
           <div className="min-w-0">
-            <h2 className="font-display text-xl font-bold tracking-tight sm:text-2xl">{title}</h2>
+            <h2 className="text-xl font-bold tracking-tight sm:text-2xl">{title}</h2>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{description}</p>
           </div>
         </div>
@@ -43,7 +43,7 @@ export function SignedOutCard({ icon: Icon, title, description, bullets, next }:
                 <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-success/15 text-success" aria-hidden="true">
                   <Check className="size-3" />
                 </span>
-                <span className="text-fg/90">{bullet}</span>
+                <span className="text-foreground/90">{bullet}</span>
               </li>
             ))}
           </ul>

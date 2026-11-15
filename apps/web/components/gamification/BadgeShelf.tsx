@@ -28,7 +28,7 @@ export function BadgeShelf() {
   }, []);
 
   if (badges === null) {
-    return <div className="h-24 animate-pulse rounded-xl bg-surface-2" role="status" aria-label="Rozetler yükleniyor" />;
+    return <div className="h-24 animate-pulse rounded-xl bg-muted" role="status" aria-label="Rozetler yükleniyor" />;
   }
   if (badges.length === 0) return null;
 
@@ -41,7 +41,7 @@ export function BadgeShelf() {
           Rozetler
         </h3>
         <p className="text-xs tabular-nums text-muted-foreground">
-          <span className="font-semibold text-fg">{earnedCount}</span> / {badges.length} kazanıldı
+          <span className="font-semibold text-foreground">{earnedCount}</span> / {badges.length} kazanıldı
         </p>
       </div>
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -50,7 +50,7 @@ export function BadgeShelf() {
             key={badge.id}
             className={cn(
               "flex min-w-0 items-center gap-2.5 rounded-xl border p-2 transition-colors",
-              badge.earned ? "border-line bg-surface" : "border-dashed border-line bg-surface-2/50",
+              badge.earned ? "border-border bg-card" : "border-dashed border-border bg-muted/50",
             )}
           >
             <BadgeArt symbol={badge.symbol} rarity={badge.rarity} earned={badge.earned} size={40} />

@@ -26,12 +26,12 @@ function Tile({
   hint?: string;
 }) {
   return (
-    <div className="rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-sm">
+    <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
       <div className="flex items-center gap-2 text-muted-foreground">
-        <Icon className="size-4 text-accent" aria-hidden="true" />
+        <Icon className="size-4 text-primary" aria-hidden="true" />
         <p className="text-xs font-semibold uppercase tracking-wide">{label}</p>
       </div>
-      <p className="mt-2 font-display text-2xl font-bold tabular-nums">{value}</p>
+      <p className="mt-2 text-2xl font-bold tabular-nums">{value}</p>
       {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p> : null}
     </div>
   );
@@ -83,7 +83,7 @@ export default async function AdminEconomyPage() {
         title="Katalog sağlığı"
         description="Fiyat, satış ve aktif kullanım. Satışı olmayan parçalar fiyat ya da görünürlük açısından gözden geçirilmeli."
         action={
-          <Link href="/market" className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline">
+          <Link href="/market" className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
             Marketi aç
             <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </Link>
@@ -92,7 +92,7 @@ export default async function AdminEconomyPage() {
       >
         <div className="overflow-x-auto">
           <table className="w-full min-w-[34rem] text-left text-sm">
-            <thead className="border-b border-line text-[0.65rem] uppercase tracking-wider text-muted-foreground">
+            <thead className="border-b border-border text-[0.65rem] uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th scope="col" className="px-4 py-2.5 font-bold">Parça</th>
                 <th scope="col" className="px-3 py-2.5 font-bold">Tür</th>
@@ -101,9 +101,9 @@ export default async function AdminEconomyPage() {
                 <th scope="col" className="px-4 py-2.5 text-right font-bold">Kuşanma</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody className="divide-y divide-border">
               {items.map((item) => (
-                <tr key={item.id} className="transition-colors hover:bg-surface-2/50">
+                <tr key={item.id} className="transition-colors hover:bg-muted/50">
                   <td className="px-4 py-2.5">
                     <p className="font-semibold leading-tight">{item.title}</p>
                     <p className={`mt-0.5 text-[0.65rem] font-bold uppercase tracking-wide ${RARITY_TEXT_CLASS[item.rarity]}`}>
@@ -126,10 +126,10 @@ export default async function AdminEconomyPage() {
           {topSelling.length === 0 ? (
             <p className="px-4 py-5 text-sm text-muted-foreground">Henüz satış yok.</p>
           ) : (
-            <ol className="divide-y divide-line">
+            <ol className="divide-y divide-border">
               {topSelling.map((item, index) => (
                 <li key={item.id} className="flex items-center gap-3 px-4 py-2.5">
-                  <span className="w-5 shrink-0 font-display text-sm font-bold tabular-nums text-muted-foreground">
+                  <span className="w-5 shrink-0 text-sm font-bold tabular-nums text-muted-foreground">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <span className="min-w-0 flex-1 truncate text-sm font-semibold">{item.title}</span>
@@ -144,7 +144,7 @@ export default async function AdminEconomyPage() {
           {recent.length === 0 ? (
             <p className="px-4 py-5 text-sm text-muted-foreground">Henüz işlem yok.</p>
           ) : (
-            <ul className="divide-y divide-line">
+            <ul className="divide-y divide-border">
               {recent.map((row, index) => {
                 const item = items.find((entry) => entry.id === row.itemId);
                 return (

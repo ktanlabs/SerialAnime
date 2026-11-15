@@ -25,18 +25,18 @@ export function Thread({ post, ancestors, replies: initialReplies, viewer }: Thr
   const parentUsername = post.author.username;
 
   return (
-    <section className="min-w-0 overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-sm">
-      <header className="flex items-center gap-3 border-b border-line px-4 py-3 sm:px-5">
+    <section className="min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+      <header className="flex items-center gap-3 border-b border-border px-4 py-3 sm:px-5">
         <Link
           href="/topluluk"
-          className="grid size-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-surface-2 hover:text-fg"
+          className="grid size-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           aria-label="Akışa dön"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
         </Link>
         <div className="min-w-0">
           <p className="eyebrow">Gönderi</p>
-          <h1 className="font-display text-lg font-bold leading-tight tracking-tight">Konuşma</h1>
+          <h1 className="text-lg font-bold leading-tight tracking-tight">Konuşma</h1>
           <p className="text-xs text-muted-foreground">
             {post.replyCount} yanıt · {post.repostCount} yeniden paylaşım
           </p>
@@ -58,9 +58,9 @@ export function Thread({ post, ancestors, replies: initialReplies, viewer }: Thr
             onPosted={(reply) => setReplies((current) => [...current, reply])}
           />
         ) : (
-          <p className="border-b border-line px-4 py-4 text-sm text-muted-foreground sm:px-5">
+          <p className="border-b border-border px-4 py-4 text-sm text-muted-foreground sm:px-5">
             Yanıtlamak için{" "}
-            <Link href="/giris" className="font-semibold text-accent">
+            <Link href="/giris" className="font-semibold text-primary">
               giriş yap
             </Link>
             .

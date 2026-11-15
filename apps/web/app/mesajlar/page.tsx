@@ -31,8 +31,8 @@ export default async function MessagesPage() {
         </Panel>
 
         <aside className="flex flex-col gap-4" aria-label="Mesaj bilgileri">
-          <div className="flex items-start gap-2.5 rounded-[var(--radius-card)] border border-line bg-surface-2/50 px-4 py-3.5">
-            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
+          <div className="flex items-start gap-2.5 rounded-xl border border-border bg-muted/50 px-4 py-3.5">
+            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
             <p className="text-xs leading-relaxed text-muted-foreground">
               Anahtarlar bu tarayıcıda üretilir ve cihazında kalır. Yeni bir cihazda ilk açılışta anahtar
               hazırlanır; karşı taraf sana ancak bundan sonra şifreli yazabilir.
@@ -40,7 +40,7 @@ export default async function MessagesPage() {
           </div>
 
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Birine yazmak için profilindeki <strong className="font-semibold text-fg">Mesaj</strong> düğmesini
+            Birine yazmak için profilindeki <strong className="font-semibold text-foreground">Mesaj</strong> düğmesini
             kullan. Sohbet, adres çubuğunda paylaşılabilir bir bağlantı olarak açılır.
           </p>
         </aside>

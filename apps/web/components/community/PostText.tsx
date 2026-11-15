@@ -21,14 +21,14 @@ export function PostText({ body, className }: { body: string; className?: string
         <Link
           key={`${index}-tag`}
           href={`/topluluk/etiket/${encodeURIComponent(token.slice(1).toLowerCase())}`}
-          className="text-accent hover:underline"
+          className="text-primary hover:underline"
         >
           {token}
         </Link>,
       );
     } else if (token.startsWith("@")) {
       parts.push(
-        <Link key={`${index}-mention`} href={`/u/${token.slice(1).toLowerCase()}`} className="text-accent hover:underline">
+        <Link key={`${index}-mention`} href={`/u/${token.slice(1).toLowerCase()}`} className="text-primary hover:underline">
           {token}
         </Link>,
       );
@@ -39,7 +39,7 @@ export function PostText({ body, className }: { body: string; className?: string
           href={token}
           target="_blank"
           rel="noopener noreferrer nofollow ugc"
-          className="text-accent hover:underline"
+          className="text-primary hover:underline"
         >
           {token.replace(/^https?:\/\//, "").slice(0, 40)}
           {token.replace(/^https?:\/\//, "").length > 40 ? "…" : ""}

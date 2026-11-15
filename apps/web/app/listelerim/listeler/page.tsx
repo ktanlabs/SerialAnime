@@ -56,7 +56,7 @@ export default async function MyCustomListsPage() {
 
       {!failed && lists.length > 0 ? (
         <p className="text-sm text-muted-foreground">
-          <span className="font-display text-lg font-bold text-fg">{lists.length}</span> liste · {publicCount} herkese
+          <span className="text-lg font-bold text-foreground">{lists.length}</span> liste · {publicCount} herkese
           açık
         </p>
       ) : null}
@@ -74,16 +74,16 @@ export default async function MyCustomListsPage() {
         <ul className="grid gap-2.5 sm:grid-cols-2">
           {lists.map((list) => (
             <li key={list.id}>
-              <Panel padded={false} className="h-full transition-colors hover:border-accent/40">
+              <Panel padded={false} className="h-full transition-colors hover:border-primary/40">
                 <Link
                   href={`/liste/${buildIdSlug(list.name, list.id)}`}
-                  className="group flex h-full items-center gap-3 rounded-[var(--radius-card)] p-4"
+                  className="group flex h-full items-center gap-3 rounded-xl p-4"
                 >
-                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent" aria-hidden="true">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-primary" aria-hidden="true">
                     <ListVideo className="size-5" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold group-hover:text-accent">{list.name}</span>
+                    <span className="block truncate font-semibold group-hover:text-primary">{list.name}</span>
                     <span className="mt-1 flex flex-wrap items-center gap-1.5">
                       <Badge>{list.itemCount} anime</Badge>
                       <Badge tone={list.visibility === "private" ? "neutral" : "accent"}>
@@ -92,7 +92,7 @@ export default async function MyCustomListsPage() {
                       </Badge>
                     </span>
                   </span>
-                  <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:text-accent" aria-hidden="true" />
+                  <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:text-primary" aria-hidden="true" />
                 </Link>
               </Panel>
             </li>

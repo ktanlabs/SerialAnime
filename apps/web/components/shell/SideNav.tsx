@@ -62,20 +62,20 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
       href={item.href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group flex h-9 items-center gap-2.5 rounded-[var(--radius-field)] px-2.5 text-sm transition-colors",
+        "group flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors",
         active
-          ? "bg-surface-2 font-semibold text-fg"
-          : "font-medium text-muted-foreground hover:bg-surface-2/70 hover:text-fg",
+          ? "bg-muted font-semibold text-foreground"
+          : "font-medium text-muted-foreground hover:bg-muted/70 hover:text-foreground",
       )}
     >
       <Icon
-        className={cn("size-[1.05rem] shrink-0", active ? "text-accent" : "text-muted-foreground group-hover:text-fg")}
+        className={cn("size-[1.05rem] shrink-0", active ? "text-primary" : "text-muted-foreground group-hover:text-foreground")}
         strokeWidth={1.9}
         aria-hidden="true"
       />
       <span className="min-w-0 flex-1 truncate">{item.label}</span>
       {item.badge && item.badge > 0 ? (
-        <span className="shrink-0 rounded-full bg-accent px-1.5 text-[0.65rem] font-semibold leading-4 text-accent-fg tabular-nums">
+        <span className="shrink-0 rounded-full bg-primary px-1.5 text-[0.65rem] font-semibold leading-4 text-primary-foreground tabular-nums">
           {item.badge > 99 ? "99+" : item.badge}
         </span>
       ) : null}
@@ -110,10 +110,10 @@ export function SideNav({ user, unreadNotifications = 0, unreadMessages = 0, onO
   return (
     <aside
       aria-label="Yan menü"
-      className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-line bg-surface lg:flex"
+      className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-border bg-card lg:flex"
     >
-      <div className="flex h-[var(--header-h)] shrink-0 items-center border-b border-line px-4">
-        <Link href="/" aria-label="SerialAnime ana sayfa" className="rounded-[var(--radius-field)]">
+      <div className="flex h-[var(--header-h)] shrink-0 items-center border-b border-border px-4">
+        <Link href="/" aria-label="SerialAnime ana sayfa" className="rounded-lg">
           <BrandLockup compact />
         </Link>
       </div>
@@ -152,11 +152,11 @@ export function SideNav({ user, unreadNotifications = 0, unreadMessages = 0, onO
         ) : null}
       </nav>
 
-      <div className="shrink-0 border-t border-line p-3">
+      <div className="shrink-0 border-t border-border p-3">
         <button
           type="button"
           onClick={onOpenMenu}
-          className="flex h-9 w-full items-center gap-2.5 rounded-[var(--radius-field)] px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-surface-2 hover:text-fg"
+          className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           <MoreHorizontal className="size-[1.05rem]" aria-hidden="true" />
           Tüm bağlantılar
@@ -165,9 +165,9 @@ export function SideNav({ user, unreadNotifications = 0, unreadMessages = 0, onO
         {user ? (
           <Link
             href="/profil"
-            className="mt-1 flex items-center gap-2.5 rounded-[var(--radius-field)] p-2 transition-colors hover:bg-surface-2"
+            className="mt-1 flex items-center gap-2.5 rounded-lg p-2 transition-colors hover:bg-muted"
           >
-            <span className="relative size-8 shrink-0 overflow-hidden rounded-full bg-surface-2 ring-1 ring-line">
+            <span className="relative size-8 shrink-0 overflow-hidden rounded-full bg-muted ring-1 ring-border">
               {user.image ? (
                 <Image src={user.image} alt="" fill unoptimized sizes="32px" className="object-cover" />
               ) : (
@@ -187,13 +187,13 @@ export function SideNav({ user, unreadNotifications = 0, unreadMessages = 0, onO
           <div className="mt-2 flex flex-col gap-1.5">
             <Link
               href="/giris"
-              className="flex h-9 items-center justify-center rounded-[var(--radius-field)] bg-accent text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover"
+              className="flex h-9 items-center justify-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
             >
               Giriş yap
             </Link>
             <Link
               href="/kayit"
-              className="flex h-9 items-center justify-center rounded-[var(--radius-field)] border border-line text-sm font-medium text-fg transition-colors hover:bg-surface-2"
+              className="flex h-9 items-center justify-center rounded-lg border border-border text-sm font-medium text-foreground transition-colors hover:bg-muted"
             >
               Hesap oluştur
             </Link>

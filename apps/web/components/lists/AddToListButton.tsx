@@ -108,10 +108,10 @@ export function AddToListButton({ animeId, signedIn }: AddToListButtonProps) {
         open={open}
         onOpenChange={setOpen}
         title="Listeye ekle"
-        contentClassName="sheet-up safe-bottom inset-x-0 bottom-0 mx-auto flex max-h-[85dvh] max-w-md flex-col rounded-t-sheet bg-surface text-fg shadow-xl"
+        contentClassName="sheet-up safe-bottom inset-x-0 bottom-0 mx-auto flex max-h-[85dvh] max-w-md flex-col rounded-t-sheet bg-card text-foreground shadow-xl"
       >
-        <div className="flex items-center justify-between border-b border-line py-2 pl-5 pr-2">
-          <h2 className="font-display text-lg font-semibold">Listeye ekle</h2>
+        <div className="flex items-center justify-between border-b border-border py-2 pl-5 pr-2">
+          <h2 className="text-lg font-semibold">Listeye ekle</h2>
           <SheetClose asChild>
             <IconButton label="Kapat">
               <X className="size-5" aria-hidden="true" />
@@ -124,7 +124,7 @@ export function AddToListButton({ animeId, signedIn }: AddToListButtonProps) {
             <p className="text-sm text-muted-foreground">Liste oluşturmak için giriş yapmalısın.</p>
             <Link
               href="/giris"
-              className="mt-4 inline-flex h-12 items-center rounded-full bg-accent px-6 font-semibold text-accent-fg"
+              className="mt-4 inline-flex h-12 items-center rounded-lg bg-primary px-6 font-semibold text-primary-foreground"
             >
               Giriş yap
             </Link>
@@ -132,13 +132,13 @@ export function AddToListButton({ animeId, signedIn }: AddToListButtonProps) {
         ) : (
           <div className="overflow-y-auto p-4">
             {error ? (
-              <p role="alert" className="mb-3 text-sm text-danger">
+              <p role="alert" className="mb-3 text-sm text-destructive">
                 {error}
               </p>
             ) : null}
 
             {lists === null ? (
-              <div className="h-24 animate-pulse rounded-xl bg-surface-2" role="status" aria-label="Listeler yükleniyor" />
+              <div className="h-24 animate-pulse rounded-xl bg-muted" role="status" aria-label="Listeler yükleniyor" />
             ) : (
               <ul className="flex flex-col gap-1">
                 {lists.map((list) => (
@@ -161,20 +161,20 @@ export function AddToListButton({ animeId, signedIn }: AddToListButtonProps) {
               </ul>
             )}
 
-            <div className="mt-4 flex items-center gap-2 border-t border-line pt-4">
+            <div className="mt-4 flex items-center gap-2 border-t border-border pt-4">
               <input
                 type="text"
                 value={newName}
                 onChange={(event) => setNewName(event.target.value.slice(0, LIST_NAME_MAX))}
                 placeholder="Yeni liste adı"
-                className="h-11 flex-1 rounded-full border border-line bg-surface px-4 text-fg outline-none placeholder:text-muted-foreground focus:border-accent"
+                className="h-11 flex-1 rounded-lg border border-border bg-card px-4 text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
               />
               <button
                 type="button"
                 onClick={() => void createAndAdd()}
                 disabled={newName.trim().length === 0 || creating}
                 aria-label="Yeni liste oluştur ve ekle"
-                className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-accent-fg disabled:opacity-50"
+                className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground disabled:opacity-50"
               >
                 <Plus className="size-5" aria-hidden="true" />
               </button>

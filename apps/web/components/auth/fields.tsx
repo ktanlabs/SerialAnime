@@ -21,14 +21,14 @@ function FieldShell({ id, label, error, hint, children }: FieldShellProps) {
       </label>
       {children}
       <div id={`${id}-message`} aria-live="polite" className="min-h-5 text-sm">
-        {error ? <p className="text-danger">{error}</p> : hint ? <p className="text-muted-foreground">{hint}</p> : null}
+        {error ? <p className="text-destructive">{error}</p> : hint ? <p className="text-muted-foreground">{hint}</p> : null}
       </div>
     </div>
   );
 }
 
 const INPUT_CLASS =
-  "h-12 w-full rounded-[var(--radius-field)] border border-line bg-surface px-4 text-fg shadow-sm outline-none transition-colors placeholder:text-muted-foreground hover:border-line-strong focus:border-accent aria-[invalid=true]:border-danger disabled:opacity-60";
+  "h-12 w-full rounded-lg border border-border bg-card px-4 text-foreground shadow-sm outline-none transition-colors placeholder:text-muted-foreground hover:border-input focus:border-primary aria-[invalid=true]:border-destructive disabled:opacity-60";
 
 interface TextFieldProps {
   label: string;
@@ -117,7 +117,7 @@ export function PasswordField({ label, value, onChange, error, hint, ...rest }: 
           onClick={() => setVisible((current) => !current)}
           aria-label={visible ? "Şifreyi gizle" : "Şifreyi göster"}
           aria-pressed={visible}
-          className="absolute right-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:text-fg"
+          className="absolute right-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:text-foreground"
         >
           {visible ? <EyeOff className="size-5" aria-hidden="true" /> : <Eye className="size-5" aria-hidden="true" />}
         </button>
@@ -126,7 +126,7 @@ export function PasswordField({ label, value, onChange, error, hint, ...rest }: 
   );
 }
 
-const SEGMENT_COLORS = ["bg-danger", "bg-danger", "bg-mikan", "bg-success", "bg-success"] as const;
+const SEGMENT_COLORS = ["bg-destructive", "bg-destructive", "bg-mikan", "bg-success", "bg-success"] as const;
 
 interface PasswordStrengthProps {
   score: StrengthScore;
@@ -144,17 +144,17 @@ export function PasswordStrength({ score, pwned, visible }: PasswordStrengthProp
         {[1, 2, 3, 4].map((segment) => (
           <span
             key={segment}
-            className={cn("h-1.5 flex-1 rounded-full", segment <= filled ? SEGMENT_COLORS[score] : "bg-surface-2")}
+            className={cn("h-1.5 flex-1 rounded-full", segment <= filled ? SEGMENT_COLORS[score] : "bg-muted")}
           />
         ))}
       </div>
       <p className="text-sm text-muted-foreground">
-        Şifre gücü: <span className="font-semibold text-fg">{STRENGTH_LABELS[score]}</span>
+        Şifre gücü: <span className="font-semibold text-foreground">{STRENGTH_LABELS[score]}</span>
       </p>
       {pwned === "checking" ? <p className="text-sm text-muted-foreground">Veri sızıntıları kontrol ediliyor…</p> : null}
       {pwned === "safe" ? <p className="text-sm text-success">Bu şifre bilinen sızıntılarda görülmedi.</p> : null}
       {pwned === "pwned" ? (
-        <p className="text-sm text-danger">Bu şifre veri sızıntılarında görülmüş. Başka bir şifre seç.</p>
+        <p className="text-sm text-destructive">Bu şifre veri sızıntılarında görülmüş. Başka bir şifre seç.</p>
       ) : null}
       {pwned === "unknown" ? (
         <p className="text-sm text-muted-foreground">Sızıntı kontrolü şu an yapılamadı; kayıt sırasında sunucu yine kontrol eder.</p>
@@ -178,10 +178,10 @@ export function ActionButton({ children, disabled, type = "submit", onClick, var
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "h-12 w-full rounded-full px-6 font-semibold transition-[transform,box-shadow,opacity] duration-150 active:scale-[0.99] disabled:opacity-50",
+        "h-12 w-full rounded-lg px-6 font-semibold transition-[transform,box-shadow,opacity] duration-150 active:scale-[0.99] disabled:opacity-50",
         variant === "primary"
-          ? "accent-gradient text-accent-fg shadow-card hover:opacity-95"
-          : "border border-line bg-surface-2 text-fg hover:bg-surface-3",
+          ? "accent-gradient text-primary-foreground shadow-sm hover:opacity-95"
+          : "border border-border bg-muted text-foreground hover:bg-secondary",
       )}
     >
       {children}

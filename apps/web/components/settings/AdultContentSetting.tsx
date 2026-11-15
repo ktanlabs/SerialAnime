@@ -16,14 +16,14 @@ export function AdultContentSetting() {
   const [error, setError] = useState<string | null>(null);
 
   if (isPending) {
-    return <div className="h-16 animate-pulse rounded-xl bg-surface-2" role="status" aria-label="Yükleniyor" />;
+    return <div className="h-16 animate-pulse rounded-xl bg-muted" role="status" aria-label="Yükleniyor" />;
   }
 
   if (!session) {
     return (
       <p className="text-sm text-muted-foreground">
         18+ içerik tercihini değiştirmek için{" "}
-        <Link href="/giris" className="font-semibold text-accent">
+        <Link href="/giris" className="font-semibold text-primary">
           giriş yap
         </Link>
         . Giriş yapmamış ziyaretçilere 18+ içerik gösterilmez.
@@ -73,7 +73,7 @@ export function AdultContentSetting() {
         <Switch checked={Boolean(adultContentEnabled)} onChange={(next) => void toggle(next)} disabled={saving} label="18+ içerik" />
       </div>
       {error ? (
-        <p role="alert" className="mt-2 text-sm text-danger">
+        <p role="alert" className="mt-2 text-sm text-destructive">
           {error}
         </p>
       ) : null}

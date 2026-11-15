@@ -67,10 +67,10 @@ export function ReportButton({ targetType, targetId }: ReportButtonProps) {
           }
         }}
         title="Şikayet et"
-        contentClassName="sheet-up safe-bottom inset-x-0 bottom-0 mx-auto flex max-h-[85dvh] max-w-md flex-col rounded-t-sheet bg-surface text-fg shadow-xl"
+        contentClassName="sheet-up safe-bottom inset-x-0 bottom-0 mx-auto flex max-h-[85dvh] max-w-md flex-col rounded-t-sheet bg-card text-foreground shadow-xl"
       >
-        <div className="flex items-center justify-between border-b border-line py-2 pl-5 pr-2">
-          <h2 className="font-display text-lg font-semibold">Şikayet et</h2>
+        <div className="flex items-center justify-between border-b border-border py-2 pl-5 pr-2">
+          <h2 className="text-lg font-semibold">Şikayet et</h2>
           <SheetClose asChild>
             <IconButton label="Kapat">
               <X className="size-5" aria-hidden="true" />
@@ -80,7 +80,7 @@ export function ReportButton({ targetType, targetId }: ReportButtonProps) {
 
         <div className="overflow-y-auto p-4">
           {done ? (
-            <p role="status" className="rounded-xl bg-surface-2 p-4 text-sm">
+            <p role="status" className="rounded-xl bg-muted p-4 text-sm">
               Şikayetin alındı. İncelememiz için teşekkürler.
             </p>
           ) : (
@@ -105,11 +105,11 @@ export function ReportButton({ targetType, targetId }: ReportButtonProps) {
                 onChange={(event) => setNote(event.target.value)}
                 placeholder="Eklemek istediğin bir şey var mı? (isteğe bağlı)"
                 rows={3}
-                className="mt-3 w-full resize-y rounded-xl border border-line bg-bg p-3 text-sm outline-none placeholder:text-muted-foreground focus:border-accent"
+                className="mt-3 w-full resize-y rounded-xl border border-border bg-bg p-3 text-sm outline-none placeholder:text-muted-foreground focus:border-primary"
               />
 
               {error ? (
-                <p role="alert" className="mt-2 text-sm text-danger">
+                <p role="alert" className="mt-2 text-sm text-destructive">
                   {error}
                 </p>
               ) : null}
@@ -118,7 +118,7 @@ export function ReportButton({ targetType, targetId }: ReportButtonProps) {
                 type="button"
                 onClick={() => void submit()}
                 disabled={!reason || submitting}
-                className="mt-4 h-11 w-full rounded-full bg-accent text-sm font-semibold text-accent-fg disabled:opacity-50"
+                className="mt-4 h-11 w-full rounded-lg bg-primary text-sm font-semibold text-primary-foreground disabled:opacity-50"
               >
                 {submitting ? "Gönderiliyor…" : "Şikayeti gönder"}
               </button>

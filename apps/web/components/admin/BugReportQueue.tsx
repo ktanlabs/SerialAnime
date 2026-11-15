@@ -51,20 +51,20 @@ export function BugReportQueue() {
     }
   }
 
-  if (error && !items) return <p className="text-sm text-danger">{error}</p>;
-  if (items === null) return <div className="h-24 animate-pulse rounded-card bg-surface-2" role="status" aria-label="Bildirimler yükleniyor" />;
+  if (error && !items) return <p className="text-sm text-destructive">{error}</p>;
+  if (items === null) return <div className="h-24 animate-pulse rounded-card bg-muted" role="status" aria-label="Bildirimler yükleniyor" />;
   if (items.length === 0) return <p className="text-sm text-muted-foreground">Açık hata bildirimi yok.</p>;
 
   return (
     <div className="flex flex-col gap-3">
       {error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       ) : null}
       <ul className="flex flex-col gap-2">
         {items.map((item) => (
-          <li key={item.id} className="rounded-card border border-line bg-surface p-4 text-sm">
+          <li key={item.id} className="rounded-card border border-border bg-card p-4 text-sm">
             <div className="flex items-center justify-between gap-2">
               <span className="font-semibold">{item.title}</span>
               <span className="text-xs text-muted-foreground">{isClient ? relativeTimeTr(item.createdAt) : ""}</span>
@@ -80,7 +80,7 @@ export function BugReportQueue() {
                   type="button"
                   disabled={busyId === item.id}
                   onClick={() => void setStatus(item.id, action.status)}
-                  className="h-9 min-w-0 flex-1 basis-[7rem] rounded-full bg-surface-2 text-xs font-semibold disabled:opacity-50"
+                  className="h-9 min-w-0 flex-1 basis-[7rem] rounded-lg bg-muted text-xs font-semibold disabled:opacity-50"
                 >
                   {action.label}
                 </button>

@@ -27,7 +27,7 @@ export function PosterGridSkeleton({ count = 6, className }: { count?: number; c
     <div aria-hidden="true" className={cn("grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4", className)}>
       {Array.from({ length: count }, (_, index) => (
         <div key={index} className="flex flex-col gap-2">
-          <div className="skeleton aspect-[2/3] w-full rounded-[var(--radius-card)]" />
+          <div className="skeleton aspect-[2/3] w-full rounded-xl" />
           <div className="skeleton h-3 w-4/5 rounded-full" />
           <div className="skeleton h-3 w-1/2 rounded-full" />
         </div>
@@ -42,7 +42,7 @@ export function RailSkeleton({ count = 4 }: { count?: number }) {
     <div aria-hidden="true" className="flex gap-3 overflow-hidden">
       {Array.from({ length: count }, (_, index) => (
         <div key={index} className="w-32 shrink-0 sm:w-36">
-          <div className="skeleton aspect-[2/3] w-full rounded-[var(--radius-card)]" />
+          <div className="skeleton aspect-[2/3] w-full rounded-xl" />
           <div className="skeleton mt-2 h-3 w-4/5 rounded-full" />
         </div>
       ))}
@@ -55,7 +55,7 @@ export function RowListSkeleton({ count = 5 }: { count?: number }) {
   return (
     <div aria-hidden="true" className="flex flex-col gap-2">
       {Array.from({ length: count }, (_, index) => (
-        <div key={index} className="flex items-center gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-3">
+        <div key={index} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
           <div className="skeleton size-11 shrink-0 rounded-full" />
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <div className="skeleton h-3 w-2/5 rounded-full" />

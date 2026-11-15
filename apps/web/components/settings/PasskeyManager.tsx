@@ -100,7 +100,7 @@ export function PasskeyManager() {
       {passkeys && passkeys.length > 0 ? (
         <ul className="flex flex-col gap-2">
           {passkeys.map((item) => (
-            <li key={item.id} className="flex items-center gap-3 rounded-card bg-surface-2 p-3">
+            <li key={item.id} className="flex items-center gap-3 rounded-card bg-muted p-3">
               <KeyRound className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold">{item.name}</p>
@@ -110,7 +110,7 @@ export function PasskeyManager() {
                 type="button"
                 disabled={busy !== null}
                 onClick={() => void remove(item.id)}
-                className="h-11 shrink-0 rounded-full bg-surface px-4 text-sm font-semibold disabled:opacity-50"
+                className="h-11 shrink-0 rounded-lg bg-card px-4 text-sm font-semibold disabled:opacity-50"
               >
                 {busy === item.id ? "…" : "Sil"}
               </button>
@@ -128,15 +128,15 @@ export function PasskeyManager() {
           placeholder="Ad (ör. Telefonum)"
           aria-label="Geçiş anahtarı adı"
           maxLength={40}
-          className="h-11 min-w-0 flex-1 rounded-card border border-line bg-surface-2 px-3 text-base"
+          className="h-11 min-w-0 flex-1 rounded-card border border-border bg-muted px-3 text-base"
         />
-        <button type="button" disabled={busy !== null} onClick={() => void add()} className="h-11 shrink-0 rounded-full bg-accent px-5 text-sm font-semibold text-accent-fg disabled:opacity-50">
+        <button type="button" disabled={busy !== null} onClick={() => void add()} className="h-11 shrink-0 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-50">
           {busy === "add" ? "…" : "Ekle"}
         </button>
       </div>
 
       {message ? (
-        <p role={message.tone === "danger" ? "alert" : "status"} className={`text-sm ${message.tone === "danger" ? "text-danger" : "text-success"}`}>
+        <p role={message.tone === "danger" ? "alert" : "status"} className={`text-sm ${message.tone === "danger" ? "text-destructive" : "text-success"}`}>
           {message.text}
         </p>
       ) : null}

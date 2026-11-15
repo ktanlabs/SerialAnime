@@ -53,7 +53,7 @@ export function ProfileBasics({ initialBio, bannerKey }: ProfileBasicsProps) {
         </div>
       </div>
 
-      <div className="border-t border-line pt-6">
+      <div className="border-t border-border pt-6">
         <label htmlFor="profile-status" className="text-[0.8rem] font-bold uppercase tracking-wider text-muted-foreground">
           Durum
         </label>
@@ -63,7 +63,7 @@ export function ProfileBasics({ initialBio, bannerKey }: ProfileBasicsProps) {
           onChange={(event) => setBio(event.target.value.slice(0, 160))}
           rows={3}
           placeholder="Profilinde görünecek kısa bir cümle"
-          className="mt-2 w-full resize-none rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none placeholder:text-muted-foreground focus:border-accent"
+          className="mt-2 w-full resize-none rounded-xl border border-border bg-card px-3 py-2.5 text-sm outline-none placeholder:text-muted-foreground focus:border-primary"
         />
         <div className="mt-2 flex items-center justify-between gap-2">
           <span className="text-xs tabular-nums text-muted-foreground">{bio.length}/160</span>
@@ -71,7 +71,7 @@ export function ProfileBasics({ initialBio, bannerKey }: ProfileBasicsProps) {
             type="button"
             onClick={() => void saveBio()}
             disabled={!dirty || saving}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent px-4 text-sm font-semibold text-accent-fg transition-opacity disabled:opacity-40"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity disabled:opacity-40"
           >
             {saving ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Save className="size-4" aria-hidden="true" />}
             Kaydet
@@ -83,7 +83,7 @@ export function ProfileBasics({ initialBio, bannerKey }: ProfileBasicsProps) {
           </p>
         ) : null}
         {error ? (
-          <p role="alert" className="mt-2 text-sm text-danger">
+          <p role="alert" className="mt-2 text-sm text-destructive">
             {error}
           </p>
         ) : null}

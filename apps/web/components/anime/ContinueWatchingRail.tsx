@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import { Play, X } from "lucide-react";
+import { cn } from "@/lib/core/cn";
 import type { ContinueWatchingItem } from "@/lib/library/continue-watching";
 
 function formatWatchTime(totalSeconds: number) {
@@ -16,8 +17,8 @@ function formatWatchTime(totalSeconds: number) {
 }
 
 /**
- * "Kaldığın yerden devam et": en son bırakılan bölüm büyük bir devam kartı olur,
- * kalanlar yatay rafa dizilir. Karttan kaldırma iyimser çalışır, istek düşerse kart geri gelir.
+ * "Kaldığın yerden devam et": en son bırakılan bölüm büyük devam kartı,
+ * kalanlar yatay rafa dizilir. Kaldırma iyimser çalışır, istek düşerse kart geri gelir.
  */
 export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] }) {
   const [visible, setVisible] = useState(items);
@@ -47,18 +48,23 @@ export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] 
   }
 
   return (
-    <section aria-label="Kaldığın yerden devam et">
-      <div className="flex items-end justify-between gap-3">
-        <h2 className="font-display text-xl font-bold tracking-tight sm:text-[1.4rem]">Kaldığın yerden devam et</h2>
-      </div>
+    <section aria-label="Kaldığın yerden devam et" className="flex flex-col gap-3">
+      <header className="flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <p className="eyebrow">İzlemeye devam</p>
+          <h2 className="mt-0.5 text-[1.05rem] font-semibold tracking-[-0.02em] sm:text-lg">
+            Kaldığın yerden devam et
+          </h2>
+        </div>
+      </header>
 
-      <div className="relative mt-3">
+      <div className="relative">
         <Link
           href={`/anime/${resume.slug}/bolum/${resume.episodeNumber}`}
-          className="group flex items-stretch gap-3 overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface p-2.5 pr-12 shadow-card transition-colors hover:border-line-strong sm:gap-4 sm:p-3 sm:pr-14"
+          className="press group flex items-stretch gap-3 overflow-hidden rounded-xl bg-card p-2.5 pr-11 ring-1 ring-foreground/10 hover:ring-foreground/20 sm:gap-4 sm:p-3 sm:pr-14"
         >
           <span
-            className="relative block h-[7rem] w-[4.9rem] shrink-0 overflow-hidden rounded-[calc(var(--radius-card)-0.5rem)] bg-surface-2 sm:h-32 sm:w-[5.6rem]"
+            className="relative block h-[7rem] w-[4.9rem] shrink-0 overflow-hidden rounded-lg bg-muted sm:h-32 sm:w-[5.6rem]"
             style={resume.coverColor ? { backgroundColor: resume.coverColor } : undefined}
           >
             {resume.coverUrl ? (
@@ -67,21 +73,28 @@ export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] 
           </span>
 
           <span className="flex min-w-0 flex-1 flex-col justify-center gap-1.5">
-            <span className="text-xs font-semibold text-accent">Devam ediyor</span>
-            <span className="line-clamp-2 font-display text-lg font-bold leading-tight tracking-tight">{resume.title}</span>
-            <span className="text-sm text-muted-foreground">
+            <span className="text-[0.68rem] font-semibold tracking-wide text-primary uppercase">Devam ediyor</span>
+            <span className="line-clamp-2 text-base font-semibold leading-tight tracking-[-0.02em] sm:text-lg">
+              {resume.title}
+            </span>
+            <span className="text-[0.8rem] text-muted-foreground">
               {resume.episodeNumber}. bölüm · kaldığın yer {formatWatchTime(resume.positionSec)}
             </span>
             <span className="mt-1 flex items-center gap-2">
-              <span className="block h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2">
-                <span className="accent-gradient block h-full rounded-full" style={{ width: `${Math.max(resume.percent, 2)}%` }} />
+              <span className="block h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+                <span
+                  className="block h-full rounded-full bg-primary"
+                  style={{ width: `${Math.max(resume.percent, 2)}%` }}
+                />
               </span>
-              <span className="shrink-0 text-xs font-semibold tabular-nums text-muted-foreground">%{resume.percent}</span>
+              <span className="shrink-0 text-xs font-semibold tabular-nums text-muted-foreground">
+                %{resume.percent}
+              </span>
             </span>
           </span>
 
           <span
-            className="hidden shrink-0 place-items-center self-center rounded-full bg-accent text-accent-fg shadow-sm transition-transform group-hover:scale-105 sm:grid sm:size-12"
+            className="hidden shrink-0 place-items-center self-center rounded-full bg-primary text-primary-foreground transition-transform group-hover:scale-105 sm:grid sm:size-12"
             aria-hidden="true"
           >
             <Play className="size-5 fill-current" />
@@ -93,22 +106,22 @@ export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] 
           onClick={() => void remove(resume)}
           disabled={removing === resume.id}
           aria-label={`${resume.title} ${resume.episodeNumber}. bölümü raftan kaldır`}
-          className="absolute right-2 top-2 grid size-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-surface-2 hover:text-fg disabled:opacity-50"
+          className="press absolute right-2 top-2 grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50"
         >
           <X className="size-4" aria-hidden="true" />
         </button>
       </div>
 
       {rest.length > 0 ? (
-        <ul className="rail -mx-3 mt-3 px-3 pb-1 sm:-mx-5 sm:px-5">
+        <ul className="rail -mx-3 px-3 pb-1 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
           {rest.map((item) => (
             <li key={item.id} className="relative w-[15.5rem] shrink-0 sm:w-[17rem]">
               <Link
                 href={`/anime/${item.slug}/bolum/${item.episodeNumber}`}
-                className="group flex gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-2.5 pr-9 shadow-sm transition-colors hover:border-line-strong hover:bg-surface-2"
+                className="press flex gap-3 rounded-xl bg-card p-2.5 pr-9 ring-1 ring-foreground/10 hover:bg-muted/40 hover:ring-foreground/20"
               >
                 <span
-                  className="relative block h-[4.75rem] w-[3.4rem] shrink-0 overflow-hidden rounded-[calc(var(--radius-card)-0.5rem)] bg-surface-2"
+                  className="relative block h-[4.75rem] w-[3.4rem] shrink-0 overflow-hidden rounded-md bg-muted"
                   style={item.coverColor ? { backgroundColor: item.coverColor } : undefined}
                 >
                   {item.coverUrl ? (
@@ -121,8 +134,11 @@ export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] 
                     <span>{item.episodeNumber}. bölüm</span>
                     <span className="tabular-nums">{formatWatchTime(item.positionSec)}</span>
                   </span>
-                  <span className="mt-0.5 block h-1 overflow-hidden rounded-full bg-surface-3">
-                    <span className="accent-gradient block h-full rounded-full" style={{ width: `${Math.max(item.percent, 2)}%` }} />
+                  <span className="mt-0.5 block h-1 overflow-hidden rounded-full bg-muted">
+                    <span
+                      className="block h-full rounded-full bg-primary"
+                      style={{ width: `${Math.max(item.percent, 2)}%` }}
+                    />
                   </span>
                 </span>
               </Link>
@@ -131,7 +147,9 @@ export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] 
                 onClick={() => void remove(item)}
                 disabled={removing === item.id}
                 aria-label={`${item.title} ${item.episodeNumber}. bölümü raftan kaldır`}
-                className="absolute right-1.5 top-1.5 grid size-7 place-items-center rounded-full bg-surface-2 text-muted-foreground transition-colors hover:bg-surface-3 hover:text-fg disabled:opacity-50"
+                className={cn(
+                  "press absolute right-1.5 top-1.5 grid size-7 place-items-center rounded-full bg-muted text-muted-foreground hover:bg-secondary hover:text-foreground disabled:opacity-50",
+                )}
               >
                 <X className="size-3.5" aria-hidden="true" />
               </button>

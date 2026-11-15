@@ -59,7 +59,7 @@ export default async function HomePage() {
           <Suspense fallback={<RailSkeleton />}>
             <ContinueWatchingSection viewer={viewer} userId={sessionUser.id} />
           </Suspense>
-          <Suspense fallback={<Skeleton className="h-36 w-full rounded-[var(--radius-card)]" />}>
+          <Suspense fallback={<Skeleton className="h-36 w-full rounded-xl" />}>
             <DailyQuestCard userId={sessionUser.id} />
           </Suspense>
         </div>
@@ -102,7 +102,7 @@ function HeroSkeleton() {
   return (
     <div role="status" aria-busy="true">
       <span className="sr-only">Vitrin yükleniyor…</span>
-      <Skeleton className="h-[26rem] w-full rounded-[var(--radius-sheet)] sm:h-[22rem] lg:h-[26rem]" />
+      <Skeleton className="h-[26rem] w-full rounded-2xl sm:h-[22rem] lg:h-[26rem]" />
     </div>
   );
 }
@@ -120,7 +120,7 @@ function SectionBlock({
   children: React.ReactNode;
 }) {
   return (
-    <section aria-label={title} className="flex flex-col gap-3 border-t border-line pt-5 sm:gap-4 sm:pt-6">
+    <section aria-label={title} className="flex flex-col gap-3 border-t border-border pt-5 sm:gap-4 sm:pt-6">
       <header className="flex items-baseline justify-between gap-3">
         <div className="flex min-w-0 items-baseline gap-2.5">
           <span className="text-[0.7rem] font-semibold tabular-nums text-primary">{index}</span>
@@ -241,9 +241,9 @@ function StartHere() {
           <li key={step.title}>
             <Link
               href={step.href}
-              className="press flex items-start gap-3 rounded-[var(--radius-card)] border border-line bg-card p-3.5 hover:border-line-strong"
+              className="press flex items-start gap-3 rounded-xl border border-border bg-card p-3.5 hover:border-input"
             >
-              <span className="grid size-9 shrink-0 place-items-center rounded-[var(--radius-field)] bg-accent text-accent-foreground">
+              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary text-accent-foreground">
                 <step.icon className="size-4" aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">
@@ -273,7 +273,7 @@ function GenreStrip() {
           <li key={genre}>
             <Link
               href={`/anime?tur=${encodeURIComponent(genre)}`}
-              className="press flex h-11 items-center justify-between gap-2 rounded-[var(--radius-field)] border border-line bg-card px-3 text-sm font-medium hover:border-line-strong"
+              className="press flex h-11 items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 text-sm font-medium hover:border-input"
             >
               {GENRE_LABELS[genre] ?? genre}
               <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />

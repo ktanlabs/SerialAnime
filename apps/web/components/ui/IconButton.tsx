@@ -14,8 +14,8 @@ export function IconButton({ label, children, className, type = "button", ...res
       type={type}
       aria-label={label}
       className={cn(
-        "relative grid size-11 shrink-0 place-items-center rounded-full text-fg",
-        "transition-colors hover:bg-surface-2 active:bg-surface-2",
+        "relative grid size-11 shrink-0 place-items-center rounded-full text-foreground",
+        "transition-colors hover:bg-muted active:bg-muted",
         className,
       )}
       {...rest}

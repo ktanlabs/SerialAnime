@@ -16,10 +16,10 @@ export default async function BlogManagementPage() {
   if (!user || !hasPermission(permissions, "blog.publish")) {
     return (
       <div className="flex flex-col gap-4 py-5">
-        <h1 className="font-display text-3xl font-bold tracking-tight">Blog yönetimi</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Blog yönetimi</h1>
         <p className="text-sm text-muted-foreground">
           Bu sayfaya erişim yetkin yok.{" "}
-          <Link href="/blog" className="font-semibold text-accent">
+          <Link href="/blog" className="font-semibold text-primary">
             Blog&apos;a dön
           </Link>
           .
@@ -30,7 +30,7 @@ export default async function BlogManagementPage() {
 
   return (
     <div className="flex flex-col gap-4 py-5">
-      <h1 className="font-display text-3xl font-bold tracking-tight">Blog yönetimi</h1>
+      <h1 className="text-3xl font-bold tracking-tight">Blog yönetimi</h1>
       <BlogManager />
     </div>
   );

@@ -82,8 +82,8 @@ export function Timeline({ initial, viewer, title, subtitle, emptyText, leading,
   }, []);
 
   return (
-    <section className="min-w-0 overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface">
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-4 py-3 sm:px-5">
+    <section className="min-w-0 overflow-hidden rounded-xl border border-border bg-card">
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-3 sm:px-5">
         {leading}
         <div className="min-w-0 flex-1">
           {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
@@ -96,7 +96,7 @@ export function Timeline({ initial, viewer, title, subtitle, emptyText, leading,
             type="button"
             onClick={() => void refresh()}
             disabled={refreshing}
-            className="press grid size-9 place-items-center rounded-[var(--radius-field)] text-muted-foreground hover:bg-surface-2 hover:text-fg disabled:opacity-50"
+            className="press grid size-9 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50"
             aria-label="Akışı yenile"
           >
             <RefreshCw className={cn("size-4", refreshing && "animate-spin")} aria-hidden="true" />
@@ -107,8 +107,8 @@ export function Timeline({ initial, viewer, title, subtitle, emptyText, leading,
       {viewer ? (
         <PostComposer viewer={viewer} onPosted={prepend} />
       ) : (
-        <div className="flex flex-col gap-3 border-b border-line bg-accent-soft/40 px-4 py-4 sm:flex-row sm:items-center sm:px-5">
-          <span className="grid size-10 shrink-0 place-items-center rounded-[var(--radius-field)] bg-accent-soft text-accent">
+        <div className="flex flex-col gap-3 border-b border-border bg-accent-soft/40 px-4 py-4 sm:flex-row sm:items-center sm:px-5">
+          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-soft text-primary">
             <Sparkles className="size-5" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
@@ -116,10 +116,10 @@ export function Timeline({ initial, viewer, title, subtitle, emptyText, leading,
             <p className="text-sm text-muted-foreground">Gönderi paylaşmak, yanıtlamak ve alıntılamak için giriş yap.</p>
           </div>
           <div className="flex gap-2">
-            <Link href="/giris" className="h-9 rounded-full bg-accent px-4 text-sm font-bold leading-9 text-accent-fg">
+            <Link href="/giris" className="h-9 rounded-lg bg-primary px-4 text-sm font-bold leading-9 text-primary-foreground">
               Giriş yap
             </Link>
-            <Link href="/kayit" className="h-9 rounded-full border border-line px-4 text-sm font-semibold leading-9 hover:bg-surface-2">
+            <Link href="/kayit" className="h-9 rounded-lg border border-border px-4 text-sm font-semibold leading-9 hover:bg-muted">
               Kayıt ol
             </Link>
           </div>
@@ -127,7 +127,7 @@ export function Timeline({ initial, viewer, title, subtitle, emptyText, leading,
       )}
 
       {posts.length === 0 ? (
-        <p className="border-b border-line px-4 py-10 text-center text-sm text-muted-foreground sm:px-5">
+        <p className="border-b border-border px-4 py-10 text-center text-sm text-muted-foreground sm:px-5">
           {emptyText ?? "Akış şu an sessiz. İlk gönderiyi sen paylaş."}
         </p>
       ) : (
@@ -151,12 +151,12 @@ export function Timeline({ initial, viewer, title, subtitle, emptyText, leading,
             type="button"
             onClick={() => void loadMore()}
             disabled={state === "loading"}
-            className="h-10 rounded-full border border-line px-5 text-sm font-semibold transition-colors hover:bg-surface-2 disabled:opacity-50"
+            className="h-10 rounded-lg border border-border px-5 text-sm font-semibold transition-colors hover:bg-muted disabled:opacity-50"
           >
             {state === "loading" ? "Yükleniyor…" : "Daha fazla göster"}
           </button>
           {state === "error" ? (
-            <p role="alert" className="text-xs text-danger">
+            <p role="alert" className="text-xs text-destructive">
               Daha fazla gönderi yüklenemedi. Tekrar dene.
             </p>
           ) : null}

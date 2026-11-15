@@ -71,21 +71,21 @@ export function NotificationPreferences({
           <button
             type="button"
             onClick={() => void saveAll(true)}
-            className="h-9 rounded-full border border-line bg-surface px-3 text-xs font-semibold text-fg transition-colors hover:bg-surface-2"
+            className="h-9 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
           >
             Hepsini aç
           </button>
           <button
             type="button"
             onClick={() => void saveAll(false)}
-            className="h-9 rounded-full border border-line bg-surface px-3 text-xs font-semibold text-muted-foreground transition-colors hover:bg-surface-2"
+            className="h-9 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted"
           >
             Hepsini kapat
           </button>
         </div>
       </div>
 
-      <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface">
+      <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
         {NOTIFICATION_CATEGORIES.map((category) => {
           const meta = NOTIFICATION_CATEGORY_META[category];
           return (
@@ -94,7 +94,7 @@ export function NotificationPreferences({
                 <span className="block text-sm font-semibold">{meta.title}</span>
                 <span className="block text-xs text-muted-foreground">{meta.description}</span>
                 {error === category ? (
-                  <span role="alert" className="mt-1 block text-xs text-danger">
+                  <span role="alert" className="mt-1 block text-xs text-destructive">
                     Kaydedilemedi. Tekrar dene.
                   </span>
                 ) : null}
@@ -110,7 +110,7 @@ export function NotificationPreferences({
       </ul>
 
       {error === "all" ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-destructive">
           Değişiklikler kaydedilemedi. Tekrar dene.
         </p>
       ) : null}

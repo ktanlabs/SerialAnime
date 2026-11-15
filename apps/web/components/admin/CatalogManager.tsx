@@ -71,7 +71,7 @@ function Progress({ value, label }: { value: number; label: string }) {
         <span className="text-muted-foreground">{label}</span>
         <span className="tabular-nums">{Math.round(value)}%</span>
       </div>
-      <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100}>
+      <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100}>
         <div className="accent-gradient h-full rounded-full transition-[width] duration-300" style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
       </div>
     </div>
@@ -80,15 +80,15 @@ function Progress({ value, label }: { value: number; label: string }) {
 
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="rounded-[var(--radius-field)] border border-line bg-surface-2/50 px-3 py-2">
+    <div className="rounded-lg border border-border bg-muted/50 px-3 py-2">
       <p className="text-[0.7rem] font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
-      <p className="font-display text-lg font-bold tabular-nums">{value}</p>
+      <p className="text-lg font-bold tabular-nums">{value}</p>
     </div>
   );
 }
 
 const buttonBase =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-full px-4 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50";
 
 /**
  * Katalog doldurma araçları: arşiv künyesi içe aktarma, AniList hidrasyonu ve tek kayıt ekleme.
@@ -231,7 +231,7 @@ export function CatalogManager() {
   return (
     <div className="flex flex-col gap-4">
       {error ? (
-        <p role="alert" className="flex items-start gap-2 rounded-[var(--radius-field)] border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
+        <p role="alert" className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
           <XCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           {error}
         </p>
@@ -239,15 +239,15 @@ export function CatalogManager() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         {/* 1 · Arşiv künyesi */}
-        <section className="rounded-[var(--radius-card)] border border-line bg-surface p-4">
+        <section className="rounded-xl border border-border bg-card p-4">
           <div className="flex items-center gap-2">
-            <span className="grid size-8 place-items-center rounded-full bg-accent-soft text-accent">
+            <span className="grid size-8 place-items-center rounded-full bg-accent-soft text-primary">
               <Database className="size-4" aria-hidden="true" />
             </span>
-            <h3 className="font-display text-base font-bold">Arşiv kataloğunu içe aktar</h3>
+            <h3 className="text-base font-bold">Arşiv kataloğunu içe aktar</h3>
           </div>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            Hazır künye dosyasını <code className="rounded bg-surface-2 px-1">anime</code> tablosuna ekler. Var olan kayıtların üzerine
+            Hazır künye dosyasını <code className="rounded bg-muted px-1">anime</code> tablosuna ekler. Var olan kayıtların üzerine
             yazmaz; tekrar çalıştırmak güvenlidir.
           </p>
 
@@ -264,7 +264,7 @@ export function CatalogManager() {
               type="button"
               onClick={() => void runArchiveImport()}
               disabled={busy !== "idle"}
-              className={cn(buttonBase, "bg-accent text-accent-fg hover:bg-accent-hover")}
+              className={cn(buttonBase, "bg-primary text-primary-foreground hover:bg-primary/90")}
             >
               {busy === "import" ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <DownloadCloud className="size-4" aria-hidden="true" />}
               {busy === "import" ? "Aktarılıyor…" : importOffset > 0 && !importDone ? "Devam et" : "İçe aktarmayı başlat"}
@@ -280,12 +280,12 @@ export function CatalogManager() {
         </section>
 
         {/* 2 · AniList hidrasyonu */}
-        <section className="rounded-[var(--radius-card)] border border-line bg-surface p-4">
+        <section className="rounded-xl border border-border bg-card p-4">
           <div className="flex items-center gap-2">
-            <span className="grid size-8 place-items-center rounded-full bg-accent-soft text-accent">
+            <span className="grid size-8 place-items-center rounded-full bg-accent-soft text-primary">
               <ImageDown className="size-4" aria-hidden="true" />
             </span>
-            <h3 className="font-display text-base font-bold">AniList ile doldur</h3>
+            <h3 className="text-base font-bold">AniList ile doldur</h3>
           </div>
           <p className="mt-1.5 text-sm text-muted-foreground">
             Kapak, özet, stüdyo, puan ve popülerliği AniList&apos;ten çeker. Tur başına ~45 saniye çalışır; kalan varsa düğmeye
@@ -306,7 +306,7 @@ export function CatalogManager() {
               type="button"
               onClick={() => void runHydrate()}
               disabled={busy !== "idle" || hydrateDone}
-              className={cn(buttonBase, "bg-accent text-accent-fg hover:bg-accent-hover")}
+              className={cn(buttonBase, "bg-primary text-primary-foreground hover:bg-primary/90")}
             >
               {busy === "hydrate" ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Sparkles className="size-4" aria-hidden="true" />}
               {busy === "hydrate" ? "Dolduruluyor…" : "Doldurmayı başlat"}
@@ -315,7 +315,7 @@ export function CatalogManager() {
               type="button"
               onClick={() => void resetCursor()}
               disabled={busy !== "idle"}
-              className={cn(buttonBase, "border border-line bg-surface text-muted-foreground hover:text-fg")}
+              className={cn(buttonBase, "border border-border bg-card text-muted-foreground hover:text-foreground")}
             >
               {busy === "reset" ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <RotateCcw className="size-4" aria-hidden="true" />}
               İmleci sıfırla
@@ -331,12 +331,12 @@ export function CatalogManager() {
       </div>
 
       {/* 3 · Tek kayıt */}
-      <section className="rounded-[var(--radius-card)] border border-line bg-surface p-4">
+      <section className="rounded-xl border border-border bg-card p-4">
         <div className="flex items-center gap-2">
-          <span className="grid size-8 place-items-center rounded-full bg-accent-soft text-accent">
+          <span className="grid size-8 place-items-center rounded-full bg-accent-soft text-primary">
             <Search className="size-4" aria-hidden="true" />
           </span>
-          <h3 className="font-display text-base font-bold">AniList&apos;ten tek anime ekle</h3>
+          <h3 className="text-base font-bold">AniList&apos;ten tek anime ekle</h3>
         </div>
 
         <form onSubmit={search} className="mt-3 flex flex-wrap gap-2">
@@ -345,16 +345,16 @@ export function CatalogManager() {
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Anime adı yaz (en az 2 karakter)"
             aria-label="AniList'te ara"
-            className="h-10 min-w-0 flex-1 rounded-full border border-line bg-surface-2 px-4 text-sm outline-none focus:border-accent"
+            className="h-10 min-w-0 flex-1 rounded-lg border border-border bg-muted px-4 text-sm outline-none focus:border-primary"
           />
-          <button type="submit" disabled={busy !== "idle" || query.trim().length < 2} className={cn(buttonBase, "bg-accent text-accent-fg hover:bg-accent-hover")}>
+          <button type="submit" disabled={busy !== "idle" || query.trim().length < 2} className={cn(buttonBase, "bg-primary text-primary-foreground hover:bg-primary/90")}>
             {busy === "search" ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Search className="size-4" aria-hidden="true" />}
             Ara
           </button>
         </form>
 
         {lastImported?.ok && lastImported.slug ? (
-          <p className="mt-3 flex flex-wrap items-center gap-2 rounded-[var(--radius-field)] border border-success/30 bg-success/10 px-3 py-2 text-sm text-success">
+          <p className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-success/30 bg-success/10 px-3 py-2 text-sm text-success">
             <CheckCircle2 className="size-4" aria-hidden="true" />
             {lastImported.title} eklendi.
             <Link href={`/anime/${lastImported.slug}`} className="inline-flex items-center gap-1 font-bold underline">
@@ -367,10 +367,10 @@ export function CatalogManager() {
         {hits === null ? null : hits.length === 0 ? (
           <p className="mt-3 text-sm text-muted-foreground">Sonuç bulunamadı. Başka bir adla dene.</p>
         ) : (
-          <ul className="mt-3 divide-y divide-line/70">
+          <ul className="mt-3 divide-y divide-border/70">
             {hits.map((hit) => (
               <li key={hit.anilistId} className="flex items-center gap-3 py-2.5">
-                <span className="relative size-11 shrink-0 overflow-hidden rounded-[var(--radius-field)] bg-surface-2">
+                <span className="relative size-11 shrink-0 overflow-hidden rounded-lg bg-muted">
                   {hit.coverUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element -- panelde küçük kapak önizlemesi
                     <img src={hit.coverUrl} alt="" className="h-full w-full object-cover" loading="lazy" />
@@ -391,7 +391,7 @@ export function CatalogManager() {
                     type="button"
                     onClick={() => void importMedia(hit)}
                     disabled={importingId !== null}
-                    className={cn(buttonBase, "h-8 px-3 text-xs", "border border-accent/40 bg-accent-soft text-accent")}
+                    className={cn(buttonBase, "h-8 px-3 text-xs", "border border-primary/40 bg-accent-soft text-primary")}
                   >
                     {importingId === hit.anilistId ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : null}
                     Ekle
@@ -404,7 +404,7 @@ export function CatalogManager() {
       </section>
 
       {log.length > 0 ? (
-        <section aria-label="İşlem günlüğü" className="rounded-[var(--radius-card)] border border-line bg-surface-2/40 p-3">
+        <section aria-label="İşlem günlüğü" className="rounded-xl border border-border bg-muted/40 p-3">
           <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">İşlem günlüğü</p>
           <ul className="mt-1.5 flex flex-col gap-1 text-xs text-muted-foreground">
             {log.map((line, index) => (

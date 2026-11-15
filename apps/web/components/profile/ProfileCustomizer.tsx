@@ -99,7 +99,7 @@ export function ProfileCustomizer({ initialBio, equippables, credits }: ProfileC
           onChange={(event) => setBio(event.target.value.slice(0, 160))}
           rows={3}
           placeholder="Profilinde görünecek kısa bir cümle…"
-          className="mt-2 w-full resize-none rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none focus:border-accent"
+          className="mt-2 w-full resize-none rounded-xl border border-border bg-card px-3 py-2.5 text-sm outline-none focus:border-primary"
         />
         <div className="mt-2 flex items-center justify-between gap-2">
           <span className="text-xs tabular-nums text-muted-foreground">{bio.length}/160</span>
@@ -107,7 +107,7 @@ export function ProfileCustomizer({ initialBio, equippables, credits }: ProfileC
             type="button"
             onClick={() => void saveBio()}
             disabled={!bioDirty || savingBio}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent px-4 text-sm font-semibold text-accent-fg transition-opacity disabled:opacity-40"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity disabled:opacity-40"
           >
             {savingBio ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Save className="size-4" aria-hidden="true" />}
             Kaydet
@@ -121,7 +121,7 @@ export function ProfileCustomizer({ initialBio, equippables, credits }: ProfileC
         </p>
       ) : null}
       {error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       ) : null}
@@ -133,7 +133,7 @@ export function ProfileCustomizer({ initialBio, equippables, credits }: ProfileC
           <section key={section.kind} aria-label={section.title}>
             <div className="flex items-baseline justify-between gap-2">
               <h3 className="text-[0.8rem] font-bold uppercase tracking-wider text-muted-foreground">{section.title}</h3>
-              <Link href="/market" className="inline-flex items-center gap-1 text-xs font-semibold text-accent">
+              <Link href="/market" className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
                 <ShoppingBag className="size-3.5" aria-hidden="true" />
                 {credits} Sakura
               </Link>
@@ -141,9 +141,9 @@ export function ProfileCustomizer({ initialBio, equippables, credits }: ProfileC
             <p className="mt-0.5 text-xs text-muted-foreground">{section.hint}</p>
 
             {owned.length === 0 ? (
-              <p className="mt-2 rounded-xl border border-dashed border-line px-3 py-2.5 text-xs text-muted-foreground">
+              <p className="mt-2 rounded-xl border border-dashed border-border px-3 py-2.5 text-xs text-muted-foreground">
                 Henüz sahip olduğun {MARKET_ITEM_KIND_LABELS[section.kind].toLowerCase()} yok.{" "}
-                <Link href="/market" className="font-semibold text-accent hover:underline">
+                <Link href="/market" className="font-semibold text-primary hover:underline">
                   Marketten aç
                 </Link>
               </p>
@@ -153,8 +153,8 @@ export function ProfileCustomizer({ initialBio, equippables, credits }: ProfileC
                   type="button"
                   onClick={() => void equip(null, section.kind)}
                   className={cn(
-                    "h-9 rounded-full border px-3 text-xs font-semibold transition-colors",
-                    active === null ? "border-accent bg-accent-soft text-accent" : "border-line text-muted-foreground hover:text-fg",
+                    "h-9 rounded-lg border px-3 text-xs font-semibold transition-colors",
+                    active === null ? "border-primary bg-accent-soft text-primary" : "border-border text-muted-foreground hover:text-foreground",
                   )}
                 >
                   Yok
@@ -166,8 +166,8 @@ export function ProfileCustomizer({ initialBio, equippables, credits }: ProfileC
                     onClick={() => void equip(item, section.kind)}
                     aria-pressed={item.equipped}
                     className={cn(
-                      "flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors",
-                      item.equipped ? "border-accent bg-accent-soft text-accent" : "border-line bg-surface text-muted-foreground hover:text-fg",
+                      "flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors",
+                      item.equipped ? "border-primary bg-accent-soft text-primary" : "border-border bg-card text-muted-foreground hover:text-foreground",
                       pending === item.id && "opacity-60",
                     )}
                   >
@@ -182,7 +182,7 @@ export function ProfileCustomizer({ initialBio, equippables, credits }: ProfileC
                       <img src={item.value} alt="" className="size-4 rounded-full object-cover" />
                     ) : null}
                     {section.kind === "avatar_frame" ? (
-                      <span className={cn("size-3.5 rounded-full bg-surface-2", frameClass(item.value))} aria-hidden="true" />
+                      <span className={cn("size-3.5 rounded-full bg-muted", frameClass(item.value))} aria-hidden="true" />
                     ) : null}
                     {section.kind === "name_effect" ? <Sparkles className="size-3.5" aria-hidden="true" /> : null}
                     {section.kind === "profile_background" ? (

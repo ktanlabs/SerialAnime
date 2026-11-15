@@ -26,7 +26,7 @@ export function LevelBar({ compact = false }: { compact?: boolean }) {
   }, []);
 
   if (state.status === "loading") {
-    return <div className={cn("animate-pulse rounded-xl bg-surface-2", compact ? "h-10" : "h-16")} role="status" aria-label="Seviye yükleniyor" />;
+    return <div className={cn("animate-pulse rounded-xl bg-muted", compact ? "h-10" : "h-16")} role="status" aria-label="Seviye yükleniyor" />;
   }
   if (state.status === "error") return null;
 
@@ -43,7 +43,7 @@ export function LevelBar({ compact = false }: { compact?: boolean }) {
           <span className="font-semibold text-mikan">{formatXp(data.credits)} Kredi</span>
         </span>
       </div>
-      <div className="h-2 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={Math.round(data.progress * 100)} aria-valuemin={0} aria-valuemax={100} aria-label={`Seviye ${data.level} ilerlemesi`}>
+      <div className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={Math.round(data.progress * 100)} aria-valuemin={0} aria-valuemax={100} aria-label={`Seviye ${data.level} ilerlemesi`}>
         <div className="h-full rounded-full bg-mikan transition-all" style={{ width: `${data.progress * 100}%` }} />
       </div>
       {!compact ? <p className="text-xs text-muted-foreground">Sonraki seviyeye {formatXp(toNext)} XP kaldı</p> : null}

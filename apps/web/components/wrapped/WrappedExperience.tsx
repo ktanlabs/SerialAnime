@@ -51,7 +51,7 @@ export function WrappedExperience() {
   }, [fetchState]);
 
   if (state.status === "loading") {
-    return <div className="h-64 animate-pulse rounded-[var(--radius-card)] bg-surface-2" role="status" aria-label="Wrapped hazırlanıyor" />;
+    return <div className="h-64 animate-pulse rounded-xl bg-muted" role="status" aria-label="Wrapped hazırlanıyor" />;
   }
 
   if (state.status === "error") {
@@ -70,11 +70,11 @@ export function WrappedExperience() {
               <LockKeyhole className="size-3.5" aria-hidden="true" />
               Kilitli
             </p>
-            <h2 className="mt-1 font-display text-xl font-bold tracking-tight sm:text-2xl">{month} Wrapped</h2>
+            <h2 className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">{month} Wrapped</h2>
           </div>
           <WrappedCountdown periodKey={data.periodKey} opensAt={data.opensAt} onReached={() => void load()} />
           {!data.signedIn ? (
-            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-line px-3.5 py-3">
+            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-border px-3.5 py-3">
               <p className="min-w-0 flex-1 text-sm text-muted-foreground">
                 Açıldığında özetini görmek için giriş yapman gerekiyor.
               </p>
@@ -92,7 +92,7 @@ export function WrappedExperience() {
             <li>Bir bölümü %80&apos;ine kadar izlemek özete eklenir.</li>
             <li>Bittiğinde tüm istatistikleri PNG olarak indirebilirsin.</li>
           </ul>
-          <Link href="/anime" className="mt-1 text-sm font-semibold text-accent hover:underline">
+          <Link href="/anime" className="mt-1 text-sm font-semibold text-primary hover:underline">
             Anime kataloğuna git →
           </Link>
         </Panel>
@@ -134,7 +134,7 @@ export function WrappedExperience() {
           <button
             type="button"
             onClick={() => void load()}
-            className="inline-flex h-9 items-center rounded-full border border-line bg-surface px-3.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-fg"
+            className="inline-flex h-9 items-center rounded-lg border border-border bg-card px-3.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
           >
             Yenile
           </button>
@@ -148,10 +148,10 @@ export function WrappedExperience() {
 
   return (
     <>
-      <div className="overflow-hidden rounded-[28px] border border-line bg-[#0b0d14] text-white shadow-card">
+      <div className="overflow-hidden rounded-[28px] border border-border bg-[#0b0d14] text-white shadow-sm">
         <div className="relative flex flex-col gap-6 p-6 sm:p-8">
           <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-            <div className="absolute -left-24 -top-24 size-72 rounded-full bg-accent/40 blur-3xl" />
+            <div className="absolute -left-24 -top-24 size-72 rounded-full bg-primary/40 blur-3xl" />
             <div className="absolute -bottom-28 -right-16 size-80 rounded-full bg-[oklch(0.7_0.18_330)]/30 blur-3xl" />
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgb(255_255_255/0.12),transparent_55%)]" />
           </div>
@@ -161,7 +161,7 @@ export function WrappedExperience() {
               <Sparkles className="size-3.5" aria-hidden="true" />
               SerialAnime
             </p>
-            <h2 className="mt-2 font-display text-3xl font-bold leading-tight tracking-[-0.03em] sm:text-4xl">
+            <h2 className="mt-2 text-3xl font-bold leading-tight tracking-[-0.03em] sm:text-4xl">
               {month} Wrapped
             </h2>
             <p className="mt-2 max-w-md text-sm leading-relaxed text-white/65">
@@ -179,7 +179,7 @@ export function WrappedExperience() {
             <button
               type="button"
               onClick={() => setStoryOpen(true)}
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-[#0b0d14] transition-opacity hover:opacity-90"
+              className="inline-flex h-11 items-center gap-2 rounded-lg bg-white px-5 text-sm font-bold text-[#0b0d14] transition-opacity hover:opacity-90"
             >
               <Play className="size-4" aria-hidden="true" />
               Wrapped&apos;ı aç
@@ -187,7 +187,7 @@ export function WrappedExperience() {
             <a
               href={`/api/wrapped/${data.periodKey}/card?indir=1`}
               download={`serialanime-wrapped-${data.periodKey}.png`}
-              className="inline-flex h-11 items-center gap-2 rounded-full border border-white/20 px-4 text-sm font-semibold text-white/85 transition-colors hover:bg-white/10"
+              className="inline-flex h-11 items-center gap-2 rounded-lg border border-white/20 px-4 text-sm font-semibold text-white/85 transition-colors hover:bg-white/10"
             >
               <Download className="size-4" aria-hidden="true" />
               PNG indir
@@ -199,7 +199,7 @@ export function WrappedExperience() {
 
       <p className="text-xs leading-relaxed text-muted-foreground">
         Wrapped ayın son 7 gününde açılır; ay bittiğinde son hâli korunur. Özet yalnızca sana görünür, istersen{" "}
-        <Link href="/ayarlar?bolum=wrapped" className="font-semibold text-accent hover:underline">
+        <Link href="/ayarlar?bolum=wrapped" className="font-semibold text-primary hover:underline">
           ayarlardan
         </Link>{" "}
         profilde herkese açık gösterebilirsin.
@@ -214,7 +214,7 @@ function HeroStat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl border border-white/12 bg-white/5 px-3 py-2.5 backdrop-blur-sm">
       <dt className="text-[0.65rem] font-semibold uppercase tracking-wider text-white/50">{label}</dt>
-      <dd className="font-display text-xl font-bold leading-tight tabular-nums text-white">{value}</dd>
+      <dd className="text-xl font-bold leading-tight tabular-nums text-white">{value}</dd>
     </div>
   );
 }

@@ -26,14 +26,14 @@ export function AuditLogList() {
       .catch(() => setError(true));
   }, []);
 
-  if (error) return <p className="text-sm text-danger">Denetim günlüğü yüklenemedi.</p>;
-  if (entries === null) return <div className="h-24 animate-pulse rounded-card bg-surface-2" role="status" aria-label="Günlük yükleniyor" />;
+  if (error) return <p className="text-sm text-destructive">Denetim günlüğü yüklenemedi.</p>;
+  if (entries === null) return <div className="h-24 animate-pulse rounded-card bg-muted" role="status" aria-label="Günlük yükleniyor" />;
   if (entries.length === 0) return <p className="text-sm text-muted-foreground">Henüz kayıt yok.</p>;
 
   return (
     <ul className="flex flex-col gap-1">
       {entries.map((entry) => (
-        <li key={entry.id} className="rounded-xl border border-line bg-surface px-3 py-2 text-xs">
+        <li key={entry.id} className="rounded-xl border border-border bg-card px-3 py-2 text-xs">
           <div className="flex items-center justify-between gap-2">
             <span className="font-semibold">
               @{entry.actorUsername ?? "?"} · {entry.action}
