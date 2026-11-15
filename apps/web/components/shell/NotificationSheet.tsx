@@ -112,7 +112,7 @@ export function NotificationSheet({ open, onOpenChange, onMarkedRead }: Notifica
               </span>
               <div className="min-w-0">
                 <h2 className="font-display text-lg font-bold leading-tight">Bildirimler</h2>
-                <p className="text-xs text-muted">
+                <p className="text-xs text-muted-foreground">
                   {unreadCount > 0 ? `${unreadCount} yeni bildirim` : "Hepsi okundu"}
                 </p>
               </div>
@@ -122,7 +122,7 @@ export function NotificationSheet({ open, onOpenChange, onMarkedRead }: Notifica
                 type="button"
                 onClick={() => void markAllRead()}
                 disabled={!hasUnread}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold text-accent transition-colors hover:bg-accent-soft disabled:text-muted disabled:hover:bg-transparent"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold text-accent transition-colors hover:bg-accent-soft disabled:text-muted-foreground disabled:hover:bg-transparent"
               >
                 <CheckCheck className="size-3.5" aria-hidden="true" />
                 Okundu
@@ -148,11 +148,11 @@ export function NotificationSheet({ open, onOpenChange, onMarkedRead }: Notifica
           <p className="p-6 text-center text-sm text-danger">Bildirimler yüklenemedi. Sayfayı yenileyip tekrar dene.</p>
         ) : state.groups.length === 0 ? (
           <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
-            <span className="grid size-14 place-items-center rounded-full bg-surface-2 text-muted">
+            <span className="grid size-14 place-items-center rounded-full bg-surface-2 text-muted-foreground">
               <Sparkles className="size-6" aria-hidden="true" />
             </span>
             <p className="font-display text-base font-bold">Henüz bildirimin yok</p>
-            <p className="max-w-xs text-sm leading-relaxed text-muted">
+            <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
               Biri seni takip ettiğinde, gönderini beğendiğinde ya da yanıt verdiğinde burada görürsün.
             </p>
           </div>
@@ -193,7 +193,7 @@ function NotificationGroupList({
 }) {
   return (
     <section className="mb-2 last:mb-0" aria-label={title}>
-      <p className="px-2 pb-1 pt-1 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-muted">{title}</p>
+      <p className="px-2 pb-1 pt-1 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">{title}</p>
       <ul className="flex flex-col gap-1">
         {groups.map((group) => (
           <li key={group.id}>
@@ -211,7 +211,7 @@ function NotificationGroupList({
                   <span className="font-semibold">{summarizeActors(group)}</span>{" "}
                   <span className="text-fg/85">{notificationText(group.type)}</span>
                 </span>
-                <span className="mt-1 flex items-center gap-2 text-[0.7rem] text-muted">
+                <span className="mt-1 flex items-center gap-2 text-[0.7rem] text-muted-foreground">
                   {isClient ? relativeTimeTr(group.createdAt) : ""}
                   {!group.read ? <span className="size-1.5 rounded-full bg-accent" aria-label="Okunmadı" /> : null}
                 </span>

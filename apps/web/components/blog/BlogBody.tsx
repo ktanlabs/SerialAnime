@@ -57,7 +57,7 @@ export function BlogBody({ source }: { source: string }) {
             );
           case "quote":
             return (
-              <blockquote key={index} className="border-l-4 border-accent pl-4 text-muted">
+              <blockquote key={index} className="border-l-4 border-accent pl-4 text-muted-foreground">
                 <Inlines inlines={block.inlines} />
               </blockquote>
             );

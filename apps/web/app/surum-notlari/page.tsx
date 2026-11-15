@@ -48,7 +48,7 @@ export default async function ReleaseNotesPage() {
                       En yeni
                     </Badge>
                   ) : null}
-                  <span className="ml-auto text-xs text-muted">
+                  <span className="ml-auto text-xs text-muted-foreground">
                     <LocalTime iso={release.publishedAt} mode="datetime" />
                   </span>
                 </div>
@@ -62,7 +62,7 @@ export default async function ReleaseNotesPage() {
                     ))}
                   </ul>
                 ) : (
-                  <p className="mt-2 text-sm text-muted">Bu sürüm için not eklenmemiş.</p>
+                  <p className="mt-2 text-sm text-muted-foreground">Bu sürüm için not eklenmemiş.</p>
                 )}
               </Panel>
             </li>

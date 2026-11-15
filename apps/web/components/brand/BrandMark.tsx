@@ -143,7 +143,7 @@ export function BrandLockup({
           Serial<span className="text-sakura">Anime</span>
         </span>
         {!compact ? (
-          <span className="mt-1 text-[0.58rem] font-bold uppercase tracking-[0.22em] text-muted">
+          <span className="mt-1 text-[0.58rem] font-bold uppercase tracking-[0.22em] text-muted-foreground">
             Anime günlüğü
           </span>
         ) : null}

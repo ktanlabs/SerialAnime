@@ -15,7 +15,7 @@ export function CommunityHighlights({ posts }: { posts: PostDto[] }) {
         </div>
         <Link
           href="/topluluk"
-          className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-field)] px-1 py-1 text-sm font-medium text-muted transition-colors hover:text-fg"
+          className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-field)] px-1 py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-fg"
         >
           Akışa git
           <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -23,7 +23,7 @@ export function CommunityHighlights({ posts }: { posts: PostDto[] }) {
       </div>
 
       {posts.length === 0 ? (
-        <p className="mt-3 rounded-[var(--radius-card)] border border-dashed border-line p-4 text-sm text-muted">
+        <p className="mt-3 rounded-[var(--radius-card)] border border-dashed border-line p-4 text-sm text-muted-foreground">
           Topluluk henüz sessiz.{" "}
           <Link href="/topluluk" className="font-semibold text-accent">
             İlk gönderiyi sen paylaş
@@ -44,12 +44,12 @@ export function CommunityHighlights({ posts }: { posts: PostDto[] }) {
                   <span className="flex items-center gap-2 text-sm">
                     <Avatar name={author.name || author.username || "?"} src={author.image} size="sm" className="size-7" />
                     <span className="min-w-0 truncate font-semibold">{author.name}</span>
-                    <span className="hidden truncate text-muted sm:inline">@{author.username ?? "kullanici"}</span>
-                    {post.repostOf ? <Repeat2 className="size-3.5 shrink-0 text-muted" aria-hidden="true" /> : null}
-                    <span className="ml-auto shrink-0 text-xs text-muted">{relativeTimeTr(display.createdAt)}</span>
+                    <span className="hidden truncate text-muted-foreground sm:inline">@{author.username ?? "kullanici"}</span>
+                    {post.repostOf ? <Repeat2 className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" /> : null}
+                    <span className="ml-auto shrink-0 text-xs text-muted-foreground">{relativeTimeTr(display.createdAt)}</span>
                   </span>
                   <span className="mt-1.5 line-clamp-2 block text-[0.9375rem] leading-snug">{display.body}</span>
-                  <span className="mt-2 flex items-center gap-4 text-xs text-muted">
+                  <span className="mt-2 flex items-center gap-4 text-xs text-muted-foreground">
                     <span className="inline-flex items-center gap-1">
                       <MessageCircle className="size-3.5" aria-hidden="true" />
                       {display.replyCount}

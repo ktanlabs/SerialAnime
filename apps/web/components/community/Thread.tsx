@@ -29,7 +29,7 @@ export function Thread({ post, ancestors, replies: initialReplies, viewer }: Thr
       <header className="flex items-center gap-3 border-b border-line px-4 py-3 sm:px-5">
         <Link
           href="/topluluk"
-          className="grid size-9 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+          className="grid size-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-surface-2 hover:text-fg"
           aria-label="Akışa dön"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
@@ -37,7 +37,7 @@ export function Thread({ post, ancestors, replies: initialReplies, viewer }: Thr
         <div className="min-w-0">
           <p className="eyebrow">Gönderi</p>
           <h1 className="font-display text-lg font-bold leading-tight tracking-tight">Konuşma</h1>
-          <p className="text-xs text-muted">
+          <p className="text-xs text-muted-foreground">
             {post.replyCount} yanıt · {post.repostCount} yeniden paylaşım
           </p>
         </div>
@@ -58,7 +58,7 @@ export function Thread({ post, ancestors, replies: initialReplies, viewer }: Thr
             onPosted={(reply) => setReplies((current) => [...current, reply])}
           />
         ) : (
-          <p className="border-b border-line px-4 py-4 text-sm text-muted sm:px-5">
+          <p className="border-b border-line px-4 py-4 text-sm text-muted-foreground sm:px-5">
             Yanıtlamak için{" "}
             <Link href="/giris" className="font-semibold text-accent">
               giriş yap
@@ -69,7 +69,7 @@ export function Thread({ post, ancestors, replies: initialReplies, viewer }: Thr
       </div>
 
       {replies.length === 0 ? (
-        <p className="px-4 py-8 text-center text-sm text-muted sm:px-5">Henüz yanıt yok. İlk yanıtı sen yaz.</p>
+        <p className="px-4 py-8 text-center text-sm text-muted-foreground sm:px-5">Henüz yanıt yok. İlk yanıtı sen yaz.</p>
       ) : (
         <ul className="[&>li:last-child>article]:border-b-0">
           {replies.map((reply) => (

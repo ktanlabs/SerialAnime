@@ -71,7 +71,7 @@ export function DmcaQueue() {
             {notice}
           </p>
         ) : null}
-        <p className="text-sm text-muted">Bekleyen DMCA talebi yok.</p>
+        <p className="text-sm text-muted-foreground">Bekleyen DMCA talebi yok.</p>
       </div>
     );
   }
@@ -93,9 +93,9 @@ export function DmcaQueue() {
           <li key={item.id} className="rounded-card border border-line bg-surface p-4 text-sm">
             <div className="flex items-center justify-between gap-2">
               <span className="font-semibold">{item.complainantName}</span>
-              <span className="text-xs text-muted">{isClient ? relativeTimeTr(item.createdAt) : ""}</span>
+              <span className="text-xs text-muted-foreground">{isClient ? relativeTimeTr(item.createdAt) : ""}</span>
             </div>
-            <p className="text-xs text-muted">{item.complainantEmail}</p>
+            <p className="text-xs text-muted-foreground">{item.complainantEmail}</p>
             <p className="mt-2 font-semibold">Eser</p>
             <p className="whitespace-pre-line break-words">{item.copyrightedWork}</p>
             <p className="mt-2 font-semibold">İhlal edildiği iddia edilen yer</p>
@@ -104,7 +104,7 @@ export function DmcaQueue() {
             {confirmRemoveId === item.id ? (
               <div className="mt-3 rounded-xl border border-danger/40 bg-danger/5 p-3">
                 <p className="text-xs font-semibold text-danger">Anime katalogdan kalıcı olarak silinecek</p>
-                <p className="mt-1 text-xs leading-relaxed text-muted">
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                   Talepteki anime adresleriyle eşleşen tüm animeler, bölümleri, yorumları ve kaynakları silinir. Bu işlem geri alınamaz.
                 </p>
                 <div className="mt-2.5 flex gap-2">

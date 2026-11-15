@@ -79,7 +79,7 @@ export function ReleasePublisher({ latestVersion: initialLatest }: ReleasePublis
 
   return (
     <div className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4">
-      <p className="text-sm text-muted">
+      <p className="text-sm text-muted-foreground">
         Son yayın: <span className="font-semibold text-fg">{latestVersion ?? "henüz yok"}</span>
       </p>
 

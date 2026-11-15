@@ -82,7 +82,7 @@ export function ProfileHero({
             <AvatarFrame value={style.frameValue ?? ""} />
             <span
               className={cn(
-                "relative grid size-18 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-surface bg-surface-2 text-2xl font-semibold text-muted sm:size-24",
+                "relative grid size-18 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-surface bg-surface-2 text-2xl font-semibold text-muted-foreground sm:size-24",
                 style.frameClass,
               )}
             >
@@ -111,7 +111,7 @@ export function ProfileHero({
                 <span
                   className={cn(
                     "inline-flex shrink-0 items-center gap-1 rounded-[0.375rem] px-1.5 py-0.5 text-[0.68rem] font-medium",
-                    roleLabel === "Kurucu" ? "bg-mikan/15 text-mikan" : "bg-surface-2 text-muted",
+                    roleLabel === "Kurucu" ? "bg-mikan/15 text-mikan" : "bg-surface-2 text-muted-foreground",
                   )}
                 >
                   <BadgeCheck className="size-3" aria-hidden="true" />
@@ -119,7 +119,7 @@ export function ProfileHero({
                 </span>
               ) : null}
               {isPrivate ? (
-                <span className="inline-flex items-center gap-1 rounded-[0.375rem] bg-surface-2 px-1.5 py-0.5 text-[0.68rem] font-medium text-muted">
+                <span className="inline-flex items-center gap-1 rounded-[0.375rem] bg-surface-2 px-1.5 py-0.5 text-[0.68rem] font-medium text-muted-foreground">
                   <Lock className="size-3" aria-hidden="true" />
                   Gizli
                 </span>
@@ -127,7 +127,7 @@ export function ProfileHero({
               {presence}
             </div>
 
-            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
               <span className="truncate">@{handle}</span>
               {style.plaque ? (
                 <>
@@ -173,7 +173,7 @@ export function ProfileHero({
 
         {bio ? <p className="mt-3 max-w-2xl break-words text-sm leading-relaxed text-fg/90">{bio}</p> : null}
         {!bio && isSelf ? (
-          <p className="mt-3 text-sm text-muted">
+          <p className="mt-3 text-sm text-muted-foreground">
             Henüz durum cümlesi yok.{" "}
             <Link href="/ayarlar?bolum=profil" className="font-medium text-accent hover:underline">
               Bir şeyler yaz
@@ -187,7 +187,7 @@ export function ProfileHero({
               <div key={stat.label} className="min-w-0 pr-5 pl-0 first:pl-0 [&:not(:first-child)]:pl-5">
                 <dt className="sr-only">{stat.label}</dt>
                 <dd className="text-base font-semibold tabular-nums leading-none">{stat.value}</dd>
-                <p className="mt-1 text-xs text-muted">{stat.label}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{stat.label}</p>
               </div>
             ))}
           </dl>

@@ -48,7 +48,7 @@ export function StarRating({ value, onChange, disabled }: StarRatingProps) {
           );
         })}
       </div>
-      <p className="mt-1 text-sm text-muted" aria-live="polite">
+      <p className="mt-1 text-sm text-muted-foreground" aria-live="polite">
         {halfSteps === null ? "Puan vermek için yıldıza dokun" : `Puanın: ${formatStars(halfSteps)} / 5`}
       </p>
     </div>

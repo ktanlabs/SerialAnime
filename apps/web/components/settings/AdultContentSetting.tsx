@@ -21,7 +21,7 @@ export function AdultContentSetting() {
 
   if (!session) {
     return (
-      <p className="text-sm text-muted">
+      <p className="text-sm text-muted-foreground">
         18+ içerik tercihini değiştirmek için{" "}
         <Link href="/giris" className="font-semibold text-accent">
           giriş yap
@@ -36,7 +36,7 @@ export function AdultContentSetting() {
 
   if (!isAdult) {
     return (
-      <p className="text-sm text-muted">
+      <p className="text-sm text-muted-foreground">
         18 yaşından küçük hesaplarda 18+ içerikler her zaman kapalıdır ve açılamaz.
       </p>
     );
@@ -68,7 +68,7 @@ export function AdultContentSetting() {
       <div className="flex min-h-12 items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-medium">18+ içerikleri göster</p>
-          <p className="text-sm text-muted">Kapalıyken 18+ animeler katalogda, aramada ve önerilerde görünmez.</p>
+          <p className="text-sm text-muted-foreground">Kapalıyken 18+ animeler katalogda, aramada ve önerilerde görünmez.</p>
         </div>
         <Switch checked={Boolean(adultContentEnabled)} onChange={(next) => void toggle(next)} disabled={saving} label="18+ içerik" />
       </div>

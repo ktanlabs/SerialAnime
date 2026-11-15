@@ -37,7 +37,7 @@ export function LevelBar({ compact = false }: { compact?: boolean }) {
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between text-sm">
         <span className="font-semibold">Seviye {data.level}</span>
-        <span className="flex items-center gap-2 text-muted">
+        <span className="flex items-center gap-2 text-muted-foreground">
           <span>{formatXp(data.totalXp)} XP</span>
           <span aria-hidden="true">·</span>
           <span className="font-semibold text-mikan">{formatXp(data.credits)} Kredi</span>
@@ -46,7 +46,7 @@ export function LevelBar({ compact = false }: { compact?: boolean }) {
       <div className="h-2 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={Math.round(data.progress * 100)} aria-valuemin={0} aria-valuemax={100} aria-label={`Seviye ${data.level} ilerlemesi`}>
         <div className="h-full rounded-full bg-mikan transition-all" style={{ width: `${data.progress * 100}%` }} />
       </div>
-      {!compact ? <p className="text-xs text-muted">Sonraki seviyeye {formatXp(toNext)} XP kaldı</p> : null}
+      {!compact ? <p className="text-xs text-muted-foreground">Sonraki seviyeye {formatXp(toNext)} XP kaldı</p> : null}
     </div>
   );
 }

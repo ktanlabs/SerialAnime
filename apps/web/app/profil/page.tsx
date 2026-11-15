@@ -38,7 +38,7 @@ async function MyLists({ userId }: { userId: string }) {
   const lists = await listMyLists(userId).catch(() => null);
 
   if (lists === null) {
-    return <p className="text-sm text-muted">Listeler şu an yüklenemiyor.</p>;
+    return <p className="text-sm text-muted-foreground">Listeler şu an yüklenemiyor.</p>;
   }
 
   if (lists.length === 0) {
@@ -66,12 +66,12 @@ async function MyLists({ userId }: { userId: string }) {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-medium">{list.name}</span>
-              <span className="block text-xs text-muted">
+              <span className="block text-xs text-muted-foreground">
                 {list.itemCount} anime · {LIST_VISIBILITY_LABELS[list.visibility as ListVisibility]}
               </span>
             </span>
             <ChevronRight
-              className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5"
+              className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
               aria-hidden="true"
             />
           </Link>
@@ -179,7 +179,7 @@ export default async function ProfilePage() {
             <div className="hairline-grid sm:grid-cols-2">
               <div className="flex flex-col gap-3 p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs text-muted">Seviye</p>
+                  <p className="text-xs text-muted-foreground">Seviye</p>
                   <Link href="/gorevler" className="press text-xs font-semibold text-accent hover:underline">
                     Görevler
                   </Link>
@@ -189,7 +189,7 @@ export default async function ProfilePage() {
 
               <div className="flex flex-col gap-3 p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs text-muted">{wrapped.isOpen ? monthLabelTr(wrapped.periodKey) : "Aylık özet"}</p>
+                  <p className="text-xs text-muted-foreground">{wrapped.isOpen ? monthLabelTr(wrapped.periodKey) : "Aylık özet"}</p>
                   {wrapped.isOpen ? (
                     <Link href="/wrapped" className="press text-xs font-semibold text-accent hover:underline">
                       Aç
@@ -198,7 +198,7 @@ export default async function ProfilePage() {
                 </div>
                 {wrapped.isOpen ? (
                   <>
-                    <p className="text-sm leading-relaxed text-muted">
+                    <p className="text-sm leading-relaxed text-muted-foreground">
                       Bu ayın özeti hazır: bölüm sayın, süren ve favori serilerin.
                     </p>
                     <ButtonLink href="/wrapped" size="sm" className="self-start">
@@ -240,12 +240,12 @@ export default async function ProfilePage() {
             {(user ? SHORTCUTS : SHORTCUTS.filter((item) => !item.requiresAuth)).map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className="press group flex h-full items-center gap-3 p-3 hover:bg-surface-2/60">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-[var(--radius-field)] bg-surface-2 text-muted" aria-hidden="true">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-[var(--radius-field)] bg-surface-2 text-muted-foreground" aria-hidden="true">
                     <item.icon className="size-4" />
                   </span>
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">{item.label}</span>
                   <ChevronRight
-                    className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5"
+                    className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
                     aria-hidden="true"
                   />
                 </Link>

@@ -42,7 +42,7 @@ export function PrivacyToggle({ initialIsPrivate, initialPending }: PrivacyToggl
       <div className="flex min-h-12 items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-medium">Hesabımı gizle</p>
-          <p className="text-sm text-muted">
+          <p className="text-sm text-muted-foreground">
             Gizliyken gönderilerini yalnızca onayladığın takipçiler görür; seni takip etmeyenler önce istek göndermeli.
           </p>
         </div>

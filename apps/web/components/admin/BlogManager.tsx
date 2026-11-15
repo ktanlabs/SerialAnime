@@ -157,7 +157,7 @@ export function BlogManager() {
         {(posts ?? []).map((post) => (
           <li key={post.id} className="flex flex-col gap-1 rounded-card bg-surface-2 p-3 text-sm">
             <p className="font-semibold">
-              {post.title} <span className="font-normal text-muted">· {post.status === "published" ? "yayında" : "taslak"}</span>
+              {post.title} <span className="font-normal text-muted-foreground">· {post.status === "published" ? "yayında" : "taslak"}</span>
             </p>
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={() => edit(post)} className="h-10 rounded-full bg-surface px-4 text-sm font-semibold">
@@ -178,7 +178,7 @@ export function BlogManager() {
             </div>
           </li>
         ))}
-        {posts !== null && posts.length === 0 ? <li className="text-sm text-muted">Henüz yazı yok.</li> : null}
+        {posts !== null && posts.length === 0 ? <li className="text-sm text-muted-foreground">Henüz yazı yok.</li> : null}
       </ul>
     </div>
   );

@@ -1,270 +1,146 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
-/* Tema özniteliğine bağlı karanlık varyantı: `dark:` sınıfları data-theme ile çalışır. */
+/* Karanlık varyantı proje temasından gelir (next-themes data-theme yazar). */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, [data-theme="amoled"], [data-theme="amoled"] *));
 
 /* ==========================================================================
-   Tema katmanı: daisyUI
+   SerialAnime — tema v3 (shadcn tokenları)
    --------------------------------------------------------------------------
-   Renkler tek kaynaktan (aşağıdaki :root tokenları) beslenir; kütüphane tema
-   motorunu ve bileşen sınıflarını (btn, badge, input, card, tabs) sağlar.
-   `base: false` — kütüphanenin global sıfırlamaları projeyle çakışmasın.
-   ========================================================================== */
-@plugin "daisyui" {
-  themes: false;
-  logs: false;
-  base: false;
-}
+   Tek kaynak: aşağıdaki semantik tokenlar. Bileşenler (shadcn/ui) yalnızca bu
+   isimleri kullanır: background, card, muted, primary, border, ring…
 
-@plugin "daisyui/theme" {
-  name: "light";
-  default: true;
-  color-scheme: light;
-  --color-base-100: var(--surface);
-  --color-base-200: var(--surface-2);
-  --color-base-300: var(--surface-3);
-  --color-base-content: var(--fg);
-  --color-primary: var(--accent);
-  --color-primary-content: var(--accent-fg);
-  --color-secondary: var(--sakura);
-  --color-secondary-content: oklch(0.99 0 0);
-  --color-accent: var(--mikan);
-  --color-accent-content: oklch(0.2 0.02 60);
-  --color-neutral: var(--fg);
-  --color-neutral-content: var(--bg);
-  --color-info: var(--accent);
-  --color-info-content: var(--accent-fg);
-  --color-success: var(--success);
-  --color-success-content: oklch(0.99 0 0);
-  --color-warning: var(--mikan);
-  --color-warning-content: oklch(0.2 0.02 60);
-  --color-error: var(--danger);
-  --color-error-content: oklch(0.99 0 0);
-  --radius-selector: var(--r-field);
-  --radius-field: var(--r-field);
-  --radius-box: var(--r-card);
-  --size-selector: 0.25rem;
-  --size-field: 0.25rem;
-  --border: 1px;
-  --depth: 0;
-  --noise: 0;
-}
+   Mobil öncelik: ölçekler küçük ekrandan büyüğe kurulur; dokunma hedefleri
+   44 px'in altına inmez, gövde metni 16 px'in altına düşmez.
 
-@plugin "daisyui/theme" {
-  name: "dark";
-  color-scheme: dark;
-  --color-base-100: var(--surface);
-  --color-base-200: var(--surface-2);
-  --color-base-300: var(--surface-3);
-  --color-base-content: var(--fg);
-  --color-primary: var(--accent);
-  --color-primary-content: oklch(0.16 0.01 260);
-  --color-secondary: var(--sakura);
-  --color-secondary-content: oklch(0.99 0 0);
-  --color-accent: var(--mikan);
-  --color-accent-content: oklch(0.2 0.02 60);
-  --color-neutral: var(--surface-2);
-  --color-neutral-content: var(--fg);
-  --color-info: var(--accent);
-  --color-info-content: oklch(0.16 0.01 260);
-  --color-success: var(--success);
-  --color-success-content: oklch(0.16 0.01 260);
-  --color-warning: var(--mikan);
-  --color-warning-content: oklch(0.2 0.02 60);
-  --color-error: var(--danger);
-  --color-error-content: oklch(0.99 0 0);
-  --radius-selector: var(--r-field);
-  --radius-field: var(--r-field);
-  --radius-box: var(--r-card);
-  --size-selector: 0.25rem;
-  --size-field: 0.25rem;
-  --border: 1px;
-  --depth: 0;
-  --noise: 0;
-}
-
-@plugin "daisyui/theme" {
-  name: "amoled";
-  color-scheme: dark;
-  --color-base-100: var(--surface);
-  --color-base-200: var(--surface-2);
-  --color-base-300: var(--surface-3);
-  --color-base-content: var(--fg);
-  --color-primary: var(--accent);
-  --color-primary-content: oklch(0.1 0.01 260);
-  --color-secondary: var(--sakura);
-  --color-secondary-content: oklch(0.99 0 0);
-  --color-accent: var(--mikan);
-  --color-accent-content: oklch(0.2 0.02 60);
-  --color-neutral: var(--surface-2);
-  --color-neutral-content: var(--fg);
-  --color-info: var(--accent);
-  --color-info-content: oklch(0.1 0.01 260);
-  --color-success: var(--success);
-  --color-success-content: oklch(0.1 0.01 260);
-  --color-warning: var(--mikan);
-  --color-warning-content: oklch(0.2 0.02 60);
-  --color-error: var(--danger);
-  --color-error-content: oklch(0.99 0 0);
-  --radius-selector: var(--r-field);
-  --radius-field: var(--r-field);
-  --radius-box: var(--r-card);
-  --size-selector: 0.25rem;
-  --size-field: 0.25rem;
-  --border: 1px;
-  --depth: 0;
-  --noise: 0;
-}
-
-/* ==========================================================================
-   SerialAnime tasarım sistemi — "nötr" (v2)
-   --------------------------------------------------------------------------
-   Yön: modern, minimal ürün arayüzü. Süs yok; hiyerarşi boşluk, tipografi ve
-   ince çizgilerle kurulur. Tek vurgu rengi yalnızca eylemde ve odakta kullanılır.
-   Degrade, cam efekti ve ağır gölge yok.
-
-   Palet:  "Açık" · "Koyu" · "AMOLED"
-   Vurgu:  tek OKLCH renk açısı (--accent-h); varsayılan kobalt.
-   Sabit:  sakura (marka/beğeni), mikan (XP), danger, success
-   Temalar:  <html data-theme="light|dark|amoled">     (lib/core/theme.ts)
-   Görünüm:  data-accent / data-radius / data-font / data-motion / data-glow
-             (lib/core/appearance.ts)
+   Vurgu rengi tek bir OKLCH açısından (--accent-h) türetilir; Ayarlar > Görünüm
+   bu açıyı değiştirir. Palet: açık · koyu · amoled.
+   Eski sayfalar için --bg/--surface/--fg gibi adlar yeni tokenlara bağlanır.
    ========================================================================== */
 
 :root {
-  color-scheme: light;
-  --accent-h: 250;
+  --accent-h: 258;
+  --radius: 0.75rem;
 
-  /* Yüzeyler — nötr, hafif soğuk gri */
-  --bg: oklch(0.985 0.001 250);
-  --bg-deep: oklch(0.962 0.002 250);
-  --surface: oklch(1 0 0);
-  --surface-2: oklch(0.968 0.002 250);
-  --surface-3: oklch(0.938 0.003 250);
-  --fg: oklch(0.215 0.004 260);
-  --muted: oklch(0.53 0.006 258);
-  --line: oklch(0.922 0.003 250);
-  --line-strong: oklch(0.855 0.005 250);
-  --overlay: oklch(0.14 0.004 260 / 0.42);
+  /* Yüzeyler ve metin */
+  --background: oklch(0.994 0.001 265);
+  --foreground: oklch(0.19 0.012 265);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--foreground);
+  --muted: oklch(0.962 0.004 265);
+  --muted-foreground: oklch(0.502 0.014 265);
+  --secondary: oklch(0.965 0.005 265);
+  --secondary-foreground: oklch(0.28 0.012 265);
 
-  /* Vurgu — açık temada 0.52: beyaz metin AA kontrastını korur. */
-  --accent-l: 0.52;
-  --accent-c: 0.155;
-  --accent-soft-l: 0.962;
-  --accent-soft-c: 0.026;
-  --accent: oklch(var(--accent-l) var(--accent-c) var(--accent-h));
-  --accent-hover: oklch(calc(var(--accent-l) - 0.05) var(--accent-c) var(--accent-h));
-  --accent-fg: oklch(0.995 0 0);
-  --accent-soft: oklch(var(--accent-soft-l) var(--accent-soft-c) var(--accent-h));
-  --accent-ring: oklch(var(--accent-l) var(--accent-c) var(--accent-h) / 0.3);
+  /* Eylem */
+  --primary: oklch(0.555 0.19 var(--accent-h));
+  --primary-foreground: oklch(0.995 0 0);
+  --primary-hover: oklch(0.505 0.19 var(--accent-h));
+  --accent: oklch(0.955 0.014 var(--accent-h));
+  --accent-foreground: oklch(0.36 0.1 var(--accent-h));
+  --destructive: oklch(0.575 0.2 27);
+  --destructive-foreground: oklch(0.99 0 0);
 
+  /* Çizgiler */
+  --border: oklch(0.912 0.005 265);
+  --input: oklch(0.912 0.005 265);
+  --ring: oklch(0.62 0.15 var(--accent-h));
+  --line-strong: oklch(0.845 0.008 265);
+
+  /* Sabit anlam renkleri */
   --sakura: oklch(0.63 0.19 5);
-  --mikan: oklch(0.74 0.14 65);
-  --danger: oklch(0.55 0.19 27);
-  --success: oklch(0.55 0.1 158);
+  --mikan: oklch(0.73 0.15 70);
+  --success: oklch(0.56 0.12 158);
 
-  /* Gölge neredeyse yok: katmanları çizgi ayırır. */
-  --shadow-sm: 0 1px 2px oklch(0.2 0.01 260 / 0.04);
-  --shadow-md: 0 1px 2px oklch(0.2 0.01 260 / 0.04), 0 4px 12px -6px oklch(0.2 0.01 260 / 0.1);
-  --shadow-lg: 0 4px 8px -4px oklch(0.2 0.01 260 / 0.06), 0 18px 40px -24px oklch(0.2 0.01 260 / 0.22);
-  --glass-bg: oklch(1 0 0 / 0.92);
-  --glass-line: oklch(0.922 0.003 250 / 0.9);
+  /* Gölgeler: neredeyse yok, katmanları çizgi ayırır */
+  --shadow-sm: 0 1px 2px oklch(0.2 0.01 265 / 0.04);
+  --shadow-md: 0 1px 2px oklch(0.2 0.01 265 / 0.04), 0 6px 16px -10px oklch(0.2 0.01 265 / 0.16);
+  --shadow-lg: 0 10px 32px -18px oklch(0.2 0.01 265 / 0.28);
 
+  /* Yüzen çubuklar */
+  --glass-bg: oklch(1 0 0 / 0.88);
+  --glass-line: oklch(0.912 0.005 265 / 0.9);
+
+  /* Kabuk ölçüleri */
   --header-h: 3.25rem;
   --tabbar-h: 3.75rem;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Eski sayfa sınıfları için köprüler */
+  --bg: var(--background);
+  --bg-deep: oklch(0.972 0.003 265);
+  --surface: var(--card);
+  --surface-2: var(--muted);
+  --surface-3: oklch(0.928 0.006 265);
+  --fg: var(--foreground);
+  --line: var(--border);
+  --accent-fg: var(--primary-foreground);
+  --accent-soft: var(--accent);
+  --accent-hover: var(--primary-hover);
+  --danger: var(--destructive);
+  --r-card: var(--radius-card);
+  --r-field: var(--radius-field);
+  --r-sheet: var(--radius-sheet);
+  --radius-card: var(--radius);
+  --radius-field: calc(var(--radius) - 0.25rem);
+  --radius-sheet: calc(var(--radius) + 0.375rem);
 }
 
-:root[data-theme="dark"] {
-  color-scheme: dark;
+[data-theme="dark"] {
+  --background: oklch(0.152 0.006 265);
+  --foreground: oklch(0.972 0.003 265);
+  --card: oklch(0.19 0.007 265);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.205 0.007 265);
+  --popover-foreground: var(--foreground);
+  --muted: oklch(0.235 0.008 265);
+  --muted-foreground: oklch(0.712 0.01 265);
+  --secondary: oklch(0.235 0.008 265);
+  --secondary-foreground: var(--foreground);
 
-  --bg: oklch(0.145 0.003 260);
-  --bg-deep: oklch(0.115 0.003 260);
-  --surface: oklch(0.178 0.004 260);
-  --surface-2: oklch(0.215 0.004 260);
-  --surface-3: oklch(0.258 0.005 260);
-  --fg: oklch(0.972 0.002 250);
-  --muted: oklch(0.7 0.005 255);
-  --line: oklch(0.27 0.005 260);
-  --line-strong: oklch(0.36 0.006 260);
-  --overlay: oklch(0 0 0 / 0.66);
+  --primary: oklch(0.72 0.145 var(--accent-h));
+  --primary-foreground: oklch(0.16 0.012 265);
+  --primary-hover: oklch(0.77 0.145 var(--accent-h));
+  --accent: oklch(0.275 0.02 var(--accent-h));
+  --accent-foreground: oklch(0.9 0.06 var(--accent-h));
+  --destructive: oklch(0.66 0.19 25);
+  --destructive-foreground: oklch(0.14 0.01 265);
 
-  --accent-l: 0.71;
-  --accent-c: 0.135;
-  --accent-soft-l: 0.3;
-  --accent-soft-c: 0.055;
-  --accent: oklch(var(--accent-l) var(--accent-c) var(--accent-h));
-  --accent-hover: oklch(calc(var(--accent-l) + 0.045) var(--accent-c) var(--accent-h));
-  --accent-fg: oklch(0.16 0.02 var(--accent-h));
-  --accent-soft: oklch(var(--accent-soft-l) var(--accent-soft-c) var(--accent-h));
-  --accent-ring: oklch(var(--accent-l) var(--accent-c) var(--accent-h) / 0.4);
+  --border: oklch(0.278 0.008 265);
+  --input: oklch(0.3 0.008 265);
+  --ring: oklch(0.72 0.13 var(--accent-h));
+  --line-strong: oklch(0.36 0.01 265);
 
-  --sakura: oklch(0.74 0.16 5);
-  --mikan: oklch(0.81 0.13 68);
-  --danger: oklch(0.72 0.16 27);
-  --success: oklch(0.75 0.12 158);
+  --sakura: oklch(0.72 0.17 5);
+  --mikan: oklch(0.8 0.14 70);
+  --success: oklch(0.7 0.13 158);
 
   --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.4);
-  --shadow-md: 0 4px 14px oklch(0 0 0 / 0.45);
-  --shadow-lg: 0 18px 44px oklch(0 0 0 / 0.55);
-  --glass-bg: oklch(0.165 0.004 260 / 0.9);
-  --glass-line: oklch(0.3 0.005 260 / 0.8);
+  --shadow-md: 0 1px 2px oklch(0 0 0 / 0.4), 0 6px 16px -10px oklch(0 0 0 / 0.6);
+  --shadow-lg: 0 10px 32px -18px oklch(0 0 0 / 0.8);
+
+  --glass-bg: oklch(0.152 0.006 265 / 0.86);
+  --glass-line: oklch(0.3 0.008 265 / 0.8);
+
+  --bg: var(--background);
+  --bg-deep: oklch(0.128 0.005 265);
+  --surface-3: oklch(0.27 0.008 265);
 }
 
-:root[data-theme="amoled"] {
-  color-scheme: dark;
-
-  --bg: oklch(0 0 0);
+[data-theme="amoled"] {
+  --background: oklch(0 0 0);
+  --card: oklch(0.115 0.003 265);
+  --popover: oklch(0.13 0.003 265);
+  --muted: oklch(0.185 0.004 265);
+  --secondary: oklch(0.185 0.004 265);
+  --border: oklch(0.235 0.005 265);
+  --input: oklch(0.26 0.005 265);
+  --surface-3: oklch(0.22 0.005 265);
+  --bg: var(--background);
   --bg-deep: oklch(0 0 0);
-  --surface: oklch(0.115 0.003 260);
-  --surface-2: oklch(0.165 0.003 260);
-  --surface-3: oklch(0.21 0.004 260);
-  --fg: oklch(0.975 0.002 250);
-  --muted: oklch(0.7 0.005 255);
-  --line: oklch(0.215 0.004 260);
-  --line-strong: oklch(0.3 0.005 260);
-  --overlay: oklch(0 0 0 / 0.78);
-
-  --accent-l: 0.72;
-  --accent-c: 0.14;
-  --accent-soft-l: 0.27;
-  --accent-soft-c: 0.05;
-  --accent: oklch(var(--accent-l) var(--accent-c) var(--accent-h));
-  --accent-hover: oklch(calc(var(--accent-l) + 0.04) var(--accent-c) var(--accent-h));
-  --accent-fg: oklch(0.14 0.02 var(--accent-h));
-  --accent-soft: oklch(var(--accent-soft-l) var(--accent-soft-c) var(--accent-h));
-  --accent-ring: oklch(var(--accent-l) var(--accent-c) var(--accent-h) / 0.42);
-
-  --sakura: oklch(0.76 0.15 5);
-  --mikan: oklch(0.82 0.13 68);
-  --danger: oklch(0.74 0.16 27);
-  --success: oklch(0.77 0.12 158);
-
-  --shadow-sm: none;
-  --shadow-md: 0 0 0 1px oklch(0.26 0.004 260);
-  --shadow-lg: 0 24px 60px oklch(0 0 0 / 0.9);
-  --glass-bg: oklch(0.09 0.002 260 / 0.92);
-  --glass-line: oklch(0.26 0.004 260 / 0.8);
-}
-
-/* Köşe yuvarlaklığı (Ayarlar → Görünüm). Varsayılan ölçü: ürün arayüzü. */
-:root,
-:root[data-radius="soft"] {
-  --r-card: 0.625rem;
-  --r-field: 0.5rem;
-  --r-sheet: 0.875rem;
-}
-
-:root[data-radius="sharp"] {
-  --r-card: 0.25rem;
-  --r-field: 0.25rem;
-  --r-sheet: 0.375rem;
-}
-
-:root[data-radius="round"] {
-  --r-card: 1rem;
-  --r-field: 0.75rem;
-  --r-sheet: 1.25rem;
+  --glass-bg: oklch(0.05 0.003 265 / 0.9);
 }
 
 /* Yazı ölçeği */
@@ -275,7 +151,7 @@
   font-size: 106.25%;
 }
 
-/* Sakin hareket: animasyonları ve geçişleri fiilen kapat (erişilebilirlik tercihi) */
+/* Sakin hareket: animasyonları fiilen kapat (erişilebilirlik tercihi) */
 :root[data-motion="calm"] *,
 :root[data-motion="calm"] *::before,
 :root[data-motion="calm"] *::after {
@@ -286,122 +162,118 @@
 }
 
 @theme inline {
+  /* shadcn tokenları */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Uygulama kısayolları (bg-surface, text-muted-foreground, border-line…) */
   --color-bg: var(--bg);
   --color-bg-deep: var(--bg-deep);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-surface-3: var(--surface-3);
   --color-fg: var(--fg);
-  --color-muted: var(--muted);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
-  --color-accent: var(--accent);
+  --color-accent: var(--primary);
   --color-accent-hover: var(--accent-hover);
   --color-accent-fg: var(--accent-fg);
-  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft: var(--accent);
   --color-sakura: var(--sakura);
   --color-mikan: var(--mikan);
-  --color-danger: var(--danger);
   --color-success: var(--success);
+  --color-danger: var(--danger);
 
-  /* Tek aile: başlık ve gövde aynı neo-grotesk yazı tipini kullanır. */
-  --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --radius-sm: calc(var(--radius) - 0.375rem);
+  --radius-md: calc(var(--radius) - 0.25rem);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 0.25rem);
+  --radius-card: var(--radius-card);
+  --radius-field: var(--radius-field);
+  --radius-sheet: var(--radius-sheet);
+
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-
-  --radius-sheet: var(--r-sheet);
-  --radius-card: var(--r-card);
-  --radius-field: var(--r-field);
+  --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
 
   --shadow-card: var(--shadow-sm);
-  --shadow-float: var(--shadow-lg);
+  --shadow-float: var(--shadow-md);
 }
 
 @layer base {
+  * {
+    border-color: var(--border);
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
-    text-size-adjust: 100%;
-    scroll-padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px));
+    scroll-behavior: smooth;
   }
 
   body {
-    background: var(--bg);
-    color: var(--fg);
-    -webkit-tap-highlight-color: transparent;
-    overscroll-behavior-y: none;
-    min-height: 100dvh;
-    font-synthesis-weight: none;
-    text-rendering: optimizeLegibility;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    /* Mobilde gövde metni 16 px'in altına inmez: iOS odakta zoom yapmaz. */
+    font-size: 1rem;
+    line-height: 1.55;
+    letter-spacing: -0.006em;
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overscroll-behavior-y: none;
   }
 
   h1,
   h2,
   h3 {
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    line-height: 1.2;
+    letter-spacing: -0.03em;
     text-wrap: balance;
   }
 
-  p {
-    text-wrap: pretty;
-  }
-
-  /* Arka plan parıltısı: varsayılan kapalı; açılırsa tek, çok hafif ışık. */
-  :root[data-glow="on"] body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background: radial-gradient(
-      50rem 26rem at 22% -14%,
-      oklch(var(--accent-l) var(--accent-c) var(--accent-h) / 0.06),
-      transparent 72%
-    );
-  }
-
-  /* iOS Safari, 16px altındaki alanlara odaklanınca sayfayı yakınlaştırır.
-     Pinch-zoom'u KAPATMIYORUZ (erişilebilirlik); sorunu kaynağında çözüyoruz. */
-  input,
-  textarea,
-  select {
-    font-size: max(16px, 1rem);
-  }
-
-  a,
-  button,
-  summary,
-  [role="button"],
-  [role="tab"] {
-    touch-action: manipulation;
+  ::selection {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
   }
 
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
-    border-radius: var(--r-field);
   }
 
-  ::selection {
-    background: var(--accent-soft);
-    color: var(--fg);
+  /* Form alanları: mobilde 16 px, tek çizgi, net odak. */
+  input,
+  textarea,
+  select {
+    font-size: 1rem;
   }
 
-  @media (max-width: 640px) {
-    ::-webkit-scrollbar {
-      width: 0;
-      height: 0;
+  @media (min-width: 640px) {
+    input,
+    textarea,
+    select {
+      font-size: 0.9375rem;
     }
   }
 }
 
-/* Mobilde üst çubuk iki satır (marka + arama alanı): yükseklik ortak değişkenden gelir. */
-@media (max-width: 1023px) {
-  :root {
-    --header-h: 6.5rem;
-  }
-}
+/* ---------------------------------------------------------------------------
+   Yardımcılar
+   --------------------------------------------------------------------------- */
 
 @utility safe-top {
   padding-top: env(safe-area-inset-top, 0px);
@@ -411,7 +283,6 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Yalnızca yüzen çubuklar için: neredeyse opak yüzey. */
 @utility glass {
   background: var(--glass-bg);
   border-color: var(--glass-line);
@@ -419,7 +290,7 @@
   -webkit-backdrop-filter: blur(12px) saturate(120%);
 }
 
-/* Yatay raf: kaydırma çubuğu gizli, snap'li */
+/* Yatay raf: kaydırma çubuğu gizli, kenara yapışık başlar. */
 @utility rail {
   display: flex;
   gap: 0.75rem;
@@ -427,7 +298,9 @@
   scroll-snap-type: x proximity;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
 }
+
 @utility no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar {
@@ -442,261 +315,99 @@
   display: none;
 }
 
-/* Bölüm etiketi: küçük, nötr, büyük harf yok. */
 @utility eyebrow {
   font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0;
-  color: var(--muted);
+  color: var(--muted-foreground);
 }
 
-/* Görsel üzerinde okunabilirlik için tek yönlü koyu perde. */
 @utility gradient-veil {
-  background: linear-gradient(
-    to top,
-    oklch(0.1 0.004 260 / 0.9) 0%,
-    oklch(0.1 0.004 260 / 0.52) 46%,
-    transparent 100%
-  );
+  background: linear-gradient(to top, oklch(0.12 0.005 265 / 0.92) 0%, oklch(0.12 0.005 265 / 0.5) 46%, transparent 100%);
 }
 
-/* Birincil eylem yüzeyi. Eski ad korunur; düz renk. */
 @utility accent-gradient {
-  background-color: var(--accent);
+  background-color: var(--primary);
   background-image: none;
 }
 
-/* Sheet / overlay geçişleri: yalnızca transform + opacity */
+/* ---------------------------------------------------------------------------
+   Hareket: yalnızca transform + opacity
+   --------------------------------------------------------------------------- */
+
 @keyframes overlay-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
-
 @keyframes overlay-out {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
-
 @keyframes sheet-up-in {
-  from {
-    transform: translateY(100%);
-  }
-  to {
-    transform: translateY(0);
-  }
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
 }
-
 @keyframes sheet-up-out {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(100%);
-  }
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
 }
-
 @keyframes sheet-side-in {
-  from {
-    transform: translateX(100%);
-  }
-  to {
-    transform: translateX(0);
-  }
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
 }
-
 @keyframes sheet-side-out {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(100%);
-  }
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
 }
-
 @keyframes fade-scale-in {
-  from {
-    opacity: 0;
-    transform: scale(0.99);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+  from { opacity: 0; transform: scale(0.99); }
+  to { opacity: 1; transform: scale(1); }
 }
-
 @keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
 }
-
-.overlay[data-state="open"] {
-  animation: overlay-in 140ms ease-out;
-}
-.overlay[data-state="closed"] {
-  animation: overlay-out 110ms ease-in forwards;
-}
-
-.sheet-up[data-state="open"] {
-  animation: sheet-up-in 200ms var(--ease-out);
-}
-.sheet-up[data-state="closed"] {
-  animation: sheet-up-out 160ms ease-in forwards;
-}
-
-.sheet-side[data-state="open"] {
-  animation: sheet-side-in 200ms var(--ease-out);
-}
-.sheet-side[data-state="closed"] {
-  animation: sheet-side-out 160ms ease-in forwards;
-}
-
-.fade-scale[data-state="open"] {
-  animation: fade-scale-in 130ms var(--ease-out);
-}
-.fade-scale[data-state="closed"] {
-  animation: overlay-out 100ms ease-in forwards;
-}
-
-/* Sayfa içeriği girişi: tek seferlik, ucuz (transform + opacity) */
-.rise-in {
-  animation: rise-in 180ms var(--ease-out) both;
-}
-
-/* ---------------------------------------------------------------------------
-   İskelet yükleme
-   --------------------------------------------------------------------------- */
-.skeleton {
-  position: relative;
-  overflow: hidden;
-  background-color: var(--surface-2);
-  border-radius: var(--r-field);
-}
-
-.skeleton::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  transform: translateX(-100%);
-  background-image: linear-gradient(90deg, transparent, var(--surface-3), transparent);
-  animation: skeleton-sweep 1.6s var(--ease-out) infinite;
-}
-
-@keyframes skeleton-sweep {
-  to {
-    transform: translateX(100%);
-  }
-}
-
-/* ---------------------------------------------------------------------------
-   Hareket yardımcıları
-   --------------------------------------------------------------------------- */
-
-.card-hover {
-  transition:
-    transform 160ms var(--ease-out),
-    box-shadow 160ms var(--ease-out),
-    border-color 160ms var(--ease-out);
-}
-
-@media (hover: hover) {
-  .card-hover:hover {
-    border-color: var(--line-strong);
-  }
-}
-
-.text-gradient {
-  color: var(--fg);
-}
-
-@keyframes pop-in {
-  from {
-    opacity: 0;
-    transform: translateY(3px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.pop-in {
-  animation: pop-in 160ms var(--ease-out) both;
-}
-
-.stagger > * {
-  animation: rise-in 180ms var(--ease-out) both;
-}
-.stagger > *:nth-child(2) {
-  animation-delay: 24ms;
-}
-.stagger > *:nth-child(3) {
-  animation-delay: 48ms;
-}
-.stagger > *:nth-child(4) {
-  animation-delay: 72ms;
-}
-.stagger > *:nth-child(n + 5) {
-  animation-delay: 96ms;
-}
-
-.ring-accent {
-  box-shadow: 0 0 0 3px var(--accent-ring);
-}
-
-/* ---------------------------------------------------------------------------
-   Kaydırmayla açılan bölümler — JS yok, yalnızca opacity + transform.
-   Desteklemeyen tarayıcıda tek seferlik giriş animasyonuna düşer.
-   --------------------------------------------------------------------------- */
 @keyframes reveal-rise {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes page-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
+.overlay[data-state="open"] { animation: overlay-in 140ms ease-out; }
+.overlay[data-state="closed"] { animation: overlay-out 110ms ease-in forwards; }
+.sheet-up[data-state="open"] { animation: sheet-up-in 220ms var(--ease-out); }
+.sheet-up[data-state="closed"] { animation: sheet-up-out 160ms ease-in forwards; }
+.sheet-side[data-state="open"] { animation: sheet-side-in 220ms var(--ease-out); }
+.sheet-side[data-state="closed"] { animation: sheet-side-out 160ms ease-in forwards; }
+.fade-scale[data-state="open"] { animation: fade-scale-in 130ms var(--ease-out); }
+.fade-scale[data-state="closed"] { animation: overlay-out 100ms ease-in forwards; }
+
+.rise-in { animation: rise-in 200ms var(--ease-out) both; }
+.page-enter { animation: page-enter 140ms ease-out both; }
+
+/* Kaydırmayla açılan bölümler: JS yok. */
 .reveal {
   animation: reveal-rise linear both;
   animation-timeline: view();
   animation-range: entry 4% cover 24%;
 }
-
 @supports not (animation-timeline: view()) {
-  .reveal {
-    animation: rise-in 220ms var(--ease-out) both;
-  }
+  .reveal { animation: rise-in 220ms var(--ease-out) both; }
 }
 
-/* Dokunma geri bildirimi: düzen kaydırmaz, yalnızca hafif küçülme. */
+/* Dokunma geri bildirimi */
 .press {
   transition:
-    transform 120ms var(--ease-out),
-    background-color 140ms var(--ease-out),
-    border-color 140ms var(--ease-out),
-    color 140ms var(--ease-out);
+    transform 130ms var(--ease-out),
+    background-color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out),
+    color 150ms var(--ease-out);
 }
-.press:active {
-  transform: scale(0.98);
-}
+.press:active { transform: scale(0.98); }
 
-/* Bağlantı kartları: hover'da bir tık yükselir, gölge yerine çizgi koyulaşır. */
 .lift {
   transition:
     transform 180ms var(--ease-out),
@@ -710,27 +421,69 @@
   }
 }
 
-/* Görsel üstü yuvarlatılmış örtü: kart kapağı hover'da hafifçe yaklaşır. */
-.cover-zoom img {
-  transition: transform 400ms var(--ease-out);
-}
+.cover-zoom img { transition: transform 420ms var(--ease-out); }
 @media (hover: hover) {
-  .cover-zoom:hover img {
-    transform: scale(1.03);
-  }
+  .cover-zoom:hover img { transform: scale(1.03); }
 }
 
-/* İnce çizgili ızgara: kart aralarında çift kenarlık oluşmaz. */
+.card-hover {
+  transition:
+    transform 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out),
+    border-color 160ms var(--ease-out);
+}
+@media (hover: hover) {
+  .card-hover:hover { border-color: var(--line-strong); }
+}
+
 .hairline-grid {
   display: grid;
   gap: 1px;
   overflow: hidden;
-  border: 1px solid var(--line);
-  background: var(--line);
+  border: 1px solid var(--border);
+  background: var(--border);
   border-radius: var(--radius-card);
 }
 .hairline-grid > * {
-  background: var(--surface);
+  background: var(--card);
+}
+
+.pop-in { animation: rise-in 160ms var(--ease-out) both; }
+
+.stagger > * { animation: rise-in 200ms var(--ease-out) both; }
+.stagger > *:nth-child(2) { animation-delay: 26ms; }
+.stagger > *:nth-child(3) { animation-delay: 52ms; }
+.stagger > *:nth-child(4) { animation-delay: 78ms; }
+.stagger > *:nth-child(n + 5) { animation-delay: 104ms; }
+
+.ring-accent { box-shadow: 0 0 0 3px var(--accent); }
+
+.text-gradient { color: var(--foreground); }
+
+/* İskelet yükleme */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--muted);
+  border-radius: var(--radius-field);
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(90deg, transparent, var(--surface-3), transparent);
+  animation: skeleton-sweep 1.6s var(--ease-out) infinite;
+}
+@keyframes skeleton-sweep {
+  to { transform: translateX(100%); }
+}
+
+.sheet-popover[data-state="open"] { animation: sheet-up-in 200ms var(--ease-out); }
+.sheet-popover[data-state="closed"] { animation: sheet-up-out 160ms ease-in forwards; }
+@media (min-width: 1024px) {
+  .sheet-popover[data-state="open"] { animation: fade-scale-in 130ms var(--ease-out); }
+  .sheet-popover[data-state="closed"] { animation: overlay-out 100ms ease-in forwards; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -742,39 +495,6 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-/* Bildirim paneli: mobilde alt sheet, geniş ekranda üst çubuğa bağlı popover */
-.sheet-popover[data-state="open"] {
-  animation: sheet-up-in 200ms var(--ease-out);
-}
-.sheet-popover[data-state="closed"] {
-  animation: sheet-up-out 160ms ease-in forwards;
-}
-
-@media (min-width: 1024px) {
-  .sheet-popover[data-state="open"] {
-    animation: fade-scale-in 130ms var(--ease-out);
-  }
-  .sheet-popover[data-state="closed"] {
-    animation: overlay-out 100ms ease-in forwards;
-  }
-}
-
-/* ---------------------------------------------------------------------------
-   Sayfa geçişi
-   --------------------------------------------------------------------------- */
-@keyframes page-enter {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.page-enter {
-  animation: page-enter 140ms ease-out both;
 }
 
 /* ---------------------------------------------------------------------------

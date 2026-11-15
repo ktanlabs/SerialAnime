@@ -74,7 +74,7 @@ function Section({
         </span>
         <div className="min-w-0 flex-1">
           <h2 className="break-words text-[1.05rem] font-semibold">{title}</h2>
-          {description ? <p className="mt-1 break-words text-sm leading-relaxed text-muted">{description}</p> : null}
+          {description ? <p className="mt-1 break-words text-sm leading-relaxed text-muted-foreground">{description}</p> : null}
         </div>
       </div>
       <div className="px-4 py-5 sm:px-6 sm:py-6">
@@ -156,14 +156,14 @@ export default async function SettingsPage({ searchParams }: PageProps) {
                     // eslint-disable-next-line @next/next/no-img-element -- sabit boyutlu önizleme
                     <img src={user.image} alt="" className="size-full object-cover" />
                   ) : (
-                    <span className="grid size-full place-items-center text-xs font-bold text-muted">PP</span>
+                    <span className="grid size-full place-items-center text-xs font-bold text-muted-foreground">PP</span>
                   )}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-semibold">Profil fotoğrafı</span>
-                  <span className="block text-xs text-muted">Hazır avatarlardan birini seç · değiştirmek için aç</span>
+                  <span className="block text-xs text-muted-foreground">Hazır avatarlardan birini seç · değiştirmek için aç</span>
                 </span>
-                <span className="rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-muted group-open/avatar:hidden">
+                <span className="rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-muted-foreground group-open/avatar:hidden">
                   Değiştir
                 </span>
               </summary>
@@ -303,7 +303,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
     return (
       <Section id="hesap" icon={UserRound} title="Hesap" description="Hesabını yönetmek için giriş yap.">
         <div className="flex flex-col items-start gap-3">
-          <p className="text-sm leading-relaxed text-muted">
+          <p className="text-sm leading-relaxed text-muted-foreground">
             Profil, bildirim, gizlilik ve güvenlik ayarları hesabına bağlıdır. Giriş yaptıktan sonra bu sayfada
             göreceksin.
           </p>
@@ -346,7 +346,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
           <Panel padded={false} className="p-2 lg:sticky lg:top-[calc(var(--header-h)+1.25rem)]">
             <SettingsNav sections={sections} active={activeId} />
           </Panel>
-          <p className="mt-3 hidden px-2 text-xs leading-relaxed text-muted lg:block">
+          <p className="mt-3 hidden px-2 text-xs leading-relaxed text-muted-foreground lg:block">
             Seçtiğin bölüm bu sayfada açılır; adres çubuğundaki bağlantıyı kaydederek doğrudan dönebilirsin.
           </p>
         </aside>
@@ -355,7 +355,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
           {requested ? (
             <Link
               href="/ayarlar"
-              className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-muted transition-colors hover:text-accent lg:hidden"
+              className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-accent lg:hidden"
             >
               <ArrowLeft className="size-4" aria-hidden="true" />
               Tüm ayarlar

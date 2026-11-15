@@ -28,7 +28,7 @@ export function AuditLogList() {
 
   if (error) return <p className="text-sm text-danger">Denetim günlüğü yüklenemedi.</p>;
   if (entries === null) return <div className="h-24 animate-pulse rounded-card bg-surface-2" role="status" aria-label="Günlük yükleniyor" />;
-  if (entries.length === 0) return <p className="text-sm text-muted">Henüz kayıt yok.</p>;
+  if (entries.length === 0) return <p className="text-sm text-muted-foreground">Henüz kayıt yok.</p>;
 
   return (
     <ul className="flex flex-col gap-1">
@@ -38,14 +38,14 @@ export function AuditLogList() {
             <span className="font-semibold">
               @{entry.actorUsername ?? "?"} · {entry.action}
             </span>
-            <span className="text-muted">{isClient ? relativeTimeTr(entry.createdAt) : ""}</span>
+            <span className="text-muted-foreground">{isClient ? relativeTimeTr(entry.createdAt) : ""}</span>
           </div>
           {entry.targetType ? (
-            <p className="text-muted">
+            <p className="text-muted-foreground">
               {entry.targetType} #{entry.targetId}
             </p>
           ) : null}
-          {entry.metadata ? <p className="break-all font-mono text-muted">{entry.metadata}</p> : null}
+          {entry.metadata ? <p className="break-all font-mono text-muted-foreground">{entry.metadata}</p> : null}
         </li>
       ))}
     </ul>

@@ -16,19 +16,19 @@ interface FieldShellProps {
 
 function FieldShell({ id, label, error, hint, children }: FieldShellProps) {
   return (      <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-[0.8rem] font-semibold text-muted">
+      <label htmlFor={id} className="text-[0.8rem] font-semibold text-muted-foreground">
         {label}
       </label>
       {children}
       <div id={`${id}-message`} aria-live="polite" className="min-h-5 text-sm">
-        {error ? <p className="text-danger">{error}</p> : hint ? <p className="text-muted">{hint}</p> : null}
+        {error ? <p className="text-danger">{error}</p> : hint ? <p className="text-muted-foreground">{hint}</p> : null}
       </div>
     </div>
   );
 }
 
 const INPUT_CLASS =
-  "h-12 w-full rounded-[var(--radius-field)] border border-line bg-surface px-4 text-fg shadow-sm outline-none transition-colors placeholder:text-muted hover:border-line-strong focus:border-accent aria-[invalid=true]:border-danger disabled:opacity-60";
+  "h-12 w-full rounded-[var(--radius-field)] border border-line bg-surface px-4 text-fg shadow-sm outline-none transition-colors placeholder:text-muted-foreground hover:border-line-strong focus:border-accent aria-[invalid=true]:border-danger disabled:opacity-60";
 
 interface TextFieldProps {
   label: string;
@@ -117,7 +117,7 @@ export function PasswordField({ label, value, onChange, error, hint, ...rest }: 
           onClick={() => setVisible((current) => !current)}
           aria-label={visible ? "Şifreyi gizle" : "Şifreyi göster"}
           aria-pressed={visible}
-          className="absolute right-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full text-muted hover:text-fg"
+          className="absolute right-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:text-fg"
         >
           {visible ? <EyeOff className="size-5" aria-hidden="true" /> : <Eye className="size-5" aria-hidden="true" />}
         </button>
@@ -148,16 +148,16 @@ export function PasswordStrength({ score, pwned, visible }: PasswordStrengthProp
           />
         ))}
       </div>
-      <p className="text-sm text-muted">
+      <p className="text-sm text-muted-foreground">
         Şifre gücü: <span className="font-semibold text-fg">{STRENGTH_LABELS[score]}</span>
       </p>
-      {pwned === "checking" ? <p className="text-sm text-muted">Veri sızıntıları kontrol ediliyor…</p> : null}
+      {pwned === "checking" ? <p className="text-sm text-muted-foreground">Veri sızıntıları kontrol ediliyor…</p> : null}
       {pwned === "safe" ? <p className="text-sm text-success">Bu şifre bilinen sızıntılarda görülmedi.</p> : null}
       {pwned === "pwned" ? (
         <p className="text-sm text-danger">Bu şifre veri sızıntılarında görülmüş. Başka bir şifre seç.</p>
       ) : null}
       {pwned === "unknown" ? (
-        <p className="text-sm text-muted">Sızıntı kontrolü şu an yapılamadı; kayıt sırasında sunucu yine kontrol eder.</p>
+        <p className="text-sm text-muted-foreground">Sızıntı kontrolü şu an yapılamadı; kayıt sırasında sunucu yine kontrol eder.</p>
       ) : null}
     </div>
   );

@@ -28,7 +28,7 @@ export function WrappedVisibilityToggle({ initialPublic }: { initialPublic: bool
       <div className="flex min-h-12 items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-medium">Wrapped&apos;ımı herkese açık yap</p>
-          <p className="text-sm text-muted">Açıkken aylık özetin profilinde görünür.</p>
+          <p className="text-sm text-muted-foreground">Açıkken aylık özetin profilinde görünür.</p>
         </div>
         <Switch checked={isPublic} onChange={(next) => void toggle(next)} label="Wrapped görünürlüğü" />
       </div>

@@ -74,7 +74,7 @@ export function ListDetail({ listId, editable, initialItems }: ListDetailProps) 
         </p>
       ) : null}
       {items.length === 0 ? (
-        <p className="rounded-card border border-dashed border-line bg-surface p-4 text-sm text-muted">Bu liste henüz boş.</p>
+        <p className="rounded-card border border-dashed border-line bg-surface p-4 text-sm text-muted-foreground">Bu liste henüz boş.</p>
       ) : null}
       <ul className="flex flex-col gap-2">
         {items.map((item, index) => (

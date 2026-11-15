@@ -9,7 +9,7 @@ export function AgeRestricted({ signedIn }: AgeRestrictedProps) {
   return (
     <div className="flex flex-col items-start gap-3 py-16">
       <h1 className="font-display text-3xl font-bold tracking-tight">Bu içerik yaş kısıtlı</h1>
-      <p className="text-muted">
+      <p className="text-muted-foreground">
         {signedIn
           ? "Bu sayfa yalnızca 18 yaşını doldurmuş ve 18+ içerik tercihini açmış kullanıcılara gösterilir."
           : "Bu sayfa yalnızca 18 yaşını doldurmuş ve giriş yapmış kullanıcılara gösterilir."}

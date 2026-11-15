@@ -52,35 +52,35 @@ export default async function CalendarPage() {
       {!failed ? (
         <dl className="hairline-grid grid-cols-1 sm:grid-cols-3">
           <div className="flex flex-col gap-1 p-4">
-            <dt className="flex items-center gap-1.5 text-xs text-muted">
+            <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <CalendarClock className="size-3.5" aria-hidden="true" />
               Bu hafta
             </dt>
             <dd className="text-2xl font-semibold tabular-nums">{entries.length}</dd>
-            <dd className="text-xs text-muted">kayıtlı yayın</dd>
+            <dd className="text-xs text-muted-foreground">kayıtlı yayın</dd>
           </div>
           <div className="flex flex-col gap-1 p-4">
-            <dt className="flex items-center gap-1.5 text-xs text-muted">
+            <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Clock3 className="size-3.5" aria-hidden="true" />
               Bugün
             </dt>
             <dd className="text-2xl font-semibold tabular-nums">{todayCount}</dd>
-            <dd className="text-xs text-muted">bölüm yayınlanıyor</dd>
+            <dd className="text-xs text-muted-foreground">bölüm yayınlanıyor</dd>
           </div>
           <div className="flex flex-col gap-1 p-4">
-            <dt className="flex items-center gap-1.5 text-xs text-muted">
+            <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Clock3 className="size-3.5" aria-hidden="true" />
               Sıradaki
             </dt>
             {next ? (
               <>
                 <dd className="truncate text-sm font-semibold">{next.title}</dd>
-                <dd className="text-xs text-muted">
+                <dd className="text-xs text-muted-foreground">
                   {next.episode}. bölüm · <LocalTime iso={next.airingAt} mode="datetime" />
                 </dd>
               </>
             ) : (
-              <dd className="text-sm text-muted">Yaklaşan yayın yok.</dd>
+              <dd className="text-sm text-muted-foreground">Yaklaşan yayın yok.</dd>
             )}
           </div>
         </dl>
@@ -92,7 +92,7 @@ export default async function CalendarPage() {
             <p className="eyebrow">Hafta</p>
             <h2 className="mt-0.5 text-[1.05rem] font-semibold tracking-[-0.02em] sm:text-lg">Gün gün yayınlar</h2>
           </div>
-          <p className="hidden text-xs text-muted sm:block">Bir güne dokun, o günün bölümlerini gör.</p>
+          <p className="hidden text-xs text-muted-foreground sm:block">Bir güne dokun, o günün bölümlerini gör.</p>
         </div>
 
         {failed ? (

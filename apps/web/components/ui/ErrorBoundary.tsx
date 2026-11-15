@@ -31,7 +31,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           <TriangleAlert className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden="true" />
           <div>
             <p className="font-semibold">{this.props.title ?? "Bu bölüm yüklenemedi"}</p>
-            <p className="mt-0.5 text-muted">
+            <p className="mt-0.5 text-muted-foreground">
               Diğer ayarların çalışmaya devam ediyor. Sayfayı yenileyip tekrar dene.
             </p>
           </div>

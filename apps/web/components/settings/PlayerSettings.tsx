@@ -66,7 +66,7 @@ export function PlayerSettings() {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <p className="mb-2 flex items-center gap-1.5 text-[0.8rem] font-bold uppercase tracking-wider text-muted">
+        <p className="mb-2 flex items-center gap-1.5 text-[0.8rem] font-bold uppercase tracking-wider text-muted-foreground">
           <Gauge className="size-3.5 text-accent" aria-hidden="true" />
           Varsayılan oynatma hızı
         </p>
@@ -81,7 +81,7 @@ export function PlayerSettings() {
                 "h-9 rounded-full border px-3.5 text-sm font-semibold transition-colors",
                 prefs.rate === rate
                   ? "border-accent bg-accent-soft text-accent"
-                  : "border-line bg-surface text-muted hover:text-fg",
+                  : "border-line bg-surface text-muted-foreground hover:text-fg",
               )}
             >
               {rate}x
@@ -91,7 +91,7 @@ export function PlayerSettings() {
       </div>
 
       <div>
-        <p className="mb-2 flex items-center gap-1.5 text-[0.8rem] font-bold uppercase tracking-wider text-muted">
+        <p className="mb-2 flex items-center gap-1.5 text-[0.8rem] font-bold uppercase tracking-wider text-muted-foreground">
           <SkipForward className="size-3.5 text-accent" aria-hidden="true" />
           Sarma adımı
         </p>
@@ -106,14 +106,14 @@ export function PlayerSettings() {
                 "h-9 rounded-full border px-3.5 text-sm font-semibold transition-colors",
                 prefs.seekStep === step
                   ? "border-accent bg-accent-soft text-accent"
-                  : "border-line bg-surface text-muted hover:text-fg",
+                  : "border-line bg-surface text-muted-foreground hover:text-fg",
               )}
             >
               {step} sn
             </button>
           ))}
         </div>
-        <p className="mt-2 text-xs text-muted">Oynatıcıda yön tuşları ve çift dokunuş bu adımı kullanır.</p>
+        <p className="mt-2 text-xs text-muted-foreground">Oynatıcıda yön tuşları ve çift dokunuş bu adımı kullanır.</p>
       </div>
 
       <button
@@ -124,7 +124,7 @@ export function PlayerSettings() {
       >
         <span className="min-w-0">
           <span className="block text-sm font-semibold">İntroyu otomatik atla</span>
-          <span className="mt-0.5 block text-xs text-muted">Bölüm açılınca intro aralığı atlanır.</span>
+          <span className="mt-0.5 block text-xs text-muted-foreground">Bölüm açılınca intro aralığı atlanır.</span>
         </span>
         <span
           className={cn(
@@ -136,7 +136,7 @@ export function PlayerSettings() {
         </span>
       </button>
 
-      <p className="text-xs text-muted">Oynatıcı ayarları bu cihazda saklanır; her cihazda ayrı seçebilirsin.</p>
+      <p className="text-xs text-muted-foreground">Oynatıcı ayarları bu cihazda saklanır; her cihazda ayrı seçebilirsin.</p>
     </div>
   );
 }

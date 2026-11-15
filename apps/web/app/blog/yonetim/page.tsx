@@ -17,7 +17,7 @@ export default async function BlogManagementPage() {
     return (
       <div className="flex flex-col gap-4 py-5">
         <h1 className="font-display text-3xl font-bold tracking-tight">Blog yönetimi</h1>
-        <p className="text-sm text-muted">
+        <p className="text-sm text-muted-foreground">
           Bu sayfaya erişim yetkin yok.{" "}
           <Link href="/blog" className="font-semibold text-accent">
             Blog&apos;a dön

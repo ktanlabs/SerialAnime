@@ -57,7 +57,7 @@ export function SettingsNav({ sections, active }: SettingsNavProps) {
     <nav aria-label="Ayar bölümleri" className="flex flex-col gap-3">
       {groups.map((group) => (
           <div key={group.title} className="rounded-xl">
-            <p className="flex min-h-9 items-center rounded-lg px-3 py-2 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-muted">
+            <p className="flex min-h-9 items-center rounded-lg px-3 py-2 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
               {group.title}
             </p>
             <ul className="mt-1 flex flex-col gap-1">
@@ -79,7 +79,7 @@ export function SettingsNav({ sections, active }: SettingsNavProps) {
                         "grid size-9 shrink-0 place-items-center rounded-lg border transition-colors",
                         selected
                           ? "border-accent/30 bg-surface text-accent"
-                          : "border-line bg-surface text-muted group-hover:text-fg",
+                          : "border-line bg-surface text-muted-foreground group-hover:text-fg",
                       )}
                       aria-hidden="true"
                     >
@@ -89,10 +89,10 @@ export function SettingsNav({ sections, active }: SettingsNavProps) {
                       <span className={cn("block truncate text-sm font-semibold", selected ? "text-accent" : "text-fg")}>
                         {item.label}
                       </span>
-                      {item.hint ? <span className="mt-0.5 block truncate text-xs text-muted">{item.hint}</span> : null}
+                      {item.hint ? <span className="mt-0.5 block truncate text-xs text-muted-foreground">{item.hint}</span> : null}
                     </span>
                     <ChevronRight
-                      className={cn("size-4 shrink-0 text-muted lg:hidden", selected && "text-accent")}
+                      className={cn("size-4 shrink-0 text-muted-foreground lg:hidden", selected && "text-accent")}
                       aria-hidden="true"
                     />
                     </Link>

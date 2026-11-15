@@ -71,7 +71,7 @@ export function BannerPicker({ initialKey }: BannerPickerProps) {
                 <span className="flex items-center justify-between gap-1 px-2.5 py-2">
                   <span className="truncate text-xs font-semibold">{banner.name}</span>
                   {banner.key === "sakura" ? (
-                    <span className="shrink-0 text-[0.6rem] font-semibold uppercase tracking-wide text-muted">Varsayılan</span>
+                    <span className="shrink-0 text-[0.6rem] font-semibold uppercase tracking-wide text-muted-foreground">Varsayılan</span>
                   ) : null}
                 </span>
               </button>
@@ -84,7 +84,7 @@ export function BannerPicker({ initialKey }: BannerPickerProps) {
           {error}
         </p>
       ) : null}
-      <p className="text-xs text-muted">Seçtiğin banner profilinin üst kısmında, herkese açık görünümde de çıkar.</p>
+      <p className="text-xs text-muted-foreground">Seçtiğin banner profilinin üst kısmında, herkese açık görünümde de çıkar.</p>
     </div>
   );
 }

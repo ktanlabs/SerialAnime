@@ -141,7 +141,7 @@ export function UpdatePrompt() {
         <div>
           <p className="eyebrow justify-center">SerialAnime</p>
           <h2 className="font-display text-2xl font-bold tracking-tight">Güncelleme Geldi</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted">
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             {staleAssets
               ? "Bu sayfa eski bir sürümden kalmış ve bazı dosyalar artık bulunamıyor. Devam etmek için güncelle."
               : "Yeni sürüm yayında. Deneyimin bozulmaması için bu ekranı güncelleyerek geçebilirsin."}
@@ -159,7 +159,7 @@ export function UpdatePrompt() {
             ) : null}
           </p>
           {next.notes.length > 0 ? (
-            <ul className="mt-2 space-y-1.5 text-sm text-muted">
+            <ul className="mt-2 space-y-1.5 text-sm text-muted-foreground">
               {next.notes.map((note) => (
                 <li key={note} className="flex gap-2">
                   <span className="mt-1.5 size-1 shrink-0 rounded-full bg-accent" aria-hidden="true" />
@@ -168,7 +168,7 @@ export function UpdatePrompt() {
               ))}
             </ul>
           ) : (
-            <p className="mt-1.5 text-sm text-muted">Performans ve kararlılık iyileştirmeleri.</p>
+            <p className="mt-1.5 text-sm text-muted-foreground">Performans ve kararlılık iyileştirmeleri.</p>
           )}
         </div>
       ) : null}
@@ -179,12 +179,12 @@ export function UpdatePrompt() {
             <li key={label} className="flex items-center gap-2">
               <span
                 className={`grid size-5 place-items-center rounded-full text-[0.65rem] font-bold ${
-                  step > index + 1 ? "bg-success text-white" : step === index + 1 ? "bg-accent text-accent-fg" : "bg-surface-3 text-muted"
+                  step > index + 1 ? "bg-success text-white" : step === index + 1 ? "bg-accent text-accent-fg" : "bg-surface-3 text-muted-foreground"
                 }`}
               >
                 {step > index + 1 ? "✓" : index + 1}
               </span>
-              <span className={step === index + 1 ? "font-semibold" : "text-muted"}>{label}</span>
+              <span className={step === index + 1 ? "font-semibold" : "text-muted-foreground"}>{label}</span>
             </li>
           ))}
         </ol>
@@ -199,7 +199,7 @@ export function UpdatePrompt() {
         {updating ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <RefreshCw className="size-4" aria-hidden="true" />}
         {updating ? "Güncelleniyor…" : "Güncelle"}
       </button>
-      <p className="mt-2 text-center text-[0.7rem] text-muted">
+      <p className="mt-2 text-center text-[0.7rem] text-muted-foreground">
         Güncelleme sırasında oturumun ve şifreli mesaj anahtarların korunur.
       </p>
     </Sheet>

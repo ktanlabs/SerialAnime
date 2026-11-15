@@ -45,7 +45,7 @@ export function AdminNav({ items }: { items: AdminNavItem[] }) {
             aria-current={active ? "page" : undefined}
             className={cn(
               "flex h-10 shrink-0 items-center gap-2 rounded-full px-3.5 text-sm font-semibold transition-colors lg:h-11 lg:rounded-[var(--radius-field)] lg:px-3",
-              active ? "bg-accent text-accent-fg shadow-sm" : "border border-line bg-surface text-muted hover:text-fg lg:border-transparent lg:bg-transparent",
+              active ? "bg-accent text-accent-fg shadow-sm" : "border border-line bg-surface text-muted-foreground hover:text-fg lg:border-transparent lg:bg-transparent",
             )}
           >
             <Icon className="size-4 shrink-0" aria-hidden="true" />

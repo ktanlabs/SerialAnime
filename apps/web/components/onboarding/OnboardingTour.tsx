@@ -190,7 +190,7 @@ export function OnboardingTour() {
             type="button"
             onClick={finish}
             aria-label="Turu kapat"
-            className="-mr-1 -mt-1 grid size-8 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+            className="-mr-1 -mt-1 grid size-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-surface-2 hover:text-fg"
           >
             <X className="size-4" aria-hidden="true" />
           </button>
@@ -199,13 +199,13 @@ export function OnboardingTour() {
         <h2 id="tour-title" className="mt-1 font-display text-base font-bold tracking-tight">
           {step.title}
         </h2>
-        <p className="mt-1 text-sm leading-relaxed text-muted">{step.body}</p>
+        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
 
         <div className="mt-4 flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={finish}
-            className="h-9 rounded-full px-2 text-sm font-semibold text-muted transition-colors hover:text-fg"
+            className="h-9 rounded-full px-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-fg"
           >
             Atla
           </button>
@@ -214,7 +214,7 @@ export function OnboardingTour() {
               <button
                 type="button"
                 onClick={() => go(index - 1)}
-                className="grid size-9 place-items-center rounded-full border border-line text-muted transition-colors hover:text-fg"
+                className="grid size-9 place-items-center rounded-full border border-line text-muted-foreground transition-colors hover:text-fg"
                 aria-label="Önceki adım"
               >
                 <ArrowLeft className="size-4" aria-hidden="true" />

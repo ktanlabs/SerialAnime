@@ -29,7 +29,7 @@ export async function DailyQuestCard({ userId }: { userId: string }) {
       </span>
 
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1.5 text-[0.72rem] font-semibold text-muted">
+        <span className="flex items-center gap-1.5 text-[0.72rem] font-semibold text-muted-foreground">
           <Sparkles className="size-3 text-accent" aria-hidden="true" />
           {allDone ? "Günlük görevler tamam" : `Günün görevi · ${done}/${daily.length}`}
         </span>
@@ -43,15 +43,15 @@ export async function DailyQuestCard({ userId }: { userId: string }) {
               style={{ width: `${allDone ? 100 : percent}%` }}
             />
           </span>
-          <span className="shrink-0 text-[0.7rem] font-semibold tabular-nums text-muted">
+          <span className="shrink-0 text-[0.7rem] font-semibold tabular-nums text-muted-foreground">
             {allDone ? "+Sakura" : `${next.progress}/${next.target}`}
           </span>
         </span>
       </span>
 
-      <span className="hidden shrink-0 text-right text-xs font-semibold text-muted sm:block">
+      <span className="hidden shrink-0 text-right text-xs font-semibold text-muted-foreground sm:block">
         +{formatXp(next.rewardXp)} XP
-        <ChevronRight className="ml-auto mt-1 size-4 text-muted transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+        <ChevronRight className="ml-auto mt-1 size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
       </span>
     </Link>
   );

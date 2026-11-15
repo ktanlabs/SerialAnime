@@ -35,7 +35,7 @@ export default async function BlogPostPage({ params }: Props) {
     <article className="mx-auto flex w-full max-w-2xl flex-col gap-4 py-5">
       <Link
         href="/blog"
-        className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-muted transition-colors hover:text-accent"
+        className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-accent"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
         Blog
@@ -47,12 +47,12 @@ export default async function BlogPostPage({ params }: Props) {
           Yazı
         </p>
         <h1 className="font-display text-3xl font-bold leading-[1.1] tracking-[-0.02em] sm:text-4xl">{post.title}</h1>
-        <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <Badge>{dateFormat.format(new Date(post.publishedAt))}</Badge>
           {post.authorName ? <Badge tone="accent">@{post.authorName}</Badge> : null}
           <Badge>{readingMinutes(post.body)} dk okuma</Badge>
         </div>
-        {post.excerpt ? <p className="mt-1 text-[1.05rem] leading-relaxed text-muted">{post.excerpt}</p> : null}
+        {post.excerpt ? <p className="mt-1 text-[1.05rem] leading-relaxed text-muted-foreground">{post.excerpt}</p> : null}
       </header>
 
       <Panel padded={false} className="prose-block p-5 sm:p-7">
@@ -64,7 +64,7 @@ export default async function BlogPostPage({ params }: Props) {
           <ArrowLeft className="size-4" aria-hidden="true" />
           Tüm yazılar
         </Link>
-        <Link href="/surum-notlari" className="text-sm font-semibold text-muted transition-colors hover:text-accent">
+        <Link href="/surum-notlari" className="text-sm font-semibold text-muted-foreground transition-colors hover:text-accent">
           Sürüm notları
         </Link>
       </footer>

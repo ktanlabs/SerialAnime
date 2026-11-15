@@ -87,7 +87,7 @@ export function MalConnection({ initialLink }: MalConnectionProps) {
           >
             {importing ? "İçe aktarılıyor… (bir dakika sürebilir)" : "Listemi içe aktar"}
           </button>
-          <p className="text-xs text-muted">Kütüphanende zaten olan kayıtlar değişmez; yalnızca eksikler eklenir.</p>
+          <p className="text-xs text-muted-foreground">Kütüphanende zaten olan kayıtlar değişmez; yalnızca eksikler eklenir.</p>
           {importMessage ? (
             <p role={importMessage.tone === "danger" ? "alert" : "status"} className={`text-sm ${importMessage.tone === "danger" ? "text-danger" : "text-success"}`}>
               {importMessage.text}
@@ -100,7 +100,7 @@ export function MalConnection({ initialLink }: MalConnectionProps) {
 
   return (
     <div>
-      <p className="text-sm text-muted">Puanlarını ve listeni MyAnimeList ile bağla.</p>
+      <p className="text-sm text-muted-foreground">Puanlarını ve listeni MyAnimeList ile bağla.</p>
       <form action="/api/integrations/mal/start" method="get" className="mt-3">
         <button type="submit" className="inline-flex h-10 items-center rounded-full bg-surface-2 px-5 text-sm font-semibold">
           MyAnimeList&apos;i Bağla

@@ -86,7 +86,7 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
     return (
       <section aria-label="Puan ve liste" className="rounded-card border border-line bg-surface p-5">
         <h2 className="font-display text-lg font-semibold">Puan ver, kaydet, listene ekle</h2>
-        <p className="mt-1 text-sm text-muted">Bunun için giriş yapman gerekiyor.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Bunun için giriş yapman gerekiyor.</p>
         <div className="mt-4 flex flex-col gap-2 sm:flex-row">
           <Link
             href="/giris"
@@ -135,7 +135,7 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
           >
             <Heart className={cn("size-6", entry.liked && "fill-sakura text-sakura")} aria-hidden="true" />
           </IconButton>
-          <span className="-mt-1 text-xs text-muted tabular-nums">{Math.max(likeCount, 0)}</span>
+          <span className="-mt-1 text-xs text-muted-foreground tabular-nums">{Math.max(likeCount, 0)}</span>
         </div>
 
         <div className="flex flex-col items-center">
@@ -146,12 +146,12 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
           >
             <Bookmark className={cn("size-6", entry.saved && "fill-accent text-accent")} aria-hidden="true" />
           </IconButton>
-          <span className="-mt-1 text-xs text-muted tabular-nums">{Math.max(saveCount, 0)}</span>
+          <span className="-mt-1 text-xs text-muted-foreground tabular-nums">{Math.max(saveCount, 0)}</span>
         </div>
       </div>
 
       {showProgress ? (
-        <p className="mt-3 text-sm text-muted">
+        <p className="mt-3 text-sm text-muted-foreground">
           {entry.episodesWatched}
           {totalEpisodes ? ` / ${totalEpisodes}` : ""} bölüm izlendi
         </p>
@@ -160,7 +160,7 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
       <div className="mt-4 border-t border-line pt-4">
         <StarRating value={entry.rating} onChange={(rating) => save({ rating })} />
         {community.ratingAverage !== null ? (
-          <p className="mt-2 text-sm text-muted">
+          <p className="mt-2 text-sm text-muted-foreground">
             Topluluk puanı: <span className="font-semibold text-fg">{community.ratingAverage.toString().replace(".", ",")}</span> / 5
             {` (${community.ratingCount} oy)`}
           </p>
@@ -223,7 +223,7 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
                 </IconButton>
                 <span className="min-w-16 text-center font-display text-2xl font-semibold tabular-nums">
                   {entry.episodesWatched}
-                  {totalEpisodes ? <span className="text-base text-muted"> / {totalEpisodes}</span> : null}
+                  {totalEpisodes ? <span className="text-base text-muted-foreground"> / {totalEpisodes}</span> : null}
                 </span>
                 <IconButton
                   label="Bir bölüm artır"

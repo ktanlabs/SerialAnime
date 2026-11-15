@@ -14,12 +14,12 @@ export const dynamic = "force-dynamic";
 function Tile({ icon: Icon, label, value, hint }: { icon: LucideIcon; label: string; value: number | null; hint?: string }) {
   return (
     <div className="rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-sm">
-      <div className="flex items-center gap-2 text-muted">
+      <div className="flex items-center gap-2 text-muted-foreground">
         <Icon className="size-4 text-accent" aria-hidden="true" />
         <p className="text-xs font-semibold uppercase tracking-wide">{label}</p>
       </div>
       <p className="mt-2 font-display text-2xl font-bold tabular-nums">{value === null ? "—" : value.toLocaleString("tr-TR")}</p>
-      {hint ? <p className="mt-0.5 text-xs text-muted">{hint}</p> : null}
+      {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }
@@ -42,7 +42,7 @@ function QueueRow({
       <span
         className={cn(
           "grid size-8 shrink-0 place-items-center rounded-full",
-          tone === "warn" ? "bg-danger/10 text-danger" : "bg-surface-2 text-muted",
+          tone === "warn" ? "bg-danger/10 text-danger" : "bg-surface-2 text-muted-foreground",
         )}
       >
         <Icon className="size-4" aria-hidden="true" />
@@ -55,7 +55,7 @@ function QueueRow({
       ) : (
         <Badge tone="success">temiz</Badge>
       )}
-      <ArrowUpRight className="size-3.5 shrink-0 text-muted" aria-hidden="true" />
+      <ArrowUpRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
     </Link>
   );
 }
@@ -122,9 +122,9 @@ export default async function AdminOverviewPage() {
               >
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-bold">{item.label}</span>
-                  <span className="mt-0.5 block text-xs text-muted">{item.text}</span>
+                  <span className="mt-0.5 block text-xs text-muted-foreground">{item.text}</span>
                 </span>
-                <ArrowUpRight className="size-4 shrink-0 text-muted transition-colors group-hover:text-accent" aria-hidden="true" />
+                <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-accent" aria-hidden="true" />
               </Link>
             ))}
         </div>

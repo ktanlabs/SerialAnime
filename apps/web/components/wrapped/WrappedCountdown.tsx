@@ -62,13 +62,13 @@ export function WrappedCountdown({ periodKey, opensAt, onReached }: WrappedCount
             <dd className="font-display text-2xl font-bold tabular-nums leading-none sm:text-3xl">
               {String(cell.value).padStart(2, "0")}
             </dd>
-            <dt className="mt-1 text-[0.65rem] font-semibold uppercase tracking-wider text-muted">{cell.label}</dt>
+            <dt className="mt-1 text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">{cell.label}</dt>
           </div>
         ))}
       </dl>
 
-      <p className="flex items-start gap-2 text-sm leading-relaxed text-muted">
-        <Clock3 className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden="true" />
+      <p className="flex items-start gap-2 text-sm leading-relaxed text-muted-foreground">
+        <Clock3 className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <span>
           Wrapped, her ayın <strong className="text-fg">son 7 gününde</strong> açılır. {openDate} tarihinde bu ayın
           özetini görebileceksin; o güne kadar izlediklerin de özete ekleniyor.

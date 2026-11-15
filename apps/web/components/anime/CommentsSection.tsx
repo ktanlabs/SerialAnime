@@ -72,7 +72,7 @@ export function CommentsSection({ animeId, episode }: CommentsSectionProps) {
           <h2 className="font-display text-xl font-bold tracking-tight">Yorumlar</h2>
         </div>
         {state.status === "ready" && total > 0 ? (
-          <span className="rounded-full bg-surface-2 px-2.5 py-1 text-xs font-bold tabular-nums text-muted">
+          <span className="rounded-full bg-surface-2 px-2.5 py-1 text-xs font-bold tabular-nums text-muted-foreground">
             {total} yorum
           </span>
         ) : null}
@@ -105,7 +105,7 @@ export function CommentsSection({ animeId, episode }: CommentsSectionProps) {
               onPosted={() => void load()}
             />
           ) : (
-            <p className="rounded-[var(--radius-card)] border border-dashed border-line bg-surface p-4 text-sm text-muted">
+            <p className="rounded-[var(--radius-card)] border border-dashed border-line bg-surface p-4 text-sm text-muted-foreground">
               Yorum yazmak için{" "}
               <Link href="/giris" className="font-semibold text-accent">
                 giriş yap
@@ -116,9 +116,9 @@ export function CommentsSection({ animeId, episode }: CommentsSectionProps) {
 
           {state.comments.length === 0 ? (
             <div className="rounded-[var(--radius-card)] border border-dashed border-line bg-surface px-4 py-8 text-center">
-              <MessageSquare className="mx-auto size-5 text-muted" aria-hidden="true" />
+              <MessageSquare className="mx-auto size-5 text-muted-foreground" aria-hidden="true" />
               <p className="mt-2 text-sm font-semibold">Henüz yorum yok</p>
-              <p className="mt-0.5 text-xs text-muted">İlk yorumu sen yaz, tartışmayı başlat.</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">İlk yorumu sen yaz, tartışmayı başlat.</p>
             </div>
           ) : (
             <ul className="flex flex-col gap-2.5">
@@ -200,10 +200,10 @@ function Composer({ animeId, episode, parentId, placeholder, onPosted, onCancel 
         onChange={(event) => setText(event.target.value)}
         rows={parentId ? 2 : 3}
         placeholder={placeholder}
-        className="w-full resize-y rounded-xl border border-line bg-bg/60 p-3 text-fg outline-none placeholder:text-muted focus:border-accent"
+        className="w-full resize-y rounded-xl border border-line bg-bg/60 p-3 text-fg outline-none placeholder:text-muted-foreground focus:border-accent"
       />
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <label className="flex min-h-10 items-center gap-2 text-xs font-semibold text-muted">
+        <label className="flex min-h-10 items-center gap-2 text-xs font-semibold text-muted-foreground">
           <input
             type="checkbox"
             checked={spoiler}
@@ -214,11 +214,11 @@ function Composer({ animeId, episode, parentId, placeholder, onPosted, onCancel 
           Spoiler
         </label>
         <div className="flex items-center gap-2">
-          <span className={cn("text-xs tabular-nums", tooLong ? "text-danger" : "text-muted")}>
+          <span className={cn("text-xs tabular-nums", tooLong ? "text-danger" : "text-muted-foreground")}>
             {length} / {COMMENT_MAX_LENGTH}
           </span>
           {onCancel ? (
-            <button type="button" onClick={onCancel} className="h-9 rounded-full px-3 text-sm font-semibold text-muted hover:text-fg">
+            <button type="button" onClick={onCancel} className="h-9 rounded-full px-3 text-sm font-semibold text-muted-foreground hover:text-fg">
               Vazgeç
             </button>
           ) : null}
@@ -332,7 +332,7 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
   return (
     <li className={cn(node.depth > 0 && "ml-3 border-l-2 border-line pl-3 sm:ml-5")}>
       {node.deleted ? (
-        <p className="rounded-xl border border-dashed border-line px-3 py-2 text-sm italic text-muted">Bu yorum silindi.</p>
+        <p className="rounded-xl border border-dashed border-line px-3 py-2 text-sm italic text-muted-foreground">Bu yorum silindi.</p>
       ) : (
         <article className="rounded-xl border border-line bg-surface p-3 shadow-sm">
           <div className="flex items-start gap-2.5">
@@ -349,7 +349,7 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
                 <Link href={`/u/${encodeURIComponent(username)}`} className="truncate text-sm font-bold hover:text-accent">
                   @{username}
                 </Link>
-                <span className="text-[0.68rem] text-muted">
+                <span className="text-[0.68rem] text-muted-foreground">
                   {isClient ? relativeTimeTr(node.createdAt) : ""}
                   {node.editedAt ? " · düzenlendi" : ""}
                 </span>
@@ -368,7 +368,7 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
                     className="w-full resize-y rounded-xl border border-line bg-bg/60 p-3 text-fg outline-none focus:border-accent"
                   />
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <label className="flex min-h-10 items-center gap-2 text-xs font-semibold text-muted">
+                    <label className="flex min-h-10 items-center gap-2 text-xs font-semibold text-muted-foreground">
                       <input
                         type="checkbox"
                         checked={editSpoiler}
@@ -377,7 +377,7 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
                       />
                       Spoiler
                     </label>
-                    <span className={cn("text-xs tabular-nums", editText.length > COMMENT_MAX_LENGTH ? "text-danger" : "text-muted")}>
+                    <span className={cn("text-xs tabular-nums", editText.length > COMMENT_MAX_LENGTH ? "text-danger" : "text-muted-foreground")}>
                       {editText.length} / {COMMENT_MAX_LENGTH}
                     </span>
                   </div>
@@ -403,7 +403,7 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
                         setEditText(node.body);
                         setEditSpoiler(node.isSpoiler);
                       }}
-                      className="h-9 rounded-full px-3 text-sm font-semibold text-muted"
+                      className="h-9 rounded-full px-3 text-sm font-semibold text-muted-foreground"
                     >
                       Vazgeç
                     </button>
@@ -413,7 +413,7 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
                 <button
                   type="button"
                   onClick={() => setRevealed(true)}
-                  className="mt-1.5 flex items-center gap-1.5 rounded-xl bg-surface-2 px-3 py-2 text-left text-sm text-muted transition-colors hover:text-fg"
+                  className="mt-1.5 flex items-center gap-1.5 rounded-xl bg-surface-2 px-3 py-2 text-left text-sm text-muted-foreground transition-colors hover:text-fg"
                 >
                   <ShieldAlert className="size-3.5 shrink-0" aria-hidden="true" />
                   Spoiler içeriyor. Göstermek için dokun.
@@ -431,14 +431,14 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
                     aria-label={liked ? "Beğeniyi geri al" : "Beğen"}
                     className={cn(
                       "flex min-h-9 items-center gap-1 rounded-full px-2.5 transition-colors",
-                      liked ? "text-sakura" : "text-muted hover:text-fg",
+                      liked ? "text-sakura" : "text-muted-foreground hover:text-fg",
                     )}
                   >
                     <Heart className="size-3.5" aria-hidden="true" fill={liked ? "currentColor" : "none"} />
                     {likeCount > 0 ? <span className="tabular-nums">{likeCount}</span> : null}
                   </button>
                 ) : likeCount > 0 ? (
-                  <span className="flex min-h-9 items-center gap-1 px-2.5 text-muted">
+                  <span className="flex min-h-9 items-center gap-1 px-2.5 text-muted-foreground">
                     <Heart className="size-3.5" aria-hidden="true" />
                     <span className="tabular-nums">{likeCount}</span>
                   </span>
@@ -447,7 +447,7 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
                   <button
                     type="button"
                     onClick={() => setReplyingTo(replyingTo === node.id ? null : node.id)}
-                    className="flex min-h-9 items-center gap-1 rounded-full px-2.5 text-muted transition-colors hover:text-fg"
+                    className="flex min-h-9 items-center gap-1 rounded-full px-2.5 text-muted-foreground transition-colors hover:text-fg"
                   >
                     <Reply className="size-3.5" aria-hidden="true" />
                     Yanıtla
@@ -458,7 +458,7 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
                   <button
                     type="button"
                     onClick={() => setEditing(true)}
-                    className="flex min-h-9 items-center gap-1 rounded-full px-2.5 text-muted transition-colors hover:text-fg"
+                    className="flex min-h-9 items-center gap-1 rounded-full px-2.5 text-muted-foreground transition-colors hover:text-fg"
                   >
                     <Pencil className="size-3.5" aria-hidden="true" />
                     Düzenle
@@ -470,7 +470,7 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
                       <button type="button" onClick={() => void remove()} className="min-h-9 rounded-full px-2.5 text-danger">
                         Evet, sil
                       </button>
-                      <button type="button" onClick={() => setConfirmingDelete(false)} className="min-h-9 rounded-full px-2.5 text-muted">
+                      <button type="button" onClick={() => setConfirmingDelete(false)} className="min-h-9 rounded-full px-2.5 text-muted-foreground">
                         Vazgeç
                       </button>
                     </>
@@ -479,7 +479,7 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
                       type="button"
                       onClick={() => setConfirmingDelete(true)}
                       aria-label="Yorumu sil"
-                      className="flex min-h-9 items-center gap-1 rounded-full px-2.5 text-muted transition-colors hover:text-danger"
+                      className="flex min-h-9 items-center gap-1 rounded-full px-2.5 text-muted-foreground transition-colors hover:text-danger"
                     >
                       <Trash2 className="size-3.5" aria-hidden="true" />
                       Sil

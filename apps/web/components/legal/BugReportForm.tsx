@@ -70,7 +70,7 @@ export function BugReportForm({ referrerPath }: { referrerPath: string | null })
           className="resize-y rounded-xl border border-line bg-surface p-3 font-normal outline-none focus:border-accent"
         />
       </label>
-      <p className="text-xs text-muted">Sürüm bilgisi ve geldiğin sayfa otomatik olarak eklenir.</p>
+      <p className="text-xs text-muted-foreground">Sürüm bilgisi ve geldiğin sayfa otomatik olarak eklenir.</p>
 
       {error ? (
         <p role="alert" className="text-sm text-danger">

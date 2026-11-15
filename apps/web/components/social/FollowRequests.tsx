@@ -34,7 +34,7 @@ export function FollowRequests({ requests: initial }: FollowRequestsProps) {
   }
 
   if (requests.length === 0) {
-    return <p className="text-sm text-muted">Bekleyen takip isteğin yok.</p>;
+    return <p className="text-sm text-muted-foreground">Bekleyen takip isteğin yok.</p>;
   }
 
   return (

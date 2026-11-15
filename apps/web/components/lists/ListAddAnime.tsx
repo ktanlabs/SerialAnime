@@ -107,13 +107,13 @@ export function ListAddAnime({ listId, existingIds, onAdded }: ListAddAnimeProps
       />
 
       {message ? (
-        <p role={message.tone === "danger" ? "alert" : "status"} className={`text-sm ${message.tone === "danger" ? "text-danger" : "text-muted"}`}>
+        <p role={message.tone === "danger" ? "alert" : "status"} className={`text-sm ${message.tone === "danger" ? "text-danger" : "text-muted-foreground"}`}>
           {message.text}
         </p>
       ) : null}
 
-      {searching ? <p className="text-sm text-muted">Aranıyor…</p> : null}
-      {!searching && query.trim().length >= 2 && hits.length === 0 && !message ? <p className="text-sm text-muted">Sonuç bulunamadı.</p> : null}
+      {searching ? <p className="text-sm text-muted-foreground">Aranıyor…</p> : null}
+      {!searching && query.trim().length >= 2 && hits.length === 0 && !message ? <p className="text-sm text-muted-foreground">Sonuç bulunamadı.</p> : null}
 
       {hits.length > 0 ? (
         <ul className="flex flex-col gap-1">
@@ -126,7 +126,7 @@ export function ListAddAnime({ listId, existingIds, onAdded }: ListAddAnimeProps
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="line-clamp-2 text-sm font-semibold">{hit.title}</span>
-                  {hit.seasonYear ? <span className="block text-xs text-muted">{hit.seasonYear}</span> : null}
+                  {hit.seasonYear ? <span className="block text-xs text-muted-foreground">{hit.seasonYear}</span> : null}
                 </span>
                 <button
                   type="button"

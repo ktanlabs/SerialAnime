@@ -97,7 +97,7 @@ export function AnnouncementPopup() {
             type="button"
             onClick={close}
             aria-label="Duyuruyu kapat"
-            className="-mr-1 -mt-1 grid size-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+            className="-mr-1 -mt-1 grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-surface-2 hover:text-fg"
           >
             <X className="size-4" aria-hidden="true" />
           </button>
@@ -108,7 +108,7 @@ export function AnnouncementPopup() {
             <Link
               href={item.linkHref}
               onClick={close}
-              className="inline-flex h-10 items-center rounded-full border border-line px-4 text-sm font-semibold text-muted transition-colors hover:text-fg"
+              className="inline-flex h-10 items-center rounded-full border border-line px-4 text-sm font-semibold text-muted-foreground transition-colors hover:text-fg"
             >
               {item.linkLabel}
             </Link>

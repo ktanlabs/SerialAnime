@@ -38,9 +38,9 @@ function TableOfContents({ sections }: { sections: LegalSection[] }) {
         <li key={section.heading}>
           <a
             href={`#bolum-${index + 1}`}
-            className="group flex gap-2 rounded-md py-0.5 text-muted transition-colors hover:text-fg"
+            className="group flex gap-2 rounded-md py-0.5 text-muted-foreground transition-colors hover:text-fg"
           >
-            <span className="tabular-nums text-muted/70 group-hover:text-accent">{String(index + 1).padStart(2, "0")}</span>
+            <span className="tabular-nums text-muted-foreground/70 group-hover:text-accent">{String(index + 1).padStart(2, "0")}</span>
             <span className="line-clamp-2">{section.heading}</span>
           </a>
         </li>
@@ -93,7 +93,7 @@ export function LegalDocument({
                 <ListTree className="size-4 text-accent" aria-hidden="true" />
                 İçindekiler
               </span>
-              <span className="text-xs font-semibold text-muted group-open:hidden">{doc.sections.length} bölüm</span>
+              <span className="text-xs font-semibold text-muted-foreground group-open:hidden">{doc.sections.length} bölüm</span>
             </summary>
             <div className="mt-3">
               <TableOfContents sections={doc.sections} />
@@ -101,7 +101,7 @@ export function LegalDocument({
           </details>
 
           <Panel tone="sunken" className="hidden p-4 lg:block">
-            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted">
+            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
               <Scale className="size-3.5" aria-hidden="true" />
               İçindekiler
             </p>
@@ -112,7 +112,7 @@ export function LegalDocument({
         </aside>
 
         <article className="flex max-w-[68ch] flex-col gap-6 text-[0.95rem] leading-7">
-          <div className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface-2/50 p-4 text-muted sm:p-5">
+          <div className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface-2/50 p-4 text-muted-foreground sm:p-5">
             {doc.intro.map((text, index) => (
               <p key={index}>{text}</p>
             ))}
@@ -158,7 +158,7 @@ export function LegalDocument({
                   >
                     <span className="line-clamp-2">{link.label}</span>
                     <ArrowRight
-                      className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
+                      className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
                       aria-hidden="true"
                     />
                   </Link>

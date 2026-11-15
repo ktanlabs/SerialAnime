@@ -9,7 +9,7 @@ export default function NotFound() {
       </span>
       <p className="eyebrow mt-2">404</p>
       <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">Bu sayfa bulunamadı</h1>
-      <p className="max-w-sm text-sm text-muted">
+      <p className="max-w-sm text-sm text-muted-foreground">
         Aradığın adres taşınmış ya da hiç var olmamış olabilir. Adresi kontrol edebilir veya aramaya
         dönebilirsin.
       </p>

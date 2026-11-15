@@ -68,7 +68,7 @@ function Progress({ value, label }: { value: number; label: string }) {
   return (
     <div className="mt-3">
       <div className="flex items-center justify-between text-xs font-semibold">
-        <span className="text-muted">{label}</span>
+        <span className="text-muted-foreground">{label}</span>
         <span className="tabular-nums">{Math.round(value)}%</span>
       </div>
       <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100}>
@@ -81,7 +81,7 @@ function Progress({ value, label }: { value: number; label: string }) {
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="rounded-[var(--radius-field)] border border-line bg-surface-2/50 px-3 py-2">
-      <p className="text-[0.7rem] font-semibold uppercase tracking-wide text-muted">{label}</p>
+      <p className="text-[0.7rem] font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
       <p className="font-display text-lg font-bold tabular-nums">{value}</p>
     </div>
   );
@@ -246,7 +246,7 @@ export function CatalogManager() {
             </span>
             <h3 className="font-display text-base font-bold">Arşiv kataloğunu içe aktar</h3>
           </div>
-          <p className="mt-1.5 text-sm text-muted">
+          <p className="mt-1.5 text-sm text-muted-foreground">
             Hazır künye dosyasını <code className="rounded bg-surface-2 px-1">anime</code> tablosuna ekler. Var olan kayıtların üzerine
             yazmaz; tekrar çalıştırmak güvenlidir.
           </p>
@@ -276,7 +276,7 @@ export function CatalogManager() {
               </span>
             ) : null}
           </div>
-          {importDone ? <p className="mt-2 text-xs text-muted">Sıradaki adım: kapak ve özetleri AniList&apos;ten doldur.</p> : null}
+          {importDone ? <p className="mt-2 text-xs text-muted-foreground">Sıradaki adım: kapak ve özetleri AniList&apos;ten doldur.</p> : null}
         </section>
 
         {/* 2 · AniList hidrasyonu */}
@@ -287,7 +287,7 @@ export function CatalogManager() {
             </span>
             <h3 className="font-display text-base font-bold">AniList ile doldur</h3>
           </div>
-          <p className="mt-1.5 text-sm text-muted">
+          <p className="mt-1.5 text-sm text-muted-foreground">
             Kapak, özet, stüdyo, puan ve popülerliği AniList&apos;ten çeker. Tur başına ~45 saniye çalışır; kalan varsa düğmeye
             tekrar basılır.
           </p>
@@ -315,7 +315,7 @@ export function CatalogManager() {
               type="button"
               onClick={() => void resetCursor()}
               disabled={busy !== "idle"}
-              className={cn(buttonBase, "border border-line bg-surface text-muted hover:text-fg")}
+              className={cn(buttonBase, "border border-line bg-surface text-muted-foreground hover:text-fg")}
             >
               {busy === "reset" ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <RotateCcw className="size-4" aria-hidden="true" />}
               İmleci sıfırla
@@ -365,7 +365,7 @@ export function CatalogManager() {
         ) : null}
 
         {hits === null ? null : hits.length === 0 ? (
-          <p className="mt-3 text-sm text-muted">Sonuç bulunamadı. Başka bir adla dene.</p>
+          <p className="mt-3 text-sm text-muted-foreground">Sonuç bulunamadı. Başka bir adla dene.</p>
         ) : (
           <ul className="mt-3 divide-y divide-line/70">
             {hits.map((hit) => (
@@ -378,7 +378,7 @@ export function CatalogManager() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold">{hit.title}</span>
-                  <span className="block text-xs text-muted">
+                  <span className="block text-xs text-muted-foreground">
                     {[hit.format, hit.seasonYear, hit.episodes ? `${hit.episodes} bölüm` : null, hit.isAdult ? "18+" : null]
                       .filter(Boolean)
                       .join(" · ")}
@@ -405,8 +405,8 @@ export function CatalogManager() {
 
       {log.length > 0 ? (
         <section aria-label="İşlem günlüğü" className="rounded-[var(--radius-card)] border border-line bg-surface-2/40 p-3">
-          <p className="text-xs font-bold uppercase tracking-wide text-muted">İşlem günlüğü</p>
-          <ul className="mt-1.5 flex flex-col gap-1 text-xs text-muted">
+          <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">İşlem günlüğü</p>
+          <ul className="mt-1.5 flex flex-col gap-1 text-xs text-muted-foreground">
             {log.map((line, index) => (
               <li key={`${line}-${index}`} className="truncate">
                 • {line}

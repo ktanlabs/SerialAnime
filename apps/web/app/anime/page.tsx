@@ -156,7 +156,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
           aria-current={!filters.genre ? "page" : undefined}
           className={cn(
             "press flex h-9 shrink-0 items-center rounded-[var(--radius-field)] px-3 text-sm font-medium",
-            !filters.genre ? "bg-fg text-bg" : "border border-line text-muted hover:border-line-strong hover:text-fg",
+            !filters.genre ? "bg-fg text-bg" : "border border-line text-muted-foreground hover:border-line-strong hover:text-fg",
           )}
         >
           Tümü
@@ -170,7 +170,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
               aria-current={active ? "page" : undefined}
               className={cn(
                 "press flex h-9 shrink-0 items-center rounded-[var(--radius-field)] px-3 text-sm font-medium",
-                active ? "bg-fg text-bg" : "border border-line text-muted hover:border-line-strong hover:text-fg",
+                active ? "bg-fg text-bg" : "border border-line text-muted-foreground hover:border-line-strong hover:text-fg",
               )}
             >
               {label}
@@ -216,7 +216,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
               aria-current={filters.sort === sort ? "page" : undefined}
               className={cn(
                 "press flex h-8 shrink-0 items-center rounded-[var(--radius-field)] px-3 text-xs font-semibold",
-                filters.sort === sort ? "bg-accent-soft text-accent" : "text-muted hover:bg-surface-2 hover:text-fg",
+                filters.sort === sort ? "bg-accent-soft text-accent" : "text-muted-foreground hover:bg-surface-2 hover:text-fg",
               )}
             >
               {BROWSE_SORT_LABELS[sort]}
@@ -235,8 +235,8 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
                 </span>
               ) : null}
             </span>
-            <span className="text-xs font-medium text-muted group-open:hidden">Aç</span>
-            <span className="hidden text-xs font-medium text-muted group-open:inline">Kapat</span>
+            <span className="text-xs font-medium text-muted-foreground group-open:hidden">Aç</span>
+            <span className="hidden text-xs font-medium text-muted-foreground group-open:inline">Kapat</span>
           </summary>
           <div className="border-t border-line p-3">
             <form method="get" action="/anime">
@@ -262,7 +262,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
       </div>
 
       {result === null ? (
-        <p role="status" className="rounded-[var(--radius-card)] border border-line bg-surface px-4 py-6 text-sm text-muted">
+        <p role="status" className="rounded-[var(--radius-card)] border border-line bg-surface px-4 py-6 text-sm text-muted-foreground">
           Liste şu an yüklenemiyor. Biraz sonra tekrar dene.
         </p>
       ) : result.items.length === 0 ? (
@@ -281,9 +281,9 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
           <div className="flex items-baseline justify-between gap-3 border-b border-line pb-2">
             <p className="text-sm">
               <span className="font-semibold tabular-nums">{result.items.length}</span>{" "}
-              <span className="text-muted">sonuç · {BROWSE_SORT_LABELS[filters.sort]}</span>
+              <span className="text-muted-foreground">sonuç · {BROWSE_SORT_LABELS[filters.sort]}</span>
             </p>
-            <p className="text-xs text-muted">Sayfa {filters.page}</p>
+            <p className="text-xs text-muted-foreground">Sayfa {filters.page}</p>
           </div>
           <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
             {result.items.map((anime, index) => (
@@ -304,7 +304,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
           ) : (
             <span />
           )}
-          <span className="text-sm tabular-nums text-muted">Sayfa {filters.page}</span>
+          <span className="text-sm tabular-nums text-muted-foreground">Sayfa {filters.page}</span>
           {result.hasMore ? (
             <ButtonLink href={`/anime${browseQueryString(filters, filters.page + 1)}`} variant="secondary" size="sm">
               Sonraki
@@ -315,7 +315,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
         </nav>
       ) : null}
 
-      <p className="flex flex-wrap items-center justify-center gap-1 text-center text-xs text-muted">
+      <p className="flex flex-wrap items-center justify-center gap-1 text-center text-xs text-muted-foreground">
         Aradığın anime yok mu?
         <Link href="/hata-bildir" className="inline-flex items-center gap-1 font-semibold text-accent hover:underline">
           Eksik animeyi bildir

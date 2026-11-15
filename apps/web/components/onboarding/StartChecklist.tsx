@@ -34,7 +34,7 @@ export function StartChecklist({ steps }: { steps: StartStep[] }) {
             Başlangıç
           </p>
           <h2 className="mt-0.5 font-display text-lg font-bold tracking-tight">SerialAnime&apos;yi kur</h2>
-          <p className="mt-1 text-sm text-muted">
+          <p className="mt-1 text-sm text-muted-foreground">
             {`${done}/${steps.length} adım tamamlandı — birkaç dakikada kurulumu bitir.`}
           </p>
         </div>
@@ -61,20 +61,20 @@ export function StartChecklist({ steps }: { steps: StartStep[] }) {
               <span
                 className={cn(
                   "grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold",
-                  step.done ? "bg-success text-white" : "border border-dashed border-line-strong text-muted",
+                  step.done ? "bg-success text-white" : "border border-dashed border-line-strong text-muted-foreground",
                 )}
                 aria-hidden="true"
               >
                 {step.done ? <Check className="size-3.5" /> : null}
               </span>
               <span className="min-w-0 flex-1">
-                <span className={cn("block text-sm font-semibold", step.done && "text-muted line-through decoration-success/60")}>
+                <span className={cn("block text-sm font-semibold", step.done && "text-muted-foreground line-through decoration-success/60")}>
                   {step.title}
                 </span>
-                <span className="mt-0.5 block text-xs leading-relaxed text-muted">{step.description}</span>
+                <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">{step.description}</span>
               </span>
               <ChevronRight
-                className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
+                className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
                 aria-hidden="true"
               />
             </Link>

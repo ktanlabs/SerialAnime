@@ -83,7 +83,7 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
         <label className="relative flex-1">
           <span className="sr-only">Ara</span>
           <Search
-            className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted"
+            className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
           />
           <input
@@ -97,7 +97,7 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Anime, kullanıcı, gönderi veya liste"
-            className="h-12 w-full rounded-full border border-line bg-surface pl-12 pr-4 text-fg outline-none placeholder:text-muted focus:border-accent"
+            className="h-12 w-full rounded-full border border-line bg-surface pl-12 pr-4 text-fg outline-none placeholder:text-muted-foreground focus:border-accent"
           />
         </label>
         <SheetClose className="h-11 shrink-0 rounded-full px-3 text-sm font-semibold text-accent">Vazgeç</SheetClose>
@@ -113,7 +113,7 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
             onClick={() => setTab(name)}
             className={cn(
               "h-9 shrink-0 rounded-full px-4 text-sm font-medium transition-colors",
-              tab === name ? "bg-accent text-accent-fg" : "bg-surface-2 text-muted",
+              tab === name ? "bg-accent text-accent-fg" : "bg-surface-2 text-muted-foreground",
             )}
           >
             {name}
@@ -123,13 +123,13 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
 
       <div role="tabpanel" className="flex-1 overflow-y-auto px-4 pb-6" aria-live="polite">
         {trimmed.length < 2 ? (
-          <p className="px-2 py-10 text-center text-sm text-muted">Aramak için en az 2 harf yaz.</p>
+          <p className="px-2 py-10 text-center text-sm text-muted-foreground">Aramak için en az 2 harf yaz.</p>
         ) : current === null ? (
-          <p className="px-2 py-10 text-center text-sm text-muted">Aranıyor…</p>
+          <p className="px-2 py-10 text-center text-sm text-muted-foreground">Aranıyor…</p>
         ) : current.items === null ? (
           <p className="px-2 py-10 text-center text-sm text-danger">Arama şu an yapılamıyor. Biraz sonra tekrar dene.</p>
         ) : current.items.length === 0 ? (
-          <p className="px-2 py-10 text-center text-sm text-muted">&ldquo;{trimmed}&rdquo; için sonuç bulunamadı.</p>
+          <p className="px-2 py-10 text-center text-sm text-muted-foreground">&ldquo;{trimmed}&rdquo; için sonuç bulunamadı.</p>
         ) : (
           <ul className="flex flex-col gap-1">
             {current.items.map((hit) => (
@@ -158,7 +158,7 @@ function HitRow({ hit }: { hit: SearchHit }) {
         </span>
         <span className="min-w-0">
           <span className="line-clamp-2 font-semibold">{hit.anime.title}</span>
-          <span className="text-sm text-muted">
+          <span className="text-sm text-muted-foreground">
             {[labelOf(FORMAT_LABELS, hit.anime.format), hit.anime.seasonYear].filter(Boolean).join(" · ")}
           </span>
         </span>
@@ -174,7 +174,7 @@ function HitRow({ hit }: { hit: SearchHit }) {
         </span>
         <span className="min-w-0">
           <span className="block font-semibold">@{hit.username}</span>
-          <span className="line-clamp-1 text-sm text-muted">{hit.name}</span>
+          <span className="line-clamp-1 text-sm text-muted-foreground">{hit.name}</span>
         </span>
       </Link>
     );
@@ -183,7 +183,7 @@ function HitRow({ hit }: { hit: SearchHit }) {
   if (hit.kind === "post") {
     return (
       <Link href={`/topluluk/gonderi/${hit.id}`} className="block rounded-xl p-2 hover:bg-surface-2">
-        <span className="text-sm text-muted">
+        <span className="text-sm text-muted-foreground">
           @{hit.authorUsername ?? "kullanıcı"} · {relativeTimeTr(hit.createdAt)}
         </span>
         <span className="mt-0.5 line-clamp-2 block text-[0.95rem] leading-snug">{hit.body}</span>
@@ -194,7 +194,7 @@ function HitRow({ hit }: { hit: SearchHit }) {
   return (
     <Link href={`/liste/${hit.slug}`} className="block rounded-xl p-2 hover:bg-surface-2">
       <span className="block font-semibold">{hit.name}</span>
-      <span className="text-sm text-muted">
+      <span className="text-sm text-muted-foreground">
         @{hit.ownerUsername ?? "kullanıcı"} · {hit.itemCount} anime
       </span>
     </Link>

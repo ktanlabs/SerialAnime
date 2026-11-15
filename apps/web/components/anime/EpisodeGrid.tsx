@@ -39,7 +39,7 @@ export function EpisodeGrid({ slug, episodes, resumeEpisode = null }: EpisodeGri
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-4 py-3 sm:px-5">
         <h2 className="font-display text-lg font-bold tracking-tight">Bölümler</h2>
         {episodes.length > 0 ? (
-          <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted">
+          <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
             <ListVideo className="size-3.5" aria-hidden="true" />
             {episodes.length} bölüm · {groups.length} sezon
           </p>
@@ -56,7 +56,7 @@ export function EpisodeGrid({ slug, episodes, resumeEpisode = null }: EpisodeGri
       </header>
 
       {episodes.length === 0 ? (
-        <p className="px-4 py-4 text-sm text-muted sm:px-5">Bölüm bilgisi henüz eklenmedi.</p>
+        <p className="px-4 py-4 text-sm text-muted-foreground sm:px-5">Bölüm bilgisi henüz eklenmedi.</p>
       ) : (
         <div className="p-3 sm:p-4">
           {groups.length > 1 ? (
@@ -75,7 +75,7 @@ export function EpisodeGrid({ slug, episodes, resumeEpisode = null }: EpisodeGri
                     "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition-colors",
                     index === seasonIndex
                       ? "bg-accent text-accent-fg shadow-sm"
-                      : "border border-line bg-surface text-muted hover:text-fg",
+                      : "border border-line bg-surface text-muted-foreground hover:text-fg",
                   )}
                 >
                   {group.label}
@@ -97,7 +97,7 @@ export function EpisodeGrid({ slug, episodes, resumeEpisode = null }: EpisodeGri
                   onClick={() => setPageIndex(index)}
                   className={cn(
                     "h-8 rounded-full px-3 text-xs font-bold tabular-nums transition-colors",
-                    index === pageIndex ? "bg-accent-soft text-accent ring-1 ring-accent/30" : "text-muted hover:bg-surface-2",
+                    index === pageIndex ? "bg-accent-soft text-accent ring-1 ring-accent/30" : "text-muted-foreground hover:bg-surface-2",
                   )}
                 >
                   {range.label}
@@ -137,7 +137,7 @@ export function EpisodeGrid({ slug, episodes, resumeEpisode = null }: EpisodeGri
           </ul>
 
           {episodes.length > EPISODES_PER_SEASON ? (
-            <p className="mt-3 text-xs text-muted">
+            <p className="mt-3 text-xs text-muted-foreground">
               Sezonlar 13 bölümlük yayın bloklarına göre ayrılır; her görünümde en fazla {EPISODES_PER_PAGE} bölüm listelenir.
             </p>
           ) : null}

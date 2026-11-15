@@ -79,7 +79,7 @@ export function CompleteAccountForm({ email }: { email: string }) {
   return (
     <AuthCard title="Hesabını tamamla" subtitle={`${email} ile giriş yaptın. Devam etmeden önce iki şeye ihtiyacımız var.`}>
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-2">
-        <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-muted">
+        <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-muted-foreground">
           <span className="flex items-center gap-1.5">
             <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
             Adım 2/2
@@ -101,7 +101,7 @@ export function CompleteAccountForm({ email }: { email: string }) {
             onChange={(event) => setAccepted(event.target.checked)}
             className="mt-0.5 size-5 shrink-0 accent-[var(--accent)]"
           />
-          <span className="text-muted">
+          <span className="text-muted-foreground">
             <Link href="/sartlar" target="_blank" className="font-semibold text-accent hover:underline">
               Kullanım Şartları
             </Link>

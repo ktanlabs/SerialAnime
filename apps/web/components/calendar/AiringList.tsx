@@ -12,7 +12,7 @@ interface AiringListProps {
 export function AiringList({ entries, emptyText }: AiringListProps) {
   if (entries.length === 0) {
     return (
-      <p className="rounded-[var(--radius-card)] border border-dashed border-line px-4 py-10 text-center text-sm text-muted">
+      <p className="rounded-[var(--radius-card)] border border-dashed border-line px-4 py-10 text-center text-sm text-muted-foreground">
         {emptyText}
       </p>
     );
@@ -38,7 +38,7 @@ export function AiringList({ entries, emptyText }: AiringListProps) {
               <span className="line-clamp-2 text-sm font-medium leading-snug transition-colors group-hover:text-accent">
                 {entry.title}
               </span>
-              <span className="mt-1 block text-xs text-muted">{entry.episode}. bölüm</span>
+              <span className="mt-1 block text-xs text-muted-foreground">{entry.episode}. bölüm</span>
             </span>
           </Link>
         </li>

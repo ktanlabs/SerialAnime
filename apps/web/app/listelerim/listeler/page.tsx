@@ -55,7 +55,7 @@ export default async function MyCustomListsPage() {
       />
 
       {!failed && lists.length > 0 ? (
-        <p className="text-sm text-muted">
+        <p className="text-sm text-muted-foreground">
           <span className="font-display text-lg font-bold text-fg">{lists.length}</span> liste · {publicCount} herkese
           açık
         </p>
@@ -92,7 +92,7 @@ export default async function MyCustomListsPage() {
                       </Badge>
                     </span>
                   </span>
-                  <ArrowUpRight className="size-4 shrink-0 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:text-accent" aria-hidden="true" />
+                  <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:text-accent" aria-hidden="true" />
                 </Link>
               </Panel>
             </li>

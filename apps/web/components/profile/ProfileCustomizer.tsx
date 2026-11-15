@@ -90,7 +90,7 @@ export function ProfileCustomizer({ initialBio, equippables, credits }: ProfileC
     <div className="flex flex-col gap-6">
       {/* Durum metni */}
       <div>
-        <label htmlFor="profile-status" className="text-[0.8rem] font-bold uppercase tracking-wider text-muted">
+        <label htmlFor="profile-status" className="text-[0.8rem] font-bold uppercase tracking-wider text-muted-foreground">
           Durum
         </label>
         <textarea
@@ -102,7 +102,7 @@ export function ProfileCustomizer({ initialBio, equippables, credits }: ProfileC
           className="mt-2 w-full resize-none rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none focus:border-accent"
         />
         <div className="mt-2 flex items-center justify-between gap-2">
-          <span className="text-xs tabular-nums text-muted">{bio.length}/160</span>
+          <span className="text-xs tabular-nums text-muted-foreground">{bio.length}/160</span>
           <button
             type="button"
             onClick={() => void saveBio()}
@@ -132,16 +132,16 @@ export function ProfileCustomizer({ initialBio, equippables, credits }: ProfileC
         return (
           <section key={section.kind} aria-label={section.title}>
             <div className="flex items-baseline justify-between gap-2">
-              <h3 className="text-[0.8rem] font-bold uppercase tracking-wider text-muted">{section.title}</h3>
+              <h3 className="text-[0.8rem] font-bold uppercase tracking-wider text-muted-foreground">{section.title}</h3>
               <Link href="/market" className="inline-flex items-center gap-1 text-xs font-semibold text-accent">
                 <ShoppingBag className="size-3.5" aria-hidden="true" />
                 {credits} Sakura
               </Link>
             </div>
-            <p className="mt-0.5 text-xs text-muted">{section.hint}</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">{section.hint}</p>
 
             {owned.length === 0 ? (
-              <p className="mt-2 rounded-xl border border-dashed border-line px-3 py-2.5 text-xs text-muted">
+              <p className="mt-2 rounded-xl border border-dashed border-line px-3 py-2.5 text-xs text-muted-foreground">
                 Henüz sahip olduğun {MARKET_ITEM_KIND_LABELS[section.kind].toLowerCase()} yok.{" "}
                 <Link href="/market" className="font-semibold text-accent hover:underline">
                   Marketten aç
@@ -154,7 +154,7 @@ export function ProfileCustomizer({ initialBio, equippables, credits }: ProfileC
                   onClick={() => void equip(null, section.kind)}
                   className={cn(
                     "h-9 rounded-full border px-3 text-xs font-semibold transition-colors",
-                    active === null ? "border-accent bg-accent-soft text-accent" : "border-line text-muted hover:text-fg",
+                    active === null ? "border-accent bg-accent-soft text-accent" : "border-line text-muted-foreground hover:text-fg",
                   )}
                 >
                   Yok
@@ -167,7 +167,7 @@ export function ProfileCustomizer({ initialBio, equippables, credits }: ProfileC
                     aria-pressed={item.equipped}
                     className={cn(
                       "flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors",
-                      item.equipped ? "border-accent bg-accent-soft text-accent" : "border-line bg-surface text-muted hover:text-fg",
+                      item.equipped ? "border-accent bg-accent-soft text-accent" : "border-line bg-surface text-muted-foreground hover:text-fg",
                       pending === item.id && "opacity-60",
                     )}
                   >
@@ -207,7 +207,7 @@ export function ProfileCustomizer({ initialBio, equippables, credits }: ProfileC
             )}
 
             {lockedCount(items, section.kind) > 0 ? (
-              <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-muted">
+              <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                 <Lock className="size-3" aria-hidden="true" />
                 {lockedCount(items, section.kind)} öğe daha markette seni bekliyor.
               </p>
@@ -216,7 +216,7 @@ export function ProfileCustomizer({ initialBio, equippables, credits }: ProfileC
         );
       })}
 
-      <p className="text-xs text-muted">
+      <p className="text-xs text-muted-foreground">
         Satın aldığın süsler burada görünür. Market avatarı seçtiğinde profil fotoğrafın da o karakter olur; hazır avatarlardan birini seçmek bu kuşanmayı kaldırır.
       </p>
     </div>

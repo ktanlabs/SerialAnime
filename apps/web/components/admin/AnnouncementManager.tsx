@@ -100,7 +100,7 @@ export function AnnouncementManager() {
           <input className={field} placeholder="Bağlantı (isteğe bağlı)" value={linkHref} onChange={(e) => setLinkHref(e.target.value)} aria-label="Bağlantı adresi" />
           <input className={field} placeholder="Bağlantı etiketi" value={linkLabel} onChange={(e) => setLinkLabel(e.target.value)} aria-label="Bağlantı etiketi" />
         </div>
-        <label className="flex flex-col gap-1 text-xs text-muted">
+        <label className="flex flex-col gap-1 text-xs text-muted-foreground">
           Bitiş zamanı (isteğe bağlı)
           <input className={field} type="datetime-local" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} />
         </label>
@@ -117,7 +117,7 @@ export function AnnouncementManager() {
         {(rows ?? []).map((row) => (
           <li key={row.id} className="flex items-center gap-3 rounded-card bg-surface-2 p-3 text-sm">
             <span className="min-w-0 flex-1">
-              {row.message} <span className="text-muted">· {row.active ? "etkin" : "kapalı"}</span>
+              {row.message} <span className="text-muted-foreground">· {row.active ? "etkin" : "kapalı"}</span>
             </span>
             <button type="button" onClick={() => void setActive(row, !row.active)} className="h-10 shrink-0 rounded-full bg-surface px-4 text-sm font-semibold">
               {row.active ? "Kapat" : "Aç"}

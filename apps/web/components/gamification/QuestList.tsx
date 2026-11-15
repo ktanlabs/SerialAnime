@@ -87,20 +87,20 @@ export function QuestList() {
               </p>
               <p className="mt-1 font-display text-3xl font-bold leading-none tabular-nums sm:text-4xl">
                 {overallPercent}
-                <span className="text-lg font-semibold text-muted">%</span>
+                <span className="text-lg font-semibold text-muted-foreground">%</span>
               </p>
-              <p className="mt-1.5 text-sm text-muted">
+              <p className="mt-1.5 text-sm text-muted-foreground">
                 {completed.length}/{quests.length} görev tamamlandı · {active.length} aktif
               </p>
             </div>
 
             <dl className="flex items-stretch gap-0 divide-x divide-line rounded-xl border border-line bg-surface-2/50">
               <div className="px-4 py-2.5 text-center">
-                <dt className="text-xs text-muted">Kazanılan XP</dt>
+                <dt className="text-xs text-muted-foreground">Kazanılan XP</dt>
                 <dd className="font-display text-lg font-bold tabular-nums">{formatXp(totalXp)}</dd>
               </div>
               <div className="px-4 py-2.5 text-center">
-                <dt className="text-xs text-muted">Kazanılan Sakura</dt>
+                <dt className="text-xs text-muted-foreground">Kazanılan Sakura</dt>
                 <dd className="font-display text-lg font-bold tabular-nums text-mikan">{formatXp(totalCredits)}</dd>
               </div>
             </dl>
@@ -129,10 +129,10 @@ export function QuestList() {
                     <Icon className="size-4" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block truncate text-xs font-semibold text-muted">{KIND_META[kind].label}</span>
+                    <span className="block truncate text-xs font-semibold text-muted-foreground">{KIND_META[kind].label}</span>
                     <span className="block text-sm font-bold tabular-nums">
                       {done}
-                      <span className="text-xs font-semibold text-muted">/{items.length}</span>
+                      <span className="text-xs font-semibold text-muted-foreground">/{items.length}</span>
                     </span>
                   </span>
                 </li>
@@ -163,7 +163,7 @@ export function QuestList() {
               onClick={() => setFilter(item.id)}
               className={cn(
                 "flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors",
-                selected ? "bg-accent text-accent-fg shadow-sm" : "border border-line bg-surface text-muted hover:text-fg",
+                selected ? "bg-accent text-accent-fg shadow-sm" : "border border-line bg-surface text-muted-foreground hover:text-fg",
               )}
             >
               {item.label}
@@ -174,7 +174,7 @@ export function QuestList() {
       </div>
 
       {visible.length === 0 ? (
-        <p className="rounded-[var(--radius-card)] border border-dashed border-line px-4 py-6 text-center text-sm text-muted">
+        <p className="rounded-[var(--radius-card)] border border-dashed border-line px-4 py-6 text-center text-sm text-muted-foreground">
           Bu türde şu an görev yok.
         </p>
       ) : null}
@@ -190,9 +190,9 @@ export function QuestList() {
               <h2 className="flex items-center gap-2 font-display text-base font-bold tracking-tight sm:text-lg">
                 <Icon className="size-4 text-accent" aria-hidden="true" />
                 {KIND_META[kind].label}
-                <span className="text-xs font-semibold text-muted">{items.length}</span>
+                <span className="text-xs font-semibold text-muted-foreground">{items.length}</span>
               </h2>
-              <p className="text-xs text-muted">{KIND_META[kind].hint}</p>
+              <p className="text-xs text-muted-foreground">{KIND_META[kind].hint}</p>
             </header>
 
             <ul className="grid gap-3 sm:grid-cols-2">
@@ -212,14 +212,14 @@ export function QuestList() {
                           <p className="text-sm font-semibold leading-snug">{quest.title}</p>
                           {quest.completed ? <Badge tone="success">Tamam</Badge> : null}
                         </div>
-                        <p className="mt-1 text-xs leading-relaxed text-muted">{quest.description}</p>
+                        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{quest.description}</p>
                       </div>
                       {quest.completed ? (
                         <span className="grid size-7 shrink-0 place-items-center rounded-full bg-success text-white" aria-hidden="true">
                           <Check className="size-3.5" />
                         </span>
                       ) : (
-                        <span className="shrink-0 text-xs font-bold tabular-nums text-muted">{percent}%</span>
+                        <span className="shrink-0 text-xs font-bold tabular-nums text-muted-foreground">{percent}%</span>
                       )}
                     </div>
 
@@ -237,7 +237,7 @@ export function QuestList() {
                           style={{ width: `${percent}%` }}
                         />
                       </div>
-                      <span className="shrink-0 text-xs font-semibold tabular-nums text-muted">
+                      <span className="shrink-0 text-xs font-semibold tabular-nums text-muted-foreground">
                         {quest.progress}/{quest.target}
                       </span>
                     </div>

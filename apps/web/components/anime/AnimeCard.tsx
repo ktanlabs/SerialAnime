@@ -63,7 +63,7 @@ export function AnimeCard({ anime, priority = false, fluid = false, rank }: Anim
       </div>
       <div className="min-w-0">
         <p className="line-clamp-2 text-[0.82rem] font-medium leading-snug sm:text-[0.88rem]">{anime.title}</p>
-        {meta ? <p className="mt-1 text-xs text-muted">{meta}</p> : null}
+        {meta ? <p className="mt-1 text-xs text-muted-foreground">{meta}</p> : null}
       </div>
     </Link>
   );

@@ -90,7 +90,7 @@ export function MessagesInbox({ userId }: { userId: string }) {
 
   if (!supported) {
     return (
-      <p className="rounded-[var(--radius-card)] border border-line bg-surface p-4 text-sm text-muted">
+      <p className="rounded-[var(--radius-card)] border border-line bg-surface p-4 text-sm text-muted-foreground">
         Bu tarayıcı şifreli mesajlaşmayı desteklemiyor. Güncel bir tarayıcı kullan.
       </p>
     );
@@ -102,7 +102,7 @@ export function MessagesInbox({ userId }: { userId: string }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex items-start gap-2.5 rounded-[var(--radius-card)] border border-line bg-surface-2/60 px-3.5 py-3 text-sm text-muted">
+      <div className="flex items-start gap-2.5 rounded-[var(--radius-card)] border border-line bg-surface-2/60 px-3.5 py-3 text-sm text-muted-foreground">
         <Inbox className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
         <p>
           Mesajların uçtan uca şifreli. Birine yazmak için profilindeki <strong className="font-semibold text-fg">Mesaj</strong>{" "}
@@ -190,17 +190,17 @@ function ConversationList({ items, onDelete }: { items: Conversation[]; onDelete
                     </span>
                   ) : null}
                 </span>
-                <span className="mt-0.5 block text-xs text-muted" suppressHydrationWarning>
+                <span className="mt-0.5 block text-xs text-muted-foreground" suppressHydrationWarning>
                   {item.isRequest ? "Mesaj isteği" : `Son mesaj · ${shortDate(item.lastAt)}`}
                 </span>
               </span>
-              <ChevronRight className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </Link>
             <button
               type="button"
               onClick={() => onDelete(item)}
               aria-label={`@${name} sohbetini sil`}
-              className="absolute right-2.5 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full text-muted transition-colors hover:bg-danger/10 hover:text-danger"
+              className="absolute right-2.5 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-danger/10 hover:text-danger"
             >
               <Trash2 className="size-4" aria-hidden="true" />
             </button>

@@ -103,7 +103,7 @@ export function QuestCelebration() {
             Görev tamamlandı
           </p>
           <p className="mt-0.5 truncate text-sm font-semibold">{quest.title}</p>
-          <p className="text-xs text-muted">
+          <p className="text-xs text-muted-foreground">
             +{formatXp(quest.rewardXp)} XP · +{formatXp(quest.rewardCredits)} Sakura
           </p>
         </div>
@@ -111,7 +111,7 @@ export function QuestCelebration() {
           type="button"
           onClick={() => setQueue((current) => current.slice(1))}
           aria-label="Kutlamayı kapat"
-          className="grid size-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+          className="grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-surface-2 hover:text-fg"
         >
           <X className="size-4" aria-hidden="true" />
         </button>

@@ -159,7 +159,7 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
                     aria-current={selected ? "page" : undefined}
                     className={cn(
                       "press flex h-9 shrink-0 items-center gap-1.5 rounded-[var(--radius-field)] px-3.5 text-sm font-medium",
-                      selected ? "border-fg bg-fg text-bg" : "border border-line bg-surface text-muted hover:border-line-strong hover:text-fg",
+                      selected ? "border-fg bg-fg text-bg" : "border border-line bg-surface text-muted-foreground hover:border-line-strong hover:text-fg",
                     )}
                   >
                     <Icon className="size-3.5" aria-hidden="true" />
@@ -179,7 +179,7 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
             ) : null}
 
             {filtered.length === 0 ? (
-              <p className="rounded-[var(--radius-card)] border border-dashed border-line px-4 py-8 text-center text-sm text-muted">
+              <p className="rounded-[var(--radius-card)] border border-dashed border-line px-4 py-8 text-center text-sm text-muted-foreground">
                 Bu türde bildirim yok.
               </p>
             ) : null}
@@ -188,7 +188,7 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
               <section key={day.label} aria-label={day.label} className="flex flex-col gap-2">
                 <div className="flex items-baseline justify-between gap-2">
                   <h2 className="text-sm font-semibold">{day.label}</h2>
-                  <p className="text-xs tabular-nums text-muted">{day.items.length} bildirim</p>
+                  <p className="text-xs tabular-nums text-muted-foreground">{day.items.length} bildirim</p>
                 </div>
                 <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface">
                   {day.items.map((group) => {
@@ -223,7 +223,7 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
                             <span className="block break-words text-sm leading-snug">
                               <span className="font-semibold">{summarizeActors(group)}</span> {notificationText(group.type)}
                             </span>
-                            <span className="mt-1 block text-xs text-muted">
+                            <span className="mt-1 block text-xs text-muted-foreground">
                               <LocalTime iso={group.createdAt} mode="datetime" />
                             </span>
                           </span>
@@ -243,7 +243,7 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
           <aside className="flex flex-col gap-3" aria-label="Bildirim kısayolları">
             <Panel className="flex flex-col gap-3">
               <SectionHeader title="Bildirim ayarları" eyebrow="Tercihler" />
-              <p className="text-sm leading-relaxed text-muted">
+              <p className="text-sm leading-relaxed text-muted-foreground">
                 Hangi türde bildirim alacağını, sessiz saatleri ve e-posta özetini ayarlardan yönetebilirsin.
               </p>
               <ButtonLink href="/ayarlar?bolum=bildirimler" variant="secondary" size="sm" icon={Settings2}>

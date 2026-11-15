@@ -71,19 +71,19 @@ export function EpisodePlayer({
             aria-controls="kaynak-listesi"
             className="press flex w-full items-center gap-2.5 px-3.5 py-3 text-left"
           >
-            <MonitorPlay className="size-4 shrink-0 text-muted" aria-hidden="true" />
+            <MonitorPlay className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-medium">
                 Kaynak
-                <span className="ml-1.5 font-normal text-muted">{activeLabel}</span>
+                <span className="ml-1.5 font-normal text-muted-foreground">{activeLabel}</span>
               </span>
-              <span className="block text-xs text-muted">
+              <span className="block text-xs text-muted-foreground">
                 {healthy.length} sunucu · biri açılmazsa otomatik geçilir
               </span>
             </span>
             <span className="shrink-0 text-xs font-medium text-accent">{open ? "Kapat" : "Değiştir"}</span>
             <ChevronDown
-              className={cn("size-4 shrink-0 text-muted transition-transform duration-200", open && "rotate-180")}
+              className={cn("size-4 shrink-0 text-muted-foreground transition-transform duration-200", open && "rotate-180")}
               aria-hidden="true"
             />
           </button>
@@ -101,12 +101,12 @@ export function EpisodePlayer({
                       "press flex items-center gap-2 rounded-[var(--radius-field)] border px-3 py-2.5 text-left",
                       source.active
                         ? "border-accent bg-accent-soft text-fg"
-                        : "border-line bg-surface text-muted hover:border-line-strong hover:text-fg",
+                        : "border-line bg-surface text-muted-foreground hover:border-line-strong hover:text-fg",
                     )}
                   >
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate text-sm font-medium">{source.server ?? `Kaynak ${source.index + 1}`}</span>
-                      <span className="text-xs text-muted">
+                      <span className="text-xs text-muted-foreground">
                         {source.quality ? `${source.quality} · ` : ""}
                         {source.active ? "Oynatılıyor" : "Bu kaynağa geç"}
                       </span>
@@ -117,7 +117,7 @@ export function EpisodePlayer({
               </div>
 
               {hidden > 0 ? (
-                <p className="mt-2 px-1 text-xs text-muted">{hidden} bozuk/silinmiş kaynak listeden çıkarıldı.</p>
+                <p className="mt-2 px-1 text-xs text-muted-foreground">{hidden} bozuk/silinmiş kaynak listeden çıkarıldı.</p>
               ) : null}
             </div>
           ) : null}

@@ -45,7 +45,7 @@ async function toggle(url: string, active: boolean): Promise<boolean> {
 }
 
 const ACTION =
-  "group/act inline-flex items-center gap-0.5 rounded-full text-muted transition-colors disabled:opacity-50";
+  "group/act inline-flex items-center gap-0.5 rounded-full text-muted-foreground transition-colors disabled:opacity-50";
 
 /** Beğeni · yeniden paylaşım · alıntı · kaydet · paylaş satırı (X düzeni). */
 export function PostActionsStrip({
@@ -220,9 +220,9 @@ function QuotedPost({ post }: { post: NonNullable<PostDto["quoteOf"] | PostDto["
       <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[0.8125rem]">
         <Avatar name={post.author.name || post.author.username || "?"} src={post.author.image} size="sm" className="size-6" />
         <span className="font-semibold text-fg">{post.author.name}</span>
-        <span className="text-muted">@{post.author.username ?? "kullanici"}</span>
-        <span className="text-muted">·</span>
-        <span className="text-muted">{relativeTimeTr(post.createdAt)}</span>
+        <span className="text-muted-foreground">@{post.author.username ?? "kullanici"}</span>
+        <span className="text-muted-foreground">·</span>
+        <span className="text-muted-foreground">{relativeTimeTr(post.createdAt)}</span>
       </span>
       <p className="mt-1.5 line-clamp-4 whitespace-pre-wrap break-words text-sm leading-relaxed text-fg">{post.body}</p>
     </Link>
@@ -331,7 +331,7 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
 
         <div className="min-w-0 flex-1">
           {isPureRepost ? (
-            <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-muted">
+            <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
               <Repeat2 className="size-3.5" aria-hidden="true" />@{state.author.username ?? "kullanıcı"} yeniden paylaştı
             </p>
           ) : null}
@@ -350,7 +350,7 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
                 className="w-full resize-y rounded-[var(--radius-field)] border border-line bg-surface p-3 text-base text-fg outline-none focus:border-accent"
               />
               <div className="flex items-center justify-between gap-2">
-                <span className={cn("text-xs tabular-nums", length > POST_MAX_LENGTH ? "text-danger" : "text-muted")}>
+                <span className={cn("text-xs tabular-nums", length > POST_MAX_LENGTH ? "text-danger" : "text-muted-foreground")}>
                   {length} / {POST_MAX_LENGTH}
                 </span>
                 <div className="flex gap-2">
@@ -361,7 +361,7 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
                       setDraft(state.body);
                       setError(null);
                     }}
-                    className="h-9 rounded-full px-4 text-sm font-semibold text-muted hover:bg-surface-2"
+                    className="h-9 rounded-full px-4 text-sm font-semibold text-muted-foreground hover:bg-surface-2"
                   >
                     Vazgeç
                   </button>
@@ -382,13 +382,13 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
                 <Link href={`/u/${display.author.username ?? ""}`} className="min-w-0 truncate font-bold hover:underline">
                   {display.author.name}
                 </Link>
-                <span className="min-w-0 truncate text-muted">@{display.author.username ?? "kullanici"}</span>
-                <span className="shrink-0 text-muted" aria-hidden="true">
+                <span className="min-w-0 truncate text-muted-foreground">@{display.author.username ?? "kullanici"}</span>
+                <span className="shrink-0 text-muted-foreground" aria-hidden="true">
                   ·
-                </span>                  <Link href={`/topluluk/gonderi/${display.id}`} className="shrink-0 text-muted hover:underline">
+                </span>                  <Link href={`/topluluk/gonderi/${display.id}`} className="shrink-0 text-muted-foreground hover:underline">
                     {isClient ? relativeTimeTr(display.createdAt) : ""}
                   </Link>
-                {display.editedAt ? <span className="shrink-0 text-muted">· düzenlendi</span> : null}
+                {display.editedAt ? <span className="shrink-0 text-muted-foreground">· düzenlendi</span> : null}
               </div>
 
               {/* Gövde düz metin + etiket/bahsetme bağlantıları; başlıktaki zaman damgası gönderiye götürür. */}
@@ -429,7 +429,7 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
                         setDraft(state.body);
                         setEditing(true);
                       }}
-                      className="grid size-8 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-fg"
+                      className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-surface-2 hover:text-fg"
                       aria-label="Gönderiyi düzenle"
                     >
                       <Pencil className="size-4" aria-hidden="true" />
@@ -437,7 +437,7 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
                     <button
                       type="button"
                       onClick={() => setConfirmingDelete(true)}
-                      className="grid size-8 place-items-center rounded-full text-muted hover:bg-danger/10 hover:text-danger"
+                      className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-danger/10 hover:text-danger"
                       aria-label="Gönderiyi sil"
                     >
                       <Trash2 className="size-4" aria-hidden="true" />

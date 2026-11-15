@@ -45,11 +45,11 @@ export function SafeModeSetting() {
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold">Safe Mode</p>
-        <p className="mt-0.5 text-sm leading-relaxed text-muted">
+        <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
           Ecchi türündeki başlıkları ana sayfa, katalog ve aramalardan gizler. 18+ içerik tercihinden bağımsız çalışır.
         </p>
         <div className="mt-2 flex items-center justify-between gap-3">
-          <span className="text-xs font-semibold text-muted">{enabled ? "Açık" : "Kapalı"}</span>
+          <span className="text-xs font-semibold text-muted-foreground">{enabled ? "Açık" : "Kapalı"}</span>
           <Switch checked={enabled} onChange={toggle} label="Safe Mode" />
         </div>
       </div>

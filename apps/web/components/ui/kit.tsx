@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/core/cn";
+import { buttonVariants } from "@/components/ui/button";
 
 /* ---------------------------------------------------------------------------
    Sayfa yapı taşları.
@@ -56,7 +57,7 @@ export function PageHeader({ title, eyebrow, description, actions, className }: 
           {title}
         </h1>
         {description ? (
-          <p className="mt-2.5 max-w-xl text-[0.9rem] leading-relaxed text-muted text-pretty sm:text-sm">{description}</p>
+          <p className="mt-2.5 max-w-xl text-[0.9rem] leading-relaxed text-muted-foreground text-pretty sm:text-sm">{description}</p>
         ) : null}
       </div>
       {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
@@ -208,13 +209,13 @@ export function SectionHeader({ title, eyebrow, action, className }: SectionHead
 }
 
 type ButtonVariant = "primary" | "secondary" | "ghost";
-/* Renk ve ölçü daisyUI temasından gelir (bg-base / primary / radius-field). */
-const BUTTON_STYLES: Record<ButtonVariant, string> = {
-  primary: "btn-primary",
-  secondary: "btn-outline",
-  ghost: "btn-ghost",
+/* Sınıflar shadcn/ui button varyantlarından gelir: tek kaynak, aynı ölçek. */
+const BUTTON_STYLES: Record<ButtonVariant, "default" | "outline" | "ghost"> = {
+  primary: "default",
+  secondary: "outline",
+  ghost: "ghost",
 };
-const BUTTON_SIZES = { sm: "btn-sm", md: "btn", lg: "btn-lg" } as const;
+const BUTTON_SIZES = { sm: "sm", md: "default", lg: "lg" } as const;
 
 interface ButtonLinkProps {
   href: string;
@@ -229,7 +230,7 @@ export function ButtonLink({ href, children, variant = "primary", size = "md", c
   return (
     <Link
       href={href}
-      className={cn("btn font-semibold", BUTTON_STYLES[variant], BUTTON_SIZES[size], className)}
+      className={cn(buttonVariants({ variant: BUTTON_STYLES[variant], size: BUTTON_SIZES[size] }), "font-semibold", className)}
     >
       {Icon ? <Icon className="size-4" aria-hidden="true" /> : null}
       {children}
@@ -253,18 +254,18 @@ export function EmptyState({ icon: Icon, title, description, action, className }
         className,
       )}
     >
-      <span className="grid size-11 place-items-center rounded-[var(--radius-field)] bg-surface-2 text-muted">
+      <span className="grid size-11 place-items-center rounded-[var(--radius-field)] bg-surface-2 text-muted-foreground">
         <Icon className="size-[1.15rem]" aria-hidden="true" />
       </span>
       <p className="mt-1 text-sm font-semibold">{title}</p>
-      {description ? <p className="max-w-sm text-sm leading-relaxed text-muted text-pretty">{description}</p> : null}
+      {description ? <p className="max-w-sm text-sm leading-relaxed text-muted-foreground text-pretty">{description}</p> : null}
       {action ? <div className="mt-2">{action}</div> : null}
     </div>
   );
 }
 
 const CALLOUT_TONES = {
-  info: "border-line bg-surface text-muted",
+  info: "border-line bg-surface text-muted-foreground",
   danger: "border-danger/35 bg-danger/10 text-danger",
   success: "border-success/35 bg-success/10 text-success",
 } as const;
@@ -303,11 +304,11 @@ export function Badge({ children, tone = "neutral", className }: BadgeProps) {
   return (
     <span
       className={cn(
-        "badge badge-sm h-auto gap-1 py-0.5 text-[0.7rem] font-medium",
-        tone === "neutral" && "badge-ghost text-muted",
-        tone === "accent" && "badge-primary",
-        tone === "success" && "badge-success",
-        tone === "danger" && "badge-error",
+        "inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[0.7rem] font-medium",
+        tone === "neutral" && "bg-muted text-muted-foreground",
+        tone === "accent" && "bg-primary text-primary-foreground",
+        tone === "success" && "bg-success/15 text-success",
+        tone === "danger" && "bg-destructive/15 text-destructive",
         className,
       )}
     >
@@ -330,7 +331,7 @@ export function Avatar({ name, src, size = "md", className }: AvatarProps) {
   return (
     <span
       className={cn(
-        "relative grid shrink-0 place-items-center overflow-hidden rounded-full bg-surface-2 font-semibold text-muted ring-1 ring-line",
+        "relative grid shrink-0 place-items-center overflow-hidden rounded-full bg-surface-2 font-semibold text-muted-foreground ring-1 ring-line",
         AVATAR_SIZES[size],
         className,
       )}
@@ -356,7 +357,7 @@ export function Stat({ value, label, className }: StatProps) {
   return (
     <div className={cn("text-center", className)}>
       <p className="text-2xl font-semibold tabular-nums sm:text-[1.6rem]">{value}</p>
-      <p className="mt-0.5 text-xs text-muted">{label}</p>
+      <p className="mt-0.5 text-xs text-muted-foreground">{label}</p>
     </div>
   );
 }
@@ -380,7 +381,7 @@ export function TabsNav({ items, label }: TabsNavProps) {
           aria-current={item.active ? "page" : undefined}
           className={cn(
             "press relative flex h-11 shrink-0 items-center px-3 text-sm first:pl-0",
-            item.active ? "font-semibold text-fg" : "font-medium text-muted hover:text-fg",
+            item.active ? "font-semibold text-fg" : "font-medium text-muted-foreground hover:text-fg",
           )}
         >
           {item.label}

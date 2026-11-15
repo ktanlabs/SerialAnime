@@ -69,14 +69,14 @@ export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] 
           <span className="flex min-w-0 flex-1 flex-col justify-center gap-1.5">
             <span className="text-xs font-semibold text-accent">Devam ediyor</span>
             <span className="line-clamp-2 font-display text-lg font-bold leading-tight tracking-tight">{resume.title}</span>
-            <span className="text-sm text-muted">
+            <span className="text-sm text-muted-foreground">
               {resume.episodeNumber}. bölüm · kaldığın yer {formatWatchTime(resume.positionSec)}
             </span>
             <span className="mt-1 flex items-center gap-2">
               <span className="block h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2">
                 <span className="accent-gradient block h-full rounded-full" style={{ width: `${Math.max(resume.percent, 2)}%` }} />
               </span>
-              <span className="shrink-0 text-xs font-semibold tabular-nums text-muted">%{resume.percent}</span>
+              <span className="shrink-0 text-xs font-semibold tabular-nums text-muted-foreground">%{resume.percent}</span>
             </span>
           </span>
 
@@ -93,7 +93,7 @@ export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] 
           onClick={() => void remove(resume)}
           disabled={removing === resume.id}
           aria-label={`${resume.title} ${resume.episodeNumber}. bölümü raftan kaldır`}
-          className="absolute right-2 top-2 grid size-8 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg disabled:opacity-50"
+          className="absolute right-2 top-2 grid size-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-surface-2 hover:text-fg disabled:opacity-50"
         >
           <X className="size-4" aria-hidden="true" />
         </button>
@@ -117,7 +117,7 @@ export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] 
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col justify-center gap-1">
                   <span className="line-clamp-2 text-sm font-semibold leading-snug">{item.title}</span>
-                  <span className="flex items-center justify-between gap-2 text-xs text-muted">
+                  <span className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
                     <span>{item.episodeNumber}. bölüm</span>
                     <span className="tabular-nums">{formatWatchTime(item.positionSec)}</span>
                   </span>
@@ -131,7 +131,7 @@ export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] 
                 onClick={() => void remove(item)}
                 disabled={removing === item.id}
                 aria-label={`${item.title} ${item.episodeNumber}. bölümü raftan kaldır`}
-                className="absolute right-1.5 top-1.5 grid size-7 place-items-center rounded-full bg-surface-2 text-muted transition-colors hover:bg-surface-3 hover:text-fg disabled:opacity-50"
+                className="absolute right-1.5 top-1.5 grid size-7 place-items-center rounded-full bg-surface-2 text-muted-foreground transition-colors hover:bg-surface-3 hover:text-fg disabled:opacity-50"
               >
                 <X className="size-3.5" aria-hidden="true" />
               </button>

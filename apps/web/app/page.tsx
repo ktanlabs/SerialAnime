@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import type { LucideIcon } from "lucide-react";
 import { currentSeason, GENRE_LABELS, SEASON_LABELS } from "@serialanime/shared";
 import type { ContentViewer } from "@serialanime/shared";
-import { ArrowRight, BookmarkPlus, Compass, ListChecks, Sparkles } from "lucide-react";
+import { ArrowRight, BookmarkPlus, Compass, Sparkles } from "lucide-react";
 import { AnimeRail } from "@/components/anime/AnimeRail";
 import { ContinueWatchingRail } from "@/components/anime/ContinueWatchingRail";
 import { CommunityHighlights } from "@/components/community/CommunityHighlights";
@@ -10,17 +11,16 @@ import { DailyQuestCard } from "@/components/home/DailyQuestCard";
 import { HomeHero } from "@/components/home/HomeHero";
 import { TrendingBoard } from "@/components/home/TrendingBoard";
 import { RailSkeleton, Skeleton } from "@/components/ui/skeleton";
-import { Page, Section, SectionRule } from "@/components/ui/kit";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/core/cn";
 import { listNewest, listSeason, listSpotlight, listTrending } from "@/lib/catalog/catalog";
 import { getSessionUser, getViewer } from "@/lib/auth/viewer";
 import { listTimeline } from "@/lib/community/posts";
 import { listContinueWatching } from "@/lib/library/continue-watching";
-import type { LucideIcon } from "lucide-react";
 
 // İçerik izleyiciye göre değişir (18+ filtresi): sayfa her istekte sunucuda üretilir.
 export const dynamic = "force-dynamic";
 
-/** Ana sayfada öne çıkan türler (kataloğa hızlı giriş). */
 const FEATURED_GENRES = [
   "Action",
   "Adventure",
@@ -37,11 +37,11 @@ const FEATURED_GENRES = [
 ] as const;
 
 /**
- * Ana Sayfa.
+ * Ana Sayfa — mobil önce.
  *
- * Yeni gelen biri ilk ekranda ne izleyeceğini, ikinci ekranda nereden devam edeceğini,
- * üçüncü ekranda başka ne olduğunu görür. Bölümler kendi `Suspense` sınırları içinde
- * akar: veritabanı yavaşsa iskeletler anında boyanır, bölümler hazır oldukça oturur.
+ * Tek kolon akış: vitrin → (girişliyse) kaldığın yer → sezon → trend → yeni →
+ * topluluk → türler. Bölümler numaralı ve çizgiyle ayrılmış; her raf ekranın
+ * kenarına kadar kayıyor, masaüstünde içerik geniş kolona yayılıyor.
  */
 export default async function HomePage() {
   const viewer = await getViewer();
@@ -49,17 +49,17 @@ export default async function HomePage() {
   const season = currentSeason(new Date());
 
   return (
-    <Page width="wide" className="gap-10 sm:gap-14">
+    <div className="flex min-w-0 flex-col gap-8 py-4 sm:gap-12 sm:py-6">
       <Suspense fallback={<HeroSkeleton />}>
         <HeroSection viewer={viewer} greeting={sessionUser?.username ? `Hoş geldin, ${sessionUser.username}` : null} />
       </Suspense>
 
       {sessionUser ? (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
           <Suspense fallback={<RailSkeleton />}>
             <ContinueWatchingSection viewer={viewer} userId={sessionUser.id} />
           </Suspense>
-          <Suspense fallback={<Skeleton className="h-40 w-full rounded-[var(--radius-card)]" />}>
+          <Suspense fallback={<Skeleton className="h-36 w-full rounded-[var(--radius-card)]" />}>
             <DailyQuestCard userId={sessionUser.id} />
           </Suspense>
         </div>
@@ -67,50 +67,69 @@ export default async function HomePage() {
         <StartHere />
       )}
 
-      <SectionRule tone="accent" />
-
-      <Suspense fallback={<RailSkeleton count={6} />}>
-        <TrendingSection viewer={viewer} />
-      </Suspense>
-
-      <SectionRule tone="mikan" />
-
-      <div className="grid gap-10 xl:grid-cols-2 xl:gap-12">
+      <SectionBlock index="01" title="Bu sezon" hint={`${SEASON_LABELS[season.season] ?? ""} ${season.year}`}>
         <Suspense fallback={<RailSkeleton />}>
           <SeasonSection viewer={viewer} season={season} />
         </Suspense>
+      </SectionBlock>
+
+      <SectionBlock index="02" title="Trend" hint="Bu hafta en çok izlenenler">
+        <Suspense fallback={<RailSkeleton count={6} />}>
+          <TrendingSection viewer={viewer} />
+        </Suspense>
+      </SectionBlock>
+
+      <SectionBlock index="03" title="Yeni eklenenler" hint="Katalogdaki son kayıtlar">
         <Suspense fallback={<RailSkeleton />}>
           <NewestSection viewer={viewer} />
         </Suspense>
-      </div>
+      </SectionBlock>
 
-      <SectionRule tone="success" />
+      <SectionBlock index="04" title="Topluluk" hint="Son gönderiler">
+        <Suspense fallback={<RailSkeleton count={3} />}>
+          <CommunitySection viewerId={sessionUser?.id ?? null} />
+        </Suspense>
+      </SectionBlock>
 
-      <Suspense fallback={<RailSkeleton count={3} />}>
-        <CommunitySection viewerId={sessionUser?.id ?? null} />
-      </Suspense>
-
-      <SectionRule tone="sakura" />
-
-      <GenreStrip />
-    </Page>
+      <SectionBlock index="05" title="Türe göre gez" hint="Tek dokunuşla süz">
+        <GenreStrip />
+      </SectionBlock>
+    </div>
   );
 }
 
 function HeroSkeleton() {
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]" role="status" aria-busy="true">
+    <div role="status" aria-busy="true">
       <span className="sr-only">Vitrin yükleniyor…</span>
-      <div className="overflow-hidden rounded-[var(--radius-sheet)] border border-line bg-surface">
-        <Skeleton className="aspect-[16/10] w-full rounded-none sm:aspect-[2.1/1]" />
-        <div className="flex flex-col gap-2.5 p-4 sm:p-6">
-          <Skeleton className="h-7 w-3/4" />
-          <Skeleton className="h-3 w-1/2" />
-          <Skeleton className="h-3 w-full" />
-        </div>
-      </div>
-      <Skeleton className="hidden h-full w-full rounded-[var(--radius-sheet)] lg:block" />
+      <Skeleton className="h-[26rem] w-full rounded-[var(--radius-sheet)] sm:h-[22rem] lg:h-[26rem]" />
     </div>
+  );
+}
+
+/** Numaralı bölüm başlığı: blokların nerede başladığı bir bakışta belli olur. */
+function SectionBlock({
+  index,
+  title,
+  hint,
+  children,
+}: {
+  index: string;
+  title: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section aria-label={title} className="flex flex-col gap-3 border-t border-line pt-5 sm:gap-4 sm:pt-6">
+      <header className="flex items-baseline justify-between gap-3">
+        <div className="flex min-w-0 items-baseline gap-2.5">
+          <span className="text-[0.7rem] font-semibold tabular-nums text-primary">{index}</span>
+          <h2 className="truncate text-[1.05rem] font-semibold tracking-[-0.02em] sm:text-lg">{title}</h2>
+        </div>
+        {hint ? <p className="hidden shrink-0 text-xs text-muted-foreground sm:block">{hint}</p> : null}
+      </header>
+      {children}
+    </section>
   );
 }
 
@@ -149,9 +168,7 @@ async function SeasonSection({ viewer, season }: { viewer: ContentViewer | null;
   const items = await listSeason(viewer, season, 10).catch(() => []);
   return (
     <AnimeRail
-      eyebrow={`${SEASON_LABELS[season.season] ?? ""} ${season.year}`}
       title="Bu sezon"
-      tone="success"
       items={items}
       emptyText="Bu sezonun animeleri henüz eklenmedi."
       href={`/anime?sezon=${season.season}&yil=${season.year}`}
@@ -164,9 +181,7 @@ async function NewestSection({ viewer }: { viewer: ContentViewer | null }) {
   const items = await listNewest(viewer, 10).catch(() => []);
   return (
     <AnimeRail
-      eyebrow="Taze"
-      title="Yeni eklenenler"
-      tone="mikan"
+      title="Son eklenenler"
       items={items}
       emptyText="Kataloğa henüz yeni kayıt eklenmedi."
       href="/anime?sirala=yeni"
@@ -181,15 +196,14 @@ async function CommunitySection({ viewerId }: { viewerId: string | null }) {
 }
 
 /* ---------------------------------------------------------------------------
-   Yeni ziyaretçi için ilk üç adım: hesap açmadan da anlaşılır.
-   Girişli kullanıcıya gösterilmez; onun yerine kişisel raf var.
+   Yeni ziyaretçi: hesap açmadan da ne yapacağı belli.
    --------------------------------------------------------------------------- */
 
 const START_STEPS: { icon: LucideIcon; title: string; text: string; href: string; cta: string }[] = [
   {
     icon: Compass,
     title: "Keşfet",
-    text: "Sezona, türe ya da puana göre süz; tek bakışta ne izleyeceğini seç.",
+    text: "Türe, sezona ya da puana göre süz; ne izleyeceğini tek bakışta seç.",
     href: "/anime",
     cta: "Kataloğa göz at",
   },
@@ -211,75 +225,69 @@ const START_STEPS: { icon: LucideIcon; title: string; text: string; href: string
 
 function StartHere() {
   return (
-    <Section
-      eyebrow="Yeni misin?"
-      title="Üç adımda başla"
-      tone="accent"
-      action={
+    <section aria-label="Yeni misin?" className="flex flex-col gap-3">
+      <header className="flex items-baseline justify-between gap-3">
+        <h2 className="text-[1.05rem] font-semibold tracking-[-0.02em]">Üç adımda başla</h2>
         <Link
           href="/kayit"
-          className="press hidden items-center gap-1 rounded-[var(--radius-field)] px-1 text-sm font-medium text-accent hover:underline sm:inline-flex"
+          className="press inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
         >
           Hesap aç <ArrowRight className="size-3.5" aria-hidden="true" />
         </Link>
-      }
-    >
-      <ul className="hairline-grid sm:grid-cols-3">
-        {START_STEPS.map((step) => (
+      </header>
+
+      <ol className="flex flex-col gap-2">
+        {START_STEPS.map((step, index) => (
           <li key={step.title}>
-            <Link href={step.href} className="lift group flex h-full flex-col gap-2.5 p-4 sm:p-5">
-              <span className="grid size-9 place-items-center rounded-[var(--radius-field)] bg-accent-soft text-accent">
+            <Link
+              href={step.href}
+              className="press flex items-start gap-3 rounded-[var(--radius-card)] border border-line bg-card p-3.5 hover:border-line-strong"
+            >
+              <span className="grid size-9 shrink-0 place-items-center rounded-[var(--radius-field)] bg-accent text-accent-foreground">
                 <step.icon className="size-4" aria-hidden="true" />
               </span>
-              <span className="text-sm font-semibold">{step.title}</span>
-              <span className="text-sm leading-relaxed text-muted text-pretty">{step.text}</span>
-              <span className="mt-auto inline-flex items-center gap-1 pt-2 text-xs font-semibold text-accent">
-                {step.cta}
-                <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              <span className="min-w-0 flex-1">
+                <span className="flex items-baseline gap-1.5">
+                  <span className="text-[0.7rem] font-semibold tabular-nums text-muted-foreground">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="text-sm font-semibold">{step.title}</span>
+                </span>
+                <span className="mt-0.5 block text-[0.82rem] leading-relaxed text-muted-foreground">{step.text}</span>
               </span>
+              <ArrowRight className="mt-2 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             </Link>
           </li>
         ))}
-      </ul>
-    </Section>
+      </ol>
+    </section>
   );
 }
 
-/** Tür kısayolları: tek dokunuşla süzgeçli kataloğa gider. */
+/** Tür kısayolları: mobilde iki kolon, masaüstünde dört. */
 function GenreStrip() {
   return (
-    <Section
-      eyebrow="Keşif"
-      title="Türe göre gez"
-      tone="sakura"
-      reveal
-      action={
-        <Link
-          href="/anime"
-          className="press inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-field)] px-1 text-sm font-medium text-muted transition-colors hover:text-fg"
-        >
-          Tüm katalog
-          <ArrowRight className="size-3.5" aria-hidden="true" />
-        </Link>
-      }
-    >
-      <ul className="hairline-grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
+    <div className="flex flex-col gap-3">
+      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
         {FEATURED_GENRES.map((genre) => (
           <li key={genre}>
             <Link
               href={`/anime?tur=${encodeURIComponent(genre)}`}
-              className="press flex h-12 items-center justify-between gap-2 px-4 text-sm font-medium text-fg transition-colors hover:bg-surface-2"
+              className="press flex h-11 items-center justify-between gap-2 rounded-[var(--radius-field)] border border-line bg-card px-3 text-sm font-medium hover:border-line-strong"
             >
               {GENRE_LABELS[genre] ?? genre}
-              <ArrowRight className="size-3.5 shrink-0 text-muted" aria-hidden="true" />
+              <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
             </Link>
           </li>
         ))}
       </ul>
-      <p className="mt-1 flex items-center gap-1.5 text-xs text-muted">
-        <ListChecks className="size-3.5" aria-hidden="true" />
-        Süzgeçler adres çubuğuna yazılır; bulduğun listeyi paylaşabilirsin.
-      </p>
-    </Section>
+      <Link
+        href="/anime"
+        className={cn(buttonVariants({ variant: "outline" }), "w-full sm:w-auto sm:self-start")}
+      >
+        Tüm kataloğu gör
+        <ArrowRight className="size-4" aria-hidden="true" />
+      </Link>
+    </div>
   );
 }

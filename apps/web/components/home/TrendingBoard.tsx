@@ -15,7 +15,7 @@ export function TrendingBoard({ items }: { items: AnimeCardData[] }) {
     return (
       <section aria-label="Trend olanlar" className="rounded-[var(--radius-card)] border border-dashed border-line px-5 py-10 text-center">
         <p className="font-semibold">Katalog hazırlanıyor</p>
-        <p className="mt-1 text-sm text-muted">Animeler kısa süre içinde burada olacak.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Animeler kısa süre içinde burada olacak.</p>
       </section>
     );
   }
@@ -35,7 +35,7 @@ export function TrendingBoard({ items }: { items: AnimeCardData[] }) {
         </div>
         <Link
           href="/anime?sirala=skor"
-          className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-field)] px-1 py-1 text-sm font-medium text-muted transition-colors hover:text-fg"
+          className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-field)] px-1 py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-fg"
         >
           Tüm animeler
           <ChevronRight className="size-3.5" aria-hidden="true" />
@@ -56,7 +56,7 @@ export function TrendingBoard({ items }: { items: AnimeCardData[] }) {
                   <span
                     className={cn(
                       "w-8 shrink-0 text-center text-2xl font-semibold tabular-nums leading-none sm:w-10 sm:text-3xl",
-                      index === 0 ? "text-accent" : index < 3 ? "text-fg" : "text-muted/60",
+                      index === 0 ? "text-accent" : index < 3 ? "text-fg" : "text-muted-foreground/60",
                     )}
                     aria-label={`${index + 1}. sırada`}
                   >
@@ -74,7 +74,7 @@ export function TrendingBoard({ items }: { items: AnimeCardData[] }) {
 
                   <span className="min-w-0 flex-1">
                     <span className="line-clamp-1 text-[0.95rem] font-semibold leading-tight">{anime.title}</span>
-                    <span className="mt-0.5 flex items-center gap-2 truncate text-xs text-muted">
+                    <span className="mt-0.5 flex items-center gap-2 truncate text-xs text-muted-foreground">
                       {meta}
                       {score ? (
                         <span className="inline-flex shrink-0 items-center gap-1 font-semibold tabular-nums">
@@ -86,7 +86,7 @@ export function TrendingBoard({ items }: { items: AnimeCardData[] }) {
                   </span>
 
                   <ChevronRight
-                    className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
+                    className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
                     aria-hidden="true"
                   />
                 </Link>

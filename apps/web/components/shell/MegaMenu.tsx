@@ -89,7 +89,7 @@ export function MegaMenu({ open, onOpenChange, onOpenSearch, canModerate }: Mega
             onOpenChange(false);
             onOpenSearch();
           }}
-          className="mt-3 flex h-12 w-full items-center gap-3 rounded-[var(--radius-field)] border border-line bg-surface px-4 text-left text-sm text-muted shadow-sm transition-colors hover:border-line-strong hover:text-fg"
+          className="mt-3 flex h-12 w-full items-center gap-3 rounded-[var(--radius-field)] border border-line bg-surface px-4 text-left text-sm text-muted-foreground shadow-sm transition-colors hover:border-line-strong hover:text-fg"
         >
           <Search className="size-4 shrink-0" aria-hidden="true" />
           Anime, kullanıcı veya gönderi ara
@@ -113,7 +113,7 @@ export function MegaMenu({ open, onOpenChange, onOpenSearch, canModerate }: Mega
 
         {MEGA_MENU_GROUPS.map((group) => (
           <section key={group.title} className="mt-6">
-            <h3 className="px-1 text-xs font-semibold text-muted">{group.title}</h3>
+            <h3 className="px-1 text-xs font-semibold text-muted-foreground">{group.title}</h3>
             <ul className="mt-2 overflow-hidden rounded-[var(--radius-field)] border border-line bg-surface">
               {group.items.map((item, index) => {
                 const Icon = ICONS[item.href] ?? Sparkles;
@@ -124,7 +124,7 @@ export function MegaMenu({ open, onOpenChange, onOpenSearch, canModerate }: Mega
                         href={item.href}
                         className="flex h-11 items-center gap-3 px-3 text-sm font-medium transition-colors hover:bg-surface-2 active:bg-surface-2"
                       >
-                        <Icon className="size-4 shrink-0 text-muted" aria-hidden="true" />
+                        <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                         {item.label}
                       </Link>
                     </SheetClose>
@@ -141,7 +141,7 @@ export function MegaMenu({ open, onOpenChange, onOpenSearch, canModerate }: Mega
               href="/ayarlar"
               className="flex h-11 items-center gap-3 rounded-[var(--radius-field)] border border-line bg-surface px-3 text-sm font-medium transition-colors hover:bg-surface-2"
             >
-              <SlidersHorizontal className="size-4 shrink-0 text-muted" aria-hidden="true" />
+              <SlidersHorizontal className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               Görünüm ve ayarlar
             </Link>
           </SheetClose>

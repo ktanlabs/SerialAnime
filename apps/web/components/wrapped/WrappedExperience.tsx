@@ -75,7 +75,7 @@ export function WrappedExperience() {
           <WrappedCountdown periodKey={data.periodKey} opensAt={data.opensAt} onReached={() => void load()} />
           {!data.signedIn ? (
             <div className="flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-line px-3.5 py-3">
-              <p className="min-w-0 flex-1 text-sm text-muted">
+              <p className="min-w-0 flex-1 text-sm text-muted-foreground">
                 Açıldığında özetini görmek için giriş yapman gerekiyor.
               </p>
               <ButtonLink href="/giris?next=/wrapped" size="sm">
@@ -87,7 +87,7 @@ export function WrappedExperience() {
 
         <Panel className="flex flex-col gap-2.5">
           <SectionHeader title="Nasıl çalışır?" eyebrow="Bilgi" />
-          <ul className="flex flex-col gap-2 text-sm text-muted">
+          <ul className="flex flex-col gap-2 text-sm text-muted-foreground">
             <li>Wrapped her ayın son 7 gününde açılır ve o anki ayı özetler.</li>
             <li>Bir bölümü %80&apos;ine kadar izlemek özete eklenir.</li>
             <li>Bittiğinde tüm istatistikleri PNG olarak indirebilirsin.</li>
@@ -104,7 +104,7 @@ export function WrappedExperience() {
     return (
       <Panel className="flex flex-col gap-3">
         <SectionHeader title="Wrapped açıldı" eyebrow={month} />
-        <p className="text-sm leading-relaxed text-muted">
+        <p className="text-sm leading-relaxed text-muted-foreground">
           Bu ayın penceresi açık. Kendi özetini görmek için giriş yap; izleme kayıtların seni bekliyor.
         </p>
         <div className="flex flex-wrap gap-2">
@@ -123,7 +123,7 @@ export function WrappedExperience() {
     return (
       <Panel className="flex flex-col gap-3">
         <SectionHeader title="Bu ay için özet yok" eyebrow={month} />
-        <p className="text-sm leading-relaxed text-muted">
+        <p className="text-sm leading-relaxed text-muted-foreground">
           Bu ay tamamlanmış bölüm kaydın olmadığı için Wrapped oluşmadı. Bir bölümü %80&apos;ine kadar izlediğinde özet
           hemen güncellenir.
         </p>
@@ -134,7 +134,7 @@ export function WrappedExperience() {
           <button
             type="button"
             onClick={() => void load()}
-            className="inline-flex h-9 items-center rounded-full border border-line bg-surface px-3.5 text-sm font-semibold text-muted transition-colors hover:text-fg"
+            className="inline-flex h-9 items-center rounded-full border border-line bg-surface px-3.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-fg"
           >
             Yenile
           </button>
@@ -197,7 +197,7 @@ export function WrappedExperience() {
         </div>
       </div>
 
-      <p className="text-xs leading-relaxed text-muted">
+      <p className="text-xs leading-relaxed text-muted-foreground">
         Wrapped ayın son 7 gününde açılır; ay bittiğinde son hâli korunur. Özet yalnızca sana görünür, istersen{" "}
         <Link href="/ayarlar?bolum=wrapped" className="font-semibold text-accent hover:underline">
           ayarlardan

@@ -41,7 +41,7 @@ export default async function BookmarksPage() {
         leading={
           <Link
             href="/topluluk"
-            className="grid size-9 shrink-0 place-items-center rounded-full border border-line text-muted transition-colors hover:text-fg"
+            className="grid size-9 shrink-0 place-items-center rounded-full border border-line text-muted-foreground transition-colors hover:text-fg"
             aria-label="Akışa dön"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />

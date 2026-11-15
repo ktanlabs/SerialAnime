@@ -12,7 +12,7 @@ export function AccountCard({ email }: { email: string }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="flex items-center gap-2 break-all text-sm text-muted">
+      <p className="flex items-center gap-2 break-all text-sm text-muted-foreground">
         <Mail className="size-4 shrink-0" aria-hidden="true" />
         {email}
       </p>
@@ -31,7 +31,7 @@ export function AccountCard({ email }: { email: string }) {
             },
           });
         }}
-        className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-line bg-surface text-sm font-semibold text-muted transition-colors hover:border-danger/40 hover:text-danger disabled:opacity-60"
+        className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-line bg-surface text-sm font-semibold text-muted-foreground transition-colors hover:border-danger/40 hover:text-danger disabled:opacity-60"
       >
         <LogOut className="size-4" aria-hidden="true" />
         {signingOut ? "Çıkılıyor…" : "Çıkış yap"}

@@ -75,7 +75,7 @@ export function SocialAuth({ googleEnabled, mode }: SocialAuthProps) {
 
   return (
     <div className="mt-6 flex flex-col gap-3">
-      <div className="flex items-center gap-3 text-xs text-muted" aria-hidden="true">
+      <div className="flex items-center gap-3 text-xs text-muted-foreground" aria-hidden="true">
         <span className="h-px flex-1 bg-line" />
         veya
         <span className="h-px flex-1 bg-line" />

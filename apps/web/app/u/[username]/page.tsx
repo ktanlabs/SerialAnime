@@ -108,7 +108,7 @@ export default async function ProfilePage({ params }: PageProps) {
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold">{monthLabelTr(wrapped.periodKey)} Wrapped</span>
-            <span className="block text-xs text-muted">
+            <span className="block text-xs text-muted-foreground">
               {wrapped.episodesWatched} bölüm · {wrapped.hoursWatched} saat · {wrapped.streakDays} gün seri
             </span>
           </span>
@@ -149,40 +149,40 @@ export default async function ProfilePage({ params }: PageProps) {
         <aside className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]" aria-label="Profil bilgileri">
           <div>
             <p className="eyebrow mb-2">Hakkında</p>
-            <p className="text-sm leading-relaxed text-muted text-pretty">
+            <p className="text-sm leading-relaxed text-muted-foreground text-pretty">
               {profile.bio?.trim() || `${profile.username} henüz bir tanıtım yazısı eklemedi.`}
             </p>
           </div>
 
           <dl className="flex flex-col gap-3 border-t border-line pt-4 text-sm">
             <div className="flex items-center gap-2.5">
-              <CalendarDays className="size-4 shrink-0 text-muted" aria-hidden="true" />
+              <CalendarDays className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               <dt className="sr-only">Katılım</dt>
-              <dd className="text-muted">{joinedLabel} tarihinde katıldı</dd>
+              <dd className="text-muted-foreground">{joinedLabel} tarihinde katıldı</dd>
             </div>
             <div className="flex items-center gap-2.5">
               {roleLabel ? (
                 <ShieldCheck className="size-4 shrink-0 text-accent" aria-hidden="true" />
               ) : (
-                <Users className="size-4 shrink-0 text-muted" aria-hidden="true" />
+                <Users className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               )}
               <dt className="sr-only">Rol</dt>
-              <dd className={roleLabel ? "font-medium text-accent" : "text-muted"}>{roleLabel ?? "Topluluk üyesi"}</dd>
+              <dd className={roleLabel ? "font-medium text-accent" : "text-muted-foreground"}>{roleLabel ?? "Topluluk üyesi"}</dd>
             </div>
             <div className="flex items-center gap-2.5">
               {profile.isPrivate ? (
-                <Lock className="size-4 shrink-0 text-muted" aria-hidden="true" />
+                <Lock className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               ) : (
-                <Globe2 className="size-4 shrink-0 text-muted" aria-hidden="true" />
+                <Globe2 className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               )}
               <dt className="sr-only">Gizlilik</dt>
-              <dd className="text-muted">{profile.isPrivate ? "Gizli hesap" : "Herkese açık hesap"}</dd>
+              <dd className="text-muted-foreground">{profile.isPrivate ? "Gizli hesap" : "Herkese açık hesap"}</dd>
             </div>
             {online !== null ? (
               <div className="flex items-center gap-2.5">
                 <PresenceDot online={Boolean(online)} />
                 <dt className="sr-only">Durum</dt>
-                <dd className="text-muted">{online ? "Şu an çevrimiçi" : "Çevrimdışı"}</dd>
+                <dd className="text-muted-foreground">{online ? "Şu an çevrimiçi" : "Çevrimdışı"}</dd>
               </div>
             ) : null}
           </dl>

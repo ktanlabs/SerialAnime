@@ -108,7 +108,7 @@ export function SessionManager() {
         {error}
       </p>
     ) : (
-      <p className="text-sm text-muted">Oturumlar yükleniyor…</p>
+      <p className="text-sm text-muted-foreground">Oturumlar yükleniyor…</p>
     );
   }
 
@@ -121,7 +121,7 @@ export function SessionManager() {
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm text-muted">Hesabına giriş yapılmış cihazlar. Tanımadığın bir oturumu kapatabilirsin.</p>
+      <p className="text-sm text-muted-foreground">Hesabına giriş yapılmış cihazlar. Tanımadığın bir oturumu kapatabilirsin.</p>
 
       <ul className="flex flex-col gap-2">
         {ordered.map((session) => {
@@ -130,13 +130,13 @@ export function SessionManager() {
           const isCurrent = session.token === currentToken;
           return (
             <li key={session.token} className="flex items-center gap-3 rounded-card bg-surface-2 p-3">
-              <Icon className="size-6 shrink-0 text-muted" aria-hidden="true" />
+              <Icon className="size-6 shrink-0 text-muted-foreground" aria-hidden="true" />
               <div className="min-w-0 flex-1">
                 <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                   {info.browser} · {info.os}
                   {isCurrent ? <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent">Bu cihaz</span> : null}
                 </p>
-                <p className="text-xs text-muted">
+                <p className="text-xs text-muted-foreground">
                   Son etkinlik {relativeTimeTr(session.updatedAt)} · giriş {relativeTimeTr(session.createdAt)}
                 </p>
               </div>
@@ -177,7 +177,7 @@ export function SessionManager() {
           </button>
         )
       ) : (
-        <p className="text-sm text-muted">Başka açık oturum yok.</p>
+        <p className="text-sm text-muted-foreground">Başka açık oturum yok.</p>
       )}
 
       {error ? (

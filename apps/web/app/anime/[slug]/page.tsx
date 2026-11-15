@@ -205,7 +205,7 @@ export default async function AnimePage({ params }: PageProps) {
             </div>
 
             <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-1.5 text-[0.7rem] font-medium text-muted">
+              <div className="flex flex-wrap items-center gap-1.5 text-[0.7rem] font-medium text-muted-foreground">
                 {format ? <span className="rounded-[0.375rem] bg-surface-2 px-2 py-0.5">{format}</span> : null}
                 {status ? <span className="rounded-[0.375rem] bg-surface-2 px-2 py-0.5">{status}</span> : null}
                 {age ? (
@@ -220,12 +220,12 @@ export default async function AnimePage({ params }: PageProps) {
                 {anime.displayTitle}
               </h1>
               {anime.titleRomaji || anime.titleNative ? (
-                <p className="mt-1 line-clamp-1 text-sm text-muted">
+                <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">
                   {[anime.titleRomaji, anime.titleNative].filter((t) => t && t !== anime.displayTitle).join(" · ")}
                 </p>
               ) : null}
 
-              <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted">
+              <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground">
                 {score ? (
                   <span className="inline-flex items-center gap-1 text-sm font-semibold text-fg">
                     <Star className="size-3.5 fill-current text-mikan" aria-hidden="true" />
@@ -248,7 +248,7 @@ export default async function AnimePage({ params }: PageProps) {
               </div>
 
               {cleanSynopsis ? (
-                <p className="mt-3 hidden max-w-2xl text-sm leading-relaxed text-muted text-pretty sm:line-clamp-2 sm:block">
+                <p className="mt-3 hidden max-w-2xl text-sm leading-relaxed text-muted-foreground text-pretty sm:line-clamp-2 sm:block">
                   {cleanSynopsis}
                 </p>
               ) : null}
@@ -276,7 +276,7 @@ export default async function AnimePage({ params }: PageProps) {
               </div>
 
               {progressPercent !== null ? (
-                <div className="mt-3 flex max-w-sm items-center gap-2 text-xs text-muted">
+                <div className="mt-3 flex max-w-sm items-center gap-2 text-xs text-muted-foreground">
                   <span className="block h-1 flex-1 overflow-hidden rounded-full bg-surface-3">
                     <span className="block h-full rounded-full bg-accent" style={{ width: `${progressPercent}%` }} />
                   </span>
@@ -305,7 +305,7 @@ export default async function AnimePage({ params }: PageProps) {
                   className={
                     index === 0
                       ? "flex h-11 shrink-0 items-center border-b-2 border-accent px-4 text-sm font-semibold text-fg first:pl-0"
-                      : "flex h-11 shrink-0 items-center border-b-2 border-transparent px-4 text-sm font-medium text-muted transition-colors hover:text-fg"
+                      : "flex h-11 shrink-0 items-center border-b-2 border-transparent px-4 text-sm font-medium text-muted-foreground transition-colors hover:text-fg"
                   }
                 >
                   {item.label}
@@ -335,7 +335,7 @@ export default async function AnimePage({ params }: PageProps) {
                 <Section id="ozet" title="Özet" className="scroll-mt-[calc(var(--header-h)+1rem)]">
                   <details className="group">
                     <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-                      <p className="line-clamp-4 text-[0.95rem] leading-relaxed text-muted text-pretty group-open:hidden">
+                      <p className="line-clamp-4 text-[0.95rem] leading-relaxed text-muted-foreground text-pretty group-open:hidden">
                         {cleanSynopsis}
                       </p>
                       <span className="mt-1.5 inline-flex items-center gap-1 text-sm font-semibold text-accent group-open:hidden">
@@ -344,7 +344,7 @@ export default async function AnimePage({ params }: PageProps) {
                     </summary>
                     <p className="text-[0.95rem] leading-relaxed text-pretty">{cleanSynopsis}</p>
                   </details>
-                  <p className="mt-2 text-[0.7rem] text-muted">Özet metni AniList&apos;ten alınmıştır.</p>
+                  <p className="mt-2 text-[0.7rem] text-muted-foreground">Özet metni AniList&apos;ten alınmıştır.</p>
                 </Section>
               ) : null}
 
@@ -374,7 +374,7 @@ export default async function AnimePage({ params }: PageProps) {
                 <dl className="hairline-grid grid-cols-2">
                   {facts.map((fact) => (
                     <div key={fact.label} className="flex flex-col gap-0.5 p-3">
-                      <dt className="flex items-center gap-1.5 text-[0.7rem] text-muted">
+                      <dt className="flex items-center gap-1.5 text-[0.7rem] text-muted-foreground">
                         <fact.icon className="size-3.5" aria-hidden="true" />
                         {fact.label}
                       </dt>
@@ -387,7 +387,7 @@ export default async function AnimePage({ params }: PageProps) {
               <div className="flex flex-col gap-4 text-sm">
                 {studioNames.length > 0 ? (
                   <div className="flex gap-3">
-                    <span className="flex w-20 shrink-0 items-center gap-1.5 text-muted">
+                    <span className="flex w-20 shrink-0 items-center gap-1.5 text-muted-foreground">
                       <Building2 className="size-3.5" aria-hidden="true" />
                       Stüdyo
                     </span>
@@ -396,7 +396,7 @@ export default async function AnimePage({ params }: PageProps) {
                 ) : null}
                 {startDate ? (
                   <div className="flex gap-3">
-                    <span className="flex w-20 shrink-0 items-center gap-1.5 text-muted">
+                    <span className="flex w-20 shrink-0 items-center gap-1.5 text-muted-foreground">
                       <CalendarDays className="size-3.5" aria-hidden="true" />
                       Yayın
                     </span>
@@ -405,7 +405,7 @@ export default async function AnimePage({ params }: PageProps) {
                 ) : null}
                 {anime.genres.length > 0 ? (
                   <div className="flex flex-col gap-2 border-t border-line pt-4">
-                    <span className="text-muted">Türler</span>
+                    <span className="text-muted-foreground">Türler</span>
                     <div className="flex flex-wrap gap-1.5">
                       {anime.genres.map((genre) => (
                         <Link
@@ -421,7 +421,7 @@ export default async function AnimePage({ params }: PageProps) {
                 ) : null}
               </div>
 
-              <p className="text-xs leading-relaxed text-muted">
+              <p className="text-xs leading-relaxed text-muted-foreground">
                 Altyazı yoksa oynatıcı Türkçe altyazıyı otomatik arar; bulunamazsa video altyazısız açılır.
               </p>
             </aside>

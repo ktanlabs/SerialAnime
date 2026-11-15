@@ -120,7 +120,7 @@ export function PostComposer({
           rows={2}
           placeholder={placeholder}
           autoFocus={autoFocus}
-          className="w-full resize-none overflow-hidden border-0 bg-transparent py-2 text-[1.0625rem] leading-relaxed text-fg outline-none placeholder:text-muted"
+          className="w-full resize-none overflow-hidden border-0 bg-transparent py-2 text-[1.0625rem] leading-relaxed text-fg outline-none placeholder:text-muted-foreground"
         />
 
         {quoteOf ? (
@@ -128,20 +128,20 @@ export function PostComposer({
             <span className="flex flex-wrap items-center gap-x-1.5 text-[0.8125rem]">
               <Avatar name={quoteOf.author.name || quoteOf.author.username || "?"} src={quoteOf.author.image} size="sm" className="size-6" />
               <span className="font-semibold">{quoteOf.author.name}</span>
-              <span className="text-muted">@{quoteOf.author.username ?? "kullanici"}</span>
-              <span className="text-muted">·</span>
-              <span className="text-muted">{relativeTimeTr(quoteOf.createdAt)}</span>
+              <span className="text-muted-foreground">@{quoteOf.author.username ?? "kullanici"}</span>
+              <span className="text-muted-foreground">·</span>
+              <span className="text-muted-foreground">{relativeTimeTr(quoteOf.createdAt)}</span>
             </span>
             <PostText body={quoteOf.body} className="mt-1 line-clamp-4 whitespace-pre-wrap break-words text-sm leading-relaxed" />
           </div>
         ) : null}
 
         <div className="mt-1 flex items-center justify-end gap-3 border-t border-line/70 pt-2.5">
-          <span className="hidden text-xs text-muted sm:inline">Ctrl + Enter ile gönder</span>
+          <span className="hidden text-xs text-muted-foreground sm:inline">Ctrl + Enter ile gönder</span>
 
           <span className={cn("flex items-center gap-1.5 transition-opacity", length === 0 && "pointer-events-none opacity-0")}>
             {remaining <= 20 ? (
-              <span className={cn("text-xs font-semibold tabular-nums", tooLong ? "text-danger" : "text-muted")}>{remaining}</span>
+              <span className={cn("text-xs font-semibold tabular-nums", tooLong ? "text-danger" : "text-muted-foreground")}>{remaining}</span>
             ) : null}
             <svg viewBox="0 0 24 24" className="size-6 -rotate-90" aria-hidden="true">
               <circle cx="12" cy="12" r={RING_RADIUS} fill="none" stroke="var(--line)" strokeWidth="2.5" />
@@ -161,7 +161,7 @@ export function PostComposer({
           </span>
 
           {onCancel ? (
-            <button type="button" onClick={onCancel} className="h-9 rounded-full px-4 text-sm font-semibold text-muted hover:bg-surface-2">
+            <button type="button" onClick={onCancel} className="h-9 rounded-full px-4 text-sm font-semibold text-muted-foreground hover:bg-surface-2">
               Vazgeç
             </button>
           ) : null}

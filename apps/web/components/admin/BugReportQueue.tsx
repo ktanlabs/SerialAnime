@@ -53,7 +53,7 @@ export function BugReportQueue() {
 
   if (error && !items) return <p className="text-sm text-danger">{error}</p>;
   if (items === null) return <div className="h-24 animate-pulse rounded-card bg-surface-2" role="status" aria-label="Bildirimler yükleniyor" />;
-  if (items.length === 0) return <p className="text-sm text-muted">Açık hata bildirimi yok.</p>;
+  if (items.length === 0) return <p className="text-sm text-muted-foreground">Açık hata bildirimi yok.</p>;
 
   return (
     <div className="flex flex-col gap-3">
@@ -67,10 +67,10 @@ export function BugReportQueue() {
           <li key={item.id} className="rounded-card border border-line bg-surface p-4 text-sm">
             <div className="flex items-center justify-between gap-2">
               <span className="font-semibold">{item.title}</span>
-              <span className="text-xs text-muted">{isClient ? relativeTimeTr(item.createdAt) : ""}</span>
+              <span className="text-xs text-muted-foreground">{isClient ? relativeTimeTr(item.createdAt) : ""}</span>
             </div>
             <p className="mt-1 whitespace-pre-line break-words">{item.description}</p>
-            <p className="mt-2 font-mono text-xs text-muted">
+            <p className="mt-2 font-mono text-xs text-muted-foreground">
               {item.pageUrl} · {item.appVersion ?? "sürüm bilinmiyor"} · {item.buildId ?? "—"}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">

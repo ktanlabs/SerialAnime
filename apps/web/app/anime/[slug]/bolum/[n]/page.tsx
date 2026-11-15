@@ -82,12 +82,12 @@ export default async function EpisodePage({ params }: PageProps) {
       <nav aria-label="Bölüm gezinmesi" className="flex items-center justify-between gap-3">
         <Link
           href={`/anime/${anime.slug}`}
-          className="press group inline-flex min-w-0 items-center gap-1.5 text-sm font-semibold text-muted transition-colors hover:text-fg"
+          className="press group inline-flex min-w-0 items-center gap-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-fg"
         >
           <ArrowLeft className="size-4 shrink-0 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />
           <span className="line-clamp-1">{anime.displayTitle}</span>
         </Link>
-        <span className="shrink-0 rounded-[0.375rem] bg-surface-2 px-2.5 py-1 text-xs font-semibold tabular-nums text-muted">
+        <span className="shrink-0 rounded-[0.375rem] bg-surface-2 px-2.5 py-1 text-xs font-semibold tabular-nums text-muted-foreground">
           {progressLabel}. bölüm
         </span>
       </nav>
@@ -107,9 +107,9 @@ export default async function EpisodePage({ params }: PageProps) {
           <p className="eyebrow">Şimdi oynuyor</p>
           <h1 className="mt-0.5 text-[1.7rem] leading-[1.08] font-semibold tracking-[-0.035em] text-balance sm:text-[2.1rem]">
             {anime.displayTitle}
-            <span className="text-muted"> · {episodeNumber}. bölüm</span>
+            <span className="text-muted-foreground"> · {episodeNumber}. bölüm</span>
           </h1>
-          <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+          <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
             {anime.episodes ? (
               <span className="tabular-nums">
                 {anime.episodes} bölümden {episodeNumber}.
@@ -137,18 +137,18 @@ export default async function EpisodePage({ params }: PageProps) {
               )}
             >
               <span
-                className="grid size-9 shrink-0 place-items-center rounded-[var(--radius-field)] bg-surface-2 text-muted"
+                className="grid size-9 shrink-0 place-items-center rounded-[var(--radius-field)] bg-surface-2 text-muted-foreground"
                 aria-hidden="true"
               >
                 <ArrowLeft className="size-4" />
               </span>
               <span className="min-w-0">
-                <span className="block text-[0.7rem] text-muted">Önceki</span>
+                <span className="block text-[0.7rem] text-muted-foreground">Önceki</span>
                 <span className="block truncate text-sm font-semibold">{prev}. bölüm</span>
               </span>
             </Link>
           ) : (
-            <span className="flex min-h-16 items-center gap-3 rounded-[var(--radius-card)] border border-dashed border-line p-3 text-sm text-muted/70">
+            <span className="flex min-h-16 items-center gap-3 rounded-[var(--radius-card)] border border-dashed border-line p-3 text-sm text-muted-foreground/70">
               <ArrowLeft className="size-4" aria-hidden="true" />
               İlk bölüm
             </span>
@@ -171,7 +171,7 @@ export default async function EpisodePage({ params }: PageProps) {
               </span>
             </Link>
           ) : (
-            <span className="flex min-h-16 items-center justify-center gap-2 rounded-[var(--radius-card)] border border-dashed border-line p-3 text-sm text-muted/70">
+            <span className="flex min-h-16 items-center justify-center gap-2 rounded-[var(--radius-card)] border border-dashed border-line p-3 text-sm text-muted-foreground/70">
               Son bölüm
               <ArrowRight className="size-4" aria-hidden="true" />
             </span>
@@ -181,7 +181,7 @@ export default async function EpisodePage({ params }: PageProps) {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href={`/anime/${anime.slug}#bolumler`}
-            className="press inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-field)] border border-line bg-surface px-3 text-sm font-medium text-muted hover:text-fg"
+            className="press inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-field)] border border-line bg-surface px-3 text-sm font-medium text-muted-foreground hover:text-fg"
           >
             <ListVideo className="size-4" aria-hidden="true" />
             Tüm bölümler
@@ -211,7 +211,7 @@ export default async function EpisodePage({ params }: PageProps) {
               </span>
               <div className="min-w-0">
                 <p className="line-clamp-2 text-sm font-semibold leading-snug">{anime.displayTitle}</p>
-                <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-muted">
+                <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-muted-foreground">
                   {anime.synopsis?.replace(/<[^>]*>/g, "").replace(/\s+/g, " ") ?? "Bölüm bilgileri"}
                 </p>
               </div>
@@ -221,7 +221,7 @@ export default async function EpisodePage({ params }: PageProps) {
             </ButtonLink>
           </div>
 
-          <p className="text-xs leading-relaxed text-muted">
+          <p className="text-xs leading-relaxed text-muted-foreground">
             Kaynak açılmazsa oynatıcı sıradaki sunucuya geçer. Altyazı yoksa Türkçe altyazı otomatik aranır.
           </p>
         </aside>

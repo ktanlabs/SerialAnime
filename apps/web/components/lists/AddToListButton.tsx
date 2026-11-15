@@ -121,7 +121,7 @@ export function AddToListButton({ animeId, signedIn }: AddToListButtonProps) {
 
         {!signedIn ? (
           <div className="p-5">
-            <p className="text-sm text-muted">Liste oluşturmak için giriş yapmalısın.</p>
+            <p className="text-sm text-muted-foreground">Liste oluşturmak için giriş yapmalısın.</p>
             <Link
               href="/giris"
               className="mt-4 inline-flex h-12 items-center rounded-full bg-accent px-6 font-semibold text-accent-fg"
@@ -152,12 +152,12 @@ export function AddToListButton({ animeId, signedIn }: AddToListButtonProps) {
                       />
                       <span className="flex-1">
                         <span className="block font-medium">{list.name}</span>
-                        <span className="block text-xs text-muted">{list.itemCount} anime</span>
+                        <span className="block text-xs text-muted-foreground">{list.itemCount} anime</span>
                       </span>
                     </label>
                   </li>
                 ))}
-                {lists.length === 0 ? <p className="px-2 py-2 text-sm text-muted">Henüz listen yok.</p> : null}
+                {lists.length === 0 ? <p className="px-2 py-2 text-sm text-muted-foreground">Henüz listen yok.</p> : null}
               </ul>
             )}
 
@@ -167,7 +167,7 @@ export function AddToListButton({ animeId, signedIn }: AddToListButtonProps) {
                 value={newName}
                 onChange={(event) => setNewName(event.target.value.slice(0, LIST_NAME_MAX))}
                 placeholder="Yeni liste adı"
-                className="h-11 flex-1 rounded-full border border-line bg-surface px-4 text-fg outline-none placeholder:text-muted focus:border-accent"
+                className="h-11 flex-1 rounded-full border border-line bg-surface px-4 text-fg outline-none placeholder:text-muted-foreground focus:border-accent"
               />
               <button
                 type="button"

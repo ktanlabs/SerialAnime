@@ -45,7 +45,7 @@ export default function DmcaPage() {
             </span>
             <div className="min-w-0">
               <h2 className="font-display text-lg font-bold tracking-tight">Bildirim formu</h2>
-              <p className="mt-0.5 text-sm text-muted">Formu eksiksiz doldur; talebin sıraya alınır.</p>
+              <p className="mt-0.5 text-sm text-muted-foreground">Formu eksiksiz doldur; talebin sıraya alınır.</p>
             </div>
           </div>
           <div className="mt-4">
@@ -61,7 +61,7 @@ export default function DmcaPage() {
               </span>
               <div className="min-w-0">
                 <p className="text-sm font-semibold">{item.title}</p>
-                <p className="mt-0.5 text-xs leading-relaxed text-muted">{item.text}</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{item.text}</p>
               </div>
             </Panel>
           ))}

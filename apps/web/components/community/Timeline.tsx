@@ -88,7 +88,7 @@ export function Timeline({ initial, viewer, title, subtitle, emptyText, leading,
         <div className="min-w-0 flex-1">
           {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
           <h2 className="text-[1.05rem] font-semibold tracking-[-0.02em]">{title}</h2>
-          {subtitle ? <p className="truncate text-xs text-muted">{subtitle}</p> : null}
+          {subtitle ? <p className="truncate text-xs text-muted-foreground">{subtitle}</p> : null}
         </div>
         <div className="ml-auto flex items-center gap-1.5">
           {action}
@@ -96,7 +96,7 @@ export function Timeline({ initial, viewer, title, subtitle, emptyText, leading,
             type="button"
             onClick={() => void refresh()}
             disabled={refreshing}
-            className="press grid size-9 place-items-center rounded-[var(--radius-field)] text-muted hover:bg-surface-2 hover:text-fg disabled:opacity-50"
+            className="press grid size-9 place-items-center rounded-[var(--radius-field)] text-muted-foreground hover:bg-surface-2 hover:text-fg disabled:opacity-50"
             aria-label="Akışı yenile"
           >
             <RefreshCw className={cn("size-4", refreshing && "animate-spin")} aria-hidden="true" />
@@ -113,7 +113,7 @@ export function Timeline({ initial, viewer, title, subtitle, emptyText, leading,
           </span>
           <div className="min-w-0 flex-1">
             <p className="font-semibold">Topluluğa katıl</p>
-            <p className="text-sm text-muted">Gönderi paylaşmak, yanıtlamak ve alıntılamak için giriş yap.</p>
+            <p className="text-sm text-muted-foreground">Gönderi paylaşmak, yanıtlamak ve alıntılamak için giriş yap.</p>
           </div>
           <div className="flex gap-2">
             <Link href="/giris" className="h-9 rounded-full bg-accent px-4 text-sm font-bold leading-9 text-accent-fg">
@@ -127,7 +127,7 @@ export function Timeline({ initial, viewer, title, subtitle, emptyText, leading,
       )}
 
       {posts.length === 0 ? (
-        <p className="border-b border-line px-4 py-10 text-center text-sm text-muted sm:px-5">
+        <p className="border-b border-line px-4 py-10 text-center text-sm text-muted-foreground sm:px-5">
           {emptyText ?? "Akış şu an sessiz. İlk gönderiyi sen paylaş."}
         </p>
       ) : (

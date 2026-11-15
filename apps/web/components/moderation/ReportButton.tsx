@@ -105,7 +105,7 @@ export function ReportButton({ targetType, targetId }: ReportButtonProps) {
                 onChange={(event) => setNote(event.target.value)}
                 placeholder="Eklemek istediğin bir şey var mı? (isteğe bağlı)"
                 rows={3}
-                className="mt-3 w-full resize-y rounded-xl border border-line bg-bg p-3 text-sm outline-none placeholder:text-muted focus:border-accent"
+                className="mt-3 w-full resize-y rounded-xl border border-line bg-bg p-3 text-sm outline-none placeholder:text-muted-foreground focus:border-accent"
               />
 
               {error ? (

@@ -58,7 +58,7 @@ export function AnimeRail({
           (href ? (
             <Link
               href={href}
-              className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-field)] px-1 py-1 text-sm font-medium text-muted transition-colors hover:text-fg"
+              className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-field)] px-1 py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-fg"
             >
               {actionLabel}
               <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -67,7 +67,7 @@ export function AnimeRail({
       </div>
 
       {items.length === 0 ? (
-        <p className="mt-3 rounded-[var(--radius-card)] border border-dashed border-line p-4 text-sm text-muted">
+        <p className="mt-3 rounded-[var(--radius-card)] border border-dashed border-line p-4 text-sm text-muted-foreground">
           {emptyText}
         </p>
       ) : (

@@ -42,7 +42,7 @@ export function AccountBlockedScreen({ reason, expiresAt, email }: AccountBlocke
           <div>
             <p className="eyebrow justify-center text-danger">Hesap erişimi kapalı</p>
             <h1 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-3xl">Banlandınız</h1>
-            <p className="mt-2 text-sm leading-relaxed text-muted">
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               {email ? <span className="font-semibold text-fg">{email}</span> : "Bu hesap"} için platform erişimi
               kaldırıldı. Topluluk kurallarını ihlal ettiği değerlendirilen hesaplar bu ekranla karşılaşır.
             </p>
@@ -50,11 +50,11 @@ export function AccountBlockedScreen({ reason, expiresAt, email }: AccountBlocke
 
           <dl className="w-full divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface-2/50 text-left">
             <div className="px-4 py-3">
-              <dt className="text-[0.68rem] font-bold uppercase tracking-wide text-muted">Gerekçe</dt>
+              <dt className="text-[0.68rem] font-bold uppercase tracking-wide text-muted-foreground">Gerekçe</dt>
               <dd className="mt-0.5 break-words text-sm font-medium">{reason?.trim() || "Belirtilmedi"}</dd>
             </div>
             <div className="px-4 py-3">
-              <dt className="text-[0.68rem] font-bold uppercase tracking-wide text-muted">Bitiş</dt>
+              <dt className="text-[0.68rem] font-bold uppercase tracking-wide text-muted-foreground">Bitiş</dt>
               <dd className="mt-0.5 text-sm font-medium">{until ?? "Kalıcı yasaklama"}</dd>
             </div>
           </dl>

@@ -84,13 +84,13 @@ export function InviteCard() {
 
         <div className="p-3 sm:p-4">
           <div className="flex items-center justify-between gap-2 px-1 pb-1.5">
-            <p className="text-xs font-semibold text-muted">Kişisel davet bağlantın</p>
+            <p className="text-xs font-semibold text-muted-foreground">Kişisel davet bağlantın</p>
             <p className="rounded-full bg-surface-2 px-2 py-0.5 font-mono text-[0.7rem] font-semibold text-accent">{data.code}</p>
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row">
             <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-line bg-surface-2 px-3 py-2.5">
-              <Link2 className="size-4 shrink-0 text-muted" aria-hidden="true" />
+              <Link2 className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span className="min-w-0 flex-1 truncate font-mono text-xs text-fg sm:text-sm">{data.link}</span>
             </div>
             <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
@@ -120,20 +120,20 @@ export function InviteCard() {
           <span className="grid size-8 place-items-center rounded-full bg-accent-soft text-accent" aria-hidden="true">
             <Gift className="size-4" />
           </span>
-          <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-muted">Sen kazanırsın</p>
+          <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Sen kazanırsın</p>
           <p className="mt-0.5 text-sm font-bold leading-snug text-mikan">
             {formatXp(INVITE_REWARD.inviterXp)} XP
-            <span className="block text-xs font-semibold text-muted">+ {formatXp(INVITE_REWARD.inviterCredits)} Sakura · Davetçi rozeti</span>
+            <span className="block text-xs font-semibold text-muted-foreground">+ {formatXp(INVITE_REWARD.inviterCredits)} Sakura · Davetçi rozeti</span>
           </p>
         </div>
         <div className="rounded-[var(--radius-card)] border border-line bg-surface p-3.5 shadow-sm">
           <span className="grid size-8 place-items-center rounded-full bg-accent-soft text-accent" aria-hidden="true">
             <Users className="size-4" />
           </span>
-          <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-muted">Arkadaşın kazanır</p>
+          <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Arkadaşın kazanır</p>
           <p className="mt-0.5 text-sm font-bold leading-snug text-mikan">
             {formatXp(INVITE_REWARD.inviteeXp)} XP
-            <span className="block text-xs font-semibold text-muted">+ {formatXp(INVITE_REWARD.inviteeCredits)} Sakura · Katıldığı anda</span>
+            <span className="block text-xs font-semibold text-muted-foreground">+ {formatXp(INVITE_REWARD.inviteeCredits)} Sakura · Katıldığı anda</span>
           </p>
         </div>
       </div>

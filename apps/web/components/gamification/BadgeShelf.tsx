@@ -37,10 +37,10 @@ export function BadgeShelf() {
   return (
     <section aria-labelledby="badge-shelf-title">
       <div className="mb-2.5 flex items-baseline justify-between gap-3">
-        <h3 id="badge-shelf-title" className="text-sm font-semibold text-muted">
+        <h3 id="badge-shelf-title" className="text-sm font-semibold text-muted-foreground">
           Rozetler
         </h3>
-        <p className="text-xs tabular-nums text-muted">
+        <p className="text-xs tabular-nums text-muted-foreground">
           <span className="font-semibold text-fg">{earnedCount}</span> / {badges.length} kazanıldı
         </p>
       </div>
@@ -56,10 +56,10 @@ export function BadgeShelf() {
             <BadgeArt symbol={badge.symbol} rarity={badge.rarity} earned={badge.earned} size={40} />
             <div className="min-w-0">
               <p className="truncate text-[0.8rem] font-semibold leading-tight">{badge.title}</p>
-              <p className={cn("truncate text-[0.65rem] font-bold uppercase tracking-wide", RARITY_TEXT[badge.rarity], !badge.earned && "text-muted")}>
+              <p className={cn("truncate text-[0.65rem] font-bold uppercase tracking-wide", RARITY_TEXT[badge.rarity], !badge.earned && "text-muted-foreground")}>
                 {BADGE_RARITY_LABELS[badge.rarity]}
               </p>
-              <p className="truncate text-[0.65rem] text-muted">
+              <p className="truncate text-[0.65rem] text-muted-foreground">
                 {badge.earned ? badge.description : `${badge.threshold} kez gerekli`}
               </p>
             </div>

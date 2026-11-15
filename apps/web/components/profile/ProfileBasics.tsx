@@ -47,14 +47,14 @@ export function ProfileBasics({ initialBio, bannerKey }: ProfileBasicsProps) {
   return (
     <div className="flex flex-col gap-7">
       <div>
-        <h3 className="text-[0.8rem] font-bold uppercase tracking-wider text-muted">Profil bannerı</h3>
+        <h3 className="text-[0.8rem] font-bold uppercase tracking-wider text-muted-foreground">Profil bannerı</h3>
         <div className="mt-2">
           <BannerPicker initialKey={bannerKey} />
         </div>
       </div>
 
       <div className="border-t border-line pt-6">
-        <label htmlFor="profile-status" className="text-[0.8rem] font-bold uppercase tracking-wider text-muted">
+        <label htmlFor="profile-status" className="text-[0.8rem] font-bold uppercase tracking-wider text-muted-foreground">
           Durum
         </label>
         <textarea
@@ -63,10 +63,10 @@ export function ProfileBasics({ initialBio, bannerKey }: ProfileBasicsProps) {
           onChange={(event) => setBio(event.target.value.slice(0, 160))}
           rows={3}
           placeholder="Profilinde görünecek kısa bir cümle"
-          className="mt-2 w-full resize-none rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none placeholder:text-muted focus:border-accent"
+          className="mt-2 w-full resize-none rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none placeholder:text-muted-foreground focus:border-accent"
         />
         <div className="mt-2 flex items-center justify-between gap-2">
-          <span className="text-xs tabular-nums text-muted">{bio.length}/160</span>
+          <span className="text-xs tabular-nums text-muted-foreground">{bio.length}/160</span>
           <button
             type="button"
             onClick={() => void saveBio()}

@@ -64,7 +64,7 @@ export function ReportQueue() {
 
   if (error && !items) return <p className="text-sm text-danger">{error}</p>;
   if (items === null) return <div className="h-40 animate-pulse rounded-card bg-surface-2" role="status" aria-label="Raporlar yükleniyor" />;
-  if (items.length === 0) return <p className="text-sm text-muted">Bekleyen rapor yok.</p>;
+  if (items.length === 0) return <p className="text-sm text-muted-foreground">Bekleyen rapor yok.</p>;
 
   return (
     <div className="flex flex-col gap-3">
@@ -77,14 +77,14 @@ export function ReportQueue() {
         {items.map((item) => (
           <li key={item.id} className="rounded-card border border-line bg-surface p-4">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-muted">
+              <span className="text-xs font-semibold text-muted-foreground">
                 {TARGET_LABELS[item.targetType]} · {REPORT_REASON_LABELS[item.reason]}
               </span>
-              <span className="text-xs text-muted">{isClient ? relativeTimeTr(item.createdAt) : ""}</span>
+              <span className="text-xs text-muted-foreground">{isClient ? relativeTimeTr(item.createdAt) : ""}</span>
             </div>
-            <p className="mt-1 text-sm text-muted">Bildiren: @{item.reporterUsername ?? "bilinmiyor"}</p>
+            <p className="mt-1 text-sm text-muted-foreground">Bildiren: @{item.reporterUsername ?? "bilinmiyor"}</p>
             {item.note ? <p className="mt-1 text-sm">{item.note}</p> : null}
-            <p className="mt-1 font-mono text-xs text-muted">
+            <p className="mt-1 font-mono text-xs text-muted-foreground">
               {item.targetType} #{item.targetId}
             </p>
 

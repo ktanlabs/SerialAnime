@@ -65,25 +65,25 @@ export function E2eeDevices({ userId }: { userId: string }) {
     }
   }
 
-  if (devices === null) return error ? <p role="alert" className="text-sm text-danger">{error}</p> : <p className="text-sm text-muted">Yükleniyor…</p>;
+  if (devices === null) return error ? <p role="alert" className="text-sm text-danger">{error}</p> : <p className="text-sm text-muted-foreground">Yükleniyor…</p>;
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm text-muted">
+      <p className="text-sm text-muted-foreground">
         Mesajların her cihazın kendi anahtarıyla çözülür; anahtar cihazından çıkmaz. Anahtarı olmayan yeni bir cihaz eski mesajları okuyamaz. En fazla 5 cihaz
         kaydedebilirsin.
       </p>
-      {devices.length === 0 ? <p className="text-sm text-muted">Henüz kayıtlı cihaz yok. Mesajlar sayfasını açtığında bu tarayıcı kaydedilir.</p> : null}
+      {devices.length === 0 ? <p className="text-sm text-muted-foreground">Henüz kayıtlı cihaz yok. Mesajlar sayfasını açtığında bu tarayıcı kaydedilir.</p> : null}
       <ul className="flex flex-col gap-2">
         {devices.map((device) => (
           <li key={device.deviceId} className="flex items-center gap-3 rounded-card bg-surface-2 p-3">
-            <Smartphone className="size-5 shrink-0 text-muted" aria-hidden="true" />
+            <Smartphone className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
             <div className="min-w-0 flex-1">
               <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                 {device.label ?? "Cihaz"}
                 {device.deviceId === thisDevice ? <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent">Bu cihaz</span> : null}
               </p>
-              <p className="text-xs text-muted">Eklendi: {new Date(device.createdAt).toLocaleDateString("tr-TR")}</p>
+              <p className="text-xs text-muted-foreground">Eklendi: {new Date(device.createdAt).toLocaleDateString("tr-TR")}</p>
             </div>
             <button type="button" disabled={busy !== null} onClick={() => void remove(device.deviceId)} className="h-11 shrink-0 rounded-full bg-surface px-4 text-sm font-semibold disabled:opacity-50">
               {busy === device.deviceId ? "…" : "Kaldır"}

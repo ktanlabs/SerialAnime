@@ -67,7 +67,7 @@ export function AiringCalendar({ entries, nowIso }: AiringCalendarProps) {
                 "press flex min-w-[4.5rem] shrink-0 snap-start flex-col items-center gap-0.5 rounded-[var(--radius-field)] border px-2 py-2.5 sm:min-w-0",
                 active
                   ? "border-accent bg-accent-soft text-fg"
-                  : "border-line bg-surface text-muted hover:border-line-strong hover:text-fg",
+                  : "border-line bg-surface text-muted-foreground hover:border-line-strong hover:text-fg",
               )}
             >
               <span className={cn("text-[0.7rem] font-medium capitalize", active && "text-accent")}>{label.top}</span>
@@ -75,7 +75,7 @@ export function AiringCalendar({ entries, nowIso }: AiringCalendarProps) {
               <span
                 className={cn(
                   "mt-1 flex items-center gap-1 text-[0.65rem] tabular-nums",
-                  count > 0 ? (active ? "text-accent" : "text-fg") : "text-muted/60",
+                  count > 0 ? (active ? "text-accent" : "text-fg") : "text-muted-foreground/60",
                 )}
               >
                 <span

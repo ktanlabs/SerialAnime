@@ -37,7 +37,7 @@ export function EmailVerificationGate({ email }: { email: string | null }) {
         </span>
         <div className="min-w-0">
           <p className="font-display text-lg font-bold">E-posta adresini doğrula</p>
-          <p className="mt-1 text-sm leading-relaxed text-muted">
+          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
             {email ? <span className="font-semibold text-fg">{email}</span> : "Kayıtlı adresin"} henüz doğrulanmadı.
             Doğrulama, hesabını ve bildirimlerini güvende tutar.
           </p>
@@ -73,7 +73,7 @@ export function EmailVerificationGate({ email }: { email: string | null }) {
           Daha sonra
         </button>
       </div>
-      <p className="text-center text-xs text-muted">Doğrulamadan da göz atabilirsin; bazı özellikler kısıtlı kalır.</p>
+      <p className="text-center text-xs text-muted-foreground">Doğrulamadan da göz atabilirsin; bazı özellikler kısıtlı kalır.</p>
     </Sheet>
   );
 }

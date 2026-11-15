@@ -67,7 +67,7 @@ const KIND_ICONS: Record<MarketItemKind, typeof Frame> = {
 
 const RARITY_STYLE: Record<MarketRarity, { chip: string; dot: string; edge: string; glow: string }> = {
   common: {
-    chip: "border-line bg-surface-2 text-muted",
+    chip: "border-line bg-surface-2 text-muted-foreground",
     dot: "bg-[oklch(0.7_0.01_260)]",
     edge: "hover:border-line-strong",
     glow: "",
@@ -285,7 +285,7 @@ function ShowcaseProfile({
               </p>
               {style.flair ? <BadgeFlair value={style.flair} /> : null}
             </div>
-            <p className="truncate text-[0.68rem] text-muted">@{name.toLowerCase().replace(/\s+/g, "")}</p>
+            <p className="truncate text-[0.68rem] text-muted-foreground">@{name.toLowerCase().replace(/\s+/g, "")}</p>
           </div>
         </div>
         {style.plaque ? (
@@ -490,7 +490,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
             aria-pressed={kindFilter === "all"}
             className={cn(
               "flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors",
-              kindFilter === "all" ? "bg-accent text-accent-fg shadow-sm" : "border border-line bg-surface text-muted hover:text-fg",
+              kindFilter === "all" ? "bg-accent text-accent-fg shadow-sm" : "border border-line bg-surface text-muted-foreground hover:text-fg",
             )}
           >
             Tümü
@@ -509,7 +509,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
                   "flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors",
                   kindFilter === kind
                     ? "bg-accent text-accent-fg shadow-sm"
-                    : "border border-line bg-surface text-muted hover:text-fg",
+                    : "border border-line bg-surface text-muted-foreground hover:text-fg",
                 )}
               >
                 <Icon className="size-3.5" aria-hidden="true" />
@@ -531,7 +531,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
                 "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors",
                 rarityFilter === rarity
                   ? "border-fg/20 bg-fg/10 text-fg"
-                  : "border-line bg-surface text-muted hover:text-fg",
+                  : "border-line bg-surface text-muted-foreground hover:text-fg",
               )}
             >
               {rarity === "all" ? (
@@ -550,7 +550,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
             aria-pressed={ownedOnly}
             className={cn(
               "ml-auto inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors",
-              ownedOnly ? "border-success/40 bg-success/10 text-success" : "border-line bg-surface text-muted hover:text-fg",
+              ownedOnly ? "border-success/40 bg-success/10 text-success" : "border-line bg-surface text-muted-foreground hover:text-fg",
             )}
           >
             <Check className="size-3.5" aria-hidden="true" />
@@ -562,7 +562,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
       {visible.length === 0 ? (
         <div className="rounded-[var(--radius-card)] border border-dashed border-line bg-surface/70 px-5 py-10 text-center">
           <p className="font-semibold">Bu filtrede parça yok</p>
-          <p className="mt-1 text-sm text-muted">Başka bir kategori ya da nadirlik seç.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Başka bir kategori ya da nadirlik seç.</p>
         </div>
       ) : (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -605,13 +605,13 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
 
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate text-[0.82rem] font-bold leading-snug sm:text-sm">{item.title}</span>
-                    <span className="mt-0.5 truncate text-[0.65rem] font-semibold uppercase tracking-wide text-muted">
+                    <span className="mt-0.5 truncate text-[0.65rem] font-semibold uppercase tracking-wide text-muted-foreground">
                       {item.collection}
                     </span>
                   </span>
 
                   <span className="flex items-center justify-between gap-2 border-t border-line pt-2">
-                    <span className="truncate text-[0.65rem] font-semibold text-muted">
+                    <span className="truncate text-[0.65rem] font-semibold text-muted-foreground">
                       {MARKET_ITEM_KIND_LABELS[item.kind]}
                     </span>
                     {item.owned ? (
@@ -619,7 +619,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
                     ) : (
                       <span className="shrink-0 text-[0.72rem] font-bold tabular-nums text-mikan">
                         {formatXp(item.priceCredits)}
-                        <span className="ml-1 font-semibold text-muted">Sakura</span>
+                        <span className="ml-1 font-semibold text-muted-foreground">Sakura</span>
                       </span>
                     )}
                   </span>
@@ -645,7 +645,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <RarityChip rarity={pending.rarity} />
-                  <span className="truncate text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-muted">
+                  <span className="truncate text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                     {pending.collection}
                   </span>
                 </div>
@@ -653,7 +653,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
               </div>
               <SheetClose
                 aria-label="Kapat"
-                className="grid size-9 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+                className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-surface-2 hover:text-fg"
               >
                 <X className="size-4" aria-hidden="true" />
               </SheetClose>
@@ -670,20 +670,20 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
 
               <div>
                 <p className="text-sm leading-relaxed text-fg/90">{pending.description}</p>
-                <p className="mt-1.5 text-[0.68rem] font-semibold uppercase tracking-wide text-muted">
+                <p className="mt-1.5 text-[0.68rem] font-semibold uppercase tracking-wide text-muted-foreground">
                   {MARKET_ITEM_KIND_LABELS[pending.kind]} · Profilde anında uygulanır
                 </p>
               </div>
 
               <dl className="grid grid-cols-2 gap-2 rounded-xl bg-surface-2 p-3 text-sm">
                 <div>
-                  <dt className="text-xs text-muted">{pending.owned ? "Durum" : "Fiyat"}</dt>
+                  <dt className="text-xs text-muted-foreground">{pending.owned ? "Durum" : "Fiyat"}</dt>
                   <dd className="font-semibold tabular-nums">
                     {pending.owned ? "Sende" : `${formatXp(pending.priceCredits)} Sakura`}
                   </dd>
                 </div>
                 <div className="text-right">
-                  <dt className="text-xs text-muted">{pending.owned ? "Kuşanma" : "Kalan bakiye"}</dt>
+                  <dt className="text-xs text-muted-foreground">{pending.owned ? "Kuşanma" : "Kalan bakiye"}</dt>
                   <dd className="font-semibold tabular-nums">
                     {pending.owned
                       ? pendingEquippedByKind
@@ -719,7 +719,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
                       Hemen kuşan
                     </button>
                   )}
-                  <SheetClose className="grid h-11 shrink-0 place-items-center rounded-full border border-line px-4 text-sm font-semibold text-muted transition-colors hover:text-fg">
+                  <SheetClose className="grid h-11 shrink-0 place-items-center rounded-full border border-line px-4 text-sm font-semibold text-muted-foreground transition-colors hover:text-fg">
                     Kapat
                   </SheetClose>
                 </div>
@@ -739,7 +739,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
                       `Satın al · ${formatXp(pending.priceCredits)} Sakura`
                     )}
                   </button>
-                  <p className="text-center text-[0.7rem] text-muted">
+                  <p className="text-center text-[0.7rem] text-muted-foreground">
                     Satın alma geri alınamaz; parça kalıcı olarak hesabına eklenir.{" "}
                     <Link href="/gorevler" className="font-semibold text-accent hover:underline">
                       Sakura kazan

@@ -129,11 +129,11 @@ export function RoleManager() {
             <div className="flex items-center justify-between">
               <span className="font-semibold">
                 {role.name}
-                {role.isSystem ? <span className="ml-2 rounded-full bg-surface-2 px-2 py-0.5 text-xs font-normal text-muted">sistem</span> : null}
+                {role.isSystem ? <span className="ml-2 rounded-full bg-surface-2 px-2 py-0.5 text-xs font-normal text-muted-foreground">sistem</span> : null}
               </span>
-              <span className="text-xs text-muted">{role.memberCount} kişi</span>
+              <span className="text-xs text-muted-foreground">{role.memberCount} kişi</span>
             </div>
-            <p className="mt-1 text-xs text-muted">{role.permissions.join(", ")}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{role.permissions.join(", ")}</p>
           </li>
         ))}
       </ul>

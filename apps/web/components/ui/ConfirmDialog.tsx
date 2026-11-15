@@ -55,7 +55,7 @@ export function ConfirmDialog({
         </span>
         <div className="min-w-0">
           <p className="font-display text-lg font-bold leading-snug">{title}</p>
-          {description ? <p className="mt-1 text-sm text-muted">{description}</p> : null}
+          {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
         </div>
       </div>
 

@@ -188,7 +188,7 @@ export function SignUpFlow({
             className="flex flex-1 flex-col gap-1.5"
           >
             <span className={cn("h-1.5 rounded-full", index <= step ? "bg-accent" : "bg-surface-2")} />
-            <span className={cn("text-xs font-medium", index === step ? "text-fg" : "text-muted")}>
+            <span className={cn("text-xs font-medium", index === step ? "text-fg" : "text-muted-foreground")}>
               {index + 1}. {label}
             </span>
           </li>
@@ -284,7 +284,7 @@ export function SignUpFlow({
         </div>
 
         {step === 2 ? (
-          <p className="mt-2 text-center text-xs text-muted">
+          <p className="mt-2 text-center text-xs text-muted-foreground">
             Hesap oluşturarak{" "}
             <Link href="/sartlar" className="underline">
               Kullanım Şartları
@@ -317,7 +317,7 @@ function VerifyNotice({ email }: { email: string }) {
 
   return (
     <AuthCard title="E-postanı doğrula" subtitle={`${email} adresine bir doğrulama bağlantısı gönderdik.`}>
-      <p className="text-sm text-muted">
+      <p className="text-sm text-muted-foreground">
         Bağlantıya tıkladığında hesabın etkinleşir. Gelen kutunda göremezsen spam klasörüne de bak.
       </p>
       <div className="mt-6 flex flex-col gap-2" aria-live="polite">

@@ -26,7 +26,7 @@ export function AdminSection({ title, description, icon: Icon, action, children,
         ) : null}
         <div className="min-w-0 flex-1">
           <h2 className="font-display text-base font-bold leading-tight tracking-tight">{title}</h2>
-          {description ? <p className="mt-0.5 text-xs text-muted">{description}</p> : null}
+          {description ? <p className="mt-0.5 text-xs text-muted-foreground">{description}</p> : null}
         </div>
         {action ? <div className="ml-auto flex shrink-0 items-center gap-2">{action}</div> : null}
       </header>

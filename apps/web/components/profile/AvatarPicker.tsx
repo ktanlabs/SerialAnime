@@ -59,14 +59,14 @@ export function AvatarPicker({ initialImage }: AvatarPickerProps) {
           {current ? (
             <Image src={current} alt="" fill unoptimized sizes="56px" className="object-cover" />
           ) : (
-            <span className="grid size-full place-items-center text-xs font-bold text-muted">PP</span>
+            <span className="grid size-full place-items-center text-xs font-bold text-muted-foreground">PP</span>
           )}
         </span>
         <div className="min-w-0">
           <p className="text-sm font-semibold">
             {selectedPreset ? selectedPreset.name : isGooglePhoto ? "Google fotoğrafın" : "Fotoğraf yok"}
           </p>
-          <p className="text-xs text-muted">
+          <p className="text-xs text-muted-foreground">
             {selectedPreset
               ? "Hazır avatarlardan biri seçili."
               : isGooglePhoto
@@ -79,7 +79,7 @@ export function AvatarPicker({ initialImage }: AvatarPickerProps) {
             type="button"
             onClick={() => void save("reset")}
             disabled={pending !== null}
-            className="ml-auto inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-line px-3 text-xs font-semibold text-muted transition-colors hover:text-fg disabled:opacity-50"
+            className="ml-auto inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-line px-3 text-xs font-semibold text-muted-foreground transition-colors hover:text-fg disabled:opacity-50"
           >
             <RotateCcw className="size-3.5" aria-hidden="true" />
             Kaldır
@@ -96,32 +96,32 @@ export function AvatarPicker({ initialImage }: AvatarPickerProps) {
       <div className="flex items-center gap-2">
         <label className="relative min-w-0 flex-1">
           <span className="sr-only">Avatar ara</span>
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <input
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Karakter adıyla ara…"
-            className="h-10 w-full rounded-full border border-line bg-surface pl-9 pr-9 text-sm outline-none placeholder:text-muted focus:border-accent"
+            className="h-10 w-full rounded-full border border-line bg-surface pl-9 pr-9 text-sm outline-none placeholder:text-muted-foreground focus:border-accent"
           />
           {query ? (
             <button
               type="button"
               onClick={() => setQuery("")}
               aria-label="Aramayı temizle"
-              className="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-fg"
+              className="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-surface-2 hover:text-fg"
             >
               <X className="size-3.5" aria-hidden="true" />
             </button>
           ) : null}
         </label>
-        <span className="shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-xs font-semibold tabular-nums text-muted">
+        <span className="shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-xs font-semibold tabular-nums text-muted-foreground">
           {filtered.length}/{AVATAR_OPTIONS.length}
         </span>
       </div>
 
       {filtered.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-line px-3 py-6 text-center text-sm text-muted">
+        <p className="rounded-xl border border-dashed border-line px-3 py-6 text-center text-sm text-muted-foreground">
           &quot;{query}&quot; için avatar bulunamadı. Farklı bir isim dene.
         </p>
       ) : (
@@ -168,7 +168,7 @@ export function AvatarPicker({ initialImage }: AvatarPickerProps) {
       </ul>
       )}
 
-      <p className="text-xs text-muted">
+      <p className="text-xs text-muted-foreground">
         Profil fotoğrafı yükleme şimdilik kapalı; hazır avatarlardan birini seçebilirsin.
       </p>
     </div>

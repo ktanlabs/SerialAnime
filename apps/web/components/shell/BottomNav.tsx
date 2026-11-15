@@ -56,7 +56,7 @@ export function BottomNav({ signedIn }: { signedIn: boolean }) {
                 className={cn(
                   "relative flex h-[var(--tabbar-h)] flex-col items-center justify-center gap-1 text-[0.68rem] font-medium",
                   "transition-colors active:bg-surface-2",
-                  active ? "text-accent" : "text-muted",
+                  active ? "text-accent" : "text-muted-foreground",
                 )}
               >
                 {active ? (

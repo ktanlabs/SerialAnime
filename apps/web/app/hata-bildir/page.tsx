@@ -40,7 +40,7 @@ export default async function BugReportPage({ searchParams }: PageProps) {
               <Lightbulb className="size-4 text-accent" aria-hidden="true" />
               <h2 className="font-display text-sm font-bold">İyi bir bildirim</h2>
             </div>
-            <ul className="flex flex-col gap-2 p-4 text-sm text-muted">
+            <ul className="flex flex-col gap-2 p-4 text-sm text-muted-foreground">
               {TIPS.map((tip) => (
                 <li key={tip} className="flex gap-2">
                   <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
@@ -50,14 +50,14 @@ export default async function BugReportPage({ searchParams }: PageProps) {
             </ul>
           </Panel>
 
-          <Panel className="flex items-start gap-2.5 text-sm text-muted">
+          <Panel className="flex items-start gap-2.5 text-sm text-muted-foreground">
             <ShieldCheck className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
             <p>
               Bildirimin yalnızca yönetim ekibine görünür. Kişisel verilerini forma eklemene gerek yok.
             </p>
           </Panel>
 
-          <Panel className="flex items-start gap-2.5 text-sm text-muted">
+          <Panel className="flex items-start gap-2.5 text-sm text-muted-foreground">
             <ClipboardList className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
             <p>Güvenlik açığı mı buldun? Ayrıntıları herkese açık yazmadan bu formdan bildir.</p>
           </Panel>

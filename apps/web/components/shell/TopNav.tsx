@@ -61,7 +61,7 @@ export function TopNav({
         hidden && "-translate-y-[130%]",
       )}
     >
-      <div className="flex h-[3.25rem] w-full items-center gap-1 px-3 sm:px-6">
+      <div className="flex h-[var(--header-h)] w-full items-center gap-1 px-3 sm:px-6">
         <Link href="/" aria-label="SerialAnime ana sayfa" className="rounded-[var(--radius-field)] lg:hidden">
           <BrandLockup compact />
         </Link>
@@ -73,14 +73,14 @@ export function TopNav({
             aria-label="Ara"
             data-tour="search"
             className={cn(
-              "hidden h-9 items-center gap-2 rounded-[var(--radius-field)] px-2.5 text-muted lg:flex",
+              "flex h-9 items-center gap-2 rounded-[var(--radius-field)] px-2.5 text-muted-foreground",
               "transition-colors hover:bg-surface-2 hover:text-fg",
               "lg:w-80 lg:justify-start lg:border lg:border-line lg:bg-surface lg:px-3",
             )}
           >
             <Search className="size-[1.05rem] shrink-0" aria-hidden="true" />
             <span className="hidden text-sm lg:block">Anime, kullanıcı veya gönderi ara</span>
-            <kbd className="ml-auto hidden shrink-0 rounded border border-line px-1.5 py-0.5 font-sans text-[0.65rem] font-medium text-muted lg:block">
+            <kbd className="ml-auto hidden shrink-0 rounded border border-line px-1.5 py-0.5 font-sans text-[0.65rem] font-medium text-muted-foreground lg:block">
               /
             </kbd>
           </button>
@@ -91,7 +91,7 @@ export function TopNav({
               aria-haspopup="dialog"
               data-tour="notifications"
               onClick={onOpenNotifications}
-              className="size-9 rounded-[var(--radius-field)] text-muted hover:text-fg"
+              className="size-9 rounded-[var(--radius-field)] text-muted-foreground hover:text-fg"
             >
               <Bell className="size-[1.05rem]" aria-hidden="true" />
               <Badge count={unreadNotifications} />
@@ -103,24 +103,11 @@ export function TopNav({
             aria-haspopup="dialog"
             data-tour="menu"
             onClick={onOpenMenu}
-            className="size-9 rounded-[var(--radius-field)] text-muted hover:text-fg lg:hidden"
+            className="size-9 rounded-[var(--radius-field)] text-muted-foreground hover:text-fg lg:hidden"
           >
             <Menu className="size-[1.15rem]" aria-hidden="true" />
           </IconButton>
         </div>
-      </div>
-
-      {/* Mobil: arama artık bir simge değil, çubuğun altında tam genişlikte alan. */}
-      <div className="px-3 pb-2 lg:hidden">
-        <button
-          type="button"
-          onClick={onOpenSearch}
-          data-tour="search-mobile"
-          className="press flex h-10 w-full items-center gap-2 rounded-[var(--radius-field)] border border-line bg-surface px-3 text-left text-muted"
-        >
-          <Search className="size-4 shrink-0" aria-hidden="true" />
-          <span className="truncate text-sm">Anime, kullanıcı veya gönderi ara</span>
-        </button>
       </div>
     </header>
   );

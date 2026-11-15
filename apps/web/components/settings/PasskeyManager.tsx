@@ -90,21 +90,21 @@ export function PasskeyManager() {
   }
 
   if (!supported) {
-    return <p className="text-sm text-muted">Bu tarayıcı geçiş anahtarlarını desteklemiyor.</p>;
+    return <p className="text-sm text-muted-foreground">Bu tarayıcı geçiş anahtarlarını desteklemiyor.</p>;
   }
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm text-muted">Parmak izin, yüz tanıma veya cihaz PIN&apos;inle şifresiz giriş yap. Özel anahtar cihazından çıkmaz.</p>
+      <p className="text-sm text-muted-foreground">Parmak izin, yüz tanıma veya cihaz PIN&apos;inle şifresiz giriş yap. Özel anahtar cihazından çıkmaz.</p>
 
       {passkeys && passkeys.length > 0 ? (
         <ul className="flex flex-col gap-2">
           {passkeys.map((item) => (
             <li key={item.id} className="flex items-center gap-3 rounded-card bg-surface-2 p-3">
-              <KeyRound className="size-5 shrink-0 text-muted" aria-hidden="true" />
+              <KeyRound className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold">{item.name}</p>
-                {item.createdAt ? <p className="text-xs text-muted">Eklendi: {new Date(item.createdAt).toLocaleDateString("tr-TR")}</p> : null}
+                {item.createdAt ? <p className="text-xs text-muted-foreground">Eklendi: {new Date(item.createdAt).toLocaleDateString("tr-TR")}</p> : null}
               </div>
               <button
                 type="button"
@@ -118,7 +118,7 @@ export function PasskeyManager() {
           ))}
         </ul>
       ) : passkeys !== null ? (
-        <p className="text-sm text-muted">Henüz geçiş anahtarın yok.</p>
+        <p className="text-sm text-muted-foreground">Henüz geçiş anahtarın yok.</p>
       ) : null}
 
       <div className="flex gap-2">

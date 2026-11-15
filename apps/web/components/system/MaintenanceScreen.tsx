@@ -20,7 +20,7 @@ export function MaintenanceScreen({ title = "Bakımdayız", message }: Maintenan
         <Wrench className="size-6" />
       </span>
       <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
-      <p className="max-w-md text-sm leading-relaxed text-muted sm:text-base">
+      <p className="max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
         {message?.trim() || "Kısa bir bakım çalışması yapıyoruz. Çok yakında yeniden buradayız."}
       </p>
       <Link

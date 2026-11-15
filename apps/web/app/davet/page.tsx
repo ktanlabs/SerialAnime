@@ -52,7 +52,7 @@ export default async function InvitePage() {
                     <p className="text-sm font-semibold">
                       {index + 1}. {step.title}
                     </p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-muted">{step.text}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{step.text}</p>
                   </div>
                 </div>
               ))}

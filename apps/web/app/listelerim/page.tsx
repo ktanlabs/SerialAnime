@@ -79,7 +79,7 @@ export default async function LibraryPage({ searchParams }: PageProps) {
       />
 
       {!failed ? (
-        <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-muted">
+        <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-muted-foreground">
           <span className="text-lg font-semibold tabular-nums text-fg">{items.length}</span>
           <span>{TAB_LABELS[filter]} anime</span>
           {watching > 0 ? <span className="text-xs">· {watching} tanesi izleniyor</span> : null}

@@ -27,12 +27,12 @@ function Tile({
 }) {
   return (
     <div className="rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-sm">
-      <div className="flex items-center gap-2 text-muted">
+      <div className="flex items-center gap-2 text-muted-foreground">
         <Icon className="size-4 text-accent" aria-hidden="true" />
         <p className="text-xs font-semibold uppercase tracking-wide">{label}</p>
       </div>
       <p className="mt-2 font-display text-2xl font-bold tabular-nums">{value}</p>
-      {hint ? <p className="mt-0.5 text-xs text-muted">{hint}</p> : null}
+      {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }
@@ -92,7 +92,7 @@ export default async function AdminEconomyPage() {
       >
         <div className="overflow-x-auto">
           <table className="w-full min-w-[34rem] text-left text-sm">
-            <thead className="border-b border-line text-[0.65rem] uppercase tracking-wider text-muted">
+            <thead className="border-b border-line text-[0.65rem] uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th scope="col" className="px-4 py-2.5 font-bold">Parça</th>
                 <th scope="col" className="px-3 py-2.5 font-bold">Tür</th>
@@ -110,10 +110,10 @@ export default async function AdminEconomyPage() {
                       {MARKET_RARITY_LABELS[item.rarity]}
                     </p>
                   </td>
-                  <td className="px-3 py-2.5 text-xs text-muted">{MARKET_ITEM_KIND_LABELS[item.kind]}</td>
+                  <td className="px-3 py-2.5 text-xs text-muted-foreground">{MARKET_ITEM_KIND_LABELS[item.kind]}</td>
                   <td className="px-3 py-2.5 text-right tabular-nums">{formatXp(item.price)}</td>
                   <td className="px-3 py-2.5 text-right font-semibold tabular-nums">{formatXp(item.purchases)}</td>
-                  <td className="px-4 py-2.5 text-right tabular-nums text-muted">{formatXp(item.equipped)}</td>
+                  <td className="px-4 py-2.5 text-right tabular-nums text-muted-foreground">{formatXp(item.equipped)}</td>
                 </tr>
               ))}
             </tbody>
@@ -124,16 +124,16 @@ export default async function AdminEconomyPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         <AdminSection icon={Sparkles} title="En çok satanlar" description="İlk beş parça." padded={false}>
           {topSelling.length === 0 ? (
-            <p className="px-4 py-5 text-sm text-muted">Henüz satış yok.</p>
+            <p className="px-4 py-5 text-sm text-muted-foreground">Henüz satış yok.</p>
           ) : (
             <ol className="divide-y divide-line">
               {topSelling.map((item, index) => (
                 <li key={item.id} className="flex items-center gap-3 px-4 py-2.5">
-                  <span className="w-5 shrink-0 font-display text-sm font-bold tabular-nums text-muted">
+                  <span className="w-5 shrink-0 font-display text-sm font-bold tabular-nums text-muted-foreground">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <span className="min-w-0 flex-1 truncate text-sm font-semibold">{item.title}</span>
-                  <span className="shrink-0 text-xs font-semibold tabular-nums text-muted">{formatXp(item.purchases)} satış</span>
+                  <span className="shrink-0 text-xs font-semibold tabular-nums text-muted-foreground">{formatXp(item.purchases)} satış</span>
                 </li>
               ))}
             </ol>
@@ -142,7 +142,7 @@ export default async function AdminEconomyPage() {
 
         <AdminSection icon={Coins} title="Son işlemler" description="Son sekiz satın alma / hediye." padded={false}>
           {recent.length === 0 ? (
-            <p className="px-4 py-5 text-sm text-muted">Henüz işlem yok.</p>
+            <p className="px-4 py-5 text-sm text-muted-foreground">Henüz işlem yok.</p>
           ) : (
             <ul className="divide-y divide-line">
               {recent.map((row, index) => {
@@ -151,9 +151,9 @@ export default async function AdminEconomyPage() {
                   <li key={`${row.itemId}-${row.createdAt}-${index}`} className="flex items-center gap-3 px-4 py-2.5 text-sm">
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold">@{row.username ?? "silinmiş"}</span>
-                      <span className="block truncate text-xs text-muted">{item?.title ?? row.itemId}</span>
+                      <span className="block truncate text-xs text-muted-foreground">{item?.title ?? row.itemId}</span>
                     </span>
-                    <span className="shrink-0 text-xs font-semibold tabular-nums text-muted">
+                    <span className="shrink-0 text-xs font-semibold tabular-nums text-muted-foreground">
                       {row.price === 0 ? "hediye" : `${formatXp(row.price)} Sakura`}
                     </span>
                   </li>

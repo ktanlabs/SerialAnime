@@ -63,7 +63,7 @@ export function FlagManager() {
     }
   }
 
-  if (flags === null) return error ? <p role="alert" className="text-sm text-danger">{error}</p> : <p className="text-sm text-muted">Yükleniyor…</p>;
+  if (flags === null) return error ? <p role="alert" className="text-sm text-danger">{error}</p> : <p className="text-sm text-muted-foreground">Yükleniyor…</p>;
 
   return (
     <div className="flex flex-col gap-2">
@@ -71,7 +71,7 @@ export function FlagManager() {
         <div key={flag.key} className="flex items-center gap-3 rounded-card bg-surface-2 p-3">
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold">{flag.label}</p>
-            <p className="text-xs text-muted">{flag.description}</p>
+            <p className="text-xs text-muted-foreground">{flag.description}</p>
           </div>
           <button
             type="button"

@@ -14,7 +14,7 @@ export function UpcomingTimeline({ entries }: { entries: readonly AiringEntry[] 
       <div className="flex items-end justify-between gap-3">
         <div>
           <h2 className="font-display text-xl font-bold tracking-tight sm:text-[1.4rem]">Sıradaki bölümler</h2>
-          <p className="mt-0.5 text-xs text-muted">Önümüzdeki 24 saat · saatler sana göre</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Önümüzdeki 24 saat · saatler sana göre</p>
         </div>
         <Link
           href="/takvim"
@@ -26,7 +26,7 @@ export function UpcomingTimeline({ entries }: { entries: readonly AiringEntry[] 
       </div>
 
       {entries.length === 0 ? (
-        <div className="mt-3 flex items-center gap-3 rounded-[var(--radius-card)] border border-dashed border-line bg-surface/60 p-4 text-sm text-muted">
+        <div className="mt-3 flex items-center gap-3 rounded-[var(--radius-card)] border border-dashed border-line bg-surface/60 p-4 text-sm text-muted-foreground">
           <CalendarOff className="size-4 shrink-0" aria-hidden="true" />
           Bugün kayıtlı yayın yok. Katalogda yayın tarihi girildikçe burası dolar.
         </div>
@@ -52,10 +52,10 @@ export function UpcomingTimeline({ entries }: { entries: readonly AiringEntry[] 
                     <span className="line-clamp-1 text-sm font-semibold group-hover:text-accent sm:line-clamp-2">
                       {entry.title}
                     </span>
-                    <span className="mt-0.5 block text-xs text-muted">{entry.episode}. bölüm</span>
+                    <span className="mt-0.5 block text-xs text-muted-foreground">{entry.episode}. bölüm</span>
                   </span>
                   <ArrowRight
-                    className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
+                    className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
                     aria-hidden="true"
                   />
                 </span>

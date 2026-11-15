@@ -81,7 +81,7 @@ export function EconomyGrantForm() {
               setMessage(null);
             }}
             className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition-colors ${
-              mode === tab.id ? "bg-accent text-accent-fg" : "border border-line bg-surface text-muted hover:text-fg"
+              mode === tab.id ? "bg-accent text-accent-fg" : "border border-line bg-surface text-muted-foreground hover:text-fg"
             }`}
           >
             <tab.icon className="size-4" aria-hidden="true" />
@@ -165,7 +165,7 @@ export function EconomyGrantForm() {
           {busy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
           {mode === "item" ? "Hediye et" : "Yükle"}
         </button>
-        <p className="text-xs text-muted">
+        <p className="text-xs text-muted-foreground">
           Her işlem denetim günlüğüne yazılır; ücretsiz öğeler satın alma geçmişinde 0 Sakura olarak görünür.
         </p>
       </div>

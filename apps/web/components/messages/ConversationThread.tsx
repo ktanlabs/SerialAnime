@@ -228,7 +228,7 @@ export function ConversationThread({ conversationId, userId }: { conversationId:
             </span>
             <span className="min-w-0">
               <span className="block truncate font-display text-base font-bold leading-tight">@{peerName}</span>
-              <span className="flex items-center gap-1 text-[11px] font-medium text-muted">
+              <span className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
                 <Lock className="size-3" aria-hidden="true" /> uçtan uca şifreli
               </span>
             </span>
@@ -275,9 +275,9 @@ export function ConversationThread({ conversationId, userId }: { conversationId:
         <summary className="flex cursor-pointer list-none items-center gap-2 font-semibold">
           <ShieldCheck className="size-4 text-success" aria-hidden="true" />
           Güvenlik kodu
-          <span className="ml-auto text-xs font-medium text-muted group-open:hidden">Göster</span>
+          <span className="ml-auto text-xs font-medium text-muted-foreground group-open:hidden">Göster</span>
         </summary>
-        <p className="mt-2 text-xs leading-relaxed text-muted">
+        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
           Bu sohbetin içeriğini yalnızca sen ve karşı taraf okuyabilir. Karşındakinin gerçekten o kişi olduğundan emin olmak için
           bu kodu başka bir kanaldan (yüz yüze, telefon) karşılaştır. Kod değişirse yeni bir cihaz eklenmiş olabilir.
         </p>
@@ -308,7 +308,7 @@ export function ConversationThread({ conversationId, userId }: { conversationId:
             </span>
             <div>
               <p className="font-display text-lg font-bold">Sohbet burada başlıyor</p>
-              <p className="mt-1 max-w-xs text-sm text-muted">
+              <p className="mt-1 max-w-xs text-sm text-muted-foreground">
                 @{peerName} kişisine ilk mesajını yaz. Mesajların uçtan uca şifreli gönderilir.
               </p>
             </div>
@@ -317,7 +317,7 @@ export function ConversationThread({ conversationId, userId }: { conversationId:
 
         {groups.map((group) => (
           <section key={group.key} aria-label={group.label} className="flex flex-col gap-1.5">
-            <p className="mx-auto rounded-full bg-surface-2/80 px-3 py-1 text-[11px] font-semibold text-muted">{group.label}</p>
+            <p className="mx-auto rounded-full bg-surface-2/80 px-3 py-1 text-[11px] font-semibold text-muted-foreground">{group.label}</p>
             <ul className="flex flex-col gap-1.5">
               {group.items.map((message, index) => {
                 const previous = group.items[index - 1];
@@ -329,7 +329,7 @@ export function ConversationThread({ conversationId, userId }: { conversationId:
                         type="button"
                         onClick={() => setPendingDelete(message)}
                         aria-label="Mesajı sil"
-                        className="order-1 mb-1 grid size-8 shrink-0 place-items-center rounded-full text-muted opacity-0 transition-opacity hover:bg-surface-2 hover:text-danger focus-visible:opacity-100 group-hover/msg:opacity-100 max-md:opacity-60"
+                        className="order-1 mb-1 grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground opacity-0 transition-opacity hover:bg-surface-2 hover:text-danger focus-visible:opacity-100 group-hover/msg:opacity-100 max-md:opacity-60"
                       >
                         <Trash2 className="size-3.5" aria-hidden="true" />
                       </button>
@@ -350,7 +350,7 @@ export function ConversationThread({ conversationId, userId }: { conversationId:
                           Bu mesaj bu cihazda çözülemedi (cihazın eklenmesinden önce gönderilmiş olabilir).
                         </p>
                       )}
-                      <p className={cn("mt-1 text-[11px] tabular-nums", message.mine ? "text-accent-fg/70" : "text-muted")}>{clock(message.createdAt)}</p>
+                      <p className={cn("mt-1 text-[11px] tabular-nums", message.mine ? "text-accent-fg/70" : "text-muted-foreground")}>{clock(message.createdAt)}</p>
                     </div>
                   </li>
                 );
@@ -380,7 +380,7 @@ export function ConversationThread({ conversationId, userId }: { conversationId:
             rows={1}
             maxLength={MAX_LENGTH}
             placeholder="Mesaj yaz…"
-            className="max-h-32 min-h-11 w-full resize-none bg-transparent px-2.5 py-2.5 text-base outline-none placeholder:text-muted"
+            className="max-h-32 min-h-11 w-full resize-none bg-transparent px-2.5 py-2.5 text-base outline-none placeholder:text-muted-foreground"
           />
           <button
             type="submit"
@@ -396,7 +396,7 @@ export function ConversationThread({ conversationId, userId }: { conversationId:
             {error}
           </p>
         ) : null}
-        <p className="mt-1.5 px-1 text-[11px] text-muted">
+        <p className="mt-1.5 px-1 text-[11px] text-muted-foreground">
           Enter gönderir · Shift+Enter yeni satır · {draft.length}/{MAX_LENGTH}
         </p>
       </form>

@@ -65,11 +65,11 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
         "group flex h-9 items-center gap-2.5 rounded-[var(--radius-field)] px-2.5 text-sm transition-colors",
         active
           ? "bg-surface-2 font-semibold text-fg"
-          : "font-medium text-muted hover:bg-surface-2/70 hover:text-fg",
+          : "font-medium text-muted-foreground hover:bg-surface-2/70 hover:text-fg",
       )}
     >
       <Icon
-        className={cn("size-[1.05rem] shrink-0", active ? "text-accent" : "text-muted group-hover:text-fg")}
+        className={cn("size-[1.05rem] shrink-0", active ? "text-accent" : "text-muted-foreground group-hover:text-fg")}
         strokeWidth={1.9}
         aria-hidden="true"
       />
@@ -128,7 +128,7 @@ export function SideNav({ user, unreadNotifications = 0, unreadMessages = 0, onO
         </ul>
 
         <div>
-          <p className="px-2.5 pb-1.5 text-[0.7rem] font-medium text-muted">Kütüphane</p>
+          <p className="px-2.5 pb-1.5 text-[0.7rem] font-medium text-muted-foreground">Kütüphane</p>
           <ul className="flex flex-col gap-0.5">
             {library.map((item) => (
               <li key={item.href}>
@@ -140,7 +140,7 @@ export function SideNav({ user, unreadNotifications = 0, unreadMessages = 0, onO
 
         {user ? (
           <div>
-            <p className="px-2.5 pb-1.5 text-[0.7rem] font-medium text-muted">Hesap</p>
+            <p className="px-2.5 pb-1.5 text-[0.7rem] font-medium text-muted-foreground">Hesap</p>
             <ul className="flex flex-col gap-0.5">
               {account.map((item) => (
                 <li key={item.href}>
@@ -156,7 +156,7 @@ export function SideNav({ user, unreadNotifications = 0, unreadMessages = 0, onO
         <button
           type="button"
           onClick={onOpenMenu}
-          className="flex h-9 w-full items-center gap-2.5 rounded-[var(--radius-field)] px-2.5 text-sm font-medium text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+          className="flex h-9 w-full items-center gap-2.5 rounded-[var(--radius-field)] px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-surface-2 hover:text-fg"
         >
           <MoreHorizontal className="size-[1.05rem]" aria-hidden="true" />
           Tüm bağlantılar
@@ -171,7 +171,7 @@ export function SideNav({ user, unreadNotifications = 0, unreadMessages = 0, onO
               {user.image ? (
                 <Image src={user.image} alt="" fill unoptimized sizes="32px" className="object-cover" />
               ) : (
-                <span className="grid h-full w-full place-items-center text-xs font-semibold text-muted">
+                <span className="grid h-full w-full place-items-center text-xs font-semibold text-muted-foreground">
                   {(user.username ?? user.name).slice(0, 1).toUpperCase()}
                 </span>
               )}
@@ -179,7 +179,7 @@ export function SideNav({ user, unreadNotifications = 0, unreadMessages = 0, onO
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-semibold leading-tight">{user.name}</span>
               {user.username ? (
-                <span className="block truncate text-xs text-muted">@{user.username}</span>
+                <span className="block truncate text-xs text-muted-foreground">@{user.username}</span>
               ) : null}
             </span>
           </Link>

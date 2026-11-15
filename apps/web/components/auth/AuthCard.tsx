@@ -76,7 +76,7 @@ export function AuthCard({ title, subtitle, children, footer, artwork = [] }: Au
             </h2>
             <ul className="mt-6 flex flex-col gap-2.5">
               {HIGHLIGHTS.map((line) => (
-                <li key={line} className="flex items-start gap-2.5 text-sm leading-relaxed text-muted">
+                <li key={line} className="flex items-start gap-2.5 text-sm leading-relaxed text-muted-foreground">
                   <span className="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
                   {line}
                 </li>
@@ -86,7 +86,7 @@ export function AuthCard({ title, subtitle, children, footer, artwork = [] }: Au
           <PosterWall artwork={artwork} />
         </div>
 
-        <p className="relative text-xs leading-relaxed text-muted">
+        <p className="relative text-xs leading-relaxed text-muted-foreground">
           © {new Date().getFullYear()} SerialAnime · Reklamsız, topluluk kurallarına saygılı.
         </p>
       </aside>
@@ -104,11 +104,11 @@ export function AuthCard({ title, subtitle, children, footer, artwork = [] }: Au
           <h1 className="text-[1.75rem] leading-[1.1] font-semibold tracking-[-0.035em] text-balance sm:text-[2rem]">
             {title}
           </h1>
-          {subtitle ? <p className="mt-2 text-sm leading-relaxed text-muted text-pretty">{subtitle}</p> : null}
+          {subtitle ? <p className="mt-2 text-sm leading-relaxed text-muted-foreground text-pretty">{subtitle}</p> : null}
 
           <div className="mt-7">{children}</div>
 
-          {footer ? <div className="pt-6 text-center text-sm text-muted">{footer}</div> : null}
+          {footer ? <div className="pt-6 text-center text-sm text-muted-foreground">{footer}</div> : null}
         </div>
       </div>
     </div>

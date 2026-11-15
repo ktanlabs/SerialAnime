@@ -66,7 +66,7 @@ export function NotificationPreferences({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-muted">{activeCount} / {NOTIFICATION_CATEGORIES.length} kategori açık</p>
+        <p className="text-sm text-muted-foreground">{activeCount} / {NOTIFICATION_CATEGORIES.length} kategori açık</p>
         <div className="flex gap-2">
           <button
             type="button"
@@ -78,7 +78,7 @@ export function NotificationPreferences({
           <button
             type="button"
             onClick={() => void saveAll(false)}
-            className="h-9 rounded-full border border-line bg-surface px-3 text-xs font-semibold text-muted transition-colors hover:bg-surface-2"
+            className="h-9 rounded-full border border-line bg-surface px-3 text-xs font-semibold text-muted-foreground transition-colors hover:bg-surface-2"
           >
             Hepsini kapat
           </button>
@@ -92,7 +92,7 @@ export function NotificationPreferences({
             <li key={category} className="flex items-center gap-4 px-3.5 py-3">
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold">{meta.title}</span>
-                <span className="block text-xs text-muted">{meta.description}</span>
+                <span className="block text-xs text-muted-foreground">{meta.description}</span>
                 {error === category ? (
                   <span role="alert" className="mt-1 block text-xs text-danger">
                     Kaydedilemedi. Tekrar dene.
@@ -115,7 +115,7 @@ export function NotificationPreferences({
         </p>
       ) : null}
 
-      <p className="text-xs text-muted">
+      <p className="text-xs text-muted-foreground">
         Kapattığın kategorideki bildirimler listede ve okunmamış sayısında görünmez; geçmiş silinmez, tekrar
         açtığında geri gelir.
       </p>

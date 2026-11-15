@@ -50,7 +50,7 @@ export function ListItemRow({ item, index, count, editable, onMove, onRemove, dr
         </span>
         <span className="min-w-0">
           <span className="line-clamp-2 font-semibold">{item.title}</span>
-          {item.note ? <span className="line-clamp-1 block text-sm text-muted">{item.note}</span> : null}
+          {item.note ? <span className="line-clamp-1 block text-sm text-muted-foreground">{item.note}</span> : null}
         </span>
       </Link>
 

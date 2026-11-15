@@ -68,12 +68,12 @@ export default async function ListPage({ params }: PageProps) {
 
       <dl className="flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-line py-3 text-sm">
         <div className="flex items-baseline gap-1.5">
-          <dt className="text-muted">Anime</dt>
+          <dt className="text-muted-foreground">Anime</dt>
           <dd className="font-semibold tabular-nums">{items.length}</dd>
         </div>
         <div className="flex items-center gap-1.5">
           <dt className="sr-only">Görünürlük</dt>
-          <dd className="flex items-center gap-1.5 text-muted">
+          <dd className="flex items-center gap-1.5 text-muted-foreground">
             {isPrivate ? (
               <Lock className="size-3.5" aria-hidden="true" />
             ) : (
@@ -83,7 +83,7 @@ export default async function ListPage({ params }: PageProps) {
           </dd>
         </div>
         <div className="flex items-center gap-1.5">
-          <dt className="text-muted">Sahibi</dt>
+          <dt className="text-muted-foreground">Sahibi</dt>
           <dd className="truncate font-medium">{ownerUsername ? `@${ownerUsername}` : "—"}</dd>
         </div>
       </dl>

@@ -29,7 +29,7 @@ const THEME_META: Record<ThemeChoice, { label: string; hint: string; swatches: s
   amoled: { label: "AMOLED", hint: "Saf siyah", swatches: ["#000000", "#121319"] },
 };
 
-const FIELD_LABEL = "text-[0.8rem] font-semibold text-muted";
+const FIELD_LABEL = "text-[0.8rem] font-semibold text-muted-foreground";
 
 function Segment<T extends string>({
   value,
@@ -53,7 +53,7 @@ function Segment<T extends string>({
           onClick={() => onChange(option.id)}
           className={cn(
             "h-9 flex-1 rounded-full px-3 text-sm font-semibold transition-colors",
-            value === option.id ? "bg-accent-soft text-accent" : "text-muted hover:text-fg",
+            value === option.id ? "bg-accent-soft text-accent" : "text-muted-foreground hover:text-fg",
           )}
         >
           {option.label}
@@ -109,7 +109,7 @@ export function AppearanceSettings() {
                   <span className="text-xs font-bold">{meta.label}</span>
                   {active ? <Check className="size-3.5 text-accent" aria-hidden="true" /> : null}
                 </span>
-                <span className="block text-[0.65rem] text-muted">{meta.hint}</span>
+                <span className="block text-[0.65rem] text-muted-foreground">{meta.hint}</span>
               </button>
             );
           })}
@@ -154,7 +154,7 @@ export function AppearanceSettings() {
         </div>
 
         <label className="mt-3 block">
-          <span className="flex items-center justify-between text-xs text-muted">
+          <span className="flex items-center justify-between text-xs text-muted-foreground">
             <span>Kendi tonun</span>
             <span className="tabular-nums">{Math.round(activeHue)}°</span>
           </span>
@@ -207,7 +207,7 @@ export function AppearanceSettings() {
         <div className="flex items-center gap-4 px-3.5 py-3">
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold">Arka plan parıltısı</span>
-            <span className="block text-xs text-muted">Vurgu renginden türeyen yumuşak ışık.</span>
+            <span className="block text-xs text-muted-foreground">Vurgu renginden türeyen yumuşak ışık.</span>
           </span>
           <Switch
             checked={appearance.glow}
@@ -219,7 +219,7 @@ export function AppearanceSettings() {
         <div className="flex items-center gap-4 px-3.5 py-3">
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold">Sakin hareket</span>
-            <span className="block text-xs text-muted">Animasyonları ve geçişleri en aza indirir.</span>
+            <span className="block text-xs text-muted-foreground">Animasyonları ve geçişleri en aza indirir.</span>
           </span>
           <Switch
             checked={appearance.motion === "calm"}
@@ -231,14 +231,14 @@ export function AppearanceSettings() {
         <div className="flex items-center gap-4 px-3.5 py-3">
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold">Varsayılana dön</span>
-            <span className="block text-xs text-muted">Vurgu, köşe, yazı ve hareket ayarlarını sıfırlar.</span>
+            <span className="block text-xs text-muted-foreground">Vurgu, köşe, yazı ve hareket ayarlarını sıfırlar.</span>
           </span>
           <button
             type="button"
             onClick={() => {
               applyAppearance(DEFAULT_APPEARANCE);
             }}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-xs font-semibold text-muted transition-colors hover:text-fg"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-xs font-semibold text-muted-foreground transition-colors hover:text-fg"
           >
             <RotateCcw className="size-3.5" aria-hidden="true" />
             Sıfırla
@@ -246,7 +246,7 @@ export function AppearanceSettings() {
         </div>
       </div>
 
-      <p className="text-xs text-muted">Görünüm tercihleri bu cihazda saklanır ve giriş yapmadan da geçerlidir.</p>
+      <p className="text-xs text-muted-foreground">Görünüm tercihleri bu cihazda saklanır ve giriş yapmadan da geçerlidir.</p>
     </div>
   );
 }
