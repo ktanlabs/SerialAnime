@@ -5,7 +5,7 @@ import { cn } from "@/lib/core/cn";
 
 /* ---------------------------------------------------------------------------
    Sayfa yapı taşları — tüm sayfalar aynı hiyerarşiyi kullanır:
-   başlık (eyebrow + başlık + açıklama + eylemler) → bölüm → panel/liste.
+   başlık (etiket + başlık + açıklama + eylemler) → bölüm → panel/liste.
    Sunucu bileşenleridir; durum tutmazlar.
    --------------------------------------------------------------------------- */
 
@@ -20,18 +20,13 @@ interface PageHeaderProps {
 
 export function PageHeader({ title, eyebrow, description, actions, className }: PageHeaderProps) {
   return (
-    <header className={cn("flex flex-wrap items-end justify-between gap-3", className)}>
+    <header className={cn("flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between", className)}>
       <div className="min-w-0">
-        {eyebrow ? (
-          <p className="eyebrow flex items-center gap-2">
-            <span className="h-px w-5 shrink-0 bg-accent" aria-hidden="true" />
-            {eyebrow}
-          </p>
-        ) : null}
-        <h1 className="mt-0.5 font-display text-[2rem] font-bold leading-[1.1] tracking-[-0.02em] sm:text-[2.4rem]">{title}</h1>
-        {description ? <p className="mt-1 max-w-2xl text-sm text-muted sm:text-[0.95rem]">{description}</p> : null}
+        {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
+        <h1 className="mt-1 text-[1.85rem] leading-[1.06] font-semibold sm:text-[2.4rem]">{title}</h1>
+        {description ? <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">{description}</p> : null}
       </div>
-      {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
+      {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
     </header>
   );
 }
@@ -46,7 +41,7 @@ export function Panel({ className, tone = "default", padded = true, ...rest }: P
   return (
     <div
       className={cn(
-        "rounded-[var(--radius-card)] border shadow-sm backdrop-blur-[2px]",
+        "rounded-[var(--radius-card)] border",
         tone === "default" && "border-line bg-surface",
         tone === "sunken" && "border-line bg-surface-2/60",
         tone === "accent" && "border-transparent bg-accent-soft",
@@ -68,9 +63,9 @@ interface SectionHeaderProps {
 export function SectionHeader({ title, eyebrow, action, className }: SectionHeaderProps) {
   return (
     <div className={cn("flex items-end justify-between gap-3", className)}>
-      <div>
+      <div className="min-w-0">
         {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
-        <h2 className="font-display text-lg font-bold tracking-tight sm:text-xl">{title}</h2>
+        <h2 className="mt-0.5 text-xl font-semibold sm:text-[1.35rem]">{title}</h2>
       </div>
       {action}
     </div>
@@ -78,12 +73,13 @@ export function SectionHeader({ title, eyebrow, action, className }: SectionHead
 }
 
 type ButtonVariant = "primary" | "secondary" | "ghost";
+/* Düz renkler: degrade yok. Birincil eylem tek bir yerde parlar. */
 const BUTTON_STYLES: Record<ButtonVariant, string> = {
-  primary: "accent-gradient text-accent-fg shadow-card hover:opacity-95",
-  secondary: "border border-line bg-surface text-fg hover:border-line-strong hover:bg-surface-2",
+  primary: "bg-accent text-accent-fg hover:bg-accent-hover",
+  secondary: "border border-line-strong bg-surface text-fg hover:bg-surface-2",
   ghost: "text-accent hover:bg-accent-soft",
 };
-const BUTTON_SIZES = { sm: "h-9 px-3.5 text-sm", md: "h-11 px-5 text-sm", lg: "h-12 px-6 text-base" } as const;
+const BUTTON_SIZES = { sm: "h-9 px-3 text-[0.82rem]", md: "h-11 px-4 text-sm", lg: "h-12 px-5 text-[0.95rem]" } as const;
 
 interface ButtonLinkProps {
   href: string;
@@ -99,7 +95,8 @@ export function ButtonLink({ href, children, variant = "primary", size = "md", c
     <Link
       href={href}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-[opacity,background-color,border-color] duration-150 active:scale-[0.99]",
+        "inline-flex items-center justify-center gap-2 rounded-[var(--radius-field)] font-semibold",
+        "transition-colors duration-150 active:scale-[0.995]",
         BUTTON_STYLES[variant],
         BUTTON_SIZES[size],
         className,
@@ -123,24 +120,24 @@ export function EmptyState({ icon: Icon, title, description, action, className }
   return (
     <div
       className={cn(
-        "flex flex-col items-center gap-2 rounded-[var(--radius-card)] border border-dashed border-line bg-surface/70 px-5 py-10 text-center",
+        "flex flex-col items-center gap-2 rounded-[var(--radius-card)] border border-dashed border-line px-5 py-10 text-center",
         className,
       )}
     >
-      <span className="grid size-11 place-items-center rounded-full bg-accent-soft text-accent">
-        <Icon className="size-5" aria-hidden="true" />
+      <span className="grid size-10 place-items-center rounded-[var(--radius-field)] bg-surface-2 text-muted">
+        <Icon className="size-[1.15rem]" aria-hidden="true" />
       </span>
       <p className="mt-1 font-semibold">{title}</p>
-      {description ? <p className="max-w-sm text-sm text-muted">{description}</p> : null}
+      {description ? <p className="max-w-sm text-sm leading-relaxed text-muted">{description}</p> : null}
       {action ? <div className="mt-2">{action}</div> : null}
     </div>
   );
 }
 
 const CALLOUT_TONES = {
-  info: "border-line bg-surface-2/60 text-muted",
-  danger: "border-danger/40 bg-danger/10 text-danger",
-  success: "border-success/40 bg-success/10 text-success",
+  info: "border-line bg-surface text-muted",
+  danger: "border-danger/35 bg-danger/10 text-danger",
+  success: "border-success/35 bg-success/10 text-success",
 } as const;
 
 interface CalloutProps {
@@ -156,7 +153,7 @@ export function Callout({ children, icon: Icon, tone = "info", className }: Call
     <div
       role={tone === "danger" ? "alert" : "status"}
       className={cn(
-        "flex items-start gap-2.5 rounded-[var(--radius-card)] border px-3.5 py-3 text-sm",
+        "flex items-start gap-2.5 rounded-[var(--radius-field)] border px-3.5 py-3 text-sm leading-relaxed",
         CALLOUT_TONES[tone],
         className,
       )}
@@ -177,7 +174,7 @@ export function Badge({ children, tone = "neutral", className }: BadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold",
+        "inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[0.72rem] font-semibold",
         tone === "neutral" && "bg-surface-2 text-muted",
         tone === "accent" && "bg-accent-soft text-accent",
         tone === "success" && "bg-success/15 text-success",
@@ -204,7 +201,7 @@ export function Avatar({ name, src, size = "md", className }: AvatarProps) {
   return (
     <span
       className={cn(
-        "relative grid shrink-0 place-items-center overflow-hidden rounded-full bg-accent-soft font-bold text-accent ring-1 ring-line",
+        "relative grid shrink-0 place-items-center overflow-hidden rounded-full bg-surface-2 font-semibold text-muted ring-1 ring-line",
         AVATAR_SIZES[size],
         className,
       )}
@@ -229,7 +226,7 @@ interface StatProps {
 export function Stat({ value, label, className }: StatProps) {
   return (
     <div className={cn("text-center", className)}>
-      <p className="font-display text-xl font-bold tabular-nums sm:text-2xl">{value}</p>
+      <p className="text-2xl font-semibold tabular-nums sm:text-[1.6rem]">{value}</p>
       <p className="mt-0.5 text-xs text-muted">{label}</p>
     </div>
   );
@@ -240,23 +237,27 @@ interface TabsNavProps {
   label: string;
 }
 
-/** Bağlantı tabanlı sekmeler (JS yok, sayfa yenilenir; sunucu tarafı süzgeçlerle uyumlu). */
+/**
+ * Bağlantı tabanlı sekmeler (JS yok, sayfa yenilenir; sunucu tarafı süzgeçlerle uyumlu).
+ * Kapsül yerine alt çizgi: sekmeler birbirinden ayrışır, sayfa daha az "düğme" taşır.
+ */
 export function TabsNav({ items, label }: TabsNavProps) {
   return (
-    <nav aria-label={label} className="rail -mx-4 px-4 sm:-mx-5 sm:px-5">
+    <nav aria-label={label} className="rail -mx-4 gap-0 border-b border-line px-4 sm:-mx-5 sm:px-5">
       {items.map((item) => (
         <Link
           key={item.href}
           href={item.href}
           aria-current={item.active ? "page" : undefined}
           className={cn(
-            "flex h-10 shrink-0 items-center rounded-full px-4 text-sm font-semibold transition-colors",
-            item.active
-              ? "bg-accent text-accent-fg shadow-sm"
-              : "border border-line bg-surface text-muted hover:text-fg",
+            "relative flex h-11 shrink-0 items-center px-3 text-sm font-semibold transition-colors first:pl-0",
+            item.active ? "text-fg" : "text-muted hover:text-fg",
           )}
         >
           {item.label}
+          {item.active ? (
+            <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-accent" aria-hidden="true" />
+          ) : null}
         </Link>
       ))}
     </nav>

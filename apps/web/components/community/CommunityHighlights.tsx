@@ -10,17 +10,20 @@ export function CommunityHighlights({ posts }: { posts: PostDto[] }) {
     <section aria-label="Topluluk">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <p className="eyebrow">Topluluk</p>
-          <h2 className="font-display text-xl font-bold tracking-tight sm:text-[1.4rem]">Topluluktan</h2>
+          <p className="eyebrow mb-1">Topluluk</p>
+          <h2 className="text-xl font-semibold sm:text-[1.35rem]">Topluluktan</h2>
         </div>
-        <Link href="/topluluk" className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-accent">
+        <Link
+          href="/topluluk"
+          className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-field)] px-1 py-1 text-sm font-medium text-muted transition-colors hover:text-fg"
+        >
           Akışa git
-          <ArrowRight className="size-4" aria-hidden="true" />
+          <ArrowRight className="size-3.5" aria-hidden="true" />
         </Link>
       </div>
 
       {posts.length === 0 ? (
-        <p className="mt-3 rounded-[var(--radius-card)] border border-dashed border-line bg-surface/60 p-4 text-sm text-muted">
+        <p className="mt-3 rounded-[var(--radius-card)] border border-dashed border-line p-4 text-sm text-muted">
           Topluluk henüz sessiz.{" "}
           <Link href="/topluluk" className="font-semibold text-accent">
             İlk gönderiyi sen paylaş
@@ -28,7 +31,7 @@ export function CommunityHighlights({ posts }: { posts: PostDto[] }) {
           .
         </p>
       ) : (
-        <ul className="mt-3 flex flex-col gap-2">
+        <ul className="mt-4 divide-y divide-line border-y border-line">
           {posts.map((post) => {
             const display = post.repostOf ?? post;
             const author = display.author;
@@ -36,7 +39,7 @@ export function CommunityHighlights({ posts }: { posts: PostDto[] }) {
               <li key={post.id}>
                 <Link
                   href={`/topluluk/gonderi/${display.id}`}
-                  className="block rounded-[var(--radius-card)] border border-line bg-surface p-3 transition-colors hover:border-line-strong hover:bg-surface-2/60"
+                  className="block py-3.5 transition-colors hover:bg-surface-2/50"
                 >
                   <span className="flex items-center gap-2 text-sm">
                     <Avatar name={author.name || author.username || "?"} src={author.image} size="sm" className="size-7" />

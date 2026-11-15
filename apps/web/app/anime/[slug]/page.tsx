@@ -202,8 +202,8 @@ export default async function AnimePage({ params }: PageProps) {
               className="scale-110 object-cover object-[center_20%] opacity-45 blur-2xl"
             />
           ) : null}
-          <div className="absolute inset-0 bg-[linear-gradient(to_top,var(--bg)_2%,oklch(0.14_0.02_275/0.72)_45%,oklch(0.14_0.02_275/0.55))]" />
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,oklch(0.14_0.02_275/0.55),transparent_75%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(to_top,var(--bg)_2%,oklch(0.14_0.012_70/0.75)_45%,oklch(0.14_0.012_70/0.6))]" />
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,oklch(0.14_0.012_70/0.6),transparent_75%)]" />
         </div>
 
         <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 pb-6 pt-8 sm:px-6 sm:pt-12 lg:flex-row lg:items-end lg:gap-7">

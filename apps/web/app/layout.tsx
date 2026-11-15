@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bebas_Neue, Bricolage_Grotesque, Caveat, Figtree } from "next/font/google";
+import { Bebas_Neue, Caveat, Figtree, Fraunces } from "next/font/google";
 import { AppShell } from "@/components/shell/AppShell";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { IS_PRODUCTION_DEPLOY, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/core/site";
@@ -9,9 +9,11 @@ import { RouteProgress } from "@/components/shell/RouteProgress";
 import "./globals.css";
 
 // Türkçe karakterler (ğ ş ı İ ç ö ü) için latin-ext alt kümesi şart.
-const display = Bricolage_Grotesque({
+// Başlıklar serif: sıcak kâğıt zeminle birlikte siteye editoryal bir duruş verir,
+// geometrik sans başlıkların "şablon" hissini kırar.
+const display = Fraunces({
   subsets: ["latin", "latin-ext"],
-  variable: "--font-bricolage",
+  variable: "--font-fraunces",
   display: "swap",
 });
 
@@ -56,8 +58,8 @@ export const viewport: Viewport = {
   // NOT: maximumScale / userScalable KASITLI olarak yok — pinch-zoom erişilebilirlik için açık kalır.
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbf7f8" },
-    { media: "(prefers-color-scheme: dark)", color: "#141018" },
+    { media: "(prefers-color-scheme: light)", color: "#f7f5f1" },
+    { media: "(prefers-color-scheme: dark)", color: "#22201d" },
   ],
 };
 

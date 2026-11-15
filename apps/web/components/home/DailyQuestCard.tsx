@@ -22,15 +22,15 @@ export async function DailyQuestCard({ userId }: { userId: string }) {
   return (
     <Link
       href="/gorevler"
-      className="group flex items-center gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-3.5 shadow-sm transition-colors hover:border-accent/40"
+      className="group flex items-center gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-3.5 transition-colors hover:border-line-strong"
     >
-      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent" aria-hidden="true">
+      <span className="grid size-10 shrink-0 place-items-center rounded-[var(--radius-field)] bg-accent-soft text-accent" aria-hidden="true">
         {allDone ? <Trophy className="size-5" /> : <Target className="size-5" />}
       </span>
 
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1.5 text-[0.7rem] font-bold uppercase tracking-wide text-accent">
-          <Sparkles className="size-3" aria-hidden="true" />
+        <span className="flex items-center gap-1.5 text-[0.72rem] font-semibold text-muted">
+          <Sparkles className="size-3 text-accent" aria-hidden="true" />
           {allDone ? "Günlük görevler tamam" : `Günün görevi · ${done}/${daily.length}`}
         </span>
         <span className="mt-0.5 block truncate text-sm font-semibold">
@@ -51,7 +51,7 @@ export async function DailyQuestCard({ userId }: { userId: string }) {
 
       <span className="hidden shrink-0 text-right text-xs font-semibold text-muted sm:block">
         +{formatXp(next.rewardXp)} XP
-        <ChevronRight className="ml-auto mt-1 size-4 text-accent" aria-hidden="true" />
+        <ChevronRight className="ml-auto mt-1 size-4 text-muted transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
       </span>
     </Link>
   );

@@ -4,95 +4,98 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, [data-theme="amoled"], [data-theme="amoled"] *));
 
 /* ==========================================================================
-   SerialAnime tasarım sistemi
+   SerialAnime tasarım sistemi — "sakin mürekkep"
    --------------------------------------------------------------------------
-   Palet: "Kâğıt" (açık) · "Gece" (koyu) · "AMOLED" (saf siyah)
-   Yön: nötr, yüksek kontrastlı yüzeyler + ince çizgiler; gölge yerine çizgiyle ayrılan katmanlar.
-   Vurgu: tek bir OKLCH renk açısından (--accent-h) türetilir → kullanıcı tek kaydırıcıyla
-   tüm vurgu rengini değiştirir. Anlamsal renkler (sakura = beğeni, mikan = XP) sabittir.
-   Tema:      <html data-theme="light|dark|amoled">      (lib/core/theme.ts)
-   Görünüm:   data-accent / data-radius / data-font / data-motion / data-glow (lib/core/appearance.ts)
+   Yön: okunabilirlik her şeyden önce gelir. Süs yerine hiyerarşi kullanılır —
+   sıcak kâğıt yüzeyler, ince çizgiler, tek bir vurgu rengi ve serif başlıklar.
+   Degrade yok, neon yok, gereksiz kutu yok.
+
+   Palet:  "Kâğıt" (açık) · "Mürekkep" (koyu) · "AMOLED" (saf siyah)
+   Vurgu:  tek bir OKLCH renk açısından (--accent-h) türetilir; varsayılan petrol.
+   Sabit:  sakura (marka/beğeni), mikan (XP), danger, success
+   Temalar:  <html data-theme="light|dark|amoled">     (lib/core/theme.ts)
+   Görünüm:  data-accent / data-radius / data-font / data-motion / data-glow
+             (lib/core/appearance.ts)
    ========================================================================== */
 
 :root {
   color-scheme: light;
-  --accent-h: 352;
+  --accent-h: 200;
 
-  /* Yüzeyler */
-  --bg: oklch(0.988 0.002 250);
-  --bg-deep: oklch(0.962 0.004 250);
-  --surface: oklch(1 0 0);
-  --surface-2: oklch(0.968 0.003 250);
-  --surface-3: oklch(0.938 0.005 250);
-  --fg: oklch(0.185 0.014 260);
-  --muted: oklch(0.5 0.012 258);
-  --line: oklch(0.9 0.005 255);
-  --line-strong: oklch(0.81 0.008 255);
-  --overlay: oklch(0.17 0.014 260 / 0.4);
+  /* Yüzeyler — sıcak, hafif sarıya çalan kâğıt */
+  --bg: oklch(0.977 0.006 85);
+  --bg-deep: oklch(0.952 0.008 84);
+  --surface: oklch(0.998 0.001 90);
+  --surface-2: oklch(0.958 0.007 85);
+  --surface-3: oklch(0.922 0.009 84);
+  --fg: oklch(0.225 0.012 70);
+  --muted: oklch(0.48 0.011 70);
+  --line: oklch(0.895 0.008 82);
+  --line-strong: oklch(0.8 0.011 80);
+  --overlay: oklch(0.18 0.012 70 / 0.45);
 
-  /* Vurgu — renk açısı kullanıcıdan, açıklık/kroma temadan.
-     Açık temada 0.5: beyaz metinli butonlar AA kontrastını korur. */
-  --accent-l: 0.5;
-  --accent-c: 0.15;
-  --accent-soft-l: 0.96;
-  --accent-soft-c: 0.035;
+  /* Vurgu — açık temada 0.44: beyaz metin AA kontrastını korur. */
+  --accent-l: 0.44;
+  --accent-c: 0.085;
+  --accent-soft-l: 0.955;
+  --accent-soft-c: 0.022;
   --accent: oklch(var(--accent-l) var(--accent-c) var(--accent-h));
-  --accent-hover: oklch(calc(var(--accent-l) - 0.05) var(--accent-c) var(--accent-h));
+  --accent-hover: oklch(calc(var(--accent-l) - 0.045) var(--accent-c) var(--accent-h));
   --accent-fg: oklch(0.995 0 0);
   --accent-soft: oklch(var(--accent-soft-l) var(--accent-soft-c) var(--accent-h));
-  --accent-ring: oklch(var(--accent-l) var(--accent-c) var(--accent-h) / 0.32);
+  --accent-ring: oklch(var(--accent-l) var(--accent-c) var(--accent-h) / 0.35);
 
-  --sakura: oklch(0.6 0.19 8);
-  --mikan: oklch(0.73 0.15 62);
-  --danger: oklch(0.52 0.19 25);
-  --success: oklch(0.52 0.12 158);
+  --sakura: oklch(0.6 0.15 5);
+  --mikan: oklch(0.7 0.13 65);
+  --danger: oklch(0.5 0.19 27);
+  --success: oklch(0.5 0.1 155);
 
-  /* Gölgeler — kartların havada durması için çok katmanlı, düşük opaklık */
-  --shadow-sm: 0 1px 2px oklch(0.2 0.014 265 / 0.05);
-  --shadow-md: 0 2px 8px oklch(0.2 0.014 265 / 0.06), 0 1px 2px oklch(0.2 0.014 265 / 0.04);
-  --shadow-lg: 0 12px 32px oklch(0.2 0.014 265 / 0.1), 0 2px 6px oklch(0.2 0.014 265 / 0.05);
-  --glass-bg: oklch(1 0 0 / 0.86);
-  --glass-line: oklch(0.9 0.006 255 / 0.8);
+  /* Gölgeler: az ve sıcak. Ayrımı çoğunlukla çizgi yapar, gölge değil. */
+  --shadow-sm: 0 1px 2px oklch(0.3 0.03 70 / 0.05);
+  --shadow-md: 0 1px 2px oklch(0.3 0.03 70 / 0.04), 0 6px 16px -8px oklch(0.3 0.03 70 / 0.18);
+  --shadow-lg: 0 2px 4px oklch(0.3 0.03 70 / 0.05), 0 20px 44px -20px oklch(0.3 0.03 70 / 0.28);
+  --glass-bg: oklch(0.985 0.005 85 / 0.9);
+  --glass-line: oklch(0.87 0.009 82 / 0.9);
 
-  --header-h: 3.75rem;
-  --tabbar-h: 4.25rem;
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --header-h: 3.5rem;
+  --tabbar-h: 4rem;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: oklch(0.158 0.012 262);
-  --bg-deep: oklch(0.128 0.011 262);
-  --surface: oklch(0.196 0.013 262);
-  --surface-2: oklch(0.24 0.015 262);
-  --surface-3: oklch(0.285 0.017 262);
-  --fg: oklch(0.968 0.004 260);
-  --muted: oklch(0.732 0.012 260);
-  --line: oklch(0.3 0.014 262);
-  --line-strong: oklch(0.375 0.016 262);
-  --overlay: oklch(0 0 0 / 0.66);
+  --bg: oklch(0.19 0.008 75);
+  --bg-deep: oklch(0.155 0.007 75);
+  --surface: oklch(0.225 0.009 75);
+  --surface-2: oklch(0.265 0.01 75);
+  --surface-3: oklch(0.312 0.011 75);
+  --fg: oklch(0.955 0.006 85);
+  --muted: oklch(0.725 0.01 80);
+  --line: oklch(0.315 0.01 75);
+  --line-strong: oklch(0.395 0.012 75);
+  --overlay: oklch(0 0 0 / 0.68);
 
-  --accent-l: 0.8;
-  --accent-c: 0.115;
-  --accent-soft-l: 0.3;
-  --accent-soft-c: 0.055;
+  --accent-l: 0.78;
+  --accent-c: 0.085;
+  --accent-soft-l: 0.32;
+  --accent-soft-c: 0.04;
   --accent: oklch(var(--accent-l) var(--accent-c) var(--accent-h));
   --accent-hover: oklch(calc(var(--accent-l) + 0.04) var(--accent-c) var(--accent-h));
-  --accent-fg: oklch(0.17 0.02 var(--accent-h));
+  --accent-fg: oklch(0.19 0.02 var(--accent-h));
   --accent-soft: oklch(var(--accent-soft-l) var(--accent-soft-c) var(--accent-h));
   --accent-ring: oklch(var(--accent-l) var(--accent-c) var(--accent-h) / 0.4);
 
-  --sakura: oklch(0.73 0.16 8);
-  --mikan: oklch(0.8 0.14 65);
-  --danger: oklch(0.74 0.16 25);
-  --success: oklch(0.79 0.13 158);
+  --sakura: oklch(0.74 0.14 5);
+  --mikan: oklch(0.8 0.12 68);
+  --danger: oklch(0.72 0.16 27);
+  --success: oklch(0.76 0.12 155);
 
-  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.35);
-  --shadow-md: 0 4px 14px oklch(0 0 0 / 0.4);
-  --shadow-lg: 0 16px 40px oklch(0 0 0 / 0.5);
-  --glass-bg: oklch(0.175 0.012 262 / 0.8);
-  --glass-line: oklch(0.4 0.016 262 / 0.5);
+  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.3);
+  --shadow-md: 0 4px 14px oklch(0 0 0 / 0.35);
+  --shadow-lg: 0 18px 44px oklch(0 0 0 / 0.45);
+  --glass-bg: oklch(0.2 0.008 75 / 0.86);
+  --glass-line: oklch(0.36 0.011 75 / 0.7);
 }
 
 :root[data-theme="amoled"] {
@@ -100,55 +103,55 @@
 
   --bg: oklch(0 0 0);
   --bg-deep: oklch(0 0 0);
-  --surface: oklch(0.135 0.005 262);
-  --surface-2: oklch(0.195 0.008 262);
-  --surface-3: oklch(0.245 0.01 262);
-  --fg: oklch(0.97 0.003 260);
-  --muted: oklch(0.73 0.008 260);
-  --line: oklch(0.245 0.008 262);
-  --line-strong: oklch(0.33 0.01 262);
-  --overlay: oklch(0 0 0 / 0.75);
+  --surface: oklch(0.14 0.006 75);
+  --surface-2: oklch(0.2 0.008 75);
+  --surface-3: oklch(0.25 0.009 75);
+  --fg: oklch(0.96 0.004 85);
+  --muted: oklch(0.72 0.008 80);
+  --line: oklch(0.245 0.008 75);
+  --line-strong: oklch(0.335 0.01 75);
+  --overlay: oklch(0 0 0 / 0.78);
 
-  --accent-l: 0.82;
-  --accent-c: 0.12;
-  --accent-soft-l: 0.27;
-  --accent-soft-c: 0.05;
+  --accent-l: 0.8;
+  --accent-c: 0.09;
+  --accent-soft-l: 0.28;
+  --accent-soft-c: 0.045;
   --accent: oklch(var(--accent-l) var(--accent-c) var(--accent-h));
   --accent-hover: oklch(calc(var(--accent-l) + 0.04) var(--accent-c) var(--accent-h));
-  --accent-fg: oklch(0.14 0.02 var(--accent-h));
+  --accent-fg: oklch(0.16 0.02 var(--accent-h));
   --accent-soft: oklch(var(--accent-soft-l) var(--accent-soft-c) var(--accent-h));
   --accent-ring: oklch(var(--accent-l) var(--accent-c) var(--accent-h) / 0.42);
 
-  --sakura: oklch(0.74 0.16 8);
-  --mikan: oklch(0.81 0.14 65);
-  --danger: oklch(0.75 0.16 25);
-  --success: oklch(0.8 0.13 158);
+  --sakura: oklch(0.76 0.14 5);
+  --mikan: oklch(0.82 0.12 68);
+  --danger: oklch(0.74 0.16 27);
+  --success: oklch(0.78 0.12 155);
 
   --shadow-sm: none;
-  --shadow-md: 0 0 0 1px oklch(0.3 0.008 275);
+  --shadow-md: 0 0 0 1px oklch(0.3 0.008 75);
   --shadow-lg: 0 24px 60px oklch(0 0 0 / 0.9);
-  --glass-bg: oklch(0.1 0.006 275 / 0.86);
-  --glass-line: oklch(0.32 0.01 275 / 0.6);
+  --glass-bg: oklch(0.11 0.005 75 / 0.9);
+  --glass-line: oklch(0.3 0.009 75 / 0.7);
 }
 
-/* Köşe yuvarlaklığı (Ayarlar → Görünüm) */
+/* Köşe yuvarlaklığı (Ayarlar → Görünüm). Varsayılan ölçü daha ölçülü. */
 :root,
 :root[data-radius="soft"] {
-  --r-card: 0.95rem;
-  --r-field: 0.75rem;
-  --r-sheet: 1.5rem;
+  --r-card: 0.75rem;
+  --r-field: 0.6rem;
+  --r-sheet: 1.15rem;
 }
 
 :root[data-radius="sharp"] {
-  --r-card: 0.4rem;
-  --r-field: 0.4rem;
-  --r-sheet: 0.75rem;
+  --r-card: 0.25rem;
+  --r-field: 0.25rem;
+  --r-sheet: 0.5rem;
 }
 
 :root[data-radius="round"] {
-  --r-card: 1.6rem;
-  --r-field: 1.25rem;
-  --r-sheet: 2.25rem;
+  --r-card: 1.25rem;
+  --r-field: 1rem;
+  --r-sheet: 1.75rem;
 }
 
 /* Yazı ölçeği */
@@ -188,7 +191,8 @@
   --color-danger: var(--danger);
   --color-success: var(--success);
 
-  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  /* Serif başlık + sakin gövde: editoryal hiyerarşi, dekoratif değil. */
+  --font-display: var(--font-fraunces), ui-serif, Georgia, "Times New Roman", serif;
   --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
 
   --radius-sheet: var(--r-sheet);
@@ -212,23 +216,40 @@
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: none;
     min-height: 100dvh;
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
   }
 
-  /* Arka plan parıltısı: iki sabit radyal leke, vurgu renginden türetilir.
-     position:fixed + transform yok → kaydırmada yeniden boyama yapmaz. */
+  /* Başlıklar tek yerden: başlık yazı tipi değişince tüm sayfalar tutarlı kalır. */
+  /* Yazı tipi değişkeni <body>'de tanımlanır; başlık kuralı onu doğrudan okur
+     (tailwind `@theme inline` değişkeni :root'a yazmadığı için var(--font-display) boş kalıyordu). */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-fraunces), ui-serif, Georgia, "Times New Roman", serif;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Arka plan parıltısı: tek, çok hafif radyal ışık. Varsayılan kapalı. */
   :root[data-glow="on"] body::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background:
-      radial-gradient(
-        60rem 32rem at 12% -8%,
-        oklch(var(--accent-l) var(--accent-c) var(--accent-h) / 0.1),
-        transparent 70%
-      ),
-      radial-gradient(42rem 26rem at 92% 4%, oklch(0.72 0.16 62 / 0.06), transparent 72%);
+    background: radial-gradient(
+      55rem 30rem at 20% -12%,
+      oklch(var(--accent-l) var(--accent-c) var(--accent-h) / 0.07),
+      transparent 70%
+    );
   }
 
   /* iOS Safari, 16px altındaki alanlara odaklanınca sayfayı yakınlaştırır.
@@ -250,12 +271,20 @@
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
-    border-radius: 0.5rem;
+    border-radius: var(--r-field);
   }
 
   ::selection {
     background: var(--accent-soft);
     color: var(--fg);
+  }
+
+  /* Dokunmatik kaydırma çubuğu: içerikle yarışmasın. */
+  @media (max-width: 640px) {
+    ::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+    }
   }
 }
 
@@ -267,20 +296,20 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Cam yüzey: yüzen çubuklar için (geri düşüşü opak arka plan) */
+/* Cam yüzey: yalnızca yüzen çubuklar için (opak arka plana düşer) */
 @utility glass {
   background: var(--glass-bg);
   border-color: var(--glass-line);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
 }
 
 /* Yatay raf: kaydırma çubuğu gizli, snap'li */
 @utility rail {
   display: flex;
-  gap: 0.875rem;
+  gap: 0.75rem;
   overflow-x: auto;
-  scroll-snap-type: x mandatory;
+  scroll-snap-type: x proximity;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 }
@@ -298,12 +327,11 @@
   display: none;
 }
 
-/* Bölüm başlığı: küçük büyük harf etiket + başlık */
+/* Bölüm etiketi: büyük harf yok — Türkçe metinlerde okumayı zorlaştırıyor. */
 @utility eyebrow {
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.015em;
   color: var(--muted);
 }
 
@@ -311,21 +339,16 @@
 @utility gradient-veil {
   background: linear-gradient(
     to top,
-    oklch(0.12 0.02 275 / 0.92) 0%,
-    oklch(0.12 0.02 275 / 0.55) 42%,
+    oklch(0.14 0.012 70 / 0.94) 0%,
+    oklch(0.14 0.012 70 / 0.6) 46%,
     transparent 100%
   );
 }
 
-/* Vurgu gradyanı (CTA'lar, başlık altı çizgileri) */
-/* Marka yüzeyi: aynı renk ailesinin iki tonu arasında ince bir geçiş.
-   Mavi-mor "AI" degradesi yerine tek hue üzerinde derinlik verir. */
+/* Birincil eylem yüzeyi. Eski ad korunur ama artık düz renk: degrade yok. */
 @utility accent-gradient {
-  background-image: linear-gradient(
-    122deg,
-    oklch(calc(var(--accent-l) - 0.04) var(--accent-c) var(--accent-h)),
-    oklch(var(--accent-l) calc(var(--accent-c) - 0.015) calc(var(--accent-h) + 12))
-  );
+  background-color: var(--accent);
+  background-image: none;
 }
 
 /* Sheet / overlay geçişleri: yalnızca transform + opacity */
@@ -386,7 +409,7 @@
 @keyframes fade-scale-in {
   from {
     opacity: 0;
-    transform: scale(0.98);
+    transform: scale(0.985);
   }
   to {
     opacity: 1;
@@ -397,7 +420,7 @@
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -406,36 +429,36 @@
 }
 
 .overlay[data-state="open"] {
-  animation: overlay-in 180ms ease-out;
+  animation: overlay-in 160ms ease-out;
 }
 .overlay[data-state="closed"] {
-  animation: overlay-out 140ms ease-in forwards;
+  animation: overlay-out 120ms ease-in forwards;
 }
 
 .sheet-up[data-state="open"] {
-  animation: sheet-up-in 240ms var(--ease-out);
+  animation: sheet-up-in 220ms var(--ease-out);
 }
 .sheet-up[data-state="closed"] {
-  animation: sheet-up-out 180ms ease-in forwards;
+  animation: sheet-up-out 160ms ease-in forwards;
 }
 
 .sheet-side[data-state="open"] {
-  animation: sheet-side-in 240ms var(--ease-out);
+  animation: sheet-side-in 220ms var(--ease-out);
 }
 .sheet-side[data-state="closed"] {
-  animation: sheet-side-out 180ms ease-in forwards;
+  animation: sheet-side-out 160ms ease-in forwards;
 }
 
 .fade-scale[data-state="open"] {
-  animation: fade-scale-in 160ms var(--ease-out);
+  animation: fade-scale-in 140ms var(--ease-out);
 }
 .fade-scale[data-state="closed"] {
-  animation: overlay-out 120ms ease-in forwards;
+  animation: overlay-out 110ms ease-in forwards;
 }
 
 /* Sayfa içeriği girişi: tek seferlik, ucuz (transform + opacity) */
 .rise-in {
-  animation: rise-in 320ms var(--ease-out) both;
+  animation: rise-in 240ms var(--ease-out) both;
 }
 
 /* ---------------------------------------------------------------------------
@@ -446,7 +469,7 @@
   position: relative;
   overflow: hidden;
   background-color: var(--surface-2);
-  border-radius: 0.6rem;
+  border-radius: var(--r-field);
 }
 
 .skeleton::after {
@@ -455,7 +478,7 @@
   inset: 0;
   transform: translateX(-100%);
   background-image: linear-gradient(90deg, transparent, var(--surface-3), transparent);
-  animation: skeleton-sweep 1.5s var(--ease-out) infinite;
+  animation: skeleton-sweep 1.6s var(--ease-out) infinite;
 }
 
 @keyframes skeleton-sweep {
@@ -471,35 +494,28 @@
 /* Kart: fare üzerindeyken hafifçe kalkar (dokunmatikte kapalı) */
 .card-hover {
   transition:
-    transform 220ms var(--ease-out),
-    box-shadow 220ms var(--ease-out),
-    border-color 220ms var(--ease-out);
+    transform 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    border-color 180ms var(--ease-out);
 }
 
 @media (hover: hover) {
   .card-hover:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
     border-color: var(--line-strong);
   }
 }
 
-/* Başlıklarda vurguya kayan gradyan metin */
+/* Eski gradyan-metin yardımcısı: düz metne indirgendi. */
 .text-gradient {
-  background-image: linear-gradient(
-    100deg,
-    var(--fg) 12%,
-    oklch(var(--accent-l) var(--accent-c) var(--accent-h)) 82%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--fg);
 }
 
 @keyframes pop-in {
   from {
     opacity: 0;
-    transform: translateY(6px) scale(0.98);
+    transform: translateY(4px) scale(0.99);
   }
   to {
     opacity: 1;
@@ -508,27 +524,27 @@
 }
 
 .pop-in {
-  animation: pop-in 220ms var(--ease-out) both;
+  animation: pop-in 180ms var(--ease-out) both;
 }
 
 /* Liste girişi: ilk birkaç öğe sırayla belirir (kaydırmada yeniden çalışmaz) */
 .stagger > * {
-  animation: rise-in 300ms var(--ease-out) both;
+  animation: rise-in 240ms var(--ease-out) both;
 }
 .stagger > *:nth-child(2) {
-  animation-delay: 40ms;
+  animation-delay: 30ms;
 }
 .stagger > *:nth-child(3) {
-  animation-delay: 80ms;
+  animation-delay: 60ms;
 }
 .stagger > *:nth-child(4) {
-  animation-delay: 120ms;
+  animation-delay: 90ms;
 }
 .stagger > *:nth-child(5) {
-  animation-delay: 160ms;
+  animation-delay: 120ms;
 }
 .stagger > *:nth-child(n + 6) {
-  animation-delay: 200ms;
+  animation-delay: 150ms;
 }
 
 /* Odak halkası: yalnızca klavyede görünür kalır, vurgu rengini kullanır */
@@ -549,19 +565,37 @@
 
 /* Bildirim paneli: mobilde alt sheet, geniş ekranda üst çubuğa bağlı popover */
 .sheet-popover[data-state="open"] {
-  animation: sheet-up-in 240ms var(--ease-out);
+  animation: sheet-up-in 220ms var(--ease-out);
 }
 .sheet-popover[data-state="closed"] {
-  animation: sheet-up-out 180ms ease-in forwards;
+  animation: sheet-up-out 160ms ease-in forwards;
 }
 
 @media (min-width: 768px) {
   .sheet-popover[data-state="open"] {
-    animation: fade-scale-in 160ms var(--ease-out);
+    animation: fade-scale-in 140ms var(--ease-out);
   }
   .sheet-popover[data-state="closed"] {
-    animation: overlay-out 120ms ease-in forwards;
+    animation: overlay-out 110ms ease-in forwards;
   }
+}
+
+/* ---------------------------------------------------------------------------
+   Sayfa geçişi
+   --------------------------------------------------------------------------- */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.page-enter {
+  animation: page-enter 180ms var(--ease-out) both;
 }
 
 /* ---------------------------------------------------------------------------

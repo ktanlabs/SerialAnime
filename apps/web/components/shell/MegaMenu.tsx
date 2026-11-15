@@ -74,7 +74,7 @@ export function MegaMenu({ open, onOpenChange, onOpenSearch, canModerate }: Mega
       contentClassName="sheet-side safe-top safe-bottom inset-y-0 right-0 flex w-full max-w-sm flex-col bg-bg text-fg shadow-xl"
     >
       <div className="flex items-center justify-between border-b border-line py-2 pl-5 pr-2">
-        <h2 className="font-display text-lg font-bold tracking-tight">Menü</h2>
+        <h2 className="text-lg font-semibold">Menü</h2>
         <SheetClose asChild>
           <IconButton label="Menüyü kapat">
             <X className="size-5" aria-hidden="true" />
@@ -95,16 +95,16 @@ export function MegaMenu({ open, onOpenChange, onOpenSearch, canModerate }: Mega
           Anime, kullanıcı veya gönderi ara
         </button>
 
-        <ul className="mt-3 grid grid-cols-4 gap-2">
+        <ul className="mt-2 grid grid-cols-2 gap-1">
           {SHORTCUTS.map((shortcut) => (
             <li key={shortcut.href}>
               <SheetClose asChild>
                 <Link
                   href={shortcut.href}
-                  className="flex flex-col items-center gap-1.5 rounded-[var(--radius-field)] border border-line bg-surface py-3 text-center transition-colors hover:border-accent/40 hover:bg-accent-soft/40"
+                  className="flex h-11 items-center gap-2.5 rounded-[var(--radius-field)] px-2.5 text-sm font-medium text-fg transition-colors hover:bg-surface-2"
                 >
-                  <shortcut.icon className="size-5 text-accent" aria-hidden="true" />
-                  <span className="text-[0.7rem] font-semibold">{shortcut.label}</span>
+                  <shortcut.icon className="size-[1.15rem] text-accent" aria-hidden="true" />
+                  <span className="truncate">{shortcut.label}</span>
                 </Link>
               </SheetClose>
             </li>

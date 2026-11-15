@@ -41,27 +41,27 @@ export function AnimeRail({
     <section aria-label={title}>
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0">
-          {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
-          <h2 className="font-display text-xl font-bold tracking-tight sm:text-[1.4rem]">{title}</h2>
+          {eyebrow ? <p className="eyebrow mb-1">{eyebrow}</p> : null}
+          <h2 className="text-xl font-semibold sm:text-[1.35rem]">{title}</h2>
         </div>
         {action ??
           (href ? (
             <Link
               href={href}
-              className="inline-flex shrink-0 items-center gap-1 rounded-full px-1 text-sm font-semibold text-accent"
+              className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-field)] px-1 py-1 text-sm font-medium text-muted transition-colors hover:text-fg"
             >
               {actionLabel}
-              <ArrowRight className="size-4" aria-hidden="true" />
+              <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
           ) : null)}
       </div>
 
       {items.length === 0 ? (
-        <p className="mt-3 rounded-[var(--radius-card)] border border-dashed border-line bg-surface/60 p-4 text-sm text-muted">
+        <p className="mt-3 rounded-[var(--radius-card)] border border-dashed border-line p-4 text-sm text-muted">
           {emptyText}
         </p>
       ) : (
-        <ul className="rail -mx-4 mt-3 px-4 pb-1 sm:-mx-5 sm:px-5">
+        <ul className="rail -mx-4 mt-3.5 px-4 pb-1 sm:-mx-6 sm:px-6">
           {items.map((anime, index) => (
             <li key={anime.id} className="shrink-0">
               <AnimeCard anime={anime} priority={prioritizeFirst && index < 3} rank={ranked ? index + 1 : undefined} />

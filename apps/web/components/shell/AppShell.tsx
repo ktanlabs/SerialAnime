@@ -202,7 +202,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <>
       <a
         href="#icerik"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-fg"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-[var(--radius-field)] focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-fg"
       >
         İçeriğe geç
       </a>
@@ -226,7 +226,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         id="icerik"
         tabIndex={-1}
         className={cn(
-          "mx-auto w-full px-4 outline-none sm:px-5",
+          "mx-auto w-full px-4 outline-none sm:px-6",
           pathname === "/"
             ? "max-w-3xl lg:max-w-6xl"
             : isWidePage(pathname)
@@ -234,7 +234,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               : "max-w-3xl",
           chromeHidden
             ? "min-h-dvh"
-            : "min-h-dvh pt-[calc(var(--header-h)+env(safe-area-inset-top,0px))] pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px)+0.75rem)] md:pb-10",
+            : "min-h-dvh pt-[calc(var(--header-h)+env(safe-area-inset-top,0px))] pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px))] md:pb-12",
         )}
       >
         {children}

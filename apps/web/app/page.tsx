@@ -51,7 +51,7 @@ export default async function HomePage() {
   const season = currentSeason(new Date());
 
   return (
-    <div className="flex min-w-0 flex-col gap-6 overflow-x-clip py-4 sm:gap-8 sm:py-5">
+    <div className="flex min-w-0 flex-col gap-7 overflow-x-clip py-4 sm:gap-11 sm:py-6">
       <Suspense fallback={<HeroSkeleton />}>
         <HeroSection viewer={viewer} greeting={sessionUser?.username ? `Hoş geldin, ${sessionUser.username}` : null} />
       </Suspense>
@@ -77,7 +77,7 @@ export default async function HomePage() {
         <TrendingSection viewer={viewer} />
       </Suspense>
 
-      <div className="grid gap-6 xl:grid-cols-2 xl:gap-8">
+      <div className="grid gap-7 sm:gap-10 xl:grid-cols-2 xl:gap-12">
         <Suspense fallback={<RailSkeleton />}>
           <SeasonSection viewer={viewer} season={season} />
         </Suspense>
@@ -95,7 +95,7 @@ function HeroSkeleton() {
   return (
     <div className="flex flex-col gap-3" role="status" aria-busy="true">
       <span className="sr-only">Vitrin yükleniyor…</span>
-      <Skeleton className="h-[26rem] w-full rounded-[var(--radius-sheet)] sm:h-[29rem] lg:h-[32rem]" />
+      <Skeleton className="h-[21rem] w-full rounded-[var(--radius-sheet)] sm:h-[26rem] lg:h-[29rem]" />
     </div>
   );
 }
@@ -170,20 +170,23 @@ function GenreStrip() {
     <section aria-label="Türler">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <p className="eyebrow">Keşif</p>
-          <h2 className="font-display text-xl font-bold tracking-tight sm:text-[1.4rem]">Türe göre gez</h2>
+          <p className="eyebrow mb-1">Keşif</p>
+          <h2 className="text-xl font-semibold sm:text-[1.35rem]">Türe göre gez</h2>
         </div>
-        <Link href="/anime" className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-accent">
+        <Link
+          href="/anime"
+          className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-field)] px-1 py-1 text-sm font-medium text-muted transition-colors hover:text-fg"
+        >
           Tüm katalog
-          <ArrowRight className="size-4" aria-hidden="true" />
+          <ArrowRight className="size-3.5" aria-hidden="true" />
         </Link>
       </div>
-      <ul className="rail -mx-4 mt-3 px-4 pb-1 sm:-mx-5 sm:px-5">
+      <ul className="mt-3 flex flex-wrap gap-x-2 gap-y-2">
         {FEATURED_GENRES.map((genre) => (
-          <li key={genre} className="shrink-0">
+          <li key={genre}>
             <Link
               href={`/anime?tur=${encodeURIComponent(genre)}`}
-              className="flex h-10 items-center rounded-full border border-line bg-surface px-4 text-sm font-semibold text-fg shadow-sm transition-colors hover:border-accent/40 hover:bg-accent-soft hover:text-accent"
+              className="flex h-9 items-center rounded-[var(--radius-field)] border border-line px-3 text-[0.82rem] font-medium text-muted transition-colors hover:border-line-strong hover:text-fg"
             >
               {GENRE_LABELS[genre] ?? genre}
             </Link>

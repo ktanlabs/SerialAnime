@@ -28,8 +28,11 @@ function isActive(pathname: string, href: string): boolean {
 }
 
 /**
- * Alt çubuk (yalnızca mobil): yüzen cam kapsül.
- * Girişli kullanıcıda profil/ayarlar, girişsizde giriş/kayıt görünür.
+ * Alt çubuk (yalnızca mobil).
+ *
+ * Yüzen kapsül yerine ekranın altına oturan düz çubuk: içeriği kapatmaz, başparmak
+ * menzilinde kalır ve etiketler her zaman görünür — simge tahmini gerekmez.
+ * Etkin sekme renk + üstteki ince çizgiyle işaretlenir.
  */
 export function BottomNav({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname();
@@ -39,32 +42,33 @@ export function BottomNav({ signedIn }: { signedIn: boolean }) {
     <nav
       aria-label="Ana gezinme"
       data-tour="bottom-nav"
-      className="safe-bottom pointer-events-none fixed inset-x-0 bottom-0 z-40 md:hidden"
+      className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-[var(--glass-bg)] backdrop-blur-md md:hidden"
     >
-      <div className="pointer-events-auto mx-auto mb-2 w-[min(28rem,calc(100%-1rem))] px-1">
-        <ul className="glass flex items-stretch gap-0.5 rounded-full border p-1.5 shadow-float">
-          {items.map((item) => {
-            const Icon = item.icon;
-            const active = isActive(pathname, item.href);
-            return (
-              <li key={item.href} className="min-w-0 flex-1">
-                <Link
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "flex h-13 flex-col items-center justify-center gap-0.5 rounded-full text-[0.65rem] font-semibold",
-                    "transition-colors",
-                    active ? "bg-accent-soft text-accent" : "text-muted active:bg-surface-2",
-                  )}
-                >
-                  <Icon className="size-[1.35rem]" strokeWidth={active ? 2.4 : 1.9} aria-hidden="true" />
-                  <span className="truncate">{item.label}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
+      <ul className="mx-auto flex max-w-lg items-stretch">
+        {items.map((item) => {
+          const Icon = item.icon;
+          const active = isActive(pathname, item.href);
+          return (
+            <li key={item.href} className="min-w-0 flex-1">
+              <Link
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "relative flex h-16 flex-col items-center justify-center gap-1 text-[0.68rem] font-semibold",
+                  "transition-colors active:bg-surface-2",
+                  active ? "text-accent" : "text-muted",
+                )}
+              >
+                {active ? (
+                  <span className="absolute inset-x-5 top-0 h-0.5 rounded-full bg-accent" aria-hidden="true" />
+                ) : null}
+                <Icon className="size-[1.3rem]" strokeWidth={active ? 2.2 : 1.8} aria-hidden="true" />
+                <span className="max-w-full truncate px-1">{item.label}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </nav>
   );
 }

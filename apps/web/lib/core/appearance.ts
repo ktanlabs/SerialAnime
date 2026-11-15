@@ -14,6 +14,7 @@
 export const APPEARANCE_STORAGE_KEY = "serialanime-appearance";
 
 export const ACCENT_PRESETS = [
+  { id: "petrol", label: "Petrol", hue: 200 },
   { id: "ramune", label: "Ramune", hue: 232 },
   { id: "sakura", label: "Sakura", hue: 355 },
   { id: "mikan", label: "Mikan", hue: 60 },
@@ -57,14 +58,14 @@ export interface Appearance {
 }
 
 export const DEFAULT_APPEARANCE: Appearance = {
-  // Marka rengi sakura pembesi: varsayılan görünüm mor-mavi degradeye değil,
-  // mürekkep zemin + pembe vurguya dayanır.
-  accent: "sakura",
-  hue: 355,
+  // Varsayılan: sıcak kâğıt zemin + petrol vurgu. Sakura yalnızca marka ve
+  // beğeni rengi olarak kalır; arayüzün tamamını pembeye boyamaz.
+  accent: "petrol",
+  hue: 200,
   radius: "soft",
   fontSize: "normal",
   motion: "full",
-  glow: true,
+  glow: false,
 };
 
 export function accentHue(accent: AccentId, hue: number): number {
@@ -153,4 +154,4 @@ export function applyAppearance(next: Appearance): void {
  */
 export const APPEARANCE_INIT_SCRIPT = `(function(){try{var r=document.documentElement;var raw=localStorage.getItem(${JSON.stringify(
   APPEARANCE_STORAGE_KEY,
-)});var a={accent:"sakura",hue:355,radius:"soft",fontSize:"normal",motion:"full",glow:true};if(raw){var p=JSON.parse(raw);for(var k in a){if(p[k]!==undefined)a[k]=p[k]}}var hue={ramune:215,sakura:355,mikan:60,matcha:150,lavanta:292,mercan:28,altin:85,gok:250}[a.accent];if(hue===undefined)hue=Number(a.hue)||355;r.dataset.accent=a.accent;r.dataset.radius=a.radius;r.dataset.font=a.fontSize;r.dataset.motion=a.motion;r.dataset.glow=a.glow?"on":"off";r.style.setProperty("--accent-h",String(hue))}catch(e){}})();`;
+)});var a={accent:"petrol",hue:200,radius:"soft",fontSize:"normal",motion:"full",glow:false};if(raw){var p=JSON.parse(raw);for(var k in a){if(p[k]!==undefined)a[k]=p[k]}}var hue={petrol:200,ramune:215,sakura:355,mikan:60,matcha:150,lavanta:292,mercan:28,altin:85,gok:250}[a.accent];if(hue===undefined)hue=Number(a.hue)||200;r.dataset.accent=a.accent;r.dataset.radius=a.radius;r.dataset.font=a.fontSize;r.dataset.motion=a.motion;r.dataset.glow=a.glow?"on":"off";r.style.setProperty("--accent-h",String(hue))}catch(e){}})();`;

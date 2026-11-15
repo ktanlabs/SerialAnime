@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/core/cn";
 
 /**
@@ -94,20 +94,36 @@ export function SwMark({ className, title }: { className?: string; title?: strin
  * dosya yoksa ya da okunamazsa yerleşik SVG monogramına düşer.
  */
 export function BrandMark({ className, title }: { className?: string; title?: string }) {
-  const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const imageRef = useRef<HTMLImageElement>(null);
 
-  if (failed) return <SwMark className={className} title={title} />;
+  // Yerleşik monogram her zaman temeldir; yüklenen logo onun üzerine biner.
+  // Böylece dosya yoksa/bozuksa kırık görsel simgesi görünmez (hidrasyondan önce
+  // hata verse bile): monogram yerinde kalır.
+  useEffect(() => {
+    const image = imageRef.current;
+    if (!image) return;
+    if (image.complete) setLoaded(image.naturalWidth > 0);
+  }, []);
 
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- statik marka dosyası, boyut sınıfla sabit
-    <img
-      src="/brand/logo.png"
-      alt={title ?? ""}
-      aria-hidden={title ? undefined : true}
-      draggable={false}
-      onError={() => setFailed(true)}
-      className={cn("shrink-0 rounded-[26%] object-contain", className)}
-    />
+    <span className={cn("relative inline-grid shrink-0 place-items-center", className)}>
+      {loaded ? null : <SwMark className="size-full" title={title} />}
+      {/* eslint-disable-next-line @next/next/no-img-element -- statik marka dosyası, boyut sınıfla sabit */}
+      <img
+        ref={imageRef}
+        src="/brand/logo.png"
+        alt={title ?? ""}
+        aria-hidden={title ? undefined : true}
+        draggable={false}
+        onLoad={() => setLoaded(true)}
+        onError={() => setLoaded(false)}
+        className={cn(
+          "absolute inset-0 size-full rounded-[26%] object-contain transition-opacity duration-150",
+          loaded ? "opacity-100" : "opacity-0",
+        )}
+      />
+    </span>
   );
 }
 

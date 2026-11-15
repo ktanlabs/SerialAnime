@@ -17,7 +17,7 @@ interface AnimeCardProps {
 
 /**
  * 2:3 kapak kartı. Kapak yüklenene kadar AniList'in ana rengi görünür (yer tutucu).
- * Masaüstünde fareyle üzerine gelince hafifçe kalkar; mobilde dokunuşta küçülür (yalnızca transform).
+ * Çerçeve yerine yalnızca köşe ve renk: başlık kapağın önüne geçer, süs geride kalır.
  */
 export function AnimeCard({ anime, priority = false, fluid = false, rank }: AnimeCardProps) {
   const meta = [labelOf(FORMAT_LABELS, anime.format), anime.seasonYear].filter(Boolean).join(" · ");
@@ -29,7 +29,7 @@ export function AnimeCard({ anime, priority = false, fluid = false, rank }: Anim
       className={cn("group flex flex-col gap-2", fluid ? "w-full" : "w-[8.5rem] shrink-0 sm:w-36")}
     >
       <div
-        className="relative aspect-[2/3] overflow-hidden rounded-[var(--radius-card)] bg-surface-2 shadow-sm ring-1 ring-line transition-transform duration-200 will-change-transform group-hover:-translate-y-1 group-hover:shadow-card group-active:scale-[0.98]"
+        className="relative aspect-[2/3] overflow-hidden rounded-[var(--radius-card)] bg-surface-2 shadow-sm transition-[transform,box-shadow] duration-200 will-change-transform group-hover:-translate-y-0.5 group-hover:shadow-md group-active:translate-y-0"
         style={anime.coverColor ? { backgroundColor: anime.coverColor } : undefined}
       >
         {anime.coverUrl ? (
@@ -40,11 +40,11 @@ export function AnimeCard({ anime, priority = false, fluid = false, rank }: Anim
             sizes="(min-width: 640px) 144px, 136px"
             priority={priority}
             unoptimized
-            className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+            className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
           />
         ) : null}
         {score ? (
-          <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-[0.7rem] font-bold text-white backdrop-blur-sm">
+          <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5 text-[0.68rem] font-semibold text-white backdrop-blur-sm">
             <Star className="size-3 fill-current text-mikan" aria-hidden="true" />
             {score}
           </span>
@@ -52,8 +52,8 @@ export function AnimeCard({ anime, priority = false, fluid = false, rank }: Anim
         {rank ? (
           <span
             className={cn(
-              "absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-full text-[0.7rem] font-black tabular-nums backdrop-blur-sm",
-              rank <= 3 ? "bg-accent text-accent-fg shadow-sm" : "bg-black/65 text-white",
+              "absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-md text-[0.7rem] font-bold tabular-nums backdrop-blur-sm",
+              rank <= 3 ? "bg-accent text-accent-fg" : "bg-black/70 text-white",
             )}
             aria-label={`${rank}. sırada`}
           >
@@ -62,8 +62,8 @@ export function AnimeCard({ anime, priority = false, fluid = false, rank }: Anim
         ) : null}
       </div>
       <div className="min-w-0">
-        <p className="line-clamp-2 text-[0.82rem] font-semibold leading-snug sm:text-sm">{anime.title}</p>
-        {meta ? <p className="mt-0.5 text-xs text-muted">{meta}</p> : null}
+        <p className="line-clamp-2 text-[0.82rem] font-medium leading-snug sm:text-[0.88rem]">{anime.title}</p>
+        {meta ? <p className="mt-1 text-xs text-muted">{meta}</p> : null}
       </div>
     </Link>
   );
