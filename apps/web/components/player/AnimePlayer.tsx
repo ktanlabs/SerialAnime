@@ -7,6 +7,7 @@ import { requestQuestCheck } from "@/lib/core/quest-events";
 import {
   Captions,
   Check,
+  FastForward,
   Gauge,
   Loader2,
   Maximize,
@@ -721,6 +722,16 @@ export function AnimePlayer({
   const [seekFlash, setSeekFlash] = useState<{ dir: -1 | 1; id: number } | null>(null);
   const tapRef = useRef(0);
 
+  /**
+   * Basılı tut → geçici hızlı oynatma.
+   * Parmak ekranda kalınca oynatma hızı en az 2×'e çıkar; parmak kalkınca seçili hıza döner.
+   * Kısa dokunuşlar (kontrol aç/kapat, çift dokunuşla sarma) etkilenmez.
+   */
+  const [holdRate, setHoldRate] = useState(false);
+  const holdTimerRef = useRef<number | null>(null);
+  const holdActiveRef = useRef(false);
+  const suppressTapRef = useRef(false);
+
   const flashSeek = useCallback((dir: -1 | 1) => {
     const id = Date.now();
     setSeekFlash({ dir, id });
@@ -789,8 +800,45 @@ export function AnimePlayer({
    * Dokunma yüzeyi: tek dokunuş yalnızca kontrolleri açar/kapatır (videoyu durdurmaz),
    * aynı yarıya çift dokunuş ileri/geri sarar.
    */
+  const startHold = useCallback(() => {
+    if (phase !== "ready" || !started || menu !== null) return;
+    const video = videoRef.current;
+    if (!video || video.paused) return;
+    if (holdTimerRef.current !== null) window.clearTimeout(holdTimerRef.current);
+    holdTimerRef.current = window.setTimeout(() => {
+      holdActiveRef.current = true;
+      suppressTapRef.current = true;
+      video.playbackRate = Math.max(2, prefs.rate);
+      setHoldRate(true);
+    }, 320);
+  }, [menu, phase, prefs.rate, started]);
+
+  const endHold = useCallback(() => {
+    if (holdTimerRef.current !== null) {
+      window.clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+    if (!holdActiveRef.current) return;
+    holdActiveRef.current = false;
+    if (videoRef.current) videoRef.current.playbackRate = prefs.rate;
+    setHoldRate(false);
+    // Sarma sayacı temizlenir: basılı tutma çift dokunuş sayılmaz.
+    tapRef.current = 0;
+  }, [prefs.rate]);
+
+  useEffect(
+    () => () => {
+      if (holdTimerRef.current !== null) window.clearTimeout(holdTimerRef.current);
+    },
+    [],
+  );
+
   const handleSurfaceTap = useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
+      if (suppressTapRef.current) {
+        suppressTapRef.current = false;
+        return;
+      }
       if (phase !== "ready" || !started) return;
       // Düğme, bağlantı ve menülere dokunuşlar kendi işini görür.
       const target = event.target as HTMLElement | null;
@@ -1007,10 +1055,16 @@ export function AnimePlayer({
       tabIndex={0}
       onKeyDown={handleKeyDown}
       onPointerMove={handleHover}
-      onPointerUp={handleSurfaceTap}
+      onPointerUp={(event) => {
+        endHold();
+        handleSurfaceTap(event);
+      }}
       onPointerDown={() => {
         visibleAtTapRef.current = controlsVisible;
+        startHold();
       }}
+      onPointerLeave={endHold}
+      onPointerCancel={endHold}
       onPointerEnter={handleHover}
       onFocus={showControls}
       aria-label={`${title} ${episodeNumber}. bölüm oynatıcısı`}
@@ -1062,6 +1116,14 @@ export function AnimePlayer({
           />
         ))}
       </video>
+
+      {/* Basılı tutma: geçici hız göstergesi */}
+      {holdRate ? (
+        <div className="pointer-events-none absolute left-1/2 top-3 z-30 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">
+          <FastForward className="mr-1 inline size-3.5 align-[-2px]" aria-hidden="true" />
+          {Math.max(2, prefs.rate)}× hız
+        </div>
+      ) : null}
 
       {/* Çift dokunuş geri bildirimi */}
       {seekFlash ? (

@@ -149,7 +149,7 @@ export function QuestList() {
       ) : null}
 
       {/* Tür süzgeci */}
-      <div role="tablist" aria-label="Görev türü" className="rail -mx-4 gap-2 px-4 sm:-mx-5 sm:px-5">
+      <div role="tablist" aria-label="Görev türü" className="rail -mx-3 gap-2 px-3 sm:-mx-5 sm:px-5">
         {FILTERS.map((item) => {
           const count = item.id === "all" ? quests.length : quests.filter((quest) => quest.kind === item.id).length;
           if (count === 0) return null;

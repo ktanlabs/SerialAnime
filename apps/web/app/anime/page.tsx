@@ -150,7 +150,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
       />
 
       {/* Tür şeridi: en sık kullanılan süzgeç, tek dokunuş. */}
-      <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+      <div className="no-scrollbar -mx-3 flex gap-1.5 overflow-x-auto px-3 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
         <Link
           href={`/anime${browseQueryString({ ...filters, genre: null }, 1)}`}
           aria-current={!filters.genre ? "page" : undefined}
@@ -208,7 +208,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
 
       {/* Mobil: sıralama şeridi + katlanır süzgeç paneli. */}
       <div className="flex flex-col gap-2 lg:hidden">
-        <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4">
+        <div className="no-scrollbar -mx-3 flex gap-1.5 overflow-x-auto px-3">
           {BROWSE_SORTS.map((sort) => (
             <Link
               key={sort}

@@ -10,7 +10,7 @@ import { DailyQuestCard } from "@/components/home/DailyQuestCard";
 import { HomeHero } from "@/components/home/HomeHero";
 import { TrendingBoard } from "@/components/home/TrendingBoard";
 import { RailSkeleton, Skeleton } from "@/components/ui/skeleton";
-import { Page, Section } from "@/components/ui/kit";
+import { Page, Section, SectionRule } from "@/components/ui/kit";
 import { listNewest, listSeason, listSpotlight, listTrending } from "@/lib/catalog/catalog";
 import { getSessionUser, getViewer } from "@/lib/auth/viewer";
 import { listTimeline } from "@/lib/community/posts";
@@ -67,9 +67,13 @@ export default async function HomePage() {
         <StartHere />
       )}
 
+      <SectionRule tone="accent" />
+
       <Suspense fallback={<RailSkeleton count={6} />}>
         <TrendingSection viewer={viewer} />
       </Suspense>
+
+      <SectionRule tone="mikan" />
 
       <div className="grid gap-10 xl:grid-cols-2 xl:gap-12">
         <Suspense fallback={<RailSkeleton />}>
@@ -80,9 +84,13 @@ export default async function HomePage() {
         </Suspense>
       </div>
 
+      <SectionRule tone="success" />
+
       <Suspense fallback={<RailSkeleton count={3} />}>
         <CommunitySection viewerId={sessionUser?.id ?? null} />
       </Suspense>
+
+      <SectionRule tone="sakura" />
 
       <GenreStrip />
     </Page>
@@ -143,6 +151,7 @@ async function SeasonSection({ viewer, season }: { viewer: ContentViewer | null;
     <AnimeRail
       eyebrow={`${SEASON_LABELS[season.season] ?? ""} ${season.year}`}
       title="Bu sezon"
+      tone="success"
       items={items}
       emptyText="Bu sezonun animeleri henüz eklenmedi."
       href={`/anime?sezon=${season.season}&yil=${season.year}`}
@@ -157,6 +166,7 @@ async function NewestSection({ viewer }: { viewer: ContentViewer | null }) {
     <AnimeRail
       eyebrow="Taze"
       title="Yeni eklenenler"
+      tone="mikan"
       items={items}
       emptyText="Kataloğa henüz yeni kayıt eklenmedi."
       href="/anime?sirala=yeni"
@@ -204,6 +214,7 @@ function StartHere() {
     <Section
       eyebrow="Yeni misin?"
       title="Üç adımda başla"
+      tone="accent"
       action={
         <Link
           href="/kayit"
@@ -240,6 +251,7 @@ function GenreStrip() {
     <Section
       eyebrow="Keşif"
       title="Türe göre gez"
+      tone="sakura"
       reveal
       action={
         <Link

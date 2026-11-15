@@ -483,7 +483,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
 
       {/* Kategori rafı */}
       <div className="flex flex-col gap-2">
-        <div className="rail -mx-4 gap-2 px-4 sm:-mx-5 sm:px-5" aria-label="Kategoriler">
+        <div className="rail -mx-3 gap-2 px-3 sm:-mx-5 sm:px-5" aria-label="Kategoriler">
           <button
             type="button"
             onClick={() => setKindFilter("all")}

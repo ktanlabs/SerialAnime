@@ -20,6 +20,8 @@ interface AnimeRailProps {
   prioritizeFirst?: boolean;
   /** Sıra rozeti göster (trend listeleri). */
   ranked?: boolean;
+  /** Bölüm kimlik rengi (ana sayfada blokları ayırt eder). */
+  tone?: "accent" | "success" | "mikan" | "sakura";
 }
 
 /**
@@ -36,12 +38,20 @@ export function AnimeRail({
   action,
   prioritizeFirst = false,
   ranked = false,
+  tone,
 }: AnimeRailProps) {
   return (
     <section aria-label={title}>
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0">
-          {eyebrow ? <p className="eyebrow mb-1">{eyebrow}</p> : null}
+          {eyebrow ? (
+            <p className="eyebrow mb-1 flex items-center gap-1.5">
+              {tone ? (
+                <span className="size-1.5 rounded-full" style={{ backgroundColor: `var(--${tone})` }} aria-hidden="true" />
+              ) : null}
+              {eyebrow}
+            </p>
+          ) : null}
           <h2 className="text-base font-semibold sm:text-[1.05rem]">{title}</h2>
         </div>
         {action ??
@@ -61,7 +71,7 @@ export function AnimeRail({
           {emptyText}
         </p>
       ) : (
-        <ul className="rail -mx-4 mt-3.5 px-4 pb-1 sm:-mx-6 sm:px-6">
+        <ul className="rail -mx-3 mt-3.5 px-3 pb-1 sm:-mx-6 sm:px-6">
           {items.map((anime, index) => (
             <li key={anime.id} className="shrink-0">
               <AnimeCard anime={anime} priority={prioritizeFirst && index < 3} rank={ranked ? index + 1 : undefined} />

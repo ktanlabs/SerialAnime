@@ -64,6 +64,9 @@ export function PageHeader({ title, eyebrow, description, actions, className }: 
   );
 }
 
+/** Bölüm kimlik renkleri: her blok kendi rengiyle işaretlenir, tema değişmez. */
+type SectionTone = "accent" | "success" | "mikan" | "sakura";
+
 interface SectionProps {
   title?: string;
   eyebrow?: string;
@@ -73,10 +76,12 @@ interface SectionProps {
   id?: string;
   /** Kaydırınca yumuşak açılış (ana içerik blokları için). */
   reveal?: boolean;
+  /** Bölümün kimlik rengi: etikette nokta, üstte ince renkli çizgi. */
+  tone?: SectionTone;
 }
 
 /** Başlık + içerik: sayfa içindeki her blok bu ritmi kullanır. */
-export function Section({ title, eyebrow, action, children, className, id, reveal = false }: SectionProps) {
+export function Section({ title, eyebrow, action, children, className, id, reveal = false, tone }: SectionProps) {
   return (
     <section
       id={id}
@@ -86,7 +91,18 @@ export function Section({ title, eyebrow, action, children, className, id, revea
       {title || action ? (
         <div className="flex items-end justify-between gap-3">
           <div className="min-w-0">
-            {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
+            {eyebrow ? (
+              <p className="eyebrow flex items-center gap-1.5">
+                {tone ? (
+                  <span
+                    className="size-1.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: `var(--${tone})` }}
+                    aria-hidden="true"
+                  />
+                ) : null}
+                {eyebrow}
+              </p>
+            ) : null}
             {title ? (
               <h2 className="mt-0.5 text-[1.05rem] font-semibold tracking-[-0.02em] sm:text-lg">{title}</h2>
             ) : null}
@@ -96,6 +112,20 @@ export function Section({ title, eyebrow, action, children, className, id, revea
       ) : null}
       {children}
     </section>
+  );
+}
+
+/** Bölümler arası ince renkli ayraç: blokların nerede başladığını renkle belli eder. */
+export function SectionRule({ tone = "accent" }: { tone?: SectionTone }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="h-px w-full"
+      style={{
+        backgroundImage: `linear-gradient(to right, var(--${tone}) 0%, var(--line) 42%, transparent 100%)`,
+        opacity: 0.55,
+      }}
+    />
   );
 }
 
@@ -178,13 +208,13 @@ export function SectionHeader({ title, eyebrow, action, className }: SectionHead
 }
 
 type ButtonVariant = "primary" | "secondary" | "ghost";
-/* Düz renkler: degrade yok. Birincil eylem tek bir yerde parlar. */
+/* Renk ve ölçü daisyUI temasından gelir (bg-base / primary / radius-field). */
 const BUTTON_STYLES: Record<ButtonVariant, string> = {
-  primary: "bg-accent text-accent-fg hover:bg-accent-hover",
-  secondary: "border border-line-strong bg-surface text-fg hover:bg-surface-2",
-  ghost: "text-accent hover:bg-accent-soft",
+  primary: "btn-primary",
+  secondary: "btn-outline",
+  ghost: "btn-ghost",
 };
-const BUTTON_SIZES = { sm: "h-8 px-3 text-[0.82rem]", md: "h-10 px-4 text-sm", lg: "h-11 px-5 text-sm" } as const;
+const BUTTON_SIZES = { sm: "btn-sm", md: "btn", lg: "btn-lg" } as const;
 
 interface ButtonLinkProps {
   href: string;
@@ -199,12 +229,7 @@ export function ButtonLink({ href, children, variant = "primary", size = "md", c
   return (
     <Link
       href={href}
-      className={cn(
-        "press inline-flex items-center justify-center gap-2 rounded-[var(--radius-field)] font-semibold",
-        BUTTON_STYLES[variant],
-        BUTTON_SIZES[size],
-        className,
-      )}
+      className={cn("btn font-semibold", BUTTON_STYLES[variant], BUTTON_SIZES[size], className)}
     >
       {Icon ? <Icon className="size-4" aria-hidden="true" /> : null}
       {children}
@@ -278,11 +303,11 @@ export function Badge({ children, tone = "neutral", className }: BadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-[0.375rem] px-2 py-0.5 text-[0.7rem] font-medium",
-        tone === "neutral" && "bg-surface-2 text-muted",
-        tone === "accent" && "bg-accent-soft text-accent",
-        tone === "success" && "bg-success/15 text-success",
-        tone === "danger" && "bg-danger/15 text-danger",
+        "badge badge-sm h-auto gap-1 py-0.5 text-[0.7rem] font-medium",
+        tone === "neutral" && "badge-ghost text-muted",
+        tone === "accent" && "badge-primary",
+        tone === "success" && "badge-success",
+        tone === "danger" && "badge-error",
         className,
       )}
     >
@@ -347,7 +372,7 @@ interface TabsNavProps {
  */
 export function TabsNav({ items, label }: TabsNavProps) {
   return (
-    <nav aria-label={label} className="rail -mx-4 gap-0 border-b border-line px-4 sm:-mx-5 sm:px-5">
+    <nav aria-label={label} className="rail -mx-3 gap-0 border-b border-line px-3 sm:-mx-5 sm:px-5">
       {items.map((item) => (
         <Link
           key={item.href}

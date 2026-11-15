@@ -4,6 +4,119 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, [data-theme="amoled"], [data-theme="amoled"] *));
 
 /* ==========================================================================
+   Tema katmanı: daisyUI
+   --------------------------------------------------------------------------
+   Renkler tek kaynaktan (aşağıdaki :root tokenları) beslenir; kütüphane tema
+   motorunu ve bileşen sınıflarını (btn, badge, input, card, tabs) sağlar.
+   `base: false` — kütüphanenin global sıfırlamaları projeyle çakışmasın.
+   ========================================================================== */
+@plugin "daisyui" {
+  themes: false;
+  logs: false;
+  base: false;
+}
+
+@plugin "daisyui/theme" {
+  name: "light";
+  default: true;
+  color-scheme: light;
+  --color-base-100: var(--surface);
+  --color-base-200: var(--surface-2);
+  --color-base-300: var(--surface-3);
+  --color-base-content: var(--fg);
+  --color-primary: var(--accent);
+  --color-primary-content: var(--accent-fg);
+  --color-secondary: var(--sakura);
+  --color-secondary-content: oklch(0.99 0 0);
+  --color-accent: var(--mikan);
+  --color-accent-content: oklch(0.2 0.02 60);
+  --color-neutral: var(--fg);
+  --color-neutral-content: var(--bg);
+  --color-info: var(--accent);
+  --color-info-content: var(--accent-fg);
+  --color-success: var(--success);
+  --color-success-content: oklch(0.99 0 0);
+  --color-warning: var(--mikan);
+  --color-warning-content: oklch(0.2 0.02 60);
+  --color-error: var(--danger);
+  --color-error-content: oklch(0.99 0 0);
+  --radius-selector: var(--r-field);
+  --radius-field: var(--r-field);
+  --radius-box: var(--r-card);
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "dark";
+  color-scheme: dark;
+  --color-base-100: var(--surface);
+  --color-base-200: var(--surface-2);
+  --color-base-300: var(--surface-3);
+  --color-base-content: var(--fg);
+  --color-primary: var(--accent);
+  --color-primary-content: oklch(0.16 0.01 260);
+  --color-secondary: var(--sakura);
+  --color-secondary-content: oklch(0.99 0 0);
+  --color-accent: var(--mikan);
+  --color-accent-content: oklch(0.2 0.02 60);
+  --color-neutral: var(--surface-2);
+  --color-neutral-content: var(--fg);
+  --color-info: var(--accent);
+  --color-info-content: oklch(0.16 0.01 260);
+  --color-success: var(--success);
+  --color-success-content: oklch(0.16 0.01 260);
+  --color-warning: var(--mikan);
+  --color-warning-content: oklch(0.2 0.02 60);
+  --color-error: var(--danger);
+  --color-error-content: oklch(0.99 0 0);
+  --radius-selector: var(--r-field);
+  --radius-field: var(--r-field);
+  --radius-box: var(--r-card);
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "amoled";
+  color-scheme: dark;
+  --color-base-100: var(--surface);
+  --color-base-200: var(--surface-2);
+  --color-base-300: var(--surface-3);
+  --color-base-content: var(--fg);
+  --color-primary: var(--accent);
+  --color-primary-content: oklch(0.1 0.01 260);
+  --color-secondary: var(--sakura);
+  --color-secondary-content: oklch(0.99 0 0);
+  --color-accent: var(--mikan);
+  --color-accent-content: oklch(0.2 0.02 60);
+  --color-neutral: var(--surface-2);
+  --color-neutral-content: var(--fg);
+  --color-info: var(--accent);
+  --color-info-content: oklch(0.1 0.01 260);
+  --color-success: var(--success);
+  --color-success-content: oklch(0.1 0.01 260);
+  --color-warning: var(--mikan);
+  --color-warning-content: oklch(0.2 0.02 60);
+  --color-error: var(--danger);
+  --color-error-content: oklch(0.99 0 0);
+  --radius-selector: var(--r-field);
+  --radius-field: var(--r-field);
+  --radius-box: var(--r-card);
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* ==========================================================================
    SerialAnime tasarım sistemi — "nötr" (v2)
    --------------------------------------------------------------------------
    Yön: modern, minimal ürün arayüzü. Süs yok; hiyerarşi boşluk, tipografi ve
@@ -280,6 +393,13 @@
       width: 0;
       height: 0;
     }
+  }
+}
+
+/* Mobilde üst çubuk iki satır (marka + arama alanı): yükseklik ortak değişkenden gelir. */
+@media (max-width: 1023px) {
+  :root {
+    --header-h: 6.5rem;
   }
 }
 

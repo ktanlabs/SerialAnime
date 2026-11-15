@@ -17,6 +17,7 @@
     "@serialanime/db": "workspace:*",
     "@serialanime/shared": "workspace:*",
     "better-auth": "^1.3.0",
+    "daisyui": "^5.8.1",
     "hls.js": "^1.7.4",
     "lucide-react": "^0.400.0",
     "next": "^16.0.0",
