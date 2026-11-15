@@ -8,7 +8,6 @@ import { ContinueWatchingRail } from "@/components/anime/ContinueWatchingRail";
 import { CommunityHighlights } from "@/components/community/CommunityHighlights";
 import { DailyQuestCard } from "@/components/home/DailyQuestCard";
 import { HomeHero } from "@/components/home/HomeHero";
-import { QuickLinks } from "@/components/home/QuickLinks";
 import { TrendingBoard } from "@/components/home/TrendingBoard";
 import { RailSkeleton, Skeleton } from "@/components/ui/skeleton";
 import { listNewest, listSeason, listSpotlight, listTrending } from "@/lib/catalog/catalog";
@@ -51,15 +50,13 @@ export default async function HomePage() {
   const season = currentSeason(new Date());
 
   return (
-    <div className="flex min-w-0 flex-col gap-7 overflow-x-clip py-4 sm:gap-11 sm:py-6">
+    <div className="flex min-w-0 flex-col gap-8 overflow-x-clip py-4 sm:gap-10 sm:py-6">
       <Suspense fallback={<HeroSkeleton />}>
         <HeroSection viewer={viewer} greeting={sessionUser?.username ? `Hoş geldin, ${sessionUser.username}` : null} />
       </Suspense>
 
-      <QuickLinks />
-
       {sessionUser ? (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
           <Suspense fallback={<RailSkeleton />}>
             <ContinueWatchingSection viewer={viewer} userId={sessionUser.id} />
           </Suspense>
@@ -69,15 +66,11 @@ export default async function HomePage() {
         </div>
       ) : null}
 
-      <Suspense fallback={<RailSkeleton count={3} />}>
-        <CommunitySection viewerId={sessionUser?.id ?? null} />
-      </Suspense>
-
       <Suspense fallback={<RailSkeleton count={6} />}>
         <TrendingSection viewer={viewer} />
       </Suspense>
 
-      <div className="grid gap-7 sm:gap-10 xl:grid-cols-2 xl:gap-12">
+      <div className="grid gap-8 xl:grid-cols-2 xl:gap-10">
         <Suspense fallback={<RailSkeleton />}>
           <SeasonSection viewer={viewer} season={season} />
         </Suspense>
@@ -86,6 +79,10 @@ export default async function HomePage() {
         </Suspense>
       </div>
 
+      <Suspense fallback={<RailSkeleton count={3} />}>
+        <CommunitySection viewerId={sessionUser?.id ?? null} />
+      </Suspense>
+
       <GenreStrip />
     </div>
   );
@@ -93,9 +90,17 @@ export default async function HomePage() {
 
 function HeroSkeleton() {
   return (
-    <div className="flex flex-col gap-3" role="status" aria-busy="true">
+    <div className="grid gap-3 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]" role="status" aria-busy="true">
       <span className="sr-only">Vitrin yükleniyor…</span>
-      <Skeleton className="h-[21rem] w-full rounded-[var(--radius-sheet)] sm:h-[26rem] lg:h-[29rem]" />
+      <div className="overflow-hidden rounded-[var(--radius-sheet)] border border-line bg-surface">
+        <Skeleton className="aspect-[16/9] w-full rounded-none sm:aspect-[2.2/1]" />
+        <div className="flex flex-col gap-2 p-4 sm:p-5">
+          <Skeleton className="h-6 w-3/4" />
+          <Skeleton className="h-3 w-1/2" />
+          <Skeleton className="h-3 w-full" />
+        </div>
+      </div>
+      <Skeleton className="hidden h-full w-full rounded-[var(--radius-sheet)] lg:block" />
     </div>
   );
 }
@@ -181,14 +186,15 @@ function GenreStrip() {
           <ArrowRight className="size-3.5" aria-hidden="true" />
         </Link>
       </div>
-      <ul className="mt-3 flex flex-wrap gap-x-2 gap-y-2">
+      <ul className="mt-3 grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
         {FEATURED_GENRES.map((genre) => (
           <li key={genre}>
             <Link
               href={`/anime?tur=${encodeURIComponent(genre)}`}
-              className="flex h-9 items-center rounded-[var(--radius-field)] border border-line px-3 text-[0.82rem] font-medium text-muted transition-colors hover:border-line-strong hover:text-fg"
+              className="flex h-11 items-center justify-between gap-2 bg-surface px-4 text-sm font-medium text-fg transition-colors hover:bg-surface-2"
             >
               {GENRE_LABELS[genre] ?? genre}
+              <ArrowRight className="size-3.5 text-muted" aria-hidden="true" />
             </Link>
           </li>
         ))}

@@ -11,7 +11,7 @@ export function CommunityHighlights({ posts }: { posts: PostDto[] }) {
       <div className="flex items-end justify-between gap-3">
         <div>
           <p className="eyebrow mb-1">Topluluk</p>
-          <h2 className="text-xl font-semibold sm:text-[1.35rem]">Topluluktan</h2>
+          <h2 className="text-base font-semibold sm:text-[1.05rem]">Topluluktan</h2>
         </div>
         <Link
           href="/topluluk"

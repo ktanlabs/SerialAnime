@@ -42,7 +42,7 @@ export function AnimeRail({
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0">
           {eyebrow ? <p className="eyebrow mb-1">{eyebrow}</p> : null}
-          <h2 className="text-xl font-semibold sm:text-[1.35rem]">{title}</h2>
+          <h2 className="text-base font-semibold sm:text-[1.05rem]">{title}</h2>
         </div>
         {action ??
           (href ? (

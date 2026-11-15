@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bebas_Neue, Caveat, Figtree, Fraunces } from "next/font/google";
+import { Bebas_Neue, Caveat, Geist } from "next/font/google";
 import { AppShell } from "@/components/shell/AppShell";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { IS_PRODUCTION_DEPLOY, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/core/site";
@@ -9,17 +9,11 @@ import { RouteProgress } from "@/components/shell/RouteProgress";
 import "./globals.css";
 
 // Türkçe karakterler (ğ ş ı İ ç ö ü) için latin-ext alt kümesi şart.
-// Başlıklar serif: sıcak kâğıt zeminle birlikte siteye editoryal bir duruş verir,
-// geometrik sans başlıkların "şablon" hissini kırar.
-const display = Fraunces({
+// Tek aile: başlık ve gövde aynı neo-grotesk yazı tipini paylaşır; hiyerarşi
+// boyut, ağırlık ve boşlukla kurulur.
+const sans = Geist({
   subsets: ["latin", "latin-ext"],
-  variable: "--font-fraunces",
-  display: "swap",
-});
-
-const sans = Figtree({
-  subsets: ["latin", "latin-ext"],
-  variable: "--font-figtree",
+  variable: "--font-geist",
   display: "swap",
 });
 
@@ -58,8 +52,8 @@ export const viewport: Viewport = {
   // NOT: maximumScale / userScalable KASITLI olarak yok — pinch-zoom erişilebilirlik için açık kalır.
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f5f1" },
-    { media: "(prefers-color-scheme: dark)", color: "#22201d" },
+    { media: "(prefers-color-scheme: light)", color: "#fbfbfb" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0b0c" },
   ],
 };
 
@@ -70,7 +64,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {/* Tema özniteliğini next-themes ilk boyamadan önce yazar; görünüm tercihleri de aynı anda uygulanır. */}
         <script dangerouslySetInnerHTML={{ __html: APPEARANCE_INIT_SCRIPT }} />
       </head>
-      <body className={`${display.variable} ${sans.variable} ${bebas.variable} ${caveat.variable} font-sans antialiased`}>
+      <body className={`${sans.variable} ${bebas.variable} ${caveat.variable} font-sans antialiased`}>
         <ThemeProvider>
           <RouteProgress />
           <AppShell>{children}</AppShell>

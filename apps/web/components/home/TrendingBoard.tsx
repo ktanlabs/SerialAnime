@@ -31,7 +31,7 @@ export function TrendingBoard({ items }: { items: AnimeCardData[] }) {
             <TrendingUp className="size-3.5 text-accent" aria-hidden="true" />
             Bu hafta
           </p>
-          <h2 className="text-xl font-semibold sm:text-[1.35rem]">Trend panosu</h2>
+          <h2 className="text-base font-semibold sm:text-[1.05rem]">Trend panosu</h2>
         </div>
         <Link
           href="/anime?sirala=skor"

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { BottomNav } from "@/components/shell/BottomNav";
+import { SideNav } from "@/components/shell/SideNav";
 import { MegaMenu } from "@/components/shell/MegaMenu";
 import { NotificationSheet } from "@/components/shell/NotificationSheet";
 import { SearchOverlay } from "@/components/shell/SearchOverlay";
@@ -211,34 +212,44 @@ export function AppShell({ children }: { children: ReactNode }) {
       <AnnouncementPopup />
 
       {chromeHidden ? null : (
-        <TopNav
-          hidden={navHidden}
-          unreadNotifications={unreadNotifications}
-          unreadMessages={unreadMessages}
-          user={session?.user ?? null}
-          onOpenSearch={() => setSearchOpen(true)}
-          onOpenNotifications={() => setNotificationsOpen(true)}
-          onOpenMenu={() => setMenuOpen(true)}
-        />
+        <>
+          <SideNav
+            user={session?.user ?? null}
+            unreadNotifications={unreadNotifications}
+            unreadMessages={unreadMessages}
+            onOpenMenu={() => setMenuOpen(true)}
+          />
+          <TopNav
+            hidden={navHidden}
+            unreadNotifications={unreadNotifications}
+            unreadMessages={unreadMessages}
+            user={session?.user ?? null}
+            onOpenSearch={() => setSearchOpen(true)}
+            onOpenNotifications={() => setNotificationsOpen(true)}
+            onOpenMenu={() => setMenuOpen(true)}
+          />
+        </>
       )}
 
-            <main
-        id="icerik"
-        tabIndex={-1}
-        className={cn(
-          "mx-auto w-full px-4 outline-none sm:px-6",
-          pathname === "/"
-            ? "max-w-3xl lg:max-w-6xl"
-            : isWidePage(pathname)
-              ? "max-w-3xl lg:max-w-5xl"
-              : "max-w-3xl",
-          chromeHidden
-            ? "min-h-dvh"
-            : "min-h-dvh pt-[calc(var(--header-h)+env(safe-area-inset-top,0px))] pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px))] md:pb-12",
-        )}
-      >
-        {children}
-      </main>
+      <div className={cn("w-full", !chromeHidden && "lg:pl-60")}>
+        <main
+          id="icerik"
+          tabIndex={-1}
+          className={cn(
+            "mx-auto w-full px-4 outline-none sm:px-6 lg:px-8",
+            pathname === "/"
+              ? "max-w-3xl lg:max-w-6xl"
+              : isWidePage(pathname)
+                ? "max-w-3xl lg:max-w-5xl"
+                : "max-w-3xl",
+            chromeHidden
+              ? "min-h-dvh"
+              : "min-h-dvh pt-[calc(var(--header-h)+env(safe-area-inset-top,0px))] pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px))] lg:pb-14",
+          )}
+        >
+          {children}
+        </main>
+      </div>
 
       {chromeHidden ? null : <BottomNav signedIn={Boolean(session?.user)} />}
 

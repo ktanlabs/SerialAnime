@@ -23,7 +23,7 @@ export function PageHeader({ title, eyebrow, description, actions, className }: 
     <header className={cn("flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between", className)}>
       <div className="min-w-0">
         {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
-        <h1 className="mt-1 text-[1.85rem] leading-[1.06] font-semibold sm:text-[2.4rem]">{title}</h1>
+        <h1 className="mt-1 text-[1.6rem] leading-[1.1] font-semibold tracking-[-0.03em] sm:text-[2rem]">{title}</h1>
         {description ? <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">{description}</p> : null}
       </div>
       {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
@@ -65,7 +65,7 @@ export function SectionHeader({ title, eyebrow, action, className }: SectionHead
     <div className={cn("flex items-end justify-between gap-3", className)}>
       <div className="min-w-0">
         {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
-        <h2 className="mt-0.5 text-xl font-semibold sm:text-[1.35rem]">{title}</h2>
+        <h2 className="mt-0.5 text-base font-semibold sm:text-[1.05rem]">{title}</h2>
       </div>
       {action}
     </div>
@@ -79,7 +79,7 @@ const BUTTON_STYLES: Record<ButtonVariant, string> = {
   secondary: "border border-line-strong bg-surface text-fg hover:bg-surface-2",
   ghost: "text-accent hover:bg-accent-soft",
 };
-const BUTTON_SIZES = { sm: "h-9 px-3 text-[0.82rem]", md: "h-11 px-4 text-sm", lg: "h-12 px-5 text-[0.95rem]" } as const;
+const BUTTON_SIZES = { sm: "h-8 px-3 text-[0.82rem]", md: "h-10 px-4 text-sm", lg: "h-11 px-5 text-sm" } as const;
 
 interface ButtonLinkProps {
   href: string;
@@ -127,7 +127,7 @@ export function EmptyState({ icon: Icon, title, description, action, className }
       <span className="grid size-10 place-items-center rounded-[var(--radius-field)] bg-surface-2 text-muted">
         <Icon className="size-[1.15rem]" aria-hidden="true" />
       </span>
-      <p className="mt-1 font-semibold">{title}</p>
+      <p className="mt-1 text-sm font-semibold">{title}</p>
       {description ? <p className="max-w-sm text-sm leading-relaxed text-muted">{description}</p> : null}
       {action ? <div className="mt-2">{action}</div> : null}
     </div>
@@ -174,7 +174,7 @@ export function Badge({ children, tone = "neutral", className }: BadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[0.72rem] font-semibold",
+        "inline-flex items-center gap-1 rounded-[0.375rem] px-2 py-0.5 text-[0.7rem] font-medium",
         tone === "neutral" && "bg-surface-2 text-muted",
         tone === "accent" && "bg-accent-soft text-accent",
         tone === "success" && "bg-success/15 text-success",
@@ -250,8 +250,8 @@ export function TabsNav({ items, label }: TabsNavProps) {
           href={item.href}
           aria-current={item.active ? "page" : undefined}
           className={cn(
-            "relative flex h-11 shrink-0 items-center px-3 text-sm font-semibold transition-colors first:pl-0",
-            item.active ? "text-fg" : "text-muted hover:text-fg",
+            "relative flex h-10 shrink-0 items-center px-3 text-sm transition-colors first:pl-0",
+            item.active ? "font-semibold text-fg" : "font-medium text-muted hover:text-fg",
           )}
         >
           {item.label}

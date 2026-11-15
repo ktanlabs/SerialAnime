@@ -34,7 +34,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 }
 
 const selectClass =
-  "h-11 w-full min-w-[8.5rem] shrink-0 appearance-none rounded-full border border-line bg-surface px-4 text-sm font-medium text-fg shadow-sm outline-none transition-colors hover:border-line-strong focus:border-accent";
+  "h-10 w-full min-w-[8.5rem] shrink-0 appearance-none rounded-[var(--radius-field)] border border-line bg-surface px-3 text-sm text-fg outline-none transition-colors hover:border-line-strong focus:border-accent";
 
 interface FilterFieldsProps {
   filters: ReturnType<typeof parseBrowseFilters>;
@@ -46,7 +46,7 @@ interface FilterFieldsProps {
 /** Süzgeç alanları: mobilde iki sütunlu kompakt ızgara, masaüstünde tek satır. */
 function FilterFields({ filters, genres, years, mobile = false }: FilterFieldsProps) {
   const select = mobile
-    ? "h-11 w-full min-w-0 appearance-none rounded-xl border border-line bg-surface px-3 text-sm font-medium text-fg outline-none focus:border-accent"
+    ? "h-10 w-full min-w-0 appearance-none rounded-[var(--radius-field)] border border-line bg-surface px-3 text-sm text-fg outline-none focus:border-accent"
     : selectClass;
 
   return (
@@ -93,8 +93,8 @@ function FilterFields({ filters, genres, years, mobile = false }: FilterFieldsPr
       <button
         type="submit"
         className={mobile
-          ? "accent-gradient col-span-2 inline-flex h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold text-accent-fg active:scale-[0.99]"
-          : "accent-gradient inline-flex h-11 min-w-[8.5rem] shrink-0 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold text-accent-fg shadow-sm transition-transform active:scale-[0.98]"}
+          ? "col-span-2 inline-flex h-10 items-center justify-center gap-2 rounded-[var(--radius-field)] bg-accent px-4 text-sm font-semibold text-accent-fg hover:bg-accent-hover"
+          : "inline-flex h-10 min-w-[8.5rem] shrink-0 items-center justify-center gap-2 rounded-[var(--radius-field)] bg-accent px-4 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover"}
       >
         <SlidersHorizontal className="size-4" aria-hidden="true" />
         Sonuçları göster
@@ -108,7 +108,7 @@ function FilterChip({ label, href }: { label: string; href: string }) {
     <li>
       <Link
         href={href}
-        className="inline-flex items-center gap-1 rounded-full border border-accent/30 bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent transition-colors hover:border-accent"
+        className="inline-flex items-center gap-1 rounded-[0.375rem] border border-line-strong px-2 py-0.5 text-xs font-medium text-fg transition-colors hover:bg-surface-2"
         aria-label={`${label} süzgecini kaldır`}
       >
         {label}
@@ -159,8 +159,8 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
               aria-current={filters.sort === sort ? "page" : undefined}
               className={
                 filters.sort === sort
-                  ? "flex h-9 shrink-0 items-center rounded-full bg-fg px-3.5 text-xs font-semibold text-canvas"
-                  : "flex h-9 shrink-0 items-center rounded-full border border-line bg-surface px-3.5 text-xs font-semibold text-muted"
+                  ? "flex h-8 shrink-0 items-center rounded-[var(--radius-field)] bg-fg px-3 text-xs font-semibold text-bg"
+                  : "flex h-8 shrink-0 items-center rounded-[var(--radius-field)] px-3 text-xs font-medium text-muted hover:bg-surface-2 hover:text-fg"
               }
             >
               {BROWSE_SORT_LABELS[sort]}
@@ -168,7 +168,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
           ))}
         </div>
 
-        <details className="group mt-2 rounded-2xl border border-line bg-surface shadow-sm">
+        <details className="group mt-2 rounded-[var(--radius-card)] border border-line bg-surface">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-semibold">
             <span className="inline-flex items-center gap-2">
               <SlidersHorizontal className="size-4 text-accent" aria-hidden="true" />
@@ -189,8 +189,8 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
         </details>
       </div>
 
-      <Panel tone="sunken" className={hasBrowseFilters(filters) ? "p-3 sm:p-4" : "hidden p-3 sm:p-4 lg:block"}>
-        <form method="get" action="/anime" className="hidden lg:block">
+      <div className="hidden lg:block">
+        <form method="get" action="/anime">
           <FilterFields filters={filters} genres={genres} years={years} />
         </form>
 
@@ -210,7 +210,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
             ) : null}
           </ul>
         ) : null}
-      </Panel>
+      </div>
 
       {result === null ? (
         <Panel role="status" className="text-sm text-muted">
@@ -229,14 +229,14 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
         />
       ) : (
         <>
-          <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted">
-            <span className="font-semibold text-fg">{result.items.length} sonuç</span>
+          <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted">
+            <span className="font-medium text-fg">{result.items.length} sonuç</span>
             <span aria-hidden="true">·</span>
             <span>sayfa {filters.page}</span>
             <span aria-hidden="true">·</span>
             <span>{BROWSE_SORT_LABELS[filters.sort]}</span>
           </p>
-          <ul className="grid grid-cols-2 gap-x-2.5 gap-y-5 sm:grid-cols-3 sm:gap-x-3 sm:gap-y-6 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+          <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
             {result.items.map((anime, index) => (
               <li key={anime.id}>
                 <AnimeCard anime={anime} priority={index < 4} fluid />

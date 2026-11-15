@@ -73,7 +73,7 @@ function Section({
           <Icon className="size-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="break-words font-display text-lg font-bold tracking-tight sm:text-xl">{title}</h2>
+          <h2 className="break-words text-base font-semibold sm:text-[1.05rem]">{title}</h2>
           {description ? <p className="mt-1 break-words text-sm leading-relaxed text-muted">{description}</p> : null}
         </div>
       </div>
@@ -86,7 +86,7 @@ function Section({
 
 /** Bölüm içi alt başlık (güvenlik gibi çok bloklu kartlarda). */
 function SubHeading({ children }: { children: ReactNode }) {
-  return <h3 className="mb-2.5 font-display text-sm font-bold tracking-tight text-fg">{children}</h3>;
+  return <h3 className="mb-2.5 text-sm font-semibold text-fg">{children}</h3>;
 }
 
 export default async function SettingsPage({ searchParams }: PageProps) {

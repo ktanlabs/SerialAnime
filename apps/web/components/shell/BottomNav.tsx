@@ -42,7 +42,7 @@ export function BottomNav({ signedIn }: { signedIn: boolean }) {
     <nav
       aria-label="Ana gezinme"
       data-tour="bottom-nav"
-      className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-[var(--glass-bg)] backdrop-blur-md md:hidden"
+      className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-[var(--glass-bg)] backdrop-blur-md lg:hidden"
     >
       <ul className="mx-auto flex max-w-lg items-stretch">
         {items.map((item) => {
@@ -54,13 +54,13 @@ export function BottomNav({ signedIn }: { signedIn: boolean }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative flex h-16 flex-col items-center justify-center gap-1 text-[0.68rem] font-semibold",
+                  "relative flex h-[var(--tabbar-h)] flex-col items-center justify-center gap-1 text-[0.68rem] font-medium",
                   "transition-colors active:bg-surface-2",
                   active ? "text-accent" : "text-muted",
                 )}
               >
                 {active ? (
-                  <span className="absolute inset-x-5 top-0 h-0.5 rounded-full bg-accent" aria-hidden="true" />
+                  <span className="absolute inset-x-6 top-0 h-0.5 rounded-full bg-accent" aria-hidden="true" />
                 ) : null}
                 <Icon className="size-[1.3rem]" strokeWidth={active ? 2.2 : 1.8} aria-hidden="true" />
                 <span className="max-w-full truncate px-1">{item.label}</span>
