@@ -15,19 +15,10 @@
     "format": "prettier --write .",
     "db:generate": "pnpm --filter @serialanime/db db:generate",
     "db:migrate": "pnpm --filter @serialanime/db db:migrate",
-    "db:studio": "pnpm --filter @serialanime/db db:studio",
-    "mobile:dev": "pnpm --filter @serialanime/mobile dev",
-    "mobile:build": "pnpm --filter @serialanime/mobile build",
-    "mobile:sync": "pnpm --filter @serialanime/mobile cap:sync",
-    "tv:dev": "pnpm --filter @serialanime/tv dev",
-    "tv:build": "pnpm --filter @serialanime/tv build",
-    "android:apk": "node scripts/build-android.mjs",
-    "ios:ipa": "node scripts/build-ios-unsigned.mjs"
+    "db:studio": "pnpm --filter @serialanime/db db:studio"
   },
   "devDependencies": {
-    "@capacitor/assets": "^4.0.0",
     "prettier": "^3.3.0",
-    "sharp": "^0.35.5",
     "turbo": "^2.0.0",
     "typescript": "^5.6.0"
   },
