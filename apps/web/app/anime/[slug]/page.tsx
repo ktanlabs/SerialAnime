@@ -220,10 +220,10 @@ export default async function AnimePage({ params }: PageProps) {
 
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5 text-[0.7rem] font-medium text-muted-foreground">
-                {format ? <span className="rounded-[0.375rem] bg-muted px-2 py-0.5">{format}</span> : null}
-                {status ? <span className="rounded-[0.375rem] bg-muted px-2 py-0.5">{status}</span> : null}
+                {format ? <span className="rounded-md bg-muted px-2 py-0.5 text-foreground">{format}</span> : null}
+                {status ? <span className="rounded-md bg-muted px-2 py-0.5 text-foreground">{status}</span> : null}
                 {age ? (
-                  <span className="inline-flex items-center gap-1 rounded-[0.375rem] bg-muted px-2 py-0.5">
+                  <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-foreground">
                     <ShieldAlert className="size-3" aria-hidden="true" />
                     {age}
                   </span>
@@ -315,7 +315,7 @@ export default async function AnimePage({ params }: PageProps) {
                   href={item.href}
                   className={
                     index === 0
-                      ? "press flex h-10 shrink-0 items-center rounded-lg bg-accent px-3 text-sm font-semibold text-primary"
+                      ? "press flex h-10 shrink-0 items-center rounded-lg bg-accent-soft px-3 text-sm font-semibold text-primary"
                       : "press flex h-10 shrink-0 items-center rounded-lg px-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
                   }
                 >

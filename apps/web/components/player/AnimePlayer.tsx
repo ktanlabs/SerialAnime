@@ -1068,7 +1068,7 @@ export function AnimePlayer({
       onPointerEnter={handleHover}
       onFocus={showControls}
       aria-label={`${title} ${episodeNumber}. bölüm oynatıcısı`}
-      className="group/player relative aspect-video w-full select-none overflow-hidden bg-black outline-none focus-visible:ring-2 focus-visible:ring-primary sm:rounded-xl touch-manipulation [&:fullscreen]:h-full [&:fullscreen]:w-full [&:fullscreen]:max-w-none [&:fullscreen]:aspect-auto [&:fullscreen]:rounded-none [&::backdrop]:bg-black"
+      className="group/player relative aspect-video max-h-[calc(100dvh-9rem)] w-full select-none overflow-hidden rounded-xl bg-black outline-none focus-visible:ring-2 focus-visible:ring-primary touch-manipulation [&:fullscreen]:h-full [&:fullscreen]:w-full [&:fullscreen]:max-w-none [&:fullscreen]:aspect-auto [&:fullscreen]:rounded-none [&::backdrop]:bg-black"
     >
       <video
         ref={videoRef}
@@ -1220,7 +1220,7 @@ export function AnimePlayer({
       ) : null}
 
       {menu === "sources" ? (
-        <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] right-2 z-40 max-h-[60%] w-56 overflow-y-auto rounded-xl border border-white/15 bg-black/90 p-1 text-white shadow-lg backdrop-blur sm:right-3">
+        <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] right-2 z-40 max-h-[60%] w-[min(14rem,calc(100vw-1rem))] overflow-y-auto rounded-xl border border-white/15 bg-black/90 p-1 text-white shadow-lg backdrop-blur sm:right-3">
           <p className="px-3 py-1.5 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">Kaynak</p>
           {healthySources.length === 0 ? (
             <p className="px-3 py-2 text-xs text-white/50">Kaynak bulunamadı.</p>

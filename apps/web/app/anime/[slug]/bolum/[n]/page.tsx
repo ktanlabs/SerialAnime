@@ -8,7 +8,7 @@ import { and, db, eq, schema } from "@serialanime/db";
 import { AgeRestricted } from "@/components/anime/AgeRestricted";
 import { CommentsSection } from "@/components/anime/CommentsSection";
 import { EpisodePlayer } from "@/components/player/EpisodePlayer";
-import { ButtonLink, Section } from "@/components/ui/kit";
+import { ButtonLink } from "@/components/ui/kit";
 import { findAnimeByAnilistId } from "@/lib/catalog/catalog";
 import { getSessionUser } from "@/lib/auth/viewer";
 import { cn } from "@/lib/core/cn";
@@ -78,7 +78,7 @@ export default async function EpisodePage({ params }: PageProps) {
   const progressLabel = anime.episodes ? `${episodeNumber} / ${anime.episodes}` : String(episodeNumber);
 
   return (
-    <div className="mx-auto flex w-full max-w-[80rem] flex-col gap-6 py-4 sm:gap-7">
+    <div className="flex w-full flex-col gap-5 py-4 sm:gap-6">
       <nav aria-label="Bölüm gezinmesi" className="flex items-center justify-between gap-3">
         <Link
           href={`/anime/${anime.slug}`}
@@ -197,9 +197,9 @@ export default async function EpisodePage({ params }: PageProps) {
       </header>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
-        <Section id="yorumlar" title="Bölüm yorumları" className="min-w-0">
+        <div id="yorumlar" className="min-w-0 scroll-mt-24">
           <CommentsSection animeId={anime.id} episode={episodeNumber} />
-        </Section>
+        </div>
 
         <aside className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]">
           <div className="rounded-xl border border-border bg-card p-3.5">

@@ -270,7 +270,7 @@ function StartHere() {
               href={step.href}
               className="press flex items-start gap-3 rounded-xl border border-border bg-card p-3.5 hover:border-input"
             >
-              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary text-accent-foreground">
+              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
                 <step.icon className="size-4" aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">

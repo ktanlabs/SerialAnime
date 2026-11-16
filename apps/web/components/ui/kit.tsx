@@ -182,7 +182,7 @@ export function Panel({ className, tone = "default", padded = true, ...rest }: P
         "gap-0 py-0 ring-1",
         tone === "default" && "bg-card ring-foreground/10",
         tone === "sunken" && "bg-muted/50 ring-foreground/8",
-        tone === "accent" && "bg-primary text-accent-foreground ring-primary/20",
+        tone === "accent" && "bg-primary text-primary-foreground ring-primary/20",
         padded && "p-4 sm:p-5",
         className,
       )}

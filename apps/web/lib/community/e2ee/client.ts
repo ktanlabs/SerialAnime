@@ -74,27 +74,53 @@ function openDb(): Promise<IDBDatabase> {
   });
 }
 
+/**
+ * Kalıcı depolama engellenmiş olabilir (gizli sekme, üçüncü taraf iframe, katı
+ * çerez politikası). Bu durumda anahtar üretimini durdurmak yerine oturum
+ * belleğine düşülür: mesajlar bu sekme açık kaldığı sürece çalışır.
+ */
+const memoryStore = new Map<string, StoredDevice>();
+let storageBlocked = false;
+
+export function isStorageBlocked(): boolean {
+  return storageBlocked;
+}
+
 async function readStored(userId: string): Promise<StoredDevice | undefined> {
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const request = db.transaction(STORE, "readonly").objectStore(STORE).get(userId);
-    request.onsuccess = () => resolve(request.result as StoredDevice | undefined);
-    request.onerror = () => reject(new E2eeError("storage_blocked"));
-  });
+  if (!storageBlocked) {
+    try {
+      const db = await openDb();
+      return await new Promise<StoredDevice | undefined>((resolve, reject) => {
+        const request = db.transaction(STORE, "readonly").objectStore(STORE).get(userId);
+        request.onsuccess = () => resolve(request.result as StoredDevice | undefined);
+        request.onerror = () => reject(new E2eeError("storage_blocked"));
+      });
+    } catch {
+      storageBlocked = true;
+    }
+  }
+  return memoryStore.get(userId);
 }
 
 async function writeStored(record: StoredDevice): Promise<void> {
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction(STORE, "readwrite");
-    transaction.objectStore(STORE).put(record);
-    transaction.oncomplete = () => resolve();
-    transaction.onerror = () => reject(new E2eeError("storage_blocked"));
-    transaction.onabort = () => reject(new E2eeError("storage_blocked"));
-  });
+  memoryStore.set(record.key, record);
+  if (storageBlocked) return;
+  try {
+    const db = await openDb();
+    await new Promise<void>((resolve, reject) => {
+      const transaction = db.transaction(STORE, "readwrite");
+      transaction.objectStore(STORE).put(record);
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(new E2eeError("storage_blocked"));
+      transaction.onabort = () => reject(new E2eeError("storage_blocked"));
+    });
+  } catch {
+    storageBlocked = true;
+  }
 }
 
 async function deleteStored(userId: string): Promise<void> {
+  memoryStore.delete(userId);
   try {
     const db = await openDb();
     await new Promise<void>((resolve) => {
@@ -110,7 +136,6 @@ async function deleteStored(userId: string): Promise<void> {
 
 export function isE2eeSupported(): boolean {
   return (
-    typeof indexedDB !== "undefined" &&
     typeof crypto !== "undefined" &&
     Boolean(crypto.subtle) &&
     typeof crypto.subtle.generateKey === "function"

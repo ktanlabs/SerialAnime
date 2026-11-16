@@ -1,7 +1,7 @@
 /**
- * Market dışı varsayılan bannerlar. Görseller CSS ile çizilir; dış istek yok.
- * Seçim `equipped_items` tablosunda `banner_preset` türüyle `preset:<key>` olarak saklanır,
- * böylece yeni bir şema geçişi gerekmez.
+ * Varsayılan bannerlar: yalnızca renk degradesi. Şekil, desen veya animasyon yok —
+ * tema ne olursa olsun metin okunur kalır. Seçim `equipped_items` tablosunda
+ * `banner_preset` türüyle `preset:<key>` olarak saklanır.
  */
 
 export interface ProfileBanner {
@@ -19,6 +19,7 @@ export const PROFILE_BANNERS: readonly ProfileBanner[] = [
   { key: "tide", name: "Gelgit", className: "banner-preset-tide" },
   { key: "night", name: "Gece", className: "banner-preset-night" },
   { key: "paper", name: "Kâğıt", className: "banner-preset-paper" },
+  { key: "moss", name: "Yosun", className: "banner-preset-moss" },
 ] as const;
 
 export const DEFAULT_BANNER = PROFILE_BANNERS[0]!;
