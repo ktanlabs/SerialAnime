@@ -21,8 +21,8 @@ const WORKFLOW = process.env.PLAYER_WORKFLOW_FILE?.trim() || "player-resolve.yml
 const REF = process.env.PLAYER_GITHUB_REF?.trim() || "main";
 const TOKEN = process.env.PLAYER_GITHUB_TOKEN?.trim() ?? "";
 
-/** Kaynak, bitmesine bu kadar kaldıysa taze sayılmaz (oynatma sırasında ölmesin). */
-const FRESH_MARGIN_MS = 3 * 60_000;
+/** "Kaynak yok" işaretinin ömrü; süresi dolunca bir kez daha taranır. */
+export const NO_SOURCE_TTL_MS = 10 * 60_000;
 /**
  * Aynı bölüm için eş zamanlı onlarca workflow tetiklenmesini önleyen kilit. Kilit önbellek
  * tablosunda `provider` alanıyla tutulur; sunucusuz örnekler arasında paylaşılır ve süresi
@@ -41,7 +41,10 @@ export function bridgeConfigured(): boolean {
   return TOKEN !== "";
 }
 
-export async function readCachedStream(animeId: number, episode: number): Promise<CachedStream | null> {
+export async function readCachedStream(
+  animeId: number,
+  episode: number,
+): Promise<CachedStream | null> {
   const rows = await db
     .select({
       provider: schema.playerStreamCache.provider,
@@ -62,8 +65,12 @@ export async function readCachedStream(animeId: number, episode: number): Promis
   if (!row) return null;
   // "Çözülüyor" kilidi kaynak değildir: rota yeniden tetikleme yoluna düşer.
   if (row.provider === RESOLVE_LOCK) return null;
-  if (row.expiresAt.getTime() < Date.now() + FRESH_MARGIN_MS) return null;
-  // Köşe durum: "kaynak yok" işareti (boş `sources`) da taze sayılır; rota 404 döner.
+  /*
+   * TARAMA TEKRARI YOK: Bir bölüm bir kez tarandıysa kaynak listesi süresi dolsa bile döndürülür.
+   * İmzalı adresler eskiyebilir; oynatıcı açamadığı kaynağı `/api/player/report` ile bildirir ve
+   * listeden düşürür. Liste tümüyle boşalırsa satır silinir → bir sonraki açılışta YENİDEN taranır.
+   * Böylece her ziyarette aynı bölüm için yeniden tarama (ve dakikalarca bekleme) olmaz.
+   */
   return row;
 }
 
@@ -92,19 +99,22 @@ export async function requestResolve(input: {
   // GitHub ara sıra 5xx/bağlantı hatası veriyor; bir kez daha denenir.
   let response: Response | null = null;
   for (let attempt = 1; attempt <= 2; attempt += 1) {
-    response = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${WORKFLOW}/dispatches`, {
-      method: "POST",
-      headers: {
-        authorization: `Bearer ${TOKEN}`,
-        accept: "application/vnd.github+json",
-        "content-type": "application/json",
-        "user-agent": "serialanime-player",
-        "x-github-api-version": "2022-11-28",
+    response = await fetch(
+      `https://api.github.com/repos/${REPO}/actions/workflows/${WORKFLOW}/dispatches`,
+      {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${TOKEN}`,
+          accept: "application/vnd.github+json",
+          "content-type": "application/json",
+          "user-agent": "serialanime-player",
+          "x-github-api-version": "2022-11-28",
+        },
+        body,
+        cache: "no-store",
+        signal: AbortSignal.timeout(10_000),
       },
-      body,
-      cache: "no-store",
-      signal: AbortSignal.timeout(10_000),
-    }).catch(() => null);
+    ).catch(() => null);
     if (response?.ok || (response && response.status < 500)) break;
     if (attempt === 1) await new Promise((resolve) => setTimeout(resolve, 500));
   }
@@ -112,7 +122,10 @@ export async function requestResolve(input: {
   if (!response?.ok) {
     // Tetiklenemedi: kilit bırakılır, bir sonraki istekte yeniden denenir.
     const detail = response ? `http ${response.status}` : "ağ hatası";
-    const hint = response?.status === 401 || response?.status === 403 ? " (PLAYER_GITHUB_TOKEN geçersiz/süresi dolmuş)" : "";
+    const hint =
+      response?.status === 401 || response?.status === 403
+        ? " (PLAYER_GITHUB_TOKEN geçersiz/süresi dolmuş)"
+        : "";
     console.error(`[player] workflow tetiklenemedi: ${detail}${hint} — ${REPO}/${WORKFLOW}`);
     await releaseResolveLock(input.animeId, input.episode).catch(() => undefined);
     return false;
@@ -141,7 +154,12 @@ async function logLatestRun(): Promise<void> {
     );
     if (!response.ok) return;
     const data = (await response.json()) as {
-      workflow_runs?: { run_number?: number; status?: string; conclusion?: string | null; html_url?: string }[];
+      workflow_runs?: {
+        run_number?: number;
+        status?: string;
+        conclusion?: string | null;
+        html_url?: string;
+      }[];
     };
     const run = data.workflow_runs?.[0];
     if (run) {
@@ -161,7 +179,13 @@ async function logLatestRun(): Promise<void> {
 export async function acquireResolveLock(animeId: number, episode: number): Promise<boolean> {
   const now = new Date();
   const expiresAt = new Date(now.getTime() + RESOLVE_LOCK_MS);
-  const values = { provider: RESOLVE_LOCK, sources: [], expiresAt, resolvedAt: now, updatedAt: now };
+  const values = {
+    provider: RESOLVE_LOCK,
+    sources: [],
+    expiresAt,
+    resolvedAt: now,
+    updatedAt: now,
+  };
 
   // Süresi dolmuş kayıt varsa kilide çevir.
   const updated = await db

@@ -15,7 +15,9 @@ const REASON_TEXT = {
   invalid: "Kullanıcı adı geçersiz. Adresteki adı kontrol et ya da profilden tekrar dene.",
   not_found: "Böyle bir kullanıcı yok. Kullanıcı adını kontrol et.",
   blocked: "Bu kullanıcıyla mesajlaşamazsın (engel ya da gizlilik ayarı).",
-  age_restricted: "Güvenlik nedeniyle 18 yaşından küçük ve yetişkin hesaplar arasında mesajlaşma kapalıdır.",
+  banned: "Bu kullanıcı yasaklandığı için mesajlaşamazsın.",
+  age_restricted:
+    "Güvenlik nedeniyle 18 yaşından küçük ve yetişkin hesaplar arasında mesajlaşma kapalıdır.",
   self: "Kendine mesaj gönderemezsin. Bir arkadaşının profilinden mesaj atabilirsin.",
 } as const;
 

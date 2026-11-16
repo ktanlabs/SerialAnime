@@ -13,12 +13,19 @@ const INVITE_CODE_STORAGE_KEY = "serialanime_invite_code";
 
 interface LoginFormProps {
   justVerified: boolean;
+  /** Google yönlendirmesinden hata ile dönüldü (`?google=hata`). */
+  googleError?: boolean;
   googleEnabled?: boolean;
   /** Marka panelindeki poster duvarı için anime kapakları. */
   artwork?: readonly (string | null)[];
 }
 
-export function LoginForm({ justVerified, googleEnabled = false, artwork }: LoginFormProps) {
+export function LoginForm({
+  justVerified,
+  googleError = false,
+  googleEnabled = false,
+  artwork,
+}: LoginFormProps) {
   const router = useRouter();
   const { data: session } = authClient.useSession();
   const [identifier, setIdentifier] = useState("");
@@ -69,8 +76,16 @@ export function LoginForm({ justVerified, googleEnabled = false, artwork }: Logi
 
     try {
       const result = value.includes("@")
-        ? await authClient.signIn.email({ email: value.toLowerCase(), password, rememberMe: remember })
-        : await authClient.signIn.username({ username: value.toLowerCase(), password, rememberMe: remember });
+        ? await authClient.signIn.email({
+            email: value.toLowerCase(),
+            password,
+            rememberMe: remember,
+          })
+        : await authClient.signIn.username({
+            username: value.toLowerCase(),
+            password,
+            rememberMe: remember,
+          });
 
       if (result.error) {
         setError(describeAuthError(result.error));
@@ -113,6 +128,13 @@ export function LoginForm({ justVerified, googleEnabled = false, artwork }: Logi
         </>
       }
     >
+      {googleError ? (
+        <p role="alert" className="mb-4 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">
+          Google ile giriş tamamlanamadı. Tekrar dene; sorun sürerse e-posta ve şifrenle giriş
+          yapabilirsin.
+        </p>
+      ) : null}
+
       {justVerified ? (
         <p role="status" className="mb-4 rounded-xl bg-muted p-3 text-sm text-success">
           E-posta adresin doğrulandı. Şimdi giriş yapabilirsin.
@@ -158,18 +180,28 @@ export function LoginForm({ justVerified, googleEnabled = false, artwork }: Logi
             <p className="text-destructive">{error}</p>
             {needsVerification && isEmail ? (
               <div className="mt-2">
-                <button type="button" onClick={resendVerification} className="font-semibold text-primary">
+                <button
+                  type="button"
+                  onClick={resendVerification}
+                  className="font-semibold text-primary"
+                >
                   Doğrulama bağlantısını tekrar gönder
                 </button>
-                {resendState === "sent" ? <p className="mt-1 text-success">Bağlantıyı tekrar gönderdik.</p> : null}
-                {resendState === "error" ? <p className="mt-1 text-destructive">Gönderilemedi. Biraz sonra tekrar dene.</p> : null}
+                {resendState === "sent" ? (
+                  <p className="mt-1 text-success">Bağlantıyı tekrar gönderdik.</p>
+                ) : null}
+                {resendState === "error" ? (
+                  <p className="mt-1 text-destructive">Gönderilemedi. Biraz sonra tekrar dene.</p>
+                ) : null}
               </div>
             ) : null}
           </div>
         ) : null}
 
         <div className="mt-2">
-          <ActionButton disabled={submitting}>{submitting ? "Giriş yapılıyor…" : "Giriş yap"}</ActionButton>
+          <ActionButton disabled={submitting}>
+            {submitting ? "Giriş yapılıyor…" : "Giriş yap"}
+          </ActionButton>
         </div>
       </form>
       <SocialAuth googleEnabled={googleEnabled} mode="login" />

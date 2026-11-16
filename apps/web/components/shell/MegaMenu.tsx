@@ -18,6 +18,7 @@ import {
   ShieldCheck,
   ShoppingBag,
   SlidersHorizontal,
+  Smartphone,
   Sparkles,
   Trophy,
   Users,
@@ -43,6 +44,7 @@ const ICONS: Record<string, LucideIcon> = {
   "/davet": Gift,
   "/wrapped": Sparkles,
   "/blog": Newspaper,
+  "/uygulama-indir": Smartphone,
   "/surum-notlari": Rocket,
   "/hata-bildir": Bug,
   "/dmca": Copyright,
@@ -124,7 +126,10 @@ export function MegaMenu({ open, onOpenChange, onOpenSearch, canModerate }: Mega
                         href={item.href}
                         className="flex h-11 items-center gap-3 px-3 text-sm font-medium transition-colors hover:bg-muted active:bg-muted"
                       >
-                        <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                        <Icon
+                          className="size-4 shrink-0 text-muted-foreground"
+                          aria-hidden="true"
+                        />
                         {item.label}
                       </Link>
                     </SheetClose>
@@ -141,7 +146,10 @@ export function MegaMenu({ open, onOpenChange, onOpenSearch, canModerate }: Mega
               href="/ayarlar"
               className="flex h-11 items-center gap-3 rounded-lg border border-border bg-card px-3 text-sm font-medium transition-colors hover:bg-muted"
             >
-              <SlidersHorizontal className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <SlidersHorizontal
+                className="size-4 shrink-0 text-muted-foreground"
+                aria-hidden="true"
+              />
               Görünüm ve ayarlar
             </Link>
           </SheetClose>

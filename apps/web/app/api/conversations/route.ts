@@ -12,13 +12,14 @@ export async function GET(request: Request) {
   return jsonOk({ conversations: await listConversations(user.id) });
 }
 
-const STATUS = { blocked: 403, age_restricted: 403, not_found: 404 } as const;
+const STATUS = { blocked: 403, banned: 403, age_restricted: 403, not_found: 404 } as const;
 
 /** `{ username }` — kullanıcıyla konuşma başlatır (varsa mevcut konuşmayı döndürür). */
 export async function POST(request: Request) {
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return jsonError("unauthorized", 401);
   if (user.muted) return jsonError("muted", 403);
+  if (user.frozen) return jsonError("frozen", 403);
   if (!(await isFeatureEnabled("messages_enabled"))) return jsonError("feature_disabled", 503);
 
   const body = await readJsonObject(request);

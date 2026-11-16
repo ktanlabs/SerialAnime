@@ -2,7 +2,12 @@ import { canViewItem } from "@serialanime/shared";
 import { db, eq, schema } from "@serialanime/db";
 import { getSessionUser } from "@/lib/auth/viewer";
 import { jsonError, jsonOk, parsePositiveInt } from "@/lib/core/http";
-import { bridgeConfigured, readCachedStream, requestResolve } from "@/lib/player/bridge";
+import {
+  bridgeConfigured,
+  NO_SOURCE_TTL_MS,
+  readCachedStream,
+  requestResolve,
+} from "@/lib/player/bridge";
 import { mediaPath } from "@/lib/player/sign";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +21,21 @@ const RETRY_AFTER_SEC = 4;
 
 /** Yalnızca Türkçe altyazılı kaynaklar servis edilir. */
 const TURKISH_MARKERS = ["tur", "türk", "trsub", "trdub", "altyazı"];
-const FOREIGN_MARKERS = ["eng", "ger", "deu", "pol", "spa", "esp", "fre", "fra", "ita", "rus", "jap", "ara", "hin"];
+const FOREIGN_MARKERS = [
+  "eng",
+  "ger",
+  "deu",
+  "pol",
+  "spa",
+  "esp",
+  "fre",
+  "fra",
+  "ita",
+  "rus",
+  "jap",
+  "ara",
+  "hin",
+];
 
 function isTurkishSource(quality: string | null): boolean {
   const label = (quality ?? "").toLowerCase();
@@ -63,29 +82,45 @@ export async function GET(request: Request) {
   if (cached) {
     // Yabancı dilli kaynaklar (ör. aniworld'un [GerDub]/[EngSub] etiketleri) gösterilmez.
     const turkish = cached.sources.filter((source) => isTurkishSource(source.quality));
-    // Köprü bu bölüm için kaynak bulamadı: yeniden tetiklemeden hızlı yanıt.
-    if (turkish.length === 0) return jsonError("no_source", 404);
-    return jsonOk({
-      provider: cached.provider,
-      sources: turkish.map((source) => ({
-        // Hoster'ın beklediği Referer imzaya gömülür; proxy onu upstream'e taşır.
-        url: mediaPath(source.url, source.referer ?? null),
-        type: source.type,
-        quality: source.quality,
-        server: source.server,
-      })),
-      subtitles: [],
-      expiresAt: cached.expiresAt.toISOString(),
-    });
+    /*
+     * Kaynak listesi boşsa bölüm ZATEN taranmıştır: "kaynak yok" işaretinin ömrü dolmadıkça yeniden
+     * tarama yapılmaz. Ömrü dolduysa (aşağıdaki akış) bir kez daha denenir.
+     */
+    if (turkish.length === 0) {
+      const negativeMarkerFresh = cached.expiresAt.getTime() > Date.now();
+      if (negativeMarkerFresh) return jsonError("no_source", 404);
+      // Süresi dolmuş "kaynak yok" işareti: bir kez daha taranır (aşağıda requestResolve).
+    } else {
+      return jsonOk({
+        provider: cached.provider,
+        sources: turkish.map((source) => ({
+          // Hoster'ın beklediği Referer imzaya gömülür; proxy onu upstream'e taşır.
+          url: mediaPath(source.url, source.referer ?? null),
+          type: source.type,
+          quality: source.quality,
+          server: source.server,
+        })),
+        subtitles: [],
+        // Adreslerin kendi ömrü dolmuş olabilir; oynatıcı açamadığı kaynağı bildirir.
+        expiresAt: new Date(
+          Math.max(cached.expiresAt.getTime(), Date.now() + NO_SOURCE_TTL_MS),
+        ).toISOString(),
+      });
+    }
   }
 
   if (!bridgeConfigured()) return jsonError("player_unconfigured", 503);
 
-  const titles = [anime.displayTitle, anime.titleEnglish, anime.titleRomaji, anime.titleNative].filter(
-    (title): title is string => typeof title === "string" && title.trim() !== "",
-  );
+  const titles = [
+    anime.displayTitle,
+    anime.titleEnglish,
+    anime.titleRomaji,
+    anime.titleNative,
+  ].filter((title): title is string => typeof title === "string" && title.trim() !== "");
 
-  const dispatched = await requestResolve({ animeId: anime.id, episode, titles }).catch(() => false);
+  const dispatched = await requestResolve({ animeId: anime.id, episode, titles }).catch(
+    () => false,
+  );
   if (!dispatched) return jsonError("bridge_unavailable", 502);
 
   return jsonOk({ status: "pending", retryAfter: RETRY_AFTER_SEC }, 202);

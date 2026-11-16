@@ -17,7 +17,7 @@ export default async function MessagesPage() {
       <PageHeader
         eyebrow="Hesap"
         title="Mesajlar"
-        description="Sohbetlerin uçtan uca şifreli — sunucu içeriği okuyamaz."
+        description="Sohbetlerin gizli tutulur — yalnızca sen ve karşı taraf okuyabilir."
         actions={
           <ButtonLink href="/topluluk" variant="secondary" size="sm" icon={Users}>
             Topluluk
@@ -30,20 +30,24 @@ export default async function MessagesPage() {
           <MessagesInbox userId={user.id} />
         </div>
 
-        <aside className="flex flex-col gap-3 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]" aria-label="Mesaj bilgileri">
+        <aside
+          className="flex flex-col gap-3 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]"
+          aria-label="Mesaj bilgileri"
+        >
           <div className="flex items-start gap-2.5 rounded-xl bg-card px-4 py-3.5 ring-1 ring-foreground/10">
             <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Anahtarlar bu tarayıcıda üretilir ve cihazında kalır. Yeni bir cihazda ilk açılışta anahtar hazırlanır;
-              karşı taraf sana ancak bundan sonra şifreli yazabilir.
+              Mesajlar sunucuda şifrelenerek saklanır. Anahtar üretmen, cihaz eklemen ya da herhangi
+              bir kurulum yapman gerekmez: her cihazdan doğrudan yazabilirsin.
             </p>
           </div>
 
           <div className="flex items-start gap-2.5 rounded-xl bg-muted/50 px-4 py-3.5">
             <Users className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Birine yazmak için profilindeki <strong className="font-semibold text-foreground">Mesaj</strong>{" "}
-              düğmesini kullan. Sohbet paylaşılabilir bir bağlantı olarak açılır.
+              Birine yazmak için profilindeki{" "}
+              <strong className="font-semibold text-foreground">Mesaj</strong> düğmesini kullan.
+              Sohbet paylaşılabilir bir bağlantı olarak açılır.
             </p>
           </div>
         </aside>

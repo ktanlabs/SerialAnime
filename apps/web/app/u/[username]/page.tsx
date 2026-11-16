@@ -1,13 +1,22 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { CalendarDays, Globe2, Lock, MessageSquare, ShieldCheck, Sparkles, Users } from "lucide-react";
+import {
+  CalendarDays,
+  Globe2,
+  Lock,
+  MessageSquare,
+  ShieldCheck,
+  Sparkles,
+  Users,
+  UserRoundX,
+} from "lucide-react";
 import { canViewProfilePosts, followStateFor } from "@serialanime/shared";
 import { PostCard } from "@/components/community/PostCard";
 import { ProfileHero } from "@/components/profile/ProfileHero";
 import { FollowButton } from "@/components/social/FollowButton";
 import { PresenceDot } from "@/components/social/PresenceDot";
-import { ButtonLink, EmptyState, Page, Section } from "@/components/ui/kit";
+import { ButtonLink, Callout, EmptyState, Page, Section } from "@/components/ui/kit";
 import { getPresence } from "@/lib/community/realtime/presence";
 import { monthLabelTr, wrappedWindow } from "@serialanime/shared";
 import { findProfileByUsername, getViewerRelation } from "@/lib/community/social";
@@ -17,6 +26,8 @@ import { getPublicWrapped } from "@/lib/engagement/wrapped";
 import { listUserPosts } from "@/lib/community/posts";
 import { getSessionUser } from "@/lib/auth/viewer";
 import { getRoleLabel } from "@/lib/auth/rbac";
+import { getEnforcementState, listSanctionsForUser } from "@/lib/moderation/sanctions";
+import { LocalTime } from "@/components/calendar/LocalTime";
 
 export const dynamic = "force-dynamic";
 
@@ -42,10 +53,36 @@ export default async function ProfilePage({ params }: PageProps) {
     profile.showOnlineStatus ? getPresence(profile.id) : Promise.resolve(null),
   ]);
   const followState = followStateFor(relation);
-  const canSeePosts = canViewProfilePosts({ userId: profile.id, isPrivate: profile.isPrivate }, relation);
+  const canSeePosts = canViewProfilePosts(
+    { userId: profile.id, isPrivate: profile.isPrivate },
+    relation,
+  );
 
-  const posts = canSeePosts ? await listUserPosts(profile.id, sessionUser?.id ?? null) : [];
-  const [equipped, roleLabel] = await Promise.all([getEquippedItems(profile.id), getRoleLabel(profile.id).catch(() => null)]);
+  /*
+   * Yasak durumu profilde HERKESE görünür: yasaklı kullanıcının gönderileri gösterilmez, mesaj
+   * düğmesi kaldırılır ve gerekçe/bitiş tarihi yazılır. Böylece "neden yazamıyorum?" sorusu
+   * cevapsız kalmaz.
+   */
+  const [enforcement, sanctions] = await Promise.all([
+    getEnforcementState(profile.id).catch(() => ({ muted: false, banned: false })),
+    listSanctionsForUser(profile.id).catch(() => []),
+  ]);
+  // Yürürlükte olup olmadığına `getEnforcementState` karar verir (tarih karşılaştırması orada).
+  // Burada yalnızca gösterilecek gerekçe/bitiş seçilir; render sırasında saat okunmaz.
+  const banned = enforcement.banned;
+  const activeBan = banned
+    ? sanctions.find(
+        (item) =>
+          (item.type === "perma_ban" || item.type === "temp_ban") && item.revokedAt === null,
+      )
+    : undefined;
+
+  const posts =
+    canSeePosts && !banned ? await listUserPosts(profile.id, sessionUser?.id ?? null) : [];
+  const [equipped, roleLabel] = await Promise.all([
+    getEquippedItems(profile.id),
+    getRoleLabel(profile.id).catch(() => null),
+  ]);
   const profileStyle = styleFromEquipped(equipped);
   // Wrapped yalnızca ayın son 7 gününde ve yalnızca kullanıcı herkese açık yaptıysa görünür.
   const wrappedWindowNow = wrappedWindow();
@@ -54,7 +91,9 @@ export default async function ProfilePage({ params }: PageProps) {
       ? await getPublicWrapped(profile.id, wrappedWindowNow.periodKey).catch(() => null)
       : null;
 
-  const joinedLabel = new Intl.DateTimeFormat("tr-TR", { month: "long", year: "numeric" }).format(profile.createdAt);
+  const joinedLabel = new Intl.DateTimeFormat("tr-TR", { month: "long", year: "numeric" }).format(
+    profile.createdAt,
+  );
   const isSelf = sessionUser?.id === profile.id;
 
   return (
@@ -66,6 +105,7 @@ export default async function ProfilePage({ params }: PageProps) {
         bio={profile.bio}
         style={profileStyle}
         roleLabel={roleLabel}
+        banned={banned}
         isPrivate={profile.isPrivate}
         isSelf={isSelf}
         joinedLabel={`${joinedLabel} katıldı`}
@@ -80,6 +120,10 @@ export default async function ProfilePage({ params }: PageProps) {
             <ButtonLink href="/profil" size="sm" variant="secondary">
               Kendi profilim
             </ButtonLink>
+          ) : banned ? (
+            <span className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-destructive/10 px-3 text-sm font-semibold text-destructive">
+              Mesajlaşma kapalı
+            </span>
           ) : (
             <div className="flex items-center gap-2">
               <FollowButton username={profile.username} initialState={followState} />
@@ -98,18 +142,39 @@ export default async function ProfilePage({ params }: PageProps) {
         }
       />
 
+      {banned ? (
+        <Callout tone="danger">
+          <strong className="font-semibold">Bu hesap yasaklandı.</strong>{" "}
+          {activeBan?.reason?.trim() ? activeBan.reason : "Gerekçe belirtilmedi."}{" "}
+          {activeBan?.expiresAt ? (
+            <>
+              Yasağın bitişi: <LocalTime iso={activeBan.expiresAt} mode="datetime" />.
+            </>
+          ) : (
+            "Bu kalıcı bir yasaklama."
+          )}{" "}
+          Yasak kalkana kadar bu hesap mesaj gönderemez ve gönderileri gösterilmez.
+        </Callout>
+      ) : null}
+
       {wrapped ? (
         <Link
           href="/wrapped"
           className="press flex items-center gap-3 rounded-xl border border-border bg-card p-4 hover:border-input"
         >
-          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-soft text-primary" aria-hidden="true">
+          <span
+            className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-soft text-primary"
+            aria-hidden="true"
+          >
             <Sparkles className="size-5" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-sm font-semibold">{monthLabelTr(wrapped.periodKey)} Wrapped</span>
+            <span className="block text-sm font-semibold">
+              {monthLabelTr(wrapped.periodKey)} Wrapped
+            </span>
             <span className="block text-xs text-muted-foreground">
-              {wrapped.episodesWatched} bölüm · {wrapped.hoursWatched} saat · {wrapped.streakDays} gün seri
+              {wrapped.episodesWatched} bölüm · {wrapped.hoursWatched} saat · {wrapped.streakDays}{" "}
+              gün seri
             </span>
           </span>
           <span className="text-sm font-medium text-primary">Aç</span>
@@ -118,19 +183,32 @@ export default async function ProfilePage({ params }: PageProps) {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-8">
         <div className="min-w-0">
-          {!canSeePosts ? (
+          {banned ? (
+            <EmptyState
+              icon={UserRoundX}
+              title="Gönderiler gizli"
+              description="Hesap yasaklı olduğu için gönderileri gösterilmiyor."
+            />
+          ) : !canSeePosts ? (
             <EmptyState
               icon={Lock}
               title="Bu hesap gizli"
               description="Gönderileri görmek için takip isteği göndermen ve onaylanması gerekiyor."
             />
           ) : posts.length === 0 ? (
-            <EmptyState icon={MessageSquare} title="Henüz gönderi yok" description="İlk paylaşım yapıldığında burada görünecek." />
+            <EmptyState
+              icon={MessageSquare}
+              title="Henüz gönderi yok"
+              description="İlk paylaşım yapıldığında burada görünecek."
+            />
           ) : (
             <Section
               title="Gönderiler"
               action={
-                <Link href="/topluluk" className="press text-sm font-medium text-primary hover:underline">
+                <Link
+                  href="/topluluk"
+                  className="press text-sm font-medium text-primary hover:underline"
+                >
                   Toplulukta daha fazlası
                 </Link>
               }
@@ -146,7 +224,10 @@ export default async function ProfilePage({ params }: PageProps) {
           )}
         </div>
 
-        <aside className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]" aria-label="Profil bilgileri">
+        <aside
+          className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]"
+          aria-label="Profil bilgileri"
+        >
           <div>
             <p className="eyebrow mb-2">Hakkında</p>
             <p className="text-sm leading-relaxed text-muted-foreground text-pretty">
@@ -167,7 +248,9 @@ export default async function ProfilePage({ params }: PageProps) {
                 <Users className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               )}
               <dt className="sr-only">Rol</dt>
-              <dd className={roleLabel ? "font-medium text-primary" : "text-muted-foreground"}>{roleLabel ?? "Topluluk üyesi"}</dd>
+              <dd className={roleLabel ? "font-medium text-primary" : "text-muted-foreground"}>
+                {roleLabel ?? "Topluluk üyesi"}
+              </dd>
             </div>
             <div className="flex items-center gap-2.5">
               {profile.isPrivate ? (
@@ -176,18 +259,22 @@ export default async function ProfilePage({ params }: PageProps) {
                 <Globe2 className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               )}
               <dt className="sr-only">Gizlilik</dt>
-              <dd className="text-muted-foreground">{profile.isPrivate ? "Gizli hesap" : "Herkese açık hesap"}</dd>
+              <dd className="text-muted-foreground">
+                {profile.isPrivate ? "Gizli hesap" : "Herkese açık hesap"}
+              </dd>
             </div>
             {online !== null ? (
               <div className="flex items-center gap-2.5">
                 <PresenceDot online={Boolean(online)} />
                 <dt className="sr-only">Durum</dt>
-                <dd className="text-muted-foreground">{online ? "Şu an çevrimiçi" : "Çevrimdışı"}</dd>
+                <dd className="text-muted-foreground">
+                  {online ? "Şu an çevrimiçi" : "Çevrimdışı"}
+                </dd>
               </div>
             ) : null}
           </dl>
 
-          {!isSelf && sessionUser ? (
+          {!isSelf && sessionUser && !banned ? (
             <ButtonLink
               href={`/mesajlar/yeni?kullanici=${encodeURIComponent(profile.username)}`}
               variant="secondary"

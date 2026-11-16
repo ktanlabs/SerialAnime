@@ -1,13 +1,23 @@
-import { boolean, index, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  index,
+  integer,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { user } from "./auth";
 
 /**
- * Uçtan uca şifreli DM (Modül 7). SUNUCU YALNIZCA ŞİFRELİ METİN GÖRÜR — hiçbir tabloda düz metin
- * mesaj sütunu YOKTUR ve olmayacaktır. Şifreleme, denetlenmiş bir kütüphane ile İSTEMCİDE yapılır
- * (bkz. apps/web/lib/e2ee — şu an arayüz hazır, kütüphane henüz bağlı değil; ADR 0008).
+ * Mesajlaşma (Modül 7). Hiçbir tabloda DÜZ METİN mesaj yoktur: gönderilen metin sunucuda AES-256-GCM
+ * ile şifrelenir ve `messages.ciphertext` içinde `v1.<iv>.<tag>.<veri>` biçiminde saklanır
+ * (bkz. apps/web/lib/community/message-crypto.ts). Çözme yalnızca konuşmanın taraflarına yapılır.
  *
- * Bu şema yalnızca ANAHTAR YÖNETİMİ (herkese açık anahtarlar — bunları saklamak kriptografi yazmak
- * değildir) ve ŞİFRELİ BLOB TAŞIMACILIĞI içindir.
+ * `devices` / `one_time_prekeys` tabloları ESKİ cihaz-bazlı anahtar modelinden kalmıştır; yeni akış
+ * bunları kullanmaz (kullanıcı anahtar üretmez, cihaz sınırı yoktur). Veri kaybı olmasın diye silinmedi.
  */
 
 /** Bir kullanıcının bir cihazı. Her cihazın kendi uzun ömürlü kimlik anahtar çifti vardır (özel anahtar cihazda kalır). */

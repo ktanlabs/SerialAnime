@@ -25,7 +25,13 @@ export const TAB_ITEMS: readonly TabItem[] = [
 export const HIDE_CHROME_PREFIXES = ["/mesajlar/", "/izle/"] as const;
 
 /** Bu sayfalar (ve alt yolları) tam ekran, çubuksuz açılır: giriş/kayıt akışları. */
-export const AUTH_ROUTES = ["/giris", "/kayit", "/sifremi-unuttum", "/sifre-sifirla", "/hesabi-tamamla"] as const;
+export const AUTH_ROUTES = [
+  "/giris",
+  "/kayit",
+  "/sifremi-unuttum",
+  "/sifre-sifirla",
+  "/hesabi-tamamla",
+] as const;
 
 export function shouldHideChrome(pathname: string): boolean {
   if (HIDE_CHROME_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return true;
@@ -78,6 +84,7 @@ export const MEGA_MENU_GROUPS: readonly MenuGroup[] = [
   {
     title: "SerialAnime",
     items: [
+      { href: "/uygulama-indir", label: "Uygulamayı İndir" },
       { href: "/blog", label: "Blog ve Haberler" },
       { href: "/surum-notlari", label: "Sürüm Notları" },
     ],

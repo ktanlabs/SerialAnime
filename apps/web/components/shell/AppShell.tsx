@@ -12,6 +12,7 @@ import { AnnouncementBanner } from "@/components/announcement/AnnouncementBanner
 import { AnnouncementPopup } from "@/components/announcement/AnnouncementPopup";
 import { MaintenanceScreen } from "@/components/system/MaintenanceScreen";
 import { AccountBlockedScreen } from "@/components/system/AccountBlockedScreen";
+import { AccountFrozenScreen } from "@/components/system/AccountFrozenScreen";
 import { EmailVerificationGate } from "@/components/system/EmailVerificationGate";
 import { OnboardingGate } from "@/components/auth/OnboardingGate";
 import { OnboardingTour } from "@/components/onboarding/OnboardingTour";
@@ -48,7 +49,9 @@ const WIDE_PAGE_PREFIXES = [
 ] as const;
 
 function isWidePage(pathname: string): boolean {
-  return WIDE_PAGE_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+  return WIDE_PAGE_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
 }
 
 /**
@@ -69,6 +72,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [accountUserId, setAccountUserId] = useState<string | null>(null);
   const [account, setAccount] = useState<{
     banned: boolean;
+    frozen?: boolean;
     emailVerified: boolean;
     reason: string | null;
     expiresAt: string | null;
@@ -89,12 +93,16 @@ export function AppShell({ children }: { children: ReactNode }) {
   const lockedScope = scope && maintenance.scopes[scope.flag] ? scope : null;
   // Bakım modu açıkken giriş/kayıt ekranları kapanmamalı: yönetici oturum açıp
   // bakımı kapatabilsin, engellenen kullanıcı da hesabına erişebilsin.
-  const authRoute = AUTH_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));
+  const authRoute = AUTH_ROUTES.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`),
+  );
 
   const refreshUnread = useCallback(() => {
     if (!session) return;
     fetch("/api/notifications", { cache: "no-store" })
-      .then((response) => (response.ok ? (response.json() as Promise<{ unreadCount: number }>) : Promise.reject()))
+      .then((response) =>
+        response.ok ? (response.json() as Promise<{ unreadCount: number }>) : Promise.reject(),
+      )
       .then((data) => setUnreadNotifications(data.unreadCount))
       .catch(() => undefined);
   }, [session]);
@@ -109,9 +117,15 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (!session) return;
     fetch("/api/conversations", { cache: "no-store" })
       .then((response) =>
-        response.ok ? (response.json() as Promise<{ conversations?: { unread?: number }[] }>) : Promise.reject(),
+        response.ok
+          ? (response.json() as Promise<{ conversations?: { unread?: number }[] }>)
+          : Promise.reject(),
       )
-      .then((data) => setUnreadMessages((data.conversations ?? []).reduce((total, item) => total + (item.unread ?? 0), 0)))
+      .then((data) =>
+        setUnreadMessages(
+          (data.conversations ?? []).reduce((total, item) => total + (item.unread ?? 0), 0),
+        ),
+      )
       .catch(() => undefined);
   }, [session]);
 
@@ -125,7 +139,9 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (!sessionUserId) return;
     let alive = true;
     fetch("/api/account/status", { cache: "no-store" })
-      .then((response) => (response.ok ? (response.json() as Promise<typeof account>) : Promise.reject()))
+      .then((response) =>
+        response.ok ? (response.json() as Promise<typeof account>) : Promise.reject(),
+      )
       .then((data) => {
         if (!alive || !data) return;
         setAccount(data);
@@ -169,7 +185,9 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (!sessionUserId) return;
     let alive = true;
     fetch("/api/me/permissions", { cache: "no-store" })
-      .then((response) => (response.ok ? (response.json() as Promise<{ canModerate: boolean }>) : Promise.reject()))
+      .then((response) =>
+        response.ok ? (response.json() as Promise<{ canModerate: boolean }>) : Promise.reject(),
+      )
       .then((data) => {
         if (!alive) return;
         setCanModerate(data.canModerate);
@@ -191,10 +209,17 @@ export function AppShell({ children }: { children: ReactNode }) {
     );
   }
 
+  if (visibleAccount?.frozen) {
+    return <AccountFrozenScreen />;
+  }
+
   if ((lockedScope || maintenance.active) && !authRoute) {
     return (
       <main className="grid min-h-dvh place-items-center bg-bg px-4">
-        <MaintenanceScreen title={lockedScope?.title} message={lockedScope?.description ?? maintenance.message} />
+        <MaintenanceScreen
+          title={lockedScope?.title}
+          message={lockedScope?.description ?? maintenance.message}
+        />
       </main>
     );
   }
@@ -276,7 +301,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       <OnboardingTour />
       <OnboardingGate />
       <UpdatePrompt />
-      {visibleAccount && !visibleAccount.emailVerified ? <EmailVerificationGate email={session?.user?.email ?? null} /> : null}
+      {visibleAccount && !visibleAccount.emailVerified ? (
+        <EmailVerificationGate email={session?.user?.email ?? null} />
+      ) : null}
     </>
   );
 }

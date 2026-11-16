@@ -8,6 +8,8 @@ interface Context {
   params: Promise<{ postId: string }>;
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export async function POST(request: Request, context: Context) {
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return jsonError("unauthorized", 401);
@@ -17,6 +19,7 @@ export async function POST(request: Request, context: Context) {
   if (typeof active !== "boolean") return jsonError("invalid_body", 400);
 
   const { postId } = await context.params;
+  if (!UUID_RE.test(postId)) return jsonError("not_found", 404);
   const result = await setLike(user.id, postId, active);
   return result.ok ? jsonOk({ active }) : jsonError(result.error, 404);
 }

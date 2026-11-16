@@ -64,6 +64,13 @@
       "when": 1794439764025,
       "tag": "0008_flashy_ultimates",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1794900000000,
+      "tag": "0009_account_freeze",
+      "breakpoints": true
     }
   ]
 }

@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ChevronRight, Inbox, Lock, MoreVertical, Trash2 } from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/kit";
 import { RowListSkeleton } from "@/components/ui/skeleton";
-import { describeE2eeError, ensureDevice, isE2eeSupported } from "@/lib/community/e2ee/client";
 
 interface Conversation {
   id: string;
@@ -28,18 +27,11 @@ function shortDate(iso: string): string {
 
 /**
  * Gelen kutusu: sohbet satırları kart görünümünde, eylemler tek bir üç nokta menüsünde.
- * Açılışta bu tarayıcının cihaz anahtarı hazırlanır (karşı taraf sana ancak bundan sonra yazabilir).
+ * Kurulum yok: cihaz anahtarı üretilmez, cihaz sınırı yoktur; sohbet listesi açılır açılmaz hazırdır.
  */
 export function MessagesInbox({ userId }: { userId: string }) {
   const [items, setItems] = useState<Conversation[] | null>(null);
-  const supported = useSyncExternalStore(
-    () => () => undefined,
-    () => isE2eeSupported(),
-    () => true,
-  );
   const [error, setError] = useState<string | null>(null);
-  const [keyError, setKeyError] = useState<string | null>(null);
-  const [keyAttempt, setKeyAttempt] = useState(0);
   const [target, setTarget] = useState<Conversation | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -55,25 +47,15 @@ export function MessagesInbox({ userId }: { userId: string }) {
   }, []);
 
   useEffect(() => {
-    if (!supported) return;
-    let alive = true;
-    ensureDevice(userId)
-      .then(() => {
-        if (alive) setKeyError(null);
-      })
-      .catch((cause: unknown) => {
-        if (alive) setKeyError(describeE2eeError(cause));
-      });
     const kickoff = window.setTimeout(() => void load(), 0);
     const timer = setInterval(() => {
       if (document.visibilityState === "visible") void load();
     }, 8_000);
     return () => {
-      alive = false;
       window.clearTimeout(kickoff);
       clearInterval(timer);
     };
-  }, [userId, load, supported, keyAttempt]);
+  }, [userId, load]);
 
   async function remove() {
     if (!target) return;
@@ -90,14 +72,6 @@ export function MessagesInbox({ userId }: { userId: string }) {
     }
   }
 
-  if (!supported) {
-    return (
-      <div className="rounded-xl bg-card p-4 text-sm text-muted-foreground ring-1 ring-foreground/10">
-        Bu tarayıcı şifreli mesajlaşmayı desteklemiyor. Güncel bir tarayıcı kullan.
-      </div>
-    );
-  }
-
   const requests = (items ?? []).filter((item) => item.isRequest);
   const chats = (items ?? []).filter((item) => !item.isRequest);
   const loading = items === null && !error;
@@ -107,29 +81,11 @@ export function MessagesInbox({ userId }: { userId: string }) {
       <div className="flex items-start gap-2.5 rounded-xl bg-muted/60 px-3.5 py-3 text-[0.8rem] leading-relaxed text-muted-foreground ring-1 ring-foreground/5">
         <Lock className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
         <p>
-          Sohbetler uçtan uca şifreli. Birine yazmak için profilindeki{" "}
-          <strong className="font-semibold text-foreground">Mesaj</strong> düğmesini kullan.
+          Sohbetlerin yalnızca sen ve karşı taraf tarafından okunabilir. Birine yazmak için
+          profilindeki <strong className="font-semibold text-foreground">Mesaj</strong> düğmesini
+          kullan.
         </p>
       </div>
-
-      {keyError ? (
-        <div
-          role="alert"
-          className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-destructive/10 px-3.5 py-3 text-sm text-destructive ring-1 ring-destructive/30"
-        >
-          <p className="min-w-0 flex-1">{keyError}</p>
-          <button
-            type="button"
-            onClick={() => {
-              setKeyError(null);
-              setKeyAttempt((value) => value + 1);
-            }}
-            className="h-9 shrink-0 rounded-lg border border-destructive/40 px-3 text-xs font-semibold transition-colors hover:bg-destructive/10"
-          >
-            Tekrar dene
-          </button>
-        </div>
-      ) : null}
 
       {error ? (
         <p role="alert" className="text-sm text-destructive">
@@ -180,7 +136,13 @@ export function MessagesInbox({ userId }: { userId: string }) {
   );
 }
 
-function ConversationList({ items, onDelete }: { items: Conversation[]; onDelete: (item: Conversation) => void }) {
+function ConversationList({
+  items,
+  onDelete,
+}: {
+  items: Conversation[];
+  onDelete: (item: Conversation) => void;
+}) {
   return (
     <ul className="stagger flex flex-col gap-2">
       {items.map((item) => {
@@ -190,7 +152,10 @@ function ConversationList({ items, onDelete }: { items: Conversation[]; onDelete
             key={item.id}
             className="group relative flex items-center gap-1 rounded-xl bg-card pr-1 ring-1 ring-foreground/10 transition-colors hover:ring-foreground/20"
           >
-            <Link href={`/mesajlar/${item.id}`} className="press flex min-w-0 flex-1 items-center gap-3 p-3">
+            <Link
+              href={`/mesajlar/${item.id}`}
+              className="press flex min-w-0 flex-1 items-center gap-3 p-3"
+            >
               <span
                 className="relative grid size-11 shrink-0 place-items-center rounded-full bg-muted text-base font-semibold uppercase text-muted-foreground"
                 aria-hidden="true"
@@ -209,12 +174,17 @@ function ConversationList({ items, onDelete }: { items: Conversation[]; onDelete
                       istek
                     </span>
                   ) : null}
-                  <span className="ml-auto shrink-0 text-[0.7rem] tabular-nums text-muted-foreground" suppressHydrationWarning>
+                  <span
+                    className="ml-auto shrink-0 text-[0.7rem] tabular-nums text-muted-foreground"
+                    suppressHydrationWarning
+                  >
                     {shortDate(item.lastAt)}
                   </span>
                 </span>
                 <span className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
-                  <span className="truncate">{item.isRequest ? "Sana mesaj göndermek istiyor" : "Şifreli sohbet"}</span>
+                  <span className="truncate">
+                    {item.isRequest ? "Sana mesaj göndermek istiyor" : "Şifreli sohbet"}
+                  </span>
                   {item.unread > 0 ? (
                     <span className="ml-auto shrink-0 rounded-full bg-primary px-1.5 text-[0.65rem] font-semibold tabular-nums text-primary-foreground">
                       {item.unread}
@@ -243,7 +213,10 @@ function ConversationList({ items, onDelete }: { items: Conversation[]; onDelete
               </div>
             </details>
 
-            <ChevronRight className="mr-1 hidden size-4 shrink-0 text-muted-foreground sm:block" aria-hidden="true" />
+            <ChevronRight
+              className="mr-1 hidden size-4 shrink-0 text-muted-foreground sm:block"
+              aria-hidden="true"
+            />
           </li>
         );
       })}

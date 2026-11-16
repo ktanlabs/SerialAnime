@@ -1,6 +1,11 @@
 import { validateCommentBody } from "@serialanime/shared";
 import { findViewableAnime } from "@/lib/catalog/catalog";
-import { createComment, editOwnComment, listComments, softDeleteOwnComment } from "@/lib/community/comments";
+import {
+  createComment,
+  editOwnComment,
+  listComments,
+  softDeleteOwnComment,
+} from "@/lib/community/comments";
 import { isFeatureEnabled } from "@/lib/system/flags";
 import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/core/http";
 import { sessionUserFromHeaders } from "@/lib/auth/viewer";
@@ -34,6 +39,7 @@ export async function POST(request: Request) {
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return jsonError("unauthorized", 401);
   if (user.muted) return jsonError("muted", 403);
+  if (user.frozen) return jsonError("frozen", 403);
   if (!(await isFeatureEnabled("comments_enabled"))) return jsonError("feature_disabled", 503);
 
   const body = await readJsonObject(request);
@@ -52,7 +58,8 @@ export async function POST(request: Request) {
   const text = validateCommentBody(body.body);
   if (!text.ok) return jsonError(`comment_${text.error}`, 400);
 
-  if (body.isSpoiler !== undefined && typeof body.isSpoiler !== "boolean") return jsonError("invalid_body", 400);
+  if (body.isSpoiler !== undefined && typeof body.isSpoiler !== "boolean")
+    return jsonError("invalid_body", 400);
 
   if (!(await findViewableAnime(user.viewer, animeId))) return jsonError("not_found", 404);
 
@@ -85,12 +92,19 @@ export async function PATCH(request: Request) {
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return jsonError("unauthorized", 401);
   if (user.muted) return jsonError("muted", 403);
+  if (user.frozen) return jsonError("frozen", 403);
 
   const body = await readJsonObject(request);
-  if (!body || typeof body.id !== "string" || !UUID_RE.test(body.id) || typeof body.body !== "string") {
+  if (
+    !body ||
+    typeof body.id !== "string" ||
+    !UUID_RE.test(body.id) ||
+    typeof body.body !== "string"
+  ) {
     return jsonError("invalid_body", 400);
   }
-  if (body.isSpoiler !== undefined && typeof body.isSpoiler !== "boolean") return jsonError("invalid_body", 400);
+  if (body.isSpoiler !== undefined && typeof body.isSpoiler !== "boolean")
+    return jsonError("invalid_body", 400);
 
   const text = validateCommentBody(body.body);
   if (!text.ok) return jsonError(`comment_${text.error}`, 400);

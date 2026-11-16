@@ -39,6 +39,15 @@ export async function POST(request: Request) {
   const remaining = row.sources.filter((source: PlayerCachedSource) => source.url !== claims.u);
   if (remaining.length === row.sources.length) return jsonOk({ removed: false });
 
+  /*
+   * Tüm kaynaklar bozuk çıktıysa kayıt SİLİNİR. Bir sonraki açılışta bölüm yeniden taranır —
+   * "önceden tarandıysa yeniden taranmasın, ama tüm kaynaklar bozuksa yeniden taransın" kuralı.
+   */
+  if (remaining.length === 0) {
+    await db.delete(schema.playerStreamCache).where(eq(schema.playerStreamCache.id, row.id));
+    return jsonOk({ removed: true, remaining: 0, rescansNextOpen: true });
+  }
+
   await db
     .update(schema.playerStreamCache)
     .set({ sources: remaining, updatedAt: new Date() })

@@ -53,13 +53,14 @@ export async function listReleases(limit = 50): Promise<ReleaseView[]> {
 
 /* ---------- /api/version ---------- */
 
-const CACHE_TTL_MS = 20_000;
+const CACHE_TTL_MS = 10_000;
 let cache: { value: VersionInfo; expiresAt: number } | null = null;
 
 function fallbackInfo(): VersionInfo {
   const raw = process.env.APP_RELEASE_CHANNEL;
   const channel = isReleaseChannel(raw) ? raw : "alpha";
   return {
+    releaseId: null,
     version: pkg.version,
     channel,
     label: formatReleaseLabel(pkg.version, channel),
@@ -88,6 +89,7 @@ export async function getVersionInfo(): Promise<VersionInfo> {
     } else {
       const view = toView(latest);
       value = {
+        releaseId: view.id,
         version: view.version,
         channel: view.channel,
         label: view.label,
@@ -108,13 +110,10 @@ export async function getVersionInfo(): Promise<VersionInfo> {
 /* ---------- Yayınlama ---------- */
 
 export type PublishReleaseError =
-  | "not_production"
-  | "build_unknown"
-  | "version_conflict"
-  | "notes_too_many"
-  | "notes_too_long";
+  "not_production" | "build_unknown" | "version_conflict" | "notes_too_many" | "notes_too_long";
 
-export type PublishReleaseResult = { ok: true; release: ReleaseView } | { ok: false; error: PublishReleaseError };
+export type PublishReleaseResult =
+  { ok: true; release: ReleaseView } | { ok: false; error: PublishReleaseError };
 
 const PUBLISH_LOCK_KEY = 7001;
 
@@ -147,12 +146,23 @@ export async function publishRelease(params: {
 
   const inserted = await db.transaction(async (tx) => {
     await tx.execute(sql`select pg_advisory_xact_lock(${PUBLISH_LOCK_KEY})`);
-    const [latest] = await tx.select({ version: schema.release.version }).from(schema.release).orderBy(desc(schema.release.id)).limit(1);
+    const [latest] = await tx
+      .select({ version: schema.release.version })
+      .from(schema.release)
+      .orderBy(desc(schema.release.id))
+      .limit(1);
     const version = nextReleaseVersion(latest?.version ?? null, params.kind);
 
     const rows = await tx
       .insert(schema.release)
-      .values({ version, channel: params.channel, notes: notes.value, buildId, buildTime, publishedBy: params.publishedBy })
+      .values({
+        version,
+        channel: params.channel,
+        notes: notes.value,
+        buildId,
+        buildTime,
+        publishedBy: params.publishedBy,
+      })
       .onConflictDoNothing()
       .returning();
     return rows[0] ?? null;

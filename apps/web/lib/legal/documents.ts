@@ -23,7 +23,7 @@ export const PRIVACY: LegalDoc = {
         `Doğum tarihi: yalnızca yaş sınırını (${LEGAL_MIN_AGE}) uygulamak ve yaşına uygun içeriği göstermek için saklanır. Yaş aralığın her kullanımda doğum tarihinden yeniden hesaplanır; doğum tarihi sonradan değiştirilemez.`,
         "Google ile giriş yaparsan: Google hesabındaki ad, e-posta adresi ve profil fotoğrafı adresi. Google şifreni bize iletmez.",
         "Geçiş anahtarı (passkey) eklersen: kimlik bilgisi kimliği ve herkese açık anahtar. Özel anahtar ve biyometrik veri (parmak izi, yüz tanıma) cihazından hiçbir zaman çıkmaz.",
-        "Mesajlaşma: mesajlar uçtan uca şifrelidir. Sunucumuzda yalnızca şifreli içerik, kimin kime ve ne zaman yazdığı (üstveri), konuşma durumu ve cihazlarının herkese açık anahtarları bulunur; mesajların içeriğini okuyamayız. Şifre çözme anahtarın cihazından çıkmaz.",
+        "Mesajlaşma: mesajlar sunucumuzda AES-256-GCM ile şifrelenerek saklanır; içeriği yalnızca sen ve karşı taraf görür. Sohbeti kullanmak için anahtar üretmen, cihaz kaydetmen ya da ek kurulum yapman gerekmez. Şifreleme anahtarı sunucuda tutulduğu için mesajlar uçtan uca şifreli DEĞİLDİR (bkz. Gizlilik Politikası, “Mesajlaşma ve şifreleme”).",
         "Profil ve içerik verileri: biyografi, kütüphanen (izleme durumu, puanlar, bölüm ilerlemesi), özel listeler, yorumlar, gönderiler, takip ilişkileri, bildirimler, görev/XP/rozet kayıtları ve gizlilik ile oynatıcı tercihlerin.",
         "Oturum ve teknik veriler: oturum açtığında IP adresin ile tarayıcı/cihaz bilgin oturum kaydına yazılır; oturum süresince (ve süresi dolana ya da kapatılana kadar) tutulur. Barındırma altyapımız sunucu günlükleri üretir.",
         "Kötüye kullanımı önleme: istek sayısı sınırlaması için IP adresinin geri döndürülemez bir özeti yalnızca kısa süre (dakikalar) tutulur; ham IP adresi bu amaçla saklanmaz.",
@@ -94,7 +94,7 @@ export const PRIVACY: LegalDoc = {
     {
       heading: "Güvenlik",
       paragraphs: [
-        "Mesajlaşma uçtan uca şifrelidir; ancak bu şifreleme henüz bağımsız bir güvenlik denetiminden geçmemiştir ve ileri gizlilik sağlamaz (bir cihazın anahtarı ele geçirilirse o cihaza gönderilmiş geçmiş mesajlar okunabilir). Mesaj içeriğini okuyamadığımız için içerik moderasyonu yapamayız; rahatsız edici kullanıcıları engelleyebilir ve profilinden şikâyet edebilirsin.",
+        "Mesajlaşma ve şifreleme: Mesaj metni tarayıcından çıkarken TLS ile, sunucumuzda ise AES-256-GCM ile şifrelenerek saklanır. Veritabanı yedeği ya da kaydı ele geçse bile mesajlar düz metin olarak okunamaz. Ancak şifre çözme anahtarı sunucuda tutulduğu için bu, uçtan uca şifreleme DEĞİLDİR: içerik, yalnızca iletim/kötüye kullanım incelemesi gibi sınırlı hâllerde teknik olarak çözülebilir. Şifreleme bağımsız bir güvenlik denetiminden geçmemiştir. Rahatsız edici kullanıcıları engelleyebilir ve profilinden şikâyet edebilirsin.",
         "Bağlantılar TLS ile şifrelenir; şifreler geri döndürülemez biçimde özetlenir; sızdırılmış şifreler reddedilir; yönetim işlemleri rol bazlı yetkilerle sınırlandırılır ve denetim kaydına yazılır. Hiçbir sistem tamamen risksiz değildir; bir ihlal olması halinde mevzuattaki bildirim yükümlülüklerini yerine getiririz.",
       ],
     },
@@ -145,7 +145,7 @@ export const TERMS: LegalDoc = {
     {
       heading: "Mesajlaşma",
       items: [
-        "Mesajlar uçtan uca şifrelidir; içeriğini yalnızca sen ve karşı taraf okuyabilir. Bu nedenle mesaj içeriğini moderasyon amacıyla göremeyiz.",
+        "Mesajlar sunucuda şifrelenerek saklanır; içeriğini yalnızca sen ve karşı taraf görür. İçerik yalnızca şikâyet ya da hukuki bir talep üzerine incelenebilir.",
         "Çocukların korunması için 18 yaşından küçük hesaplar ile yetişkin hesaplar arasında mesajlaşma kapalıdır. Gizli hesaplara ve seni takip etmeyen kişilere yalnızca mesaj isteği gönderilebilir; istek kabul edilene kadar sınırlı sayıda mesaj gönderilebilir.",
         "Taciz, tehdit, spam veya yasa dışı amaçlı mesaj göndermek yasaktır. Rahatsız edici bir kullanıcıyı engelleyebilir ve profilinden şikâyet edebilirsin; bu durumda hesabı yaptırıma tabi tutabiliriz.",
         "Şifreleme anahtarın cihazında durur. Anahtarını veya cihazını kaybedersen eski mesajlarını geri getiremeyiz.",
@@ -257,7 +257,7 @@ export const COMMUNITY: LegalDoc = {
       heading: "Mesajlaşma",
       items: [
         "İstenmeyen mesaj, ısrarlı yazma, taciz ve tehdit yasaktır. Karşı taraf yazmayı bırakmanı istediyse bırak.",
-        "Mesajlar uçtan uca şifreli olduğundan içeriği biz göremeyiz; bu yüzden kötüye kullanımı engelleme ve şikâyet yoluyla bildir. Kullanıcıyı engellediğinde sana mesaj gönderemez.",
+        "Mesajlar şifrelenerek saklanır ve sohbeti yalnızca iki taraf görür; kötüye kullanımı engelleme ve şikâyet yoluyla bildir. Kullanıcıyı engellediğinde sana mesaj gönderemez.",
         "18 yaşından küçük ve yetişkin hesaplar arasında mesajlaşma kapalıdır; bu kuralı aşmaya çalışma.",
       ],
     },

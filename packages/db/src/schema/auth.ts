@@ -32,6 +32,11 @@ export const user = pgTable("user", {
    * kimliksiz sayılır (`sessionUserFromHeaders`) ve `/hesabi-tamamla` akışı zorunludur. Mevcut e-posta hesapları `true`.
    */
   onboardingCompleted: boolean("onboarding_completed").notNull().default(true),
+  /**
+   * Hesap dondurma (kullanıcı kendi hesabını geçici olarak kapatır). Dolu ise oturum açık olsa da
+   * içerik gösterilmez; kullanıcı tek dokunuşla dondurabilir/çözebilir. Silme değildir: veriler kalır.
+   */
+  frozenAt: timestamp("frozen_at", { withTimezone: true }),
 
   // Sosyal graf (Modül 6). Gizli hesapta gönderiler yalnızca onaylı takipçilere görünür.
   isPrivate: boolean("is_private").notNull().default(false),
@@ -134,5 +139,8 @@ export const passkey = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }),
     aaguid: text("aaguid"),
   },
-  (table) => [index("passkey_user_idx").on(table.userId), index("passkey_credential_idx").on(table.credentialID)],
+  (table) => [
+    index("passkey_user_idx").on(table.userId),
+    index("passkey_credential_idx").on(table.credentialID),
+  ],
 );

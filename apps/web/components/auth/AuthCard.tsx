@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Sparkles } from "lucide-react";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { BrandLockup, BrandMark } from "@/components/brand/BrandMark";
 import { cn } from "@/lib/core/cn";
@@ -21,23 +22,37 @@ const HIGHLIGHTS = [
 ];
 
 /** Poster duvarı: kapağı olan animeler hafif eğimli kartlar hâlinde belirir. */
-function PosterWall({ artwork }: { artwork: readonly (string | null)[] }) {
-  const covers = artwork.filter((url): url is string => Boolean(url)).slice(0, 4);
+function PosterWall({
+  artwork,
+  compact = false,
+}: {
+  artwork: readonly (string | null)[];
+  compact?: boolean;
+}) {
+  const covers = artwork.filter((url): url is string => Boolean(url)).slice(0, compact ? 3 : 4);
   // Kapak yoksa süs gösterme: boş posterler "yüklenmedi" gibi görünür.
   if (covers.length === 0) return null;
 
   return (
-    <div className="flex items-end gap-2" aria-hidden="true">
+    <div className={cn("flex items-end", compact ? "gap-1.5" : "gap-2")} aria-hidden="true">
       {covers.map((cover, index) => (
         <span
           key={cover}
           className={cn(
-            "relative aspect-[2/3] w-14 shrink-0 overflow-hidden rounded-lg border border-border bg-muted sm:w-16",
+            "relative aspect-[2/3] shrink-0 overflow-hidden rounded-lg border border-border bg-muted",
+            compact ? "w-10" : "w-14 sm:w-16",
             index % 2 === 0 ? "-rotate-2" : "rotate-1",
           )}
-          style={{ marginBottom: index % 2 === 0 ? 0 : 12 }}
+          style={{ marginBottom: index % 2 === 0 ? 0 : compact ? 6 : 12 }}
         >
-          <Image src={cover} alt="" fill unoptimized sizes="64px" className="object-cover" />
+          <Image
+            src={cover}
+            alt=""
+            fill
+            unoptimized
+            sizes={compact ? "40px" : "64px"}
+            className="object-cover"
+          />
         </span>
       ))}
     </div>
@@ -45,13 +60,57 @@ function PosterWall({ artwork }: { artwork: readonly (string | null)[] }) {
 }
 
 /**
- * Giriş/kayıt ekranlarının ortak iskeleti: geniş ekranda sakin marka paneli + form,
- * mobilde tek kolon akış. Çubuklar (üst/alt) bu sayfalarda gizlenir.
+ * Giriş/kayıt ekranlarının ortak iskeleti.
+ *
+ * MOBİL (yeniden tasarlandı): üstte marka ve başlığın bulunduğu yumuşak bir kapak, altında
+ * yukarı taşan yuvarlatılmış form sayfası. Form tek elle kullanılacak şekilde dar, alanlar
+ * 16 px yazı ve 44 px dokunma hedefiyle; alt güvenli alan (gesture bar) boş bırakılır.
+ * MASAÜSTÜ: solda sakin marka paneli, sağda form — düzen korunur.
  */
 export function AuthCard({ title, subtitle, children, footer, artwork = [] }: AuthCardProps) {
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[1fr_minmax(0,30rem)]">
-      {/* Marka paneli — yalnızca geniş ekran. */}
+    <div className="flex min-h-dvh flex-col bg-bg lg:grid lg:grid-cols-[1fr_minmax(0,30rem)]">
+      {/* ---------------- MOBİL KAPAK ---------------- */}
+      <header className="relative overflow-hidden border-b border-border bg-card px-5 pb-12 pt-[max(1.1rem,env(safe-area-inset-top))] lg:hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-20 -top-24 size-56 rounded-full bg-accent-soft blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 top-6 size-40 rounded-full bg-primary/10 blur-2xl"
+        />
+
+        <div className="relative flex items-center justify-between">
+          <Link href="/" aria-label="SerialAnime ana sayfa" className="rounded-lg">
+            <BrandLockup compact />
+          </Link>
+          <ThemeToggle />
+        </div>
+
+        <div className="relative mt-6">
+          <p className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-primary">
+            <Sparkles className="size-3" aria-hidden="true" />
+            SerialAnime
+          </p>
+          <h1 className="mt-2.5 text-[1.85rem] leading-[1.08] font-semibold tracking-[-0.035em] text-balance">
+            {title}
+          </h1>
+          {subtitle ? (
+            <p className="mt-1.5 text-[0.92rem] leading-relaxed text-muted-foreground text-pretty">
+              {subtitle}
+            </p>
+          ) : null}
+        </div>
+
+        {artwork.some(Boolean) ? (
+          <div className="relative mt-5">
+            <PosterWall artwork={artwork} compact />
+          </div>
+        ) : null}
+      </header>
+
+      {/* ---------------- MASAÜSTÜ MARKA PANELİ ---------------- */}
       <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-border bg-muted p-10 lg:flex xl:p-12">
         <div
           aria-hidden="true"
@@ -62,7 +121,11 @@ export function AuthCard({ title, subtitle, children, footer, artwork = [] }: Au
           className="pointer-events-none absolute -left-24 -top-24 size-80 rounded-full bg-accent-soft blur-3xl"
         />
 
-        <Link href="/" className="relative inline-flex w-fit items-center gap-3" aria-label="SerialAnime ana sayfa">
+        <Link
+          href="/"
+          className="relative inline-flex w-fit items-center gap-3"
+          aria-label="SerialAnime ana sayfa"
+        >
           <BrandMark className="size-9" />
           <span className="text-lg font-semibold tracking-[-0.02em]">
             Serial<span className="text-primary">Anime</span>
@@ -76,8 +139,14 @@ export function AuthCard({ title, subtitle, children, footer, artwork = [] }: Au
             </h2>
             <ul className="mt-6 flex flex-col gap-2.5">
               {HIGHLIGHTS.map((line) => (
-                <li key={line} className="flex items-start gap-2.5 text-sm leading-relaxed text-muted-foreground">
-                  <span className="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                <li
+                  key={line}
+                  className="flex items-start gap-2.5 text-sm leading-relaxed text-muted-foreground"
+                >
+                  <span
+                    className="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-primary"
+                    aria-hidden="true"
+                  />
                   {line}
                 </li>
               ))}
@@ -91,24 +160,32 @@ export function AuthCard({ title, subtitle, children, footer, artwork = [] }: Au
         </p>
       </aside>
 
-      {/* Form paneli */}
-      <div className="safe-top safe-bottom relative flex flex-col px-5 py-5 sm:px-8">
-        <div className="flex items-center justify-between">
-          <Link href="/" className="inline-flex lg:invisible" aria-label="SerialAnime ana sayfa">
-            <BrandLockup compact />
-          </Link>
+      {/* ---------------- FORM ---------------- */}
+      <div
+        className={cn(
+          "relative -mt-7 flex flex-col rounded-t-3xl border-t border-border bg-bg px-5 pb-[max(1.75rem,env(safe-area-inset-bottom))] pt-6",
+          "sm:px-8 lg:mt-0 lg:rounded-none lg:border-0 lg:pt-5 lg:pb-5",
+        )}
+      >
+        <div className="hidden items-center justify-end lg:flex">
           <ThemeToggle />
         </div>
 
-        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center pb-10 pt-8 sm:pt-10">
-          <h1 className="text-[1.75rem] leading-[1.1] font-semibold tracking-[-0.035em] text-balance sm:text-[2rem]">
+        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center pb-6 pt-2 sm:pt-4 lg:pb-10 lg:pt-10">
+          <h2 className="hidden text-[1.75rem] leading-[1.1] font-semibold tracking-[-0.035em] text-balance lg:block lg:text-[2rem]">
             {title}
-          </h1>
-          {subtitle ? <p className="mt-2 text-sm leading-relaxed text-muted-foreground text-pretty">{subtitle}</p> : null}
+          </h2>
+          {subtitle ? (
+            <p className="hidden mt-2 text-sm leading-relaxed text-muted-foreground text-pretty lg:block">
+              {subtitle}
+            </p>
+          ) : null}
 
-          <div className="mt-7">{children}</div>
+          <div className="lg:mt-7">{children}</div>
 
-          {footer ? <div className="pt-6 text-center text-sm text-muted-foreground">{footer}</div> : null}
+          {footer ? (
+            <div className="pt-6 text-center text-sm text-muted-foreground">{footer}</div>
+          ) : null}
         </div>
       </div>
     </div>

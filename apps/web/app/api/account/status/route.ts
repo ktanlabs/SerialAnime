@@ -13,9 +13,24 @@ export async function GET(request: Request) {
   try {
     session = await auth.api.getSession({ headers: request.headers });
   } catch {
-    return jsonOk({ signedIn: false, banned: false, emailVerified: true, reason: null, expiresAt: null });
+    return jsonOk({
+      signedIn: false,
+      banned: false,
+      frozen: false,
+      emailVerified: true,
+      reason: null,
+      expiresAt: null,
+    });
   }
-  if (!session) return jsonOk({ signedIn: false, banned: false, emailVerified: true, reason: null, expiresAt: null });
+  if (!session)
+    return jsonOk({
+      signedIn: false,
+      banned: false,
+      frozen: false,
+      emailVerified: true,
+      reason: null,
+      expiresAt: null,
+    });
 
   const [enforcement, sanctions] = await Promise.all([
     getEnforcementState(session.user.id).catch(() => ({ muted: false, banned: false })),
@@ -31,6 +46,7 @@ export async function GET(request: Request) {
   return jsonOk({
     signedIn: true,
     banned: enforcement.banned,
+    frozen: Boolean((session.user as { frozenAt?: Date | string | null }).frozenAt),
     emailVerified: Boolean((session.user as { emailVerified?: boolean }).emailVerified),
     reason: ban?.reason ?? null,
     expiresAt: ban?.expiresAt ?? null,

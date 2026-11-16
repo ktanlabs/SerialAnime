@@ -71,15 +71,25 @@ export const RELEASE_NOTES_ERROR_MESSAGES: Record<ReleaseNotesError, string> = {
 };
 
 /** Notları kırpar, boş satırları atar ve sınırları uygular. Boş liste geçerlidir (notsuz yayın). */
-export function validateReleaseNotes(lines: readonly string[]): Result<string[], ReleaseNotesError> {
-  const cleaned = lines.map((line) => line.replace(/\s+/g, " ").trim()).filter((line) => line.length > 0);
+export function validateReleaseNotes(
+  lines: readonly string[],
+): Result<string[], ReleaseNotesError> {
+  const cleaned = lines
+    .map((line) => line.replace(/\s+/g, " ").trim())
+    .filter((line) => line.length > 0);
   if (cleaned.length > RELEASE_NOTES_MAX_ITEMS) return fail("too_many");
-  if (cleaned.some((line) => Array.from(line).length > RELEASE_NOTE_MAX_LENGTH)) return fail("too_long");
+  if (cleaned.some((line) => Array.from(line).length > RELEASE_NOTE_MAX_LENGTH))
+    return fail("too_long");
   return ok(cleaned);
 }
 
 /** `/api/version` uç noktasının istemciyle paylaştığı sözleşme. */
 export interface VersionInfo {
+  /**
+   * Yayın kaydının kimliği (artan tamsayı). Her yeni yayında değişir; istemci "bu duyuruyu
+   * gördüm mü?" kararını buna göre verir. Hiç yayın yoksa null.
+   */
+  releaseId: number | null;
   /** Duyurulan (yayınlanmış) son sürümün numarası; hiç yayın yoksa uygulama sürümü. */
   version: string;
   channel: ReleaseChannel;
@@ -94,6 +104,22 @@ export interface VersionInfo {
    */
   announcedBuildId: string | null;
   announcedBuildTime: string | null;
+}
+
+/**
+ * Yeni bir YAYIN duyurusu için "Güncelleme geldi" ekranının gösterilip gösterilmeyeceği.
+ *
+ * Sürüm yayınlamak, yeni bir dağıtım (deployment) gerektirmez: yönetici "Yayınla" dediğinde yeni bir
+ * kayıt oluşur ve istemciler yalnızca kaydın kimliğine bakarak ekranı görür. Böylece aynı derleme
+ * üzerinde yayınlanan bir sürüm de herkese ulaşır. İstemci, ekranı bir kez gösterip "Güncelle"ye
+ * bastığında kimliği yerelde saklar; aynı duyuru için ekran tekrar açılmaz (döngü yok).
+ */
+export function shouldPromptRelease(input: {
+  releaseId: number | null;
+  acknowledgedReleaseId: number | null;
+}): boolean {
+  if (input.releaseId === null) return false;
+  return input.releaseId !== input.acknowledgedReleaseId;
 }
 
 /** Derleme zamanları arasında bu farktan küçük sapmaları (yapılandırmanın birden çok kez okunması) yok say. */

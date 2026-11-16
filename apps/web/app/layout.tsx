@@ -18,8 +18,17 @@ const sans = Geist({
 });
 
 // Market isim fontları: yalnızca kullanıcı ilgili öğeyi kuşandığında devreye girer.
-const bebas = Bebas_Neue({ subsets: ["latin", "latin-ext"], weight: "400", variable: "--font-bebas", display: "swap" });
-const caveat = Caveat({ subsets: ["latin", "latin-ext"], variable: "--font-caveat", display: "swap" });
+const bebas = Bebas_Neue({
+  subsets: ["latin", "latin-ext"],
+  weight: "400",
+  variable: "--font-bebas",
+  display: "swap",
+});
+const caveat = Caveat({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-caveat",
+  display: "swap",
+});
 
 const DEFAULT_TITLE = `${SITE_NAME} — anime günlüğün ve topluluğun`;
 
@@ -44,6 +53,12 @@ export const metadata: Metadata = {
   robots: IS_PRODUCTION_DEPLOY ? { index: true, follow: true } : { index: false, follow: false },
   appleWebApp: { capable: true, title: SITE_NAME, statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
+  // Sekme simgesi, iOS ana ekran simgesi ve kısayol simgesi: tek marka dosyası.
+  icons: {
+    icon: [{ url: "/brand/logo.png", type: "image/png" }],
+    shortcut: ["/brand/logo.png"],
+    apple: [{ url: "/brand/logo.png", type: "image/png" }],
+  },
 };
 
 export const viewport: Viewport = {
@@ -64,7 +79,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {/* Tema özniteliğini next-themes ilk boyamadan önce yazar; görünüm tercihleri de aynı anda uygulanır. */}
         <script dangerouslySetInnerHTML={{ __html: APPEARANCE_INIT_SCRIPT }} />
       </head>
-      <body className={`${sans.variable} ${bebas.variable} ${caveat.variable} font-sans antialiased`}>
+      <body
+        className={`${sans.variable} ${bebas.variable} ${caveat.variable} font-sans antialiased`}
+      >
         <ThemeProvider>
           <RouteProgress />
           <AppShell>{children}</AppShell>

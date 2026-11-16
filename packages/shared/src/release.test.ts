@@ -8,6 +8,7 @@ import {
   isReleaseChannel,
   nextReleaseVersion,
   parseSemVer,
+  shouldPromptRelease,
   shouldPromptUpdate,
   validateReleaseNotes,
   type UpdateCheckInput,
@@ -76,11 +77,18 @@ describe("validateReleaseNotes", () => {
   });
 
   it("çok fazla ve çok uzun notu reddeder", () => {
-    expect(validateReleaseNotes(Array.from({ length: RELEASE_NOTES_MAX_ITEMS + 1 }, (_, i) => `not ${i}`))).toEqual({
+    expect(
+      validateReleaseNotes(
+        Array.from({ length: RELEASE_NOTES_MAX_ITEMS + 1 }, (_, i) => `not ${i}`),
+      ),
+    ).toEqual({
       ok: false,
       error: "too_many",
     });
-    expect(validateReleaseNotes(["a".repeat(RELEASE_NOTE_MAX_LENGTH + 1)])).toEqual({ ok: false, error: "too_long" });
+    expect(validateReleaseNotes(["a".repeat(RELEASE_NOTE_MAX_LENGTH + 1)])).toEqual({
+      ok: false,
+      error: "too_long",
+    });
     expect(validateReleaseNotes(["a".repeat(RELEASE_NOTE_MAX_LENGTH)]).ok).toBe(true);
   });
 });
@@ -98,7 +106,13 @@ describe("shouldPromptUpdate", () => {
   });
 
   it("aynı derlemede göstermez (güncelleme sonrası döngü olmaz)", () => {
-    expect(shouldPromptUpdate({ ...base, clientBuildId: "new", clientBuildTime: "2026-09-21T10:00:00Z" })).toBe(false);
+    expect(
+      shouldPromptUpdate({
+        ...base,
+        clientBuildId: "new",
+        clientBuildTime: "2026-09-21T10:00:00Z",
+      }),
+    ).toBe(false);
   });
 
   it("istemci duyurulandan YENİYSE göstermez (dağıtılmış ama henüz yayınlanmamış derleme)", () => {
@@ -106,12 +120,16 @@ describe("shouldPromptUpdate", () => {
   });
 
   it("tolerans içindeki zaman sapmasını yok sayar", () => {
-    const skewed = new Date(Date.parse("2026-09-21T10:00:00Z") - UPDATE_TIME_TOLERANCE_MS + 1000).toISOString();
+    const skewed = new Date(
+      Date.parse("2026-09-21T10:00:00Z") - UPDATE_TIME_TOLERANCE_MS + 1000,
+    ).toISOString();
     expect(shouldPromptUpdate({ ...base, clientBuildTime: skewed })).toBe(false);
   });
 
   it("duyuru yoksa göstermez", () => {
-    expect(shouldPromptUpdate({ ...base, announcedBuildId: null, announcedBuildTime: null })).toBe(false);
+    expect(shouldPromptUpdate({ ...base, announcedBuildId: null, announcedBuildTime: null })).toBe(
+      false,
+    );
   });
 
   it("dev derlemesinde göstermez", () => {
@@ -122,5 +140,20 @@ describe("shouldPromptUpdate", () => {
     expect(shouldPromptUpdate({ ...base, clientBuildTime: null })).toBe(false);
     expect(shouldPromptUpdate({ ...base, clientBuildTime: "bozuk" })).toBe(false);
     expect(shouldPromptUpdate({ ...base, announcedBuildTime: "bozuk" })).toBe(false);
+  });
+});
+
+describe("shouldPromptRelease", () => {
+  it("yeni bir yayın kimliği ekranı açar", () => {
+    expect(shouldPromptRelease({ releaseId: 5, acknowledgedReleaseId: 4 })).toBe(true);
+    expect(shouldPromptRelease({ releaseId: 5, acknowledgedReleaseId: null })).toBe(true);
+  });
+
+  it("görülmüş yayın için ekran açmaz (döngü yok)", () => {
+    expect(shouldPromptRelease({ releaseId: 5, acknowledgedReleaseId: 5 })).toBe(false);
+  });
+
+  it("yayın yoksa ekran açmaz", () => {
+    expect(shouldPromptRelease({ releaseId: null, acknowledgedReleaseId: null })).toBe(false);
   });
 });

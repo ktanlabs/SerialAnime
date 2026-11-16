@@ -2,16 +2,26 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
-import { ArrowLeft, BellRing, Link2, LockKeyhole, Palette, Play, ShieldCheck, Sparkles, UserRound } from "lucide-react";
+import {
+  ArrowLeft,
+  BellRing,
+  Link2,
+  LockKeyhole,
+  Palette,
+  Play,
+  ShieldCheck,
+  Sparkles,
+  UserRound,
+} from "lucide-react";
 import { AppearanceSettings } from "@/components/settings/AppearanceSettings";
 import { AdultContentSetting } from "@/components/settings/AdultContentSetting";
 import { MalConnection } from "@/components/settings/MalConnection";
 import { EmailChange } from "@/components/settings/EmailChange";
-import { E2eeDevices } from "@/components/settings/E2eeDevices";
 import { NotificationPreferences } from "@/components/settings/NotificationPreferences";
 import { PasskeyManager } from "@/components/settings/PasskeyManager";
 import { PasswordChange } from "@/components/settings/PasswordChange";
 import { SessionManager } from "@/components/settings/SessionManager";
+import { AccountDangerZone } from "@/components/settings/AccountDangerZone";
 import { WrappedVisibilityToggle } from "@/components/settings/WrappedVisibilityToggle";
 import { PlayerSettings } from "@/components/settings/PlayerSettings";
 import { SafeModeSetting } from "@/components/settings/SafeModeSetting";
@@ -74,7 +84,11 @@ function Section({
         </span>
         <div className="min-w-0 flex-1">
           <h2 className="break-words text-[1.05rem] font-semibold">{title}</h2>
-          {description ? <p className="mt-1 break-words text-sm leading-relaxed text-muted-foreground">{description}</p> : null}
+          {description ? (
+            <p className="mt-1 break-words text-sm leading-relaxed text-muted-foreground">
+              {description}
+            </p>
+          ) : null}
         </div>
       </div>
       <div className="px-4 py-5 sm:px-6 sm:py-6">
@@ -120,19 +134,79 @@ export default async function SettingsPage({ searchParams }: PageProps) {
   const sections: SettingsSectionMeta[] = [
     ...(user
       ? [
-          { id: "profil", label: "Profil", hint: "Avatar, banner ve durum", icon: "user" as const, group: "Hesap" },
-          { id: "guvenlik", label: "Güvenlik", hint: "E-posta, şifre, oturumlar", icon: "lock" as const, group: "Hesap" },
-          { id: "baglantilar", label: "Bağlantılar", hint: "MyAnimeList eşitlemesi", icon: "link" as const, group: "Hesap" },
+          {
+            id: "profil",
+            label: "Profil",
+            hint: "Avatar, banner ve durum",
+            icon: "user" as const,
+            group: "Hesap",
+          },
+          {
+            id: "guvenlik",
+            label: "Güvenlik",
+            hint: "E-posta, şifre, oturumlar",
+            icon: "lock" as const,
+            group: "Hesap",
+          },
+          {
+            id: "baglantilar",
+            label: "Bağlantılar",
+            hint: "MyAnimeList eşitlemesi",
+            icon: "link" as const,
+            group: "Hesap",
+          },
         ]
-      : [{ id: "hesap", label: "Hesap", hint: "Giriş ve senkronizasyon", icon: "user" as const, group: "Hesap" }]),
-    { id: "gorunum", label: "Görünüm", hint: "Tema, vurgu, yerleşim", icon: "palette", group: "Tercihler" },
-    { id: "oynatici", label: "Oynatıcı", hint: "Hız, sarma, intro", icon: "play", group: "Tercihler" },
+      : [
+          {
+            id: "hesap",
+            label: "Hesap",
+            hint: "Giriş ve senkronizasyon",
+            icon: "user" as const,
+            group: "Hesap",
+          },
+        ]),
+    {
+      id: "gorunum",
+      label: "Görünüm",
+      hint: "Tema, vurgu, yerleşim",
+      icon: "palette",
+      group: "Tercihler",
+    },
+    {
+      id: "oynatici",
+      label: "Oynatıcı",
+      hint: "Hız, sarma, intro",
+      icon: "play",
+      group: "Tercihler",
+    },
     ...(user
-      ? [{ id: "bildirimler", label: "Bildirimler", hint: "Ne zaman haber verilsin", icon: "bell" as const, group: "Tercihler" }]
+      ? [
+          {
+            id: "bildirimler",
+            label: "Bildirimler",
+            hint: "Ne zaman haber verilsin",
+            icon: "bell" as const,
+            group: "Tercihler",
+          },
+        ]
       : []),
-    { id: "gizlilik", label: "Gizlilik ve içerik", hint: "Profil görünürlüğü, hassas içerik", icon: "shield", group: "Gizlilik" },
+    {
+      id: "gizlilik",
+      label: "Gizlilik ve içerik",
+      hint: "Profil görünürlüğü, hassas içerik",
+      icon: "shield",
+      group: "Gizlilik",
+    },
     ...(user
-      ? [{ id: "wrapped", label: "Wrapped", hint: "Aylık özet görünürlüğü", icon: "sparkles" as const, group: "Gizlilik" }]
+      ? [
+          {
+            id: "wrapped",
+            label: "Wrapped",
+            hint: "Aylık özet görünürlüğü",
+            icon: "sparkles" as const,
+            group: "Gizlilik",
+          },
+        ]
       : []),
   ];
 
@@ -156,12 +230,16 @@ export default async function SettingsPage({ searchParams }: PageProps) {
                     // eslint-disable-next-line @next/next/no-img-element -- sabit boyutlu önizleme
                     <img src={user.image} alt="" className="size-full object-cover" />
                   ) : (
-                    <span className="grid size-full place-items-center text-xs font-bold text-muted-foreground">PP</span>
+                    <span className="grid size-full place-items-center text-xs font-bold text-muted-foreground">
+                      PP
+                    </span>
                   )}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-semibold">Profil fotoğrafı</span>
-                  <span className="block text-xs text-muted-foreground">Hazır avatarlardan birini seç · değiştirmek için aç</span>
+                  <span className="block text-xs text-muted-foreground">
+                    Hazır avatarlardan birini seç · değiştirmek için aç
+                  </span>
                 </span>
                 <span className="rounded-full border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground group-open/avatar:hidden">
                   Değiştir
@@ -236,7 +314,10 @@ export default async function SettingsPage({ searchParams }: PageProps) {
             {user ? (
               <PrivacyToggle
                 initialIsPrivate={user.isPrivate}
-                initialPending={pending.map((item) => ({ requesterId: item.requesterId, username: item.username }))}
+                initialPending={pending.map((item) => ({
+                  requesterId: item.requesterId,
+                  username: item.username,
+                }))}
               />
             ) : null}
             <AdultContentSetting />
@@ -247,7 +328,12 @@ export default async function SettingsPage({ searchParams }: PageProps) {
 
     if (activeId === "wrapped" && user) {
       return (
-        <Section id="wrapped" icon={Sparkles} title="Wrapped" description="Aylık özetinin profilde görünmesini seç.">
+        <Section
+          id="wrapped"
+          icon={Sparkles}
+          title="Wrapped"
+          description="Aylık özetinin profilde görünmesini seç."
+        >
           <WrappedVisibilityToggle initialPublic={accountSettings.wrappedPublic} />
         </Section>
       );
@@ -259,7 +345,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
           id="guvenlik"
           icon={LockKeyhole}
           title="Hesap güvenliği"
-          description="Giriş yöntemlerin, şifreli mesaj cihazların ve açık oturumların."
+          description="Giriş yöntemlerin, açık oturumların ve hesap güvenliğin."
         >
           <div className="flex flex-col gap-7">
             <div>
@@ -275,12 +361,12 @@ export default async function SettingsPage({ searchParams }: PageProps) {
               <PasskeyManager />
             </div>
             <div className="border-t border-border pt-6">
-              <SubHeading>Şifreli mesaj cihazları</SubHeading>
-              <E2eeDevices userId={user.id} />
-            </div>
-            <div className="border-t border-border pt-6">
               <SubHeading>Açık oturumlar</SubHeading>
               <SessionManager />
+            </div>
+            <div className="border-t border-border pt-6">
+              <SubHeading>Hesap işlemleri</SubHeading>
+              <AccountDangerZone frozen={user.frozen} />
             </div>
           </div>
         </Section>
@@ -301,11 +387,16 @@ export default async function SettingsPage({ searchParams }: PageProps) {
     }
 
     return (
-      <Section id="hesap" icon={UserRound} title="Hesap" description="Hesabını yönetmek için giriş yap.">
+      <Section
+        id="hesap"
+        icon={UserRound}
+        title="Hesap"
+        description="Hesabını yönetmek için giriş yap."
+      >
         <div className="flex flex-col items-start gap-3">
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Profil, bildirim, gizlilik ve güvenlik ayarları hesabına bağlıdır. Giriş yaptıktan sonra bu sayfada
-            göreceksin.
+            Profil, bildirim, gizlilik ve güvenlik ayarları hesabına bağlıdır. Giriş yaptıktan sonra
+            bu sayfada göreceksin.
           </p>
           <div className="flex flex-wrap gap-2">
             <ButtonLink href="/giris" size="sm">
@@ -347,7 +438,8 @@ export default async function SettingsPage({ searchParams }: PageProps) {
             <SettingsNav sections={sections} active={activeId} />
           </Panel>
           <p className="mt-3 hidden px-2 text-xs leading-relaxed text-muted-foreground lg:block">
-            Seçtiğin bölüm bu sayfada açılır; adres çubuğundaki bağlantıyı kaydederek doğrudan dönebilirsin.
+            Seçtiğin bölüm bu sayfada açılır; adres çubuğundaki bağlantıyı kaydederek doğrudan
+            dönebilirsin.
           </p>
         </aside>
 

@@ -93,7 +93,14 @@ export const auth = betterAuth({
 
   // Google ile giriş: yalnızca GOOGLE_CLIENT_ID ve GOOGLE_CLIENT_SECRET tanımlıysa etkin. Yönlendirme adresi: <site>/api/auth/callback/google
   ...(isGoogleEnabled()
-    ? { socialProviders: { google: { clientId: process.env.GOOGLE_CLIENT_ID as string, clientSecret: process.env.GOOGLE_CLIENT_SECRET as string } } }
+    ? {
+        socialProviders: {
+          google: {
+            clientId: process.env.GOOGLE_CLIENT_ID as string,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+          },
+        },
+      }
     : {}),
 
   databaseHooks: {
@@ -102,21 +109,36 @@ export const auth = betterAuth({
         before: async (newUser, context) => {
           // Acil durum anahtarı: Moderasyon Paneli → Özellik bayrakları → "Yeni kayıtlar".
           if (!(await isFeatureEnabled("signups_enabled"))) {
-            throw new APIError("FORBIDDEN", { message: "Yeni kayıtlar şu an geçici olarak kapalı. Lütfen daha sonra tekrar dene." });
+            throw new APIError("FORBIDDEN", {
+              message: "Yeni kayıtlar şu an geçici olarak kapalı. Lütfen daha sonra tekrar dene.",
+            });
           }
           // Sosyal girişle (Google) gelen yeni hesapta doğum tarihi yoktur. Yaş kapısı atlanamaz: hesap, bugünün tarihiyle
           // (yaş 0 → 18+ içerik asla açılmaz) ve `onboardingCompleted: false` ile oluşur; bu bayrak açıkken hesap platformda
           // kimliksiz sayılır (`sessionUserFromHeaders`) ve gerçek doğum tarihi/kullanıcı adı `/hesabi-tamamla`da alınır
           // (13 yaş altı bulunursa hesap silinir). Yol sunucu tarafından belirlenir; istemci bunu taklit edemez.
           const rawBirthDate = (newUser as { birthDate?: unknown }).birthDate;
-          const requestPath = (context as { path?: string } | null | undefined)?.path ?? "";
-          const missingBirthDate = rawBirthDate === undefined || rawBirthDate === null || rawBirthDate === "";
-          if (missingBirthDate && /^\/(callback|sign-in\/social|oauth2\/callback)/.test(requestPath)) {
-            return { data: { ...newUser, birthDate: new Date().toISOString().slice(0, 10), onboardingCompleted: false } };
+          const missingBirthDate =
+            rawBirthDate === undefined || rawBirthDate === null || rawBirthDate === "";
+          // DOĞUM TARİHİ YOKSA HESAP SOSYAL GİRİŞLE GELMİŞTİR (Google). Kararı istek yoluna göre vermek
+          // kırılgandı: Better Auth sürümleri farklı yol bildirebiliyor ve yol eşleşmediğinde Google
+          // girişi "geçersiz doğum tarihi" hatasıyla düşüyordu. E-posta/şifre kaydı doğum tarihini
+          // ZORUNLU gönderdiği için burada eksik olması tek anlama gelir.
+          if (missingBirthDate) {
+            return {
+              data: {
+                ...newUser,
+                birthDate: new Date().toISOString().slice(0, 10),
+                onboardingCompleted: false,
+              },
+            };
           }
+          void context;
           // İstemciye güvenilmez: 13 yaş sınırı ve doğum tarihi geçerliliği burada zorlanır.
           // (Kullanıcı adını `username` eklentisi kendi `usernameValidator`ı ile doğrular.)
-          const birth = validateBirthStep(String((newUser as { birthDate?: unknown }).birthDate ?? ""));
+          const birth = validateBirthStep(
+            String((newUser as { birthDate?: unknown }).birthDate ?? ""),
+          );
           if (!birth.ok) {
             throw new APIError("BAD_REQUEST", { message: BIRTH_STEP_ERROR_MESSAGES[birth.error] });
           }
@@ -139,7 +161,10 @@ export const auth = betterAuth({
   plugins: [
     username({ usernameValidator: (value) => validateUsername(value).ok }),
     // Sızdırılmış şifreleri sunucuda reddeder (k-anonymity; yalnızca özetin ilk 5 hanesi gönderilir).
-    haveIBeenPwned({ customPasswordCompromisedMessage: "Bu şifre veri sızıntılarında görülmüş. Başka bir şifre seç." }),
+    haveIBeenPwned({
+      customPasswordCompromisedMessage:
+        "Bu şifre veri sızıntılarında görülmüş. Başka bir şifre seç.",
+    }),
     // Next.js çerez entegrasyonu — diziye EN SON eklenmeli.
     // Geçiş anahtarları (WebAuthn). rpID: bu dağıtımın alan adı (production'da özel alan adı, preview'da vercel.app adresi).
     passkey({ rpID: new URL(SITE_URL).hostname, rpName: "SerialAnime" }),

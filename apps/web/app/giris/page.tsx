@@ -9,11 +9,18 @@ export const metadata: Metadata = {
 };
 
 interface PageProps {
-  searchParams: Promise<{ dogrulandi?: string }>;
+  searchParams: Promise<{ dogrulandi?: string; google?: string }>;
 }
 
 export default async function LoginPage({ searchParams }: PageProps) {
-  const { dogrulandi } = await searchParams;
+  const { dogrulandi, google } = await searchParams;
   const artwork = await loadAuthArtwork();
-  return <LoginForm justVerified={dogrulandi === "1"} googleEnabled={isGoogleEnabled()} artwork={artwork} />;
+  return (
+    <LoginForm
+      justVerified={dogrulandi === "1"}
+      googleError={google === "hata"}
+      googleEnabled={isGoogleEnabled()}
+      artwork={artwork}
+    />
+  );
 }

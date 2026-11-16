@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BadgeCheck, CalendarDays, ExternalLink, Lock, PenLine } from "lucide-react";
+import { BadgeCheck, Ban, CalendarDays, ExternalLink, Lock, PenLine } from "lucide-react";
 import { cn } from "@/lib/core/cn";
 import type { ProfileStyle } from "@/lib/profile/styles";
 import { AvatarFrame, ProfilePlaque } from "@/components/profile/AvatarFrame";
@@ -27,6 +27,8 @@ interface ProfileHeroProps {
   joinedLabel?: string | null;
   /** "Kurucu" / "Moderatör" gibi yetkili rol etiketi. */
   roleLabel?: "Kurucu" | "Moderatör" | null;
+  /** Hesap yasaklandı mı? Rozet olarak gösterilir (profil ve mesajlaşma kapalı). */
+  banned?: boolean;
 }
 
 /**
@@ -48,14 +50,21 @@ export function ProfileHero({
   presence,
   joinedLabel,
   roleLabel = null,
+  banned = false,
 }: ProfileHeroProps) {
   const initial = name.trim().charAt(0).toLocaleUpperCase("tr") || "S";
   const avatar = style.avatar ?? image;
 
   return (
-    <section aria-label="Profil bilgileri" className="overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10">
+    <section
+      aria-label="Profil bilgileri"
+      className="overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10"
+    >
       <div
-        className={cn("relative h-20 overflow-hidden sm:h-28", style.bannerClass || style.backgroundClass)}
+        className={cn(
+          "relative h-20 overflow-hidden sm:h-28",
+          style.bannerClass || style.backgroundClass,
+        )}
         style={
           !style.bannerClass && !style.backgroundClass
             ? style.cover
@@ -69,7 +78,13 @@ export function ProfileHero({
         ) : null}
         <div className="absolute inset-0 gradient-veil opacity-60" aria-hidden="true" />
         {style.effectClass ? (
-          <span aria-hidden="true" className={cn("pointer-events-none absolute inset-0 overflow-hidden", style.effectClass)} />
+          <span
+            aria-hidden="true"
+            className={cn(
+              "pointer-events-none absolute inset-0 overflow-hidden",
+              style.effectClass,
+            )}
+          />
         ) : null}
       </div>
 
@@ -121,11 +136,19 @@ export function ProfileHero({
               <span
                 className={cn(
                   "inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[0.68rem] font-medium",
-                  roleLabel === "Kurucu" ? "bg-mikan/15 text-mikan" : "bg-muted text-muted-foreground",
+                  roleLabel === "Kurucu"
+                    ? "bg-mikan/15 text-mikan"
+                    : "bg-muted text-muted-foreground",
                 )}
               >
                 <BadgeCheck className="size-3" aria-hidden="true" />
                 {roleLabel}
+              </span>
+            ) : null}
+            {banned ? (
+              <span className="inline-flex items-center gap-1 rounded-md bg-destructive/12 px-1.5 py-0.5 text-[0.68rem] font-semibold text-destructive">
+                <Ban className="size-3" aria-hidden="true" />
+                Yasaklı
               </span>
             ) : null}
             {isPrivate ? (
@@ -156,11 +179,16 @@ export function ProfileHero({
           </div>
 
           {bio ? (
-            <p className="mt-2.5 break-words text-[0.9rem] leading-relaxed text-foreground/90">{bio}</p>
+            <p className="mt-2.5 break-words text-[0.9rem] leading-relaxed text-foreground/90">
+              {bio}
+            </p>
           ) : isSelf ? (
             <p className="mt-2.5 text-[0.9rem] text-muted-foreground">
               Henüz durum cümlesi yok.{" "}
-              <Link href="/ayarlar?bolum=profil" className="font-medium text-primary hover:underline">
+              <Link
+                href="/ayarlar?bolum=profil"
+                className="font-medium text-primary hover:underline"
+              >
                 Bir şeyler yaz
               </Link>
             </p>
@@ -171,7 +199,9 @@ export function ProfileHero({
           <dl className="mt-4 grid grid-cols-3 divide-x divide-border rounded-xl bg-muted/50 py-2.5">
             {stats.map((stat) => (
               <div key={stat.label} className="px-2 text-center">
-                <dd className="text-[1.05rem] font-semibold leading-none tabular-nums">{stat.value}</dd>
+                <dd className="text-[1.05rem] font-semibold leading-none tabular-nums">
+                  {stat.value}
+                </dd>
                 <dt className="mt-1 text-[0.7rem] text-muted-foreground">{stat.label}</dt>
               </div>
             ))}
@@ -180,7 +210,9 @@ export function ProfileHero({
 
         <div className="mt-3 flex flex-wrap items-center gap-2">
           {actions ? (
-            <div className="flex w-full flex-wrap items-center gap-2 [&>*]:flex-1 sm:[&>*]:flex-none">{actions}</div>
+            <div className="flex w-full flex-wrap items-center gap-2 [&>*]:flex-1 sm:[&>*]:flex-none">
+              {actions}
+            </div>
           ) : isSelf ? (
             <>
               <Link

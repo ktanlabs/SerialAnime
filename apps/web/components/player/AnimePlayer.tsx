@@ -2,7 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type Hls from "hls.js";
-import { clearClientStream, readClientStream, writeClientStream, type ClientStream } from "@/lib/player/stream-cache";
+import {
+  clearClientStream,
+  readClientStream,
+  writeClientStream,
+  type ClientStream,
+} from "@/lib/player/stream-cache";
 import { requestQuestCheck } from "@/lib/core/quest-events";
 import {
   Captions,
@@ -70,7 +75,9 @@ function readPrefs(): PlayerPrefs {
     if (!raw) return DEFAULT_PREFS;
     const parsed = JSON.parse(raw) as Partial<PlayerPrefs>;
     return {
-      seekStep: SEEK_STEPS.includes(Number(parsed.seekStep)) ? Number(parsed.seekStep) : DEFAULT_PREFS.seekStep,
+      seekStep: SEEK_STEPS.includes(Number(parsed.seekStep))
+        ? Number(parsed.seekStep)
+        : DEFAULT_PREFS.seekStep,
       rate: RATES.includes(Number(parsed.rate)) ? Number(parsed.rate) : DEFAULT_PREFS.rate,
       autoSkipIntro: parsed.autoSkipIntro === true,
     };
@@ -375,12 +382,17 @@ export function AnimePlayer({
     /** Türkçe altyazı izlerini getirir; kaynak hazır olduktan sonra arka planda çalışır. */
     const fetchSubtitles = async (): Promise<ApiSubtitle[]> => {
       try {
-        const response = await fetch(`/api/player/subtitles?animeId=${animeId}&episode=${episodeNumber}`, {
-          signal: controller.signal,
-          cache: "no-store",
-        });
+        const response = await fetch(
+          `/api/player/subtitles?animeId=${animeId}&episode=${episodeNumber}`,
+          {
+            signal: controller.signal,
+            cache: "no-store",
+          },
+        );
         if (!response.ok) return [];
-        const data = (await response.json().catch(() => null)) as { subtitles?: ApiSubtitle[] } | null;
+        const data = (await response.json().catch(() => null)) as {
+          subtitles?: ApiSubtitle[];
+        } | null;
         return Array.isArray(data?.subtitles) ? data.subtitles : [];
       } catch {
         return [];
@@ -389,7 +401,7 @@ export function AnimePlayer({
 
     /** Kaynak listesini sağlık sırasına koyup oynatıcıyı hazır duruma geçirir. */
     const applyStream = async (stream: ClientStream, subtitleCache: boolean): Promise<void> => {
-      setMessage("Kaynaklar deneniyor…");
+      setMessage("Kaynak aranıyor");
       const ordered = await orderSourcesByHealth(stream.sources);
       if (cancelled) return;
 
@@ -424,10 +436,13 @@ export function AnimePlayer({
 
     const request = async (): Promise<void> => {
       attempts += 1;
-      const response = await fetch(`/api/player/stream?animeId=${animeId}&episode=${episodeNumber}`, {
-        signal: controller.signal,
-        cache: "no-store",
-      });
+      const response = await fetch(
+        `/api/player/stream?animeId=${animeId}&episode=${episodeNumber}`,
+        {
+          signal: controller.signal,
+          cache: "no-store",
+        },
+      );
       const data = (await response.json().catch(() => null)) as StreamResponse | null;
       if (cancelled) return;
 
@@ -438,11 +453,8 @@ export function AnimePlayer({
           setMessage("Kaynak zamanında hazırlanamadı. Birkaç dakika sonra tekrar dene.");
           return;
         }
-        setMessage(
-          attempts === 1
-            ? "Kaynak aranıyor; ilk açılışta bu bir dakika sürebilir."
-            : `Kaynak hazırlanıyor… (${attempts}. deneme)`,
-        );
+        // Tek bir mesaj: kullanıcıya deneme sayısı gösterilmez, "tekrar deneniyor" denmez.
+        setMessage("Kaynak aranıyor");
         timer = window.setTimeout(() => {
           void request().catch(() => undefined);
         }, POLL_INTERVAL_MS);
@@ -552,7 +564,9 @@ export function AnimePlayer({
           setLevels(
             (hls?.levels ?? []).map((level, index) => ({
               index,
-              label: level.height ? `${level.height}p` : `${Math.round((level.bitrate ?? 0) / 1000)} kb/s`,
+              label: level.height
+                ? `${level.height}p`
+                : `${Math.round((level.bitrate ?? 0) / 1000)} kb/s`,
             })),
           );
           setLevelIndex(-1);
@@ -566,7 +580,10 @@ export function AnimePlayer({
         hls.on(HlsPlayer.Events.ERROR, (_event, data) => {
           if (!data.fatal || failed) return;
           // Yedek kaynak varsa ağ hatasında hiç beklenmez.
-          if (data.type === HlsPlayer.ErrorTypes.NETWORK_ERROR && sourceIndex + 1 < sources.length) {
+          if (
+            data.type === HlsPlayer.ErrorTypes.NETWORK_ERROR &&
+            sourceIndex + 1 < sources.length
+          ) {
             failSource("Bu bölümdeki kaynaklar oynatılamadı.");
             return;
           }
@@ -897,7 +914,9 @@ export function AnimePlayer({
       void shell.requestFullscreen().catch(() => undefined);
       return;
     }
-    (video as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null)?.webkitEnterFullscreen?.();
+    (
+      video as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null
+    )?.webkitEnterFullscreen?.();
   }, []);
 
   const togglePip = useCallback(() => {
@@ -907,7 +926,8 @@ export function AnimePlayer({
       void document.exitPictureInPicture().catch(() => undefined);
       return;
     }
-    if (document.pictureInPictureEnabled) void video.requestPictureInPicture().catch(() => undefined);
+    if (document.pictureInPictureEnabled)
+      void video.requestPictureInPicture().catch(() => undefined);
   }, []);
 
   useEffect(() => {
@@ -966,7 +986,11 @@ export function AnimePlayer({
     if (!video) return;
     setDuration(video.duration || 0);
     durationRef.current = video.duration || 0;
-    if (!resumedRef.current && initialPositionSec > 5 && (!video.duration || initialPositionSec < video.duration - 10)) {
+    if (
+      !resumedRef.current &&
+      initialPositionSec > 5 &&
+      (!video.duration || initialPositionSec < video.duration - 10)
+    ) {
       video.currentTime = initialPositionSec;
     }
     resumedRef.current = true;
@@ -1037,7 +1061,10 @@ export function AnimePlayer({
   const progress = duration > 0 ? Math.min((currentTime / duration) * 100, 100) : 0;
   const bufferedPercent = duration > 0 ? Math.min((buffered / duration) * 100, 100) : 0;
   const VolumeIcon = muted || volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
-  const activeQuality = levelIndex === -1 ? "Otomatik" : (levels.find((level) => level.index === levelIndex)?.label ?? "Otomatik");
+  const activeQuality =
+    levelIndex === -1
+      ? "Otomatik"
+      : (levels.find((level) => level.index === levelIndex)?.label ?? "Otomatik");
   const activeSource = sources[sourceIndex] ?? null;
   const healthySources = sources
     .map((source, index) => ({ ...source, index }))
@@ -1046,7 +1073,8 @@ export function AnimePlayer({
     ...subtitles.map((subtitle) => ({ label: subtitle.label, lang: subtitle.lang })),
     ...embeddedSubs.map((track) => ({ label: track.label, lang: track.lang })),
   ];
-  const subtitleLabel = activeSubtitle === -1 ? "Kapalı" : (subtitleOptions[activeSubtitle]?.label ?? "Kapalı");
+  const subtitleLabel =
+    activeSubtitle === -1 ? "Kapalı" : (subtitleOptions[activeSubtitle]?.label ?? "Kapalı");
   const controlled = controlsVisible || !playing || menu !== null || !started;
 
   return (
@@ -1059,8 +1087,10 @@ export function AnimePlayer({
         endHold();
         handleSurfaceTap(event);
       }}
-      onPointerDown={() => {
+      onPointerDown={(event) => {
         visibleAtTapRef.current = controlsVisible;
+        // Ortadaki oynat/geri/ileri düğmelerine basış hızlandırma sayılmaz.
+        if ((event.target as HTMLElement | null)?.closest("button")) return;
         startHold();
       }}
       onPointerLeave={endHold}
@@ -1095,7 +1125,11 @@ export function AnimePlayer({
           setPlaying(false);
           persist(true);
           // Süresi birkaç saniye olan "video" silinmiş kaynaktır: otomatik geç.
-          if (Number.isFinite(durationRef.current) && durationRef.current > 0 && durationRef.current <= PLACEHOLDER_MAX_SECONDS) {
+          if (
+            Number.isFinite(durationRef.current) &&
+            durationRef.current > 0 &&
+            durationRef.current <= PLACEHOLDER_MAX_SECONDS
+          ) {
             markSourceBad(sourceIndex);
             advanceSource(sourceIndex, "Bu bölümdeki kaynaklar oynatılamadı.");
           }
@@ -1152,11 +1186,10 @@ export function AnimePlayer({
         <div className="absolute inset-0 grid place-items-center bg-black/70 text-center">
           <div className="flex flex-col items-center gap-3 text-white/90">
             <Loader2 className="size-6 animate-spin" aria-hidden="true" />
-            <p className="text-sm font-semibold">Kaynak hazırlanıyor</p>
+            <p className="text-sm font-semibold">{message ?? "Kaynak aranıyor"}</p>
             <p className="text-xs text-white/60">
               {title} · {episodeNumber}. bölüm
             </p>
-            {message ? <p className="text-xs text-white/45">{message}</p> : null}
           </div>
         </div>
       ) : null}
@@ -1214,14 +1247,82 @@ export function AnimePlayer({
         </div>
       ) : null}
 
+      {/*
+        Merkez kontrolleri — Netflix/YouTube düzeni: ekrana dokununca ortada oynat/durdur,
+        sağında ileri sar, solunda geri sar. Düğmeler dokunma yüzeyinden olayı alır; tek dokunuş
+        videoyu durdurmaz, yalnızca bu katmanı açıp kapatır.
+      */}
+      {phase === "ready" && started && controlled ? (
+        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center gap-9 sm:gap-14">
+          <button
+            type="button"
+            onClick={() => {
+              skipBy(-prefs.seekStep);
+              flashSeek(-1);
+              showControls();
+            }}
+            aria-label={`${prefs.seekStep} saniye geri sar`}
+            className="pointer-events-auto flex flex-col items-center gap-1 rounded-full text-white/95 outline-none transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-white/80"
+          >
+            <span className="grid size-12 place-items-center rounded-full bg-black/45 backdrop-blur-sm transition-colors hover:bg-black/65">
+              <RotateCcw className="size-6" aria-hidden="true" />
+            </span>
+            <span className="text-[0.66rem] font-semibold tabular-nums text-white/80">
+              −{prefs.seekStep} sn
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              togglePlay();
+              showControls();
+            }}
+            aria-label={playing ? "Duraklat" : "Oynat"}
+            className="pointer-events-auto grid size-[4.25rem] place-items-center rounded-full bg-white/90 text-black shadow-lg outline-none transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-white/80"
+          >
+            {playing ? (
+              <Pause className="size-8 fill-current" aria-hidden="true" />
+            ) : (
+              <Play className="size-8 translate-x-0.5 fill-current" aria-hidden="true" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              skipBy(prefs.seekStep);
+              flashSeek(1);
+              showControls();
+            }}
+            aria-label={`${prefs.seekStep} saniye ileri sar`}
+            className="pointer-events-auto flex flex-col items-center gap-1 rounded-full text-white/95 outline-none transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-white/80"
+          >
+            <span className="grid size-12 place-items-center rounded-full bg-black/45 backdrop-blur-sm transition-colors hover:bg-black/65">
+              <RotateCw className="size-6" aria-hidden="true" />
+            </span>
+            <span className="text-[0.66rem] font-semibold tabular-nums text-white/80">
+              +{prefs.seekStep} sn
+            </span>
+          </button>
+        </div>
+      ) : null}
+
       {/* Ayar menüleri */}
       {menu ? (
-        <button type="button" className="absolute inset-0 z-20 cursor-default" onClick={() => setMenu(null)} aria-label="Menüyü kapat" />
+        <button
+          type="button"
+          className="absolute inset-0 z-20 cursor-default"
+          onClick={() => setMenu(null)}
+          aria-label="Menüyü kapat"
+        />
       ) : null}
 
       {menu === "sources" ? (
         <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] right-2 z-40 max-h-[60%] w-[min(14rem,calc(100vw-1rem))] overflow-y-auto rounded-xl border border-white/15 bg-black/90 p-1 text-white shadow-lg backdrop-blur sm:right-3">
-          <p className="px-3 py-1.5 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">Kaynak</p>
+          <p className="px-3 py-1.5 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">
+            Kaynak
+          </p>
           {healthySources.length === 0 ? (
             <p className="px-3 py-2 text-xs text-white/50">Kaynak bulunamadı.</p>
           ) : (
@@ -1236,10 +1337,16 @@ export function AnimePlayer({
                 className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10"
               >
                 <span className="flex min-w-0 flex-col">
-                  <span className="truncate font-semibold">{source.server ?? `Kaynak ${source.index + 1}`}</span>
-                  <span className="text-[0.68rem] text-white/55">{source.quality ?? "kalite bilinmiyor"}</span>
+                  <span className="truncate font-semibold">
+                    {source.server ?? `Kaynak ${source.index + 1}`}
+                  </span>
+                  <span className="text-[0.68rem] text-white/55">
+                    {source.quality ?? "kalite bilinmiyor"}
+                  </span>
                 </span>
-                {source.index === sourceIndex ? <Check className="size-4 shrink-0 text-primary" aria-hidden="true" /> : null}
+                {source.index === sourceIndex ? (
+                  <Check className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                ) : null}
               </button>
             ))
           )}
@@ -1248,14 +1355,18 @@ export function AnimePlayer({
 
       {menu === "quality" ? (
         <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] right-2 z-40 w-44 overflow-hidden rounded-xl border border-white/15 bg-black/90 p-1 text-white shadow-lg backdrop-blur sm:right-3">
-          <p className="px-3 py-1.5 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">Kalite</p>
+          <p className="px-3 py-1.5 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">
+            Kalite
+          </p>
           <button
             type="button"
             onClick={() => selectLevel(-1)}
             className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm hover:bg-white/10"
           >
             Otomatik
-            {levelIndex === -1 ? <Check className="size-4 text-primary" aria-hidden="true" /> : null}
+            {levelIndex === -1 ? (
+              <Check className="size-4 text-primary" aria-hidden="true" />
+            ) : null}
           </button>
           {levels.map((level) => (
             <button
@@ -1265,7 +1376,9 @@ export function AnimePlayer({
               className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm hover:bg-white/10"
             >
               {level.label}
-              {levelIndex === level.index ? <Check className="size-4 text-primary" aria-hidden="true" /> : null}
+              {levelIndex === level.index ? (
+                <Check className="size-4 text-primary" aria-hidden="true" />
+              ) : null}
             </button>
           ))}
         </div>
@@ -1273,14 +1386,18 @@ export function AnimePlayer({
 
       {menu === "subtitles" ? (
         <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] right-2 z-40 max-h-[60%] w-52 overflow-y-auto rounded-xl border border-white/15 bg-black/90 p-1 text-white shadow-lg backdrop-blur sm:right-3">
-          <p className="px-3 py-1.5 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">Altyazı</p>
+          <p className="px-3 py-1.5 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">
+            Altyazı
+          </p>
           <button
             type="button"
             onClick={() => selectSubtitle(-1)}
             className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm hover:bg-white/10"
           >
             Kapalı
-            {activeSubtitle === -1 ? <Check className="size-4 text-primary" aria-hidden="true" /> : null}
+            {activeSubtitle === -1 ? (
+              <Check className="size-4 text-primary" aria-hidden="true" />
+            ) : null}
           </button>
           {subtitleOptions.length === 0 ? (
             <p className="px-3 py-2 text-xs text-white/50">Bu kaynakta altyazı bulunamadı.</p>
@@ -1293,7 +1410,9 @@ export function AnimePlayer({
                 className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10"
               >
                 {option.label}
-                {activeSubtitle === index ? <Check className="size-4 text-primary" aria-hidden="true" /> : null}
+                {activeSubtitle === index ? (
+                  <Check className="size-4 text-primary" aria-hidden="true" />
+                ) : null}
               </button>
             ))
           )}
@@ -1302,7 +1421,9 @@ export function AnimePlayer({
 
       {menu === "settings" ? (
         <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] right-2 z-40 max-h-[60%] w-[min(19rem,calc(100%-1rem))] overflow-y-auto rounded-xl border border-white/15 bg-black/90 p-2 text-white shadow-lg backdrop-blur sm:right-3">
-          <p className="px-1 pb-1 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">Oynatma hızı</p>
+          <p className="px-1 pb-1 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">
+            Oynatma hızı
+          </p>
           <div className="mb-2 flex flex-wrap gap-1 px-1">
             {RATES.map((rate) => (
               <button
@@ -1311,14 +1432,18 @@ export function AnimePlayer({
                 onClick={() => updatePrefs({ rate })}
                 aria-pressed={prefs.rate === rate}
                 className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                  prefs.rate === rate ? "bg-white text-black" : "bg-white/10 text-white/80 hover:bg-white/20"
+                  prefs.rate === rate
+                    ? "bg-white text-black"
+                    : "bg-white/10 text-white/80 hover:bg-white/20"
                 }`}
               >
                 {rate}x
               </button>
             ))}
           </div>
-          <p className="px-1 pb-1 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">Atla adımı</p>
+          <p className="px-1 pb-1 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">
+            Atla adımı
+          </p>
           <div className="mb-2 flex flex-wrap gap-1 px-1">
             {SEEK_STEPS.map((step) => (
               <button
@@ -1327,7 +1452,9 @@ export function AnimePlayer({
                 onClick={() => updatePrefs({ seekStep: step })}
                 aria-pressed={prefs.seekStep === step}
                 className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                  prefs.seekStep === step ? "bg-white text-black" : "bg-white/10 text-white/80 hover:bg-white/20"
+                  prefs.seekStep === step
+                    ? "bg-white text-black"
+                    : "bg-white/10 text-white/80 hover:bg-white/20"
                 }`}
               >
                 {step}s
@@ -1341,11 +1468,15 @@ export function AnimePlayer({
             className="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-2 text-left text-sm hover:bg-white/10"
           >
             İntroyu otomatik atla
-            {prefs.autoSkipIntro ? <Check className="size-4 text-primary" aria-hidden="true" /> : null}
+            {prefs.autoSkipIntro ? (
+              <Check className="size-4 text-primary" aria-hidden="true" />
+            ) : null}
           </button>
 
           {/* Dar ekranda kaynak ve kalite seçimi burada; geniş ekranda kontrol çubuğunda ayrı düğmeler var. */}
-          <p className="px-1 pb-1 pt-2 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">Kaynak</p>
+          <p className="px-1 pb-1 pt-2 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">
+            Kaynak
+          </p>
           <div className="mb-2 flex flex-col gap-0.5 px-1">
             {healthySources.length === 0 ? (
               <p className="text-xs text-white/50">Kaynak bulunamadı.</p>
@@ -1362,9 +1493,13 @@ export function AnimePlayer({
                 >
                   <span className="truncate">
                     {source.server ?? `Kaynak ${source.index + 1}`}
-                    <span className="ml-1.5 text-[0.7rem] text-white/50">{source.quality ?? ""}</span>
+                    <span className="ml-1.5 text-[0.7rem] text-white/50">
+                      {source.quality ?? ""}
+                    </span>
                   </span>
-                  {source.index === sourceIndex ? <Check className="size-4 shrink-0 text-primary" aria-hidden="true" /> : null}
+                  {source.index === sourceIndex ? (
+                    <Check className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                  ) : null}
                 </button>
               ))
             )}
@@ -1372,13 +1507,17 @@ export function AnimePlayer({
 
           {levels.length > 0 ? (
             <>
-              <p className="px-1 pb-1 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">Kalite</p>
+              <p className="px-1 pb-1 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">
+                Kalite
+              </p>
               <div className="flex flex-wrap gap-1 px-1">
                 <button
                   type="button"
                   onClick={() => selectLevel(-1)}
                   className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                    levelIndex === -1 ? "bg-white text-black" : "bg-white/10 text-white/80 hover:bg-white/20"
+                    levelIndex === -1
+                      ? "bg-white text-black"
+                      : "bg-white/10 text-white/80 hover:bg-white/20"
                   }`}
                 >
                   Otomatik
@@ -1389,7 +1528,9 @@ export function AnimePlayer({
                     type="button"
                     onClick={() => selectLevel(level.index)}
                     className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                      levelIndex === level.index ? "bg-white text-black" : "bg-white/10 text-white/80 hover:bg-white/20"
+                      levelIndex === level.index
+                        ? "bg-white text-black"
+                        : "bg-white/10 text-white/80 hover:bg-white/20"
                     }`}
                   >
                     {level.label}
@@ -1402,7 +1543,11 @@ export function AnimePlayer({
       ) : null}
 
       {/* İntro aralığında çıkan atla / şarkı düğmeleri */}
-      {phase === "ready" && started && intro && currentTime >= intro.start && currentTime < intro.end - 2 ? (
+      {phase === "ready" &&
+      started &&
+      intro &&
+      currentTime >= intro.start &&
+      currentTime < intro.end - 2 ? (
         <div className="absolute left-1/2 top-2.5 z-30 flex max-w-[calc(100%-1rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-1.5 sm:top-3 sm:gap-2">
           <button
             type="button"
@@ -1467,8 +1612,14 @@ export function AnimePlayer({
         }}
       >
         <div className="group/bar relative mb-2 h-1.5 w-full rounded-full bg-white/20 transition-[height] duration-150 hover:h-2 sm:mb-2 sm:h-1">
-          <div className="absolute inset-y-0 left-0 rounded-full bg-white/35" style={{ width: `${bufferedPercent}%` }} />
-          <div className="absolute inset-y-0 left-0 rounded-full bg-primary" style={{ width: `${progress}%` }} />
+          <div
+            className="absolute inset-y-0 left-0 rounded-full bg-white/35"
+            style={{ width: `${bufferedPercent}%` }}
+          />
+          <div
+            className="absolute inset-y-0 left-0 rounded-full bg-primary"
+            style={{ width: `${progress}%` }}
+          />
           <span
             aria-hidden="true"
             className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_0_3px_rgba(0,0,0,.25)] transition-transform duration-150 group-hover/bar:scale-110"
@@ -1494,7 +1645,11 @@ export function AnimePlayer({
             aria-label={playing ? "Duraklat" : "Oynat"}
             className={BTN}
           >
-            {playing ? <Pause className="size-5 fill-current" aria-hidden="true" /> : <Play className="size-5 fill-current" aria-hidden="true" />}
+            {playing ? (
+              <Pause className="size-5 fill-current" aria-hidden="true" />
+            ) : (
+              <Play className="size-5 fill-current" aria-hidden="true" />
+            )}
           </button>
 
           <button
@@ -1565,7 +1720,9 @@ export function AnimePlayer({
               className="hidden h-10 shrink-0 items-center gap-1.5 rounded-lg px-2 text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:bg-white/25 sm:flex sm:h-9"
             >
               <Settings2 className="size-4.5" aria-hidden="true" />
-              <span className="hidden text-[0.7rem] font-semibold text-white/80 sm:inline">{activeQuality}</span>
+              <span className="hidden text-[0.7rem] font-semibold text-white/80 sm:inline">
+                {activeQuality}
+              </span>
             </button>
 
             <button
@@ -1602,12 +1759,15 @@ export function AnimePlayer({
               aria-label={isFullscreen ? "Tam ekrandan çık" : "Tam ekran"}
               className={BTN}
             >
-              {isFullscreen ? <Minimize className="size-4.5" aria-hidden="true" /> : <Maximize className="size-4.5" aria-hidden="true" />}
+              {isFullscreen ? (
+                <Minimize className="size-4.5" aria-hidden="true" />
+              ) : (
+                <Maximize className="size-4.5" aria-hidden="true" />
+              )}
             </button>
           </div>
         </div>
       </div>
-
     </div>
   );
 }

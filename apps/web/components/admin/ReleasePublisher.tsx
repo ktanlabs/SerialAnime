@@ -21,7 +21,11 @@ const KIND_LABELS: Record<BumpKind, string> = {
   minor: "Küçük sürüm (yeni özellikler)",
   major: "Büyük sürüm (köklü değişiklikler)",
 };
-const CHANNEL_LABELS: Record<ReleaseChannel, string> = { alpha: "Alpha", beta: "Beta", stable: "Kararlı" };
+const CHANNEL_LABELS: Record<ReleaseChannel, string> = {
+  alpha: "Alpha",
+  beta: "Beta",
+  stable: "Kararlı",
+};
 
 const ERRORS: Record<string, string> = {
   not_production: "Sürüm yalnızca canlı (production) dağıtımdan yayınlanabilir.",
@@ -57,7 +61,10 @@ export function ReleasePublisher({ latestVersion: initialLatest }: ReleasePublis
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ kind, channel, notes: notesCheck.value }),
       });
-      const data = (await response.json().catch(() => ({}))) as { error?: string; release?: { version: string; label: string } };
+      const data = (await response.json().catch(() => ({}))) as {
+        error?: string;
+        release?: { version: string; label: string };
+      };
       if (!response.ok || !data.release) {
         setMessage({ tone: "danger", text: (data.error && ERRORS[data.error]) || GENERIC_ERROR });
         return;
@@ -67,7 +74,7 @@ export function ReleasePublisher({ latestVersion: initialLatest }: ReleasePublis
       window.dispatchEvent(new Event("serialanime:check-update")); // bu cihazda hemen göster
       setMessage({
         tone: "success",
-        text: `${data.release.label} yayınlandı. Bu cihazda şimdi “Yenilikler” ekranı açılır; diğer cihazlarda uygulama açılınca ya da en geç birkaç dakika içinde görünür.`,
+        text: `${data.release.label} yayınlandı. Zorunlu “Güncelleme Geldi” ekranı bu cihazda şimdi, diğer cihazlarda en geç bir dakika içinde açılır.`,
       });
     } catch {
       setMessage({ tone: "danger", text: "Bağlantı kurulamadı. Tekrar dene." });
@@ -80,7 +87,8 @@ export function ReleasePublisher({ latestVersion: initialLatest }: ReleasePublis
   return (
     <div className="flex flex-col gap-3 rounded-card border border-border bg-card p-4">
       <p className="text-sm text-muted-foreground">
-        Son yayın: <span className="font-semibold text-foreground">{latestVersion ?? "henüz yok"}</span>
+        Son yayın:{" "}
+        <span className="font-semibold text-foreground">{latestVersion ?? "henüz yok"}</span>
       </p>
 
       <label className="flex flex-col gap-1 text-sm font-semibold">
@@ -102,7 +110,9 @@ export function ReleasePublisher({ latestVersion: initialLatest }: ReleasePublis
         Kanal
         <select
           value={channel}
-          onChange={(event) => isReleaseChannel(event.target.value) && setChannel(event.target.value)}
+          onChange={(event) =>
+            isReleaseChannel(event.target.value) && setChannel(event.target.value)
+          }
           className="h-11 rounded-xl border border-border bg-bg px-3 font-normal"
         >
           {(Object.keys(CHANNEL_LABELS) as ReleaseChannel[]).map((value) => (
@@ -129,11 +139,15 @@ export function ReleasePublisher({ latestVersion: initialLatest }: ReleasePublis
       ) : null}
 
       <p className="text-sm">
-        Yayınlanacak sürüm: <span className="font-semibold">{formatReleaseLabel(nextVersion, channel)}</span>
+        Yayınlanacak sürüm:{" "}
+        <span className="font-semibold">{formatReleaseLabel(nextVersion, channel)}</span>
       </p>
 
       {message ? (
-        <p role={message.tone === "danger" ? "alert" : "status"} className={`text-sm ${message.tone === "danger" ? "text-destructive" : "text-success"}`}>
+        <p
+          role={message.tone === "danger" ? "alert" : "status"}
+          className={`text-sm ${message.tone === "danger" ? "text-destructive" : "text-success"}`}
+        >
           {message.text}
         </p>
       ) : null}
@@ -148,7 +162,11 @@ export function ReleasePublisher({ latestVersion: initialLatest }: ReleasePublis
           >
             {publishing ? "Yayınlanıyor…" : "Evet, herkese duyur"}
           </button>
-          <button type="button" onClick={() => setConfirming(false)} className="h-11 flex-1 rounded-lg bg-muted text-sm font-semibold">
+          <button
+            type="button"
+            onClick={() => setConfirming(false)}
+            className="h-11 flex-1 rounded-lg bg-muted text-sm font-semibold"
+          >
             Vazgeç
           </button>
         </div>

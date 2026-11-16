@@ -3,7 +3,15 @@ import { Suspense } from "react";
 import type { LucideIcon } from "lucide-react";
 import { currentSeason, GENRE_LABELS, SEASON_LABELS } from "@serialanime/shared";
 import type { ContentViewer } from "@serialanime/shared";
-import { ArrowRight, BookmarkPlus, CalendarDays, Compass, ListVideo, MessagesSquare, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  BookmarkPlus,
+  CalendarDays,
+  Compass,
+  ListVideo,
+  MessagesSquare,
+  Sparkles,
+} from "lucide-react";
 import { AnimeRail } from "@/components/anime/AnimeRail";
 import { ContinueWatchingRail } from "@/components/anime/ContinueWatchingRail";
 import { CommunityHighlights } from "@/components/community/CommunityHighlights";
@@ -14,6 +22,7 @@ import { RailSkeleton, Skeleton } from "@/components/ui/skeleton";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/core/cn";
 import { listNewest, listSeason, listSpotlight, listTrending } from "@/lib/catalog/catalog";
+import { recommendForUser } from "@/lib/catalog/recommend";
 import { getSessionUser, getViewer } from "@/lib/auth/viewer";
 import { listTimeline } from "@/lib/community/posts";
 import { listContinueWatching } from "@/lib/library/continue-watching";
@@ -51,7 +60,10 @@ export default async function HomePage() {
   return (
     <div className="flex min-w-0 flex-col gap-8 py-4 sm:gap-12 sm:py-6">
       <Suspense fallback={<HeroSkeleton />}>
-        <HeroSection viewer={viewer} greeting={sessionUser?.username ? `Hoş geldin, ${sessionUser.username}` : null} />
+        <HeroSection
+          viewer={viewer}
+          greeting={sessionUser?.username ? `Hoş geldin, ${sessionUser.username}` : null}
+        />
       </Suspense>
 
       <QuickLinks />
@@ -69,31 +81,45 @@ export default async function HomePage() {
         <StartHere />
       )}
 
-      <SectionBlock index="01" title="Bu sezon" hint={`${SEASON_LABELS[season.season] ?? ""} ${season.year}`}>
+      <SectionBlock
+        index="01"
+        title="Senin için"
+        hint={sessionUser ? "İzlediklerine göre seçildi" : "Topluluğun favorileri"}
+      >
+        <Suspense fallback={<RailSkeleton />}>
+          <ForYouSection viewer={viewer} userId={sessionUser?.id ?? null} />
+        </Suspense>
+      </SectionBlock>
+
+      <SectionBlock
+        index="02"
+        title="Bu sezon"
+        hint={`${SEASON_LABELS[season.season] ?? ""} ${season.year}`}
+      >
         <Suspense fallback={<RailSkeleton />}>
           <SeasonSection viewer={viewer} season={season} />
         </Suspense>
       </SectionBlock>
 
-      <SectionBlock index="02" title="Trend" hint="Bu hafta en çok izlenenler">
+      <SectionBlock index="03" title="Trend" hint="Bu hafta en çok izlenenler">
         <Suspense fallback={<RailSkeleton count={6} />}>
           <TrendingSection viewer={viewer} />
         </Suspense>
       </SectionBlock>
 
-      <SectionBlock index="03" title="Yeni eklenenler" hint="Katalogdaki son kayıtlar">
+      <SectionBlock index="04" title="Yeni eklenenler" hint="Katalogdaki son kayıtlar">
         <Suspense fallback={<RailSkeleton />}>
           <NewestSection viewer={viewer} />
         </Suspense>
       </SectionBlock>
 
-      <SectionBlock index="04" title="Topluluk" hint="Son gönderiler">
+      <SectionBlock index="05" title="Topluluk" hint="Son gönderiler">
         <Suspense fallback={<RailSkeleton count={3} />}>
           <CommunitySection viewerId={sessionUser?.id ?? null} />
         </Suspense>
       </SectionBlock>
 
-      <SectionBlock index="05" title="Türe göre gez" hint="Tek dokunuşla süz">
+      <SectionBlock index="06" title="Türe göre gez" hint="Tek dokunuşla süz">
         <GenreStrip />
       </SectionBlock>
     </div>
@@ -147,20 +173,33 @@ function SectionBlock({
   children: React.ReactNode;
 }) {
   return (
-    <section aria-label={title} className="flex flex-col gap-3 border-t border-border pt-5 sm:gap-4 sm:pt-6">
+    <section
+      aria-label={title}
+      className="flex flex-col gap-3 border-t border-border pt-5 sm:gap-4 sm:pt-6"
+    >
       <header className="flex items-baseline justify-between gap-3">
         <div className="flex min-w-0 items-baseline gap-2.5">
           <span className="text-[0.7rem] font-semibold tabular-nums text-primary">{index}</span>
-          <h2 className="truncate text-[1.05rem] font-semibold tracking-[-0.02em] sm:text-lg">{title}</h2>
+          <h2 className="truncate text-[1.05rem] font-semibold tracking-[-0.02em] sm:text-lg">
+            {title}
+          </h2>
         </div>
-        {hint ? <p className="hidden shrink-0 text-xs text-muted-foreground sm:block">{hint}</p> : null}
+        {hint ? (
+          <p className="hidden shrink-0 text-xs text-muted-foreground sm:block">{hint}</p>
+        ) : null}
       </header>
       {children}
     </section>
   );
 }
 
-async function HeroSection({ viewer, greeting }: { viewer: ContentViewer | null; greeting: string | null }) {
+async function HeroSection({
+  viewer,
+  greeting,
+}: {
+  viewer: ContentViewer | null;
+  greeting: string | null;
+}) {
   const [spotlight, seasonal] = await Promise.allSettled([
     listSpotlight(viewer, 3),
     listSeason(viewer, currentSeason(new Date()), 3),
@@ -181,7 +220,32 @@ async function HeroSection({ viewer, greeting }: { viewer: ContentViewer | null;
   return <HomeHero items={items} greeting={greeting} />;
 }
 
-async function ContinueWatchingSection({ viewer, userId }: { viewer: ContentViewer | null; userId: string }) {
+async function ForYouSection({
+  viewer,
+  userId,
+}: {
+  viewer: ContentViewer | null;
+  userId: string | null;
+}) {
+  const items = await recommendForUser(viewer, userId, 12).catch(() => []);
+  return (
+    <AnimeRail
+      title="Öneriler"
+      items={items.map((item) => item.anime)}
+      emptyText="Öneri hazırlanamadı; biraz sonra tekrar bak."
+      href="/anime?sirala=puan"
+      actionLabel="Tümünü gör"
+    />
+  );
+}
+
+async function ContinueWatchingSection({
+  viewer,
+  userId,
+}: {
+  viewer: ContentViewer | null;
+  userId: string;
+}) {
   const items = await listContinueWatching(viewer, userId, 10).catch(() => []);
   return <ContinueWatchingRail items={items} />;
 }
@@ -191,7 +255,13 @@ async function TrendingSection({ viewer }: { viewer: ContentViewer | null }) {
   return <TrendingBoard items={items} />;
 }
 
-async function SeasonSection({ viewer, season }: { viewer: ContentViewer | null; season: ReturnType<typeof currentSeason> }) {
+async function SeasonSection({
+  viewer,
+  season,
+}: {
+  viewer: ContentViewer | null;
+  season: ReturnType<typeof currentSeason>;
+}) {
   const items = await listSeason(viewer, season, 10).catch(() => []);
   return (
     <AnimeRail
@@ -218,7 +288,10 @@ async function NewestSection({ viewer }: { viewer: ContentViewer | null }) {
 }
 
 async function CommunitySection({ viewerId }: { viewerId: string | null }) {
-  const page = await listTimeline({ viewerId, limit: 3 }).catch(() => ({ posts: [], nextCursor: null }));
+  const page = await listTimeline({ viewerId, limit: 3 }).catch(() => ({
+    posts: [],
+    nextCursor: null,
+  }));
   return <CommunityHighlights posts={page.posts} />;
 }
 
@@ -226,29 +299,30 @@ async function CommunitySection({ viewerId }: { viewerId: string | null }) {
    Yeni ziyaretçi: hesap açmadan da ne yapacağı belli.
    --------------------------------------------------------------------------- */
 
-const START_STEPS: { icon: LucideIcon; title: string; text: string; href: string; cta: string }[] = [
-  {
-    icon: Compass,
-    title: "Keşfet",
-    text: "Türe, sezona ya da puana göre süz; ne izleyeceğini tek bakışta seç.",
-    href: "/anime",
-    cta: "Kataloğa göz at",
-  },
-  {
-    icon: BookmarkPlus,
-    title: "Listene ekle",
-    text: "İzliyorum, bitirdim ya da sonra izleyeceğim — durum tek dokunuşla kaydedilir.",
-    href: "/kayit",
-    cta: "Ücretsiz hesap aç",
-  },
-  {
-    icon: Sparkles,
-    title: "Kaldığın yerden devam et",
-    text: "Bölüm, saniye ve cihaz fark etmez: kaldığın yer ana sayfada seni bekler.",
-    href: "/giris",
-    cta: "Giriş yap",
-  },
-];
+const START_STEPS: { icon: LucideIcon; title: string; text: string; href: string; cta: string }[] =
+  [
+    {
+      icon: Compass,
+      title: "Keşfet",
+      text: "Türe, sezona ya da puana göre süz; ne izleyeceğini tek bakışta seç.",
+      href: "/anime",
+      cta: "Kataloğa göz at",
+    },
+    {
+      icon: BookmarkPlus,
+      title: "Listene ekle",
+      text: "İzliyorum, bitirdim ya da sonra izleyeceğim — durum tek dokunuşla kaydedilir.",
+      href: "/kayit",
+      cta: "Ücretsiz hesap aç",
+    },
+    {
+      icon: Sparkles,
+      title: "Kaldığın yerden devam et",
+      text: "Bölüm, saniye ve cihaz fark etmez: kaldığın yer ana sayfada seni bekler.",
+      href: "/giris",
+      cta: "Giriş yap",
+    },
+  ];
 
 function StartHere() {
   return (
@@ -280,9 +354,14 @@ function StartHere() {
                   </span>
                   <span className="text-sm font-semibold">{step.title}</span>
                 </span>
-                <span className="mt-0.5 block text-[0.82rem] leading-relaxed text-muted-foreground">{step.text}</span>
+                <span className="mt-0.5 block text-[0.82rem] leading-relaxed text-muted-foreground">
+                  {step.text}
+                </span>
               </span>
-              <ArrowRight className="mt-2 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <ArrowRight
+                className="mt-2 size-4 shrink-0 text-muted-foreground"
+                aria-hidden="true"
+              />
             </Link>
           </li>
         ))}

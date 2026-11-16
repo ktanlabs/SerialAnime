@@ -6,9 +6,19 @@ import { isFeatureEnabled } from "@/lib/system/flags";
 export const dynamic = "force-dynamic";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const STATUS = { not_found: 404, blocked: 403, age_restricted: 403, invalid_envelope: 400, request_pending: 429, rate_limited: 429, insert_failed: 500 } as const;
+const STATUS = {
+  not_found: 404,
+  blocked: 403,
+  banned: 403,
+  frozen: 403,
+  age_restricted: 403,
+  invalid_text: 400,
+  request_pending: 429,
+  rate_limited: 429,
+  insert_failed: 500,
+} as const;
 
-/** `?after=<seq>` — şifreli mesajlar (sunucu içeriği bilmez; çözme istemcide yapılır). */
+/** `?after=<seq>` — son mesajlar (yalnızca konuşmanın taraflarına çözülmüş hâlde döner). */
 export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return jsonError("unauthorized", 401);
@@ -16,21 +26,29 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   if (!UUID_RE.test(id)) return jsonError("invalid_body", 400);
 
   const after = Number(new URL(request.url).searchParams.get("after") ?? "0");
-  const messages = await listMessages(user.id, id, Number.isInteger(after) && after >= 0 ? after : 0);
+  const messages = await listMessages(
+    user.id,
+    id,
+    Number.isInteger(after) && after >= 0 ? after : 0,
+  );
   return messages ? jsonOk({ messages }) : jsonError("not_found", 404);
 }
 
-/** `{ ciphertext }` — istemcide üretilmiş şifreli zarf (biçimi ve cihaz sahipliği doğrulanır). */
+/** `{ text }` — mesaj metni. Sunucu şifreleyerek saklar; istemci anahtar üretmez. */
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return jsonError("unauthorized", 401);
   if (user.muted) return jsonError("muted", 403);
+  if (user.frozen) return jsonError("frozen", 403);
   if (!(await isFeatureEnabled("messages_enabled"))) return jsonError("feature_disabled", 503);
 
   const { id } = await context.params;
   const body = await readJsonObject(request);
-  if (!UUID_RE.test(id) || !body || typeof body.ciphertext !== "string") return jsonError("invalid_body", 400);
+  if (!UUID_RE.test(id) || !body || typeof body.text !== "string")
+    return jsonError("invalid_body", 400);
 
-  const result = await sendMessage(user.id, id, body.ciphertext);
-  return result.ok ? jsonOk({ seq: result.seq }, 201) : jsonError(result.error, STATUS[result.error]);
+  const result = await sendMessage(user.id, id, body.text);
+  return result.ok
+    ? jsonOk({ seq: result.seq }, 201)
+    : jsonError(result.error, STATUS[result.error]);
 }
