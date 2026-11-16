@@ -60,7 +60,7 @@ export function EpisodeGrid({ slug, episodes, resumeEpisode = null }: EpisodeGri
       ) : (
         <div className="p-3 sm:p-4">
           {groups.length > 1 ? (
-            <div role="tablist" aria-label="Sezonlar" className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+            <div role="tablist" aria-label="Sezonlar" className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">
               {groups.map((group, index) => (
                 <button
                   key={group.label}

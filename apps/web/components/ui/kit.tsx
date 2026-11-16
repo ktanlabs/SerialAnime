@@ -385,7 +385,7 @@ interface TabsNavProps {
  */
 export function TabsNav({ items, label }: TabsNavProps) {
   return (
-    <nav aria-label={label} className="rail -mx-3 gap-0 border-b border-border px-3 sm:-mx-5 sm:px-5">
+    <nav aria-label={label} className="rail gap-0 border-b border-border">
       {items.map((item) => (
         <Link
           key={item.href}

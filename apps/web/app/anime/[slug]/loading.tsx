@@ -5,7 +5,7 @@ export default function Loading() {
   return (
     <div className="flex flex-col gap-5 pb-8" role="status" aria-busy="true">
       <span className="sr-only">Yükleniyor…</span>
-      <Skeleton className="-mx-4 h-40 w-[calc(100%+2rem)] rounded-none sm:h-56" />
+      <Skeleton className="h-40 w-full rounded-xl sm:h-56" />
       <div className="-mt-16 flex items-end gap-4 px-4">
         <Skeleton className="aspect-[2/3] w-28 shrink-0 rounded-xl sm:w-36" />
         <Skeleton className="mb-2 h-7 w-24 rounded-full" />

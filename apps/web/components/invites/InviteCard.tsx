@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Copy, Link2, Share2, Sparkles, Users, Gift } from "lucide-react";
+import { Check, Copy, Gift, Link2, Share2, Users } from "lucide-react";
 import { formatXp, INVITE_REWARD } from "@serialanime/shared";
 import { Callout } from "@/components/ui/kit";
+import { cn } from "@/lib/core/cn";
 
 interface InviteData {
   code: string;
@@ -33,7 +34,7 @@ export function InviteCard() {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Pano izni yoksa sessizce yok sayılır; bağlantı zaten ekranda seçilebilir.
+      // Pano izni yoksa sessizce yok sayılır; bağlantı ekranda seçilebilir durumda.
     }
   }
 
@@ -50,7 +51,13 @@ export function InviteCard() {
   }
 
   if (state.status === "loading") {
-    return <div className="h-64 animate-pulse rounded-xl bg-muted" role="status" aria-label="Davet bağlantın hazırlanıyor" />;
+    return (
+      <div
+        className="h-60 animate-pulse rounded-2xl bg-muted"
+        role="status"
+        aria-label="Davet bağlantın hazırlanıyor"
+      />
+    );
   }
   if (state.status === "error") {
     return <Callout tone="danger">Davet bağlantın yüklenemedi. Sayfayı yenileyip tekrar dene.</Callout>;
@@ -60,52 +67,52 @@ export function InviteCard() {
 
   return (
     <div className="flex flex-col gap-3">
-      <section className="relative overflow-hidden rounded-[calc(var(--radius-card)+4px)] border border-primary/25 bg-card shadow-sm">
-        <div className="accent-gradient relative overflow-hidden px-4 pb-5 pt-5 text-primary-foreground sm:px-6 sm:pb-6 sm:pt-6">
-          <span className="pointer-events-none absolute -right-10 -top-12 size-40 rounded-full border border-white/20 bg-white/10" aria-hidden="true" />
-          <span className="pointer-events-none absolute -bottom-16 right-16 size-32 rounded-full border border-white/15" aria-hidden="true" />
-          <div className="relative flex flex-wrap items-start justify-between gap-3">
+      <section className="overflow-hidden rounded-2xl bg-primary text-primary-foreground">
+        <div className="flex flex-col gap-4 p-4 sm:p-6">
+          <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-wider backdrop-blur">
-                <Sparkles className="size-3" aria-hidden="true" />
-                Birlikte kazanın
+              <p className="inline-flex items-center gap-1.5 rounded-md bg-primary-foreground/15 px-2 py-1 text-[0.65rem] font-semibold">
+                <Gift className="size-3" aria-hidden="true" />
+                Davet programı
               </p>
-              <h2 className="mt-2 text-2xl font-bold leading-tight sm:text-3xl">Arkadaşını getir,<br className="sm:hidden" /> ikiniz de kazanın</h2>
-              <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-primary-foreground/85">
-                Davet bağlantınla katılan her arkadaş için anında XP ve Sakura hesabına eklenir.
-              </p>
+              <h2 className="mt-2 text-[1.5rem] leading-[1.1] font-semibold tracking-[-0.03em] text-balance sm:text-2xl">
+                Arkadaşını getir, ikiniz de kazanın
+              </h2>
             </div>
-            <div className="rounded-2xl bg-white/15 px-3.5 py-2.5 text-center backdrop-blur">
-              <p className="text-2xl font-bold leading-none tabular-nums">{formatXp(data.invitedCount)}</p>
-              <p className="mt-0.5 text-[0.65rem] font-semibold uppercase tracking-wider text-primary-foreground/80">davet kabul edildi</p>
+            <div className="shrink-0 rounded-xl bg-primary-foreground/15 px-3 py-2 text-center">
+              <p className="text-lg font-semibold leading-none tabular-nums">
+                {data.invitedCount.toLocaleString("tr-TR")}
+              </p>
+              <p className="mt-1 text-[0.6rem] font-medium text-primary-foreground/80">katılım</p>
             </div>
           </div>
-        </div>
 
-        <div className="p-3 sm:p-4">
-          <div className="flex items-center justify-between gap-2 px-1 pb-1.5">
-            <p className="text-xs font-semibold text-muted-foreground">Kişisel davet bağlantın</p>
-            <p className="rounded-full bg-muted px-2 py-0.5 font-mono text-[0.7rem] font-semibold text-primary">{data.code}</p>
-          </div>
+          <p className="text-[0.85rem] leading-relaxed text-primary-foreground/85">
+            Bağlantınla katılan her arkadaş için XP ve Sakura anında hesabına işlenir.
+          </p>
 
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-border bg-muted px-3 py-2.5">
-              <Link2 className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-              <span className="min-w-0 flex-1 truncate font-mono text-xs text-foreground sm:text-sm">{data.link}</span>
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-2 rounded-xl bg-primary-foreground/12 px-3 py-2.5">
+              <Link2 className="size-4 shrink-0 opacity-80" aria-hidden="true" />
+              <span className="min-w-0 flex-1 truncate font-mono text-[0.72rem] sm:text-sm">{data.link}</span>
+              <span className="shrink-0 rounded-md bg-primary-foreground/15 px-1.5 py-0.5 font-mono text-[0.65rem] font-semibold">
+                {data.code}
+              </span>
             </div>
-            <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
+
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => void copyLink(data.link)}
-                className="flex h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-semibold transition-colors hover:border-primary/40 hover:bg-muted"
+                className="press inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary-foreground text-sm font-semibold text-primary"
               >
-                {copied ? <Check className="size-4 text-success" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
+                {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
                 {copied ? "Kopyalandı" : "Kopyala"}
               </button>
               <button
                 type="button"
                 onClick={() => void share(data.link)}
-                className="accent-gradient flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-95"
+                className="press inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary-foreground/15 text-sm font-semibold text-primary-foreground ring-1 ring-primary-foreground/25"
               >
                 <Share2 className="size-4" aria-hidden="true" />
                 Paylaş
@@ -115,27 +122,37 @@ export function InviteCard() {
         </div>
       </section>
 
-      <div className="grid grid-cols-2 gap-2.5">
-        <div className="rounded-xl border border-border bg-card p-3.5 shadow-sm">
-          <span className="grid size-8 place-items-center rounded-full bg-accent-soft text-primary" aria-hidden="true">
-            <Gift className="size-4" />
-          </span>
-          <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Sen kazanırsın</p>
-          <p className="mt-0.5 text-sm font-bold leading-snug text-mikan">
-            {formatXp(INVITE_REWARD.inviterXp)} XP
-            <span className="block text-xs font-semibold text-muted-foreground">+ {formatXp(INVITE_REWARD.inviterCredits)} Sakura · Davetçi rozeti</span>
-          </p>
-        </div>
-        <div className="rounded-xl border border-border bg-card p-3.5 shadow-sm">
-          <span className="grid size-8 place-items-center rounded-full bg-accent-soft text-primary" aria-hidden="true">
-            <Users className="size-4" />
-          </span>
-          <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Arkadaşın kazanır</p>
-          <p className="mt-0.5 text-sm font-bold leading-snug text-mikan">
-            {formatXp(INVITE_REWARD.inviteeXp)} XP
-            <span className="block text-xs font-semibold text-muted-foreground">+ {formatXp(INVITE_REWARD.inviteeCredits)} Sakura · Katıldığı anda</span>
-          </p>
-        </div>
+      <div className="grid grid-cols-2 gap-2">
+        {[
+          {
+            icon: Gift,
+            title: "Sen kazanırsın",
+            xp: INVITE_REWARD.inviterXp,
+            credits: INVITE_REWARD.inviterCredits,
+            note: "Davetçi rozeti",
+          },
+          {
+            icon: Users,
+            title: "Arkadaşın kazanır",
+            xp: INVITE_REWARD.inviteeXp,
+            credits: INVITE_REWARD.inviteeCredits,
+            note: "Katıldığı anda",
+          },
+        ].map((tile) => (
+          <div key={tile.title} className={cn("flex flex-col gap-1.5 rounded-xl bg-card p-3.5 ring-1 ring-foreground/10")}>
+            <span className="grid size-8 place-items-center rounded-lg bg-accent text-primary" aria-hidden="true">
+              <tile.icon className="size-4" />
+            </span>
+            <p className="text-[0.68rem] font-medium text-muted-foreground">{tile.title}</p>
+            <p className="text-sm font-semibold leading-snug">
+              {formatXp(tile.xp)} XP
+              <span className="block text-[0.7rem] font-medium text-muted-foreground">
+                + {formatXp(tile.credits)} Sakura
+              </span>
+            </p>
+            <p className="text-[0.66rem] text-muted-foreground">{tile.note}</p>
+          </div>
+        ))}
       </div>
     </div>
   );

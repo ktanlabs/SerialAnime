@@ -241,7 +241,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             chromeHidden
               ? "min-h-dvh max-w-none px-0"
               : cn(
-                  "mx-auto px-3 sm:px-6 lg:px-8",
+                  "mx-auto px-4 sm:px-6 lg:px-8",
                   pathname === "/"
                     ? "max-w-3xl lg:max-w-6xl"
                     : isWidePage(pathname)

@@ -8,6 +8,7 @@ import {
   Check,
   Heart,
   MessageCircle,
+  MoreHorizontal,
   Pencil,
   Quote,
   Repeat2,
@@ -321,8 +322,8 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
     <>
       <article
         className={cn(
-          "group relative flex gap-3 border-b border-border px-4 py-3 transition-colors sm:px-5",
-          !editing && "hover:bg-muted/40",
+          "group relative flex gap-3 rounded-xl bg-card px-3.5 py-3 ring-1 ring-foreground/10 transition-colors sm:px-4",
+          !editing && "hover:ring-foreground/20",
         )}
       >
         <Link href={`/u/${display.author.username ?? ""}`} className="shrink-0" tabIndex={-1} aria-hidden="true">
@@ -420,30 +421,41 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
                 onQuote={() => onQuoted?.(display)}
                 onReply={() => router.push(`/topluluk/gonderi/${display.id}#yanitla`)}
               >
-                {!mine ? <ReportButton targetType="post" targetId={display.id} /> : null}
-                {mine && !isPureRepost ? (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDraft(state.body);
-                        setEditing(true);
-                      }}
-                      className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
-                      aria-label="Gönderiyi düzenle"
-                    >
-                      <Pencil className="size-4" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setConfirmingDelete(true)}
-                      className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                      aria-label="Gönderiyi sil"
-                    >
-                      <Trash2 className="size-4" aria-hidden="true" />
-                    </button>
-                  </>
-                ) : null}
+                <details className="relative">
+                  <summary
+                    aria-label="Gönderi seçenekleri"
+                    className="grid size-8 cursor-pointer list-none place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&::-webkit-details-marker]:hidden"
+                  >
+                    <MoreHorizontal className="size-4" aria-hidden="true" />
+                  </summary>
+                  <div className="fade-scale absolute bottom-full right-0 z-30 mb-1 w-44 overflow-hidden rounded-xl bg-popover p-1 ring-1 ring-foreground/10">
+                    {mine && !isPureRepost ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDraft(state.body);
+                            setEditing(true);
+                          }}
+                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium hover:bg-muted"
+                        >
+                          <Pencil className="size-4" aria-hidden="true" />
+                          Düzenle
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmingDelete(true)}
+                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-destructive hover:bg-destructive/10"
+                        >
+                          <Trash2 className="size-4" aria-hidden="true" />
+                          Sil
+                        </button>
+                      </>
+                    ) : (
+                      <ReportButton targetType="post" targetId={display.id} />
+                    )}
+                  </div>
+                </details>
               </PostActionsStrip>
             </>
           )}

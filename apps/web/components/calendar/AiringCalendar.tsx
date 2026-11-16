@@ -50,7 +50,7 @@ export function AiringCalendar({ entries, nowIso }: AiringCalendarProps) {
       <div
         role="tablist"
         aria-label="Gün seç"
-        className="no-scrollbar -mx-1 flex snap-x gap-1.5 overflow-x-auto px-1 pb-1 sm:mx-0 sm:grid sm:grid-cols-7 sm:gap-1.5 sm:px-0"
+        className="no-scrollbar flex snap-x gap-1.5 overflow-x-auto pb-1 sm:grid sm:grid-cols-7 sm:gap-1.5"
       >
         {model.dayKeys.map((key) => {
           const label = dayLabel(key, todayKey, tomorrowKey);

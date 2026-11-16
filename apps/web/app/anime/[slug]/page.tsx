@@ -185,10 +185,24 @@ export default async function AnimePage({ params }: PageProps) {
 
       <article className="pb-14">
         {/* Künye: poster + başlık + tek birincil eylem. */}
-        <header className="border-b border-border bg-card">
-          <div className="mx-auto flex w-full max-w-[80rem] flex-col gap-5 px-4 py-5 sm:flex-row sm:gap-7 sm:py-8 lg:px-8">
+        <header className="relative overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10">
+          {anime.bannerUrl ? (
+            <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+              <Image
+                src={anime.bannerUrl}
+                alt=""
+                fill
+                priority
+                unoptimized
+                sizes="(min-width: 1024px) 800px, 100vw"
+                className="object-cover object-[center_25%] opacity-25"
+              />
+              <span className="absolute inset-0 bg-gradient-to-b from-card/50 via-card/85 to-card" />
+            </div>
+          ) : null}
+          <div className="relative flex flex-col gap-4 p-4 sm:flex-row sm:gap-6 sm:p-5">
             <div
-              className="relative aspect-[2/3] w-28 shrink-0 self-start overflow-hidden rounded-xl border border-border bg-muted sm:w-36 lg:w-40"
+              className="relative aspect-[2/3] w-24 shrink-0 self-start overflow-hidden rounded-xl bg-muted ring-1 ring-foreground/10 sm:w-32 lg:w-36"
               style={anime.coverColor ? { backgroundColor: anime.coverColor } : undefined}
             >
               {anime.coverUrl ? (
@@ -216,7 +230,7 @@ export default async function AnimePage({ params }: PageProps) {
                 ) : null}
               </div>
 
-              <h1 className="mt-2 max-w-3xl text-[1.65rem] leading-[1.08] font-semibold tracking-[-0.035em] text-balance sm:text-[2.3rem]">
+              <h1 className="mt-2 max-w-3xl text-[1.45rem] leading-[1.1] font-semibold tracking-[-0.035em] text-balance sm:text-[2.1rem]">
                 {anime.displayTitle}
               </h1>
               {anime.titleRomaji || anime.titleNative ? (
@@ -288,11 +302,8 @@ export default async function AnimePage({ params }: PageProps) {
           </div>
 
           {/* Bölüm bağlantıları: mobilde kaydırılır, masaüstünde tek satır. */}
-          <nav
-            aria-label="Sayfa bölümleri"
-            className="mx-auto w-full max-w-[80rem] px-4 lg:px-8"
-          >
-            <div className="rail gap-0 border-t border-border">
+          <nav aria-label="Sayfa bölümleri" className="relative px-2 pb-2">
+            <div className="rail gap-1">
               {[
                 { href: "#bolumler", label: `Bölümler${episodeNumbers.length > 0 ? ` (${episodeNumbers.length})` : ""}` },
                 ...(cleanSynopsis ? [{ href: "#ozet", label: "Özet" }] : []),
@@ -304,8 +315,8 @@ export default async function AnimePage({ params }: PageProps) {
                   href={item.href}
                   className={
                     index === 0
-                      ? "flex h-11 shrink-0 items-center border-b-2 border-primary px-4 text-sm font-semibold text-foreground first:pl-0"
-                      : "flex h-11 shrink-0 items-center border-b-2 border-transparent px-4 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                      ? "press flex h-10 shrink-0 items-center rounded-lg bg-accent px-3 text-sm font-semibold text-primary"
+                      : "press flex h-10 shrink-0 items-center rounded-lg px-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
                   }
                 >
                   {item.label}
@@ -315,7 +326,7 @@ export default async function AnimePage({ params }: PageProps) {
           </nav>
         </header>
 
-        <div className="mx-auto w-full max-w-[80rem] px-4 lg:px-8">
+        <div className="pt-4">
           {anime.nextEpisode && anime.nextAiringAt ? (
             <p className="mt-5 flex items-start gap-2.5 rounded-xl border border-primary/25 bg-accent-soft/60 px-3.5 py-3 text-sm">
               <CalendarDays className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
@@ -332,7 +343,7 @@ export default async function AnimePage({ params }: PageProps) {
               <EpisodeGrid slug={anime.slug} episodes={episodeNumbers} resumeEpisode={resumeAt?.episodeNumber ?? null} />
 
               {cleanSynopsis ? (
-                <Section id="ozet" title="Özet" className="scroll-mt-[calc(var(--header-h)+1rem)]">
+                <Section id="ozet" title="Özet" className="scroll-mt-[calc(var(--header-h)+1rem)] rounded-xl bg-card p-4 ring-1 ring-foreground/10">
                   <details className="group">
                     <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
                       <p className="line-clamp-4 text-[0.95rem] leading-relaxed text-muted-foreground text-pretty group-open:hidden">
@@ -349,14 +360,14 @@ export default async function AnimePage({ params }: PageProps) {
               ) : null}
 
               {trailerId ? (
-                <Section id="fragman" title="Fragman" className="scroll-mt-[calc(var(--header-h)+1rem)]">
+                <Section id="fragman" title="Fragman" className="scroll-mt-[calc(var(--header-h)+1rem)] rounded-xl bg-card p-4 ring-1 ring-foreground/10">
                   <div className="overflow-hidden rounded-xl border border-border">
                     <TrailerFacade videoId={trailerId} title={anime.displayTitle} posterUrl={anime.bannerUrl ?? anime.coverUrl} />
                   </div>
                 </Section>
               ) : null}
 
-              <Section id="yorumlar" title="Yorumlar" className="scroll-mt-[calc(var(--header-h)+1rem)]">
+              <Section id="yorumlar" title="Yorumlar" className="scroll-mt-[calc(var(--header-h)+1rem)] rounded-xl bg-card p-4 ring-1 ring-foreground/10">
                 <CommentsSection animeId={anime.id} episode={null} />
               </Section>
             </div>
@@ -371,7 +382,7 @@ export default async function AnimePage({ params }: PageProps) {
               />
 
               {facts.length > 0 ? (
-                <dl className="hairline-grid grid-cols-2">
+                <dl className="hairline-grid hidden grid-cols-2 lg:grid">
                   {facts.map((fact) => (
                     <div key={fact.label} className="flex flex-col gap-0.5 p-3">
                       <dt className="flex items-center gap-1.5 text-[0.7rem] text-muted-foreground">
@@ -384,7 +395,7 @@ export default async function AnimePage({ params }: PageProps) {
                 </dl>
               ) : null}
 
-              <div className="flex flex-col gap-4 text-sm">
+              <div className="flex flex-col gap-4 rounded-xl bg-card p-4 text-sm ring-1 ring-foreground/10">
                 {studioNames.length > 0 ? (
                   <div className="flex gap-3">
                     <span className="flex w-20 shrink-0 items-center gap-1.5 text-muted-foreground">

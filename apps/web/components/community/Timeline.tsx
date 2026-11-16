@@ -82,8 +82,8 @@ export function Timeline({ initial, viewer, title, subtitle, emptyText, leading,
   }, []);
 
   return (
-    <section className="min-w-0 overflow-hidden rounded-xl border border-border bg-card">
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-3 sm:px-5">
+    <section className="flex min-w-0 flex-col gap-3">
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
         {leading}
         <div className="min-w-0 flex-1">
           {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
@@ -105,9 +105,11 @@ export function Timeline({ initial, viewer, title, subtitle, emptyText, leading,
       </header>
 
       {viewer ? (
-        <PostComposer viewer={viewer} onPosted={prepend} />
+        <div className="rounded-xl bg-card p-3 ring-1 ring-foreground/10 sm:p-4">
+          <PostComposer viewer={viewer} onPosted={prepend} />
+        </div>
       ) : (
-        <div className="flex flex-col gap-3 border-b border-border bg-accent-soft/40 px-4 py-4 sm:flex-row sm:items-center sm:px-5">
+        <div className="flex flex-col gap-3 rounded-xl bg-accent px-4 py-4 ring-1 ring-primary/15 sm:flex-row sm:items-center">
           <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-soft text-primary">
             <Sparkles className="size-5" aria-hidden="true" />
           </span>
@@ -127,11 +129,11 @@ export function Timeline({ initial, viewer, title, subtitle, emptyText, leading,
       )}
 
       {posts.length === 0 ? (
-        <p className="border-b border-border px-4 py-10 text-center text-sm text-muted-foreground sm:px-5">
+        <p className="rounded-xl border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
           {emptyText ?? "Akış şu an sessiz. İlk gönderiyi sen paylaş."}
         </p>
       ) : (
-        <ul className="[&>li:last-child>article]:border-b-0">
+        <ul className="flex flex-col gap-2.5">
           {posts.map((post) => (
             <li key={post.id}>
               <PostCard
@@ -146,12 +148,12 @@ export function Timeline({ initial, viewer, title, subtitle, emptyText, leading,
       )}
 
       {cursor ? (
-        <div className="flex flex-col items-center gap-2 px-4 py-5">
+        <div className="flex flex-col items-center gap-2 py-5">
           <button
             type="button"
             onClick={() => void loadMore()}
             disabled={state === "loading"}
-            className="h-10 rounded-lg border border-border px-5 text-sm font-semibold transition-colors hover:bg-muted disabled:opacity-50"
+            className="h-11 rounded-lg border border-border bg-card px-5 text-sm font-semibold transition-colors hover:bg-muted disabled:opacity-50"
           >
             {state === "loading" ? "Yükleniyor…" : "Daha fazla göster"}
           </button>

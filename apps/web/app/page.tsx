@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import type { LucideIcon } from "lucide-react";
 import { currentSeason, GENRE_LABELS, SEASON_LABELS } from "@serialanime/shared";
 import type { ContentViewer } from "@serialanime/shared";
-import { ArrowRight, BookmarkPlus, Compass, Sparkles } from "lucide-react";
+import { ArrowRight, BookmarkPlus, CalendarDays, Compass, ListVideo, MessagesSquare, Sparkles } from "lucide-react";
 import { AnimeRail } from "@/components/anime/AnimeRail";
 import { ContinueWatchingRail } from "@/components/anime/ContinueWatchingRail";
 import { CommunityHighlights } from "@/components/community/CommunityHighlights";
@@ -54,6 +54,8 @@ export default async function HomePage() {
         <HeroSection viewer={viewer} greeting={sessionUser?.username ? `Hoş geldin, ${sessionUser.username}` : null} />
       </Suspense>
 
+      <QuickLinks />
+
       {sessionUser ? (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
           <Suspense fallback={<RailSkeleton />}>
@@ -95,6 +97,31 @@ export default async function HomePage() {
         <GenreStrip />
       </SectionBlock>
     </div>
+  );
+}
+
+const QUICK_LINKS = [
+  { href: "/anime", label: "Katalog", icon: Compass },
+  { href: "/takvim", label: "Takvim", icon: CalendarDays },
+  { href: "/topluluk", label: "Topluluk", icon: MessagesSquare },
+  { href: "/listelerim", label: "Listelerim", icon: ListVideo },
+] as const;
+
+/** Dört sabit hedef: ana sayfadan çıkmadan en sık gidilen yerlere tek dokunuş. */
+function QuickLinks() {
+  return (
+    <nav aria-label="Hızlı erişim" className="grid grid-cols-4 gap-2">
+      {QUICK_LINKS.map((link) => (
+        <Link
+          key={link.href}
+          href={link.href}
+          className="press flex flex-col items-center gap-1.5 rounded-xl bg-card py-3 ring-1 ring-foreground/10 hover:ring-foreground/20"
+        >
+          <link.icon className="size-[1.15rem] text-muted-foreground" aria-hidden="true" />
+          <span className="text-[0.68rem] font-medium">{link.label}</span>
+        </Link>
+      ))}
+    </nav>
   );
 }
 

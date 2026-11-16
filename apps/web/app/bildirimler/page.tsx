@@ -145,7 +145,7 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
           <div className="flex min-w-0 flex-col gap-4">
             {/* Süzgeç */}
-            <div className="rail -mx-3 gap-2 px-3 sm:-mx-5 sm:px-5">
+            <div className="rail gap-2">
               {FILTERS.map((item) => {
                 const Icon = item.icon;
                 const count = item.types

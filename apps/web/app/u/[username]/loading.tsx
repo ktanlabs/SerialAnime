@@ -4,7 +4,7 @@ export default function Loading() {
   return (
     <div className="flex flex-col gap-4 py-4" role="status" aria-busy="true">
       <span className="sr-only">Profil yükleniyor…</span>
-      <Skeleton className="-mx-4 h-24 w-[calc(100%+2rem)] rounded-none" />
+      <Skeleton className="h-24 w-full rounded-xl" />
       <div className="-mt-12 px-1">
         <Skeleton className="size-16 rounded-full" />
       </div>

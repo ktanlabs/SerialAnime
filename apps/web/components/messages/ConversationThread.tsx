@@ -59,6 +59,13 @@ function dayLabel(iso: string): string {
   return date.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
 }
 
+/**
+ * Tek sohbet.
+ *
+ * Üstte sabit sohbet başlığı (kim, şifreli mi, seçenekler), ortada balonlar,
+ * altta klavyenin üstünde kalan yazma alanı. Güvenlik kodu katlanır duruyor;
+ * günlük akışı bölmüyor.
+ */
 export function ConversationThread({ conversationId, userId }: { conversationId: string; userId: string }) {
   const [detail, setDetail] = useState<Detail | null>(null);
   const [messages, setMessages] = useState<DecryptedMessage[]>([]);
@@ -211,30 +218,33 @@ export function ConversationThread({ conversationId, userId }: { conversationId:
   const peerName = detail?.peer.username ?? "kullanıcı";
 
   return (
-    <div className="flex min-h-[76dvh] flex-col gap-3">
-      <header className="sticky top-[calc(var(--header-h)+env(safe-area-inset-top,0px))] z-20 -mx-4 flex items-center gap-2 border-b border-border bg-bg/85 px-2 py-2 backdrop-blur-md sm:-mx-5 sm:px-3">
+    <div className="flex min-h-[calc(100dvh-var(--header-h)-var(--tabbar-h)-3rem)] flex-col gap-3">
+      <header className="sticky top-[calc(var(--header-h)+env(safe-area-inset-top,0px)+0.25rem)] z-20 flex items-center gap-1.5 rounded-xl bg-card/95 py-1.5 pl-1 pr-1.5 ring-1 ring-foreground/10 backdrop-blur-md">
         <Link
           href="/mesajlar"
           aria-label="Mesajlara dön"
-          className="grid size-10 shrink-0 place-items-center rounded-full text-foreground transition-colors hover:bg-muted"
+          className="press grid size-10 shrink-0 place-items-center rounded-lg text-foreground hover:bg-muted"
         >
           <ArrowLeft className="size-5" aria-hidden="true" />
         </Link>
 
         {detail ? (
-          <Link href={`/u/${peerName}`} className="flex min-w-0 flex-1 items-center gap-2.5">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-soft text-sm font-bold uppercase text-primary" aria-hidden="true">
+          <Link href={`/u/${peerName}`} className="press flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1 hover:bg-muted/60">
+            <span
+              className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-sm font-semibold uppercase text-muted-foreground"
+              aria-hidden="true"
+            >
               {peerName.slice(0, 1)}
             </span>
             <span className="min-w-0">
-              <span className="block truncate text-base font-bold leading-tight">@{peerName}</span>
-              <span className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
-                <Lock className="size-3" aria-hidden="true" /> uçtan uca şifreli
+              <span className="block truncate text-[0.92rem] font-semibold leading-tight">@{peerName}</span>
+              <span className="flex items-center gap-1 text-[0.68rem] font-medium text-muted-foreground">
+                <Lock className="size-2.5" aria-hidden="true" /> uçtan uca şifreli
               </span>
             </span>
           </Link>
         ) : (
-          <div className="flex flex-1 items-center gap-2.5">
+          <div className="flex flex-1 items-center gap-2.5 p-1">
             <Skeleton className="size-9 rounded-full" />
             <div className="flex flex-col gap-1.5">
               <Skeleton className="h-3 w-24" />
@@ -244,56 +254,78 @@ export function ConversationThread({ conversationId, userId }: { conversationId:
         )}
 
         <div className="relative shrink-0">
-          <IconButton label="Sohbet seçenekleri" onClick={() => setMenuOpen((open) => !open)} aria-expanded={menuOpen}>
+          <IconButton
+            label="Sohbet seçenekleri"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-expanded={menuOpen}
+            className="size-10 rounded-lg"
+          >
             <MoreVertical className="size-5" aria-hidden="true" />
           </IconButton>
           {menuOpen ? (
-            <div className="fade-scale absolute right-0 top-12 z-30 w-48 overflow-hidden rounded-xl border border-border bg-card p-1 shadow-float" data-state="open">
+            <>
               <button
                 type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  setConfirmLeave(true);
-                }}
-                className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-destructive transition-colors hover:bg-destructive/10"
-              >
-                <Trash2 className="size-4" aria-hidden="true" />
-                Sohbeti sil
-              </button>
-            </div>
+                aria-label="Menüyü kapat"
+                onClick={() => setMenuOpen(false)}
+                className="fixed inset-0 z-20 cursor-default"
+              />
+              <div className="fade-scale absolute right-0 top-11 z-30 w-48 overflow-hidden rounded-xl bg-popover p-1 ring-1 ring-foreground/10" data-state="open">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setConfirmLeave(true);
+                  }}
+                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-destructive transition-colors hover:bg-destructive/10"
+                >
+                  <Trash2 className="size-4" aria-hidden="true" />
+                  Sohbeti sil
+                </button>
+              </div>
+            </>
           ) : null}
         </div>
       </header>
 
       {fatal ? (
-        <p role="alert" className="rounded-xl border border-border bg-card p-4 text-sm text-destructive">
+        <p role="alert" className="rounded-xl bg-destructive/10 p-4 text-sm text-destructive ring-1 ring-destructive/30">
           {fatal}
         </p>
       ) : null}
 
-      <details className="group rounded-xl border border-border bg-card/70 px-3 py-2.5 text-sm">
-        <summary className="flex cursor-pointer list-none items-center gap-2 font-semibold">
+      <details className="group rounded-xl bg-card/70 px-3 py-2.5 text-sm ring-1 ring-foreground/8">
+        <summary className="flex cursor-pointer list-none items-center gap-2 font-medium [&::-webkit-details-marker]:hidden">
           <ShieldCheck className="size-4 text-success" aria-hidden="true" />
           Güvenlik kodu
           <span className="ml-auto text-xs font-medium text-muted-foreground group-open:hidden">Göster</span>
         </summary>
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          Bu sohbetin içeriğini yalnızca sen ve karşı taraf okuyabilir. Karşındakinin gerçekten o kişi olduğundan emin olmak için
-          bu kodu başka bir kanaldan (yüz yüze, telefon) karşılaştır. Kod değişirse yeni bir cihaz eklenmiş olabilir.
+          Bu sohbetin içeriğini yalnızca sen ve karşı taraf okuyabilir. Kodu başka bir kanaldan karşılaştır; değişirse yeni
+          bir cihaz eklenmiş olabilir.
         </p>
-        <p className="mt-2 font-mono text-base tracking-[0.15em]">{safety ?? "hesaplanıyor…"}</p>
+        <p className="mt-2 font-mono text-[0.95rem] tracking-[0.15em]">{safety ?? "hesaplanıyor…"}</p>
       </details>
 
       {detail?.isRequest ? (
-        <div className="flex flex-col gap-2 rounded-xl border border-primary/30 bg-accent-soft/60 p-3 text-sm">
+        <div className="flex flex-col gap-2.5 rounded-xl bg-accent px-3.5 py-3 text-sm ring-1 ring-primary/20">
           <p>
-            <strong>@{peerName}</strong> sana mesaj isteği gönderdi. Kabul edersen konuşma açılır; reddedersen konuşma silinir.
+            <strong className="font-semibold">@{peerName}</strong> sana mesaj isteği gönderdi. Kabul edersen konuşma açılır;
+            reddedersen konuşma silinir.
           </p>
           <div className="flex gap-2">
-            <button type="button" onClick={() => void respond(true)} className="h-10 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground">
+            <button
+              type="button"
+              onClick={() => void respond(true)}
+              className="h-10 flex-1 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground sm:flex-none"
+            >
               Kabul et
             </button>
-            <button type="button" onClick={() => void respond(false)} className="h-10 rounded-lg bg-muted px-5 text-sm font-semibold">
+            <button
+              type="button"
+              onClick={() => void respond(false)}
+              className="h-10 flex-1 rounded-lg bg-card px-4 text-sm font-medium ring-1 ring-foreground/10 sm:flex-none"
+            >
               Reddet
             </button>
           </div>
@@ -302,13 +334,13 @@ export function ConversationThread({ conversationId, userId }: { conversationId:
 
       <div className="flex flex-1 flex-col gap-4" aria-live="polite">
         {detail && messages.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-3 py-12 text-center">
-            <span className="grid size-14 place-items-center rounded-full bg-accent-soft text-primary" aria-hidden="true">
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 py-14 text-center">
+            <span className="grid size-14 place-items-center rounded-2xl bg-accent text-primary" aria-hidden="true">
               <MessageCircle className="size-6" />
             </span>
             <div>
-              <p className="text-lg font-bold">Sohbet burada başlıyor</p>
-              <p className="mt-1 max-w-xs text-sm text-muted-foreground">
+              <p className="text-base font-semibold">Sohbet burada başlıyor</p>
+              <p className="mt-1 max-w-xs text-sm leading-relaxed text-muted-foreground">
                 @{peerName} kişisine ilk mesajını yaz. Mesajların uçtan uca şifreli gönderilir.
               </p>
             </div>
@@ -316,31 +348,37 @@ export function ConversationThread({ conversationId, userId }: { conversationId:
         ) : null}
 
         {groups.map((group) => (
-          <section key={group.key} aria-label={group.label} className="flex flex-col gap-1.5">
-            <p className="mx-auto rounded-full bg-muted/80 px-3 py-1 text-[11px] font-semibold text-muted-foreground">{group.label}</p>
-            <ul className="flex flex-col gap-1.5">
+          <section key={group.key} aria-label={group.label} className="flex flex-col gap-2">
+            <p className="mx-auto rounded-full bg-muted px-2.5 py-0.5 text-[0.65rem] font-medium text-muted-foreground">
+              {group.label}
+            </p>
+            <ul className="flex flex-col gap-1">
               {group.items.map((message, index) => {
                 const previous = group.items[index - 1];
                 const sameAuthor = previous?.mine === message.mine;
                 return (
-                  <li key={message.id} className={cn("group/msg pop-in flex items-end gap-1.5", message.mine ? "justify-end" : "justify-start")}>
+                  <li
+                    key={message.id}
+                    className={cn("group/msg pop-in flex items-end gap-1.5", message.mine ? "justify-end" : "justify-start")}
+                  >
                     {message.mine ? (
                       <button
                         type="button"
                         onClick={() => setPendingDelete(message)}
                         aria-label="Mesajı sil"
-                        className="order-1 mb-1 grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-destructive focus-visible:opacity-100 group-hover/msg:opacity-100 max-md:opacity-60"
+                        className="order-1 mb-1 grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-destructive focus-visible:opacity-100 group-hover/msg:opacity-100 max-md:opacity-60"
                       >
                         <Trash2 className="size-3.5" aria-hidden="true" />
                       </button>
                     ) : null}
                     <div
                       className={cn(
-                        "max-w-[82%] px-3.5 py-2.5 text-[0.95rem] leading-relaxed shadow-sm",
+                        "max-w-[84%] px-3.5 py-2 text-[0.94rem] leading-relaxed sm:max-w-[75%]",
                         message.mine
-                          ? "accent-gradient rounded-2xl text-primary-foreground"
-                          : "rounded-2xl border border-border bg-card text-foreground",
-                        sameAuthor ? "rounded-tr-md" : "",
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-card text-foreground ring-1 ring-foreground/10",
+                        message.mine ? "rounded-2xl rounded-br-md" : "rounded-2xl rounded-bl-md",
+                        sameAuthor && "mt-0",
                       )}
                     >
                       {message.text !== null ? (
@@ -350,7 +388,14 @@ export function ConversationThread({ conversationId, userId }: { conversationId:
                           Bu mesaj bu cihazda çözülemedi (cihazın eklenmesinden önce gönderilmiş olabilir).
                         </p>
                       )}
-                      <p className={cn("mt-1 text-[11px] tabular-nums", message.mine ? "text-primary-foreground/70" : "text-muted-foreground")}>{clock(message.createdAt)}</p>
+                      <p
+                        className={cn(
+                          "mt-0.5 text-[0.65rem] tabular-nums",
+                          message.mine ? "text-primary-foreground/70" : "text-muted-foreground",
+                        )}
+                      >
+                        {clock(message.createdAt)}
+                      </p>
                     </div>
                   </li>
                 );
@@ -361,8 +406,11 @@ export function ConversationThread({ conversationId, userId }: { conversationId:
         <div ref={bottomRef} />
       </div>
 
-      <form onSubmit={send} className="sticky bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px)+0.5rem)] z-10 md:bottom-4">
-        <div className="flex items-end gap-2 rounded-[calc(var(--radius-card)+0.25rem)] border border-border bg-card p-1.5 shadow-float">
+      <form
+        onSubmit={send}
+        className="sticky bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px)+0.5rem)] z-10 md:bottom-4"
+      >
+        <div className="flex items-end gap-1.5 rounded-xl bg-card p-1.5 ring-1 ring-foreground/10">
           <label htmlFor="dm-draft" className="sr-only">
             Mesaj
           </label>
@@ -386,9 +434,9 @@ export function ConversationThread({ conversationId, userId }: { conversationId:
             type="submit"
             disabled={sending || draft.trim() === ""}
             aria-label={sending ? "Gönderiliyor" : "Gönder"}
-            className="accent-gradient grid size-11 shrink-0 place-items-center rounded-full text-primary-foreground transition-transform active:scale-95 disabled:opacity-40"
+            className="press grid size-11 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground disabled:opacity-40"
           >
-            <Send className="size-4.5" aria-hidden="true" />
+            <Send className="size-5" aria-hidden="true" />
           </button>
         </div>
         {error ? (
@@ -396,7 +444,7 @@ export function ConversationThread({ conversationId, userId }: { conversationId:
             {error}
           </p>
         ) : null}
-        <p className="mt-1.5 px-1 text-[11px] text-muted-foreground">
+        <p className="mt-1.5 px-1 text-[0.68rem] text-muted-foreground">
           Enter gönderir · Shift+Enter yeni satır · {draft.length}/{MAX_LENGTH}
         </p>
       </form>

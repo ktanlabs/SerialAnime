@@ -150,7 +150,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
       />
 
       {/* Tür şeridi: en sık kullanılan süzgeç, tek dokunuş. */}
-      <div className="no-scrollbar -mx-3 flex gap-1.5 overflow-x-auto px-3 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+      <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap">
         <Link
           href={`/anime${browseQueryString({ ...filters, genre: null }, 1)}`}
           aria-current={!filters.genre ? "page" : undefined}
@@ -184,7 +184,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
         <form
           method="get"
           action="/anime"
-          className="glass sticky top-[calc(var(--header-h)+0.5rem)] z-20 -mx-3 flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2.5"
+          className="glass sticky top-[calc(var(--header-h)+0.5rem)] z-20 flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2.5"
         >
           <FilterFields filters={filters} years={years} />
           {activeChips.length > 0 ? (
@@ -208,7 +208,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
 
       {/* Mobil: sıralama şeridi + katlanır süzgeç paneli. */}
       <div className="flex flex-col gap-2 lg:hidden">
-        <div className="no-scrollbar -mx-3 flex gap-1.5 overflow-x-auto px-3">
+        <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
           {BROWSE_SORTS.map((sort) => (
             <Link
               key={sort}

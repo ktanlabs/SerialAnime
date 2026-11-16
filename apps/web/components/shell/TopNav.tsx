@@ -60,7 +60,7 @@ export function TopNav({
         hidden && "-translate-y-[130%]",
       )}
     >
-      <div className="flex h-[var(--header-h)] w-full items-center gap-1.5 px-3 sm:px-6 lg:px-8">
+      <div className="flex h-[var(--header-h)] w-full items-center gap-1.5 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
           aria-label="SerialAnime ana sayfa"

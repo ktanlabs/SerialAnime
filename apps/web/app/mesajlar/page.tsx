@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ShieldCheck, Users } from "lucide-react";
 import { MessagesInbox } from "@/components/messages/MessagesInbox";
-import { ButtonLink, Page, PageHeader, Panel } from "@/components/ui/kit";
+import { ButtonLink, Page, PageHeader } from "@/components/ui/kit";
 import { getSessionUser } from "@/lib/auth/viewer";
 
 export const metadata: Metadata = { title: "Mesajlar", robots: { index: false, follow: false } };
@@ -25,24 +25,27 @@ export default async function MessagesPage() {
         }
       />
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-8">
-        <Panel padded={false} className="min-w-0 overflow-hidden">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-8">
+        <div className="min-w-0">
           <MessagesInbox userId={user.id} />
-        </Panel>
+        </div>
 
-        <aside className="flex flex-col gap-4" aria-label="Mesaj bilgileri">
-          <div className="flex items-start gap-2.5 rounded-xl border border-border bg-muted/50 px-4 py-3.5">
+        <aside className="flex flex-col gap-3 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]" aria-label="Mesaj bilgileri">
+          <div className="flex items-start gap-2.5 rounded-xl bg-card px-4 py-3.5 ring-1 ring-foreground/10">
             <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Anahtarlar bu tarayıcıda üretilir ve cihazında kalır. Yeni bir cihazda ilk açılışta anahtar
-              hazırlanır; karşı taraf sana ancak bundan sonra şifreli yazabilir.
+              Anahtarlar bu tarayıcıda üretilir ve cihazında kalır. Yeni bir cihazda ilk açılışta anahtar hazırlanır;
+              karşı taraf sana ancak bundan sonra şifreli yazabilir.
             </p>
           </div>
 
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            Birine yazmak için profilindeki <strong className="font-semibold text-foreground">Mesaj</strong> düğmesini
-            kullan. Sohbet, adres çubuğunda paylaşılabilir bir bağlantı olarak açılır.
-          </p>
+          <div className="flex items-start gap-2.5 rounded-xl bg-muted/50 px-4 py-3.5">
+            <Users className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Birine yazmak için profilindeki <strong className="font-semibold text-foreground">Mesaj</strong>{" "}
+              düğmesini kullan. Sohbet paylaşılabilir bir bağlantı olarak açılır.
+            </p>
+          </div>
         </aside>
       </div>
     </Page>

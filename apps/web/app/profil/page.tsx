@@ -16,7 +16,6 @@ import {
 import { LIST_VISIBILITY_LABELS, buildIdSlug, monthLabelTr, wrappedWindow, type ListVisibility } from "@serialanime/shared";
 import { AccountCard } from "@/components/profile/AccountCard";
 import { ProfileHero } from "@/components/profile/ProfileHero";
-import { BadgeShelf } from "@/components/gamification/BadgeShelf";
 import { LevelBar } from "@/components/gamification/LevelBar";
 import { ButtonLink, EmptyState, Page, Section } from "@/components/ui/kit";
 import { SignedOutCard } from "@/components/ui/SignedOutCard";
@@ -142,7 +141,7 @@ export default async function ProfilePage() {
   const profileStyle = styleFromEquipped(equipped);
 
   return (
-    <Page width="wide" className="gap-5 sm:gap-6">
+    <Page width="wide" className="gap-4 sm:gap-6">
       {user ? (
         <ProfileHero
           name={user.name}
@@ -155,62 +154,90 @@ export default async function ProfilePage() {
           stats={[
             { value: myLists.length, label: "liste" },
             { value: balance.totalXp.toLocaleString("tr-TR"), label: "XP" },
+            { value: balance.credits.toLocaleString("tr-TR"), label: "Sakura" },
           ]}
         />
       ) : (
         <SignedOutCard
           icon={Sparkles}
           title="SerialAnime'ye katıl"
-          description="İzlediklerini takip et, liste oluştur, rozet topla ve toplulukla tartış."
+          description="İzlediklerini takip et, liste oluştur ve toplulukla tartış."
           bullets={[
             "Kaldığın bölümden devam et, izleme geçmişin cihazlar arasında eşitlenir.",
-            "Görevleri tamamla, XP ve Sakura kazan; rozetlerini topla.",
+            "İzlediklerini listelere ayır, sezonu takip et.",
             "Gönderi, yorum ve mesajlarla topluluğa katıl.",
           ]}
           next="/profil"
         />
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-8">
+      {user ? (
+        <section aria-label="Kısayollar" className="flex flex-col gap-2.5">
+          <h2 className="text-sm font-semibold">Kısayollar</h2>
+          <ul className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+            {SHORTCUTS.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="press flex h-full items-center gap-2.5 rounded-xl bg-card p-3 ring-1 ring-foreground/10 hover:ring-foreground/20"
+                >
+                  <span
+                    className="grid size-8 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"
+                    aria-hidden="true"
+                  >
+                    <item.icon className="size-4" />
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-[0.82rem] font-medium">{item.label}</span>
+                  <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {user ? (
+        <section aria-label="İlerleme" className="grid gap-2 sm:grid-cols-2">
+          <div className="flex flex-col gap-3 rounded-xl bg-card p-3.5 ring-1 ring-foreground/10">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs text-muted-foreground">Seviye</p>
+              <Link href="/gorevler" className="press text-xs font-semibold text-primary hover:underline">
+                Görevler
+              </Link>
+            </div>
+            <LevelBar />
+          </div>
+
+          <div className="flex flex-col gap-3 rounded-xl bg-card p-3.5 ring-1 ring-foreground/10">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs text-muted-foreground">
+                {wrapped.isOpen ? monthLabelTr(wrapped.periodKey) : "Aylık özet"}
+              </p>
+              {wrapped.isOpen ? (
+                <Link href="/wrapped" className="press text-xs font-semibold text-primary hover:underline">
+                  Aç
+                </Link>
+              ) : null}
+            </div>
+            {wrapped.isOpen ? (
+              <>
+                <p className="text-[0.82rem] leading-relaxed text-muted-foreground">
+                  Bu ayın özeti hazır: bölüm sayın, süren ve favori serilerin.
+                </p>
+                <ButtonLink href="/wrapped" size="sm" className="self-start">
+                  Wrapped&apos;a bak
+                </ButtonLink>
+              </>
+            ) : (
+              <WrappedCountdown periodKey={wrapped.periodKey} opensAt={wrapped.opensAt.toISOString()} />
+            )}
+          </div>
+        </section>
+      ) : null}
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start lg:gap-8">
         <div className="flex min-w-0 flex-col gap-6">
           {user ? <StartChecklist steps={startSteps} /> : null}
-
-          {user ? (
-            <div className="hairline-grid sm:grid-cols-2">
-              <div className="flex flex-col gap-3 p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs text-muted-foreground">Seviye</p>
-                  <Link href="/gorevler" className="press text-xs font-semibold text-primary hover:underline">
-                    Görevler
-                  </Link>
-                </div>
-                <LevelBar />
-              </div>
-
-              <div className="flex flex-col gap-3 p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs text-muted-foreground">{wrapped.isOpen ? monthLabelTr(wrapped.periodKey) : "Aylık özet"}</p>
-                  {wrapped.isOpen ? (
-                    <Link href="/wrapped" className="press text-xs font-semibold text-primary hover:underline">
-                      Aç
-                    </Link>
-                  ) : null}
-                </div>
-                {wrapped.isOpen ? (
-                  <>
-                    <p className="text-sm leading-relaxed text-muted-foreground">
-                      Bu ayın özeti hazır: bölüm sayın, süren ve favori serilerin.
-                    </p>
-                    <ButtonLink href="/wrapped" size="sm" className="self-start">
-                      Wrapped&apos;a bak
-                    </ButtonLink>
-                  </>
-                ) : (
-                  <WrappedCountdown periodKey={wrapped.periodKey} opensAt={wrapped.opensAt.toISOString()} />
-                )}
-              </div>
-            </div>
-          ) : null}
 
           {user ? (
             <Section
@@ -227,38 +254,22 @@ export default async function ProfilePage() {
               </Suspense>
             </Section>
           ) : null}
-
-          {user ? (
-            <Section title="Rozetler" eyebrow="Başarımlar">
-              <BadgeShelf />
-            </Section>
-          ) : null}
         </div>
 
-        <aside className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]" aria-label="Hesap ve kısayollar">
-          <ul className="hairline-grid grid-cols-2 lg:grid-cols-1">
-            {(user ? SHORTCUTS : SHORTCUTS.filter((item) => !item.requiresAuth)).map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className="press group flex h-full items-center gap-3 p-3 hover:bg-muted/60">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground" aria-hidden="true">
-                    <item.icon className="size-4" />
-                  </span>
-                  <span className="min-w-0 flex-1 truncate text-sm font-medium">{item.label}</span>
-                  <ChevronRight
-                    className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                </Link>
-              </li>
-            ))}
-          </ul>
-
+        <aside className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]" aria-label="Hesap">
           {user ? (
-            <div className="border-t border-border pt-4">
-              <p className="eyebrow mb-2">Oturum</p>
+            <div className="rounded-xl bg-card p-4 ring-1 ring-foreground/10">
+              <p className="eyebrow mb-2.5">Oturum</p>
               <AccountCard email={profileRows[0]?.email ?? ""} />
             </div>
           ) : null}
+          <Link
+            href="/ayarlar"
+            className="press flex items-center justify-between gap-2 rounded-xl bg-muted/50 px-4 py-3 text-sm font-medium hover:bg-muted"
+          >
+            Ayarlar
+            <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
+          </Link>
         </aside>
       </div>
     </Page>

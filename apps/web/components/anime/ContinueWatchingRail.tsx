@@ -113,7 +113,7 @@ export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] 
       </div>
 
       {rest.length > 0 ? (
-        <ul className="rail -mx-3 px-3 pb-1 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <ul className="rail pb-1">
           {rest.map((item) => (
             <li key={item.id} className="relative w-[15.5rem] shrink-0 sm:w-[17rem]">
               <Link

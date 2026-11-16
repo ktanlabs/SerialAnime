@@ -66,7 +66,7 @@ export function AnimeRail({
           {emptyText}
         </p>
       ) : (
-        <ul className="rail -mx-3 px-3 pb-1 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <ul className="rail pb-1">
           {items.map((anime, index) => (
             <li key={anime.id} className="shrink-0">
               <AnimeCard anime={anime} priority={prioritizeFirst && index < 3} rank={ranked ? index + 1 : undefined} />
