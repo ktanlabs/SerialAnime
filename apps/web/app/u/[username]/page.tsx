@@ -85,7 +85,7 @@ export default async function ProfilePage({ params }: PageProps) {
               <FollowButton username={profile.username} initialState={followState} />
               {sessionUser ? (
                 <ButtonLink
-                  href={`/mesajlar/@${encodeURIComponent(profile.username)}`}
+                  href={`/mesajlar/yeni?kullanici=${encodeURIComponent(profile.username)}`}
                   variant="secondary"
                   size="sm"
                   icon={MessageSquare}
@@ -189,7 +189,7 @@ export default async function ProfilePage({ params }: PageProps) {
 
           {!isSelf && sessionUser ? (
             <ButtonLink
-              href={`/mesajlar/@${encodeURIComponent(profile.username)}`}
+              href={`/mesajlar/yeni?kullanici=${encodeURIComponent(profile.username)}`}
               variant="secondary"
               size="sm"
               icon={MessageSquare}

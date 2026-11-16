@@ -190,7 +190,7 @@ function ConversationList({ items, onDelete }: { items: Conversation[]; onDelete
             key={item.id}
             className="group relative flex items-center gap-1 rounded-xl bg-card pr-1 ring-1 ring-foreground/10 transition-colors hover:ring-foreground/20"
           >
-            <Link href={`/mesajlar/@${name}`} className="press flex min-w-0 flex-1 items-center gap-3 p-3">
+            <Link href={`/mesajlar/${item.id}`} className="press flex min-w-0 flex-1 items-center gap-3 p-3">
               <span
                 className="relative grid size-11 shrink-0 place-items-center rounded-full bg-muted text-base font-semibold uppercase text-muted-foreground"
                 aria-hidden="true"
