@@ -3,7 +3,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { passkey } from "@better-auth/passkey";
-import { bearer, haveIBeenPwned, username } from "better-auth/plugins";
+import { haveIBeenPwned, username } from "better-auth/plugins";
 import { db, schema } from "@serialanime/db";
 import {
   BIRTH_STEP_ERROR_MESSAGES,
@@ -143,9 +143,6 @@ export const auth = betterAuth({
     // Next.js çerez entegrasyonu — diziye EN SON eklenmeli.
     // Geçiş anahtarları (WebAuthn). rpID: bu dağıtımın alan adı (production'da özel alan adı, preview'da vercel.app adresi).
     passkey({ rpID: new URL(SITE_URL).hostname, rpName: "SerialAnime" }),
-    // Mobil/TV uygulamaları çerez taşıyamaz (farklı kaynak): oturum `Authorization: Bearer` ile de kabul edilir.
-    // Web istemcisi çerezle çalışmaya devam eder; token yalnızca giriş cevabındaki `set-auth-token` başlığıyla verilir.
-    bearer(),
     nextCookies(),
   ],
 });
