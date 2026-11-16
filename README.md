@@ -32,6 +32,9 @@ Anime izleme günlüğü ve topluluk platformu — mobil-first, PWA-first, Verce
 ## Yapı
 
 ```
+apps/mobile         Capacitor + React mobil uygulama (Android APK + imzasız iOS IPA)
+apps/tv             Capacitor + React Android TV uygulaması (kumanda arayüzü)
+packages/app-core   Mobil/TV ortak çekirdeği: tema tokenları, site API istemcisi, oturum, poster
 apps/web            Next.js uygulaması (App Router)
   app/              sayfalar ve API rotaları (URL'ler Türkçe: /takvim, /listelerim …)
   components/       arayüz bileşenleri — özellik klasörlerine göre
@@ -63,6 +66,21 @@ docs/               ADR'ler (adr/), faz planları (plans/), başlangıç promptu
 | Dosya taşıdıktan sonra | `pnpm check:imports` (bozuk içe aktarmaları saniyeler içinde bulur) |
 
 Migration dosyaları Codespaces'te üretilip repoya girer; Vercel yalnızca uygular, `db:generate` çalıştırmaz.
+
+## Mobil ve TV uygulamaları
+
+Site arayüzünden ayrı, native kabuklar: `apps/mobile` (Android + iOS) ve `apps/tv` (Android TV).
+İkisi de `packages/app-core` içindeki aynı tema tokenlarını kullanır ve **sitenin kendi backend'ine**
+bağlanır: katalog, kitaplık, ilerleme ve oturum sitenin uçlarından gelir (`apps/web/app/api/app/*`,
+Better Auth `bearer()` eklentisi). Bu uçlar sitenin parçası olduğu için site dağıtıldığında canlıya çıkar.
+
+```bash
+node scripts/build-android.mjs   # mobil + TV APK (artifacts/apk)
+node scripts/build-ios-unsigned.mjs  # imzasız IPA — yalnızca macOS/Xcode
+```
+
+İmzasız IPA Linux'ta derlenemez; `.github/workflows/apps.yml` macOS işi aynı çıktıyı artifact
+olarak üretir. Ayrıntı, özellik listesi ve yol haritası: `docs/mobile/README.md`.
 
 ## Güvenlik başlıkları
 
