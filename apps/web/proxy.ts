@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { FEATURES } from "@serialanime/shared";
+import { NATIVE_APP_ORIGINS } from "@/lib/core/site";
 
 /**
  * Kapalı sistemlerin adreslerini sayfa render edilmeden yönlendirir. Özellik anahtarı
@@ -9,12 +10,7 @@ import { FEATURES } from "@serialanime/shared";
  * `capacitor://localhost` (iOS) kaynağından çalışır. Oturum bearer token ile taşındığı için çerez
  * paylaşımı gerekmez; yalnızca bu sabit native kaynaklara izin verilir (joker `*` YOK).
  */
-const NATIVE_ORIGINS = new Set([
-  "capacitor://localhost",
-  "ionic://localhost",
-  "http://localhost",
-  "https://localhost",
-]);
+const NATIVE_ORIGINS = new Set<string>(NATIVE_APP_ORIGINS);
 
 function corsHeaders(origin: string): Record<string, string> {
   return {
