@@ -84,7 +84,12 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
   if (body !== undefined) headers["content-type"] = "application/json";
   if (auth && token) headers.authorization = `Bearer ${token}`;
   if (safeMode) headers["x-safe-mode"] = "1";
-  headers.origin = baseUrl;
+  /*
+   * Origin başlığı GÖNDERİLMEZ: native istemcinin tarayıcı kaynağı yoktur ve Better Auth,
+   * beyaz listesinde olmayan bir Origin gördüğünde isteği 403 INVALID_ORIGIN ile reddeder
+   * (dağıtımın özel alan adı vercel.app adresinden farklı olabiliyor). Bearer akışı kaynak
+   * doğrulaması gerektirmez; tarayıcıdaki çerez akışı etkilenmez.
+   */
 
   let response: Response;
   try {
@@ -151,7 +156,7 @@ export interface SignUpInput {
 export async function signInWithPassword(email: string, password: string): Promise<void> {
   const response = await fetch(`${baseUrl}/api/auth/sign-in/email`, {
     method: "POST",
-    headers: { "content-type": "application/json", origin: baseUrl, accept: "application/json" },
+    headers: { "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({ email: email.trim(), password }),
   });
   if (!response.ok) {
@@ -166,7 +171,7 @@ export async function signInWithPassword(email: string, password: string): Promi
 export async function signUpWithPassword(input: SignUpInput): Promise<void> {
   const response = await fetch(`${baseUrl}/api/auth/sign-up/email`, {
     method: "POST",
-    headers: { "content-type": "application/json", origin: baseUrl, accept: "application/json" },
+    headers: { "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({
       email: input.email.trim(),
       password: input.password,
