@@ -4,6 +4,7 @@ import { ArrowRight, CheckCircle2, Download, Monitor, ShieldCheck, Smartphone, T
 import { BrandMark } from "@/components/brand/BrandMark";
 import { InstallAppButton } from "@/components/pwa/InstallAppButton";
 import { ButtonLink, PageHeader, Panel } from "@/components/ui/kit";
+import { ANDROID_RELEASE, formatReleaseDate, formatReleaseSize } from "@/lib/app/release";
 import { SITE_NAME } from "@/lib/core/site";
 
 export const metadata: Metadata = {
@@ -51,20 +52,23 @@ const STEPS = [
 ] as const;
 
 /**
- * Android APK'sı depodaki statik dosyadan servis edilir (`public/downloads`). Yeni sürüm
- * yüklerken dosya adını ve aşağıdaki künyeyi birlikte güncelle.
+ * APK künyesi tek yerden gelir (`lib/app/release.ts`): uygulamanın güncelleme denetimi de aynı
+ * kaydı okur, böylece sitedeki bağlantı ile uygulamanın gördüğü sürüm ayrışmaz.
  */
 const APK = {
-  href: "/downloads/SerialAnime-1.0.0.apk",
-  version: "1.0.0",
-  size: "48 MB",
-  updated: "17 Kasım 2026",
-  minAndroid: "Android 7.0+",
+  href: ANDROID_RELEASE.apkPath,
+  version: ANDROID_RELEASE.versionName,
+  size: formatReleaseSize(ANDROID_RELEASE.sizeBytes),
+  updated: formatReleaseDate(ANDROID_RELEASE.publishedAt),
+  minAndroid: ANDROID_RELEASE.minAndroid,
+  sha256: ANDROID_RELEASE.sha256,
+  notes: ANDROID_RELEASE.notes,
 } as const;
 
 const NATIVE_FEATURES = [
   "ExoPlayer ile native oynatma: sarma, hız, altyazı ve kaynak seçimi sitenin köprüsüyle aynı.",
   "Aynı hesap, aynı listeler, aynı kaldığın yer.",
+  "Uygulama içi güncelleme: bu sayfada yeni sürüm yayınlandığında kurulu uygulama haber verir.",
   "Tek APK telefonda ve Android TV'de çalışır; TV'de kumandayla gezilir.",
 ] as const;
 
@@ -186,9 +190,7 @@ export default function DownloadAppPage() {
             İndirdiğin dosya {APK.version} sürümü ({APK.updated}, {APK.size}). Bütünlüğünü
             doğrulamak istersen SHA-256:
           </p>
-          <p className="mt-1 break-all font-mono text-[0.68rem] text-foreground">
-            96dcdcc9adef8afe99b0627842296ff39f4cbf5722b77b002688aa7b653fbe99
-          </p>
+          <p className="mt-1 break-all font-mono text-[0.68rem] text-foreground">{APK.sha256}</p>
           <p className="mt-1">
             APK yan yükleme (sideload) için imzalanmıştır; mağaza dışı kurulumda Play Protect uyarısı
             çıkabilir, “Yine de kur” ile devam edebilirsin.

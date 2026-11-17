@@ -44,6 +44,28 @@ ANDROID_HOME=/yol/android-sdk bash scripts/build-apk.sh
 Release derlemesi `debug.keystore` ile imzalanır: cihaza yan yükleme (sideload) için yeterlidir.
 Play Store yayını için kendi keystore'unuzu `android/app/build.gradle` içindeki `release` imzasına bağlayın.
 
+## Sürüm yayınlama (uygulama içi güncelleme)
+
+Kurulu uygulama, açılışta ve öne geldiğinde `GET /api/app/update` adresine bakar. Yayındaki
+`versionCode` kendi `versionCode`'undan büyükse "Yeni sürüm hazır" ekranı açılır; **Güncelle**
+APK'yı indirip Android'in sistem kurulum ekranına verir. Kurulumu onaylamak kullanıcıda kalır
+(yan yüklemede sessiz kurulum Android tarafından engellenir).
+
+Sürüm çıkarma adımları:
+
+1. `app.json` → `version` ve `android.versionCode` değerlerini artır (kod her yayında artmalı).
+2. `bash scripts/build-apk.sh` ile APK'yı derle.
+3. APK'yı `apps/web/public/downloads/SerialAnime-<sürüm>.apk` olarak kopyala.
+4. `apps/web/lib/app/release.ts` içindeki künyeyi güncelle: `versionName`, `versionCode`,
+   `apkPath`, `sizeBytes` (`stat -c%s`), `sha256` (`sha256sum`), `publishedAt`, `notes`.
+   Zorunlu güncelleme istiyorsan `mandatoryBelowVersionCode` değerini eski kodların üstüne çek.
+5. Siteyi yayınla; kurulu uygulamalar bir sonraki açılışta haberi alır.
+
+Kurulum akışının native tarafı `plugins/with-apk-updater.js` içindedir: `REQUEST_INSTALL_PACKAGES`
+izni ve `content://` paylaşımı için FileProvider (`<paket>.updater`). Bu yüzden native tarafı
+değiştiren bir sürümden sonra `expo prebuild` gerekir; JS değişiklikleri APK'nın içine gömüldüğü
+ için yeni APK yayınlanmadan cihazlara ulaşmaz.
+
 ## Ekranlar
 
 - **Ana sayfa** — vitrin, kaldığın yer, "Senin için", sezon, trend, yeni, topluluk, türler

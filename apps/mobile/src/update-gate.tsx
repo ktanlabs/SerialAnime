@@ -1,103 +1,295 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { RefreshCw } from "lucide-react-native";
+import { Download, ShieldCheck, Sparkles } from "lucide-react-native";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { StyleSheet, View } from "react-native";
-import { useSession } from "./state";
-import { font, radius, space } from "./theme";
-import { Button, Txt } from "./ui";
+import { AppState, ScrollView, StyleSheet, View } from "react-native";
+import {
+  checkForUpdate,
+  downloadApk,
+  installApk,
+  installedVersionCode,
+  installedVersionName,
+  openInstallPermissionSettings,
+  releasePageUrl,
+  type ReleaseInfo,
+} from "./updater";
 import { usePalette } from "./state";
-
-const ACK_KEY = "sa_release_ack";
+import { radius, space } from "./theme";
+import { Button, Txt, Touch } from "./ui";
 
 /**
- * Zorunlu güncelleme ekranı.
+ * Uygulama içi güncelleme kapısı.
  *
- * Web'deki `UpdatePrompt` ile aynı kural: yayın kimliği (`releaseId`) bu cihazda görülmemişse
- * kapatılamayan bir katman açılır. "Güncelle" uygulamayı yeniden başlatır ve önbelleği temizler;
- * artık sunucudan taze veri gelir. İlk açılışta mevcut yayın "görüldü" sayılır (yeni kullanıcı
- * boşuna ekranla karşılaşmaz); sonraki yayınlar duyurulur.
+ * Açılışta ve uygulama öne geldiğinde `/api/app/update` okunur; yayınlanan sürümün `versionCode`
+ * değeri kurulu sürümden büyükse bu katman açılır. "Güncelle" APK'yı indirir ve Android'in sistem
+ * kurulum ekranına verir (yan yüklemede kurulumu onaylayan son adım kullanıcıda kalır). Kurulum
+ * bitince uygulama yeni sürümle açılır; karşılaştırma tuttuğu için ekran bir daha çıkmaz.
+ *
+ * Zorunlu eşik (`mandatoryBelowVersionCode`) altındaki kurulumlarda "Sonra" görünmez.
  */
+
+const RECHECK_INTERVAL_MS = 5 * 60_000;
+
+type Phase = "checking" | "idle" | "available" | "downloading" | "installing" | "error";
+
 export function UpdateGate() {
   const palette = usePalette();
-  const { bootstrap, refresh, status } = useSession();
-  const [pending, setPending] = useState<{ releaseId: number; label: string } | null>(null);
-  const [busy, setBusy] = useState(false);
-  const checked = useRef(false);
 
-  const check = useCallback(async () => {
-    const release = bootstrap?.release;
-    if (!release) return;
-    const ackRaw = await AsyncStorage.getItem(ACK_KEY).catch(() => null);
-    const ack = ackRaw === null ? null : Number(ackRaw);
+  const [phase, setPhase] = useState<Phase>("checking");
+  const [release, setRelease] = useState<ReleaseInfo | null>(null);
+  const [mandatory, setMandatory] = useState(false);
+  const [progress, setProgress] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [installedLabel, setInstalledLabel] = useState(
+    `${installedVersionName()} (${installedVersionCode()})`,
+  );
 
-    if (ack === null) {
-      // İlk ziyaret: mevcut yayın taban kabul edilir.
-      await AsyncStorage.setItem(ACK_KEY, String(release.releaseId ?? 0)).catch(() => undefined);
+  /** "Sonra"ya basılan sürüm: aynı oturumda tekrar sorulmaz. */
+  const dismissedRef = useRef<number | null>(null);
+  const lastCheckRef = useRef(0);
+  const busyRef = useRef(false);
+
+  const check = useCallback(async (force = false) => {
+    if (busyRef.current) return;
+    const now = Date.now();
+    if (!force && now - lastCheckRef.current < RECHECK_INTERVAL_MS) return;
+    lastCheckRef.current = now;
+
+    const result = await checkForUpdate();
+    setInstalledLabel(`${installedVersionName()} (${result.installedCode})`);
+
+    if (!result.available || !result.latest) {
+      setPhase("idle");
+      setRelease(null);
       return;
     }
-    if (release.releaseId !== null && release.releaseId > ack) {
-      setPending({ releaseId: release.releaseId, label: release.label });
+    if (dismissedRef.current === result.latest.versionCode && !result.mandatory) {
+      setPhase("idle");
+      return;
     }
-  }, [bootstrap?.release]);
+    setRelease(result.latest);
+    setMandatory(result.mandatory);
+    setError(null);
+    setPhase("available");
+  }, []);
 
   useEffect(() => {
-    void check();
-    const timer = setInterval(() => {
-      void refresh(true).then(check);
-    }, 60_000);
-    return () => clearInterval(timer);
-  }, [check, refresh]);
+    void check(true);
+    const timer = setInterval(() => void check(), RECHECK_INTERVAL_MS);
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") void check();
+    });
+    return () => {
+      clearInterval(timer);
+      subscription.remove();
+    };
+  }, [check]);
 
-  if (!pending || status !== "auth") return null;
+  const start = useCallback(async () => {
+    if (!release) return;
+    busyRef.current = true;
+    setPhase("downloading");
+    setProgress(0);
+    setError(null);
+    try {
+      const fileUri = await downloadApk(release, setProgress);
+      setPhase("installing");
+      await installApk(fileUri);
+      // Kurulum ekranı kapandığında buradayız: kurulduysa sürüm eşitlenir, kurulmadıysa hatırlatılır.
+      await check(true);
+    } catch {
+      setError(
+        "İndirme tamamlanamadı. Bağlantını kontrol edip yeniden dene; istersen tarayıcıdan indirebilirsin.",
+      );
+      setPhase("error");
+    } finally {
+      busyRef.current = false;
+    }
+  }, [check, release]);
 
-  const apply = async () => {
-    setBusy(true);
-    await AsyncStorage.setItem(ACK_KEY, String(pending.releaseId)).catch(() => undefined);
-    await refresh(true);
-    // Görseller/veriler yeniden çekilsin: tam yeniden yükleme.
-    setTimeout(() => {
-      setPending(null);
-      setBusy(false);
-    }, 400);
-  };
+  const dismiss = useCallback(() => {
+    dismissedRef.current = release?.versionCode ?? null;
+    setPhase("idle");
+  }, [release]);
+
+  if (phase === "checking" || phase === "idle" || !release) return null;
+
+  const percent = progress === null ? null : Math.round(progress * 100);
+  const sizeLabel = release.sizeBytes
+    ? `${Math.round(release.sizeBytes / (1024 * 1024))} MB`
+    : null;
+  const downloading = phase === "downloading";
 
   return (
-    <View style={[StyleSheet.absoluteFill, styles.wrap, { backgroundColor: palette.background }]}>
-      <View style={styles.inner}>
-        <View style={[styles.mark, { backgroundColor: palette.accent }]}>
-          <RefreshCw size={26} color={palette.accentForeground} strokeWidth={2.2} />
+    <View style={[styles.wrap, { backgroundColor: palette.background }]}>
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        showsVerticalScrollIndicator={false}
+        bounces={false}
+      >
+        <View style={[styles.card, { backgroundColor: palette.card, borderColor: palette.border }]}>
+          <View style={styles.header}>
+            <View style={[styles.mark, { backgroundColor: palette.accent }]}>
+              <Download size={24} color={palette.accentForeground} strokeWidth={2.2} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Txt weight="bold" size={22} style={{ letterSpacing: -0.6 }}>
+                Yeni sürüm hazır
+              </Txt>
+              <Txt tone="muted" size={13}>
+                SerialAnime {release.versionName}
+                {sizeLabel ? ` · ${sizeLabel}` : ""}
+              </Txt>
+            </View>
+          </View>
+
+          <View style={[styles.versionRow, { backgroundColor: palette.muted }]}>
+            <Txt size={12.5} weight="medium" tone="muted">
+              {installedLabel}
+            </Txt>
+            <Txt size={12.5} weight="semibold" style={{ color: palette.primary }}>
+              → {release.versionName}
+            </Txt>
+          </View>
+
+          {release.notes.length ? (
+            <View style={{ gap: space.xs }}>
+              <Txt size={12} weight="semibold" tone="muted">
+                YENİLİKLER
+              </Txt>
+              {release.notes.map((note) => (
+                <View key={note} style={styles.noteRow}>
+                  <Sparkles size={13} color={palette.primary} strokeWidth={2} />
+                  <Txt size={13} style={{ flex: 1 }}>
+                    {note}
+                  </Txt>
+                </View>
+              ))}
+            </View>
+          ) : null}
+
+          {downloading ? (
+            <View style={{ gap: space.xs }}>
+              <View style={[styles.track, { backgroundColor: palette.muted }]}>
+                <View
+                  style={[
+                    styles.trackFill,
+                    {
+                      backgroundColor: palette.primary,
+                      width: `${percent ?? 4}%`,
+                    },
+                  ]}
+                />
+              </View>
+              <Txt size={12} tone="muted" align="center">
+                {percent === null ? "İndiriliyor…" : `İndiriliyor… %${percent}`}
+              </Txt>
+            </View>
+          ) : null}
+
+          {phase === "installing" ? (
+            <Txt size={12.5} tone="muted" align="center">
+              Kurulum ekranı açıldı. “Kur”a dokunduğunda uygulama yeni sürümle yeniden başlar.
+            </Txt>
+          ) : null}
+
+          {phase === "error" && error ? (
+            <Txt size={12.5} style={{ color: palette.destructive }} align="center">
+              {error}
+            </Txt>
+          ) : null}
+
+          <Button
+            label={
+              downloading
+                ? percent === null || percent < 100
+                  ? "İndiriliyor…"
+                  : "Kurulum açılıyor…"
+                : phase === "installing"
+                  ? "Kurulum ekranını aç"
+                  : "Güncelle"
+            }
+            onPress={() => void start()}
+            loading={downloading}
+            size="lg"
+            full
+          />
+
+          {!mandatory ? (
+            <Button label="Sonra" variant="ghost" size="md" full onPress={dismiss} />
+          ) : (
+            <Txt size={11.5} tone="muted" align="center">
+              Bu sürüm zorunlu: devam etmek için güncellemen gerekiyor.
+            </Txt>
+          )}
+
+          <View style={styles.footerRow}>
+            <ShieldCheck size={13} color={palette.mutedForeground} strokeWidth={1.8} />
+            <Txt size={11.5} tone="muted" style={{ flex: 1 }}>
+              Kurulumu Android onaylar; hesabın, listelerin ve kaldığın yer korunur.
+            </Txt>
+          </View>
+
+          <View style={styles.linkRow}>
+            <Touch onPress={() => void openInstallPermissionSettings()}>
+              <Txt size={11.5} weight="medium" style={{ color: palette.primary }}>
+                Kurulum izni
+              </Txt>
+            </Touch>
+            <Txt size={11.5} tone="muted">
+              ·
+            </Txt>
+            <Touch onPress={() => void openBrowser(releasePageUrl())}>
+              <Txt size={11.5} weight="medium" style={{ color: palette.primary }}>
+                Tarayıcıdan indir
+              </Txt>
+            </Touch>
+          </View>
         </View>
-        <Txt weight="bold" size={26} align="center" style={{ letterSpacing: -0.7 }}>
-          Güncelleme geldi
-        </Txt>
-        <Txt tone="muted" align="center" size={14.5}>
-          {pending.label} yayınlandı. Devam etmek için uygulamayı güncelle.
-        </Txt>
-        <Button
-          label="Güncelle"
-          onPress={apply}
-          loading={busy}
-          size="lg"
-          full
-          style={{ marginTop: space.md }}
-        />
-        <Txt tone="muted" align="center" size={11.5}>
-          Bu ekran, yeni sürüm yüklenene kadar kapatılamaz.
-        </Txt>
-      </View>
+      </ScrollView>
     </View>
   );
 }
 
+/** Yedek indirme yolu: sistem tarayıcısında indirme sayfası. */
+async function openBrowser(url: string): Promise<void> {
+  const { Linking } = await import("react-native");
+  await Linking.openURL(url).catch(() => undefined);
+}
+
 const styles = StyleSheet.create({
-  wrap: { zIndex: 50, alignItems: "center", justifyContent: "center", padding: space.xl },
-  inner: { width: "100%", maxWidth: 420, gap: space.md, alignItems: "center" },
-  mark: {
-    width: 62,
-    height: 62,
-    borderRadius: radius.sheet,
+  wrap: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 60 },
+  scroll: {
+    flexGrow: 1,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: space.sm,
+    padding: space.lg,
   },
+  card: {
+    width: "100%",
+    maxWidth: 460,
+    borderRadius: radius.sheet,
+    borderWidth: 1,
+    padding: space.lg,
+    gap: space.md,
+  },
+  header: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  mark: {
+    width: 48,
+    height: 48,
+    borderRadius: radius.card,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  versionRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    borderRadius: radius.sm,
+    paddingHorizontal: space.sm,
+    paddingVertical: space.xs,
+  },
+  noteRow: { flexDirection: "row", alignItems: "flex-start", gap: space.xs },
+  track: { height: 6, borderRadius: 3, overflow: "hidden" },
+  trackFill: { height: 6, borderRadius: 3 },
+  footerRow: { flexDirection: "row", alignItems: "flex-start", gap: 6 },
+  linkRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.xs },
 });
