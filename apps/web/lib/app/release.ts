@@ -84,11 +84,11 @@ export interface IosRelease {
  * indirilip yeniden imzalanarak kurulur.
  */
 export const IOS_RELEASE: IosRelease = {
-  versionName: "1.2.0",
-  buildNumber: "3",
-  ipaPath: "/downloads/SerialAnime-1.2.0-unsigned.ipa",
-  sizeBytes: 16345096,
-  sha256: "247e10af3df35a4b7a0942e671cce6d2e491bbd27aac9147ea67177bf66f3650",
+  versionName: "1.3.0",
+  buildNumber: "4",
+  ipaPath: "/downloads/SerialAnime-1.3.0-unsigned.ipa",
+  sizeBytes: 16377413,
+  sha256: "cebb574112391c4e426161a972d12cf5682edf10f399f71d717e937dd42b1f77",
   publishedAt: "2026-11-17",
   minIos: "iOS 16.4+",
   bundleId: "com.serialanime.app",
