@@ -118,6 +118,8 @@ export interface TitleResponse {
     titleEnglish: string | null;
     titleNative: string | null;
     synopsis: string | null;
+    /** Türkçe özet; dolu ise `synopsis` yerine gösterilir. */
+    synopsisTr?: string | null;
     coverUrl: string | null;
     coverColor: string | null;
     bannerUrl: string | null;

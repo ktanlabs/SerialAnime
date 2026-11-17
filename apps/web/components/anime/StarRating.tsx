@@ -37,12 +37,15 @@ export function StarRating({ value, onChange, disabled }: StarRatingProps) {
               className="relative grid size-11 place-items-center disabled:opacity-60"
             >
               <Star className="size-7 text-line" strokeWidth={1.75} aria-hidden="true" />
-              <span
-                className="absolute left-1/2 top-1/2 h-7 -translate-x-1/2 -translate-y-1/2 overflow-hidden"
-                style={{ width: `${fill * 1.75}rem` }}
-                aria-hidden="true"
-              >
-                <Star className="size-7 shrink-0 fill-mikan text-mikan" strokeWidth={1.75} />
+              {/* Dolgu soldan sağa kırpılır: yarım puan yıldızın SOL yarısını doldurur.
+                  (Genişliği ortadan kırpmak yıldızın ortasını gösteriyordu — yarım yıldız hatası.) */}
+              <span className="pointer-events-none absolute inset-0 grid place-items-center" aria-hidden="true">
+                <span
+                  className="block size-7 overflow-hidden"
+                  style={{ clipPath: `inset(0 ${Math.round((1 - fill) * 100)}% 0 0)` }}
+                >
+                  <Star className="size-7 shrink-0 fill-mikan text-mikan" strokeWidth={1.75} />
+                </span>
               </span>
             </button>
           );

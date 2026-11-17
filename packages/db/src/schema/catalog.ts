@@ -20,6 +20,12 @@ export const anime = pgTable(
     titleEnglish: text("title_english"),
     titleNative: text("title_native"),
     synopsis: text("synopsis"),
+    /**
+     * Türkçe özet. AniList yalnızca İngilizce özet verir; Türkçesi editör tarafından
+     * `/moderasyon/icerik` panelinden girilir. Dolu ise sitede bu metin gösterilir.
+     * Hidrasyon/senkron bu sütuna ASLA yazmaz (elle girilen çeviri korunur).
+     */
+    synopsisTr: text("synopsis_tr"),
 
     coverUrl: text("cover_url"),
     coverColor: text("cover_color"),

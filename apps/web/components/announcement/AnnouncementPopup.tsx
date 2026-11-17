@@ -14,8 +14,9 @@ interface Announcement {
 }
 
 /**
- * Yeni duyurular (son 3 gün) açılışta bir kez popup olarak gösterilir; kapatılan duyuru
- * bu cihazda bir daha açılmaz. Eski duyurular üstteki şeritte kalır.
+ * Yeni duyurular (son 3 gün) açılışta bir kez popup olarak gösterilir. Kapatma kaydı giriş
+ * yapmış kullanıcıda VERİTABANINDA tutulur (cihazdan bağımsız, kalıcı); ziyaretçide cihazda.
+ * Eski duyurular üstteki şeritte kalır.
  */
 export function AnnouncementPopup() {
   const [item, setItem] = useState<Announcement | null>(null);
@@ -24,16 +25,17 @@ export function AnnouncementPopup() {
     let alive = true;
     fetch("/api/announcement")
       .then((response) => (response.ok ? response.json() : null))
-      .then((data: { announcement?: Announcement | null } | null) => {
+      .then((data: { announcement?: Announcement | null; dismissed?: boolean } | null) => {
         const announcement = data?.announcement;
         if (!alive || !announcement?.isFresh) return;
-        let dismissed = false;
+        if (data?.dismissed) return;
+        let dismissedLocally = false;
         try {
-          dismissed = window.localStorage.getItem(`serialanime.announcement.${announcement.id}`) === "1";
+          dismissedLocally = window.localStorage.getItem(`serialanime.announcement.${announcement.id}`) === "1";
         } catch {
           // Depolama kapalıysa popup gösterilir.
         }
-        if (!dismissed) setItem(announcement);
+        if (!dismissedLocally) setItem(announcement);
       })
       .catch(() => undefined);
     return () => {
@@ -43,11 +45,18 @@ export function AnnouncementPopup() {
 
   const close = useCallback(() => {
     if (item) {
+      // Cihazda da işaretlenir (ziyaretçi ve çevrimdışı durum için); giriş yapmış kullanıcıda
+      // asıl kalıcı kayıt sunucudadır, bu yüzden kurulamazsa sorun değildir.
       try {
         window.localStorage.setItem(`serialanime.announcement.${item.id}`, "1");
       } catch {
         // Yoksay.
       }
+      void fetch("/api/announcement/dismiss", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: item.id }),
+      }).catch(() => undefined);
     }
     setItem(null);
   }, [item]);

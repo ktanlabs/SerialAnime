@@ -17,6 +17,7 @@ import { ContinueWatchingRail } from "@/components/anime/ContinueWatchingRail";
 import { CommunityHighlights } from "@/components/community/CommunityHighlights";
 import { DailyQuestCard } from "@/components/home/DailyQuestCard";
 import { HomeHero } from "@/components/home/HomeHero";
+import { StreakCard } from "@/components/home/StreakCard";
 import { TrendingBoard } from "@/components/home/TrendingBoard";
 import { RailSkeleton, Skeleton } from "@/components/ui/skeleton";
 import { buttonVariants } from "@/components/ui/button";
@@ -73,9 +74,14 @@ export default async function HomePage() {
           <Suspense fallback={<RailSkeleton />}>
             <ContinueWatchingSection viewer={viewer} userId={sessionUser.id} />
           </Suspense>
-          <Suspense fallback={<Skeleton className="h-36 w-full rounded-xl" />}>
-            <DailyQuestCard userId={sessionUser.id} />
-          </Suspense>
+          <div className="flex flex-col gap-3">
+            <Suspense fallback={<Skeleton className="h-36 w-full rounded-xl" />}>
+              <StreakCard userId={sessionUser.id} />
+            </Suspense>
+            <Suspense fallback={<Skeleton className="h-36 w-full rounded-xl" />}>
+              <DailyQuestCard userId={sessionUser.id} />
+            </Suspense>
+          </div>
         </div>
       ) : (
         <StartHere />

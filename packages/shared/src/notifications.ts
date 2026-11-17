@@ -7,6 +7,8 @@ export const NOTIFICATION_TYPES = [
   "repost",
   "mention",
   "system",
+  /** Anime Streak hatırlatması: seri bugün sıfırlanmadan önce izle. */
+  "streak",
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 

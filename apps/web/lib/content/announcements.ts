@@ -42,6 +42,36 @@ export async function getActiveAnnouncement(): Promise<PublicAnnouncement | null
   };
 }
 
+/** Bu kullanıcı duyuru popup'ını daha önce kalıcı olarak kapattı mı? */
+export async function hasDismissedAnnouncement(userId: string, announcementId: string): Promise<boolean> {
+  const [row] = await db
+    .select({ announcementId: schema.announcementDismissal.announcementId })
+    .from(schema.announcementDismissal)
+    .where(
+      and(
+        eq(schema.announcementDismissal.announcementId, announcementId),
+        eq(schema.announcementDismissal.userId, userId),
+      ),
+    )
+    .limit(1);
+  return Boolean(row);
+}
+
+/** Kapatmayı kalıcı olarak kaydeder (aynı duyuru için tekrar çağrılabilir). */
+export async function dismissAnnouncement(userId: string, announcementId: string): Promise<void> {
+  // Yalnızca gerçekten var olan bir duyuru için kayıt oluşturulur (yabancı kimlikle satır açılmasın).
+  const [exists] = await db
+    .select({ id: schema.announcement.id })
+    .from(schema.announcement)
+    .where(eq(schema.announcement.id, announcementId))
+    .limit(1);
+  if (!exists) return;
+  await db
+    .insert(schema.announcementDismissal)
+    .values({ userId, announcementId })
+    .onConflictDoNothing();
+}
+
 export async function listAnnouncements() {
   const rows = await db.select().from(schema.announcement).orderBy(desc(schema.announcement.createdAt)).limit(50);
   return rows.map((row) => ({

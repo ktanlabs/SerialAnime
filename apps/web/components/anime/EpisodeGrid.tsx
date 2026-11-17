@@ -11,14 +11,17 @@ interface EpisodeGridProps {
   episodes: number[];
   /** Kaldığı bölüm: ızgarada işaretlenir ve sezonu açılışta seçili gelir. */
   resumeEpisode?: number | null;
+  /** İzlenmiş (bitirilmiş) bölüm numaraları: kartlarda kalıcı onay işareti gösterilir. */
+  watchedEpisodes?: number[];
 }
 
 /**
  * Bölüm seçici: sezon sekmeleri → (gerekirse) sayfa aralıkları → bölüm ızgarası.
  * Tek ekranda en fazla 30 bölüm gösterilir; sezon bilgisi olmadığı için 13'lük yayın blokları kullanılır.
  */
-export function EpisodeGrid({ slug, episodes, resumeEpisode = null }: EpisodeGridProps) {
+export function EpisodeGrid({ slug, episodes, resumeEpisode = null, watchedEpisodes = [] }: EpisodeGridProps) {
   const groups = useMemo(() => groupEpisodesBySeason(episodes), [episodes]);
+  const watched = useMemo(() => new Set(watchedEpisodes), [watchedEpisodes]);
 
   const initialSeason = Math.max(
     0,
@@ -109,17 +112,21 @@ export function EpisodeGrid({ slug, episodes, resumeEpisode = null }: EpisodeGri
           <ul className="stagger mt-3 grid grid-cols-5 gap-1.5 sm:grid-cols-7 md:grid-cols-8 lg:grid-cols-10">
             {(page?.episodes ?? []).map((episode) => {
               const isCurrent = episode === resumeEpisode;
+              const isWatched = watched.has(episode);
+              const stateLabel = isCurrent ? " (kaldığın bölüm)" : isWatched ? " (izlendi)" : "";
               return (
                 <li key={episode}>
                   <Link
                     href={`/anime/${slug}/bolum/${episode}`}
-                    aria-label={`${episode}. bölümü izle${isCurrent ? " (kaldığın bölüm)" : ""}`}
+                    aria-label={`${episode}. bölümü izle${stateLabel}`}
                     aria-current={isCurrent ? "true" : undefined}
                     className={cn(
                       "group relative flex h-11 items-center justify-center rounded-lg border font-semibold tabular-nums transition-colors",
                       isCurrent
                         ? "border-primary/50 bg-accent-soft text-primary"
-                        : "border-border bg-card hover:border-primary hover:bg-accent-soft hover:text-primary",
+                        : isWatched
+                          ? "border-border bg-muted/50 text-muted-foreground hover:border-primary hover:bg-accent-soft hover:text-primary"
+                          : "border-border bg-card hover:border-primary hover:bg-accent-soft hover:text-primary",
                     )}
                   >
                     <span className="transition-opacity group-hover:opacity-0">{episode}</span>
@@ -127,8 +134,14 @@ export function EpisodeGrid({ slug, episodes, resumeEpisode = null }: EpisodeGri
                       className="absolute size-3.5 fill-current opacity-0 transition-opacity group-hover:opacity-100"
                       aria-hidden="true"
                     />
-                    {isCurrent ? (
-                      <Check className="absolute right-1 top-1 size-3 text-primary group-hover:opacity-0" aria-hidden="true" />
+                    {isWatched || isCurrent ? (
+                      <Check
+                        className={cn(
+                          "absolute right-1 top-1 size-3 group-hover:opacity-0",
+                          isCurrent ? "text-primary" : "text-emerald-600 dark:text-emerald-400",
+                        )}
+                        aria-hidden="true"
+                      />
                     ) : null}
                   </Link>
                 </li>

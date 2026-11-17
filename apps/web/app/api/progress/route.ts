@@ -4,6 +4,7 @@ import { awardOncePerItemDailyCapped, recordQuestEvent } from "@/lib/engagement/
 import { findViewableAnime } from "@/lib/catalog/catalog";
 import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/core/http";
 import { getLibraryRow } from "@/lib/library/library";
+import { recordStreakActivity } from "@/lib/engagement/streak";
 import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
@@ -52,6 +53,12 @@ export async function PUT(request: Request) {
         updatedAt: sql`now()`,
       },
     });
+
+  // Anime Streak: en az bir dakika izlenmiş her hareket seriye işlenir. Gün anahtarı sunucuda
+  // sabit olduğundan aynı gün kaç kez çağrılırsa çağrılsın seri yalnızca bir kez büyür.
+  if (progress.value.positionSec >= 60) {
+    await recordStreakActivity(user.id, progress.value.positionSec).catch(() => undefined);
+  }
 
   if (completed) {
     // İdempotency anahtarı kullanıcı+anime+bölüm: aynı bölüm tekrar %80 izlense de yeniden ödül vermez.

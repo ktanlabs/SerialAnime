@@ -1,11 +1,13 @@
 import Link from "next/link";
-import { ArrowUpRight, Database, Flag, Megaphone, Newspaper, Rocket } from "lucide-react";
+import { ArrowUpRight, Database, Flag, Languages, Megaphone, Newspaper, Radar, Rocket } from "lucide-react";
 import { hasPermission, type Permission } from "@serialanime/shared";
 import { AdminSection } from "@/components/admin/AdminSection";
 import { AnnouncementManager } from "@/components/admin/AnnouncementManager";
 import { CatalogManager } from "@/components/admin/CatalogManager";
 import { FlagManager } from "@/components/admin/FlagManager";
 import { ReleasePublisher } from "@/components/admin/ReleasePublisher";
+import { SourceFinder } from "@/components/admin/SourceFinder";
+import { SynopsisTranslator } from "@/components/admin/SynopsisTranslator";
 import { EmptyState } from "@/components/ui/kit";
 import { getPermissionsForUser } from "@/lib/auth/rbac";
 import { getSessionUser } from "@/lib/auth/viewer";
@@ -38,6 +40,26 @@ export default async function AdminContentPage() {
           <div className="p-3 sm:p-4">
             <CatalogManager />
           </div>
+        </AdminSection>
+      ) : null}
+
+      {can("catalog.edit") ? (
+        <AdminSection
+          icon={Radar}
+          title="Kaynak bulucu"
+          description="Oynatıcının çözümleyicisini bölüm aralığı için tetikle ve önbellek durumunu gör."
+        >
+          <SourceFinder />
+        </AdminSection>
+      ) : null}
+
+      {can("catalog.edit") ? (
+        <AdminSection
+          icon={Languages}
+          title="Türkçe özet"
+          description="AniList'in İngilizce özetini Türkçeye çevir; detay sayfasında bu metin gösterilir."
+        >
+          <SynopsisTranslator />
         </AdminSection>
       ) : null}
 

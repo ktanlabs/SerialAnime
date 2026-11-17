@@ -269,10 +269,10 @@ export default function AnimeDetailScreen() {
             />
           </View>
 
-          {anime.synopsis ? (
+          {anime.synopsisTr || anime.synopsis ? (
             <View style={{ gap: space.xs }}>
               <Txt size={13.5} style={{ lineHeight: 21 }} numberOfLines={expanded ? undefined : 4}>
-                {anime.synopsis.replace(/<[^>]+>/g, "")}
+                {(anime.synopsisTr ?? anime.synopsis ?? "").replace(/<[^>]+>/g, "")}
               </Txt>
               <Touch onPress={() => setExpanded((value) => !value)} scaleOnPress={false}>
                 <Txt size={12.5} weight="semibold" tone="primary">

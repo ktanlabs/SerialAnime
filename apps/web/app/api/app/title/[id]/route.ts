@@ -98,6 +98,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
         titleEnglish: anime.titleEnglish,
         titleNative: anime.titleNative,
         synopsis: anime.synopsis,
+        synopsisTr: anime.synopsisTr,
         coverUrl: anime.coverUrl,
         coverColor: anime.coverColor,
         bannerUrl: anime.bannerUrl,

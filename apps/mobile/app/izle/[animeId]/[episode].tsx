@@ -32,7 +32,7 @@ import { AppSheet, Txt, Touch } from "../../../src/ui";
  * Oynatıcı — sitenin akış köprüsünün üzerinde, native (ExoPlayer / AVPlayer) oynatma.
  *
  * Akış: `/api/player/stream` → önbellekte kaynak varsa anında oynar; yoksa çözümleme başlar ve uç
- * nokta `202 pending` döner. Oynatıcı "Kaynak aranıyor" gösterip birkaç saniyede bir sorar.
+ * nokta `202 pending` döner. Oynatıcı "Kaynak bulunuyor" gösterip birkaç saniyede bir sorar.
  * Açılmayan kaynak `/api/player/report` ile bildirilir, listeden düşer.
  *
  * Dayanıklılık notları (iOS çökmesi sonrası):
@@ -84,7 +84,7 @@ export default function PlayerScreen() {
   const [sources, setSources] = useState<StreamSource[]>([]);
   const [sourceIndex, setSourceIndex] = useState(0);
   const [phase, setPhase] = useState<"loading" | "pending" | "ready" | "empty" | "error">("loading");
-  const [message, setMessage] = useState<string>("Kaynak aranıyor");
+  const [message, setMessage] = useState<string>("Kaynak bulunuyor");
   const [position, setPosition] = useState(0);
   const [duration, setDuration] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -178,7 +178,7 @@ export default function PlayerScreen() {
 
   const loadStream = useCallback(async () => {
     setPhase("loading");
-    setMessage("Kaynak aranıyor");
+    setMessage("Kaynak bulunuyor");
     for (let attempt = 0; attempt < 45; attempt += 1) {
       try {
         const data = await api<StreamResponse>(`/api/player/stream?animeId=${animeId}&episode=${episode}`);
