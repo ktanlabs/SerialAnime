@@ -94,7 +94,12 @@ iOS uygulaması **yalnızca macOS + Xcode** ile derlenebilir; bu depo Linux'ta d
   Xcode 16 (Swift 6.1) yetmiyor.
 - Paket içeriği: `Payload/SerialAnime.app`, `bundleIdentifier = com.serialanime.app`,
   sürüm `app.json` içindeki `version` / `ios.buildNumber` değerlerinden gelir (Android `versionCode`
-  ile aynı numarayı kullanırız).
+  ile aynı numarayı kullanırız). Yeni sürümde `app.json` → `version`, `ios.buildNumber`,
+  `android.versionCode` üçü birden artırılır; `main` dalına `apps/mobile/**` değişikliği
+  gönderildiğinde iş kendiliğinden de çalışır.
+- Artifact inince `Payload`'ı doğrula, IPA'yı `apps/web/public/downloads/SerialAnime-<sürüm>-unsigned.ipa`
+  olarak kopyala ve `apps/web/lib/app/release.ts` içindeki `IOS_RELEASE` künyesini güncelle
+  (`buildNumber`, `ipaPath`, `sizeBytes`, `sha256`, `publishedAt`).
 - İmzasız IPA cihaza doğrudan kurulamaz: Sideloadly / AltStore ile kendi Apple ID'nle imzalanır
   (ücretsiz hesapla 7 gün geçerli) ya da jailbreak/TrollStore ortamında kurulur.
 - iOS'ta uygulama içi güncelleme **yoktur** (sistem yan yüklemede buna izin vermez): güncelleme
