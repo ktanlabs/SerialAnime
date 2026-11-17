@@ -58,6 +58,8 @@ jobs:
           grep -q "SerialAnime" /tmp/xcode-list.txt
 
       - name: İmzasız arşiv oluştur
+        id: archive
+        continue-on-error: true
         working-directory: apps/mobile/ios
         run: |
           set -o pipefail
@@ -66,14 +68,28 @@ jobs:
             -scheme SerialAnime \
             -configuration Release \
             -sdk iphoneos \
-            -destination 'generic/platform=iOS' \
             -derivedDataPath build/DerivedData \
             -archivePath build/SerialAnime.xcarchive \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             DEVELOPMENT_TEAM="" \
-            archive 2>&1 | tail -n 200
+            archive 2>&1 | tee /tmp/xcode-archive.log | tail -n 120
+
+      - name: Derleme günlüğünü yükle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-build-log
+          path: /tmp/xcode-archive.log
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Arşiv başarısızsa dur
+        if: steps.archive.outcome != 'success'
+        run: |
+          echo "xcodebuild archive başarısız. Günlük: ios-build-log artifact'ı."
+          exit 1
 
       - name: İmzasız IPA paketle
         working-directory: apps/mobile/ios
