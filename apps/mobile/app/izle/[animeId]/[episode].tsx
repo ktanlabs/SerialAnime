@@ -43,6 +43,10 @@ import { AppSheet, Txt, Touch } from "../../../src/ui";
  *  - Her şey `try/catch` içinde; durum yoklaması hata fırlatmaz.
  *  - Jest/pan yerine ilerleme çubuğuna dokunarak sarma: tam ekran jest katmanı iOS'ta
  *    oynatıcı yüzeyiyle çakışabiliyordu.
+ *  - `currentTime` yalnızca oynatıcı `readyToPlay` iken yazılır: hazırlık sırasında sarma iOS'ta
+ *    AVPlayer'ı çökertiyordu. Kaldığı yer bu yüzden bir ref'te bekletilir.
+ *  - Android'de `VideoView` `textureView` yüzeyiyle çizer: SurfaceView katmanı özel kontrol
+ *    katmanlarının altında kalıp videoyu görünmez bırakıyordu.
  */
 
 const SPEEDS = [0.75, 1, 1.25, 1.5, 2];
@@ -99,6 +103,11 @@ export default function PlayerScreen() {
   const switchingRef = useRef(false);
   const attemptsRef = useRef(0);
   const resumeRef = useRef<number | null>(null);
+  /**
+   * Kaldığı yerden devam: konum, oynatıcı `readyToPlay` olana KADAR bekletilir.
+   * iOS'ta AVPlayer hazır olmadan `currentTime` yazmak native tarafta çökmeye yol açıyordu.
+   */
+  const pendingSeekRef = useRef<number | null>(null);
   const endedRef = useRef(false);
   const introSkippedRef = useRef(false);
   /** Sunucudaki oynatıcı tercihleri (ayarlar ekranında değiştirilir). */
@@ -271,9 +280,18 @@ export default function PlayerScreen() {
         await player.replaceAsync(activeUrl);
         if (cancelled) return;
         const resumeAt = resumeRef.current;
+        resumeRef.current = null;
         if (resumeAt) {
-          resumeRef.current = null;
-          player.currentTime = resumeAt;
+          // Hazır değilse bekle: konum `statusChange → readyToPlay` anında yazılır.
+          if (player.status === "readyToPlay") {
+            try {
+              player.currentTime = resumeAt;
+            } catch {
+              // yok sayılır
+            }
+          } else {
+            pendingSeekRef.current = resumeAt;
+          }
         }
         player.play();
       } catch {
@@ -291,6 +309,17 @@ export default function PlayerScreen() {
   /* Oynatıcı hata olayı: durum yoklamasına ek olarak olaydan da beslenir. */
   useEventListener(player, "statusChange", ({ status }) => {
     if (status === "error" && !switchingRef.current) void failCurrent();
+    if (status === "readyToPlay") {
+      const target = pendingSeekRef.current;
+      pendingSeekRef.current = null;
+      if (target !== null) {
+        try {
+          player.currentTime = target;
+        } catch {
+          // Konum yazılamazsa bölüm baştan oynar; çökmekten iyidir.
+        }
+      }
+    }
   });
 
   // Durum/konum yoklaması: expo-video alanları sürümler arası değişebiliyor, okuma try/catch'te.
@@ -313,7 +342,14 @@ export default function PlayerScreen() {
           total > 0
         ) {
           introSkippedRef.current = true;
-          player.currentTime = intro.end;
+          // Yalnızca hazır oynatıcıda sarılır (iOS'ta hazırlık sırasında sarma çökertiyordu).
+          if (player.status === "readyToPlay") {
+            try {
+              player.currentTime = intro.end;
+            } catch {
+              // yok sayılır
+            }
+          }
         }
 
         if (total > 0 && current >= total - 0.6 && !player.playing && !endedRef.current) {
@@ -441,12 +477,18 @@ export default function PlayerScreen() {
 
   return (
     <View style={styles.root}>
+      {/*
+        Android'de SurfaceView ayrı bir pencere katmanında çizilir; oynatıcının üstündeki özel
+        kontrol katmanları (dokunma alanı, durum kartı) yüzeyi kapatınca video görünmüyordu.
+        TextureView aynı katmanda çizildiği için üstteki katmanlar videoyu gizlemez. iOS yok sayar.
+      */}
       <VideoView
         player={player}
         style={StyleSheet.absoluteFill}
         contentFit="contain"
         nativeControls={false}
         allowsPictureInPicture={false}
+        surfaceType="textureView"
       />
 
       {/* Dokunma alanı: tek dokunuş kontrolleri açar/kapatır. */}

@@ -201,7 +201,7 @@ function EntryRow({ entry, onPress }: { entry: LeaderboardEntry; onPress: () => 
 
 const styles = StyleSheet.create({
   streakHead: { flexDirection: "row", alignItems: "center", gap: space.md },
-  flameBox: { width: 38, height: 38, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
+  flameBox: { width: 38, height: 38, borderRadius: radius.card, alignItems: "center", justifyContent: "center" },
   weekRow: { flexDirection: "row", gap: 4, marginTop: space.xs },
   weekCell: { flex: 1, alignItems: "center", gap: 3 },
   weekDot: { width: "100%", borderRadius: 6, borderWidth: 1, paddingVertical: 4, alignItems: "center" },

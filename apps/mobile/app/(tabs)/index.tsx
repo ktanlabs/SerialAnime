@@ -179,7 +179,7 @@ function StreakStrip({ summary, onPress }: { summary: StreakResponse; onPress: (
             style={{
               width: 36,
               height: 36,
-              borderRadius: radius.md,
+              borderRadius: radius.card,
               alignItems: "center",
               justifyContent: "center",
               backgroundColor: summary.todayActive ? "rgba(249,115,22,0.16)" : palette.muted,
