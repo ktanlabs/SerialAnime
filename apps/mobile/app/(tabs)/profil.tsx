@@ -7,6 +7,7 @@ import {
   Settings,
   ShieldCheck,
   Sparkles,
+  Trophy,
 } from "lucide-react-native";
 import React, { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -154,6 +155,12 @@ export default function ProfileTab() {
           icon={<MessageSquare size={17} color={palette.mutedForeground} />}
           label="Mesajlar"
           onPress={() => router.push("/mesajlar")}
+        />
+        <Divider />
+        <MenuRow
+          icon={<Trophy size={17} color={palette.mutedForeground} />}
+          label="Liderlik ve seri"
+          onPress={() => router.push("/liderlik")}
         />
         <Divider />
         <MenuRow

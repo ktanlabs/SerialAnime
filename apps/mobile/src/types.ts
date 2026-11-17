@@ -215,3 +215,37 @@ export interface StreamResponse {
   subtitles?: { label: string; url: string }[];
   expiresAt?: string;
 }
+
+export interface StreakDay {
+  day: string;
+  weekday: string;
+  active: boolean;
+  today: boolean;
+}
+
+export interface StreakResponse {
+  current: number;
+  longest: number;
+  totalDays: number;
+  todayActive: boolean;
+  atRisk: boolean;
+  week: StreakDay[];
+}
+
+export interface LeaderboardEntry {
+  rank: number;
+  userId: string;
+  username: string | null;
+  displayName: string | null;
+  image: string | null;
+  periodXp: number;
+  level: number;
+  isViewer: boolean;
+}
+
+export interface LeaderboardResponse {
+  period: "week" | "all";
+  entries: LeaderboardEntry[];
+  viewer: LeaderboardEntry | null;
+  participants: number;
+}
