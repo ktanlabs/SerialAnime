@@ -50,7 +50,7 @@ export const ANDROID_RELEASE: AndroidRelease = {
   minAndroid: "Android 7.0+",
 };
 
-/** Baytı, indirme sayfasında gösterilecek "48 MB" biçimine çevirir. */
+/** Baytı, indirme sayfasında gösterilecek "70 MB" gibi çevirir. */
 export function formatReleaseSize(bytes: number): string {
   if (!bytes) return "—";
   const mb = bytes / (1024 * 1024);
