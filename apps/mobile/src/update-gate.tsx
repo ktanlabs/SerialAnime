@@ -9,6 +9,7 @@ import {
   installedVersionName,
   openInstallPermissionSettings,
   releasePageUrl,
+  supportsInAppInstall,
   type ReleaseInfo,
 } from "./updater";
 import { usePalette } from "./state";
@@ -112,6 +113,8 @@ export function UpdateGate() {
 
   if (phase === "checking" || phase === "idle" || !release) return null;
 
+  /* iOS'ta uygulama kendini güncelleyemez: buton indirme sayfasını açar. */
+  const canInstall = supportsInAppInstall;
   const percent = progress === null ? null : Math.round(progress * 100);
   const sizeLabel = release.sizeBytes
     ? `${Math.round(release.sizeBytes / (1024 * 1024))} MB`
@@ -197,23 +200,32 @@ export function UpdateGate() {
             </Txt>
           ) : null}
 
-          <Button
-            label={
-              downloading
-                ? percent === null || percent < 100
-                  ? "İndiriliyor…"
-                  : "Kurulum açılıyor…"
-                : phase === "installing"
-                  ? "Kurulum ekranını aç"
-                  : "Güncelle"
-            }
-            onPress={() => void start()}
-            loading={downloading}
-            size="lg"
-            full
-          />
+          {canInstall ? (
+            <Button
+              label={
+                downloading
+                  ? percent === null || percent < 100
+                    ? "İndiriliyor…"
+                    : "Kurulum açılıyor…"
+                  : phase === "installing"
+                    ? "Kurulum ekranını aç"
+                    : "Güncelle"
+              }
+              onPress={() => void start()}
+              loading={downloading}
+              size="lg"
+              full
+            />
+          ) : (
+            <Button
+              label="İndirme sayfasını aç"
+              onPress={() => void openBrowser(releasePageUrl())}
+              size="lg"
+              full
+            />
+          )}
 
-          {!mandatory ? (
+          {!mandatory || !canInstall ? (
             <Button label="Sonra" variant="ghost" size="md" full onPress={dismiss} />
           ) : (
             <Txt size={11.5} tone="muted" align="center">
@@ -224,22 +236,28 @@ export function UpdateGate() {
           <View style={styles.footerRow}>
             <ShieldCheck size={13} color={palette.mutedForeground} strokeWidth={1.8} />
             <Txt size={11.5} tone="muted" style={{ flex: 1 }}>
-              Kurulumu Android onaylar; hesabın, listelerin ve kaldığın yer korunur.
+              {canInstall
+                ? "Kurulumu Android onaylar; hesabın, listelerin ve kaldığın yer korunur."
+                : "iPhone'da kurulu sürüm uygulama içinden güncellenemez; yeni sürümü indirme sayfasından kurman gerekir."}
             </Txt>
           </View>
 
           <View style={styles.linkRow}>
-            <Touch onPress={() => void openInstallPermissionSettings()}>
-              <Txt size={11.5} weight="medium" style={{ color: palette.primary }}>
-                Kurulum izni
-              </Txt>
-            </Touch>
-            <Txt size={11.5} tone="muted">
-              ·
-            </Txt>
+            {canInstall ? (
+              <>
+                <Touch onPress={() => void openInstallPermissionSettings()}>
+                  <Txt size={11.5} weight="medium" style={{ color: palette.primary }}>
+                    Kurulum izni
+                  </Txt>
+                </Touch>
+                <Txt size={11.5} tone="muted">
+                  ·
+                </Txt>
+              </>
+            ) : null}
             <Touch onPress={() => void openBrowser(releasePageUrl())}>
               <Txt size={11.5} weight="medium" style={{ color: palette.primary }}>
-                Tarayıcıdan indir
+                {canInstall ? "Tarayıcıdan indir" : "serialanime.vercel.app/uygulama-indir"}
               </Txt>
             </Touch>
           </View>

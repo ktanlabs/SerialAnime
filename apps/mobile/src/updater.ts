@@ -1,6 +1,5 @@
 import * as Application from "expo-application";
 import * as FileSystem from "expo-file-system/legacy";
-import * as IntentLauncher from "expo-intent-launcher";
 import { Platform } from "react-native";
 import { getBaseUrl, mediaUrl } from "./api";
 
@@ -34,6 +33,13 @@ export interface UpdateState {
 }
 
 const CHECK_TIMEOUT_MS = 8000;
+
+/**
+ * Uygulama içinden APK indirip kurmak Android'e özgü. iOS'ta yan yüklenen uygulamalar kendini
+ * güncelleyemez (sistem izin vermez): orada ekran yalnızca yeni sürümü duyurur ve indirme
+ * sayfasını açar.
+ */
+export const supportsInAppInstall = Platform.OS === "android";
 
 /** Kurulu APK'nın `versionCode` değeri (AndroidManifest'ten okunur). */
 export function installedVersionCode(): number {
@@ -143,8 +149,10 @@ export async function installApk(fileUri: string): Promise<void> {
   const fileName = fileUri.split("/").pop();
   if (!fileName) throw new Error("bad_file");
 
+  // Modül yalnızca Android'de var; tembel yüklenir ki iOS paketi etkilenmesin.
+  const { startActivityAsync } = await import("expo-intent-launcher");
   const contentUri = `content://${applicationId}.updater/cache/${fileName}`;
-  await IntentLauncher.startActivityAsync("android.intent.action.VIEW", {
+  await startActivityAsync("android.intent.action.VIEW", {
     data: contentUri,
     type: "application/vnd.android.package-archive",
     flags: 1, // Intent.FLAG_GRANT_READ_URI_PERMISSION
@@ -154,7 +162,8 @@ export async function installApk(fileUri: string): Promise<void> {
 /** "Bilinmeyen kaynaklardan yükleme" izni kapalıysa açılacak ayar ekranı. */
 export async function openInstallPermissionSettings(): Promise<void> {
   const applicationId = Application.applicationId ?? "com.serialanime.app";
-  await IntentLauncher.startActivityAsync("android.settings.MANAGE_UNKNOWN_APP_SOURCES", {
+  const { startActivityAsync } = await import("expo-intent-launcher");
+  await startActivityAsync("android.settings.MANAGE_UNKNOWN_APP_SOURCES", {
     data: `package:${applicationId}`,
   }).catch(() => undefined);
 }

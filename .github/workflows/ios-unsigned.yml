@@ -1,0 +1,100 @@
+name: iOS imzasız IPA
+
+# Sertifikasız (unsigned) IPA üretimi.
+#
+# iOS uygulaması yalnızca macOS + Xcode ile derlenebildiği için bu iş GitHub'ın macOS
+# runner'ında çalışır. Çıktı imzasızdır: Sideloadly/AltStore ile kendi Apple ID'nle imzalayıp
+# kurabilirsin (imzalama adımı bu işin dışında). İmzasız IPA, imzalama yapılmadan cihaza kurulamaz.
+#
+# Kullanım: Actions → "iOS imzasız IPA" → Run workflow. Artifact: SerialAnime-unsigned-ipa.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "apps/mobile/**"
+      - ".github/workflows/ios-unsigned.yml"
+
+concurrency:
+  group: ios-unsigned-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Derle (imzasız)
+    runs-on: macos-15
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: apps/mobile
+
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@v4
+
+      - name: Node kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - name: Bağımlılıkları kur
+        run: npm ci --legacy-peer-deps --no-audit --no-fund
+
+      - name: iOS projesini üret
+        run: npx expo prebuild --platform ios --clean --no-install
+
+      - name: CocoaPods
+        working-directory: apps/mobile/ios
+        run: pod install --repo-update
+
+      - name: Şemayı doğrula
+        working-directory: apps/mobile/ios
+        run: |
+          set -o pipefail
+          xcodebuild -list -workspace SerialAnime.xcworkspace 2>&1 | tee /tmp/xcode-list.txt
+          grep -q "SerialAnime" /tmp/xcode-list.txt
+
+      - name: İmzasız arşiv oluştur
+        working-directory: apps/mobile/ios
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -workspace SerialAnime.xcworkspace \
+            -scheme SerialAnime \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            -archivePath build/SerialAnime.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            archive 2>&1 | tail -n 200
+
+      - name: İmzasız IPA paketle
+        working-directory: apps/mobile/ios
+        run: |
+          set -euo pipefail
+          APP="build/SerialAnime.xcarchive/Products/Applications/SerialAnime.app"
+          test -d "$APP"
+          rm -rf build/Payload
+          mkdir -p build/Payload
+          cp -R "$APP" build/Payload/
+          (cd build && zip -qry ../SerialAnime-unsigned.ipa Payload)
+          ls -lh SerialAnime-unsigned.ipa
+          echo "--- Info.plist özeti ---"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/Info.plist"
+
+      - name: Artifact yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: SerialAnime-unsigned-ipa
+          path: apps/mobile/ios/SerialAnime-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30

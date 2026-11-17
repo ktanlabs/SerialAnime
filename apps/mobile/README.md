@@ -82,3 +82,19 @@ değiştiren bir sürümden sonra `expo prebuild` gerekir; JS değişiklikleri A
   E-posta/şifre girişi ve kayıt tam çalışır.
 - TV'de D-pad gezinmesi Android'in yerel odak motoruyla yürür (`focusable` + odak halkası).
   `react-native-tvos` çatalı kullanılmadığı için "odak hafızası" gibi TV'ye özel yardımcılar yoktur.
+
+## iOS (imzasız IPA)
+
+iOS uygulaması **yalnızca macOS + Xcode** ile derlenebilir; bu depo Linux'ta derleme yapmıyorsa
+`.github/workflows/ios-unsigned.yml` işi GitHub'ın macOS runner'ında imzasız IPA üretir.
+
+- Üretim: Actions → **iOS imzasız IPA** → *Run workflow*. Çıktı, iş bitince artifact olarak iner
+  (`SerialAnime-unsigned-ipa`).
+- Paket içeriği: `Payload/SerialAnime.app`, `bundleIdentifier = com.serialanime.app`,
+  sürüm `app.json` içindeki `version` / `ios.buildNumber` değerlerinden gelir (Android `versionCode`
+  ile aynı numarayı kullanırız).
+- İmzasız IPA cihaza doğrudan kurulamaz: Sideloadly / AltStore ile kendi Apple ID'nle imzalanır
+  (ücretsiz hesapla 7 gün geçerli) ya da jailbreak/TrollStore ortamında kurulur.
+- iOS'ta uygulama içi güncelleme **yoktur** (sistem yan yüklemede buna izin vermez): güncelleme
+  ekranı yalnızca yeni sürümü duyurur ve indirme sayfasını açar.
+- Apple TV kapsam dışı: tvOS ayrı bir hedef ve ayrı bir derleme akışı gerektirir.
