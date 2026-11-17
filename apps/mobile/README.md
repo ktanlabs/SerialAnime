@@ -90,6 +90,8 @@ iOS uygulaması **yalnızca macOS + Xcode** ile derlenebilir; bu depo Linux'ta d
 
 - Üretim: Actions → **iOS imzasız IPA** → *Run workflow*. Çıktı, iş bitince artifact olarak iner
   (`SerialAnime-unsigned-ipa`).
+- İş `macos-26` runner'ında çalışır: Expo'nun `ExpoModulesJSI` betiği Swift 6.2 istediği için
+  Xcode 16 (Swift 6.1) yetmiyor.
 - Paket içeriği: `Payload/SerialAnime.app`, `bundleIdentifier = com.serialanime.app`,
   sürüm `app.json` içindeki `version` / `ios.buildNumber` değerlerinden gelir (Android `versionCode`
   ile aynı numarayı kullanırız).
