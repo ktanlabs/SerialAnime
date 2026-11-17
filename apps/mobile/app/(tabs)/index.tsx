@@ -72,7 +72,16 @@ export default function HomeScreen() {
             onPress={() => router.push(user ? "/(tabs)/profil" : "/giris")}
             accessibilityLabel={user ? "Profil" : "Giriş yap"}
           >
-            <Avatar uri={user?.image} name={user?.name ?? "?"} size={34} />
+            {user ? (
+              <Avatar uri={user.image} name={user.name} size={34} />
+            ) : (
+              /* Oturum yokken harf yerine net bir çağrı: sitedeki "Giriş yap" düğmesinin karşılığı. */
+              <View style={[styles.signInPill, { borderColor: palette.border }]}>
+                <Txt size={12.5} weight="semibold">
+                  Giriş
+                </Txt>
+              </View>
+            )}
           </Touch>
         </View>
       }
@@ -283,6 +292,14 @@ const styles = StyleSheet.create({
   brand: { flexDirection: "row", alignItems: "center", gap: space.sm },
   logo: { width: 26, height: 26, borderRadius: 7 },
   iconButton: { width: 34, height: 34, alignItems: "center", justifyContent: "center" },
+  signInPill: {
+    height: 34,
+    paddingHorizontal: 12,
+    borderRadius: 17,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   dot: {
     position: "absolute",
     top: 6,

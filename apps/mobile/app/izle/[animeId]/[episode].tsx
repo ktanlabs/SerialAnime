@@ -52,6 +52,17 @@ function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+/**
+ * Hoster'ın "sunucu" alanı bazen teknik bir tür adı oluyor (`M3U8Playlist` gibi); oynatıcı
+ * şeridinde kullanıcıya teknoloji adı göstermek yerine anlaşılır bir etiket verilir.
+ */
+function prettyServer(value: string | null | undefined): string | null {
+  const trimmed = value?.trim();
+  if (!trimmed) return null;
+  if (/^(m3u8 ?playlist|m3u8|hls|file|mp4|progressive|dash)$/i.test(trimmed)) return "HLS";
+  return trimmed;
+}
+
 export default function PlayerScreen() {
   const router = useRouter();
   const palette = usePalette();
@@ -205,7 +216,15 @@ export default function PlayerScreen() {
     let cancelled = false;
     (async () => {
       try {
-        await player.replaceAsync(url);
+        /*
+         * Medya adresi imzalı proxy'den geliyor ve uzantısız (`/api/player/media?t=...`), bu yüzden
+         * ExoPlayer içeriği koklayarak çözmeye çalışıp "None of the available extractors could read
+         * the stream" ile düşüyor. Kaynağın türü sunucudan geliyor; oynatıcıya açıkça söylenir.
+         */
+        await player.replaceAsync({
+          uri: url,
+          contentType: activeSource.type === "hls" ? "hls" : "progressive",
+        });
         if (cancelled) return;
         if (resumeAt) {
           player.currentTime = resumeAt;
@@ -384,7 +403,8 @@ export default function PlayerScreen() {
   const showIntroSkip = intro && position > intro.start && position < intro.end - 3;
 
   const sourcesLabel = activeSource
-    ? [activeSource.quality, activeSource.server].filter(Boolean).join(" · ") || "Kaynak"
+    ? [activeSource.quality, prettyServer(activeSource.server)].filter(Boolean).join(" · ") ||
+      "Kaynak"
     : "Kaynak";
 
   return (
@@ -470,7 +490,8 @@ export default function PlayerScreen() {
           </Touch>
         </View>
 
-        {/* Orta: geri / oynat-durdur / ileri */}
+        {/* Orta: geri / oynat-durdur / ileri. Kaynak hazır değilken gizlenir ki durum kartıyla üst üste binmesin. */}
+        {phase === "ready" ? (
         <View style={styles.centerRow} pointerEvents="box-none">
           <Touch onPress={() => seekBy(-SKIP_SECONDS)} accessibilityLabel="10 saniye geri">
             <View style={styles.sideButton}>
@@ -498,6 +519,7 @@ export default function PlayerScreen() {
             </View>
           </Touch>
         </View>
+        ) : null}
 
         {/* Alt şerit */}
         <View style={[styles.bottomBar, { paddingBottom: insets.bottom + space.md }]}>
@@ -568,7 +590,7 @@ export default function PlayerScreen() {
               onPress={() => {
                 setSourceIndex(index);
                 setSheet("none");
-                toast(`${source.quality ?? "Kaynak"} seçildi`);
+                toast(`${source.quality ?? prettyServer(source.server) ?? "Kaynak"} seçildi`);
               }}
             >
               <View
@@ -581,7 +603,7 @@ export default function PlayerScreen() {
                 ]}
               >
                 <Txt size={13.5} weight="medium">
-                  {source.quality ?? `Kaynak ${index + 1}`}
+                  {source.quality ?? prettyServer(source.server) ?? `Kaynak ${index + 1}`}
                 </Txt>
                 <Txt size={11.5} tone="muted">
                   {[source.server, source.type?.toUpperCase()].filter(Boolean).join(" · ")}

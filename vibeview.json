@@ -1,0 +1,13 @@
+{
+  "defaultPlatform": "androidtv",
+  "platforms": {
+    "androidtv": {
+      "appId": "serialanime-yg2xuiwz"
+    },
+    "android": {
+      "appId": "serialanime-mobile-6dx7n95i",
+      "deviceCategory": "phone"
+    }
+  },
+  "metroPort": 8081
+}
