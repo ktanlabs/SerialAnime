@@ -15,7 +15,9 @@
     "format": "prettier --write .",
     "db:generate": "pnpm --filter @serialanime/db db:generate",
     "db:migrate": "pnpm --filter @serialanime/db db:migrate",
-    "db:studio": "pnpm --filter @serialanime/db db:studio"
+    "db:studio": "pnpm --filter @serialanime/db db:studio",
+    "mobile": "npm --prefix apps/mobile start",
+    "apk": "bash apps/mobile/scripts/build-apk.sh"
   },
   "devDependencies": {
     "prettier": "^3.3.0",

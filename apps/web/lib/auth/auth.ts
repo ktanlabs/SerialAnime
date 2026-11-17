@@ -3,7 +3,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { passkey } from "@better-auth/passkey";
-import { haveIBeenPwned, username } from "better-auth/plugins";
+import { bearer, haveIBeenPwned, username } from "better-auth/plugins";
 import { db, schema } from "@serialanime/db";
 import {
   BIRTH_STEP_ERROR_MESSAGES,
@@ -160,6 +160,13 @@ export const auth = betterAuth({
 
   plugins: [
     username({ usernameValidator: (value) => validateUsername(value).ok }),
+    /*
+     * Native istemciler (Android uygulaması / Android TV) httpOnly çerez taşıyamaz. Bearer eklentisi
+     * `Authorization: Bearer <token>` başlığını aynı oturum olarak kabul eder; web istemcisi çerezle
+     * çalışmaya devam eder — davranış değişmez, yalnızca ikinci bir kimlik taşıma yolu açılır.
+     * Token giriş yanıtının `set-auth-token` başlığında döner (bkz. lib/app/client.ts).
+     */
+    bearer(),
     // Sızdırılmış şifreleri sunucuda reddeder (k-anonymity; yalnızca özetin ilk 5 hanesi gönderilir).
     haveIBeenPwned({
       customPasswordCompromisedMessage:
@@ -168,6 +175,7 @@ export const auth = betterAuth({
     // Next.js çerez entegrasyonu — diziye EN SON eklenmeli.
     // Geçiş anahtarları (WebAuthn). rpID: bu dağıtımın alan adı (production'da özel alan adı, preview'da vercel.app adresi).
     passkey({ rpID: new URL(SITE_URL).hostname, rpName: "SerialAnime" }),
+    //
     nextCookies(),
   ],
 });

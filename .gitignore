@@ -15,3 +15,13 @@ next-env.d.ts
 
 # Yerel ekran görüntüleri/çıktılar
 artifacts/
+
+# Yerel Android araç zinciri (yeniden üretilebilir)
+.toolchain/
+
+# Native uygulama: bağımlılıklar ve üretilen çıktılar
+apps/mobile/node_modules/
+apps/mobile/android/
+apps/mobile/dist/
+apps/mobile/.expo/
+apps/mobile/expo-env.d.ts

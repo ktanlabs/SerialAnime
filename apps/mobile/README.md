@@ -1,0 +1,62 @@
+# SerialAnime — Android uygulaması (telefon + TV)
+
+Sitenin aynı backend'ini kullanan **gerçek native** uygulama: React Native (Expo) + expo-router.
+WebView kabuğu değildir — her ekran native bileşenlerle çizilir, video ExoPlayer'da oynar.
+
+Tek APK hem telefonda hem Android TV'de çalışır (manifestoda `LEANBACK_LAUNCHER` ve `android:banner`).
+Uygulama TV'de (`Platform.constants.uiMode === "tv"`) düzeni kendiliğinden büyütür.
+
+## Ortak noktalar
+
+| Konu | Web | Uygulama |
+| --- | --- | --- |
+| Veri | Next.js sunucu fonksiyonları | `/api/app/*` uç noktaları (aynı `lib` fonksiyonları) |
+| Oturum | httpOnly çerez | `Authorization: Bearer …` (Better Auth `bearer` eklentisi) |
+| Tema | `app/globals.css` (OKLCH) | `src/theme.ts` (aynı değerlerin sRGB karşılığı) |
+| Oynatıcı | hls.js + `/api/player/stream` | expo-video + aynı köprü (`pending` yoklaması, bozuk kaynak bildirimi) |
+| 18+ / Safe Mode | Sunucuda | Sunucuda; uygulama yalnızca `x-safe-mode` başlığı gönderir |
+
+## Çalıştırma
+
+```bash
+cd apps/mobile
+npm install
+npx expo start          # Metro; cihazda Expo Go ile açılabilir
+```
+
+Sunucu adresi varsayılan olarak `https://serialanime.vercel.app`. Farklı bir dağıtım için:
+
+```bash
+EXPO_PUBLIC_API_URL=https://ornek-alan-adi.com npx expo start
+```
+
+Uygulama içinde **Ayarlar → Sunucu** alanından da değiştirilebilir.
+
+## APK üretme
+
+Gereksinimler: JDK 17, Android SDK (platform 36, build-tools 36, NDK 27), Node 20+.
+
+```bash
+ANDROID_HOME=/yol/android-sdk bash scripts/build-apk.sh
+# → apps/mobile/dist/SerialAnime.apk
+```
+
+Release derlemesi `debug.keystore` ile imzalanır: cihaza yan yükleme (sideload) için yeterlidir.
+Play Store yayını için kendi keystore'unuzu `android/app/build.gradle` içindeki `release` imzasına bağlayın.
+
+## Ekranlar
+
+- **Ana sayfa** — vitrin, kaldığın yer, "Senin için", sezon, trend, yeni, topluluk, türler
+- **Keşfet** — arama, tür ve sıralama süzgeçleri, sonsuz liste
+- **Kitaplık** — durum/beğeni/kayıt süzgeçleri, bölüm ilerlemesi
+- **Topluluk** — gönderi paylaşma, beğeni, kaydetme
+- **Anime detayı** — künye, bölüm listesi, puan, benzer animeler
+- **Oynatıcı** — özel kontroller (ortada oynat/duraklat, ±10 sn, sürükleyerek sarma, hız, kaynak/bölüm seçimi, açılışı atla), kaldığı yerden devam, otomatik sonraki bölüm
+- **Mesajlar**, **Bildirimler**, **Profil**, **Ayarlar** (tema, Safe Mode, hesap dondurma/silme, sunucu, yasal bağlantılar)
+
+## Bilinen kısıtlar
+
+- **Google ile giriş** uygulamada yok: native OAuth istemci kimliği (Android paket adı + SHA-1) gerektirir.
+  E-posta/şifre girişi ve kayıt tam çalışır.
+- TV'de D-pad gezinmesi Android'in yerel odak motoruyla yürür (`focusable` + odak halkası).
+  `react-native-tvos` çatalı kullanılmadığı için "odak hafızası" gibi TV'ye özel yardımcılar yoktur.
