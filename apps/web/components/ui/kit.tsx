@@ -238,14 +238,36 @@ interface ButtonLinkProps {
   size?: keyof typeof BUTTON_SIZES;
   className?: string;
   icon?: LucideIcon;
+  /** Dosya indirmesi: verilirse bağlantı `<a download>` olarak çizilir (istemci yönlendirmesi yok). */
+  download?: string | boolean;
 }
 
-export function ButtonLink({ href, children, variant = "primary", size = "md", className, icon: Icon }: ButtonLinkProps) {
+export function ButtonLink({
+  href,
+  children,
+  variant = "primary",
+  size = "md",
+  className,
+  icon: Icon,
+  download,
+}: ButtonLinkProps) {
+  const classes = cn(
+    buttonVariants({ variant: BUTTON_STYLES[variant], size: BUTTON_SIZES[size] }),
+    "font-semibold",
+    className,
+  );
+
+  if (download !== undefined) {
+    return (
+      <a href={href} download={download} className={classes}>
+        {Icon ? <Icon className="size-4" aria-hidden="true" /> : null}
+        {children}
+      </a>
+    );
+  }
+
   return (
-    <Link
-      href={href}
-      className={cn(buttonVariants({ variant: BUTTON_STYLES[variant], size: BUTTON_SIZES[size] }), "font-semibold", className)}
-    >
+    <Link href={href} className={classes}>
       {Icon ? <Icon className="size-4" aria-hidden="true" /> : null}
       {children}
     </Link>
