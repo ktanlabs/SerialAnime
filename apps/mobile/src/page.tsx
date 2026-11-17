@@ -1,5 +1,7 @@
 import React from "react";
 import {
+  KeyboardAvoidingView,
+  Platform,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -49,11 +51,17 @@ export function Page({
   );
 
   return (
-    <View style={[styles.root, { backgroundColor: palette.background, paddingTop: insets.top }]}>
+    <KeyboardAvoidingView
+      style={styles.root}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
+      <View style={[styles.root, { backgroundColor: palette.background, paddingTop: insets.top }]}>
       {header}
       {scroll ? (
         <ScrollView
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
           contentContainerStyle={{
             paddingTop: space.sm,
             paddingBottom: (bottomInset ? insets.bottom : 0) + space.xxxl,
@@ -74,7 +82,8 @@ export function Page({
       ) : (
         <View style={{ flex: 1 }}>{inner}</View>
       )}
-    </View>
+      </View>
+    </KeyboardAvoidingView>
   );
 }
 

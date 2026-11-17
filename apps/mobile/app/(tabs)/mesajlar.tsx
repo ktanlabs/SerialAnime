@@ -1,9 +1,10 @@
 import { useFocusEffect, useRouter } from "expo-router";
-import { ArrowLeft, MessageSquarePlus } from "lucide-react-native";
+import { MessageSquarePlus } from "lucide-react-native";
 import React, { useCallback, useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 import { api, errorMessage } from "../../src/api";
 import { fmtRelative } from "../../src/format";
+import { AppHeader } from "../../src/header";
 import { usePalette, useRemote, useSession, useToast } from "../../src/state";
 import { radius, space } from "../../src/theme";
 import {
@@ -68,21 +69,17 @@ export default function MessagesScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.background }}>
-      <View style={styles.header}>
-        <Touch onPress={() => router.back()} accessibilityLabel="Geri">
-          <View style={styles.iconButton}>
-            <ArrowLeft size={18} color={palette.foreground} />
-          </View>
-        </Touch>
-        <Txt weight="bold" size={17} style={{ flex: 1 }}>
-          Mesajlar
-        </Txt>
-        <Touch onPress={() => setSheetOpen(true)} accessibilityLabel="Yeni konuşma">
-          <View style={styles.iconButton}>
-            <MessageSquarePlus size={19} color={palette.primary} />
-          </View>
-        </Touch>
-      </View>
+      <AppHeader
+        title="Mesajlar"
+        subtitle="Özel sohbetler"
+        right={
+          <Touch onPress={() => setSheetOpen(true)} accessibilityLabel="Yeni konuşma">
+            <View style={styles.iconButton}>
+              <MessageSquarePlus size={19} color={palette.primary} />
+            </View>
+          </Touch>
+        }
+      />
 
       {status !== "auth" ? (
         <EmptyState

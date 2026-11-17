@@ -41,9 +41,14 @@ const CHECK_TIMEOUT_MS = 8000;
  */
 export const supportsInAppInstall = Platform.OS === "android";
 
-/** Kurulu APK'nın `versionCode` değeri (AndroidManifest'ten okunur). */
+/**
+ * Kurulu yapı numarası.
+ *
+ * Android'de `versionCode`, iOS'ta `CFBundleVersion` (buildNumber) okunur. iOS'ta eskiden 0
+ * döndüğü için güncelleme yokken bile "yeni sürüm var" ekranı açılıyordu; iki platform da artık
+ * kendi yapı numarasını karşılaştırır.
+ */
 export function installedVersionCode(): number {
-  if (Platform.OS !== "android") return 0;
   const parsed = Number(Application.nativeBuildVersion);
   return Number.isFinite(parsed) ? parsed : 0;
 }
@@ -52,9 +57,21 @@ export function installedVersionName(): string {
   return Application.nativeApplicationVersion ?? "—";
 }
 
+interface IosReleaseInfo {
+  versionName: string;
+  buildNumber: string;
+  ipaPath: string;
+  sizeBytes: number;
+  sha256: string;
+  publishedAt: string;
+  minIos: string;
+  notes: string[];
+}
+
 interface UpdatePayload {
   latest?: Partial<ReleaseInfo>;
   mandatoryBelowVersionCode?: number;
+  ios?: IosReleaseInfo;
 }
 
 /** Sunucudaki yayın künyesini okur; ağ hatasında `available: false` döner (uygulama açılır kalır). */
@@ -74,6 +91,29 @@ export async function checkForUpdate(): Promise<UpdateState> {
     payload = null;
   } finally {
     clearTimeout(timer);
+  }
+
+  /*
+   * iOS yapısı ayrı künyeden gelir: IPA uygulama içinden kurulamaz, ekran yalnızca duyurur.
+   * `buildNumber` Android'in `versionCode`'uyla aynı numarayı kullanır.
+   */
+  if (Platform.OS === "ios") {
+    const ios = payload?.ios;
+    const build = Number(ios?.buildNumber);
+    if (!ios || !Number.isFinite(build)) {
+      return { available: false, mandatory: false, installedCode, latest: null };
+    }
+    const info: ReleaseInfo = {
+      versionName: ios.versionName,
+      versionCode: build,
+      url: mediaUrl(ios.ipaPath) ?? ios.ipaPath,
+      sizeBytes: ios.sizeBytes ?? 0,
+      sha256: ios.sha256 ?? "",
+      publishedAt: ios.publishedAt ?? "",
+      notes: Array.isArray(ios.notes) ? ios.notes : [],
+      minAndroid: ios.minIos ?? "",
+    };
+    return { available: build > installedCode, mandatory: false, installedCode, latest: info };
   }
 
   const latest = payload?.latest;

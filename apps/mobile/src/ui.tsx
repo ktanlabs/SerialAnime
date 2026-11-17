@@ -4,7 +4,9 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Animated,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -17,6 +19,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { mediaUrl } from "./api";
 import { usePalette } from "./state";
 import { font, hit, radius, space, type } from "./theme";
 
@@ -265,6 +268,24 @@ export function Card({
   );
 }
 
+/**
+ * Profil bannerı. Sitede banner bir renk degradesidir (`banner-preset-*`); aynı anahtarlar
+ * native tarafta gradyan çiftlerine çevrilir — desen ya da görsel yok, metin her temada okunur.
+ */
+const BANNER_COLORS: Record<string, [string, string, string]> = {
+  sakura: ["#3b1226", "#7a2245", "#e1497a"],
+  ink: ["#0b0d12", "#1c2431", "#4a5a76"],
+  dawn: ["#2a1630", "#7c3f52", "#e39420"],
+  tide: ["#07202b", "#0e4152", "#2b8ca3"],
+  night: ["#05060a", "#141a2b", "#3b4a75"],
+  paper: ["#e8e2d6", "#d6cdbc", "#b9ad97"],
+  moss: ["#101b14", "#26402c", "#528a5f"],
+};
+
+export function bannerColors(key?: string | null): [string, string, string] {
+  return BANNER_COLORS[key ?? "sakura"] ?? BANNER_COLORS.sakura!;
+}
+
 export function Divider({ style }: { style?: StyleProp<ViewStyle> }) {
   const palette = usePalette();
   return (
@@ -454,10 +475,12 @@ export function Avatar({
     .join("")
     .toUpperCase();
 
-  if (uri) {
+  // `user.image` göreli gelir (`/avatars/…`): native görüntüleyici mutlak adres ister.
+  const resolved = mediaUrl(uri);
+  if (resolved) {
     return (
       <Image
-        source={{ uri }}
+        source={{ uri: resolved }}
         style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: palette.muted }}
         contentFit="cover"
         transition={150}
@@ -617,33 +640,44 @@ export function AppSheet({
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.sheetBackdrop} onPress={onClose} />
-      <View
-        style={[
-          styles.sheet,
-          {
-            backgroundColor: palette.card,
-            borderColor: palette.border,
-            paddingBottom: insets.bottom + space.lg,
-            maxHeight: "82%",
-          },
-        ]}
+      {/* Klavye açıldığında alt sayfa yukarı kayar: yazı alanı klavyenin altında kalmaz. */}
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
-        <View style={styles.sheetHandleWrap}>
-          <View style={[styles.sheetHandle, { backgroundColor: palette.lineStrong }]} />
-        </View>
-        <View style={styles.sheetHeader}>
-          <Txt weight="semibold" size={17}>
-            {title}
-          </Txt>
-          <Touch onPress={onClose} accessibilityLabel="Kapat" hitSlop={10}>
-            <Txt tone="muted" size={13}>
-              Kapat
+        <Pressable style={styles.sheetBackdrop} onPress={onClose} />
+        <View
+          style={[
+            styles.sheet,
+            {
+              backgroundColor: palette.card,
+              borderColor: palette.border,
+              paddingBottom: insets.bottom + space.lg,
+              maxHeight: "82%",
+            },
+          ]}
+        >
+          <View style={styles.sheetHandleWrap}>
+            <View style={[styles.sheetHandle, { backgroundColor: palette.lineStrong }]} />
+          </View>
+          <View style={styles.sheetHeader}>
+            <Txt weight="semibold" size={17}>
+              {title}
             </Txt>
-          </Touch>
+            <Touch onPress={onClose} accessibilityLabel="Kapat" hitSlop={10}>
+              <Txt tone="muted" size={13}>
+                Kapat
+              </Txt>
+            </Touch>
+          </View>
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={{ paddingBottom: space.lg }}
+          >
+            {children}
+          </ScrollView>
         </View>
-        <ScrollView contentContainerStyle={{ paddingBottom: space.lg }}>{children}</ScrollView>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

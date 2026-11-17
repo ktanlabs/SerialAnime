@@ -1,14 +1,15 @@
 import { NextResponse } from "next/server";
-import { ANDROID_RELEASE } from "@/lib/app/release";
+import { ANDROID_RELEASE, IOS_RELEASE } from "@/lib/app/release";
 
 export const dynamic = "force-static";
 export const revalidate = 300;
 
 /**
  * Native uygulamanın sürüm denetimi. Oturum gerektirmez: uygulama açılışta (ve öne geldiğinde)
- * buraya bakar, `versionCode` kendi kurulu sürümünden büyükse güncelleme ekranını açar.
+ * buraya bakar, kendi yapı numarası yayınlanandan küçükse güncelleme ekranını açar.
  *
- * Sürüm künyesi `lib/app/release.ts` içindedir; APK ile birlikte tek yerden güncellenir.
+ * Sürüm künyeleri `lib/app/release.ts` içindedir; APK/IPA ile birlikte tek yerden güncellenir.
+ * iOS'ta uygulama içi kurulum yoktur: künye, ekranın indirme sayfasını açması için yeterlidir.
  */
 export function GET() {
   const release = ANDROID_RELEASE;
@@ -26,6 +27,16 @@ export function GET() {
         minAndroid: release.minAndroid,
       },
       mandatoryBelowVersionCode: release.mandatoryBelowVersionCode,
+      ios: {
+        versionName: IOS_RELEASE.versionName,
+        buildNumber: IOS_RELEASE.buildNumber,
+        ipaPath: IOS_RELEASE.ipaPath,
+        sizeBytes: IOS_RELEASE.sizeBytes,
+        sha256: IOS_RELEASE.sha256,
+        publishedAt: IOS_RELEASE.publishedAt,
+        minIos: IOS_RELEASE.minIos,
+        notes: release.notes,
+      },
     },
     {
       headers: {

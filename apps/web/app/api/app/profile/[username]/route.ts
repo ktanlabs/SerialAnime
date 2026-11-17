@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { appContext, appHeaders } from "@/lib/app/session";
 import { findProfileByUsername, getViewerRelation } from "@/lib/community/social";
 import { listUserPosts } from "@/lib/community/posts";
-import { listEarnedBadgeIds } from "@/lib/engagement/gamification";
+import { getEquippedItems, listEarnedBadgeIds } from "@/lib/engagement/gamification";
+import { BANNER_EQUIP_KIND, bannerFromEquipped } from "@/lib/profile/banners";
 import { jsonError } from "@/lib/core/http";
 
 export const dynamic = "force-dynamic";
@@ -23,9 +24,10 @@ export async function GET(request: Request, context: { params: Promise<{ usernam
   const isSelf = user?.id === profile.id;
   const canSeePosts = !profile.isPrivate || isSelf || relation?.edge === "following";
 
-  const [posts, badges] = await Promise.all([
+  const [posts, badges, equipped] = await Promise.all([
     canSeePosts ? listUserPosts(profile.id, user?.id ?? null, 20).catch(() => []) : Promise.resolve([]),
     listEarnedBadgeIds(profile.id).catch(() => new Set<string>()),
+    getEquippedItems(profile.id).catch(() => ({}) as Record<string, string>),
   ]);
 
   void viewer;
@@ -36,6 +38,7 @@ export async function GET(request: Request, context: { params: Promise<{ usernam
         createdAt: new Date(profile.createdAt).toISOString(),
         isSelf,
         banned: false,
+        bannerKey: bannerFromEquipped(equipped[BANNER_EQUIP_KIND]).key,
       },
       relation,
       canSeePosts,

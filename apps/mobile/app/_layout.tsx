@@ -6,6 +6,7 @@ import React, { useEffect } from "react";
 import { View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { ErrorBoundary } from "../src/error-boundary";
 import { AppProvider, useTheme } from "../src/state";
 import { UpdateGate } from "../src/update-gate";
 
@@ -54,9 +55,10 @@ function ThemedStack() {
         <Stack.Screen name="izle/[animeId]/[episode]" options={{ animation: "fade" }} />
         <Stack.Screen name="giris" options={{ presentation: "modal", animation: "slide_from_bottom" }} />
         <Stack.Screen name="kayit" options={{ presentation: "modal", animation: "slide_from_bottom" }} />
-        <Stack.Screen name="ayarlar" options={{ animation: "slide_from_right" }} />
         <Stack.Screen name="bildirimler" options={{ animation: "slide_from_right" }} />
-        <Stack.Screen name="mesajlar/index" options={{ animation: "slide_from_right" }} />
+        <Stack.Screen name="arama" options={{ animation: "fade" }} />
+        <Stack.Screen name="hukuk/[slug]" options={{ animation: "slide_from_right" }} />
+        <Stack.Screen name="gonderi/[id]" options={{ animation: "slide_from_right" }} />
         <Stack.Screen name="mesajlar/[id]" options={{ animation: "slide_from_right" }} />
       </Stack>
     </View>

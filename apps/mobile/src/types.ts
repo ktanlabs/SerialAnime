@@ -40,6 +40,13 @@ export interface PostAuthor {
   image: string | null;
 }
 
+export interface EmbeddedPost {
+  id: string;
+  body: string;
+  createdAt: string;
+  author: PostAuthor;
+}
+
 export interface Post {
   id: string;
   body: string;
@@ -53,6 +60,31 @@ export interface Post {
   liked?: boolean;
   bookmarked?: boolean;
   reposted?: boolean;
+  /** Saf yeniden paylaşım (gövdesiz) ise orijinal gönderi. */
+  repostOf?: EmbeddedPost | null;
+  /** Alıntı ise alıntılanan gönderi. */
+  quoteOf?: EmbeddedPost | null;
+}
+
+export interface Trend {
+  tag: string;
+  count: number;
+}
+
+export interface CommentNode {
+  id: string;
+  parentId: string | null;
+  depth: number;
+  body: string;
+  isSpoiler: boolean;
+  createdAt: string;
+  editedAt: string | null;
+  deleted: boolean;
+  author: { id: string; username: string | null; image: string | null } | null;
+  mine: boolean;
+  likeCount: number;
+  likedByMe: boolean;
+  replies?: CommentNode[];
 }
 
 export interface HomeResponse {
@@ -137,6 +169,7 @@ export interface ProfileResponse {
     followingCount: number;
     createdAt: string;
     isSelf: boolean;
+    bannerKey?: string;
   };
   relation: { edge: "none" | "following" | "requested"; blockedByTarget: boolean; blockedTarget: boolean } | null;
   canSeePosts: boolean;

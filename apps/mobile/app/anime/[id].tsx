@@ -1,11 +1,21 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ArrowLeft, Bookmark, Check, ChevronDown, Heart, Play, Star } from "lucide-react-native";
+import {
+  ArrowLeft,
+  Bookmark,
+  Check,
+  ChevronDown,
+  Heart,
+  Play,
+  Share2,
+  Star,
+} from "lucide-react-native";
 import React, { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { Linking, ScrollView, Share, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { api, errorMessage, mediaUrl } from "../../src/api";
+import { api, errorMessage, getBaseUrl, mediaUrl } from "../../src/api";
+import { CommentsSection } from "../../src/comments";
 import { fmtDate, fmtEpisodes, fmtScore, fmtSeason, statusLabel } from "../../src/format";
 import { Page } from "../../src/page";
 import { PosterCard } from "../../src/poster";
@@ -221,10 +231,43 @@ export default function AnimeDetailScreen() {
               contentContainerStyle={{ gap: space.sm }}
             >
               {anime.genres.map((genre) => (
-                <Chip key={genre} label={genre} />
+                <Chip
+                  key={genre}
+                  label={genre}
+                  onPress={() =>
+                    router.push({ pathname: "/(tabs)/kesfet", params: { tur: genre } })
+                  }
+                />
               ))}
             </ScrollView>
           ) : null}
+
+          <View style={{ flexDirection: "row", gap: space.sm }}>
+            {anime.trailerSite === "youtube" && anime.trailerId ? (
+              <Button
+                label="Fragman"
+                variant="outline"
+                icon={<Play size={15} color={palette.foreground} />}
+                onPress={() =>
+                  void Linking.openURL(`https://www.youtube.com/watch?v=${anime.trailerId}`).catch(
+                    () => undefined,
+                  )
+                }
+                style={{ flex: 1 }}
+              />
+            ) : null}
+            <Button
+              label="Paylaş"
+              variant="outline"
+              icon={<Share2 size={15} color={palette.foreground} />}
+              onPress={() =>
+                void Share.share({
+                  message: `${anime.title} · SerialAnime\n${getBaseUrl()}/anime/${anime.slug}`,
+                }).catch(() => undefined)
+              }
+              style={{ flex: 1 }}
+            />
+          </View>
 
           {anime.synopsis ? (
             <View style={{ gap: space.xs }}>
@@ -308,6 +351,8 @@ export default function AnimeDetailScreen() {
               ))}
             </View>
           ) : null}
+
+          <CommentsSection animeId={anime.id} />
 
           {data?.similar?.length ? (
             <View style={{ gap: space.md }}>

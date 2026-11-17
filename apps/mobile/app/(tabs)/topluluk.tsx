@@ -1,103 +1,77 @@
 import { useFocusEffect, useRouter } from "expo-router";
-import { Bookmark, Heart, MessageSquare, PenLine } from "lucide-react-native";
-import React, { useCallback, useEffect, useState } from "react";
-import { View } from "react-native";
+import { Bookmark, PenLine, TrendingUp } from "lucide-react-native";
+import React, { useCallback, useMemo, useState } from "react";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { api, errorMessage } from "../../src/api";
-import { fmtRelative } from "../../src/format";
+import { AppHeader } from "../../src/header";
 import { Page } from "../../src/page";
+import { PostCard } from "../../src/post-card";
 import { usePalette, useRemote, useSession, useToast } from "../../src/state";
-import { space } from "../../src/theme";
-import type { Post } from "../../src/types";
+import { radius, space } from "../../src/theme";
+import type { Post, Trend } from "../../src/types";
 import {
   AppSheet,
   Avatar,
   Button,
   Card,
-  Divider,
+  Chip,
   EmptyState,
   Field,
-  SectionHeader,
   Skeleton,
   Txt,
   Touch,
 } from "../../src/ui";
 
+interface CommunityResponse {
+  posts: Post[];
+  nextCursor: string | null;
+  trends: Trend[];
+  bookmarks: Post[];
+}
+
 /**
- * Topluluk akışı. Gönderi, beğeni ve kaydetme sunucudaki aynı uç noktaları kullanır;
- * beğeni iyimser (optimistic) güncellenir, hata olursa geri alınır.
+ * Topluluk — sitenin `topluluk` sayfasının native karşılığı.
+ *
+ * Aynı akış (`listTimeline`), aynı gündem etiketleri (`listTrends`) ve aynı kaydedilenler.
+ * Gönderi paylaşma, beğeni, yeniden paylaşım, kaydetme ve yanıt yazma web ile aynı uç noktalara
+ * gider; görünüm site diliyle aynıdır (tek çizgi, gölge yok).
  */
 export default function CommunityScreen() {
   const router = useRouter();
   const palette = usePalette();
-  const { status } = useSession();
+  const { status, user } = useSession();
   const { toast } = useToast();
-  const [posts, setPosts] = useState<Post[]>([]);
+
+  const [view, setView] = useState<"feed" | "saved">("feed");
+  const [tag, setTag] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [composerOpen, setComposerOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
 
-  const feed = useRemote<{ posts: Post[]; nextCursor: string | null }>("/api/posts");
+  const remote = useRemote<CommunityResponse>("/api/app/community");
 
-  useEffect(() => {
-    if (feed.data?.posts) setPosts(feed.data.posts);
-  }, [feed.data]);
-
+  const reload = remote.reload;
   useFocusEffect(
     useCallback(() => {
-      void feed.reload(true);
-    }, [feed]),
+      void reload(true);
+    }, [reload]),
   );
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    await feed.reload(true);
+    await reload(true);
     setRefreshing(false);
-  }, [feed]);
+  }, [reload]);
 
-  const toggleLike = async (post: Post) => {
-    if (status !== "auth") {
-      router.push("/giris");
-      return;
-    }
-    const active = !post.liked;
-    setPosts((current) =>
-      current.map((entry) =>
-        entry.id === post.id
-          ? { ...entry, liked: active, likeCount: entry.likeCount + (active ? 1 : -1) }
-          : entry,
-      ),
-    );
-    try {
-      await api(`/api/posts/${post.id}/like`, { method: "POST", body: { active } });
-    } catch (error) {
-      setPosts((current) =>
-        current.map((entry) =>
-          entry.id === post.id
-            ? { ...entry, liked: !active, likeCount: entry.likeCount + (active ? -1 : 1) }
-            : entry,
-        ),
-      );
-      toast(errorMessage(error));
-    }
-  };
+  const posts = view === "saved" ? (remote.data?.bookmarks ?? []) : (remote.data?.posts ?? []);
 
-  const toggleBookmark = async (post: Post) => {
-    if (status !== "auth") {
-      router.push("/giris");
-      return;
-    }
-    const active = !post.bookmarked;
-    setPosts((current) =>
-      current.map((entry) => (entry.id === post.id ? { ...entry, bookmarked: active } : entry)),
+  const visible = useMemo(() => {
+    if (!tag) return posts;
+    return posts.filter((post) =>
+      post.body.toLocaleLowerCase("tr").includes(`#${tag.toLocaleLowerCase("tr")}`),
     );
-    try {
-      await api(`/api/posts/${post.id}/bookmark`, { method: "POST", body: { active } });
-      toast(active ? "Kaydedildi" : "Kayıttan çıkarıldı");
-    } catch (error) {
-      toast(errorMessage(error));
-    }
-  };
+  }, [posts, tag]);
 
   const submit = async () => {
     if (draft.trim().length < 2) return;
@@ -106,7 +80,7 @@ export default function CommunityScreen() {
       await api("/api/posts", { method: "POST", body: { body: draft.trim() } });
       setDraft("");
       setComposerOpen(false);
-      await feed.reload(true);
+      await remote.reload(true);
       toast("Gönderi paylaşıldı");
     } catch (error) {
       toast(errorMessage(error));
@@ -116,101 +90,135 @@ export default function CommunityScreen() {
   };
 
   return (
-    <Page refreshing={refreshing} onRefresh={onRefresh}>
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-        <Txt weight="bold" size={26} style={{ letterSpacing: -0.8 }}>
-          Topluluk
+    <Page
+      header={<AppHeader title="Topluluk" subtitle="Akış, gündem ve yorumlar" />}
+      refreshing={refreshing}
+      onRefresh={onRefresh}
+    >
+      <View style={{ gap: space.xs }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
+          <Txt weight="bold" size={26} style={{ letterSpacing: -0.8, flex: 1 }}>
+            Akış
+          </Txt>
+          <Touch
+            onPress={() => setView(view === "saved" ? "feed" : "saved")}
+            accessibilityLabel="Kaydedilenler"
+          >
+            <View
+              style={[
+                styles.savedButton,
+                {
+                  borderColor: view === "saved" ? palette.primary : palette.border,
+                  backgroundColor: view === "saved" ? palette.accent : "transparent",
+                },
+              ]}
+            >
+              <Bookmark
+                size={14}
+                color={view === "saved" ? palette.primary : palette.mutedForeground}
+                fill={view === "saved" ? palette.primary : "transparent"}
+              />
+              <Txt size={12} weight="medium">
+                Kaydedilenler
+              </Txt>
+            </View>
+          </Touch>
+        </View>
+        <Txt size={12.5} tone="muted" style={{ lineHeight: 19 }}>
+          Herkese açık: gündem, yorumlar ve alıntılar. Gönderi paylaşmak için giriş yeterli.
         </Txt>
-        <Button
-          label="Paylaş"
-          icon={<PenLine size={14} color={palette.primaryForeground} />}
-          onPress={() => (status === "auth" ? setComposerOpen(true) : router.push("/giris"))}
-        />
       </View>
 
-      {feed.loading && posts.length === 0 ? (
+      {/* Gönderi yazma */}
+      <Touch
+        onPress={() => {
+          if (status !== "auth") {
+            router.push("/giris");
+            return;
+          }
+          setComposerOpen(true);
+        }}
+        scaleOnPress={false}
+      >
+        <Card padded={false}>
+          <View style={styles.composer}>
+            <Avatar uri={user?.image ?? null} name={user?.name ?? "?"} size={34} />
+            <Txt size={13.5} tone="muted" style={{ flex: 1 }}>
+              Ne düşünüyorsun? Bir bölüm yorumu, bir öneri, bir soru…
+            </Txt>
+            <PenLine size={16} color={palette.primary} />
+          </View>
+        </Card>
+      </Touch>
+
+      {/* Gündem */}
+      {(remote.data?.trends ?? []).length > 0 ? (
+        <View style={{ gap: space.sm }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: space.xs }}>
+            <TrendingUp size={14} color={palette.mutedForeground} />
+            <Txt size={12} weight="semibold" tone="muted">
+              GÜNDEM
+            </Txt>
+            {tag ? (
+              <Touch onPress={() => setTag(null)} hitSlop={8}>
+                <Txt size={11.5} weight="medium" tone="primary">
+                  temizle
+                </Txt>
+              </Touch>
+            ) : null}
+          </View>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: space.sm }}
+          >
+            {(remote.data?.trends ?? []).map((trend) => (
+              <Chip
+                key={trend.tag}
+                label={`#${trend.tag} · ${trend.count}`}
+                active={tag === trend.tag}
+                onPress={() => setTag(tag === trend.tag ? null : trend.tag)}
+              />
+            ))}
+          </ScrollView>
+        </View>
+      ) : null}
+
+      {remote.loading && posts.length === 0 ? (
         <View style={{ gap: space.md }}>
           {Array.from({ length: 3 }).map((_, index) => (
-            <Skeleton key={index} height={120} radius={12} />
+            <Skeleton key={index} height={132} radius={radius.card} />
           ))}
         </View>
-      ) : posts.length === 0 ? (
+      ) : view === "saved" && status !== "auth" ? (
         <EmptyState
-          title="Akış sessiz"
-          text="İlk gönderiyi sen paylaş: bir bölüm yorumu, bir öneri, bir soru."
-          actionLabel={status === "auth" ? "Gönderi yaz" : "Giriş yap"}
-          onAction={() => (status === "auth" ? setComposerOpen(true) : router.push("/giris"))}
+          title="Kaydedilenler için giriş yap"
+          text="Beğendiğin gönderileri kaydet, sonra buradan oku."
+          actionLabel="Giriş yap"
+          onAction={() => router.push("/giris")}
+        />
+      ) : visible.length === 0 ? (
+        <EmptyState
+          title={view === "saved" ? "Kaydedilmiş gönderi yok" : tag ? `#${tag} için gönderi yok` : "Akış sessiz"}
+          text={
+            view === "saved"
+              ? "Bir gönderiyi kaydettiğinde burada toplanır."
+              : tag
+                ? "Bu etikette henüz gönderi yok. İlkini sen yaz."
+                : "İlk gönderiyi sen paylaş: bir bölüm yorumu, bir öneri, bir soru."
+          }
+          actionLabel={view === "feed" ? (status === "auth" ? "Gönderi yaz" : "Giriş yap") : undefined}
+          onAction={() =>
+            view === "feed" ? (status === "auth" ? setComposerOpen(true) : router.push("/giris")) : undefined
+          }
         />
       ) : (
         <View style={{ gap: space.md }}>
-          {posts.map((post) => (
-            <Card key={post.id} style={{ gap: space.sm }}>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
-                <Touch
-                  onPress={() => router.push(`/profil/${post.author.username ?? ""}`)}
-                  scaleOnPress={false}
-                >
-                  <Avatar uri={post.author.image} name={post.author.name} size={34} />
-                </Touch>
-                <View style={{ flex: 1 }}>
-                  <Txt size={13.5} weight="semibold" numberOfLines={1}>
-                    {post.author.name}
-                  </Txt>
-                  <Txt size={11} tone="muted">
-                    @{post.author.username ?? "kullanici"} · {fmtRelative(post.createdAt)}
-                  </Txt>
-                </View>
-              </View>
-
-              <Txt size={14.5} style={{ lineHeight: 21 }}>
-                {post.body}
-              </Txt>
-
-              <Divider style={{ marginVertical: 2 }} />
-
-              <View style={{ flexDirection: "row", alignItems: "center", gap: space.xl }}>
-                <Touch onPress={() => toggleLike(post)} accessibilityLabel="Beğen">
-                  <View style={actionStyle}>
-                    <Heart
-                      size={16}
-                      strokeWidth={2}
-                      color={post.liked ? palette.sakura : palette.mutedForeground}
-                      fill={post.liked ? palette.sakura : "transparent"}
-                    />
-                    <Txt size={12} tone={post.liked ? "default" : "muted"}>
-                      {post.likeCount}
-                    </Txt>
-                  </View>
-                </Touch>
-                <View style={actionStyle}>
-                  <MessageSquare size={16} strokeWidth={2} color={palette.mutedForeground} />
-                  <Txt size={12} tone="muted">
-                    {post.replyCount}
-                  </Txt>
-                </View>
-                <Touch onPress={() => toggleBookmark(post)} accessibilityLabel="Kaydet">
-                  <View style={actionStyle}>
-                    <Bookmark
-                      size={16}
-                      strokeWidth={2}
-                      color={post.bookmarked ? palette.primary : palette.mutedForeground}
-                      fill={post.bookmarked ? palette.primary : "transparent"}
-                    />
-                  </View>
-                </Touch>
-              </View>
-            </Card>
+          {visible.map((post) => (
+            <PostCard key={post.id} post={post} onOpen={() => router.push(`/gonderi/${post.id}`)} />
           ))}
         </View>
       )}
-
-      <SectionHeader title="Nasıl çalışır" hint="Tek akış" />
-      <Card>
-        <Txt size={13} tone="muted" style={{ lineHeight: 20 }}>
-          Akış herkese açıktır; gönderiler sunucuda saklanır ve web ile aynı topluluktur. Küfür,
-          nefret ve spoiler topluluk kurallarına göre kaldırılır.
-        </Txt>
-      </Card>
 
       <AppSheet visible={composerOpen} onClose={() => setComposerOpen(false)} title="Yeni gönderi">
         <View style={{ gap: space.md }}>
@@ -221,13 +229,36 @@ export default function CommunityScreen() {
             placeholder="Bir bölüm hakkında ne düşündün?"
             multiline
             maxLength={500}
-            hint={`${draft.length}/500`}
+            hint={`${draft.length}/500 · en fazla iki #etiket`}
           />
-          <Button label="Paylaş" onPress={submit} loading={sending} disabled={draft.trim().length < 2} full />
+          <Button
+            label="Paylaş"
+            onPress={submit}
+            loading={sending}
+            disabled={draft.trim().length < 2}
+            full
+          />
         </View>
       </AppSheet>
     </Page>
   );
 }
 
-const actionStyle = { flexDirection: "row" as const, alignItems: "center" as const, gap: 5, minHeight: 32 };
+const styles = StyleSheet.create({
+  savedButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    height: 34,
+    paddingHorizontal: space.md,
+    borderRadius: radius.field,
+    borderWidth: 1,
+  },
+  composer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.md,
+    padding: space.md,
+    minHeight: 62,
+  },
+});

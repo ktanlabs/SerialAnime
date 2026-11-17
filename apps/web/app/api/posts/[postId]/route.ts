@@ -1,6 +1,6 @@
 import { validatePostBody } from "@serialanime/shared";
 import { jsonError, jsonOk, readJsonObject } from "@/lib/core/http";
-import { editOwnPost, softDeleteOwnPost } from "@/lib/community/posts";
+import { editOwnPost, getPostById, softDeleteOwnPost } from "@/lib/community/posts";
 import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +15,15 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 async function readPostId(context: Context): Promise<string | null> {
   const { postId } = await context.params;
   return UUID_RE.test(postId) ? postId : null;
+}
+
+/** Tek gönderi: native gönderi ekranı ve paylaşılan bağlantılar bunu okur. */
+export async function GET(request: Request, context: Context) {
+  const user = await sessionUserFromHeaders(request.headers);
+  const postId = await readPostId(context);
+  if (!postId) return jsonError("not_found", 404);
+  const post = await getPostById(postId, user?.id ?? null).catch(() => null);
+  return post ? jsonOk({ post }) : jsonError("not_found", 404);
 }
 
 export async function DELETE(request: Request, context: Context) {

@@ -1,10 +1,9 @@
 import { useFocusEffect, useRouter } from "expo-router";
-import { Image } from "expo-image";
 import { Bell, Compass, Heart, Library, MessageSquare } from "lucide-react-native";
 import React, { useCallback, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
-import { mediaUrl } from "../../src/api";
 import { fmtRelative } from "../../src/format";
+import { AppHeader } from "../../src/header";
 import { Page } from "../../src/page";
 import { ContinueCard, HeroBanner, PosterRail, PosterGridSkeleton } from "../../src/poster";
 import { useSession } from "../../src/state";
@@ -22,8 +21,7 @@ import { Avatar, Button, Card, SectionHeader, Skeleton, Touch, Txt } from "../..
 export default function HomeScreen() {
   const router = useRouter();
   const palette = usePalette();
-  const { isTV } = useLayout();
-  const { user, unread, status } = useSession();
+  const { status } = useSession();
   const { data, loading, error, reload } = useRemote<HomeResponse>("/api/app/home");
   const [refreshing, setRefreshing] = useState(false);
 
@@ -43,48 +41,7 @@ export default function HomeScreen() {
 
   return (
     <Page
-      header={
-        <View style={[styles.header, { paddingHorizontal: isTV ? space.xxl : space.lg }]}>
-          <Touch
-            onPress={() => router.push("/(tabs)/kesfet")}
-            scaleOnPress={false}
-            accessibilityLabel="SerialAnime"
-            style={{ flex: 1 }}
-          >
-            <View style={styles.brand}>
-              <Image source={require("../../assets/logo.png")} style={styles.logo} contentFit="contain" />
-              <Txt weight="bold" size={17} style={{ letterSpacing: -0.4 }}>
-                SerialAnime
-              </Txt>
-            </View>
-          </Touch>
-
-          <Touch onPress={() => router.push("/bildirimler")} accessibilityLabel="Bildirimler">
-            <View style={styles.iconButton}>
-              <Bell size={20} color={palette.foreground} strokeWidth={1.9} />
-              {unread > 0 ? (
-                <View style={[styles.dot, { backgroundColor: palette.destructive }]} />
-              ) : null}
-            </View>
-          </Touch>
-
-          <Touch
-            onPress={() => router.push(user ? "/(tabs)/profil" : "/giris")}
-            accessibilityLabel={user ? "Profil" : "Giriş yap"}
-          >
-            {user ? (
-              <Avatar uri={user.image} name={user.name} size={34} />
-            ) : (
-              /* Oturum yokken harf yerine net bir çağrı: sitedeki "Giriş yap" düğmesinin karşılığı. */
-              <View style={[styles.signInPill, { borderColor: palette.border }]}>
-                <Txt size={12.5} weight="semibold">
-                  Giriş
-                </Txt>
-              </View>
-            )}
-          </Touch>
-        </View>
-      }
+      header={<AppHeader />}
       refreshing={refreshing}
       onRefresh={onRefresh}
     >

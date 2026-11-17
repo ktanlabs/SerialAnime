@@ -16,6 +16,7 @@ import {
   EmptyState,
   Txt,
   Touch,
+  bannerColors,
 } from "../../src/ui";
 
 /** Genel profil: gizli hesapta gönderiler yalnızca takipçilere gelir (karar sunucuda). */
@@ -110,6 +111,13 @@ export default function PublicProfileScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + space.xxxl }}
         ListHeaderComponent={
           <View style={{ paddingHorizontal: space.lg, gap: space.md, paddingBottom: space.lg }}>
+            <View
+              style={{
+                height: 76,
+                borderRadius: 14,
+                backgroundColor: bannerColors(profile.bannerKey)[1],
+              }}
+            />
             <View style={{ flexDirection: "row", alignItems: "center", gap: space.lg }}>
               <Avatar uri={profile.image} name={profile.username} size={66} />
               <View style={{ flex: 1, gap: 3 }}>

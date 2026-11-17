@@ -10,11 +10,22 @@ import {
 } from "lucide-react-native";
 import React, { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
+import { AppHeader } from "../../src/header";
 import { Page } from "../../src/page";
 import { usePalette, useRemote, useSession, useToast } from "../../src/state";
 import { font, radius, space } from "../../src/theme";
 import type { LibraryResponse } from "../../src/types";
-import { Avatar, Button, Card, Divider, EmptyState, SectionHeader, Touch, Txt } from "../../src/ui";
+import {
+  Avatar,
+  Button,
+  Card,
+  Divider,
+  EmptyState,
+  SectionHeader,
+  Touch,
+  Txt,
+  bannerColors,
+} from "../../src/ui";
 
 /** Profil sekmesi: kimlik, kitaplık özeti ve ayar kısayolları. */
 export default function ProfileTab() {
@@ -41,7 +52,7 @@ export default function ProfileTab() {
 
   if (status !== "auth" || !user) {
     return (
-      <Page>
+      <Page header={<AppHeader title="Profil" />}>
         <Txt weight="bold" size={26} style={{ letterSpacing: -0.8 }}>
           Profil
         </Txt>
@@ -62,23 +73,44 @@ export default function ProfileTab() {
   const rated = items.filter((item) => item.rating !== null).length;
 
   return (
-    <Page refreshing={refreshing} onRefresh={onRefresh}>
-      <View style={styles.head}>
-        <Avatar uri={user.image} name={user.name} size={64} />
-        <View style={{ flex: 1, gap: 2 }}>
-          <Txt weight="bold" size={20} style={{ letterSpacing: -0.4 }} numberOfLines={1}>
-            {user.name}
-          </Txt>
-          <Txt tone="muted" size={13}>
-            @{user.username ?? "kullanici"}
-          </Txt>
-          {user.frozen ? (
-            <Txt size={12} tone="danger">
-              Hesabın dondurulmuş
+    <Page
+      header={<AppHeader title="Profil" subtitle="Kitaplığın ve hesabın" />}
+      refreshing={refreshing}
+      onRefresh={onRefresh}
+    >
+      {/* Banner: sitedeki renk degradesi; seçim ayarlardan yapılır. */}
+      <View
+        style={{
+          height: 88,
+          borderRadius: 14,
+          backgroundColor: bannerColors(user.bannerKey)[1],
+          justifyContent: "flex-end",
+          padding: space.md,
+        }}
+      >
+        <View style={styles.head}>
+          <Avatar uri={user.image} name={user.name} size={64} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Txt weight="bold" size={20} style={{ letterSpacing: -0.4 }} numberOfLines={1}>
+              {user.name}
             </Txt>
-          ) : null}
+            <Txt tone="muted" size={13}>
+              @{user.username ?? "kullanici"}
+            </Txt>
+            {user.frozen ? (
+              <Txt size={12} tone="danger">
+                Hesabın dondurulmuş
+              </Txt>
+            ) : null}
+          </View>
         </View>
       </View>
+
+      {user.bio ? (
+        <Txt size={13} tone="muted" style={{ lineHeight: 20 }}>
+          {user.bio}
+        </Txt>
+      ) : null}
 
       <Card padded={false}>
         <View style={styles.statsRow}>

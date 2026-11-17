@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { Search, X } from "lucide-react-native";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { AppHeader } from "../../src/header";
 import { Page } from "../../src/page";
 import { PosterCard } from "../../src/poster";
 import { usePalette, useRemote } from "../../src/state";
@@ -62,8 +63,9 @@ export default function BrowseScreen() {
   const searching = debounced.length >= 2;
   const browsePath = `/api/app/browse?sirala=${sort}${genre ? `&tur=${encodeURIComponent(genre)}` : ""}&sayfa=${page}`;
   const browse = useRemote<BrowseResponse>(searching ? null : browsePath);
+  /* Native arama ucu: `/api/search` izleyiciyi çerezden okur, bearer oturumunda sonuç vermezdi. */
   const search = useRemote<{ results: AnimeCard[] }>(
-    searching ? `/api/search?q=${encodeURIComponent(debounced)}&type=anime` : null,
+    searching ? `/api/app/search?q=${encodeURIComponent(debounced)}&type=anime` : null,
   );
 
   useEffect(() => {

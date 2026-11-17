@@ -1,4 +1,3 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
 
 /**
@@ -9,14 +8,16 @@ import * as SecureStore from "expo-secure-store";
  * eklentisi). Veri, filtre (18+ / Safe Mode) ve iş kuralları sunucuda, web ile aynı fonksiyonlardadır.
  */
 
-const DEFAULT_BASE_URL = (
-  process.env.EXPO_PUBLIC_API_URL ?? "https://serialanime.vercel.app"
-).replace(/\/+$/, "");
+/**
+ * Sunucu adresi sabittir: kullanıcı değiştiremez (ayarlarda alan yoktur).
+ * `serialanime.us.ci` dağıtımın kendi alan adıdır; web ve uygulama aynı API'yi kullanır.
+ * Geliştirme sırasında `EXPO_PUBLIC_API_URL` ile yerel sunucuya yönlendirilebilir.
+ */
+export const SERVER_URL = "https://serialanime.us.ci";
 
 const TOKEN_KEY = "sa_auth_token";
-const BASE_URL_KEY = "sa_base_url";
 
-let baseUrl = DEFAULT_BASE_URL;
+let baseUrl = (process.env.EXPO_PUBLIC_API_URL ?? SERVER_URL).replace(/\/+$/, "");
 let token: string | null = null;
 let safeMode = false;
 
@@ -43,22 +44,8 @@ export function setSafeModeHeader(value: boolean): void {
   safeMode = value;
 }
 
-/** Sunucu adresi değişince token geçersizdir: kullanıcı yeniden giriş yapar. */
-export async function setBaseUrl(next: string): Promise<string> {
-  const normalized = /^https?:\/\//.test(next.trim()) ? next.trim() : `https://${next.trim()}`;
-  const value = normalized.replace(/\/+$/, "");
-  baseUrl = value;
-  await AsyncStorage.setItem(BASE_URL_KEY, value);
-  return value;
-}
-
 export async function restoreClient(): Promise<void> {
-  const [storedToken, storedBase] = await Promise.all([
-    SecureStore.getItemAsync(TOKEN_KEY).catch(() => null),
-    AsyncStorage.getItem(BASE_URL_KEY).catch(() => null),
-  ]);
-  token = storedToken;
-  if (storedBase) baseUrl = storedBase;
+  token = await SecureStore.getItemAsync(TOKEN_KEY).catch(() => null);
 }
 
 async function persistToken(next: string | null): Promise<void> {
@@ -130,10 +117,15 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
   return payload as T;
 }
 
-/** Sunucudan gelen göreli medya adreslerini (oynatıcı proxy'si) mutlak adrese çevirir. */
+/**
+ * Sunucudan gelen göreli adresleri (avatar, banner, poster, oynatıcı proxy'si) mutlak adrese çevirir.
+ * `user.image` gibi alanlar `/avatars/...` biçiminde göreli gelir; doğrudan `<Image>`'a verilirse
+ * native tarafta yüklenmez (profil fotoğrafının görünmemesinin nedeni buydu).
+ */
 export function mediaUrl(path: string | null | undefined): string | null {
   if (!path) return null;
-  if (/^https?:\/\//.test(path)) return path;
+  if (/^(https?:|data:|file:|content:)/.test(path)) return path;
+  if (path.startsWith("//")) return `https:${path}`;
   return `${baseUrl}${path.startsWith("/") ? "" : "/"}${path}`;
 }
 

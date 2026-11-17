@@ -1,33 +1,46 @@
-import { Compass, Home, Library, MessageSquare, User } from "lucide-react-native";
+import { Home, LogIn, MessageCircle, MessagesSquare, Settings, User, UserPlus } from "lucide-react-native";
 import { usePathname, useRouter } from "expo-router";
 import React from "react";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { usePalette } from "./state";
-import { font, hit, space } from "./theme";
+import { usePalette, useSession } from "./state";
+import { hit, space } from "./theme";
 import { useLayout } from "./tv";
 import { Touch, Txt } from "./ui";
 
-const TABS = [
-  { href: "/", label: "Ana sayfa", icon: Home, match: (path: string) => path === "/" },
-  { href: "/kesfet", label: "Keşfet", icon: Compass, match: (path: string) => path.startsWith("/kesfet") },
-  { href: "/kitaplik", label: "Kitaplık", icon: Library, match: (path: string) => path.startsWith("/kitaplik") },
-  { href: "/topluluk", label: "Topluluk", icon: MessageSquare, match: (path: string) => path.startsWith("/topluluk") },
-  { href: "/profil", label: "Profil", icon: User, match: (path: string) => path.startsWith("/profil") },
+/**
+ * Alt gezinme — sitenin `BottomNav`'ıyla birebir aynı beş hedef:
+ * Ana Sayfa · Topluluk · Mesajlar · Profil · Ayarlar.
+ * Girişsiz ziyaretçide sitenin misafir çubuğu görünür: Ana Sayfa · Topluluk · Giriş · Kayıt.
+ *
+ * Etkin sekme hem renkle hem simgenin arkasındaki yumuşak kapsülle işaretlenir; etiket her zaman
+ * görünür. TV'de hedefler ve yazılar büyür (10 ft mesafeden okunur).
+ */
+
+const GUEST_TABS = [
+  { href: "/", label: "Ana Sayfa", icon: Home, match: (path: string) => path === "/" },
+  { href: "/topluluk", label: "Topluluk", icon: MessagesSquare, match: (path: string) => path.startsWith("/topluluk") },
+  { href: "/giris", label: "Giriş", icon: LogIn, match: (path: string) => path.startsWith("/giris") },
+  { href: "/kayit", label: "Kayıt", icon: UserPlus, match: (path: string) => path.startsWith("/kayit") },
 ] as const;
 
-/**
- * Alt gezinme. Sitenin alt sekme çubuğuyla aynı mantık: tek çizgi üst kenar, gölge yok,
- * etkin sekme vurgu rengiyle. TV'de hedefler ve yazılar büyür (10 ft mesafeden okunur).
- *
- * Kendi gezinmesini `useRouter`/`usePathname` ile kurar: rota adlarına bağımlı değildir.
- */
+const MEMBER_TABS = [
+  { href: "/", label: "Ana Sayfa", icon: Home, match: (path: string) => path === "/" },
+  { href: "/topluluk", label: "Topluluk", icon: MessagesSquare, match: (path: string) => path.startsWith("/topluluk") },
+  { href: "/mesajlar", label: "Mesajlar", icon: MessageCircle, match: (path: string) => path.startsWith("/mesajlar") },
+  { href: "/profil", label: "Profil", icon: User, match: (path: string) => path.startsWith("/profil") },
+  { href: "/ayarlar", label: "Ayarlar", icon: Settings, match: (path: string) => path.startsWith("/ayarlar") },
+] as const;
+
 export function AppTabBar() {
   const palette = usePalette();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const pathname = usePathname();
   const { isTV } = useLayout();
+  const { status } = useSession();
+
+  const tabs = status === "auth" ? MEMBER_TABS : GUEST_TABS;
 
   return (
     <View
@@ -40,28 +53,36 @@ export function AppTabBar() {
         },
       ]}
     >
-      {TABS.map((tab) => {
+      {tabs.map((tab) => {
         const active = tab.match(pathname ?? "/");
         const Icon = tab.icon;
         return (
           <Touch
             key={tab.href}
             accessibilityLabel={tab.label}
-            onPress={() => router.navigate(tab.href)}
+            onPress={() => router.navigate(tab.href as never)}
             style={styles.item}
             scaleOnPress={false}
           >
             <View style={[styles.itemInner, { minHeight: isTV ? 64 : hit }]}>
-              <Icon
-                size={isTV ? 26 : 21}
-                strokeWidth={active ? 2.3 : 1.8}
-                color={active ? palette.primary : palette.mutedForeground}
-              />
+              <View
+                style={[
+                  styles.iconPill,
+                  { backgroundColor: active ? palette.accent : "transparent" },
+                ]}
+              >
+                <Icon
+                  size={isTV ? 26 : 20}
+                  strokeWidth={active ? 2.2 : 1.8}
+                  color={active ? palette.primary : palette.mutedForeground}
+                />
+              </View>
               <Txt
-                size={isTV ? 13 : 10.5}
+                size={isTV ? 13 : 10}
+                numberOfLines={1}
                 style={{
                   color: active ? palette.primary : palette.mutedForeground,
-                  fontFamily: active ? font.semibold : font.medium,
+                  fontWeight: active ? "600" : "500",
                 }}
               >
                 {tab.label}
@@ -78,8 +99,15 @@ const styles = StyleSheet.create({
   bar: {
     flexDirection: "row",
     borderTopWidth: StyleSheet.hairlineWidth,
-    paddingTop: space.sm,
+    paddingTop: space.xs,
   },
   item: { flex: 1, justifyContent: "center" },
-  itemInner: { alignItems: "center", justifyContent: "center", gap: 3, flex: 1 },
+  itemInner: { alignItems: "center", justifyContent: "center", gap: 2, flex: 1 },
+  iconPill: {
+    width: 44,
+    height: 26,
+    borderRadius: 13,
+    alignItems: "center",
+    justifyContent: "center",
+  },
 });

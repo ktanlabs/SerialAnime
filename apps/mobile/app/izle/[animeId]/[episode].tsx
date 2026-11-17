@@ -1,3 +1,4 @@
+import { useEventListener } from "expo";
 import { VideoView, useVideoPlayer } from "expo-video";
 import * as Haptics from "expo-haptics";
 import * as ScreenOrientation from "expo-screen-orientation";
@@ -9,22 +10,15 @@ import {
   Gauge,
   Layers,
   Loader2,
+  MessageSquare,
   Pause,
   Play,
   RotateCcw,
   RotateCw,
   SkipForward,
 } from "lucide-react-native";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  Animated,
-  AppState,
-  PanResponder,
-  Pressable,
-  StyleSheet,
-  View,
-  useWindowDimensions,
-} from "react-native";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Animated, AppState, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api, getToken, mediaUrl } from "../../../src/api";
 import { fmtClock } from "../../../src/format";
@@ -35,27 +29,31 @@ import type { StreamResponse, StreamSource, TitleResponse } from "../../../src/t
 import { AppSheet, Txt, Touch } from "../../../src/ui";
 
 /**
- * Oynatıcı — sitenin akış köprüsünün üzerinde, native (ExoPlayer) oynatma.
+ * Oynatıcı — sitenin akış köprüsünün üzerinde, native (ExoPlayer / AVPlayer) oynatma.
  *
- * Akış: `/api/player/stream` → önbellekte kaynak varsa anında oynar; yoksa GitHub Actions'ta
- * çözümleme başlar ve uç nokta `202 pending` döner. Oynatıcı "Kaynak aranıyor" gösterip birkaç
- * saniyede bir sorar (web ile aynı davranış). Açılmayan kaynak `/api/player/report` ile bildirilir,
- * listeden düşer; liste biterse sunucu bir sonraki açılışta bölümü yeniden tarar.
+ * Akış: `/api/player/stream` → önbellekte kaynak varsa anında oynar; yoksa çözümleme başlar ve uç
+ * nokta `202 pending` döner. Oynatıcı "Kaynak aranıyor" gösterip birkaç saniyede bir sorar.
+ * Açılmayan kaynak `/api/player/report` ile bildirilir, listeden düşer.
  *
- * İzleme ilerlemesi 10 saniyede bir `/api/progress`'e yazılır; bölüm %80'de "izlendi" olur.
+ * Dayanıklılık notları (iOS çökmesi sonrası):
+ *  - Kaynak değişimi tek kapıdan (`switching`) yürür: aynı anda iki `replace` çağrısı native
+ *    oynatıcıyı bozuyordu.
+ *  - `player.replaceAsync` düz adresle çağrılır; içerik türü parametresi native tarafta
+ *    platforma göre farklı davrandığı için kullanılmaz (sunucu doğru `content-type` veriyor).
+ *  - Her şey `try/catch` içinde; durum yoklaması hata fırlatmaz.
+ *  - Jest/pan yerine ilerleme çubuğuna dokunarak sarma: tam ekran jest katmanı iOS'ta
+ *    oynatıcı yüzeyiyle çakışabiliyordu.
  */
 
 const SPEEDS = [0.75, 1, 1.25, 1.5, 2];
 const SKIP_SECONDS = 10;
+const MAX_SOURCE_ATTEMPTS = 4;
 
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-/**
- * Hoster'ın "sunucu" alanı bazen teknik bir tür adı oluyor (`M3U8Playlist` gibi); oynatıcı
- * şeridinde kullanıcıya teknoloji adı göstermek yerine anlaşılır bir etiket verilir.
- */
+/** Hoster'ın teknik sunucu adlarını (`M3U8Playlist`) kullanıcıya "HLS" olarak gösterir. */
 function prettyServer(value: string | null | undefined): string | null {
   const trimmed = value?.trim();
   if (!trimmed) return null;
@@ -63,11 +61,18 @@ function prettyServer(value: string | null | undefined): string | null {
   return trimmed;
 }
 
+/** Proxy adresindeki `t` belirteci (açılmayan kaynağı bildirmek için). */
+function tokenFromUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  const match = /[?&]t=([^&]+)/.exec(url);
+  return match?.[1] ? decodeURIComponent(match[1]) : null;
+}
+
 export default function PlayerScreen() {
   const router = useRouter();
   const palette = usePalette();
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { width } = useWindowDimensions();
   const { status: sessionStatus } = useSession();
   const { toast } = useToast();
 
@@ -87,11 +92,17 @@ export default function PlayerScreen() {
   const [speed, setSpeed] = useState(1);
   const [sheet, setSheet] = useState<"none" | "sources" | "episodes" | "speed">("none");
   const [intro, setIntro] = useState<{ start: number; end: number } | null>(null);
-  const [resumeAt, setResumeAt] = useState<number | null>(null);
+  const [trackWidth, setTrackWidth] = useState(0);
 
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reportedRef = useRef<Set<string>>(new Set());
-  const seekStart = useRef<number | null>(null);
+  const switchingRef = useRef(false);
+  const attemptsRef = useRef(0);
+  const resumeRef = useRef<number | null>(null);
+  const endedRef = useRef(false);
+  const introSkippedRef = useRef(false);
+  /** Sunucudaki oynatıcı tercihleri (ayarlar ekranında değiştirilir). */
+  const prefsRef = useRef({ autoSkipIntro: false, autoplayNextEpisode: true });
 
   const player = useVideoPlayer(null, (instance) => {
     instance.timeUpdateEventInterval = 0.5;
@@ -103,16 +114,16 @@ export default function PlayerScreen() {
   /* ---------------------------------------------------------------- yönlendirme */
 
   useEffect(() => {
-    if (IS_TV) return;
+    if (IS_TV || phase !== "ready") return;
     void ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE).catch(
       () => undefined,
     );
     return () => {
-      void ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(
-        () => undefined,
-      );
+      // Sabit portrait'a kilitlemek yerine serbest bırak: uygulamanın geri kalanı
+      // cihazın kendi yön tercihine döner.
+      void ScreenOrientation.unlockAsync().catch(() => undefined);
     };
-  }, []);
+  }, [phase]);
 
   /* ---------------------------------------------------------------- veri */
 
@@ -128,13 +139,28 @@ export default function PlayerScreen() {
         !data.resume.completed &&
         data.resume.positionSec > 5
       ) {
-        setResumeAt(data.resume.positionSec);
+        resumeRef.current = data.resume.positionSec;
       }
     })();
     return () => {
       cancelled = true;
     };
   }, [animeId, episode]);
+
+  /* Oynatıcı tercihleri: açılışı atla / sonraki bölüme geç. */
+  useEffect(() => {
+    if (sessionStatus !== "auth") return;
+    api<{ player?: { autoSkipIntro?: boolean; autoplayNextEpisode?: boolean } }>(
+      "/api/app/settings",
+    )
+      .then((data) => {
+        prefsRef.current = {
+          autoSkipIntro: data.player?.autoSkipIntro ?? false,
+          autoplayNextEpisode: data.player?.autoplayNextEpisode ?? true,
+        };
+      })
+      .catch(() => undefined);
+  }, [sessionStatus]);
 
   useEffect(() => {
     let cancelled = false;
@@ -155,9 +181,7 @@ export default function PlayerScreen() {
     setMessage("Kaynak aranıyor");
     for (let attempt = 0; attempt < 45; attempt += 1) {
       try {
-        const data = await api<StreamResponse>(
-          `/api/player/stream?animeId=${animeId}&episode=${episode}`,
-        );
+        const data = await api<StreamResponse>(`/api/player/stream?animeId=${animeId}&episode=${episode}`);
         if (data.status === "pending") {
           setPhase("pending");
           await sleep((data.retryAfter ?? 4) * 1000);
@@ -165,6 +189,8 @@ export default function PlayerScreen() {
         }
         const list = (data.sources ?? []).filter(Boolean);
         if (list.length > 0) {
+          attemptsRef.current = 0;
+          endedRef.current = false;
           setSources(list);
           setSourceIndex(0);
           setPhase("ready");
@@ -208,49 +234,19 @@ export default function PlayerScreen() {
   /* ---------------------------------------------------------------- oynatma */
 
   const activeSource = sources[sourceIndex] ?? null;
+  const activeUrl = activeSource ? mediaUrl(activeSource.url) : null;
 
-  useEffect(() => {
-    if (!activeSource) return;
-    const url = mediaUrl(activeSource.url);
-    if (!url) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        /*
-         * Medya adresi imzalı proxy'den geliyor ve uzantısız (`/api/player/media?t=...`), bu yüzden
-         * ExoPlayer içeriği koklayarak çözmeye çalışıp "None of the available extractors could read
-         * the stream" ile düşüyor. Kaynağın türü sunucudan geliyor; oynatıcıya açıkça söylenir.
-         */
-        await player.replaceAsync({
-          uri: url,
-          contentType: activeSource.type === "hls" ? "hls" : "progressive",
-        });
-        if (cancelled) return;
-        if (resumeAt) {
-          player.currentTime = resumeAt;
-          setResumeAt(null);
-        }
-        player.play();
-      } catch {
-        // Kaynak açılamadı: bildirilir ve sıradaki denenir.
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [player, activeSource, resumeAt]);
-
-  /** Açılmayan kaynağı sunucuya bildirir; sıradaki kaynak varsa ona geçer. */
-  const reportAndAdvance = useCallback(async () => {
-    if (!activeSource) {
+  /** Açılmayan kaynağı bildirir ve sıradakine geçer (en fazla `MAX_SOURCE_ATTEMPTS`). */
+  const failCurrent = useCallback(async () => {
+    attemptsRef.current += 1;
+    if (attemptsRef.current > MAX_SOURCE_ATTEMPTS) {
       setPhase("empty");
-      setMessage("Hiçbir kaynak açılamadı");
+      setMessage("Kaynaklar açılamadı. Yeniden dene.");
       return;
     }
-    const token = new URL(mediaUrl(activeSource.url) ?? "").searchParams.get("t");
-    const key = activeSource.url;
-    if (token && !reportedRef.current.has(key)) {
-      reportedRef.current.add(key);
+    const token = tokenFromUrl(activeUrl);
+    if (token && !reportedRef.current.has(token)) {
+      reportedRef.current.add(token);
       await api("/api/player/report", {
         method: "POST",
         body: { animeId, episode, token },
@@ -260,30 +256,104 @@ export default function PlayerScreen() {
       setSourceIndex((current) => current + 1);
     } else {
       setPhase("empty");
-      setMessage("Kaynaklar açılamadı. Sayfayı yenileyip yeniden dene.");
+      setMessage("Kaynaklar açılamadı. Yeniden dene.");
     }
-  }, [activeSource, animeId, episode, sourceIndex, sources.length]);
+  }, [activeUrl, animeId, episode, sourceIndex, sources.length]);
 
-  // Durum/konum yoklaması (expo-video olayları sürümler arası değişebiliyor: yoklama daha dayanıklı).
+  useEffect(() => {
+    if (!activeUrl) return;
+    let cancelled = false;
+
+    (async () => {
+      if (switchingRef.current) return;
+      switchingRef.current = true;
+      try {
+        await player.replaceAsync(activeUrl);
+        if (cancelled) return;
+        const resumeAt = resumeRef.current;
+        if (resumeAt) {
+          resumeRef.current = null;
+          player.currentTime = resumeAt;
+        }
+        player.play();
+      } catch {
+        if (!cancelled) void failCurrent();
+      } finally {
+        switchingRef.current = false;
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [player, activeUrl, failCurrent]);
+
+  /* Oynatıcı hata olayı: durum yoklamasına ek olarak olaydan da beslenir. */
+  useEventListener(player, "statusChange", ({ status }) => {
+    if (status === "error" && !switchingRef.current) void failCurrent();
+  });
+
+  // Durum/konum yoklaması: expo-video alanları sürümler arası değişebiliyor, okuma try/catch'te.
   useEffect(() => {
     const timer = setInterval(() => {
-      const current = player.currentTime ?? 0;
-      const total = player.duration ?? 0;
-      setPosition(current);
-      setDuration(total);
-      setPlaying(Boolean(player.playing));
+      try {
+        const current = player.currentTime ?? 0;
+        const total = player.duration ?? 0;
+        setPosition(current);
+        setDuration(total);
+        setPlaying(Boolean(player.playing));
 
-      if (player.status === "error") void reportAndAdvance();
-      if (total > 0 && current >= total - 0.6 && !player.playing) {
-        // Bölüm bitti: sıradaki bölüm varsa otomatik geç.
-        const totalEpisodes = meta?.episodes ?? 0;
-        if (episode < totalEpisodes) {
-          router.replace(`/izle/${animeId}/${episode + 1}`);
+        // Açılışı otomatik atla: ayar açıksa ve konum intro aralığındaysa bir kez sarma yapılır.
+        if (
+          intro &&
+          prefsRef.current.autoSkipIntro &&
+          !introSkippedRef.current &&
+          current > intro.start &&
+          current < intro.end - 2 &&
+          total > 0
+        ) {
+          introSkippedRef.current = true;
+          player.currentTime = intro.end;
+        }
+
+        if (total > 0 && current >= total - 0.6 && !player.playing && !endedRef.current) {
+          endedRef.current = true;
+          const totalEpisodes = meta?.episodes ?? 0;
+          if (prefsRef.current.autoplayNextEpisode && episode < totalEpisodes) {
+            router.replace(`/izle/${animeId}/${episode + 1}`);
+          }
+        }
+      } catch {
+        // Oynatıcı henüz hazır değil: sonraki turda okunur.
+      }
+    }, 700);
+    return () => clearInterval(timer);
+  }, [player, meta?.episodes, episode, animeId, router]);
+
+  /** Uygulama arka plana giderken oynatmayı duraklat (iOS'ta ses oturumu kapanırken çökme olmaz). */
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state !== "active") {
+        try {
+          player.pause();
+        } catch {
+          // yok sayılır
         }
       }
-    }, 500);
-    return () => clearInterval(timer);
-  }, [player, reportAndAdvance, meta?.episodes, episode, animeId, router]);
+    });
+    return () => subscription.remove();
+  }, [player]);
+
+  useEffect(
+    () => () => {
+      try {
+        player.pause();
+      } catch {
+        // yok sayılır
+      }
+    },
+    [player],
+  );
 
   /** İlerlemeyi sunucuya yaz (oturum varsa). */
   const saveProgress = useCallback(
@@ -303,12 +373,8 @@ export default function PlayerScreen() {
   useEffect(() => {
     if (phase !== "ready") return;
     const timer = setInterval(() => saveProgress(), 10_000);
-    const subscription = AppState.addEventListener("change", (next) => {
-      if (next !== "active") saveProgress(true);
-    });
     return () => {
       clearInterval(timer);
-      subscription.remove();
       saveProgress(true);
     };
   }, [phase, saveProgress]);
@@ -338,73 +404,39 @@ export default function PlayerScreen() {
   }, [showControls]);
 
   const togglePlay = () => {
-    if (player.playing) player.pause();
-    else player.play();
+    try {
+      if (player.playing) player.pause();
+      else player.play();
+    } catch {
+      // yok sayılır
+    }
     showControls();
   };
 
   const seekBy = (seconds: number) => {
-    player.seekBy(seconds);
+    try {
+      player.seekBy(seconds);
+    } catch {
+      // yok sayılır
+    }
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
     showControls();
   };
 
   const seekTo = (seconds: number) => {
-    player.currentTime = Math.max(0, Math.min(seconds, duration || seconds));
+    try {
+      player.currentTime = Math.max(0, Math.min(seconds, duration || seconds));
+    } catch {
+      // yok sayılır
+    }
     showControls();
-  };
-
-  // Parlaklık/ses yerine yatay sürükleme ile sarma: parmak izinde en çok istenen hareket.
-  const pan = useMemo(
-    () =>
-      PanResponder.create({
-        onStartShouldSetPanResponder: () => true,
-        onMoveShouldSetPanResponder: () => true,
-        onPanResponderGrant: () => {
-          seekStart.current = player.currentTime ?? 0;
-          showControls();
-        },
-        onPanResponderMove: (_event, gesture) => {
-          if (seekStart.current === null || duration <= 0) return;
-          const delta = (gesture.dx / width) * duration;
-          setPosition(Math.max(0, Math.min(duration, seekStart.current + delta)));
-        },
-        onPanResponderRelease: (_event, gesture) => {
-          if (seekStart.current === null || duration <= 0) return;
-          const delta = (gesture.dx / width) * duration;
-          seekTo(seekStart.current + delta);
-          seekStart.current = null;
-        },
-      }),
-    [duration, player, showControls, width],
-  );
-
-  const lastTap = useRef<{ at: number; x: number }>({ at: 0, x: 0 });
-  const handleTap = (x: number) => {
-    const now = Date.now();
-    const isDouble = now - lastTap.current.at < 280 && Math.abs(x - lastTap.current.x) < 90;
-    if (isDouble) {
-      if (x < width / 2) seekBy(-SKIP_SECONDS);
-      else seekBy(SKIP_SECONDS);
-      lastTap.current = { at: 0, x: 0 };
-      return;
-    }
-    lastTap.current = { at: now, x };
-    if (controlsVisible) {
-      setControlsVisible(false);
-      Animated.timing(opacity, { toValue: 0, duration: 150, useNativeDriver: true }).start();
-    } else {
-      showControls();
-    }
   };
 
   const progressPercent = duration > 0 ? (position / duration) * 100 : 0;
   const totalEpisodes = meta?.episodes ?? 0;
   const showIntroSkip = intro && position > intro.start && position < intro.end - 3;
-
   const sourcesLabel = activeSource
-    ? [activeSource.quality, prettyServer(activeSource.server)].filter(Boolean).join(" · ") ||
-      "Kaynak"
+    ? [activeSource.quality, prettyServer(activeSource.server)].filter(Boolean).join(" · ") || "Kaynak"
     : "Kaynak";
 
   return (
@@ -417,10 +449,18 @@ export default function PlayerScreen() {
         allowsPictureInPicture={false}
       />
 
-      {/* Dokunma alanı: tek dokunuş kontrolleri açar/kapatır, çift dokunuş sarar. */}
-      <Pressable
+      {/* Dokunma alanı: tek dokunuş kontrolleri açar/kapatır. */}
+      <View
         style={StyleSheet.absoluteFill}
-        onPress={(event) => handleTap(event.nativeEvent.locationX)}
+        onTouchEnd={(event) => {
+          const x = event.nativeEvent.locationX ?? 0;
+          if (controlsVisible) {
+            setControlsVisible(false);
+            Animated.timing(opacity, { toValue: 0, duration: 150, useNativeDriver: true }).start();
+          } else if (x >= 0) {
+            showControls();
+          }
+        }}
       />
 
       {phase !== "ready" ? (
@@ -478,6 +518,14 @@ export default function PlayerScreen() {
               {episode}. bölüm{totalEpisodes ? ` / ${totalEpisodes}` : ""} · {sourcesLabel}
             </Txt>
           </View>
+          <Touch
+            onPress={() => router.push(`/anime/${animeId}`)}
+            accessibilityLabel="Detay ve yorumlar"
+          >
+            <View style={styles.circleButton}>
+              <MessageSquare size={16} color="#ffffff" />
+            </View>
+          </Touch>
           <Touch onPress={() => setSheet("sources")} accessibilityLabel="Kaynak seç">
             <View style={styles.circleButton}>
               <Layers size={17} color="#ffffff" />
@@ -490,36 +538,38 @@ export default function PlayerScreen() {
           </Touch>
         </View>
 
-        {/* Orta: geri / oynat-durdur / ileri. Kaynak hazır değilken gizlenir ki durum kartıyla üst üste binmesin. */}
+        {/* Orta: geri / oynat-durdur / ileri. */}
         {phase === "ready" ? (
-        <View style={styles.centerRow} pointerEvents="box-none">
-          <Touch onPress={() => seekBy(-SKIP_SECONDS)} accessibilityLabel="10 saniye geri">
-            <View style={styles.sideButton}>
-              <RotateCcw size={24} color="#ffffff" />
-              <Txt size={10.5} style={{ color: "rgba(255,255,255,0.8)" }}>
-                {SKIP_SECONDS}
-              </Txt>
-            </View>
-          </Touch>
-          <Touch onPress={togglePlay} accessibilityLabel={playing ? "Duraklat" : "Oynat"}>
-            <View style={styles.playButton}>
-              {playing ? (
-                <Pause size={30} color="#0b0b0c" fill="#0b0b0c" />
-              ) : (
-                <Play size={30} color="#0b0b0c" fill="#0b0b0c" style={{ marginLeft: 3 }} />
-              )}
-            </View>
-          </Touch>
-          <Touch onPress={() => seekBy(SKIP_SECONDS)} accessibilityLabel="10 saniye ileri">
-            <View style={styles.sideButton}>
-              <RotateCw size={24} color="#ffffff" />
-              <Txt size={10.5} style={{ color: "rgba(255,255,255,0.8)" }}>
-                {SKIP_SECONDS}
-              </Txt>
-            </View>
-          </Touch>
-        </View>
-        ) : null}
+          <View style={styles.centerRow} pointerEvents="box-none">
+            <Touch onPress={() => seekBy(-SKIP_SECONDS)} accessibilityLabel="10 saniye geri">
+              <View style={styles.sideButton}>
+                <RotateCcw size={24} color="#ffffff" />
+                <Txt size={10.5} style={{ color: "rgba(255,255,255,0.8)" }}>
+                  {SKIP_SECONDS}
+                </Txt>
+              </View>
+            </Touch>
+            <Touch onPress={togglePlay} accessibilityLabel={playing ? "Duraklat" : "Oynat"}>
+              <View style={styles.playButton}>
+                {playing ? (
+                  <Pause size={30} color="#0b0b0c" fill="#0b0b0c" />
+                ) : (
+                  <Play size={30} color="#0b0b0c" fill="#0b0b0c" style={{ marginLeft: 3 }} />
+                )}
+              </View>
+            </Touch>
+            <Touch onPress={() => seekBy(SKIP_SECONDS)} accessibilityLabel="10 saniye ileri">
+              <View style={styles.sideButton}>
+                <RotateCw size={24} color="#ffffff" />
+                <Txt size={10.5} style={{ color: "rgba(255,255,255,0.8)" }}>
+                  {SKIP_SECONDS}
+                </Txt>
+              </View>
+            </Touch>
+          </View>
+        ) : (
+          <View style={{ flex: 1 }} />
+        )}
 
         {/* Alt şerit */}
         <View style={[styles.bottomBar, { paddingBottom: insets.bottom + space.md }]}>
@@ -534,7 +584,16 @@ export default function PlayerScreen() {
             </Touch>
           ) : null}
 
-          <View {...pan.panHandlers} style={styles.trackWrap}>
+          {/* İlerleme: dokunulan noktaya sarar (tam ekran jest katmanı yerine güvenli yol). */}
+          <View
+            style={styles.trackWrap}
+            onLayout={(event) => setTrackWidth(event.nativeEvent.layout.width)}
+            onTouchEnd={(event) => {
+              if (duration <= 0 || trackWidth <= 0) return;
+              const ratio = Math.max(0, Math.min(1, (event.nativeEvent.locationX ?? 0) / trackWidth));
+              seekTo(ratio * duration);
+            }}
+          >
             <View style={styles.track}>
               <View style={[styles.trackFill, { width: `${progressPercent}%` }]} />
               <View style={[styles.knob, { left: `${Math.min(99, progressPercent)}%` }]} />
@@ -545,7 +604,7 @@ export default function PlayerScreen() {
             <Txt size={11.5} style={{ color: "rgba(255,255,255,0.8)", fontFamily: font.medium }}>
               {fmtClock(position)} / {fmtClock(duration)}
             </Txt>
-            <View style={{ flex: 1 }} />
+            <View style={{ flex: 1, minWidth: 4 }} />
             {episode > 1 ? (
               <Touch
                 onPress={() => router.replace(`/izle/${animeId}/${episode - 1}`)}
@@ -588,6 +647,7 @@ export default function PlayerScreen() {
             <Touch
               key={`${source.url}-${index}`}
               onPress={() => {
+                attemptsRef.current = 0;
                 setSourceIndex(index);
                 setSheet("none");
                 toast(`${source.quality ?? prettyServer(source.server) ?? "Kaynak"} seçildi`);
@@ -625,7 +685,11 @@ export default function PlayerScreen() {
             <Touch
               key={value}
               onPress={() => {
-                player.playbackRate = value;
+                try {
+                  player.playbackRate = value;
+                } catch {
+                  // yok sayılır
+                }
                 setSpeed(value);
                 setSheet("none");
               }}
@@ -686,9 +750,17 @@ export default function PlayerScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#000000" },
-  stateLayer: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center" },
+  stateLayer: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   stateCard: {
-    maxWidth: Math.min(380, 340),
+    maxWidth: 380,
     alignItems: "center",
     gap: space.sm,
     padding: space.xl,
@@ -706,7 +778,7 @@ const styles = StyleSheet.create({
   topBar: {
     flexDirection: "row",
     alignItems: "center",
-    gap: space.md,
+    gap: space.sm,
     paddingHorizontal: space.lg,
     paddingBottom: space.sm,
     backgroundColor: "rgba(0,0,0,0.35)",

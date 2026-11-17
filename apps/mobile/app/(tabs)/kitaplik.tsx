@@ -1,6 +1,7 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
+import { AppHeader } from "../../src/header";
 import { Page } from "../../src/page";
 import { PosterCard } from "../../src/poster";
 import { usePalette, useRemote, useSession } from "../../src/state";
@@ -45,7 +46,7 @@ export default function LibraryScreen() {
 
   if (status !== "auth") {
     return (
-      <Page>
+      <Page header={<AppHeader title="Kitaplık" />}>
         <Txt weight="bold" size={26} style={{ letterSpacing: -0.8 }}>
           Kitaplık
         </Txt>

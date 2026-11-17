@@ -238,7 +238,7 @@ export function UpdateGate() {
             <Txt size={11.5} tone="muted" style={{ flex: 1 }}>
               {canInstall
                 ? "Kurulumu Android onaylar; hesabın, listelerin ve kaldığın yer korunur."
-                : "iPhone'da kurulu sürüm uygulama içinden güncellenemez; yeni sürümü indirme sayfasından kurman gerekir."}
+                : "iPhone ve iPad'de kurulu sürüm uygulama içinden güncellenemez; yeni sürümü indirme sayfasından indirip yeniden imzalaman gerekir."}
             </Txt>
           </View>
 
@@ -257,7 +257,9 @@ export function UpdateGate() {
             ) : null}
             <Touch onPress={() => void openBrowser(releasePageUrl())}>
               <Txt size={11.5} weight="medium" style={{ color: palette.primary }}>
-                {canInstall ? "Tarayıcıdan indir" : "serialanime.vercel.app/uygulama-indir"}
+                {canInstall
+                  ? "Tarayıcıdan indir"
+                  : releasePageUrl().replace(/^https?:\/\//, "")}
               </Txt>
             </Touch>
           </View>

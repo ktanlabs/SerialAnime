@@ -93,6 +93,9 @@ export interface AppUser {
   muted: boolean;
   frozen: boolean;
   adultContentEnabled: boolean;
+  bio: string | null;
+  showOnlineStatus: boolean;
+  bannerKey: string;
 }
 
 export interface Bootstrap {
