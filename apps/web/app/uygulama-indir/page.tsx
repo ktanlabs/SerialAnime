@@ -4,12 +4,12 @@ import { ArrowRight, CheckCircle2, Download, Monitor, ShieldCheck, Smartphone, T
 import { BrandMark } from "@/components/brand/BrandMark";
 import { InstallAppButton } from "@/components/pwa/InstallAppButton";
 import { ButtonLink, PageHeader, Panel } from "@/components/ui/kit";
-import { ANDROID_RELEASE, formatReleaseDate, formatReleaseSize } from "@/lib/app/release";
+import { ANDROID_RELEASE, IOS_RELEASE, formatReleaseDate, formatReleaseSize } from "@/lib/app/release";
 import { SITE_NAME } from "@/lib/core/site";
 
 export const metadata: Metadata = {
   title: "Uygulamayı indir",
-  description: `${SITE_NAME}'ı indir: Android APK'sı (telefon ve Android TV) ya da tarayıcı uygulaması.`,
+  description: `${SITE_NAME}'ı indir: Android APK'sı (telefon ve Android TV), imzasız iOS IPA'sı ya da tarayıcı uygulaması.`,
 };
 
 const STEPS = [
@@ -17,9 +17,9 @@ const STEPS = [
     icon: Smartphone,
     title: "iPhone / iPad",
     steps: [
-      "Safari ile serialanime adresini aç.",
-      "Alt çubuktaki Paylaş düğmesine dokun.",
-      "“Ana Ekrana Ekle”yi seç, adı onayla.",
+      "Yukarıdaki “IPA'yı indir” düğmesine dokun.",
+      "Sideloadly veya AltStore ile dosyayı kendi Apple ID'nle imzala.",
+      "Yalnızca siteyi kullanacaksan Safari'de Paylaş → “Ana Ekrana Ekle” de yeter.",
     ],
   },
   {
@@ -64,6 +64,28 @@ const APK = {
   sha256: ANDROID_RELEASE.sha256,
   notes: ANDROID_RELEASE.notes,
 } as const;
+
+/**
+ * iOS künyesi de tek yerden gelir (`lib/app/release.ts`). IPA imzasız olduğu için kurulum
+ * Sideloadly/AltStore ile kullanıcının kendi Apple ID'siyle yapılır ve iOS'ta uygulama içi
+ * güncelleme yoktur.
+ */
+const IPA = {
+  href: IOS_RELEASE.ipaPath,
+  version: IOS_RELEASE.versionName,
+  build: IOS_RELEASE.buildNumber,
+  size: formatReleaseSize(IOS_RELEASE.sizeBytes),
+  updated: formatReleaseDate(IOS_RELEASE.publishedAt),
+  minIos: IOS_RELEASE.minIos,
+  sha256: IOS_RELEASE.sha256,
+  bundleId: IOS_RELEASE.bundleId,
+} as const;
+
+const IOS_NOTES = [
+  "Dosya imzasızdır: Sideloadly veya AltStore ile kendi Apple ID'nle imzalayıp kur (ücretsiz hesapla imza 7 gün geçerli).",
+  "iOS'ta uygulama içi güncelleme yoktur: yeni sürüm bu sayfadan yeniden indirilip imzalanır; uygulama yeni sürümü duyurup bu sayfayı açar.",
+  "iOS yapısı Android sürümüyle aynı kodla çalışır: aynı hesap, aynı listeler, aynı kaldığın yer.",
+] as const;
 
 const NATIVE_FEATURES = [
   "ExoPlayer ile native oynatma: sarma, hız, altyazı ve kaynak seçimi sitenin köprüsüyle aynı.",
@@ -120,6 +142,46 @@ export default function DownloadAppPage() {
                 </li>
               ))}
             </ul>
+          </div>
+        </div>
+      </Panel>
+
+      <Panel className="relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -top-20 size-56 rounded-full bg-accent-soft blur-3xl"
+        />
+        <div className="relative flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+          <BrandMark className="size-16 rounded-2xl shadow-sm sm:size-20" />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold text-primary">iPhone / iPad · imzasız IPA</p>
+            <h2 className="mt-1 text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
+              iOS sürümü, App Store beklemeden
+            </h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+              Android uygulamasıyla aynı ekranlar, aynı tema ve aynı backend. Dosya Apple tarafından
+              imzalanmadığı için kurulumdan önce kendi Apple ID&apos;nle imzalanması gerekir.
+            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <ButtonLink href={IPA.href} download icon={Download} size="md">
+                IPA&apos;yı indir · {IPA.size}
+              </ButtonLink>
+              <span className="text-xs text-muted-foreground">
+                sürüm {IPA.version} (build {IPA.build}) · {IPA.minIos}
+              </span>
+            </div>
+            <ul className="mt-3 flex flex-col gap-1.5">
+              {IOS_NOTES.map((note) => (
+                <li key={note} className="flex items-start gap-2 text-sm text-muted-foreground">
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
+                  <span className="leading-relaxed">{note}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2.5 text-xs leading-relaxed text-muted-foreground">
+              {IPA.size} · {IPA.updated} · paket {IPA.bundleId} · SHA-256:{" "}
+              <span className="break-all font-mono text-[0.68rem] text-foreground">{IPA.sha256}</span>
+            </p>
           </div>
         </div>
       </Panel>

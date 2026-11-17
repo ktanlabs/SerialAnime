@@ -1,5 +1,6 @@
 /**
  * Android uygulamasının yayınlanan sürümü — TEK KAYNAK.
+ * (iOS karşılığı aşağıdaki `IOS_RELEASE` kaydıdır; uygulama içi güncelleme yalnızca Android'de var.)
  *
  * Yeni sürüm çıkarırken sırasıyla:
  *   1. `apps/mobile/app.json` içindeki `version` ve `android.versionCode` değerlerini artır,
@@ -48,6 +49,44 @@ export const ANDROID_RELEASE: AndroidRelease = {
   ],
   mandatoryBelowVersionCode: 1,
   minAndroid: "Android 7.0+",
+};
+
+export interface IosRelease {
+  /** Kullanıcıya gösterilen sürüm (Android ile aynı: "1.2.0"). */
+  versionName: string;
+  /** iOS `buildNumber` — Android `versionCode` ile aynı numarayı kullanırız. */
+  buildNumber: string;
+  /** Siteye göre IPA yolu (`public` altındaki dosya). */
+  ipaPath: string;
+  /** Dosya boyutu (bayt). */
+  sizeBytes: number;
+  /** IPA'nın SHA-256 özeti — indirme sayfasında doğrulama bilgisi olarak gösterilir. */
+  sha256: string;
+  /** Yayın günü (YYYY-MM-DD). */
+  publishedAt: string;
+  /** İndirme sayfasında gösterilen minimum iOS sürümü. */
+  minIos: string;
+  /** Uygulama paket kimliği (sideload aracında görünen ad). */
+  bundleId: string;
+}
+
+/**
+ * iOS yapısı (imzasız IPA).
+ *
+ * IPA yalnızca macOS + Xcode ile üretilebildiği için GitHub Actions'taki
+ * `.github/workflows/ios-unsigned.yml` işiyle derlenir; artifact indirilip buraya kopyalanır ve
+ * künyesi güncellenir. iOS'ta uygulama içi güncelleme mümkün değildir: yeni sürüm yine bu sayfadan
+ * indirilip yeniden imzalanarak kurulur.
+ */
+export const IOS_RELEASE: IosRelease = {
+  versionName: "1.2.0",
+  buildNumber: "3",
+  ipaPath: "/downloads/SerialAnime-1.2.0-unsigned.ipa",
+  sizeBytes: 16345096,
+  sha256: "247e10af3df35a4b7a0942e671cce6d2e491bbd27aac9147ea67177bf66f3650",
+  publishedAt: "2026-11-17",
+  minIos: "iOS 16.4+",
+  bundleId: "com.serialanime.app",
 };
 
 /** Baytı, indirme sayfasında gösterilecek "70 MB" gibi çevirir. */
