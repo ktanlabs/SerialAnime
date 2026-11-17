@@ -23,7 +23,8 @@ concurrency:
 jobs:
   build:
     name: Derle (imzasız)
-    runs-on: macos-15
+    # ExpoModulesJSI, Swift 6.2 (Xcode 26) ister; macos-15 imajı Swift 6.1 ile geliyor.
+    runs-on: macos-26
     timeout-minutes: 90
     defaults:
       run:
@@ -32,6 +33,15 @@ jobs:
     steps:
       - name: Depoyu al
         uses: actions/checkout@v4
+
+      - name: Araç zincirini seç
+        run: |
+          set -x
+          ls -d /Applications/Xcode*.app 2>/dev/null || true
+          LATEST=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$LATEST" ]; then sudo xcode-select -s "$LATEST"; fi
+          xcodebuild -version | tee /tmp/toolchain.txt
+          swift --version | tee -a /tmp/toolchain.txt
 
       - name: Node kur
         uses: actions/setup-node@v4
@@ -81,7 +91,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ios-build-log
-          path: /tmp/xcode-archive.log
+          path: |
+            /tmp/xcode-archive.log
+            /tmp/toolchain.txt
           if-no-files-found: warn
           retention-days: 7
 
