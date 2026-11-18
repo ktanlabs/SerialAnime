@@ -35,19 +35,17 @@ export interface AndroidRelease {
 }
 
 export const ANDROID_RELEASE: AndroidRelease = {
-  versionName: "1.3.1",
-  versionCode: 5,
-  apkPath: "/downloads/SerialAnime-1.3.1.apk",
-  sizeBytes: 74031005,
-  sha256: "6c05ed092da891fff055e7d6dfdfe782be35c0eb0d377935c820c81979931c99",
+  versionName: "1.4.0",
+  versionCode: 6,
+  apkPath: "/downloads/SerialAnime-1.4.0.apk",
+  sizeBytes: 110078867,
+  sha256: "248ce25408b033b2bc3634813eafd2365a74b0209ee8648dd459e345511ec070",
   publishedAt: "2026-11-18",
   notes: [
-    "Yönetim işlemleri artık uygulamada: rapor, DMCA ve hata kuyrukları, kullanıcı yaptırımları ve denetim günlüğü.",
-    "Oynatıcıya altyazı katmanı eklendi; kaynak menüsünden dil seçilip kapatılabiliyor.",
-    "Listelerim: kendi listelerini oluştur, anime ekle, sırala ve paylaş.",
-    "Wrapped, blog, TV/eşleştirme ekranları eklendi.",
-    "Bölümler kapaklı kartlara dönüştü: izlendi işareti, kaldığın yer ve ilerleme çubuğu.",
-    "Menüye yeni hedefler; profil ve ana sayfa kısayolları güncellendi.",
+    "Android TV modu: büyük ekran arayüzü ve QR ile telefon eşleştirme",
+    "Oynatıcı sıfırdan yeniden yazıldı: Android'de video, iOS'ta çökme giderildi",
+    "Eşleştirme artık 6 haneli kodla da yapılabiliyor",
+    "Giriş, doğrulama ve oturum akışı düzeltildi",
   ],
   mandatoryBelowVersionCode: 1,
   minAndroid: "Android 7.0+",
