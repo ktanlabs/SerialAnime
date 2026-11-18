@@ -21,8 +21,8 @@ export const TAB_ITEMS: readonly TabItem[] = [
   { href: "/ayarlar", label: "Ayarlar", icon: "settings" },
 ];
 
-/** Bu yolların ALTINDA üst ve alt çubuk gizlenir (sohbet ekranı, oynatıcı). */
-export const HIDE_CHROME_PREFIXES = ["/mesajlar/", "/izle/"] as const;
+/** Bu yolların ALTINDA üst ve alt çubuk gizlenir (sohbet ekranı, oynatıcı, TV görünümü). */
+export const HIDE_CHROME_PREFIXES = ["/mesajlar/", "/izle/", "/tv"] as const;
 
 /** Bu sayfalar (ve alt yolları) tam ekran, çubuksuz açılır: giriş/kayıt akışları. */
 export const AUTH_ROUTES = [
@@ -85,6 +85,7 @@ export const MEGA_MENU_GROUPS: readonly MenuGroup[] = [
   {
     title: "SerialAnime",
     items: [
+      { href: "/tv", label: "TV görünümü" },
       { href: "/uygulama-indir", label: "Uygulamayı İndir" },
       { href: "/blog", label: "Blog ve Haberler" },
       { href: "/surum-notlari", label: "Sürüm Notları" },
