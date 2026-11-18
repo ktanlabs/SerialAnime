@@ -17,12 +17,13 @@ import {
   SkipForward,
 } from "lucide-react-native";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Animated, AppState, Easing, StyleSheet, View, useWindowDimensions } from "react-native";
+import { Animated, AppState, Easing, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api, getToken, mediaUrl } from "../../../src/api";
 import { fmtClock } from "../../../src/format";
 import { usePalette, useSession, useToast } from "../../../src/state";
 import { font, radius, space } from "../../../src/theme";
+import { subtitleAt, useSubtitleCues } from "../../../src/subtitles";
 import { IS_TV } from "../../../src/tv";
 import type { StreamResponse, StreamSource, TitleResponse } from "../../../src/types";
 import { AppSheet, Txt, Touch } from "../../../src/ui";
@@ -86,6 +87,9 @@ export default function PlayerScreen() {
   const [meta, setMeta] = useState<TitleResponse["anime"] | null>(null);
   const [sources, setSources] = useState<StreamSource[]>([]);
   const [sourceIndex, setSourceIndex] = useState(0);
+  const [subtitleTracks, setSubtitleTracks] = useState<{ label: string; url: string }[]>([]);
+  /** -1: altyazı kapalı; aksi hâlde `subtitleTracks` indeksi. */
+  const [subtitleIndex, setSubtitleIndex] = useState(-1);
   const [phase, setPhase] = useState<"loading" | "pending" | "ready" | "empty" | "error">("loading");
   const [message, setMessage] = useState<string>("Kaynak bulunuyor");
   const [position, setPosition] = useState(0);
@@ -201,6 +205,13 @@ export default function PlayerScreen() {
           endedRef.current = false;
           setSources(list);
           setSourceIndex(0);
+          // Sağlayıcı altyazı verdiyse Türkçe olanı varsayılan seç; yoksa ilk iz.
+          const tracks = (data.subtitles ?? []).filter(
+            (track): track is { label: string; url: string } => Boolean(track?.url),
+          );
+          setSubtitleTracks(tracks);
+          const turkish = tracks.findIndex((track) => /t(ü|u)rk|turkish|\btr\b/i.test(track.label));
+          setSubtitleIndex(tracks.length > 0 ? (turkish >= 0 ? turkish : 0) : -1);
           setPhase("ready");
           return;
         }
@@ -243,6 +254,9 @@ export default function PlayerScreen() {
 
   const activeSource = sources[sourceIndex] ?? null;
   const activeUrl = activeSource ? mediaUrl(activeSource.url) : null;
+  const activeSubtitle = subtitleIndex >= 0 ? subtitleTracks[subtitleIndex] ?? null : null;
+  const subtitleCues = useSubtitleCues(activeSubtitle ? mediaUrl(activeSubtitle.url) : null);
+  const subtitleText = phase === "ready" ? subtitleAt(subtitleCues, position) : null;
 
   /** Açılmayan kaynağı bildirir ve sıradakine geçer (en fazla `MAX_SOURCE_ATTEMPTS`). */
   const failCurrent = useCallback(async () => {
@@ -504,6 +518,13 @@ export default function PlayerScreen() {
         }}
       />
 
+      {/* Altyazı: native oynatıcı ayrı .vtt dosyalarını kendiliğinden çizmediği için metin katmanı. */}
+      {subtitleText ? (
+        <View pointerEvents="none" style={[styles.subtitleLayer, { paddingBottom: insets.bottom + 96 }]}>
+          <Text style={styles.subtitleText}>{subtitleText}</Text>
+        </View>
+      ) : null}
+
       {phase !== "ready" ? (
         <View style={styles.stateLayer} pointerEvents="box-none">
           <View style={styles.stateCard}>
@@ -715,6 +736,48 @@ export default function PlayerScreen() {
               Kaynak yok.
             </Txt>
           ) : null}
+
+          {subtitleTracks.length > 0 ? (
+            <View style={{ gap: space.sm, paddingTop: space.md }}>
+              <Txt size={11} weight="semibold" tone="muted" style={{ letterSpacing: 0.4 }}>
+                ALTYAZI
+              </Txt>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
+                <Touch onPress={() => setSubtitleIndex(-1)}>
+                  <View
+                    style={[
+                      styles.sheetChip,
+                      {
+                        borderColor: subtitleIndex === -1 ? palette.primary : palette.border,
+                        backgroundColor: subtitleIndex === -1 ? palette.accent : palette.card,
+                      },
+                    ]}
+                  >
+                    <Txt size={12.5} weight="semibold">
+                      Kapalı
+                    </Txt>
+                  </View>
+                </Touch>
+                {subtitleTracks.map((track, index) => (
+                  <Touch key={`${track.label}-${index}`} onPress={() => setSubtitleIndex(index)}>
+                    <View
+                      style={[
+                        styles.sheetChip,
+                        {
+                          borderColor: subtitleIndex === index ? palette.primary : palette.border,
+                          backgroundColor: subtitleIndex === index ? palette.accent : palette.card,
+                        },
+                      ]}
+                    >
+                      <Txt size={12.5} weight="semibold">
+                        {track.label || `Altyazı ${index + 1}`}
+                      </Txt>
+                    </View>
+                  </Touch>
+                ))}
+              </View>
+            </View>
+          ) : null}
         </View>
       </AppSheet>
 
@@ -851,6 +914,30 @@ const styles = StyleSheet.create({
     gap: space.sm,
     backgroundColor: "rgba(0,0,0,0.4)",
     paddingTop: space.md,
+  },
+  subtitleLayer: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    alignItems: "center",
+    paddingHorizontal: space.lg,
+  },
+  subtitleText: {
+    maxWidth: 900,
+    textAlign: "center",
+    color: "#ffffff",
+    backgroundColor: "rgba(0,0,0,0.55)",
+    overflow: "hidden",
+    borderRadius: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    fontSize: 16,
+    lineHeight: 22,
+    fontFamily: font.semibold,
+    textShadowColor: "rgba(0,0,0,0.9)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
   },
   trackWrap: { height: 28, justifyContent: "center" },
   track: { height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.28)" },
