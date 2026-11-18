@@ -9,7 +9,6 @@ import {
   ChevronRight,
   Gauge,
   Layers,
-  Loader2,
   MessageSquare,
   Pause,
   Play,
@@ -18,7 +17,7 @@ import {
   SkipForward,
 } from "lucide-react-native";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Animated, AppState, StyleSheet, View, useWindowDimensions } from "react-native";
+import { Animated, AppState, Easing, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api, getToken, mediaUrl } from "../../../src/api";
 import { fmtClock } from "../../../src/format";
@@ -32,7 +31,7 @@ import { AppSheet, Txt, Touch } from "../../../src/ui";
  * Oynatıcı — sitenin akış köprüsünün üzerinde, native (ExoPlayer / AVPlayer) oynatma.
  *
  * Akış: `/api/player/stream` → önbellekte kaynak varsa anında oynar; yoksa çözümleme başlar ve uç
- * nokta `202 pending` döner. Oynatıcı "Kaynak aranıyor" gösterip birkaç saniyede bir sorar.
+ * nokta `202 pending` döner. Oynatıcı "Kaynak bulunuyor" gösterip birkaç saniyede bir sorar.
  * Açılmayan kaynak `/api/player/report` ile bildirilir, listeden düşer.
  *
  * Dayanıklılık notları (iOS çökmesi sonrası):
@@ -84,7 +83,7 @@ export default function PlayerScreen() {
   const [sources, setSources] = useState<StreamSource[]>([]);
   const [sourceIndex, setSourceIndex] = useState(0);
   const [phase, setPhase] = useState<"loading" | "pending" | "ready" | "empty" | "error">("loading");
-  const [message, setMessage] = useState<string>("Kaynak aranıyor");
+  const [message, setMessage] = useState<string>("Kaynak bulunuyor");
   const [position, setPosition] = useState(0);
   const [duration, setDuration] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -178,7 +177,7 @@ export default function PlayerScreen() {
 
   const loadStream = useCallback(async () => {
     setPhase("loading");
-    setMessage("Kaynak aranıyor");
+    setMessage("Kaynak bulunuyor");
     for (let attempt = 0; attempt < 45; attempt += 1) {
       try {
         const data = await api<StreamResponse>(`/api/player/stream?animeId=${animeId}&episode=${episode}`);
@@ -466,9 +465,7 @@ export default function PlayerScreen() {
       {phase !== "ready" ? (
         <View style={styles.stateLayer} pointerEvents="box-none">
           <View style={styles.stateCard}>
-            {phase === "loading" || phase === "pending" ? (
-              <Loader2 size={22} color="#ffffff" />
-            ) : null}
+            {phase === "loading" || phase === "pending" ? <PlayerLoadingBar /> : null}
             <Txt size={14} weight="semibold" style={{ color: "#ffffff" }} align="center">
               {message}
             </Txt>
@@ -859,3 +856,55 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
 });
+
+/**
+ * Kaynak aranırken gösterilen ince tarama çubuğu. Dönen simge yerine tek satır metinle
+ * birlikte sakin bir ilerleme hissi verir; süre bilinmediği için belirsiz (indeterminate).
+ */
+function PlayerLoadingBar() {
+  const progress = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(progress, {
+          toValue: 1,
+          duration: 1300,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+        Animated.timing(progress, { toValue: 0, duration: 0, useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [progress]);
+
+  return (
+    <View
+      accessibilityRole="progressbar"
+      accessibilityLabel="Kaynak bulunuyor"
+      style={{
+        width: 132,
+        height: 3,
+        borderRadius: 999,
+        backgroundColor: "rgba(255,255,255,0.16)",
+        overflow: "hidden",
+      }}
+    >
+      <Animated.View
+        style={{
+          width: 44,
+          height: 3,
+          borderRadius: 999,
+          backgroundColor: "#ffffff",
+          transform: [
+            {
+              translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [-44, 132] }),
+            },
+          ],
+        }}
+      />
+    </View>
+  );
+}

@@ -1124,3 +1124,21 @@
 .banner-preset-night { background-image: linear-gradient(135deg, #4c1d95 0%, #1e1b4b 55%, #020617 100%); }
 .banner-preset-paper { background-image: linear-gradient(135deg, #fafaf9 0%, #e7e5e4 55%, #a8a29e 100%); }
 .banner-preset-moss { background-image: linear-gradient(135deg, #d9f99d 0%, #22c55e 50%, #14532d 100%); }
+
+/* ---- Oynatıcı kaynak arama çubuğu ---------------------------------------- */
+/* Belirsiz (indeterminate) ince çubuk: dönen simge yerine sakin bir tarama. */
+@keyframes player-loading-sweep {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(420%); }
+}
+
+.player-loading-bar {
+  animation: player-loading-sweep 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-loading-bar {
+    animation-duration: 3s;
+  }
+}

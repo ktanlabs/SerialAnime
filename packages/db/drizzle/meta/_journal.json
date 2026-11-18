@@ -71,6 +71,13 @@
       "when": 1794900000000,
       "tag": "0009_account_freeze",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794960206869,
+      "tag": "0010_app_popups",
+      "breakpoints": true
     }
   ]
 }

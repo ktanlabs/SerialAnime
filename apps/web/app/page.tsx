@@ -84,6 +84,7 @@ export default async function HomePage() {
       <SectionBlock
         index="01"
         title="Senin için"
+        accent="sakura"
         hint={sessionUser ? "İzlediklerine göre seçildi" : "Topluluğun favorileri"}
       >
         <Suspense fallback={<RailSkeleton />}>
@@ -94,6 +95,7 @@ export default async function HomePage() {
       <SectionBlock
         index="02"
         title="Bu sezon"
+        accent="mikan"
         hint={`${SEASON_LABELS[season.season] ?? ""} ${season.year}`}
       >
         <Suspense fallback={<RailSkeleton />}>
@@ -101,25 +103,25 @@ export default async function HomePage() {
         </Suspense>
       </SectionBlock>
 
-      <SectionBlock index="03" title="Trend" hint="Bu hafta en çok izlenenler">
+      <SectionBlock index="03" title="Trend" accent="primary" hint="Bu hafta en çok izlenenler">
         <Suspense fallback={<RailSkeleton count={6} />}>
           <TrendingSection viewer={viewer} />
         </Suspense>
       </SectionBlock>
 
-      <SectionBlock index="04" title="Yeni eklenenler" hint="Katalogdaki son kayıtlar">
+      <SectionBlock index="04" title="Yeni eklenenler" accent="sakura" hint="Katalogdaki son kayıtlar">
         <Suspense fallback={<RailSkeleton />}>
           <NewestSection viewer={viewer} />
         </Suspense>
       </SectionBlock>
 
-      <SectionBlock index="05" title="Topluluk" hint="Son gönderiler">
+      <SectionBlock index="05" title="Topluluk" accent="mikan" hint="Son gönderiler">
         <Suspense fallback={<RailSkeleton count={3} />}>
           <CommunitySection viewerId={sessionUser?.id ?? null} />
         </Suspense>
       </SectionBlock>
 
-      <SectionBlock index="06" title="Türe göre gez" hint="Tek dokunuşla süz">
+      <SectionBlock index="06" title="Türe göre gez" accent="primary" hint="Tek dokunuşla süz">
         <GenreStrip />
       </SectionBlock>
     </div>
@@ -160,26 +162,45 @@ function HeroSkeleton() {
   );
 }
 
+type SectionAccent = "primary" | "sakura" | "mikan";
+
+/**
+ * Bölüm rengi: her blok ince bir renk şeridi ve numarayla ayrılır. Amaç bölümleri
+ * bir bakışta ayırt etmek; süs değil, hiyerarşi. Şeritler saç teli kalınlığında.
+ */
+const SECTION_ACCENTS: Record<SectionAccent, { border: string; bar: string; index: string; dot: string }> = {
+  primary: { border: "border-primary/25", bar: "bg-primary/60", index: "text-primary", dot: "bg-primary" },
+  sakura: { border: "border-sakura/25", bar: "bg-sakura/60", index: "text-sakura", dot: "bg-sakura" },
+  mikan: { border: "border-mikan/30", bar: "bg-mikan/70", index: "text-mikan", dot: "bg-mikan" },
+};
+
 /** Numaralı bölüm başlığı: blokların nerede başladığı bir bakışta belli olur. */
 function SectionBlock({
   index,
   title,
   hint,
+  accent = "primary",
   children,
 }: {
   index: string;
   title: string;
   hint?: string;
+  accent?: SectionAccent;
   children: React.ReactNode;
 }) {
+  const tone = SECTION_ACCENTS[accent];
   return (
     <section
       aria-label={title}
-      className="flex flex-col gap-3 border-t border-border pt-5 sm:gap-4 sm:pt-6"
+      className={cn("relative flex flex-col gap-3 border-t pt-5 sm:gap-4 sm:pt-6", tone.border)}
     >
+      <span aria-hidden="true" className={cn("absolute -top-px left-0 h-px w-16", tone.bar)} />
       <header className="flex items-baseline justify-between gap-3">
         <div className="flex min-w-0 items-baseline gap-2.5">
-          <span className="text-[0.7rem] font-semibold tabular-nums text-primary">{index}</span>
+          <span className={cn("inline-flex items-center gap-1.5 text-[0.7rem] font-semibold tabular-nums", tone.index)}>
+            <span aria-hidden="true" className={cn("size-1.5 rounded-full", tone.dot)} />
+            {index}
+          </span>
           <h2 className="truncate text-[1.05rem] font-semibold tracking-[-0.02em] sm:text-lg">
             {title}
           </h2>

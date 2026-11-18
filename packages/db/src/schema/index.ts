@@ -10,6 +10,7 @@ export * from "./lists";
 export * from "./messaging";
 export * from "./moderation";
 export * from "./player";
+export * from "./popups";
 export * from "./posts";
 export * from "./rbac";
 export * from "./releases";

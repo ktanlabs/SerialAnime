@@ -1,23 +1,56 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useMemo, useState } from "react";
-import { Check, ListVideo, Play } from "lucide-react";
+import { Check, ChevronRight, ListVideo, Play } from "lucide-react";
 import { EPISODES_PER_SEASON, EPISODES_PER_PAGE, groupEpisodesBySeason } from "@/lib/anime/episodes";
 import { cn } from "@/lib/core/cn";
+
+export interface EpisodeProgress {
+  /** 0–100. */
+  percent: number;
+  completed: boolean;
+}
 
 interface EpisodeGridProps {
   slug: string;
   episodes: number[];
-  /** Kaldığı bölüm: ızgarada işaretlenir ve sezonu açılışta seçili gelir. */
+  /** Kaldığı bölüm: listede işaretlenir ve sezonu açılışta seçili gelir. */
   resumeEpisode?: number | null;
+  /** Bölüm kartı görseli (afiş ya da geniş kapak). */
+  posterUrl?: string | null;
+  posterColor?: string | null;
+  /** Bölüm numarası → izleme ilerlemesi. */
+  progress?: Record<number, EpisodeProgress>;
+  /** Bölüm numarası → yayın tarihi (ISO). */
+  airDates?: Record<number, string>;
+}
+
+function formatAirDate(iso: string): string | null {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric" });
 }
 
 /**
- * Bölüm seçici: sezon sekmeleri → (gerekirse) sayfa aralıkları → bölüm ızgarası.
- * Tek ekranda en fazla 30 bölüm gösterilir; sezon bilgisi olmadığı için 13'lük yayın blokları kullanılır.
+ * Bölüm listesi: sezon sekmeleri → alt alta bölüm kartları.
+ *
+ * Her kartta kapak görseli, bölüm numarası, izlenme durumu ve yarım kalan bölümlerde
+ * ilerleme çubuğu bulunur. Katalogda bölüm başına ad/açıklama tutulmadığı için ikincil
+ * satırda uydurma metin yerine gerçek veri (yayın tarihi, kaldığın yer) gösterilir.
+ * Tek ekranda en fazla 30 bölüm listelenir; sezon bilgisi olmadığı için 13'lük yayın
+ * blokları kullanılır.
  */
-export function EpisodeGrid({ slug, episodes, resumeEpisode = null }: EpisodeGridProps) {
+export function EpisodeGrid({
+  slug,
+  episodes,
+  resumeEpisode = null,
+  posterUrl = null,
+  posterColor = null,
+  progress = {},
+  airDates = {},
+}: EpisodeGridProps) {
   const groups = useMemo(() => groupEpisodesBySeason(episodes), [episodes]);
 
   const initialSeason = Math.max(
@@ -30,11 +63,16 @@ export function EpisodeGrid({ slug, episodes, resumeEpisode = null }: EpisodeGri
   const season = groups[seasonIndex] ?? groups[0];
   const page = season?.pages[pageIndex] ?? season?.pages[0];
 
+  const currentSeason = groups[seasonIndex];
+  const watchedInSeason = currentSeason
+    ? currentSeason.episodes.filter((episode) => progress[episode]?.completed).length
+    : 0;
+
   return (
     <section
       id="bolumler"
       aria-label="Bölümler"
-      className="scroll-mt-[calc(var(--header-h)+1rem)] rounded-xl border border-border bg-card shadow-sm"
+      className="scroll-mt-[calc(var(--header-h)+1rem)] overflow-hidden rounded-xl border border-border bg-card shadow-sm"
     >
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border px-4 py-3 sm:px-5">
         <h2 className="text-lg font-bold tracking-tight">Bölümler</h2>
@@ -47,7 +85,7 @@ export function EpisodeGrid({ slug, episodes, resumeEpisode = null }: EpisodeGri
         {resumeEpisode !== null ? (
           <Link
             href={`/anime/${slug}/bolum/${resumeEpisode}`}
-            className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-bold text-primary"
+            className="press ml-auto inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-bold text-primary"
           >
             <Play className="size-3 fill-current" aria-hidden="true" />
             {resumeEpisode}. bölümden devam et
@@ -87,54 +125,120 @@ export function EpisodeGrid({ slug, episodes, resumeEpisode = null }: EpisodeGri
             </div>
           ) : null}
 
-          {season && season.pages.length > 1 ? (
-            <div className="mt-2 flex flex-wrap items-center gap-1.5" aria-label="Bölüm aralığı">
-              {season.pages.map((range, index) => (
-                <button
-                  key={range.label}
-                  type="button"
-                  aria-pressed={index === pageIndex}
-                  onClick={() => setPageIndex(index)}
-                  className={cn(
-                    "h-8 rounded-lg px-3 text-xs font-bold tabular-nums transition-colors",
-                    index === pageIndex ? "bg-accent-soft text-primary ring-1 ring-primary/30" : "text-muted-foreground hover:bg-muted",
-                  )}
-                >
-                  {range.label}
-                </button>
-              ))}
-            </div>
-          ) : null}
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+            {season && season.pages.length > 1 ? (
+              <div className="flex flex-wrap items-center gap-1.5" aria-label="Bölüm aralığı">
+                {season.pages.map((range, index) => (
+                  <button
+                    key={range.label}
+                    type="button"
+                    aria-pressed={index === pageIndex}
+                    onClick={() => setPageIndex(index)}
+                    className={cn(
+                      "h-8 rounded-lg px-3 text-xs font-bold tabular-nums transition-colors",
+                      index === pageIndex
+                        ? "bg-accent-soft text-primary ring-1 ring-primary/30"
+                        : "text-muted-foreground hover:bg-muted",
+                    )}
+                  >
+                    {range.label}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <span />
+            )}
+            {watchedInSeason > 0 ? (
+              <p className="text-[0.7rem] font-semibold text-muted-foreground">
+                <span className="text-primary">{watchedInSeason}</span> / {currentSeason?.episodes.length} bölüm izlendi
+              </p>
+            ) : null}
+          </div>
 
-          <ul className="stagger mt-3 grid grid-cols-5 gap-1.5 sm:grid-cols-7 md:grid-cols-8 lg:grid-cols-10">
+          <ol className="mt-3 flex flex-col gap-1.5">
             {(page?.episodes ?? []).map((episode) => {
               const isCurrent = episode === resumeEpisode;
+              const state = progress[episode];
+              const completed = state?.completed ?? false;
+              const percent = completed ? 100 : Math.min(99, Math.max(0, Math.round(state?.percent ?? 0)));
+              const airDate = airDates[episode] ? formatAirDate(airDates[episode]) : null;
+
               return (
                 <li key={episode}>
                   <Link
                     href={`/anime/${slug}/bolum/${episode}`}
-                    aria-label={`${episode}. bölümü izle${isCurrent ? " (kaldığın bölüm)" : ""}`}
+                    aria-label={`${episode}. bölümü izle${isCurrent ? " (kaldığın bölüm)" : completed ? " (izlendi)" : ""}`}
                     aria-current={isCurrent ? "true" : undefined}
                     className={cn(
-                      "group relative flex h-11 items-center justify-center rounded-lg border font-semibold tabular-nums transition-colors",
+                      "press group flex items-center gap-3 rounded-xl border p-2 transition-colors",
                       isCurrent
-                        ? "border-primary/50 bg-accent-soft text-primary"
-                        : "border-border bg-card hover:border-primary hover:bg-accent-soft hover:text-primary",
+                        ? "border-primary/45 bg-accent-soft/60"
+                        : "border-border/70 bg-card hover:border-primary/35 hover:bg-muted/40",
                     )}
                   >
-                    <span className="transition-opacity group-hover:opacity-0">{episode}</span>
-                    <Play
-                      className="absolute size-3.5 fill-current opacity-0 transition-opacity group-hover:opacity-100"
-                      aria-hidden="true"
-                    />
-                    {isCurrent ? (
-                      <Check className="absolute right-1 top-1 size-3 text-primary group-hover:opacity-0" aria-hidden="true" />
-                    ) : null}
+                    <span
+                      className="relative block h-[3.6rem] w-[6.4rem] shrink-0 overflow-hidden rounded-lg bg-muted ring-1 ring-foreground/5 sm:h-16 sm:w-28"
+                      style={posterColor ? { backgroundColor: posterColor } : undefined}
+                    >
+                      {posterUrl ? (
+                        <Image
+                          src={posterUrl}
+                          alt=""
+                          fill
+                          unoptimized
+                          sizes="112px"
+                          className="object-cover object-center transition-transform duration-300 group-hover:scale-[1.04]"
+                        />
+                      ) : null}
+                      <span className="absolute inset-0 grid place-items-center bg-black/25 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true">
+                        <span className="grid size-8 place-items-center rounded-full bg-white/95 text-black shadow">
+                          <Play className="size-3.5 translate-x-px fill-current" />
+                        </span>
+                      </span>
+                      {completed ? (
+                        <span className="absolute right-1 top-1 grid size-5 place-items-center rounded-full bg-primary text-primary-foreground shadow" aria-hidden="true">
+                          <Check className="size-3" strokeWidth={3} />
+                        </span>
+                      ) : null}
+                    </span>
+
+                    <span className="flex min-w-0 flex-1 flex-col gap-1">
+                      <span className="flex items-center gap-2">
+                        <span className="truncate text-sm font-semibold tabular-nums">{episode}. Bölüm</span>
+                        {isCurrent ? (
+                          <span className="shrink-0 rounded-full bg-primary/15 px-2 py-0.5 text-[0.62rem] font-bold uppercase tracking-wide text-primary">
+                            Kaldığın yer
+                          </span>
+                        ) : completed ? (
+                          <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[0.62rem] font-bold uppercase tracking-wide text-muted-foreground">
+                            İzlendi
+                          </span>
+                        ) : null}
+                      </span>
+
+                      <span className="truncate text-[0.72rem] text-muted-foreground">
+                        {isCurrent && percent > 0 && !completed
+                          ? `%${percent} izlendi · kaldığın yerden devam et`
+                          : airDate
+                            ? `Yayın: ${airDate}`
+                            : completed
+                              ? "Bu bölümü bitirdin"
+                              : "Henüz izlenmedi"}
+                      </span>
+
+                      {percent > 0 && !completed ? (
+                        <span className="mt-0.5 block h-1 w-full max-w-56 overflow-hidden rounded-full bg-secondary" aria-hidden="true">
+                          <span className="block h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
+                        </span>
+                      ) : null}
+                    </span>
+
+                    <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
                   </Link>
                 </li>
               );
             })}
-          </ul>
+          </ol>
 
           {episodes.length > EPISODES_PER_SEASON ? (
             <p className="mt-3 text-xs text-muted-foreground">

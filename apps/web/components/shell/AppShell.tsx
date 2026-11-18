@@ -10,6 +10,7 @@ import { SearchOverlay } from "@/components/shell/SearchOverlay";
 import { TopNav } from "@/components/shell/TopNav";
 import { AnnouncementBanner } from "@/components/announcement/AnnouncementBanner";
 import { AnnouncementPopup } from "@/components/announcement/AnnouncementPopup";
+import { AppPopup } from "@/components/announcement/AppPopup";
 import { MaintenanceScreen } from "@/components/system/MaintenanceScreen";
 import { AccountBlockedScreen } from "@/components/system/AccountBlockedScreen";
 import { AccountFrozenScreen } from "@/components/system/AccountFrozenScreen";
@@ -235,6 +236,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <AnnouncementBanner />
       <AnnouncementPopup />
+      <AppPopup />
 
       {chromeHidden ? null : (
         <>

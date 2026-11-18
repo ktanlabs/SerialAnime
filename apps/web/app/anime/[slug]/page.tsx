@@ -104,7 +104,7 @@ export default async function AnimePage({ params }: PageProps) {
   if (anime.slug !== slug) permanentRedirect(`/anime/${anime.slug}`);
 
   // Etkileşim verisi alınamazsa sayfa yine açılır (boş/varsayılan değerlerle).
-  const [entry, community, lastWatched] = await Promise.all([
+  const [entry, community, lastWatched, episodeProgress, airings] = await Promise.all([
     sessionUser ? getLibraryEntry(sessionUser.id, anime.id).catch(() => null) : Promise.resolve(null),
     getCommunityStats(anime.id).catch(() => ({ ratingAverage: null, ratingCount: 0, likeCount: 0, saveCount: 0 })),
     sessionUser
@@ -121,7 +121,37 @@ export default async function AnimePage({ params }: PageProps) {
           .then((rows) => rows[0] ?? null)
           .catch(() => null)
       : Promise.resolve(null),
+    // Bölüm listesindeki ilerleme çubukları: kullanıcının tüm bölüm kayıtları.
+    sessionUser
+      ? db
+          .select({
+            episodeNumber: schema.watchProgress.episodeNumber,
+            positionSec: schema.watchProgress.positionSec,
+            durationSec: schema.watchProgress.durationSec,
+            completed: schema.watchProgress.completed,
+          })
+          .from(schema.watchProgress)
+          .where(and(eq(schema.watchProgress.userId, sessionUser.id), eq(schema.watchProgress.animeId, anime.id)))
+          .catch(() => [])
+      : Promise.resolve([]),
+    // Bölüm kartlarında gerçek yayın tarihi; katalogda yoksa satır boş kalır.
+    db
+      .select({ episode: schema.airingSchedule.episode, airingAt: schema.airingSchedule.airingAt })
+      .from(schema.airingSchedule)
+      .where(eq(schema.airingSchedule.animeId, anime.id))
+      .orderBy(schema.airingSchedule.episode)
+      .catch(() => []),
   ]);
+
+  const progressByEpisode: Record<number, { percent: number; completed: boolean }> = {};
+  for (const row of episodeProgress) {
+    const percent = row.durationSec > 0 ? Math.round((row.positionSec / row.durationSec) * 100) : 0;
+    progressByEpisode[row.episodeNumber] = { percent, completed: row.completed };
+  }
+  const airDatesByEpisode: Record<number, string> = {};
+  for (const row of airings) {
+    if (airDatesByEpisode[row.episode] === undefined) airDatesByEpisode[row.episode] = row.airingAt.toISOString();
+  }
 
   const episodeNumbers = listEpisodeNumbers(anime.episodes, anime.nextEpisode);
   // Bölüm listesi bilinmiyorsa (boşsa) her numara geçerli sayılır; doluysa listede olmalı.
@@ -340,7 +370,23 @@ export default async function AnimePage({ params }: PageProps) {
           <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
             {/* Ana sütun: önce izle, sonra oku. */}
             <div className="flex min-w-0 flex-col gap-8">
-              <EpisodeGrid slug={anime.slug} episodes={episodeNumbers} resumeEpisode={resumeAt?.episodeNumber ?? null} />
+              {/* Puan, beğeni ve listeye ekleme artık bölümlerden ÖNCE: mobilde de katlamasız erişilir. */}
+              <AnimeActions
+                animeId={anime.id}
+                totalEpisodes={anime.episodes}
+                initialEntry={sessionUser ? (entry ?? EMPTY_LIBRARY_ENTRY) : null}
+                community={community}
+              />
+
+              <EpisodeGrid
+                slug={anime.slug}
+                episodes={episodeNumbers}
+                resumeEpisode={resumeAt?.episodeNumber ?? null}
+                posterUrl={anime.bannerUrl ?? anime.coverUrl}
+                posterColor={anime.coverColor}
+                progress={progressByEpisode}
+                airDates={airDatesByEpisode}
+              />
 
               {cleanSynopsis ? (
                 <Section id="ozet" title="Özet" className="scroll-mt-[calc(var(--header-h)+1rem)] rounded-xl bg-card p-4 ring-1 ring-foreground/10">
@@ -374,13 +420,6 @@ export default async function AnimePage({ params }: PageProps) {
 
             {/* Yan sütun: kullanıcının yapabilecekleri + künye. */}
             <aside className="flex flex-col gap-5 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]">
-              <AnimeActions
-                animeId={anime.id}
-                totalEpisodes={anime.episodes}
-                initialEntry={sessionUser ? (entry ?? EMPTY_LIBRARY_ENTRY) : null}
-                community={community}
-              />
-
               {facts.length > 0 ? (
                 <dl className="hairline-grid hidden grid-cols-2 lg:grid">
                   {facts.map((fact) => (

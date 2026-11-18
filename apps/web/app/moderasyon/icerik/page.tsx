@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { ArrowUpRight, Database, Flag, Megaphone, Newspaper, Rocket } from "lucide-react";
+import { ArrowUpRight, Database, Flag, Megaphone, Newspaper, Rocket, Search, Sparkles } from "lucide-react";
 import { hasPermission, type Permission } from "@serialanime/shared";
 import { AdminSection } from "@/components/admin/AdminSection";
 import { AnnouncementManager } from "@/components/admin/AnnouncementManager";
 import { CatalogManager } from "@/components/admin/CatalogManager";
 import { FlagManager } from "@/components/admin/FlagManager";
+import { PopupManager } from "@/components/admin/PopupManager";
+import { SourceFinder } from "@/components/admin/SourceFinder";
 import { ReleasePublisher } from "@/components/admin/ReleasePublisher";
 import { EmptyState } from "@/components/ui/kit";
 import { getPermissionsForUser } from "@/lib/auth/rbac";
@@ -41,10 +43,27 @@ export default async function AdminContentPage() {
         </AdminSection>
       ) : null}
 
+      {can("catalog.edit") ? (
+        <AdminSection
+          icon={Search}
+          title="Kaynak bulucu"
+          description="Bölüm kaynaklarını önceden çöz: kullanıcı oynatıcıyı açtığında beklemez."
+        >
+          <SourceFinder />
+        </AdminSection>
+      ) : null}
+
       {can("flags.edit") ? (
         <>
           <AdminSection icon={Megaphone} title="Duyuru çubuğu" description="Site genelinde görünen tek satırlık duyuru.">
             <AnnouncementManager />
+          </AdminSection>
+          <AdminSection
+            icon={Sparkles}
+            title="Popup yönetimi"
+            description="Görselli, butonlu popup yayınla. Her kullanıcıya yalnızca bir kez gösterilir; görüldü bilgisi kalıcıdır."
+          >
+            <PopupManager />
           </AdminSection>
           <AdminSection icon={Flag} title="Özellik bayrakları" description="Bir modülü anında kapatmak için acil anahtarlar.">
             <FlagManager />
