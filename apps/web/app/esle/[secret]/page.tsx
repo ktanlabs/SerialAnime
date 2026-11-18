@@ -32,9 +32,11 @@ export default async function PairApprovePage({ params }: { params: Promise<{ se
         <div className="flex w-full max-w-md flex-col items-center gap-3 rounded-2xl border border-border bg-card px-6 py-10 text-center">
           <ShieldAlert className="size-7 text-amber-500" aria-hidden="true" />
           <h1 className="text-lg font-bold">Kod geçersiz</h1>
-          <p className="text-sm text-muted-foreground">Bu eşleştirmenin süresi dolmuş ya da kullanılmış. TV&apos;de yeni kod oluştur.</p>
-          <ButtonLink href="/tv/esle" variant="secondary" size="sm">
-            TV eşleştirmeye git
+          <p className="text-sm text-muted-foreground">
+            Bu eşleştirmenin süresi dolmuş ya da kullanılmış. TV uygulamasında yeni kod oluştur.
+          </p>
+          <ButtonLink href="/uygulama-indir" variant="secondary" size="sm">
+            TV uygulamasını indir
           </ButtonLink>
         </div>
       </main>
@@ -55,7 +57,10 @@ export default async function PairApprovePage({ params }: { params: Promise<{ se
           <ButtonLink href="/giris" size="sm">
             Giriş yap
           </ButtonLink>
-          <Link href="/" className="text-xs font-medium text-muted-foreground hover:text-foreground">
+          <Link
+            href="/"
+            className="text-xs font-medium text-muted-foreground hover:text-foreground"
+          >
             Ana sayfaya dön
           </Link>
         </div>

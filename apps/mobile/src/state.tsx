@@ -8,7 +8,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { ActivityIndicator, StyleSheet, Text, View, useColorScheme } from "react-native";
+import { ActivityIndicator, AppState, StyleSheet, Text, View, useColorScheme } from "react-native";
 import {
   ApiError,
   api,
@@ -211,6 +211,17 @@ function SessionProvider({ children }: { children: React.ReactNode }) {
     [refresh],
   );
 
+  /*
+   * Uygulama öne geldiğinde oturum tazelenir: TV'de eşleştirme onayı, başka bir cihazda
+   * verilen yaptırım ya da hesap dondurma bu cihaza hemen yansır. Ağ yoksa sessizce geçilir.
+   */
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") void refresh(true);
+    });
+    return () => subscription.remove();
+  }, [refresh]);
+
   const signOut = useCallback(async () => {
     await signOutRequest();
     setBootstrap(null);
@@ -234,7 +245,9 @@ function SessionProvider({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <SessionContext.Provider value={value as SessionContextValue}>{children}</SessionContext.Provider>
+    <SessionContext.Provider value={value as SessionContextValue}>
+      {children}
+    </SessionContext.Provider>
   );
 }
 

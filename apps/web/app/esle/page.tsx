@@ -1,0 +1,54 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Tv } from "lucide-react";
+import { PairCodeForm } from "@/components/auth/PairCodeForm";
+import { ButtonLink } from "@/components/ui/kit";
+import { getSessionUser } from "@/lib/auth/viewer";
+
+export const metadata: Metadata = {
+  title: "TV eşleştirme",
+  robots: { index: false, follow: false },
+};
+export const dynamic = "force-dynamic";
+
+/**
+ * TV eşleştirmenin kod ile yapılan yolu.
+ *
+ * QR okutulamadığında kullanıcı TV ekranındaki 6 haneli kodu buraya yazar. Sayfa oturum ister:
+ * aktarılacak şey kullanıcının kendi oturumudur.
+ */
+export default async function PairCodePage() {
+  const user = await getSessionUser();
+
+  if (!user) {
+    return (
+      <main className="grid min-h-dvh place-items-center px-4 py-8">
+        <div className="flex w-full max-w-md flex-col items-center gap-3 rounded-2xl border border-border bg-card px-6 py-10 text-center">
+          <span className="grid size-12 place-items-center rounded-xl bg-accent-soft text-primary">
+            <Tv className="size-6" aria-hidden="true" />
+          </span>
+          <h1 className="text-lg font-bold">TV&apos;yi hesabına bağla</h1>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Onaylamak için giriş yapmalısın. Giriş yaptıktan sonra bu sayfaya dönüp TV&apos;deki
+            kodu yaz.
+          </p>
+          <ButtonLink href="/giris" size="sm">
+            Giriş yap
+          </ButtonLink>
+          <Link
+            href="/"
+            className="text-xs font-medium text-muted-foreground hover:text-foreground"
+          >
+            Ana sayfaya dön
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="grid min-h-dvh place-items-center px-4 py-8">
+      <PairCodeForm username={user.username ?? user.name} />
+    </main>
+  );
+}

@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { errorMessage, signUpWithPassword } from "../src/api";
+import { errorMessage, getToken, signUpWithPassword } from "../src/api";
 import { usePalette, useSession, useToast } from "../src/state";
 import { radius, space } from "../src/theme";
 import { Button, Card, Field, Touch, Txt } from "../src/ui";
@@ -46,8 +46,17 @@ export default function SignUpScreen() {
         birthDate,
       });
       await refresh();
-      toast("Hesabın oluşturuldu. E-postanı doğrulamayı unutma.");
-      router.replace("/(tabs)");
+      /*
+       * E-posta doğrulaması zorunlu: oturum açılmadıysa kullanıcı doğrulama bekliyor demektir.
+       * Doğrudan ana sayfaya göndermek "giriş yapmamış ama içeride" bir durum yaratıyordu.
+       */
+      if (getToken()) {
+        toast("Hesabın hazır. Hoş geldin.");
+        router.replace("/(tabs)");
+      } else {
+        toast("Doğrulama e-postası gönderildi. Bağlantıya dokunduktan sonra giriş yap.");
+        router.replace("/giris");
+      }
     } catch (caught) {
       setError(errorMessage(caught));
     } finally {
@@ -78,7 +87,13 @@ export default function SignUpScreen() {
           </Txt>
         </View>
 
-        <Field label="Görünen ad" value={name} onChangeText={setName} placeholder="Eren" autoCapitalize="words" />
+        <Field
+          label="Görünen ad"
+          value={name}
+          onChangeText={setName}
+          placeholder="Eren"
+          autoCapitalize="words"
+        />
         <Field
           label="Kullanıcı adı"
           value={username}
@@ -122,7 +137,10 @@ export default function SignUpScreen() {
 
         <Touch onPress={() => router.replace("/giris")} scaleOnPress={false}>
           <Txt align="center" size={13.5} tone="muted">
-            Zaten hesabın var mı? <Txt size={13.5} weight="semibold" tone="primary">Giriş yap</Txt>
+            Zaten hesabın var mı?{" "}
+            <Txt size={13.5} weight="semibold" tone="primary">
+              Giriş yap
+            </Txt>
           </Txt>
         </Touch>
 

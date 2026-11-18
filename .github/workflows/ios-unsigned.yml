@@ -20,6 +20,10 @@ concurrency:
   group: ios-unsigned-${{ github.ref }}
   cancel-in-progress: true
 
+# Yayın adımı indirme dosyasını ve `release.ts` künyesini main'e işler.
+permissions:
+  contents: write
+
 jobs:
   build:
     name: Derle (imzasız)
@@ -126,3 +130,25 @@ jobs:
           path: apps/mobile/ios/SerialAnime-unsigned.ipa
           if-no-files-found: error
           retention-days: 30
+
+      # Yayın: yalnızca main'de. IPA imzasız olduğu için indirme sayfasında öyle etiketlenir.
+      - name: Siteye yayınla
+        if: github.ref == 'refs/heads/main'
+        working-directory: .
+        run: |
+          set -euo pipefail
+          node scripts/publish-release.mjs \
+            --platform ios \
+            --artifact apps/mobile/ios/SerialAnime-unsigned.ipa
+
+          git config user.name "serialanime-release-bot"
+          git config user.email "release-bot@users.noreply.github.com"
+          git add apps/web/public/downloads apps/web/lib/app/release.ts
+          if git diff --cached --quiet; then
+            echo "Yayınlanacak yeni dosya yok."
+            exit 0
+          fi
+          VERSION=$(node -p "require('./apps/mobile/app.json').expo.version")
+          BUILD=$(node -p "require('./apps/mobile/app.json').expo.ios.buildNumber")
+          git commit -m "SerialAnime ${VERSION} imzasız IPA yayınlandı (build ${BUILD})"
+          git push

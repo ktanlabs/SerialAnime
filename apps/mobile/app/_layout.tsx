@@ -8,6 +8,8 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ErrorBoundary } from "../src/error-boundary";
 import { AppProvider, useTheme } from "../src/state";
+import { IS_TV } from "../src/tv";
+import { TvRoot } from "../src/tv-app";
 import { UpdateGate } from "../src/update-gate";
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -40,6 +42,25 @@ export default function RootLayout() {
 
 function ThemedStack() {
   const { palette, themeName } = useTheme();
+
+  /*
+   * Android TV: telefon düzeni hiç kurulmaz.
+   *
+   * Aynı APK iki cihazda çalışır ama yüzeyler farklıdır. TV'de kumanda ile gezilen raflar,
+   * büyük tipografi ve ilk açılışta QR eşleştirme gerekir; sekmeli telefon kabuğu TV'de
+   * kullanılamaz. Bu yüzden TV algılandığında rota yığını yerine doğrudan TV kabuğu çizilir.
+   */
+  if (IS_TV) {
+    return (
+      <View style={{ flex: 1, backgroundColor: palette.background }}>
+        <StatusBar hidden />
+        <ErrorBoundary label="TV arayüzü açılamadı. Uygulamayı kapatıp yeniden aç.">
+          <TvRoot />
+        </ErrorBoundary>
+      </View>
+    );
+  }
+
   return (
     <View style={{ flex: 1, backgroundColor: palette.background }}>
       <StatusBar style={themeName === "light" ? "dark" : "light"} />
@@ -53,8 +74,14 @@ function ThemedStack() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="anime/[id]" />
         <Stack.Screen name="izle/[animeId]/[episode]" options={{ animation: "fade" }} />
-        <Stack.Screen name="giris" options={{ presentation: "modal", animation: "slide_from_bottom" }} />
-        <Stack.Screen name="kayit" options={{ presentation: "modal", animation: "slide_from_bottom" }} />
+        <Stack.Screen
+          name="giris"
+          options={{ presentation: "modal", animation: "slide_from_bottom" }}
+        />
+        <Stack.Screen
+          name="kayit"
+          options={{ presentation: "modal", animation: "slide_from_bottom" }}
+        />
         <Stack.Screen name="bildirimler" options={{ animation: "slide_from_right" }} />
         <Stack.Screen name="arama" options={{ animation: "fade" }} />
         <Stack.Screen name="hukuk/[slug]" options={{ animation: "slide_from_right" }} />

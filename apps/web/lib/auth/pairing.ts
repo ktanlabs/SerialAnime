@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
-import { and, eq, lt, schema, db } from "@serialanime/db";
+import { and, desc, eq, lt, schema, db } from "@serialanime/db";
 
 /**
  * TV ↔ telefon oturum eşleştirmesi.
@@ -32,7 +32,10 @@ function hashSecret(secret: string): string {
 
 /** Süresi dolmuş eşleştirmeleri temizler (her yeni istekte fırsatçı temizlik). */
 export async function purgeExpiredPairings(): Promise<void> {
-  await db.delete(schema.devicePairing).where(lt(schema.devicePairing.expiresAt, new Date())).catch(() => undefined);
+  await db
+    .delete(schema.devicePairing)
+    .where(lt(schema.devicePairing.expiresAt, new Date()))
+    .catch(() => undefined);
 }
 
 export async function startPairing(deviceLabel: string | null): Promise<StartedPairing> {
@@ -147,6 +150,48 @@ export async function takeApprovedPairing(secret: string): Promise<PairingCookie
   if (deleted.length === 0) return null;
 
   return { name: pairing.sessionCookieName, value: pairing.sessionCookieValue };
+}
+
+/**
+ * Kodla onay: QR okutamayan kullanıcı, TV'de gördüğü 6 haneli kodu sitede yazar.
+ * Kod tek başına yetmez — çağıran kullanıcı oturum sahibi olmalıdır (uç nokta kontrol eder).
+ */
+export async function approvePairingByCode(input: {
+  code: string;
+  userId: string;
+  cookie: PairingCookie;
+}): Promise<"ok" | "not_found" | "expired" | "already"> {
+  const code = input.code.replace(/\s+/g, "");
+  if (!/^\d{6}$/.test(code)) return "not_found";
+
+  const [pairing] = await db
+    .select({
+      id: schema.devicePairing.id,
+      status: schema.devicePairing.status,
+      expiresAt: schema.devicePairing.expiresAt,
+    })
+    .from(schema.devicePairing)
+    .where(and(eq(schema.devicePairing.userCode, code), eq(schema.devicePairing.status, "pending")))
+    .orderBy(desc(schema.devicePairing.createdAt))
+    .limit(1)
+    .catch(() => []);
+
+  if (!pairing) return "not_found";
+  if (pairing.expiresAt.getTime() <= Date.now()) return "expired";
+
+  const rows = await db
+    .update(schema.devicePairing)
+    .set({
+      status: "approved",
+      userId: input.userId,
+      sessionCookieName: input.cookie.name,
+      sessionCookieValue: input.cookie.value,
+      approvedAt: new Date(),
+    })
+    .where(and(eq(schema.devicePairing.id, pairing.id), eq(schema.devicePairing.status, "pending")))
+    .returning({ id: schema.devicePairing.id });
+
+  return rows.length > 0 ? "ok" : "already";
 }
 
 /** Sabit süreli karşılaştırma: kod denemelerinde zamanlama sızıntısı olmasın. */

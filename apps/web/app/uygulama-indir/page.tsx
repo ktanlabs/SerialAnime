@@ -1,10 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Download, Monitor, ShieldCheck, Smartphone, Tv, WifiOff } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Download,
+  Monitor,
+  ShieldCheck,
+  Smartphone,
+  Tv,
+  WifiOff,
+} from "lucide-react";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { InstallAppButton } from "@/components/pwa/InstallAppButton";
 import { ButtonLink, PageHeader, Panel } from "@/components/ui/kit";
-import { ANDROID_RELEASE, IOS_RELEASE, formatReleaseDate, formatReleaseSize } from "@/lib/app/release";
+import {
+  ANDROID_RELEASE,
+  IOS_RELEASE,
+  formatReleaseDate,
+  formatReleaseSize,
+} from "@/lib/app/release";
 import { SITE_NAME } from "@/lib/core/site";
 
 export const metadata: Metadata = {
@@ -37,7 +51,8 @@ const STEPS = [
     steps: [
       "Aynı APK dosyasını TV'ye indir (tarayıcı) ya da USB bellekten tak.",
       "Bir dosya yöneticisiyle APK'yı açıp kurulumu onayla.",
-      "Uygulama TV ana ekranında kendi afişiyle görünür; kumandayla gezilir.",
+      "Uygulama TV'de kendiliğinden büyük ekran modunda açılır: kumandayla gezilen raflar ve ilk ekranda QR eşleştirme.",
+      "QR'ı telefonunla okut ya da ekrandaki 6 haneli kodu gir; TV telefonundaki oturumla giriş yapar.",
     ],
   },
   {
@@ -91,7 +106,7 @@ const NATIVE_FEATURES = [
   "ExoPlayer ile native oynatma: sarma, hız, altyazı ve kaynak seçimi sitenin köprüsüyle aynı.",
   "Aynı hesap, aynı listeler, aynı kaldığın yer.",
   "Uygulama içi güncelleme: bu sayfada yeni sürüm yayınlandığında kurulu uygulama haber verir.",
-  "Tek APK telefonda ve Android TV'de çalışır; TV'de kumandayla gezilir.",
+  "Tek APK telefonda ve Android TV'de çalışır; TV'de kendiliğinden büyük ekran modu açılır, ilk ekranda QR ile eşleştirme yapılır.",
 ] as const;
 
 const BENEFITS = [
@@ -123,8 +138,8 @@ export default function DownloadAppPage() {
               Doğrudan telefona kur, mağaza beklemeden
             </h2>
             <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-              Native Android uygulaması: aynı hesap, aynı veri, daha akıcı bir oynatıcı. Dosyayı indir,
-              aç, kur. Android TV&apos;de aynı APK kumandayla çalışır.
+              Native Android uygulaması: aynı hesap, aynı veri, daha akıcı bir oynatıcı. Dosyayı
+              indir, aç, kur. Android TV&apos;de aynı APK kumandayla çalışır.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <ButtonLink href={APK.href} download icon={Download} size="md">
@@ -137,7 +152,10 @@ export default function DownloadAppPage() {
             <ul className="mt-3 flex flex-col gap-1.5">
               {NATIVE_FEATURES.map((feature) => (
                 <li key={feature} className="flex items-start gap-2 text-sm text-muted-foreground">
-                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
+                  <CheckCircle2
+                    className="mt-0.5 size-4 shrink-0 text-success"
+                    aria-hidden="true"
+                  />
                   <span className="leading-relaxed">{feature}</span>
                 </li>
               ))}
@@ -173,14 +191,19 @@ export default function DownloadAppPage() {
             <ul className="mt-3 flex flex-col gap-1.5">
               {IOS_NOTES.map((note) => (
                 <li key={note} className="flex items-start gap-2 text-sm text-muted-foreground">
-                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
+                  <CheckCircle2
+                    className="mt-0.5 size-4 shrink-0 text-success"
+                    aria-hidden="true"
+                  />
                   <span className="leading-relaxed">{note}</span>
                 </li>
               ))}
             </ul>
             <p className="mt-2.5 text-xs leading-relaxed text-muted-foreground">
               {IPA.size} · {IPA.updated} · paket {IPA.bundleId} · SHA-256:{" "}
-              <span className="break-all font-mono text-[0.68rem] text-foreground">{IPA.sha256}</span>
+              <span className="break-all font-mono text-[0.68rem] text-foreground">
+                {IPA.sha256}
+              </span>
             </p>
           </div>
         </div>
@@ -199,8 +222,8 @@ export default function DownloadAppPage() {
               Aynı hesap, tam ekran deneyim
             </h2>
             <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-              Sitenin tamamı kurulabilir bir uygulama olarak çalışır. Giriş yaptığın hesap, listelerin ve
-              kaldığın yer aynen devam eder.
+              Sitenin tamamı kurulabilir bir uygulama olarak çalışır. Giriş yaptığın hesap,
+              listelerin ve kaldığın yer aynen devam eder.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <InstallAppButton />
@@ -214,7 +237,10 @@ export default function DownloadAppPage() {
 
       <section aria-label="Neden uygulama" className="grid gap-2 sm:grid-cols-2">
         {BENEFITS.map((benefit) => (
-          <div key={benefit} className="flex items-start gap-2.5 rounded-xl bg-card p-3.5 ring-1 ring-foreground/10">
+          <div
+            key={benefit}
+            className="flex items-start gap-2.5 rounded-xl bg-card p-3.5 ring-1 ring-foreground/10"
+          >
             <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
             <p className="text-sm leading-relaxed">{benefit}</p>
           </div>
@@ -254,8 +280,8 @@ export default function DownloadAppPage() {
           </p>
           <p className="mt-1 break-all font-mono text-[0.68rem] text-foreground">{APK.sha256}</p>
           <p className="mt-1">
-            APK yan yükleme (sideload) için imzalanmıştır; mağaza dışı kurulumda Play Protect uyarısı
-            çıkabilir, “Yine de kur” ile devam edebilirsin.
+            APK yan yükleme (sideload) için imzalanmıştır; mağaza dışı kurulumda Play Protect
+            uyarısı çıkabilir, “Yine de kur” ile devam edebilirsin.
           </p>
         </div>
       </Panel>

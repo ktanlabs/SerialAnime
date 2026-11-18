@@ -80,7 +80,11 @@ export function AppHeader({
             accessibilityLabel="SerialAnime ana sayfa"
           >
             <View style={styles.brand}>
-              <Image source={require("../assets/logo.png")} style={styles.logo} contentFit="contain" />
+              <Image
+                source={require("../assets/logo.png")}
+                style={styles.logo}
+                contentFit="contain"
+              />
               <Txt weight="bold" size={16.5} style={{ letterSpacing: -0.4 }}>
                 SerialAnime
               </Txt>
@@ -112,7 +116,11 @@ export function AppHeader({
                 <Search size={19} color={palette.foreground} strokeWidth={1.9} />
               </View>
             </Touch>
-            <Touch onPress={() => router.push("/bildirimler")} accessibilityLabel="Bildirimler" hitSlop={6}>
+            <Touch
+              onPress={() => router.push("/bildirimler")}
+              accessibilityLabel="Bildirimler"
+              hitSlop={6}
+            >
               <View style={styles.iconButton}>
                 <Bell size={19} color={palette.foreground} strokeWidth={1.9} />
                 {unread > 0 ? (
@@ -144,12 +152,12 @@ export function AppHeader({
 
       {/* Mobil arama alanı: sitenin üst çubuğundaki arama düğmesinin geniş hâli. */}
       {!title && !back ? (
-        <Touch onPress={() => router.push("/arama")} accessibilityLabel="Anime, kullanıcı veya gönderi ara">
+        <Touch
+          onPress={() => router.push("/arama")}
+          accessibilityLabel="Anime, kullanıcı veya gönderi ara"
+        >
           <View
-            style={[
-              styles.search,
-              { borderColor: palette.border, backgroundColor: palette.card },
-            ]}
+            style={[styles.search, { borderColor: palette.border, backgroundColor: palette.card }]}
           >
             <Search size={15} color={palette.mutedForeground} />
             <Txt size={13} tone="muted" style={{ flex: 1 }}>
@@ -166,7 +174,10 @@ export function AppHeader({
   );
 }
 
-const MENU: { group: string; items: { label: string; hint: string; href: string; icon: typeof Compass }[] }[] = [
+const MENU: {
+  group: string;
+  items: { label: string; hint: string; href: string; icon: typeof Compass }[];
+}[] = [
   {
     group: "Keşfet",
     items: [
@@ -177,7 +188,7 @@ const MENU: { group: string; items: { label: string; hint: string; href: string;
       { label: "Yayın takvimi", hint: "Bu hafta ne çıkıyor", href: "/takvim", icon: CalendarDays },
       { label: "Wrapped", hint: "Aylık izleme özetin", href: "/wrapped", icon: Sparkles },
       { label: "Blog", hint: "Duyurular ve yazılar", href: "/blog", icon: Newspaper },
-      { label: "TV görünümü", hint: "Büyük ekran ve eşleştirme", href: "/tv", icon: Tv },
+      { label: "TV uygulaması", hint: "Büyük ekran, QR eşleştirme", href: "/tv", icon: Tv },
       { label: "Görevler", hint: "Günlük ve haftalık hedefler", href: "/gorevler", icon: Trophy },
       { label: "Market", hint: "Sakura ile kozmetikler", href: "/market", icon: Store },
       { label: "Davet et", hint: "Arkadaşını getir", href: "/davet", icon: Gift },
@@ -346,7 +357,12 @@ function MenuSheet({ visible, onClose }: { visible: boolean; onClose: () => void
                 </View>
               </Touch>
               <Touch onPress={() => go("/kayit")} style={{ flex: 1 }}>
-                <View style={[styles.menuCta, { borderColor: palette.primary, backgroundColor: palette.accent }]}>
+                <View
+                  style={[
+                    styles.menuCta,
+                    { borderColor: palette.primary, backgroundColor: palette.accent },
+                  ]}
+                >
                   <Txt size={13} weight="semibold" style={{ color: palette.accentForeground }}>
                     Hesap aç
                   </Txt>

@@ -1,0 +1,150 @@
+name: Android APK
+
+# Imzalı (yan yükleme) APK üretimi.
+#
+# Yerel makinede JDK 17 + Android SDK (platform 36, build-tools 36, NDK 27) gerekir; bu iş
+# aynı derlemeyi GitHub'ın Linux runner'ında yapar. Çıktı, `scripts/build-apk.sh` ile aynıdır:
+# debug.keystore ile imzalanmış, telefonda ve Android TV'de kurulabilen tek APK.
+#
+# Kullanım: Actions → "Android APK" → Run workflow. Artifact: SerialAnime-apk.
+# Yayınlamak için artifact'ı indirip `apps/web/public/downloads/` altına kopyala ve
+# `apps/web/lib/app/release.ts` künyesini (sürüm, boyut, sha256) güncelle.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "apps/mobile/**"
+      - ".github/workflows/android-apk.yml"
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+# Yayın adımı indirme dosyasını ve `release.ts` künyesini main'e işler.
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Derle (release)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: apps/mobile
+
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@v4
+
+      - name: JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Node kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - name: Android SDK paketleri
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
+
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" \
+            "platform-tools" \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
+            "ndk;27.1.12297006" > /tmp/sdkmanager.log 2>&1 || {
+              echo "sdkmanager başarısız:"; tail -n 60 /tmp/sdkmanager.log; exit 1;
+            }
+          echo "NDK: $SDK/ndk/27.1.12297006"
+          test -d "$SDK/ndk/27.1.12297006"
+
+      - name: Gradle önbelleği
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('apps/mobile/package-lock.json') }}
+          restore-keys: gradle-${{ runner.os }}-
+
+      - name: Bağımlılıkları kur
+        run: npm ci --legacy-peer-deps --no-audit --no-fund
+
+      - name: Native projeyi üret
+        run: npx expo prebuild --platform android --clean --no-install
+
+      - name: Release APK derle
+        run: |
+          set -o pipefail
+          (cd android && ./gradlew :app:assembleRelease --no-daemon --console=plain) 2>&1 | tee /tmp/gradle-build.log | tail -n 120
+
+      - name: APK'yı topla
+        run: |
+          set -euo pipefail
+          APK="$(find android/app/build/outputs/apk/release -name '*.apk' | head -1)"
+          if [ -z "$APK" ]; then
+            echo "APK üretilemedi"; tail -n 120 /tmp/gradle-build.log; exit 1
+          fi
+          mkdir -p dist
+          cp "$APK" dist/SerialAnime.apk
+          ls -lh dist/SerialAnime.apk
+          sha256sum dist/SerialAnime.apk | tee dist/SerialAnime.apk.sha256
+
+      - name: Derleme günlüğü
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build-log
+          path: /tmp/gradle-build.log
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Artifact yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: SerialAnime-apk
+          path: |
+            apps/mobile/dist/SerialAnime.apk
+            apps/mobile/dist/SerialAnime.apk.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+      # Yayın: yalnızca main'de çalışır. APK'yı public/downloads altına koyar ve
+      # release.ts künyesini gerçek boyut/SHA ile günceller; Vercel bu commit'le yayınlar.
+      - name: Siteye yayınla
+        if: github.ref == 'refs/heads/main'
+        working-directory: .
+        env:
+          NOTES: "Android TV modu: büyük ekran arayüzü ve QR ile telefon eşleştirme|Oynatıcı sıfırdan yeniden yazıldı: Android'de video, iOS'ta çökme giderildi|Eşleştirme artık 6 haneli kodla da yapılabiliyor|Giriş, doğrulama ve oturum akışı düzeltildi"
+        run: |
+          set -euo pipefail
+          node scripts/publish-release.mjs \
+            --platform android \
+            --artifact apps/mobile/dist/SerialAnime.apk \
+            --notes "$NOTES"
+
+          git config user.name "serialanime-release-bot"
+          git config user.email "release-bot@users.noreply.github.com"
+          git add apps/web/public/downloads apps/web/lib/app/release.ts
+          if git diff --cached --quiet; then
+            echo "Yayınlanacak yeni dosya yok."
+            exit 0
+          fi
+          VERSION=$(node -p "require('./apps/mobile/app.json').expo.version")
+          CODE=$(node -p "require('./apps/mobile/app.json').expo.android.versionCode")
+          git commit -m "SerialAnime ${VERSION} APK'sı yayınlandı (versionCode ${CODE})"
+          git push
