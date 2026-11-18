@@ -121,6 +121,15 @@ export function TvApp({ hero, rows }: { hero: TvHero | null; rows: TvRow[] }) {
         </div>
         <span className="ml-auto hidden text-sm font-semibold tabular-nums text-white/50 sm:block">{clock}</span>
         <Link
+          href="/tv/esle"
+          data-tv-focus
+          onFocus={() => setFocusPath("/tv/esle")}
+          className="press inline-flex h-10 items-center gap-1.5 rounded-lg bg-white/10 px-3 text-xs font-semibold text-white/80 outline-none hover:bg-white/15 hover:text-white focus-visible:ring-4 focus-visible:ring-primary/60"
+        >
+          <QrCode className="size-3.5" aria-hidden="true" />
+          Telefonla giriş
+        </Link>
+        <Link
           href="/"
           data-tv-focus
           onFocus={() => setFocusPath("/tv")}

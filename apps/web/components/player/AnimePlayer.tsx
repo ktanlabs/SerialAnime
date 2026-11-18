@@ -9,6 +9,9 @@ import {
   type ClientStream,
 } from "@/lib/player/stream-cache";
 import { requestQuestCheck } from "@/lib/core/quest-events";
+import { VideoEnhancer, type EnhanceMode } from "@/lib/player/enhancer";
+import { SubtitleOverlay } from "@/components/player/SubtitleOverlay";
+import { cn } from "@/lib/core/cn";
 import {
   Captions,
   Check,
@@ -26,6 +29,7 @@ import {
   RotateCw,
   Settings2,
   SkipForward,
+  Sparkles,
   TriangleAlert,
   Volume1,
   Volume2,
@@ -57,12 +61,15 @@ interface PlayerPrefs {
   seekStep: number;
   rate: number;
   autoSkipIntro: boolean;
+  /** Cihaz içi WebGL görüntü motoru: kapalı / keskinleştir / keskinleştir + 60 fps. */
+  enhance: EnhanceMode;
 }
 
 const PREFS_KEY = "serialanime.player.prefs";
 const SEEK_STEPS = [3, 5, 10, 15, 30];
 const RATES = [0.75, 1, 1.25, 1.5, 2];
-const DEFAULT_PREFS: PlayerPrefs = { seekStep: 5, rate: 1, autoSkipIntro: false };
+const DEFAULT_PREFS: PlayerPrefs = { seekStep: 5, rate: 1, autoSkipIntro: false, enhance: "off" };
+const ENHANCE_MODES: EnhanceMode[] = ["off", "sharp", "smooth"];
 
 interface IntroData {
   intro: { start: number; end: number } | null;
@@ -80,6 +87,9 @@ function readPrefs(): PlayerPrefs {
         : DEFAULT_PREFS.seekStep,
       rate: RATES.includes(Number(parsed.rate)) ? Number(parsed.rate) : DEFAULT_PREFS.rate,
       autoSkipIntro: parsed.autoSkipIntro === true,
+      enhance: ENHANCE_MODES.includes(parsed.enhance as EnhanceMode)
+        ? (parsed.enhance as EnhanceMode)
+        : DEFAULT_PREFS.enhance,
     };
   } catch {
     return DEFAULT_PREFS;
@@ -241,6 +251,8 @@ export function AnimePlayer({
 }: AnimePlayerProps) {
   const shellRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const enhancerRef = useRef<VideoEnhancer | null>(null);
 
   const [reloadKey, setReloadKey] = useState(0);
   const [phase, setPhase] = useState<Phase>("loading");
@@ -321,6 +333,26 @@ export function AnimePlayer({
   useEffect(() => {
     if (videoRef.current) videoRef.current.playbackRate = prefs.rate;
   }, [prefs.rate, sourceIndex, phase]);
+
+  /* ------------------------------------------------- cihaz içi görüntü motoru */
+
+  useEffect(() => {
+    if (prefs.enhance === "off") return;
+    const canvas = canvasRef.current;
+    const video = videoRef.current;
+    if (!canvas || !video) return;
+
+    const enhancer = new VideoEnhancer(canvas, video);
+    const ok = enhancer.setMode(prefs.enhance);
+    enhancerRef.current = enhancer;
+    // WebGL2 yoksa motor sessizce kapanır; video normal şekilde görünür.
+    if (!ok) writePrefs({ enhance: "off" });
+
+    return () => {
+      enhancer.dispose();
+      enhancerRef.current = null;
+    };
+  }, [prefs.enhance, phase, sourceIndex]);
 
   /* ------------------------------------------------------------- intro */
 
@@ -1108,7 +1140,10 @@ export function AnimePlayer({
         poster={posterUrl ?? undefined}
         playsInline
         preload="metadata"
-        className="size-full bg-black object-contain"
+        className={cn(
+          "size-full bg-black object-contain",
+          prefs.enhance !== "off" && "opacity-0",
+        )}
         onLoadedMetadata={handleLoadedMetadata}
         onTimeUpdate={handleTimeUpdate}
         onProgress={handleTimeUpdate}
@@ -1153,6 +1188,23 @@ export function AnimePlayer({
           />
         ))}
       </video>
+
+      {/* Cihaz içi WebGL görüntü motoru: kareler keskinleştirilerek ve harmanlanarak bu tuvale çizilir. */}
+      {prefs.enhance !== "off" ? (
+        <canvas
+          ref={canvasRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[1] size-full"
+        />
+      ) : null}
+
+      {/* Tuval videoyu kapladığı için tarayıcının altyazı katmanı görünmez: altyazıyı sayfaya bas. */}
+      {prefs.enhance !== "off" ? (
+        <SubtitleOverlay
+          url={activeSubtitle >= 0 && activeSubtitle < subtitles.length ? (subtitles[activeSubtitle]?.url ?? null) : null}
+          currentTime={currentTime}
+        />
+      ) : null}
 
       {/* Basılı tutma: geçici hız göstergesi */}
       {holdRate ? (
@@ -1482,6 +1534,31 @@ export function AnimePlayer({
             ) : null}
           </button>
 
+          <p className="px-1 pb-1 pt-2 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">
+            Görüntü motoru (cihaz içi)
+          </p>
+          <div className="mb-1 flex flex-wrap gap-1 px-1">
+            {ENHANCE_MODES.map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => updatePrefs({ enhance: mode })}
+                aria-pressed={prefs.enhance === mode}
+                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                  prefs.enhance === mode
+                    ? "bg-white text-black"
+                    : "bg-white/10 text-white/80 hover:bg-white/20"
+                }`}
+              >
+                {mode === "off" ? "Kapalı" : mode === "sharp" ? "Keskinleştir" : "Keskin + 60 fps"}
+              </button>
+            ))}
+          </div>
+          <p className="px-1 pb-2 text-[0.68rem] leading-relaxed text-white/45">
+            Görüntü cihazın GPU&apos;sunda keskinleştirilir; akıcı mod ekranı 60 Hz&apos;de harmanlayarak titremeyi azaltır.
+            Cihaz zorlanırsa kapat.
+          </p>
+
           {/* Dar ekranda kaynak ve kalite seçimi burada; geniş ekranda kontrol çubuğunda ayrı düğmeler var. */}
           <p className="px-1 pb-1 pt-2 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">
             Kaynak
@@ -1688,6 +1765,16 @@ export function AnimePlayer({
                 {provider}
               </span>
             ) : null}
+
+            <button
+              type="button"
+              onClick={() => updatePrefs({ enhance: prefs.enhance === "off" ? "sharp" : "off" })}
+              aria-label={`Görüntü iyileştirme: ${prefs.enhance === "off" ? "kapalı" : "açık"}`}
+              aria-pressed={prefs.enhance !== "off"}
+              className={cn(BTN, prefs.enhance !== "off" && "text-primary")}
+            >
+              <Sparkles className="size-4.5" aria-hidden="true" />
+            </button>
 
             <button
               type="button"

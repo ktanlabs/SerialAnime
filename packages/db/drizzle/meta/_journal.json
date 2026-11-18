@@ -99,6 +99,13 @@
       "when": 1794985758614,
       "tag": "0013_episode_media",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1794990075155,
+      "tag": "0014_device_pairing",
+      "breakpoints": true
     }
   ]
 }
