@@ -217,7 +217,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   if ((lockedScope || maintenance.active) && !authRoute) {
     return (
-      <main className="grid min-h-dvh place-items-center bg-bg px-4">
+      <main className="grid min-h-dvh place-items-center bg-[linear-gradient(180deg,#eaf6ff_0%,#f7fbff_60%,#ffffff_100%)] px-4 py-8 dark:bg-bg dark:bg-none">
         <MaintenanceScreen
           title={lockedScope?.title}
           message={lockedScope?.description ?? maintenance.message}

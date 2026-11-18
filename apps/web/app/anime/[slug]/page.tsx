@@ -27,6 +27,7 @@ import { LocalTime } from "@/components/calendar/LocalTime";
 import { Section } from "@/components/ui/kit";
 import { findAnimeByAnilistId } from "@/lib/catalog/catalog";
 import { getCommunityStats, getLibraryEntry } from "@/lib/library/library";
+import { getEpisodeMediaQuick } from "@/lib/tmdb/episode-media";
 import { SITE_NAME } from "@/lib/core/site";
 import { getSessionUser } from "@/lib/auth/viewer";
 
@@ -106,7 +107,7 @@ export default async function AnimePage({ params }: PageProps) {
   if (anime.slug !== slug) permanentRedirect(`/anime/${anime.slug}`);
 
   // Etkileşim verisi alınamazsa sayfa yine açılır (boş/varsayılan değerlerle).
-  const [entry, community, lastWatched, progressRows, airings] = await Promise.all([
+  const [entry, community, lastWatched, progressRows, airings, episodeMediaResult] = await Promise.all([
     sessionUser ? getLibraryEntry(sessionUser.id, anime.id).catch(() => null) : Promise.resolve(null),
     getCommunityStats(anime.id).catch(() => ({ ratingAverage: null, ratingCount: 0, likeCount: 0, saveCount: 0 })),
     sessionUser
@@ -143,7 +144,19 @@ export default async function AnimePage({ params }: PageProps) {
       .where(eq(schema.airingSchedule.animeId, anime.id))
       .orderBy(schema.airingSchedule.episode)
       .catch(() => []),
+    // Bölüm kartları için kendine özgü kapak + Türkçe bölüm adı (TMDB, önbelleğe alınır).
+    getEpisodeMediaQuick({
+      id: anime.id,
+      displayTitle: anime.displayTitle,
+      titleEnglish: anime.titleEnglish,
+      titleRomaji: anime.titleRomaji,
+      titleNative: anime.titleNative,
+      seasonYear: anime.seasonYear,
+      episodes: anime.episodes,
+    }).catch(() => null),
   ]);
+
+  const episodeMedia = episodeMediaResult?.entries ?? {}
 
   const completedEpisodes = progressRows.filter((row) => row.completed).map((row) => row.episodeNumber);
   const progressByEpisode: Record<number, { percent: number; completed: boolean }> = {};
@@ -397,6 +410,7 @@ export default async function AnimePage({ params }: PageProps) {
                 posterColor={anime.coverColor}
                 progress={progressByEpisode}
                 airDates={airDatesByEpisode}
+                episodeMedia={episodeMedia}
               />
 
               {cleanSynopsis ? (

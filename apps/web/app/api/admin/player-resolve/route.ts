@@ -13,6 +13,7 @@ const MAX_EPISODE = 5000;
  * tetikler ve her bölümün önbellek durumunu döndürür. `dispatch: false` ile yalnızca rapor verir.
  *
  * Gövde: `{ animeId: number, from: number, to: number, dispatch?: boolean }`
+ * Tek istekte en fazla `MAX_SCAN_EPISODES` (50) bölüm.
  */
 export async function POST(request: Request) {
   const check = await requirePermission(request, "catalog.edit");
@@ -21,9 +22,9 @@ export async function POST(request: Request) {
   const body = await readJsonObject(request);
   if (!body) return jsonError("invalid_body", 400);
 
-  const animeId = typeof body.animeId === "number" ? body.animeId : Number.NaN;
-  const from = typeof body.from === "number" ? body.from : Number.NaN;
-  const to = typeof body.to === "number" ? body.to : Number.NaN;
+  const animeId = typeof body.animeId === "number" ? body.animeId : Number(body.animeId);
+  const from = typeof body.from === "number" ? body.from : Number(body.from);
+  const to = typeof body.to === "number" ? body.to : Number(body.to);
   const dispatch = body.dispatch !== false;
 
   if (!Number.isInteger(animeId) || animeId <= 0) return jsonError("invalid_anime", 400);
@@ -40,7 +41,7 @@ export async function POST(request: Request) {
       action: "player.source_scan",
       targetType: "anime",
       targetId: String(animeId),
-      metadata: { from, to, pending: result.statuses.filter((status) => status.state === "pending").length },
+      metadata: { from, to, pending: result.summary.pending, ready: result.summary.ready },
     }).catch(() => undefined);
   }
 

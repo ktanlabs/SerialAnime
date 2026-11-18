@@ -27,6 +27,8 @@ interface EpisodeGridProps {
   progress?: Record<number, EpisodeProgress>;
   /** Bölüm numarası → yayın tarihi (ISO). */
   airDates?: Record<number, string>;
+  /** Bölüm numarası → kendine özgü kapak ve TMDB'den Türkçe bölüm adı/özeti. */
+  episodeMedia?: Record<number, { stillUrl?: string | null; title?: string | null; overview?: string | null }>;
 }
 
 function formatAirDate(iso: string): string | null {
@@ -53,6 +55,7 @@ export function EpisodeGrid({
   posterColor = null,
   progress = {},
   airDates = {},
+  episodeMedia = {},
 }: EpisodeGridProps) {
   const groups = useMemo(() => groupEpisodesBySeason(episodes), [episodes]);
   const watched = useMemo(() => new Set(watchedEpisodes), [watchedEpisodes]);
@@ -166,12 +169,17 @@ export function EpisodeGrid({
               const completed = state?.completed ?? watched.has(episode);
               const percent = completed ? 100 : Math.min(99, Math.max(0, Math.round(state?.percent ?? 0)));
               const airDate = airDates[episode] ? formatAirDate(airDates[episode]) : null;
+              const media = episodeMedia[episode];
+              const stillUrl = media?.stillUrl ?? null;
+              const mediaTitle = media?.title?.trim() || null;
+              const mediaOverview = media?.overview?.replace(/\s+/g, " ").trim() || null;
 
               return (
                 <li key={episode}>
                   <Link
                     href={`/anime/${slug}/bolum/${episode}`}
-                    aria-label={`${episode}. bölümü izle${isCurrent ? " (kaldığın bölüm)" : completed ? " (izlendi)" : ""}`}
+                    aria-label={`${episode}. bölüm${mediaTitle ? `: ${mediaTitle}` : ""} izle${isCurrent ? " (kaldığın bölüm)" : completed ? " (izlendi)" : ""}`}
+                    title={mediaOverview ?? undefined}
                     aria-current={isCurrent ? "true" : undefined}
                     className={cn(
                       "press group flex items-center gap-3 rounded-xl border p-2 transition-colors",
@@ -182,11 +190,11 @@ export function EpisodeGrid({
                   >
                     <span
                       className="relative block h-[3.6rem] w-[6.4rem] shrink-0 overflow-hidden rounded-lg bg-muted ring-1 ring-foreground/5 sm:h-16 sm:w-28"
-                      style={posterColor ? { backgroundColor: posterColor } : undefined}
+                      style={posterColor && !stillUrl ? { backgroundColor: posterColor } : undefined}
                     >
-                      {posterUrl ? (
+                      {(stillUrl ?? posterUrl) ? (
                         <Image
-                          src={posterUrl}
+                          src={(stillUrl ?? posterUrl) as string}
                           alt=""
                           fill
                           unoptimized
@@ -214,7 +222,10 @@ export function EpisodeGrid({
 
                     <span className="flex min-w-0 flex-1 flex-col gap-1">
                       <span className="flex items-center gap-2">
-                        <span className="truncate text-sm font-semibold tabular-nums">{episode}. Bölüm</span>
+                        <span className="truncate text-sm font-semibold tabular-nums">
+                          {episode}. Bölüm
+                          {mediaTitle ? <span className="ml-1.5 font-medium text-foreground/80">· {mediaTitle}</span> : null}
+                        </span>
                         {isCurrent ? (
                           <span className="shrink-0 rounded-full bg-primary/15 px-2 py-0.5 text-[0.62rem] font-bold uppercase tracking-wide text-primary">
                             Kaldığın yer
@@ -229,11 +240,15 @@ export function EpisodeGrid({
                       <span className="truncate text-[0.72rem] text-muted-foreground">
                         {isCurrent && percent > 0 && !completed
                           ? `%${percent} izlendi · kaldığın yerden devam et`
-                          : airDate
+                          : mediaTitle && airDate
                             ? `Yayın: ${airDate}`
-                            : completed
-                              ? "Bu bölümü bitirdin"
-                              : "Henüz izlenmedi"}
+                            : mediaOverview
+                              ? mediaOverview
+                              : airDate
+                                ? `Yayın: ${airDate}`
+                                : completed
+                                  ? "Bu bölümü bitirdin"
+                                  : "Henüz izlenmedi"}
                       </span>
 
                       {percent > 0 && !completed ? (

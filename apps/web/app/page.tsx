@@ -171,16 +171,38 @@ function HeroSkeleton() {
 type SectionAccent = "primary" | "sakura" | "mikan";
 
 /**
- * Bölüm rengi: her blok ince bir renk şeridi ve numarayla ayrılır. Amaç bölümleri
- * bir bakışta ayırt etmek; süs değil, hiyerarşi. Şeritler saç teli kalınlığında.
+ * Bölüm rengi: her blok kendi renk ailesiyle ayrı bir kart olarak durur.
+ * Amaç bölümleri bir bakışta ayırt etmek; süs değil, hiyerarşi. Renk yalnızca başlık
+ * bandı ve numara rozetinde yoğun, gövdede kart rengine döner — içerik okunabilir kalır.
  */
-const SECTION_ACCENTS: Record<SectionAccent, { border: string; bar: string; index: string; dot: string }> = {
-  primary: { border: "border-primary/25", bar: "bg-primary/60", index: "text-primary", dot: "bg-primary" },
-  sakura: { border: "border-sakura/25", bar: "bg-sakura/60", index: "text-sakura", dot: "bg-sakura" },
-  mikan: { border: "border-mikan/30", bar: "bg-mikan/70", index: "text-mikan", dot: "bg-mikan" },
+const SECTION_ACCENTS: Record<SectionAccent, { tone: string; glow: string; ring: string; chip: string }> = {
+  primary: {
+    tone: "var(--primary)",
+    glow: "color-mix(in oklab, var(--primary) 14%, var(--card))",
+    ring: "color-mix(in oklab, var(--primary) 34%, var(--border))",
+    chip: "color-mix(in oklab, var(--primary) 12%, var(--card))",
+  },
+  sakura: {
+    tone: "var(--sakura)",
+    glow: "color-mix(in oklab, var(--sakura) 13%, var(--card))",
+    ring: "color-mix(in oklab, var(--sakura) 30%, var(--border))",
+    chip: "color-mix(in oklab, var(--sakura) 12%, var(--card))",
+  },
+  mikan: {
+    tone: "var(--mikan)",
+    glow: "color-mix(in oklab, var(--mikan) 15%, var(--card))",
+    ring: "color-mix(in oklab, var(--mikan) 34%, var(--border))",
+    chip: "color-mix(in oklab, var(--mikan) 13%, var(--card))",
+  },
 };
 
-/** Numaralı bölüm başlığı: blokların nerede başladığı bir bakışta belli olur. */
+/**
+ * Numaralı bölüm kartı.
+ *
+ * Önceden bölümler yalnızca ince bir çizgiyle ayrılıyordu; kaydırırken nerede yeni bir
+ * bölümün başladığı kayboluyordu. Artık her bölüm kendi renkli başlık bandı, dolgulu
+ * gövdesi ve yuvarlatılmış çerçevesiyle ayrı bir yüzey.
+ */
 function SectionBlock({
   index,
   title,
@@ -198,24 +220,36 @@ function SectionBlock({
   return (
     <section
       aria-label={title}
-      className={cn("relative flex flex-col gap-3 border-t pt-5 sm:gap-4 sm:pt-6", tone.border)}
+      className="relative overflow-hidden rounded-2xl border"
+      style={{ background: `linear-gradient(180deg, ${tone.glow} 0%, var(--card) 62%)`, borderColor: tone.ring }}
     >
-      <span aria-hidden="true" className={cn("absolute -top-px left-0 h-px w-16", tone.bar)} />
-      <header className="flex items-baseline justify-between gap-3">
-        <div className="flex min-w-0 items-baseline gap-2.5">
-          <span className={cn("inline-flex items-center gap-1.5 text-[0.7rem] font-semibold tabular-nums", tone.index)}>
-            <span aria-hidden="true" className={cn("size-1.5 rounded-full", tone.dot)} />
-            {index}
-          </span>
-          <h2 className="truncate text-[1.05rem] font-semibold tracking-[-0.02em] sm:text-lg">
-            {title}
-          </h2>
-        </div>
+      {/* Üst kenarda bölüm renginde ince şerit: kaydırırken blok sınırı hemen görünür. */}
+      <span
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-[3px]"
+        style={{ background: `linear-gradient(90deg, ${tone.tone}, transparent 85%)` }}
+      />
+
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 pb-2.5 pt-3.5 sm:px-4 sm:pb-3 sm:pt-4">
+        <span
+          className="inline-flex h-7 min-w-7 items-center justify-center rounded-lg px-1.5 text-[0.72rem] font-extrabold tabular-nums text-white shadow-sm"
+          style={{ backgroundColor: tone.tone }}
+          aria-hidden="true"
+        >
+          {index}
+        </span>
+        <h2 className="min-w-0 flex-1 truncate text-[1.1rem] font-bold tracking-[-0.025em] sm:text-xl">{title}</h2>
         {hint ? (
-          <p className="hidden shrink-0 text-xs text-muted-foreground sm:block">{hint}</p>
+          <p
+            className="hidden shrink-0 rounded-full px-2.5 py-1 text-[0.68rem] font-semibold text-muted-foreground sm:block"
+            style={{ backgroundColor: tone.chip }}
+          >
+            {hint}
+          </p>
         ) : null}
       </header>
-      {children}
+
+      <div className="px-3 pb-3.5 sm:px-4 sm:pb-4">{children}</div>
     </section>
   );
 }

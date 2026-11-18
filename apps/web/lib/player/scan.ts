@@ -16,12 +16,25 @@ export interface EpisodeScanStatus {
   expiresAt: string | null;
 }
 
+export interface ScanSummary {
+  total: number;
+  ready: number;
+  pending: number;
+  empty: number;
+  unconfigured: number;
+  error: number;
+}
+
 export interface AnimeScanResult {
   animeId: number;
   title: string;
+  coverUrl: string | null;
+  /** Katalogdaki toplam bölüm sayısı (bilinmiyorsa null). */
+  episodeCount: number | null;
   /** false ise PLAYER_GITHUB_TOKEN yok: tarama başlatılamaz, yalnızca önbellek okunur. */
   canDispatch: boolean;
   statuses: EpisodeScanStatus[];
+  summary: ScanSummary;
 }
 
 export interface ScanInput {
@@ -32,8 +45,14 @@ export interface ScanInput {
   dispatch: boolean;
 }
 
-/** Tek istekte taranacak en fazla bölüm: her biri ayrı bir çözümleme işi başlatabilir. */
-export const MAX_SCAN_EPISODES = 10;
+/**
+ * Tek istekte taranacak en fazla bölüm. Her bölüm ayrı bir çözümleme işi başlatabildiği için
+ * sınır var; 50, tipik bir sezonu (ya da iki couru) tek seferde taramaya yeter.
+ */
+export const MAX_SCAN_EPISODES = 50;
+
+/** Eşzamanlı GitHub tetikleme sayısı: 50 bölüm sırayla dakikalar sürerdi. */
+const SCAN_CONCURRENCY = 5;
 
 async function scanEpisode(anime: { id: number; titles: string[] }, episode: number, dispatch: boolean): Promise<EpisodeScanStatus> {
   const cached = await readCachedStream(anime.id, episode).catch(() => null);
@@ -72,6 +91,27 @@ async function scanEpisode(anime: { id: number; titles: string[] }, episode: num
   };
 }
 
+/** Sıralı çalıştırma yerine sınırlı eşzamanlılık: sonuç sırası korunur. */
+async function mapWithConcurrency<T, R>(items: T[], limit: number, run: (item: T) => Promise<R>): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let cursor = 0;
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (cursor < items.length) {
+      const index = cursor;
+      cursor += 1;
+      results[index] = await run(items[index] as T);
+    }
+  });
+  await Promise.all(workers);
+  return results;
+}
+
+function summarize(statuses: EpisodeScanStatus[]): ScanSummary {
+  const summary: ScanSummary = { total: statuses.length, ready: 0, pending: 0, empty: 0, unconfigured: 0, error: 0 };
+  for (const status of statuses) summary[status.state] += 1;
+  return summary;
+}
+
 /**
  * Yönetici için toplu kaynak taraması: oynatıcının kullandığı çözümleyiciyi (GitHub Actions +
  * `player_stream_cache`) bölüm aralığı için tetikler ve her bölümün son durumunu döndürür.
@@ -85,6 +125,8 @@ export async function scanAnimeSources(input: ScanInput): Promise<AnimeScanResul
       titleEnglish: schema.anime.titleEnglish,
       titleRomaji: schema.anime.titleRomaji,
       titleNative: schema.anime.titleNative,
+      coverUrl: schema.anime.coverUrl,
+      episodes: schema.anime.episodes,
     })
     .from(schema.anime)
     .where(eq(schema.anime.id, input.animeId))
@@ -95,15 +137,20 @@ export async function scanAnimeSources(input: ScanInput): Promise<AnimeScanResul
     (title): title is string => typeof title === "string" && title.trim() !== "",
   );
 
-  const statuses: EpisodeScanStatus[] = [];
-  for (let episode = input.from; episode <= input.to; episode += 1) {
-    statuses.push(await scanEpisode({ id: anime.id, titles }, episode, input.dispatch));
-  }
+  const episodeNumbers: number[] = [];
+  for (let episode = input.from; episode <= input.to; episode += 1) episodeNumbers.push(episode);
+
+  const statuses = await mapWithConcurrency(episodeNumbers, SCAN_CONCURRENCY, (episode) =>
+    scanEpisode({ id: anime.id, titles }, episode, input.dispatch),
+  );
 
   return {
     animeId: anime.id,
     title: anime.displayTitle,
+    coverUrl: anime.coverUrl,
+    episodeCount: anime.episodes,
     canDispatch: bridgeConfigured(),
     statuses,
+    summary: summarize(statuses),
   };
 }

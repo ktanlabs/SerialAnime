@@ -46,6 +46,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const items: AdminNavItem[] = ([
     
     { href: "/moderasyon", label: "Genel bakış", icon: "overview" },
+    can("catalog.edit") ? { href: "/moderasyon/kaynaklar", label: "Kaynak bulucu", icon: "sources" } : null,
     can("reports.review") || can("dmca.review") || can("bugs.review")
       ? { href: "/moderasyon/raporlar", label: "Raporlar", icon: "reports", badge: moderationBadge }
       : null,

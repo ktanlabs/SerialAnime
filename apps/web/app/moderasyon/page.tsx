@@ -108,8 +108,11 @@ export default async function AdminOverviewPage() {
             can("users.warn") || can("users.mute") || can("users.ban") || can("roles.manage")
               ? { href: "/moderasyon/kullanicilar", label: "Kullanıcılar & roller", text: "Yaptırımlar, susturma ve rol atamaları" }
               : null,
+            can("catalog.edit")
+              ? { href: "/moderasyon/kaynaklar", label: "Kaynak bulucu", text: "Anime ara, bölüm aralığını tara, eksik kaynakları gör" }
+              : null,
             can("catalog.edit") || can("flags.edit") || can("blog.publish") || can("releases.publish")
-              ? { href: "/moderasyon/icerik", label: "İçerik & katalog", text: "Katalog doldurma, duyurular, bayraklar, sürümler" }
+              ? { href: "/moderasyon/icerik", label: "İçerik & katalog", text: "Katalog doldurma, popup, bayraklar, sürümler" }
               : null,
             { href: "/moderasyon/kayitlar", label: "Denetim günlüğü", text: "Son yönetim işlemlerinin kaydı" },
           ]

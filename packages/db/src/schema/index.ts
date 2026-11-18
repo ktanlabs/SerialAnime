@@ -2,6 +2,7 @@ export * from "./auth";
 export * from "./catalog";
 export * from "./comments";
 export * from "./content";
+export * from "./episode-media";
 export * from "./gamification";
 export * from "./integrations";
 export * from "./legal";

@@ -1,13 +1,11 @@
 import Link from "next/link";
-import { ArrowUpRight, Database, Flag, Languages, Megaphone, Newspaper, Radar, Rocket, Sparkles } from "lucide-react";
+import { ArrowUpRight, Database, Flag, Languages, Newspaper, Rocket, Sparkles } from "lucide-react";
 import { hasPermission, type Permission } from "@serialanime/shared";
 import { AdminSection } from "@/components/admin/AdminSection";
-import { AnnouncementManager } from "@/components/admin/AnnouncementManager";
 import { PopupManager } from "@/components/admin/PopupManager";
 import { CatalogManager } from "@/components/admin/CatalogManager";
 import { FlagManager } from "@/components/admin/FlagManager";
 import { ReleasePublisher } from "@/components/admin/ReleasePublisher";
-import { SourceFinder } from "@/components/admin/SourceFinder";
 import { SynopsisTranslator } from "@/components/admin/SynopsisTranslator";
 import { EmptyState } from "@/components/ui/kit";
 import { getPermissionsForUser } from "@/lib/auth/rbac";
@@ -16,7 +14,7 @@ import { getLatestRelease } from "@/lib/system/releases";
 
 export const dynamic = "force-dynamic";
 
-/** İçerik & katalog: katalog doldurma, duyurular, bayraklar, blog ve sürüm yayını. */
+/** İçerik & katalog: katalog doldurma, popup, bayraklar, blog ve sürüm yayını. */
 export default async function AdminContentPage() {
   const user = await getSessionUser();
   const permissions = user ? await getPermissionsForUser(user.id) : new Set<Permission>();
@@ -46,16 +44,6 @@ export default async function AdminContentPage() {
 
       {can("catalog.edit") ? (
         <AdminSection
-          icon={Radar}
-          title="Kaynak bulucu"
-          description="Oynatıcının çözümleyicisini bölüm aralığı için tetikle ve önbellek durumunu gör."
-        >
-          <SourceFinder />
-        </AdminSection>
-      ) : null}
-
-      {can("catalog.edit") ? (
-        <AdminSection
           icon={Languages}
           title="Türkçe özet"
           description="AniList'in İngilizce özetini Türkçeye çevir; detay sayfasında bu metin gösterilir."
@@ -66,9 +54,6 @@ export default async function AdminContentPage() {
 
       {can("flags.edit") ? (
         <>
-          <AdminSection icon={Megaphone} title="Duyuru çubuğu" description="Site genelinde görünen tek satırlık duyuru.">
-            <AnnouncementManager />
-          </AdminSection>
           <AdminSection
             icon={Sparkles}
             title="Popup yönetimi"
