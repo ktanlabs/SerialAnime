@@ -26,3 +26,6 @@ apps/mobile/dist/
 apps/mobile/.expo/
 apps/mobile/expo-env.d.ts
 apps/mobile/ios/
+
+# yerel kurulum günlükleri
+.toolchain-*.log

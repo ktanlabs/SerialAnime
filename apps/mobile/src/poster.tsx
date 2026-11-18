@@ -107,6 +107,7 @@ export function PosterRail({
   items,
   actionLabel,
   onAction,
+  bare,
 }: {
   index?: string;
   title: string;
@@ -114,6 +115,8 @@ export function PosterRail({
   items: AnimeCard[];
   actionLabel?: string;
   onAction?: () => void;
+  /** `SectionBlock` içinde kullanılırken başlık tekrar edilmez. */
+  bare?: boolean;
 }) {
   const router = useRouter();
   const { railCardWidth } = useLayout();
@@ -124,11 +127,13 @@ export function PosterRail({
 
   return (
     <View style={{ gap: space.md }}>
-      <SectionHeader index={index} title={title} hint={hint} actionLabel={actionLabel} onAction={onAction} />
+      {bare ? null : (
+        <SectionHeader index={index} title={title} hint={hint} actionLabel={actionLabel} onAction={onAction} />
+      )}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: space.md, paddingRight: space.lg }}
+        contentContainerStyle={{ gap: space.md, paddingRight: bare ? 0 : space.lg }}
       >
         {items.map((item, position) => (
           <View

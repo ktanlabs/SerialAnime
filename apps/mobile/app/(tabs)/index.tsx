@@ -6,17 +6,17 @@ import { fmtRelative } from "../../src/format";
 import { AppHeader } from "../../src/header";
 import { Page } from "../../src/page";
 import { ContinueCard, HeroBanner, PosterRail, PosterGridSkeleton } from "../../src/poster";
-import { useSession } from "../../src/state";
-import { useRemote } from "../../src/state";
-import { usePalette } from "../../src/state";
-import { font, radius, space } from "../../src/theme";
-import { useLayout } from "../../src/tv";
+import { SectionBlock, type SectionAccent } from "../../src/section";
+import { usePalette, useRemote, useSession } from "../../src/state";
+import { radius, space } from "../../src/theme";
 import type { HomeResponse, StreakResponse } from "../../src/types";
 import { Avatar, Button, Card, SectionHeader, Skeleton, Touch, Txt } from "../../src/ui";
 
 /**
- * Ana sayfa — sitenin akışıyla aynı sıra: vitrin → hızlı erişim → kaldığın yer →
- * "Senin için" → sezon → trend → yeni → topluluk → türler.
+ * Ana sayfa — sitenin akışıyla birebir aynı sıra ve hiyerarşi:
+ * vitrin → hızlı erişim → kaldığın yer → "Senin için" → sezon → trend → yeni →
+ * topluluk → türler. Her bölüm, sitedeki gibi kendi renkli başlık bandını taşıyan
+ * numaralı bir `SectionBlock` içinde.
  */
 export default function HomeScreen() {
   const router = useRouter();
@@ -39,13 +39,14 @@ export default function HomeScreen() {
   }, [reload]);
 
   const spotlight = data?.spotlights?.[0] ?? null;
+  const rails = data?.rails ?? [];
+  // Sitedeki renk sırası: Senin için (sakura) → Bu sezon (mikan) → Trend (primary) → …
+  const accents: SectionAccent[] = ["sakura", "mikan", "primary", "sakura", "mikan"];
+  let index = 0;
+  const nextIndex = () => String((index += 1)).padStart(2, "0");
 
   return (
-    <Page
-      header={<AppHeader />}
-      refreshing={refreshing}
-      onRefresh={onRefresh}
-    >
+    <Page header={<AppHeader />} refreshing={refreshing} onRefresh={onRefresh}>
       {data?.greeting ? (
         <Txt tone="muted" size={13}>
           {data.greeting}
@@ -73,7 +74,7 @@ export default function HomeScreen() {
 
       {data?.continueWatching?.length ? (
         <View style={{ gap: space.md }}>
-          <SectionHeader index="01" title="Kaldığın yer" hint="Devam etmek için dokun" />
+          <SectionHeader index={nextIndex()} title="Kaldığın yer" hint="Devam etmek için dokun" />
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -89,25 +90,33 @@ export default function HomeScreen() {
       {loading && !data ? (
         <PosterGridSkeleton count={3} />
       ) : (
-        (data?.rails ?? []).map((rail, index) => (
-          <PosterRail
+        rails.map((rail, position) => (
+          <SectionBlock
             key={rail.id}
-            index={String(index + (data?.continueWatching?.length ? 2 : 1)).padStart(2, "0")}
+            index={nextIndex()}
             title={rail.title}
             hint={rail.hint}
-            items={rail.items}
+            accent={accents[position % accents.length]}
             actionLabel="Tümü"
             onAction={() => router.push("/(tabs)/kesfet")}
-          />
+          >
+            <PosterRail bare title={rail.title} items={rail.items} />
+          </SectionBlock>
         ))
       )}
 
       {data?.community?.length ? (
-        <View style={{ gap: space.md }}>
-          <SectionHeader index="05" title="Topluluk" hint="Son gönderiler" actionLabel="Akış" onAction={() => router.push("/(tabs)/topluluk")} />
+        <SectionBlock
+          index={nextIndex()}
+          title="Topluluk"
+          hint="Son gönderiler"
+          accent="mikan"
+          actionLabel="Akış"
+          onAction={() => router.push("/(tabs)/topluluk")}
+        >
           {data.community.map((post) => (
             <Touch key={post.id} onPress={() => router.push("/(tabs)/topluluk")}>
-              <Card>
+              <Card padded={false} style={styles.postCard}>
                 <View style={styles.postHead}>
                   <Avatar uri={post.author.image} name={post.author.name} size={30} />
                   <View style={{ flex: 1 }}>
@@ -135,7 +144,7 @@ export default function HomeScreen() {
               </Card>
             </Touch>
           ))}
-        </View>
+        </SectionBlock>
       ) : null}
 
       {status !== "auth" ? (
@@ -153,10 +162,14 @@ export default function HomeScreen() {
         </Card>
       ) : null}
 
-      <View style={{ gap: space.md }}>
-        <SectionHeader index="06" title="Türe göre gez" hint="Tek dokunuşla süz" />
+      <SectionBlock
+        index={nextIndex()}
+        title="Türe göre gez"
+        hint="Tek dokunuşla süz"
+        accent="primary"
+      >
         <GenreStrip />
-      </View>
+      </SectionBlock>
     </Page>
   );
 }
@@ -302,31 +315,9 @@ function GenreStrip() {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.md,
-    paddingVertical: space.sm,
-  },
-  brand: { flexDirection: "row", alignItems: "center", gap: space.sm },
-  logo: { width: 26, height: 26, borderRadius: 7 },
-  iconButton: { width: 34, height: 34, alignItems: "center", justifyContent: "center" },
-  signInPill: {
-    height: 34,
-    paddingHorizontal: 12,
-    borderRadius: 17,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  dot: {
-    position: "absolute",
-    top: 6,
-    right: 6,
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-  },
+  postCard: { padding: space.md },
+  postHead: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  counts: { flexDirection: "row", alignItems: "center", gap: 4 },
   quickGrid: { flexDirection: "row", gap: space.sm },
   quickTile: {
     alignItems: "center",
@@ -336,8 +327,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.card,
     borderWidth: StyleSheet.hairlineWidth,
   },
-  postHead: { flexDirection: "row", alignItems: "center", gap: space.sm },
-  counts: { flexDirection: "row", alignItems: "center", gap: 4 },
   genreGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: space.sm },
   genreTile: {
     height: 46,
