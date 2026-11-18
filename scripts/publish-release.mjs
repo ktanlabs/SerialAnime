@@ -64,9 +64,17 @@ const publishedAt = new Date().toISOString().slice(0, 10);
 
 const fileName =
   platform === "android" ? `SerialAnime-${versionName}.apk` : `SerialAnime-${versionName}-unsigned.ipa`;
-const downloads = join(ROOT, "apps/web/public/downloads");
-mkdirSync(downloads, { recursive: true });
-copyFileSync(artifactPath, join(downloads, fileName));
+
+// Harici barındırma (örn. 100 MB git sınırını aşan universal APK): dosya repoya
+// kopyalanmaz, verilen URL künyeye yazılır.
+const externalUrl = arg("external-url");
+if (typeof externalUrl === "string" && externalUrl.trim().length > 0) {
+  console.log(`  harici URL : ${externalUrl}`);
+} else {
+  const downloads = join(ROOT, "apps/web/public/downloads");
+  mkdirSync(downloads, { recursive: true });
+  copyFileSync(artifactPath, join(downloads, fileName));
+}
 
 const releaseFile = join(ROOT, "apps/web/lib/app/release.ts");
 let source = readFileSync(releaseFile, "utf8");
@@ -107,10 +115,10 @@ let block = source.slice(start, end);
 block = setField(block, "versionName", asString(versionName));
 if (platform === "android") {
   block = setField(block, "versionCode", String(versionCode));
-  block = setField(block, "apkPath", asString(`/downloads/${fileName}`));
+  block = setField(block, "apkPath", asString(typeof externalUrl === "string" && externalUrl.trim().length > 0 ? externalUrl.trim() : `/downloads/${fileName}`));
 } else {
   block = setField(block, "buildNumber", asString(buildNumber || String(versionCode)));
-  block = setField(block, "ipaPath", asString(`/downloads/${fileName}`));
+  block = setField(block, "ipaPath", asString(typeof externalUrl === "string" && externalUrl.trim().length > 0 ? externalUrl.trim() : `/downloads/${fileName}`));
 }
 block = setField(block, "sizeBytes", String(sizeBytes));
 block = setField(block, "sha256", asString(digest));

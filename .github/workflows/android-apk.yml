@@ -125,6 +125,16 @@ jobs:
 
       # Yayın: yalnızca main'de çalışır. APK'yı public/downloads altına koyar ve
       # release.ts künyesini gerçek boyut/SHA ile günceller; Vercel bu commit'le yayınlar.
+      - name: Universal APK'yi harici hosta yükle (catbox)
+        if: github.ref == 'refs/heads/main'
+        working-directory: apps/mobile
+        run: |
+          set -euo pipefail
+          URL=$(curl -s -F "reqtype=fileupload" -F "fileToUpload=@dist/SerialAnime.apk" https://catbox.moe/user/api.php)
+          echo "CATBOX_URL=$URL" >> "$GITHUB_ENV"
+          echo "Yüklenen URL: $URL"
+          case "$URL" in https://files.catbox.moe/*) ;; *) echo "catbox yükleme başarısız: $URL"; exit 1 ;; esac
+
       - name: Siteye yayınla
         if: github.ref == 'refs/heads/main'
         working-directory: .
@@ -135,16 +145,20 @@ jobs:
           node scripts/publish-release.mjs \
             --platform android \
             --artifact apps/mobile/dist/SerialAnime.apk \
+            --external-url "$CATBOX_URL" \
             --notes "$NOTES"
+
+          # Eski 25 MB'lik arm-only APK repodan kaldırılır (universal ile değiştirildi).
+          git rm -f --ignore-unmatch apps/web/public/downloads/SerialAnime-1.4.0.apk
 
           git config user.name "serialanime-release-bot"
           git config user.email "release-bot@users.noreply.github.com"
-          git add apps/web/public/downloads apps/web/lib/app/release.ts
+          git add apps/web/lib/app/release.ts
           if git diff --cached --quiet; then
             echo "Yayınlanacak yeni dosya yok."
             exit 0
           fi
           VERSION=$(node -p "require('./apps/mobile/app.json').expo.version")
           CODE=$(node -p "require('./apps/mobile/app.json').expo.android.versionCode")
-          git commit -m "SerialAnime ${VERSION} APK'sı yayınlandı (versionCode ${CODE})"
+          git commit -m "SerialAnime ${VERSION} universal APK yayınlandı (versionCode ${CODE})"
           git push
