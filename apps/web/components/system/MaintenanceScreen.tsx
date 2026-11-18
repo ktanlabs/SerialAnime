@@ -1,79 +1,52 @@
-import { Clock3, ShieldCheck, Sparkles } from "lucide-react";
-import { BrandMark } from "@/components/brand/BrandMark";
+import { BrandLockup } from "@/components/brand/BrandMark";
 
 interface MaintenanceScreenProps {
   title?: string;
   message?: string | null;
 }
 
-const NOTES = [
-  {
-    icon: ShieldCheck,
-    title: "Verilerin güvende",
-    text: "Listelerin, puanların ve izleme geçmişin olduğu gibi korunuyor.",
-  },
-  {
-    icon: Clock3,
-    title: "Kısa bir ara",
-    text: "Daha hızlı ve stabil bir deneyim için altyapıyı güncelliyoruz.",
-  },
-  {
-    icon: Sparkles,
-    title: "Hazır olduğunda haberin olur",
-    text: "Bu sayfayı yenilediğinde site açılmışsa hazırız demektir.",
-  },
-];
-
 /**
  * Bakım modunda gösterilen tek ekran. Navbar, alt çubuk, duyurular ve tüm etkileşimli arayüz
- * AppShell tarafından gizlenir; burada yalnızca marka, başlık, kısa mesaj ve durum notları kalır.
+ * AppShell tarafından gizlenir; burada marka, başlık ve bakım mesajı kalır.
+ *
+ * Yönetici girişi bağlantısı bilinçli olarak yok: bakım ekranı yönetim giriş kapısı değil,
+ * ziyaretçiye durumu anlatan sade bir duraktır. Yönetim oturumu zaten `/giris` adresinden açılır.
  */
-export function MaintenanceScreen({ title = "Kısa bir ara verdik", message }: MaintenanceScreenProps) {
+export function MaintenanceScreen({ title = "Kısa bir ara", message }: MaintenanceScreenProps) {
   return (
     <section
       aria-label="Bakım modu"
-      className="relative mx-auto flex min-h-[calc(100dvh-var(--header-h)-2rem)] w-full max-w-2xl flex-col items-center justify-center overflow-hidden px-4 py-14 text-center"
+      className="relative mx-auto flex min-h-[70vh] w-full max-w-md flex-col items-center justify-center gap-7 text-center"
     >
-      {/* Yumuşak ışık: tema renkleriyle, abartısız. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 opacity-70"
-        style={{
-          background:
-            "radial-gradient(38rem 22rem at 50% -10%, color-mix(in oklab, var(--primary) 16%, transparent), transparent 70%), radial-gradient(30rem 18rem at 85% 110%, color-mix(in oklab, var(--sakura) 12%, transparent), transparent 72%)",
-        }}
+        className="pointer-events-none absolute inset-0 -z-10 opacity-70 [background:radial-gradient(60%_45%_at_50%_32%,var(--accent),transparent_72%)]"
       />
 
-      <BrandMark className="size-16 shadow-sm sm:size-20" />
+      <BrandLockup />
 
-      <p className="mt-6 inline-flex items-center gap-1.5 rounded-full border border-border bg-card/70 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-muted-foreground backdrop-blur">
-        <span className="size-1.5 animate-pulse rounded-full bg-primary" aria-hidden="true" />
-        Bakım çalışması
-      </p>
+      <div className="flex flex-col items-center gap-4">
+        <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+          <span className="relative flex size-1.5" aria-hidden="true">
+            <span className="absolute inset-0 animate-ping rounded-full bg-primary/70" />
+            <span className="relative size-1.5 rounded-full bg-primary" />
+          </span>
+          Bakım modu
+        </span>
 
-      <h1 className="mt-3 text-[1.9rem] font-semibold leading-[1.1] tracking-[-0.04em] text-balance sm:text-4xl">
-        {title}
-      </h1>
+        <h1 className="text-balance text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
 
-      <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground text-pretty sm:text-base">
-        {message?.trim() || "Kısa bir bakım çalışması yapıyoruz. Çok yakında yeniden buradayız."}
-      </p>
+        <p className="max-w-sm text-pretty text-sm leading-relaxed text-muted-foreground sm:text-[0.95rem]">
+          {message?.trim() ||
+            "Yayını bir süreliğine durdurduk. Kısa bir çalışmanın ardından kaldığımız yerden devam edeceğiz."}
+        </p>
+      </div>
 
-      <ul className="mt-9 grid w-full gap-2.5 text-left sm:grid-cols-3">
-        {NOTES.map((note) => (
-          <li
-            key={note.title}
-            className="flex flex-col gap-1.5 rounded-xl border border-border bg-card/80 p-4 backdrop-blur"
-          >
-            <note.icon className="size-4 text-primary" aria-hidden="true" />
-            <span className="text-sm font-semibold">{note.title}</span>
-            <span className="text-xs leading-relaxed text-muted-foreground">{note.text}</span>
-          </li>
-        ))}
-      </ul>
+      <div className="h-px w-12 bg-border" aria-hidden="true" />
 
-      <p className="mt-8 text-[0.7rem] text-muted-foreground">
-        SerialAnime · Anime günlüğü ve topluluk platformu
+      <p className="max-w-xs text-xs leading-relaxed text-muted-foreground/80">
+        Bu süre boyunca hesabın, listelerin ve izleme geçmişin olduğu gibi korunur. Bakım
+        tamamlandığında sayfayı yenilemen yeterli.
       </p>
     </section>
   );

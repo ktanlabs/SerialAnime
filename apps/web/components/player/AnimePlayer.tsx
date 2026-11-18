@@ -168,6 +168,9 @@ type Phase = "loading" | "ready" | "error";
  */
 const PROBE_TIMEOUT_MS = 3_000;
 
+/** Yükleme katmanındaki tek metin. Aşama ayrıntısı kullanıcıya gösterilmez. */
+const LOADING_COPY = "Kaynak bulunuyor";
+
 /** Köprü kaynağı çözerken yoklama: 25 × 3 sn ≈ 75 saniye (daha fazla bekletmek yerine hata). */
 const POLL_INTERVAL_MS = 3_000;
 const MAX_RESOLVE_ATTEMPTS = 25;
@@ -401,7 +404,7 @@ export function AnimePlayer({
 
     /** Kaynak listesini sağlık sırasına koyup oynatıcıyı hazır duruma geçirir. */
     const applyStream = async (stream: ClientStream, subtitleCache: boolean): Promise<void> => {
-      setMessage("Kaynak bulunuyor");
+      setMessage(LOADING_COPY);
       const ordered = await orderSourcesByHealth(stream.sources);
       if (cancelled) return;
 
@@ -454,7 +457,7 @@ export function AnimePlayer({
           return;
         }
         // Tek bir mesaj: kullanıcıya deneme sayısı gösterilmez, "tekrar deneniyor" denmez.
-        setMessage("Kaynak bulunuyor");
+        setMessage(LOADING_COPY);
         timer = window.setTimeout(() => {
           void request().catch(() => undefined);
         }, POLL_INTERVAL_MS);
@@ -1181,20 +1184,19 @@ export function AnimePlayer({
         </div>
       ) : null}
 
-      {/* Yükleniyor: dönen simge yerine tek satır metin ve ince bir ilerleme çubuğu. */}
+      {/* Yükleniyor: tek satır metin + ince ilerleme çubuğu */}
       {phase === "loading" ? (
-        <div className="absolute inset-0 grid place-items-center bg-black/75 px-6 text-center">
-          <div className="flex w-full max-w-xs flex-col items-center gap-3 text-white/90">
-            <p className="text-sm font-semibold">{message ?? "Kaynak bulunuyor"}</p>
-            <span
-              role="progressbar"
-              aria-label="Kaynak bulunuyor"
-              aria-valuetext="Yükleniyor"
-              className="block h-[3px] w-44 overflow-hidden rounded-full bg-white/15"
-            >
-              <span className="player-loading-bar block h-full w-1/3 rounded-full bg-gradient-to-r from-primary/30 via-primary to-primary/30" />
-            </span>
-            <p className="text-xs text-white/55">
+        <div
+          role="status"
+          aria-live="polite"
+          className="absolute inset-0 grid place-items-center bg-black/75 px-6 text-center"
+        >
+          <div className="flex max-w-full flex-col items-center gap-4 text-white/90">
+            <div className="flex items-center gap-3">
+              <p className="text-sm font-medium tracking-tight">{message ?? LOADING_COPY}</p>
+              <span className="player-loading-bar" aria-hidden="true" />
+            </div>
+            <p className="max-w-[22rem] truncate text-xs text-white/45">
               {title} · {episodeNumber}. bölüm
             </p>
           </div>

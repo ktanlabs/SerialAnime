@@ -19,5 +19,8 @@ export function notificationText(type: NotificationType): string {
       return "senden bahsetti";
     case "system":
       return "";
+    case "streak":
+      // Aktörsüz bildirim: cümlenin tamamı buradan gelir.
+      return "Serin bugün sıfırlanmasın — bir bölüm izle.";
   }
 }

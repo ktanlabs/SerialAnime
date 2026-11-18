@@ -479,6 +479,31 @@
   to { transform: translateX(100%); }
 }
 
+/* Oynatıcı yükleme çubuğu: belirsiz süreli, ince ve sakin. Tek metinle birlikte kullanılır. */
+.player-loading-bar {
+  position: relative;
+  display: block;
+  width: 4.5rem;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: oklch(1 0 0 / 0.2);
+}
+.player-loading-bar::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 45%;
+  border-radius: inherit;
+  background-image: linear-gradient(90deg, transparent, var(--primary), transparent);
+  animation: player-loading-sweep 1.5s var(--ease-out) infinite;
+}
+@keyframes player-loading-sweep {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(330%); }
+}
+
 .sheet-popover[data-state="open"] { animation: sheet-up-in 200ms var(--ease-out); }
 .sheet-popover[data-state="closed"] { animation: sheet-up-out 160ms ease-in forwards; }
 @media (min-width: 1024px) {
@@ -1125,20 +1150,18 @@
 .banner-preset-paper { background-image: linear-gradient(135deg, #fafaf9 0%, #e7e5e4 55%, #a8a29e 100%); }
 .banner-preset-moss { background-image: linear-gradient(135deg, #d9f99d 0%, #22c55e 50%, #14532d 100%); }
 
-/* ---- Oynatıcı kaynak arama çubuğu ---------------------------------------- */
-/* Belirsiz (indeterminate) ince çubuk: dönen simge yerine sakin bir tarama. */
-@keyframes player-loading-sweep {
-  from { transform: translateX(-110%); }
-  to { transform: translateX(420%); }
+/* ---- Anime Streak ------------------------------------------------------- */
+/* Seri aktifken alev nabız gibi atar; hareket azaltma tercihine saygı duyar. */
+@keyframes streak-flame-pulse {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 transparent); }
+  50% { transform: scale(1.12); filter: drop-shadow(0 0 6px rgb(249 115 22 / 0.45)); }
 }
 
-.player-loading-bar {
-  animation: player-loading-sweep 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  will-change: transform;
+.streak-flame {
+  transform-origin: center bottom;
+  animation: streak-flame-pulse 2.4s var(--ease-out, ease-in-out) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .player-loading-bar {
-    animation-duration: 3s;
-  }
+  .streak-flame { animation: none; }
 }

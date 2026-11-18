@@ -1,5 +1,5 @@
 import { useFocusEffect, useRouter } from "expo-router";
-import { Bell, Compass, Heart, Library, MessageSquare } from "lucide-react-native";
+import { Bell, Compass, Flame, Heart, Library, MessageSquare } from "lucide-react-native";
 import React, { useCallback, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { fmtRelative } from "../../src/format";
@@ -11,7 +11,7 @@ import { useRemote } from "../../src/state";
 import { usePalette } from "../../src/state";
 import { font, radius, space } from "../../src/theme";
 import { useLayout } from "../../src/tv";
-import type { HomeResponse } from "../../src/types";
+import type { HomeResponse, StreakResponse } from "../../src/types";
 import { Avatar, Button, Card, SectionHeader, Skeleton, Touch, Txt } from "../../src/ui";
 
 /**
@@ -23,6 +23,7 @@ export default function HomeScreen() {
   const palette = usePalette();
   const { status } = useSession();
   const { data, loading, error, reload } = useRemote<HomeResponse>("/api/app/home");
+  const streak = useRemote<StreakResponse>(status === "auth" ? "/api/app/streak" : null);
   const [refreshing, setRefreshing] = useState(false);
 
   useFocusEffect(
@@ -65,6 +66,8 @@ export default function HomeScreen() {
           </Txt>
         </Card>
       )}
+
+      {streak.data ? <StreakStrip summary={streak.data} onPress={() => router.push("/liderlik")} /> : null}
 
       <QuickLinks />
 
@@ -164,6 +167,65 @@ const QUICK = [
   { label: "Topluluk", icon: MessageSquare, href: "/(tabs)/topluluk" as const },
   { label: "Bildirim", icon: Bell, href: "/bildirimler" as const },
 ];
+
+/** Ana sayfada seri şeridi: web'deki Anime Streak kartının kompakt hâli. */
+function StreakStrip({ summary, onPress }: { summary: StreakResponse; onPress: () => void }) {
+  const palette = usePalette();
+  return (
+    <Touch onPress={onPress} accessibilityLabel="Anime serin">
+      <Card style={{ gap: space.sm }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
+          <View
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: radius.card,
+              alignItems: "center",
+              justifyContent: "center",
+              backgroundColor: summary.todayActive ? "rgba(249,115,22,0.16)" : palette.muted,
+            }}
+          >
+            <Flame
+              size={17}
+              color={summary.todayActive ? "#f97316" : palette.mutedForeground}
+              strokeWidth={2.2}
+            />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Txt size={11.5} tone="muted" weight="semibold">
+              Anime Streak
+            </Txt>
+            <Txt size={14} weight="semibold">
+              {summary.current > 0 ? `${summary.current} günlük seri` : "Seri başlamadı"}
+            </Txt>
+          </View>
+          <View style={{ flexDirection: "row", gap: 4, alignItems: "center" }}>
+            {summary.week.map((day) => (
+              <View
+                key={day.day}
+                style={{
+                  width: 7,
+                  height: 7,
+                  borderRadius: 3.5,
+                  backgroundColor: day.active ? "#f97316" : palette.muted,
+                  borderWidth: day.today ? 1 : 0,
+                  borderColor: day.active ? "#f97316" : palette.mutedForeground,
+                }}
+              />
+            ))}
+          </View>
+        </View>
+        <Txt size={11.5} tone="muted">
+          {summary.todayActive
+            ? "Bugün tamam — seri devam ediyor."
+            : summary.atRisk
+              ? "Seriyi koru: bugün henüz bölüm izlemedin."
+              : "Bugün bir bölüm izle, seri başlasın."}
+        </Txt>
+      </Card>
+    </Touch>
+  );
+}
 
 function QuickLinks() {
   const router = useRouter();

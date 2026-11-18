@@ -15,7 +15,7 @@ export const NOTIFICATION_CATEGORY_TYPES: Record<NotificationCategory, readonly 
   replies: ["reply"],
   reposts: ["repost"],
   mentions: ["mention"],
-  system: ["system"],
+  system: ["system", "streak"],
 };
 
 export type NotificationPreferences = Record<NotificationCategory, boolean>;

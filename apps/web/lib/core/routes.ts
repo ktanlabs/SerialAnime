@@ -76,6 +76,7 @@ export const MEGA_MENU_GROUPS: readonly MenuGroup[] = [
     title: "Kazan ve kişiselleştir",
     items: [
       { href: "/gorevler", label: "Görevler" },
+      { href: "/liderlik", label: "Liderlik Tablosu" },
       ...(FEATURES.xpMarket ? [{ href: "/market", label: "XP Market" }] : []),
       { href: "/davet", label: "Arkadaş Davet Et" },
       { href: "/wrapped", label: "Wrapped" },

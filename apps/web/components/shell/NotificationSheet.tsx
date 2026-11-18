@@ -230,5 +230,6 @@ function notificationHref(group: NotificationGroup): string {
     return group.actors[0]?.username ? `/u/${group.actors[0].username}` : "/bildirimler";
   }
   if (group.type === "follow_request") return "/ayarlar?bolum=gizlilik";
+  if (group.type === "streak") return "/anime";
   return "/bildirimler";
 }

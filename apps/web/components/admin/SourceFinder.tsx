@@ -1,197 +1,198 @@
 "use client";
 
-import { useState } from "react";
-import { Check, Search, TriangleAlert } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { Clapperboard, Loader2, Radar, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/core/cn";
 
-interface ScanEpisode {
+type ScanState = "ready" | "empty" | "pending" | "unconfigured" | "error";
+
+interface EpisodeStatus {
   episode: number;
-  cached: boolean;
+  state: ScanState;
+  provider: string | null;
   sourceCount: number;
   expiresAt: string | null;
 }
 
-interface ScanStatus {
-  anime: { id: number; title: string; slug: string; totalEpisodes: number };
-  bridge: boolean;
-  episodes: ScanEpisode[];
-  cachedCount: number;
-}
-
 interface ScanResult {
-  requested: number;
-  skipped: number;
-  remaining: number;
-  bridge: boolean;
-  message?: string;
+  animeId: number;
+  title: string;
+  canDispatch: boolean;
+  statuses: EpisodeStatus[];
 }
 
-const field = "h-11 w-full rounded-card border border-border bg-muted px-3 text-base";
+const STATE_LABEL: Record<ScanState, string> = {
+  ready: "Hazır",
+  empty: "Kaynak yok",
+  pending: "Taranıyor",
+  unconfigured: "Çözümleyici kapalı",
+  error: "Başlatılamadı",
+};
+
+const STATE_CLASS: Record<ScanState, string> = {
+  ready: "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400",
+  empty: "bg-muted text-muted-foreground",
+  pending: "bg-accent-soft text-primary",
+  unconfigured: "bg-amber-500/12 text-amber-600 dark:text-amber-400",
+  error: "bg-destructive/12 text-destructive",
+};
+
+const ERROR_TEXT: Record<string, string> = {
+  unauthorized: "Bu işlem için giriş yapmalısın.",
+  forbidden: "Katalog düzenleme iznin yok.",
+  invalid_anime: "Anime kimliği geçersiz.",
+  invalid_range: "Bölüm aralığı geçersiz.",
+  range_too_large: "Tek seferde en fazla 10 bölüm taranabilir.",
+  not_found: "Bu kimlikle bir anime bulunamadı.",
+};
 
 /**
- * Anime kaynak bulucu.
- *
- * Oynatıcı kaynakları istendiğinde çözer; bu araç aynı işi ÖNCEDEN yapar. Admin animeyi
- * seçer, "Eksikleri tara" der ve sunucu eksik bölümler için çözümleme partisi başlatır.
- * Bölüm kutuları önbellekte kaynak olup olmadığını gösterir; işlem ilerledikçe yenilenir.
+ * Kaynak bulucu: oynatıcının kullandığı çözümleyiciyi bölüm aralığı için tetikler ve her bölümün
+ * önbellek durumunu gösterir. Yeni bir kazıyıcı değildir — oynatıcıyla aynı yolu kullanır,
+ * dolayısıyla burada "Hazır" görünen bölüm oynatıcıda da açılır.
  */
 export function SourceFinder() {
   const [animeId, setAnimeId] = useState("");
-  const [status, setStatus] = useState<ScanStatus | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [from, setFrom] = useState("1");
+  const [to, setTo] = useState("1");
+  const [busy, setBusy] = useState<null | "scan" | "check">(null);
   const [error, setError] = useState<string | null>(null);
-  const [report, setReport] = useState<string | null>(null);
+  const [result, setResult] = useState<ScanResult | null>(null);
 
-  async function loadStatus(): Promise<ScanStatus | null> {
-    const response = await fetch(`/api/admin/source-scan?animeId=${encodeURIComponent(animeId.trim())}`, {
-      cache: "no-store",
-    });
-    if (!response.ok) return null;
-    return (await response.json().catch(() => null)) as ScanStatus | null;
-  }
-
-  async function check() {
-    setBusy(true);
+  async function run(dispatch: boolean) {
+    setBusy(dispatch ? "scan" : "check");
     setError(null);
-    setReport(null);
     try {
-      const next = await loadStatus();
-      if (!next) {
-        setStatus(null);
-        setError("Anime bulunamadı. AniList kimliğini kontrol et.");
-        return;
-      }
-      setStatus(next);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function scan() {
-    setBusy(true);
-    setError(null);
-    setReport(null);
-    try {
-      const response = await fetch("/api/admin/source-scan", {
+      const response = await fetch("/api/admin/player-resolve", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ animeId: Number(animeId.trim()), limit: 8 }),
+        body: JSON.stringify({
+          animeId: Number(animeId),
+          from: Number(from),
+          to: Number(to),
+          dispatch,
+        }),
+        cache: "no-store",
       });
       const data = (await response.json().catch(() => ({}))) as ScanResult & { error?: string };
       if (!response.ok) {
-        setError(
-          data.error === "no_episodes"
-            ? "Bu animenin bölüm bilgisi yok; önce katalog künyesini doldur."
-            : "Tarama başlatılamadı. Tekrar dene.",
-        );
+        setError(ERROR_TEXT[data.error ?? ""] ?? "Tarama başlatılamadı. Tekrar dene.");
         return;
       }
-      if (data.message === "bridge_unconfigured") {
-        setError("Çözücü köprüsü yapılandırılmamış (PLAYER_GITHUB_TOKEN). Tarama başlatılamaz.");
-        return;
-      }
-      setReport(
-        `${data.requested} bölüm için tarama başlatıldı.${data.remaining > 0 ? ` Sırada ${data.remaining} bölüm var; birkaç dakika sonra tekrar tara.` : " Tüm eksik bölümler sıraya alındı."}`,
-      );
-      const next = await loadStatus();
-      if (next) setStatus(next);
+      setResult(data);
+    } catch {
+      setError("Bağlantı kurulamadı. Tekrar dene.");
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   }
 
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void run(true);
+  }
+
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-2 rounded-card border border-border bg-card p-4 sm:flex-row sm:items-end">
-        <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs text-muted-foreground">
-          AniList anime kimliği
+    <div className="flex flex-col gap-4">
+      <form onSubmit={onSubmit} className="flex flex-wrap items-end gap-2">
+        <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+          Anime kimliği
           <input
-            className={field}
+            type="number"
             inputMode="numeric"
-            placeholder="Örn. 21 (One Piece)"
+            min={1}
+            required
             value={animeId}
-            onChange={(event) => setAnimeId(event.target.value.replace(/[^0-9]/g, ""))}
-            aria-label="Anime kimliği"
+            onChange={(event) => setAnimeId(event.target.value)}
+            placeholder="ör. 21"
+            className="h-10 w-28 rounded-lg border border-border bg-card px-3 text-sm font-medium text-foreground tabular-nums"
           />
         </label>
+        <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+          İlk bölüm
+          <input
+            type="number"
+            inputMode="numeric"
+            min={1}
+            required
+            value={from}
+            onChange={(event) => setFrom(event.target.value)}
+            className="h-10 w-24 rounded-lg border border-border bg-card px-3 text-sm font-medium text-foreground tabular-nums"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+          Son bölüm
+          <input
+            type="number"
+            inputMode="numeric"
+            min={1}
+            required
+            value={to}
+            onChange={(event) => setTo(event.target.value)}
+            className="h-10 w-24 rounded-lg border border-border bg-card px-3 text-sm font-medium text-foreground tabular-nums"
+          />
+        </label>
+
         <button
-          type="button"
-          disabled={busy || animeId.trim() === ""}
-          onClick={() => void check()}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-muted px-4 text-sm font-semibold disabled:opacity-50"
+          type="submit"
+          disabled={busy !== null}
+          className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60"
         >
-          <Search className="size-4" aria-hidden="true" />
-          Durumu getir
+          {busy === "scan" ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Radar className="size-4" aria-hidden="true" />}
+          Taramayı başlat
         </button>
         <button
           type="button"
-          disabled={busy || animeId.trim() === ""}
-          onClick={() => void scan()}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+          disabled={busy !== null}
+          onClick={() => void run(false)}
+          className="inline-flex h-10 items-center gap-2 rounded-lg border border-border px-4 text-sm font-semibold text-muted-foreground hover:text-foreground disabled:opacity-60"
         >
-          {busy ? "Taranıyor…" : "Eksikleri tara"}
+          {busy === "check" ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
+          Yalnızca durumu göster
         </button>
-      </div>
+      </form>
+
+      <p className="text-xs leading-relaxed text-muted-foreground">
+        Tarama, oynatıcının kullandığı çözümleyiciyi tetikler; sonuç birkaç saniye içinde önbelleğe düşer.
+        Tek seferde en fazla 10 bölüm taranır.
+      </p>
 
       {error ? (
-        <p role="alert" className="inline-flex items-start gap-2 rounded-card border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+        <p role="alert" className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/8 px-3 py-2 text-sm text-destructive">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           {error}
         </p>
       ) : null}
-      {report ? (
-        <p role="status" className="rounded-card border border-border bg-muted p-3 text-sm">
-          {report}
-        </p>
-      ) : null}
 
-      {status ? (
-        <div className="flex flex-col gap-3 rounded-card border border-border bg-card p-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">{status.anime.title}</p>
-              <p className="text-xs text-muted-foreground">
-                {status.cachedCount} / {status.anime.totalEpisodes} bölüm hazır
-                {status.bridge ? "" : " · çözücü köprüsü kapalı"}
-              </p>
-            </div>
-            <span
-              className={cn(
-                "rounded-full px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-wide",
-                status.cachedCount === status.anime.totalEpisodes && status.anime.totalEpisodes > 0
-                  ? "bg-success/15 text-success"
-                  : "bg-muted text-muted-foreground",
-              )}
-            >
-              {status.cachedCount === status.anime.totalEpisodes && status.anime.totalEpisodes > 0 ? "Tamam" : "Eksik var"}
-            </span>
-          </div>
-
-          <div className="flex flex-wrap gap-1.5" aria-label="Bölüm kaynak durumu">
-            {status.episodes.map((episode) => (
-              <span
-                key={episode.episode}
-                title={
-                  episode.cached
-                    ? `${episode.episode}. bölüm · ${episode.sourceCount} kaynak`
-                    : `${episode.episode}. bölüm · kaynak yok`
-                }
-                className={cn(
-                  "inline-flex h-8 min-w-8 items-center justify-center gap-1 rounded-lg border px-1.5 text-xs font-semibold tabular-nums",
-                  episode.cached
-                    ? "border-success/30 bg-success/10 text-success"
-                    : "border-border bg-muted text-muted-foreground",
-                )}
-              >
-                {episode.cached ? <Check className="size-3" strokeWidth={3} aria-hidden="true" /> : null}
-                {episode.episode}
+      {result ? (
+        <div className="rounded-xl border border-border bg-card">
+          <header className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2.5">
+            <Clapperboard className="size-4 text-muted-foreground" aria-hidden="true" />
+            <p className="min-w-0 flex-1 truncate text-sm font-semibold">
+              #{result.animeId} · {result.title}
+            </p>
+            {!result.canDispatch ? (
+              <span className="rounded-full bg-amber-500/12 px-2.5 py-1 text-[0.7rem] font-semibold text-amber-600 dark:text-amber-400">
+                PLAYER_GITHUB_TOKEN yok · yalnızca önbellek
               </span>
+            ) : null}
+          </header>
+
+          <ul className="divide-y divide-border">
+            {result.statuses.map((status) => (
+              <li key={status.episode} className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm">
+                <span className="w-16 font-semibold tabular-nums">{status.episode}. bölüm</span>
+                <span className={cn("rounded-full px-2.5 py-0.5 text-[0.7rem] font-semibold", STATE_CLASS[status.state])}>
+                  {STATE_LABEL[status.state]}
+                </span>
+                {status.state === "ready" ? (
+                  <span className="text-xs text-muted-foreground">
+                    {status.sourceCount} kaynak{status.provider ? ` · ${status.provider}` : ""}
+                  </span>
+                ) : null}
+              </li>
             ))}
-          </div>
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            Yeşil kutular oynatıcının önbelleğinde kaynak bulunduğunu gösterir. Tarama GitHub Actions üzerinde
-            çalışır; her istekte en fazla 8 eksik bölüm sıraya alınır.
-          </p>
+          </ul>
         </div>
       ) : null}
     </div>

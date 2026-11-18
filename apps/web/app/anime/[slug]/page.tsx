@@ -56,7 +56,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return { title: "Yaş kısıtlı içerik", robots: { index: false, follow: false } };
   }
 
-  const description = anime.synopsis?.replace(/\s+/g, " ").slice(0, 160) ?? `${anime.displayTitle} — ${SITE_NAME}`;
+  const description =
+    (anime.synopsisTr ?? anime.synopsis)?.replace(/\s+/g, " ").slice(0, 160) ??
+    `${anime.displayTitle} — ${SITE_NAME}`;
   return {
     title: anime.displayTitle,
     description,
@@ -104,7 +106,7 @@ export default async function AnimePage({ params }: PageProps) {
   if (anime.slug !== slug) permanentRedirect(`/anime/${anime.slug}`);
 
   // Etkileşim verisi alınamazsa sayfa yine açılır (boş/varsayılan değerlerle).
-  const [entry, community, lastWatched, episodeProgress, airings] = await Promise.all([
+  const [entry, community, lastWatched, progressRows, airings] = await Promise.all([
     sessionUser ? getLibraryEntry(sessionUser.id, anime.id).catch(() => null) : Promise.resolve(null),
     getCommunityStats(anime.id).catch(() => ({ ratingAverage: null, ratingCount: 0, likeCount: 0, saveCount: 0 })),
     sessionUser
@@ -121,7 +123,7 @@ export default async function AnimePage({ params }: PageProps) {
           .then((rows) => rows[0] ?? null)
           .catch(() => null)
       : Promise.resolve(null),
-    // Bölüm listesindeki ilerleme çubukları: kullanıcının tüm bölüm kayıtları.
+    // Bölüm kartları: bitirilmiş bölümler işaretlenir, yarım kalanlar ilerleme çubuğu alır.
     sessionUser
       ? db
           .select({
@@ -143,8 +145,9 @@ export default async function AnimePage({ params }: PageProps) {
       .catch(() => []),
   ]);
 
+  const completedEpisodes = progressRows.filter((row) => row.completed).map((row) => row.episodeNumber);
   const progressByEpisode: Record<number, { percent: number; completed: boolean }> = {};
-  for (const row of episodeProgress) {
+  for (const row of progressRows) {
     const percent = row.durationSec > 0 ? Math.round((row.positionSec / row.durationSec) * 100) : 0;
     progressByEpisode[row.episodeNumber] = { percent, completed: row.completed };
   }
@@ -185,7 +188,11 @@ export default async function AnimePage({ params }: PageProps) {
   const studioNames = (mainStudios.length > 0 ? mainStudios : anime.studios).map((studio) => studio.name);
   const trailerId = anime.trailerSite === "youtube" && isSafeYouTubeId(anime.trailerId) ? anime.trailerId : null;
   const startDate = formatDate(anime.startDate);
-  const cleanSynopsis = anime.synopsis?.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim() ?? null;
+  // Türkçe özet varsa o gösterilir; yoksa AniList'in İngilizce özeti (etiketlenerek) kullanılır.
+  const turkishSynopsis = anime.synopsisTr?.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim() || null;
+  const originalSynopsis = anime.synopsis?.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim() ?? null;
+  const cleanSynopsis = turkishSynopsis ?? originalSynopsis;
+  const synopsisIsTurkish = turkishSynopsis !== null;
 
   const facts = [
     score ? { icon: Star, label: "Puan", value: `${score} / 5` } : null,
@@ -357,6 +364,17 @@ export default async function AnimePage({ params }: PageProps) {
         </header>
 
         <div className="pt-4">
+          {/* Aksiyonlar (puan, beğeni, kaydet, durum) künyenin hemen altında: mobilde de masaüstünde de
+              bölüm listesine inmeden erişilir. */}
+          <div className="mx-auto w-full max-w-2xl lg:mx-0">
+            <AnimeActions
+              animeId={anime.id}
+              totalEpisodes={anime.episodes}
+              initialEntry={sessionUser ? (entry ?? EMPTY_LIBRARY_ENTRY) : null}
+              community={community}
+            />
+          </div>
+
           {anime.nextEpisode && anime.nextAiringAt ? (
             <p className="mt-5 flex items-start gap-2.5 rounded-xl border border-primary/25 bg-accent-soft/60 px-3.5 py-3 text-sm">
               <CalendarDays className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
@@ -370,18 +388,11 @@ export default async function AnimePage({ params }: PageProps) {
           <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
             {/* Ana sütun: önce izle, sonra oku. */}
             <div className="flex min-w-0 flex-col gap-8">
-              {/* Puan, beğeni ve listeye ekleme artık bölümlerden ÖNCE: mobilde de katlamasız erişilir. */}
-              <AnimeActions
-                animeId={anime.id}
-                totalEpisodes={anime.episodes}
-                initialEntry={sessionUser ? (entry ?? EMPTY_LIBRARY_ENTRY) : null}
-                community={community}
-              />
-
               <EpisodeGrid
                 slug={anime.slug}
                 episodes={episodeNumbers}
                 resumeEpisode={resumeAt?.episodeNumber ?? null}
+                watchedEpisodes={completedEpisodes}
                 posterUrl={anime.bannerUrl ?? anime.coverUrl}
                 posterColor={anime.coverColor}
                 progress={progressByEpisode}
@@ -401,7 +412,9 @@ export default async function AnimePage({ params }: PageProps) {
                     </summary>
                     <p className="text-[0.95rem] leading-relaxed text-pretty">{cleanSynopsis}</p>
                   </details>
-                  <p className="mt-2 text-[0.7rem] text-muted-foreground">Özet metni AniList&apos;ten alınmıştır.</p>
+                  <p className="mt-2 text-[0.7rem] text-muted-foreground">
+                    {synopsisIsTurkish ? "Özet metni Türkçeye çevrilmiştir." : "Özet metni AniList'ten alınmıştır."}
+                  </p>
                 </Section>
               ) : null}
 

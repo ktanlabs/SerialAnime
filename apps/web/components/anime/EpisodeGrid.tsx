@@ -18,10 +18,12 @@ interface EpisodeGridProps {
   episodes: number[];
   /** Kaldığı bölüm: listede işaretlenir ve sezonu açılışta seçili gelir. */
   resumeEpisode?: number | null;
+  /** İzlenmiş (bitirilmiş) bölüm numaraları. */
+  watchedEpisodes?: number[];
   /** Bölüm kartı görseli (afiş ya da geniş kapak). */
   posterUrl?: string | null;
   posterColor?: string | null;
-  /** Bölüm numarası → izleme ilerlemesi. */
+  /** Bölüm numarası → izleme ilerlemesi; yoksa `watchedEpisodes` yeterlidir. */
   progress?: Record<number, EpisodeProgress>;
   /** Bölüm numarası → yayın tarihi (ISO). */
   airDates?: Record<number, string>;
@@ -46,12 +48,14 @@ export function EpisodeGrid({
   slug,
   episodes,
   resumeEpisode = null,
+  watchedEpisodes = [],
   posterUrl = null,
   posterColor = null,
   progress = {},
   airDates = {},
 }: EpisodeGridProps) {
   const groups = useMemo(() => groupEpisodesBySeason(episodes), [episodes]);
+  const watched = useMemo(() => new Set(watchedEpisodes), [watchedEpisodes]);
 
   const initialSeason = Math.max(
     0,
@@ -65,7 +69,7 @@ export function EpisodeGrid({
 
   const currentSeason = groups[seasonIndex];
   const watchedInSeason = currentSeason
-    ? currentSeason.episodes.filter((episode) => progress[episode]?.completed).length
+    ? currentSeason.episodes.filter((episode) => progress[episode]?.completed ?? watched.has(episode)).length
     : 0;
 
   return (
@@ -159,7 +163,7 @@ export function EpisodeGrid({
             {(page?.episodes ?? []).map((episode) => {
               const isCurrent = episode === resumeEpisode;
               const state = progress[episode];
-              const completed = state?.completed ?? false;
+              const completed = state?.completed ?? watched.has(episode);
               const percent = completed ? 100 : Math.min(99, Math.max(0, Math.round(state?.percent ?? 0)));
               const airDate = airDates[episode] ? formatAirDate(airDates[episode]) : null;
 
@@ -190,13 +194,19 @@ export function EpisodeGrid({
                           className="object-cover object-center transition-transform duration-300 group-hover:scale-[1.04]"
                         />
                       ) : null}
-                      <span className="absolute inset-0 grid place-items-center bg-black/25 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true">
+                      <span
+                        className="absolute inset-0 grid place-items-center bg-black/25 opacity-0 transition-opacity group-hover:opacity-100"
+                        aria-hidden="true"
+                      >
                         <span className="grid size-8 place-items-center rounded-full bg-white/95 text-black shadow">
                           <Play className="size-3.5 translate-x-px fill-current" />
                         </span>
                       </span>
                       {completed ? (
-                        <span className="absolute right-1 top-1 grid size-5 place-items-center rounded-full bg-primary text-primary-foreground shadow" aria-hidden="true">
+                        <span
+                          className="absolute right-1 top-1 grid size-5 place-items-center rounded-full bg-primary text-primary-foreground shadow"
+                          aria-hidden="true"
+                        >
                           <Check className="size-3" strokeWidth={3} />
                         </span>
                       ) : null}
@@ -227,13 +237,19 @@ export function EpisodeGrid({
                       </span>
 
                       {percent > 0 && !completed ? (
-                        <span className="mt-0.5 block h-1 w-full max-w-56 overflow-hidden rounded-full bg-secondary" aria-hidden="true">
+                        <span
+                          className="mt-0.5 block h-1 w-full max-w-56 overflow-hidden rounded-full bg-secondary"
+                          aria-hidden="true"
+                        >
                           <span className="block h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
                         </span>
                       ) : null}
                     </span>
 
-                    <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
+                    <ChevronRight
+                      className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                      aria-hidden="true"
+                    />
                   </Link>
                 </li>
               );

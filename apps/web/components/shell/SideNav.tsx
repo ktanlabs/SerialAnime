@@ -7,6 +7,7 @@ import {
   Bell,
   CalendarDays,
   Compass,
+  Crown,
   Home,
   ListVideo,
   MessageCircle,
@@ -96,6 +97,7 @@ export function SideNav({ user, unreadNotifications = 0, unreadMessages = 0, onO
   const library: NavItem[] = [
     { href: "/listelerim", label: "Listelerim", icon: ListVideo },
     { href: "/gorevler", label: "Görevler", icon: Trophy },
+    { href: "/liderlik", label: "Liderlik", icon: Crown },
     { href: "/wrapped", label: "Wrapped", icon: Sparkles },
     ...(FEATURES.xpMarket ? [{ href: "/market", label: "Market", icon: ShoppingBag }] : []),
   ];

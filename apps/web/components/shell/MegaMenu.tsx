@@ -5,6 +5,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   Bug,
   CalendarDays,
+  Crown,
   Compass,
   Cookie,
   Copyright,
@@ -40,6 +41,7 @@ const ICONS: Record<string, LucideIcon> = {
   "/takvim": CalendarDays,
   "/listelerim": ListVideo,
   "/gorevler": Trophy,
+  "/liderlik": Crown,
   "/market": ShoppingBag,
   "/davet": Gift,
   "/wrapped": Sparkles,

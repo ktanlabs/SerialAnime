@@ -5,6 +5,7 @@ import {
   Bell,
   BellOff,
   BellRing,
+  Flame,
   Heart,
   MessageCircle,
   Repeat2,
@@ -40,6 +41,7 @@ const TYPES: Record<string, { icon: LucideIcon; tone: "accent" | "success" | "da
   follow: { icon: UserPlus, tone: "accent" },
   follow_accept: { icon: UserCheck, tone: "success" },
   follow_request: { icon: UserPlus, tone: "accent" },
+  streak: { icon: Flame, tone: "danger" },
 };
 
 const TONE_STYLES = {
@@ -53,6 +55,7 @@ const FILTERS = [
   { id: "etkilesim", label: "Etkileşim", icon: Heart, types: ["like", "reply", "repost"] },
   { id: "bahsetme", label: "Bahsetme", icon: AtSign, types: ["mention"] },
   { id: "takip", label: "Takip", icon: Users, types: ["follow", "follow_accept", "follow_request"] },
+  { id: "seri", label: "Seri", icon: Flame, types: ["streak"] },
 ] as const;
 
 function hrefFor(group: Group): string {
@@ -61,6 +64,7 @@ function hrefFor(group: Group): string {
     return `/u/${group.actors[0].username}`;
   }
   if (group.type === "follow_request") return "/ayarlar?bolum=gizlilik";
+  if (group.type === "streak") return "/anime";
   return "#";
 }
 

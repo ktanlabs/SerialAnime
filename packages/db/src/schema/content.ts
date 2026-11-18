@@ -1,4 +1,4 @@
-import { boolean, index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { user } from "./auth";
 
 /**
@@ -37,6 +37,24 @@ export const announcement = pgTable("announcements", {
   createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/**
+ * Duyuru popup'ı kullanıcı başına BİR KEZ gösterilir ve kalıcıdır: kapatma kaydı veritabanında
+ * tutulur. Cihaz ya da tarayıcı değişse, localStorage temizlense de popup yeniden açılmaz.
+ */
+export const announcementDismissal = pgTable(
+  "announcement_dismissals",
+  {
+    announcementId: uuid("announcement_id")
+      .notNull()
+      .references(() => announcement.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    dismissedAt: timestamp("dismissed_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.announcementId, table.userId] })],
+);
 
 /** Özellik bayrakları (acil kapatma). Satır yoksa `FEATURE_FLAGS[key].default` geçerlidir. */
 export const featureFlag = pgTable("feature_flags", {
