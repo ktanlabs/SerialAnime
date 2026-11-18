@@ -104,7 +104,21 @@ export interface Bootstrap {
   balance: { xp: number; credits: number } | null;
   release: { releaseId: number | null; version: string; label: string } | null;
   signupsEnabled: boolean;
+  /** Sunucudaki rol izinleri; yönetim girişi buna göre gösterilir. */
+  permissions?: string[];
 }
+
+/** Yönetim paneline giriş hakkı veren izinler (web'deki `MODERATION_ENTRY_PERMISSIONS`). */
+export const MODERATION_ENTRY_PERMISSIONS = [
+  "reports.review",
+  "content.remove",
+  "users.warn",
+  "users.mute",
+  "users.ban",
+  "roles.manage",
+  "dmca.review",
+  "xp.configure",
+] as const;
 
 type SessionStatus = "loading" | "anon" | "auth";
 
@@ -113,6 +127,7 @@ interface SessionContextValue {
   user: AppUser | null;
   bootstrap: Bootstrap | null;
   unread: number;
+  permissions: string[];
   safeMode: boolean;
   setSafeMode: (next: boolean) => void;
   signIn: (email: string, password: string) => Promise<void>;
@@ -208,6 +223,7 @@ function SessionProvider({ children }: { children: React.ReactNode }) {
       user: bootstrap?.user ?? null,
       bootstrap,
       unread: bootstrap?.notifications.unread ?? 0,
+      permissions: bootstrap?.permissions ?? [],
       safeMode,
       setSafeMode,
       signIn,
@@ -231,6 +247,14 @@ export function useSession(): SessionContextValue {
 /** Oturum açmış kullanıcı; yoksa null (ekranların çoğu misafiri de destekler). */
 export function useViewer(): AppUser | null {
   return useSession().user;
+}
+
+/** Yönetim girişi: oturumdaki izinlerden biri moderasyon girişine yetiyor mu? */
+export function useCanModerate(): boolean {
+  const { permissions } = useSession();
+  return permissions.some((permission) =>
+    (MODERATION_ENTRY_PERMISSIONS as readonly string[]).includes(permission),
+  );
 }
 
 /* --------------------------------------------------------------------------

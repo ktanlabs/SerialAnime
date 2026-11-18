@@ -12,23 +12,28 @@ import {
   Gift,
   Info,
   Library,
+  ListVideo,
   LogIn,
   LogOut,
   Menu,
   MessageSquare,
+  Newspaper,
   ScrollText,
   Search,
   Settings,
   Shield,
+  ShieldCheck,
+  Sparkles,
   Store,
   Trophy,
+  Tv,
   User,
   X,
 } from "lucide-react-native";
 import React, { useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { usePalette, useSession } from "./state";
+import { usePalette, useCanModerate, useSession } from "./state";
 import { font, radius, space } from "./theme";
 import { Avatar, Divider, Txt, Touch } from "./ui";
 
@@ -168,7 +173,11 @@ const MENU: { group: string; items: { label: string; hint: string; href: string;
       { label: "Keşfet", hint: "Tür, sezon, puan", href: "/kesfet", icon: Compass },
       { label: "Kitaplık", hint: "İzlediklerin ve puanların", href: "/kitaplik", icon: Library },
       { label: "Arama", hint: "Anime, kullanıcı, gönderi", href: "/arama", icon: Search },
+      { label: "Listelerim", hint: "Kendi seçkilerin", href: "/listelerim", icon: ListVideo },
       { label: "Yayın takvimi", hint: "Bu hafta ne çıkıyor", href: "/takvim", icon: CalendarDays },
+      { label: "Wrapped", hint: "Aylık izleme özetin", href: "/wrapped", icon: Sparkles },
+      { label: "Blog", hint: "Duyurular ve yazılar", href: "/blog", icon: Newspaper },
+      { label: "TV görünümü", hint: "Büyük ekran ve eşleştirme", href: "/tv", icon: Tv },
       { label: "Görevler", hint: "Günlük ve haftalık hedefler", href: "/gorevler", icon: Trophy },
       { label: "Market", hint: "Sakura ile kozmetikler", href: "/market", icon: Store },
       { label: "Davet et", hint: "Arkadaşını getir", href: "/davet", icon: Gift },
@@ -208,6 +217,7 @@ function MenuSheet({ visible, onClose }: { visible: boolean; onClose: () => void
   const palette = usePalette();
   const insets = useSafeAreaInsets();
   const { user, status, signOut } = useSession();
+  const canModerate = useCanModerate();
 
   const go = (href: string) => {
     onClose();
@@ -285,6 +295,29 @@ function MenuSheet({ visible, onClose }: { visible: boolean; onClose: () => void
               <Divider style={{ marginTop: space.sm }} />
             </View>
           ))}
+
+          {canModerate ? (
+            <View style={{ gap: 2, paddingTop: space.sm }}>
+              <Txt size={10.5} weight="semibold" tone="muted" style={{ letterSpacing: 0.6 }}>
+                YÖNETİM
+              </Txt>
+              <Touch onPress={() => go("/moderasyon")} scaleOnPress={false}>
+                <View style={styles.menuRow}>
+                  <ShieldCheck size={17} color={palette.primary} strokeWidth={1.9} />
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Txt size={13.5} weight="medium">
+                      Moderasyon paneli
+                    </Txt>
+                    <Txt size={11} tone="muted">
+                      Raporlar, kullanıcılar, katalog
+                    </Txt>
+                  </View>
+                  <ChevronRight size={15} color={palette.mutedForeground} />
+                </View>
+              </Touch>
+              <Divider style={{ marginTop: space.sm }} />
+            </View>
+          ) : null}
 
           {status === "auth" ? (
             <Touch

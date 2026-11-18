@@ -5,6 +5,7 @@ import { appContext, appHeaders } from "@/lib/app/session";
 import { jsonError, parsePositiveInt } from "@/lib/core/http";
 import { groupEpisodesBySeason } from "@/lib/anime/episodes";
 import { getCommunityStats, getLibraryEntry } from "@/lib/library/library";
+import { getEpisodeMediaQuick } from "@/lib/tmdb/episode-media";
 import type { AnimeCardData } from "@/lib/catalog/catalog";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +32,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     (genre) => sql`${schema.anime.genres} @> ARRAY[${genre}]::text[]`,
   );
 
-  const [similarRows, library, stats, progress] = await Promise.all([
+  const [similarRows, library, stats, progress, progressRows, airings, episodeMediaResult] = await Promise.all([
     db
       .select({
         id: schema.anime.id,
@@ -67,7 +68,49 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
           .limit(1)
           .catch(() => [])
       : Promise.resolve([]),
+    // Bölüm kartları: bitirilmiş bölümler işaretlenir, yarım kalanlar ilerleme çubuğu alır.
+    user
+      ? db
+          .select({
+            episodeNumber: schema.watchProgress.episodeNumber,
+            positionSec: schema.watchProgress.positionSec,
+            durationSec: schema.watchProgress.durationSec,
+            completed: schema.watchProgress.completed,
+          })
+          .from(schema.watchProgress)
+          .where(and(eq(schema.watchProgress.userId, user.id), eq(schema.watchProgress.animeId, id)))
+          .catch(() => [])
+      : Promise.resolve([]),
+    // Bölüm kartlarında gerçek yayın tarihi.
+    db
+      .select({ episode: schema.airingSchedule.episode, airingAt: schema.airingSchedule.airingAt })
+      .from(schema.airingSchedule)
+      .where(eq(schema.airingSchedule.animeId, id))
+      .orderBy(schema.airingSchedule.episode)
+      .catch(() => []),
+    // Bölüm kartları için kendine özgü kapak ve Türkçe bölüm adı (TMDB, önbelleğe alınır).
+    getEpisodeMediaQuick({
+      id: anime.id,
+      displayTitle: anime.displayTitle,
+      titleEnglish: anime.titleEnglish,
+      titleRomaji: anime.titleRomaji,
+      titleNative: anime.titleNative,
+      seasonYear: anime.seasonYear,
+      episodes: anime.episodes,
+    }).catch(() => null),
   ]);
+
+  const progressByEpisode: Record<number, { percent: number; completed: boolean }> = {};
+  for (const row of progressRows) {
+    progressByEpisode[row.episodeNumber] = {
+      percent: row.durationSec > 0 ? Math.round((row.positionSec / row.durationSec) * 100) : 0,
+      completed: row.completed,
+    };
+  }
+  const airDates: Record<number, string> = {};
+  for (const row of airings) {
+    if (row.airingAt) airDates[row.episode] = row.airingAt.toISOString();
+  }
 
   const filter = contentFilterFor(viewer);
   const similar: AnimeCardData[] = similarRows
@@ -124,6 +167,10 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
       stats,
       resume: progress[0] ?? null,
       episodeGroups: groupEpisodesBySeason(episodeNumbers),
+      episodeMedia: episodeMediaResult?.entries ?? {},
+      airDates,
+      progress: progressByEpisode,
+      watchedEpisodes: progressRows.filter((row) => row.completed).map((row) => row.episodeNumber),
       similar,
     },
     { headers: appHeaders() },

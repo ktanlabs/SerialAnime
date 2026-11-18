@@ -2,6 +2,7 @@ import { useFocusEffect, useRouter } from "expo-router";
 import {
   Bell,
   ChevronRight,
+  ListVideo,
   LogOut,
   MessageSquare,
   Settings,
@@ -144,6 +145,18 @@ export default function ProfileTab() {
 
       <SectionHeader index="01" title="Hesap" />
       <Card padded={false}>
+        <MenuRow
+          icon={<ListVideo size={17} color={palette.mutedForeground} />}
+          label="Listelerim"
+          onPress={() => router.push("/listelerim")}
+        />
+        <Divider />
+        <MenuRow
+          icon={<Sparkles size={17} color={palette.mutedForeground} />}
+          label="Wrapped"
+          onPress={() => router.push("/wrapped")}
+        />
+        <Divider />
         <MenuRow
           icon={<Bell size={17} color={palette.mutedForeground} />}
           label="Bildirimler"

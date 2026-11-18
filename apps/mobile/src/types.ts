@@ -145,6 +145,13 @@ export interface TitleResponse {
   stats: { ratingAverage: number; ratingCount: number; likeCount: number; saveCount: number } | null;
   resume: { episodeNumber: number; positionSec: number; durationSec: number; completed: boolean } | null;
   episodeGroups: EpisodeGroup[];
+  /** Bölüm numarası → TMDB'den gelen kendine özgü kapak, ad ve özet. */
+  episodeMedia?: Record<number, { stillUrl?: string | null; title?: string | null; overview?: string | null }>;
+  /** Bölüm numarası → yayın tarihi (ISO). */
+  airDates?: Record<number, string>;
+  /** Bölüm numarası → izleme yüzdesi ve bitirme durumu. */
+  progress?: Record<number, { percent: number; completed: boolean }>;
+  watchedEpisodes?: number[];
   similar: AnimeCard[];
 }
 
