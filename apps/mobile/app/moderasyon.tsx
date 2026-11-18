@@ -67,6 +67,8 @@ interface SectionLink {
   text: string;
   icon: IconKey;
   permission: string[];
+  /** Uygulama içinde açılan bölüm; yoksa aynı oturumla web panelinde açılır. */
+  internal?: boolean;
 }
 
 const SECTIONS: SectionLink[] = [
@@ -76,13 +78,15 @@ const SECTIONS: SectionLink[] = [
     text: "Topluluk bildirimleri, DMCA ve hata kayıtları",
     icon: "reports",
     permission: ["reports.review", "dmca.review", "bugs.review"],
+    internal: true,
   },
   {
     href: "/moderasyon/kullanicilar",
-    label: "Kullanıcılar & roller",
-    text: "Yaptırımlar, susturma ve rol atamaları",
+    label: "Kullanıcılar & yaptırımlar",
+    text: "Uyarı, susturma, geçici ve kalıcı yasak",
     icon: "users",
     permission: ["users.warn", "users.mute", "users.ban", "roles.manage"],
+    internal: true,
   },
   {
     href: "/moderasyon/kaynaklar",
@@ -111,6 +115,7 @@ const SECTIONS: SectionLink[] = [
     text: "Son yönetim işlemlerinin kaydı",
     icon: "audit",
     permission: [],
+    internal: true,
   },
 ];
 
@@ -124,6 +129,14 @@ export default function ModerationScreen() {
 
   const open = (href: string) => {
     void WebBrowser.openBrowserAsync(`${getBaseUrl()}${href}`).catch(() => undefined);
+  };
+
+  const openSection = (section: SectionLink) => {
+    if (section.internal) {
+      router.push(section.href as never);
+      return;
+    }
+    open(section.href);
   };
 
   if (status !== "auth") {
@@ -205,8 +218,8 @@ export default function ModerationScreen() {
           <Badge label={data.role ?? "Yetkili"} tone="primary" />
         </View>
         <Txt size={12.5} tone="muted" style={{ lineHeight: 19 }}>
-          Sayaçlar ve bekleyen işler. İşlemler aynı oturumla yönetim arayüzünde açılır; yetki her
-          istekte sunucuda yeniden denetlenir.
+          Sayaçlar ve bekleyen işler. Raporlar, yaptırımlar ve günlük uygulamada; katalog ve
+          yayın editörleri aynı oturumla web panelinde açılır.
         </Txt>
       </View>
 
@@ -247,7 +260,11 @@ export default function ModerationScreen() {
             return (
               <View key={queue.label}>
                 <Divider />
-                <Touch onPress={() => open(queue.href)} scaleOnPress={false} accessibilityLabel={queue.label}>
+                <Touch
+                  onPress={() => router.push(queue.href as never)}
+                  scaleOnPress={false}
+                  accessibilityLabel={queue.label}
+                >
                   <View style={styles.queueRow}>
                     <Icon size={15} color={palette.mutedForeground} />
                     <Txt size={13} weight="medium" style={{ flex: 1 }}>
@@ -282,7 +299,7 @@ export default function ModerationScreen() {
             <View key={section.href}>
               <Divider />
               <Touch
-                onPress={() => open(section.href)}
+                onPress={() => openSection(section)}
                 scaleOnPress={false}
                 accessibilityLabel={section.label}
               >
@@ -313,7 +330,7 @@ export default function ModerationScreen() {
 
       <View style={{ flexDirection: "row", gap: space.sm }}>
         <Button
-          label="Paneli aç"
+          label="Web paneli"
           icon={<ShieldCheck size={15} color={palette.primaryForeground} />}
           onPress={() => open("/moderasyon")}
           style={{ flex: 1 }}
