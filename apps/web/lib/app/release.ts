@@ -4,7 +4,9 @@
  *
  * Yeni sürüm çıkarırken sırasıyla:
  *   1. `apps/mobile/app.json` içindeki `version` ve `android.versionCode` değerlerini artır,
- *   2. APK'yı derleyip `apps/web/public/downloads/SerialAnime-<sürüm>.apk` olarak kopyala,
+ *   2. APK'yı derleyip `apps/web/public/downloads/SerialAnime-<sürüm>.apk` olarak kopyala
+ *      (100 MB'ı aşan universal APK git'e giremez: o durumda dosya harici bir adrese yüklenir ve
+ *      `apkPath` tam URL olarak yazılır — 1.4.0 böyle yayınlandı),
  *   3. aşağıdaki künyeyi (versionName, versionCode, apkPath, sizeBytes, sha256, notes, publishedAt)
  *      güncelle.
  *
@@ -18,7 +20,10 @@ export interface AndroidRelease {
   versionName: string;
   /** Android `versionCode`: güncelleme karşılaştırması bununla yapılır, her yayında artmalı. */
   versionCode: number;
-  /** Siteye göre APK yolu (`public` altındaki dosya). */
+  /**
+   * APK adresi: `public` altındaki dosya için `/downloads/…`, harici barındırma için tam `https://` URL.
+   * Her iki biçim de indirme sayfasında ve uygulama içi güncelleyicide doğrudan kullanılır.
+   */
   apkPath: string;
   /** Dosya boyutu (bayt) — indirme sonrası doğrulama için. */
   sizeBytes: number;
@@ -37,9 +42,9 @@ export interface AndroidRelease {
 export const ANDROID_RELEASE: AndroidRelease = {
   versionName: "1.4.0",
   versionCode: 6,
-  apkPath: "/downloads/SerialAnime-1.4.0.apk",
-  sizeBytes: 24918937,
-  sha256: "b8bd376901dcc9e1e44b700d0aca8a9229a8d43fc0e6a7d179aea4db4f53b088",
+  apkPath: "https://files.catbox.moe/8wfc5i.apk",
+  sizeBytes: 110078867,
+  sha256: "8961f415c41533fd86b09a48ac393759bb6cd164cb91992baf9de943887ea00b",
   publishedAt: "2026-11-18",
   notes: [
     "Android TV modu: büyük ekran arayüzü ve QR ile telefon eşleştirme",

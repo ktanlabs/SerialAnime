@@ -125,15 +125,31 @@ jobs:
 
       # Yayın: yalnızca main'de çalışır. APK'yı public/downloads altına koyar ve
       # release.ts künyesini gerçek boyut/SHA ile günceller; Vercel bu commit'le yayınlar.
+      # 105 MB'lik universal APK git'e sığmaz (GitHub 100 MB dosya sınırı), bu yüzden kalıcı
+      # harici bir adrese yüklenir ve `release.ts` içine tam URL yazılır. catbox zaman zaman
+      # 4xx döndürdüğü için 3 deneme ve gecikmeli tekrar yapılır; hata gövdesi günlüğe basılır.
       - name: Universal APK'yi harici hosta yükle (catbox)
         if: github.ref == 'refs/heads/main'
         working-directory: apps/mobile
         run: |
           set -euo pipefail
-          URL=$(curl -s -F "reqtype=fileupload" -F "fileToUpload=@dist/SerialAnime.apk" https://catbox.moe/user/api.php)
+          URL=""
+          for attempt in 1 2 3; do
+            RESPONSE=$(curl -sS --max-time 900 --retry 2 -A "serialanime-release-bot/1.0" \
+              -F "reqtype=fileupload" \
+              -F "fileToUpload=@dist/SerialAnime.apk;type=application/vnd.android.package-archive" \
+              https://catbox.moe/user/api.php) || RESPONSE="curl_exit_$?"
+            echo "deneme ${attempt}: ${RESPONSE}"
+            case "$RESPONSE" in
+              https://files.catbox.moe/*) URL="$RESPONSE"; break ;;
+            esac
+            sleep $((attempt * 20))
+          done
+          if [ -z "$URL" ]; then
+            echo "✗ APK harici adrese yüklenemedi; yayın adımı atlanacak."
+            exit 1
+          fi
           echo "CATBOX_URL=$URL" >> "$GITHUB_ENV"
-          echo "Yüklenen URL: $URL"
-          case "$URL" in https://files.catbox.moe/*) ;; *) echo "catbox yükleme başarısız: $URL"; exit 1 ;; esac
 
       - name: Siteye yayınla
         if: github.ref == 'refs/heads/main'
