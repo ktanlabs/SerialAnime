@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ErrorBoundary } from "../src/error-boundary";
 import { AppProvider, useTheme } from "../src/state";
+import { StreakWelcome } from "../src/streak-welcome";
 import { IS_TV } from "../src/tv";
 import { TvRoot } from "../src/tv-app";
 import { UpdateGate } from "../src/update-gate";
@@ -33,6 +34,7 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <AppProvider>
           <ThemedStack />
+          <StreakWelcome />
           <UpdateGate />
         </AppProvider>
       </SafeAreaProvider>

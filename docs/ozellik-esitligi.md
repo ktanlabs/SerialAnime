@@ -25,6 +25,7 @@ Durum: ✅ tam · 🟡 kısmi (okuma var, yazma yok vb.) · ⛔ yok
 | TV eşleştirme | `/esle/[secret]` + `Ayarlar → Cihazlar` (QR/kod) | TV'de kod üretir, telefonda onaylanır | `TvPairingScreen` | ✅ |
 | Takvim | `/takvim` | `takvim.tsx` | ⛔ | ✅ / ⛔ |
 | Liderlik ve seri | `/liderlik`, `/gorevler` | `liderlik.tsx`, `gorevler.tsx` | ⛔ | ✅ / ⛔ |
+| Günlük seri karşılaması | `AppShell` → `StreakWelcome` (`POST /api/streak/welcome`) | `src/streak-welcome.tsx` (`POST /api/app/streak/welcome`) | ⛔ | ✅ |
 | Wrapped | `/wrapped` | `wrapped.tsx` | ⛔ | ✅ / ⛔ |
 | Market, görevler, davet | `/market`, `/gorevler`, `/davet` | `market.tsx`, `gorevler.tsx`, `davet.tsx` | ⛔ | ✅ / ⛔ |
 | Blog | `/blog` | `blog.tsx`, `blog/[slug].tsx` | ⛔ | ✅ / ⛔ |
