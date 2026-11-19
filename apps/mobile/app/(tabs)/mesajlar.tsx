@@ -24,6 +24,7 @@ interface ConversationItem {
   isRequest: boolean;
   unread: number;
   lastAt: string;
+  lastMessage: { text: string | null; mine: boolean; at: string } | null;
 }
 
 /** Gelen kutusu. Mesajlar sunucuda şifreli saklanır; istemci anahtar üretmez. */
@@ -128,8 +129,14 @@ export default function MessagesScreen() {
                   <Txt size={13.5} weight="semibold">
                     @{item.peer.username ?? "kullanici"}
                   </Txt>
-                  <Txt size={11.5} tone="muted">
-                    {item.isRequest ? "Mesaj isteği · kabul edilmeyi bekliyor" : fmtRelative(item.lastAt)}
+                  <Txt size={11.5} tone="muted" numberOfLines={1}>
+                    {item.isRequest
+                      ? "Mesaj isteği · kabul edilmeyi bekliyor"
+                      : item.lastMessage
+                        ? `${item.lastMessage.mine ? "Sen: " : ""}${
+                            item.lastMessage.text ?? "Bu mesaj görüntülenemiyor."
+                          }`
+                        : fmtRelative(item.lastAt)}
                   </Txt>
                 </View>
                 {item.unread > 0 ? (

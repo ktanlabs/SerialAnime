@@ -1,7 +1,16 @@
 import "server-only";
 
 import { and, asc, count, db, eq, gte, inArray, isNull, schema, sql } from "@serialanime/db";
-import { calculateAge, canSendDirectMessage, fromB64 } from "@serialanime/shared";
+import {
+  calculateAge,
+  canSendDirectMessage,
+  fromB64,
+  isMessageReaction,
+  MESSAGE_MAX_LENGTH,
+  type ConversationLastMessage,
+  type MessageReactionSummary,
+  type MessageReplyPreview,
+} from "@serialanime/shared";
 import { findProfileByUsername, isBlockedEitherWay } from "@/lib/community/social";
 import { decryptMessageText, encryptMessageText } from "@/lib/community/message-crypto";
 import { getEnforcementState } from "@/lib/moderation/sanctions";
@@ -14,12 +23,13 @@ import { getEnforcementState } from "@/lib/moderation/sanctions";
  * kaydetmesi ya da herhangi bir kurulum yapması İSTENMEZ ve cihaz sınırı yoktur — Instagram/WhatsApp
  * web deneyimindeki gibi sohbet açılır ve yazılır.
  */
-export const MAX_MESSAGE_LENGTH = 2000;
+export const MAX_MESSAGE_LENGTH = MESSAGE_MAX_LENGTH;
 /** Cihaz kayıtları yalnızca eski istemciler için tutulur; sınır yok, akış için gerekmiyor. */
 export const MAX_ACTIVE_DEVICES = Number.POSITIVE_INFINITY;
 const PENDING_MESSAGE_LIMIT = 3;
 const MESSAGES_PER_MINUTE = 30;
 const PAGE_SIZE = 100;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const toDateString = (value: unknown): string =>
   typeof value === "string" ? value : new Date(value as Date).toISOString().slice(0, 10);
@@ -168,6 +178,8 @@ export interface ConversationSummary {
   isRequest: boolean;
   unread: number;
   lastAt: string;
+  /** Gelen kutusunda gösterilen son mesaj (çözülemeyen kayıtta metin null). */
+  lastMessage: ConversationLastMessage | null;
 }
 
 export async function listConversations(userId: string): Promise<ConversationSummary[]> {
@@ -201,10 +213,36 @@ export async function listConversations(userId: string): Promise<ConversationSum
     .select({
       conversationId: schema.message.conversationId,
       lastAt: sql<string>`max(${schema.message.createdAt})`,
+      lastSeq: sql<number>`max(${schema.message.seq})::int`,
     })
     .from(schema.message)
     .where(and(inArray(schema.message.conversationId, ids), isNull(schema.message.deletedAt)))
     .groupBy(schema.message.conversationId);
+  const lastMessageRows =
+    lastRows.length === 0
+      ? []
+      : await db
+          .select({
+            conversationId: schema.message.conversationId,
+            seq: schema.message.seq,
+            senderId: schema.message.senderId,
+            ciphertext: schema.message.ciphertext,
+            createdAt: schema.message.createdAt,
+          })
+          .from(schema.message)
+          .where(
+            and(
+              inArray(
+                schema.message.conversationId,
+                lastRows.map((row) => row.conversationId),
+              ),
+              inArray(
+                schema.message.seq,
+                lastRows.map((row) => row.lastSeq),
+              ),
+              isNull(schema.message.deletedAt),
+            ),
+          );
 
   const items = await Promise.all(
     mine.map(async (row) => {
@@ -221,12 +259,24 @@ export async function listConversations(userId: string): Promise<ConversationSum
         );
       const peer = peers.find((candidate) => candidate.conversationId === row.conversationId);
       const last = lastRows.find((candidate) => candidate.conversationId === row.conversationId);
+      const lastMessage = lastMessageRows.find(
+        (candidate) =>
+          candidate.conversationId === row.conversationId && candidate.seq === last?.lastSeq,
+      );
+      const lastText = lastMessage ? decryptMessageText(lastMessage.ciphertext) : null;
       return {
         id: row.conversationId,
         peer: { id: peer?.id ?? "", username: peer?.username ?? null },
         isRequest: row.pending,
         unread: unread?.n ?? 0,
         lastAt: last?.lastAt ? new Date(last.lastAt).toISOString() : new Date(0).toISOString(),
+        lastMessage: lastMessage
+          ? {
+              text: lastText === null ? null : lastText.slice(0, 140),
+              mine: lastMessage.senderId === userId,
+              at: lastMessage.createdAt.toISOString(),
+            }
+          : null,
       };
     }),
   );
@@ -291,6 +341,10 @@ export interface ConversationDetail {
   isRequest: boolean;
   peerPending: boolean;
   lastReadSeq: number;
+  lastDeliveredSeq: number;
+  /** Karşı tarafın son teslim/okundu sırası — kendi mesajlarımızın tikleri için. */
+  peerLastDeliveredSeq: number;
+  peerLastReadSeq: number;
 }
 
 export async function getConversationFor(
@@ -302,6 +356,7 @@ export async function getConversationFor(
       userId: schema.conversationMember.userId,
       pending: schema.conversationMember.pending,
       lastReadSeq: schema.conversationMember.lastReadSeq,
+      lastDeliveredSeq: schema.conversationMember.lastDeliveredSeq,
       username: schema.user.username,
     })
     .from(schema.conversationMember)
@@ -316,6 +371,9 @@ export async function getConversationFor(
     isRequest: me.pending,
     peerPending: peer.pending,
     lastReadSeq: me.lastReadSeq,
+    lastDeliveredSeq: me.lastDeliveredSeq,
+    peerLastDeliveredSeq: peer.lastDeliveredSeq,
+    peerLastReadSeq: peer.lastReadSeq,
   };
 }
 
@@ -326,14 +384,96 @@ export interface MessageRow {
   /** Çözülmüş metin. Kayıt çözülemiyorsa (anahtar değişmiş/bozuk) null. */
   text: string | null;
   createdAt: string;
+  editedAt: string | null;
+  replyTo: MessageReplyPreview | null;
+  reactions: MessageReactionSummary[];
+}
+
+export interface MessagePage {
+  messages: MessageRow[];
+  /** Karşı tarafın teslim/okundu ilerlemesi — kendi mesajlarımızın tikleri için. */
+  receipts: { peerLastDeliveredSeq: number; peerLastReadSeq: number };
+}
+
+/** Mesaj listesine alıntı ve tepkileri tek seferde ekler (N+1 sorgu yok). */
+async function decorateMessages(
+  userId: string,
+  rows: (typeof schema.message.$inferSelect)[],
+): Promise<MessageRow[]> {
+  const replyIds = rows
+    .map((row) => row.replyToId)
+    .filter((id): id is string => typeof id === "string");
+  const quoted =
+    replyIds.length === 0
+      ? []
+      : await db
+          .select({
+            id: schema.message.id,
+            senderId: schema.message.senderId,
+            ciphertext: schema.message.ciphertext,
+          })
+          .from(schema.message)
+          .where(inArray(schema.message.id, replyIds));
+
+  const reactions =
+    rows.length === 0
+      ? []
+      : await db
+          .select({
+            messageId: schema.messageReaction.messageId,
+            userId: schema.messageReaction.userId,
+            emoji: schema.messageReaction.emoji,
+          })
+          .from(schema.messageReaction)
+          .where(
+            inArray(
+              schema.messageReaction.messageId,
+              rows.map((row) => row.id),
+            ),
+          );
+
+  const byMessage = new Map<string, Map<string, { count: number; mine: boolean }>>();
+  for (const reaction of reactions) {
+    const emojis = byMessage.get(reaction.messageId) ?? new Map();
+    const current = emojis.get(reaction.emoji) ?? { count: 0, mine: false };
+    emojis.set(reaction.emoji, {
+      count: current.count + 1,
+      mine: current.mine || reaction.userId === userId,
+    });
+    byMessage.set(reaction.messageId, emojis);
+  }
+
+  return rows.map((row) => {
+    const source = quoted.find((candidate) => candidate.id === row.replyToId);
+    const emojis = byMessage.get(row.id);
+    return {
+      id: row.id,
+      seq: row.seq,
+      senderId: row.senderId,
+      text: decryptMessageText(row.ciphertext),
+      createdAt: row.createdAt.toISOString(),
+      editedAt: row.editedAt ? row.editedAt.toISOString() : null,
+      replyTo: source
+        ? {
+            id: source.id,
+            senderId: source.senderId,
+            text: decryptMessageText(source.ciphertext),
+          }
+        : null,
+      reactions: emojis
+        ? Array.from(emojis.entries()).map(([emoji, value]) => ({ emoji, ...value }))
+        : [],
+    };
+  });
 }
 
 export async function listMessages(
   userId: string,
   conversationId: string,
   afterSeq: number,
-): Promise<MessageRow[] | null> {
-  if (!(await getConversationFor(userId, conversationId))) return null;
+): Promise<MessagePage | null> {
+  const conversation = await getConversationFor(userId, conversationId);
+  if (!conversation) return null;
   const rows = await db
     .select()
     .from(schema.message)
@@ -346,13 +486,13 @@ export async function listMessages(
     )
     .orderBy(asc(schema.message.seq))
     .limit(PAGE_SIZE);
-  return rows.map((row) => ({
-    id: row.id,
-    seq: row.seq,
-    senderId: row.senderId,
-    text: decryptMessageText(row.ciphertext),
-    createdAt: row.createdAt.toISOString(),
-  }));
+  return {
+    messages: await decorateMessages(userId, rows),
+    receipts: {
+      peerLastDeliveredSeq: conversation.peerLastDeliveredSeq,
+      peerLastReadSeq: conversation.peerLastReadSeq,
+    },
+  };
 }
 
 export type SendMessageResult =
@@ -365,6 +505,7 @@ export type SendMessageResult =
         | "banned"
         | "age_restricted"
         | "invalid_text"
+        | "invalid_reply"
         | "request_pending"
         | "rate_limited"
         | "insert_failed";
@@ -386,6 +527,7 @@ export async function sendMessage(
   senderId: string,
   conversationId: string,
   rawText: unknown,
+  replyToId?: unknown,
 ): Promise<SendMessageResult> {
   const conversation = await getConversationFor(senderId, conversationId);
   if (!conversation) return { ok: false, error: "not_found" };
@@ -402,6 +544,28 @@ export async function sendMessage(
 
   const text = normalizeMessageText(rawText);
   if (text === null) return { ok: false, error: "invalid_text" };
+
+  /** Alıntı yalnızca aynı konuşmada, silinmemiş bir mesaja yapılabilir. */
+  let quotedId: string | null = null;
+  if (replyToId !== undefined && replyToId !== null) {
+    if (typeof replyToId !== "string" || !UUID_RE.test(replyToId)) {
+      return { ok: false, error: "invalid_reply" };
+    }
+    const [target] = await db
+      .select({ id: schema.message.id })
+      .from(schema.message)
+      .where(
+        and(
+          eq(schema.message.id, replyToId),
+          eq(schema.message.conversationId, conversationId),
+          isNull(schema.message.deletedAt),
+        ),
+      )
+      .limit(1);
+    if (!target) return { ok: false, error: "invalid_reply" };
+    quotedId = replyToId;
+  }
+
   const ciphertext = encryptMessageText(text);
 
   /* Kötüye kullanım sınırları. */
@@ -437,7 +601,9 @@ export async function sendMessage(
       .where(eq(schema.message.conversationId, conversationId));
     const seq = (last?.seq ?? 0) + 1;
     try {
-      await db.insert(schema.message).values({ conversationId, senderId, seq, ciphertext });
+      await db
+        .insert(schema.message)
+        .values({ conversationId, senderId, seq, ciphertext, replyToId: quotedId });
       if (conversation.isRequest) {
         // Bekleyen isteğin alıcısı yanıt verince istek örtük olarak kabul edilir.
         await db
@@ -466,7 +632,11 @@ export async function markRead(
 ): Promise<boolean> {
   const rows = await db
     .update(schema.conversationMember)
-    .set({ lastReadSeq: sql`greatest(${schema.conversationMember.lastReadSeq}, ${seq})` })
+    .set({
+      lastReadSeq: sql`greatest(${schema.conversationMember.lastReadSeq}, ${seq})`,
+      // Okumak teslimi de kapsar; teslim sırası asla okundu sırasının gerisinde kalmaz.
+      lastDeliveredSeq: sql`greatest(${schema.conversationMember.lastDeliveredSeq}, ${seq})`,
+    })
     .where(
       and(
         eq(schema.conversationMember.conversationId, conversationId),
@@ -528,6 +698,143 @@ export async function deleteMessage(
       ),
     )
     .returning({ id: schema.message.id });
+  return rows.length > 0;
+}
+
+export type EditMessageResult =
+  | { ok: true }
+  | { ok: false; error: "not_found" | "forbidden" | "invalid_text" };
+
+/** Kendi mesajını düzenler. Sıra numarası ve konumu değişmez; `edited_at` işaretlenir. */
+export async function editMessage(
+  userId: string,
+  conversationId: string,
+  messageId: string,
+  rawText: unknown,
+): Promise<EditMessageResult> {
+  const text = normalizeMessageText(rawText);
+  if (text === null) return { ok: false, error: "invalid_text" };
+
+  const [row] = await db
+    .select({ senderId: schema.message.senderId, deletedAt: schema.message.deletedAt })
+    .from(schema.message)
+    .where(
+      and(
+        eq(schema.message.id, messageId),
+        eq(schema.message.conversationId, conversationId),
+      ),
+    )
+    .limit(1);
+  if (!row || row.deletedAt) return { ok: false, error: "not_found" };
+  if (row.senderId !== userId) return { ok: false, error: "forbidden" };
+
+  await db
+    .update(schema.message)
+    .set({ ciphertext: encryptMessageText(text), editedAt: sql`now()` })
+    .where(eq(schema.message.id, messageId));
+  return { ok: true };
+}
+
+async function reactionSummaries(
+  userId: string,
+  messageId: string,
+): Promise<MessageReactionSummary[]> {
+  const rows = await db
+    .select({
+      userId: schema.messageReaction.userId,
+      emoji: schema.messageReaction.emoji,
+    })
+    .from(schema.messageReaction)
+    .where(eq(schema.messageReaction.messageId, messageId));
+  const grouped = new Map<string, MessageReactionSummary>();
+  for (const row of rows) {
+    const current = grouped.get(row.emoji) ?? { emoji: row.emoji, count: 0, mine: false };
+    grouped.set(row.emoji, {
+      emoji: row.emoji,
+      count: current.count + 1,
+      mine: current.mine || row.userId === userId,
+    });
+  }
+  return Array.from(grouped.values());
+}
+
+export type ToggleReactionResult =
+  | { ok: true; reactions: MessageReactionSummary[] }
+  | { ok: false; error: "not_found" | "invalid_emoji" };
+
+/** Tepki bırakır; aynı emoji tekrar gönderilirse tepkiyi kaldırır (aç/kapa). */
+export async function toggleReaction(
+  userId: string,
+  conversationId: string,
+  messageId: string,
+  emoji: unknown,
+): Promise<ToggleReactionResult> {
+  if (!isMessageReaction(emoji)) return { ok: false, error: "invalid_emoji" };
+  if (!(await getConversationFor(userId, conversationId))) return { ok: false, error: "not_found" };
+
+  const [target] = await db
+    .select({ id: schema.message.id })
+    .from(schema.message)
+    .where(
+      and(
+        eq(schema.message.id, messageId),
+        eq(schema.message.conversationId, conversationId),
+        isNull(schema.message.deletedAt),
+      ),
+    )
+    .limit(1);
+  if (!target) return { ok: false, error: "not_found" };
+
+  const [existing] = await db
+    .select({ emoji: schema.messageReaction.emoji })
+    .from(schema.messageReaction)
+    .where(
+      and(
+        eq(schema.messageReaction.messageId, messageId),
+        eq(schema.messageReaction.userId, userId),
+        eq(schema.messageReaction.emoji, emoji),
+      ),
+    )
+    .limit(1);
+
+  if (existing) {
+    await db
+      .delete(schema.messageReaction)
+      .where(
+        and(
+          eq(schema.messageReaction.messageId, messageId),
+          eq(schema.messageReaction.userId, userId),
+          eq(schema.messageReaction.emoji, emoji),
+        ),
+      );
+  } else {
+    await db
+      .insert(schema.messageReaction)
+      .values({ messageId, userId, emoji })
+      .onConflictDoNothing();
+  }
+
+  return { ok: true, reactions: await reactionSummaries(userId, messageId) };
+}
+
+/** Cihaz mesajları aldı: teslim sırası ileri taşınır (asla geri gitmez). */
+export async function markDelivered(
+  userId: string,
+  conversationId: string,
+  seq: number,
+): Promise<boolean> {
+  const rows = await db
+    .update(schema.conversationMember)
+    .set({
+      lastDeliveredSeq: sql`greatest(${schema.conversationMember.lastDeliveredSeq}, ${seq})`,
+    })
+    .where(
+      and(
+        eq(schema.conversationMember.conversationId, conversationId),
+        eq(schema.conversationMember.userId, userId),
+      ),
+    )
+    .returning({ id: schema.conversationMember.conversationId });
   return rows.length > 0;
 }
 

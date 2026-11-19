@@ -3,7 +3,19 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, MessageCircle, MoreVertical, Send, Trash2 } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  CheckCheck,
+  MessageCircle,
+  MoreVertical,
+  Pencil,
+  Reply,
+  Send,
+  SmilePlus,
+  Trash2,
+  X,
+} from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { IconButton } from "@/components/ui/IconButton";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -16,6 +28,18 @@ interface Detail {
   peerPending: boolean;
 }
 
+interface Reaction {
+  emoji: string;
+  count: number;
+  mine: boolean;
+}
+
+interface ReplyPreview {
+  id: string;
+  senderId: string;
+  text: string | null;
+}
+
 interface ThreadMessage {
   id: string;
   seq: number;
@@ -23,6 +47,9 @@ interface ThreadMessage {
   /** null → kayıt çözülemedi (eski/bozuk kayıt); sohbet yine de açılır. */
   text: string | null;
   createdAt: string;
+  editedAt: string | null;
+  replyTo: ReplyPreview | null;
+  reactions: Reaction[];
 }
 
 interface ServerMessage {
@@ -31,9 +58,19 @@ interface ServerMessage {
   senderId: string;
   text: string | null;
   createdAt: string;
+  editedAt: string | null;
+  replyTo: ReplyPreview | null;
+  reactions: Reaction[];
+}
+
+interface Receipts {
+  peerLastDeliveredSeq: number;
+  peerLastReadSeq: number;
 }
 
 const MAX_LENGTH = 2000;
+/** `packages/shared/src/messaging.ts` ile aynı liste (istemci paketine sunucu kodu taşınmasın diye yerel). */
+const REACTION_CHOICES = ["❤️", "😂", "👍", "😮", "😢", "🔥"];
 const SEND_ERRORS: Record<string, string> = {
   banned: "Bu kullanıcı yasaklandığı için mesajlaşamazsın.",
   request_pending: "Karşı taraf isteğini kabul edene kadar en fazla 3 mesaj gönderebilirsin.",
@@ -44,6 +81,8 @@ const SEND_ERRORS: Record<string, string> = {
   muted: "Hesabın susturulduğu için mesaj gönderemezsin.",
   feature_disabled: "Mesajlaşma şu an geçici olarak kapalı.",
   invalid_text: "Mesaj boş olamaz ve 2000 karakteri geçemez.",
+  invalid_reply: "Yanıtlanan mesaj artık bulunmuyor.",
+  forbidden: "Yalnızca kendi mesajlarını düzenleyebilirsin.",
 };
 
 function clock(iso: string): string {
@@ -65,12 +104,37 @@ function dayLabel(iso: string): string {
   return date.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
 }
 
+function toThreadMessage(row: ServerMessage, userId: string): ThreadMessage {
+  return {
+    id: row.id,
+    seq: row.seq,
+    mine: row.senderId === userId,
+    text: row.text,
+    createdAt: row.createdAt,
+    editedAt: row.editedAt,
+    replyTo: row.replyTo,
+    reactions: row.reactions ?? [],
+  };
+}
+
+function DeliveryTicks({ state }: { state: "sent" | "delivered" | "read" }) {
+  if (state === "sent") {
+    return <Check className="size-3" aria-label="Gönderildi" />;
+  }
+  return (
+    <CheckCheck
+      className={cn("size-3", state === "read" ? "opacity-100" : "opacity-55")}
+      aria-label={state === "read" ? "Okundu" : "Teslim edildi"}
+    />
+  );
+}
+
 /**
  * Tek sohbet.
  *
  * Kurulum yok: cihaz anahtarı üretilmez, cihaz sınırı yoktur, güvenlik kodu karşılaştırılmaz.
- * Mesajlar sunucuda şifreli saklanır ve yalnızca iki tarafa açık gönderilir. Üstte sabit sohbet
- * başlığı, ortada balonlar, altta klavyenin üstünde kalan yazma alanı.
+ * Mesajlar sunucuda şifreli saklanır ve yalnızca iki tarafa açık gönderilir. Faz 11: alıntılı
+ * yanıt, düzenleme, tepkiler ve teslim/okundu tikleri.
  */
 export function ConversationThread({
   conversationId,
@@ -81,7 +145,14 @@ export function ConversationThread({
 }) {
   const [detail, setDetail] = useState<Detail | null>(null);
   const [messages, setMessages] = useState<ThreadMessage[]>([]);
+  const [receipts, setReceipts] = useState<Receipts>({
+    peerLastDeliveredSeq: 0,
+    peerLastReadSeq: 0,
+  });
   const [draft, setDraft] = useState("");
+  const [replyTo, setReplyTo] = useState<ThreadMessage | null>(null);
+  const [editing, setEditing] = useState<ThreadMessage | null>(null);
+  const [pickerFor, setPickerFor] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fatal, setFatal] = useState<string | null>(null);
@@ -96,33 +167,40 @@ export function ConversationThread({
 
   const pull = useCallback(async () => {
     for (let guard = 0; guard < 10; guard += 1) {
-      const response = await fetch(
-        `/api/conversations/${conversationId}/messages?after=${lastSeq.current}`,
-        {
-          cache: "no-store",
-        },
-      );
+      // Son 20 mesaj yeniden çekilir: karşı tarafın düzenlemesi ve tepkileri de görünsün.
+      const from = Math.max(0, lastSeq.current - 20);
+      const response = await fetch(`/api/conversations/${conversationId}/messages?after=${from}`, {
+        cache: "no-store",
+      });
       if (!response.ok) return;
-      const rows = ((await response.json()) as { messages: ServerMessage[] }).messages ?? [];
-      if (rows.length === 0) return;
-      lastSeq.current = Math.max(lastSeq.current, ...rows.map((row) => row.seq));
-      setMessages((current) => [
-        ...current,
-        ...rows
-          .filter((row) => !current.some((existing) => existing.id === row.id))
-          .map((row) => ({
-            id: row.id,
-            seq: row.seq,
-            mine: row.senderId === userId,
-            text: row.text,
-            createdAt: row.createdAt,
-          })),
-      ]);
-      void fetch(`/api/conversations/${conversationId}/read`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ seq: lastSeq.current }),
-      }).catch(() => undefined);
+      const page = (await response.json()) as {
+        messages: ServerMessage[];
+        receipts?: Receipts;
+      };
+      const rows = page.messages ?? [];
+      if (page.receipts) setReceipts(page.receipts);
+      if (rows.length > 0) {
+        lastSeq.current = Math.max(lastSeq.current, ...rows.map((row) => row.seq));
+        setMessages((current) => {
+          const merged = new Map(current.map((message) => [message.id, message]));
+          for (const row of rows) merged.set(row.id, toThreadMessage(row, userId));
+          return Array.from(merged.values()).sort((a, b) => a.seq - b.seq);
+        });
+      }
+      if (lastSeq.current > 0) {
+        void fetch(`/api/conversations/${conversationId}/delivered`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ seq: lastSeq.current }),
+        }).catch(() => undefined);
+        if (document.visibilityState === "visible") {
+          void fetch(`/api/conversations/${conversationId}/read`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ seq: lastSeq.current }),
+          }).catch(() => undefined);
+        }
+      }
       if (rows.length < 100) return;
     }
   }, [conversationId, userId]);
@@ -163,30 +241,101 @@ export function ConversationThread({
     bottomRef.current?.scrollIntoView({ block: "end" });
   }, [messages.length]);
 
-  async function send(event?: FormEvent<HTMLFormElement>) {
+  function clearComposer() {
+    setDraft("");
+    setReplyTo(null);
+    setEditing(null);
+  }
+
+  function startReply(message: ThreadMessage) {
+    setEditing(null);
+    setReplyTo(message);
+    draftRef.current?.focus();
+  }
+
+  function startEdit(message: ThreadMessage) {
+    if (message.text === null) return;
+    setReplyTo(null);
+    setEditing(message);
+    setDraft(message.text);
+    draftRef.current?.focus();
+  }
+
+  async function submit(event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault();
     const text = draft.trim();
     if (!text || sending || !detail) return;
     setSending(true);
     setError(null);
     try {
-      const response = await fetch(`/api/conversations/${conversationId}/messages`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text }),
-      });
-      if (!response.ok) {
-        const data = (await response.json().catch(() => ({}))) as { error?: string };
-        setError(SEND_ERRORS[data.error ?? ""] ?? "Mesaj gönderilemedi. Tekrar dene.");
-        return;
+      if (editing) {
+        const response = await fetch(
+          `/api/conversations/${conversationId}/messages/${editing.id}`,
+          {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text }),
+          },
+        );
+        if (!response.ok) {
+          const data = (await response.json().catch(() => ({}))) as { error?: string };
+          setError(SEND_ERRORS[data.error ?? ""] ?? "Mesaj düzenlenemedi. Tekrar dene.");
+          return;
+        }
+        setMessages((current) =>
+          current.map((message) =>
+            message.id === editing.id
+              ? { ...message, text, editedAt: new Date().toISOString() }
+              : message,
+          ),
+        );
+        clearComposer();
+      } else {
+        const response = await fetch(`/api/conversations/${conversationId}/messages`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, replyToId: replyTo?.id }),
+        });
+        if (!response.ok) {
+          const data = (await response.json().catch(() => ({}))) as { error?: string };
+          setError(SEND_ERRORS[data.error ?? ""] ?? "Mesaj gönderilemedi. Tekrar dene.");
+          return;
+        }
+        clearComposer();
+        await pull();
       }
-      setDraft("");
-      await pull();
       draftRef.current?.focus();
     } catch {
       setError("Bağlantı kurulamadı. Tekrar dene.");
     } finally {
       setSending(false);
+    }
+  }
+
+  async function react(messageId: string, emoji: string) {
+    setPickerFor(null);
+    setError(null);
+    try {
+      const response = await fetch(
+        `/api/conversations/${conversationId}/messages/${messageId}/reactions`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ emoji }),
+        },
+      );
+      if (!response.ok) {
+        setError("Tepki kaydedilemedi. Tekrar dene.");
+        return;
+      }
+      const data = (await response.json()) as { reactions: Reaction[] };
+      setMessages((current) =>
+        current.map((message) =>
+          message.id === messageId ? { ...message, reactions: data.reactions } : message,
+        ),
+      );
+    } catch {
+      setError("Bağlantı kurulamadı. Tekrar dene.");
     }
   }
 
@@ -213,6 +362,8 @@ export function ConversationThread({
       );
       if (!response.ok) throw new Error();
       setMessages((current) => current.filter((message) => message.id !== pendingDelete.id));
+      if (editing?.id === pendingDelete.id) clearComposer();
+      if (replyTo?.id === pendingDelete.id) setReplyTo(null);
       setPendingDelete(null);
     } catch {
       setError("Mesaj silinemedi. Tekrar dene.");
@@ -246,6 +397,7 @@ export function ConversationThread({
   }, [messages]);
 
   const peerName = detail?.peer.username ?? "kullanıcı";
+  const composerTarget = editing ?? replyTo;
 
   return (
     <div className="flex min-h-[calc(100dvh-var(--header-h)-var(--tabbar-h)-3rem)] flex-col gap-3">
@@ -384,49 +536,135 @@ export function ConversationThread({
               {group.label}
             </p>
             <ul className="flex flex-col gap-1">
-              {group.items.map((message) => (
-                <li
-                  key={message.id}
-                  className={cn(
-                    "group/msg pop-in flex items-end gap-1.5",
-                    message.mine ? "justify-end" : "justify-start",
-                  )}
-                >
-                  {message.mine ? (
-                    <button
-                      type="button"
-                      onClick={() => setPendingDelete(message)}
-                      aria-label="Mesajı sil"
-                      className="order-1 mb-1 grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-destructive focus-visible:opacity-100 group-hover/msg:opacity-100 max-md:opacity-60"
-                    >
-                      <Trash2 className="size-3.5" aria-hidden="true" />
-                    </button>
-                  ) : null}
-                  <div
+              {group.items.map((message) => {
+                const quotedName =
+                  message.replyTo?.senderId === userId ? "Sen" : `@${peerName}`;
+                return (
+                  <li
+                    key={message.id}
                     className={cn(
-                      "max-w-[84%] px-3.5 py-2 text-[0.94rem] leading-relaxed sm:max-w-[75%]",
-                      message.mine
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-card text-foreground ring-1 ring-foreground/10",
-                      message.mine ? "rounded-2xl rounded-br-md" : "rounded-2xl rounded-bl-md",
+                      "group/msg pop-in flex items-end gap-1.5",
+                      message.mine ? "justify-end" : "justify-start",
                     )}
                   >
-                    {message.text !== null ? (
-                      <p className="whitespace-pre-wrap break-words">{message.text}</p>
-                    ) : (
-                      <p className="text-sm italic opacity-80">Bu mesaj görüntülenemiyor.</p>
-                    )}
-                    <p
+                    {message.mine ? (
+                      <MessageActions
+                        message={message}
+                        pickerOpen={pickerFor === message.id}
+                        onTogglePicker={() =>
+                          setPickerFor((current) => (current === message.id ? null : message.id))
+                        }
+                        onReply={() => startReply(message)}
+                        onEdit={() => startEdit(message)}
+                        onDelete={() => setPendingDelete(message)}
+                        onReact={(emoji) => void react(message.id, emoji)}
+                        align="end"
+                      />
+                    ) : null}
+
+                    <div
                       className={cn(
-                        "mt-0.5 text-[0.65rem] tabular-nums",
-                        message.mine ? "text-primary-foreground/70" : "text-muted-foreground",
+                        "flex max-w-[84%] flex-col gap-1 sm:max-w-[75%]",
+                        message.mine ? "items-end" : "items-start",
                       )}
                     >
-                      {clock(message.createdAt)}
-                    </p>
-                  </div>
-                </li>
-              ))}
+                      <div
+                        className={cn(
+                          "px-3.5 py-2 text-[0.94rem] leading-relaxed",
+                          message.mine
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-card text-foreground ring-1 ring-foreground/10",
+                          message.mine ? "rounded-2xl rounded-br-md" : "rounded-2xl rounded-bl-md",
+                        )}
+                      >
+                        {message.replyTo ? (
+                          <div
+                            className={cn(
+                              "mb-1.5 rounded-md border-l-2 px-2 py-1 text-[0.72rem] leading-snug",
+                              message.mine
+                                ? "border-primary-foreground/50 bg-primary-foreground/15"
+                                : "border-primary/50 bg-muted",
+                            )}
+                          >
+                            <p className="font-semibold">{quotedName}</p>
+                            <p className="line-clamp-2 opacity-80">
+                              {message.replyTo.text ?? "Bu mesaj görüntülenemiyor."}
+                            </p>
+                          </div>
+                        ) : null}
+
+                        {message.text !== null ? (
+                          <p className="whitespace-pre-wrap break-words">{message.text}</p>
+                        ) : (
+                          <p className="text-sm italic opacity-80">Bu mesaj görüntülenemiyor.</p>
+                        )}
+
+                        <p
+                          className={cn(
+                            "mt-0.5 flex items-center justify-end gap-1 text-[0.65rem] tabular-nums",
+                            message.mine
+                              ? "text-primary-foreground/70"
+                              : "text-muted-foreground",
+                          )}
+                        >
+                          {message.editedAt ? <span>düzenlendi</span> : null}
+                          <span>{clock(message.createdAt)}</span>
+                          {message.mine ? (
+                            <DeliveryTicks
+                              state={
+                                message.seq <= receipts.peerLastReadSeq
+                                  ? "read"
+                                  : message.seq <= receipts.peerLastDeliveredSeq
+                                    ? "delivered"
+                                    : "sent"
+                              }
+                            />
+                          ) : null}
+                        </p>
+                      </div>
+
+                      {message.reactions.length > 0 ? (
+                        <div className="flex flex-wrap gap-1">
+                          {message.reactions.map((reaction) => (
+                            <button
+                              key={reaction.emoji}
+                              type="button"
+                              onClick={() => void react(message.id, reaction.emoji)}
+                              aria-pressed={reaction.mine}
+                              aria-label={`${reaction.emoji} tepkisi, ${reaction.count} kişi`}
+                              className={cn(
+                                "flex items-center gap-1 rounded-full bg-card px-2 py-0.5 text-[0.72rem] ring-1 transition-colors",
+                                reaction.mine
+                                  ? "ring-primary/60 text-foreground"
+                                  : "ring-foreground/10 text-muted-foreground hover:ring-foreground/25",
+                              )}
+                            >
+                              <span aria-hidden="true">{reaction.emoji}</span>
+                              <span className="tabular-nums">{reaction.count}</span>
+                            </button>
+                          ))}
+                        </div>
+                      ) : null}
+
+                    </div>
+
+                    {message.mine ? null : (
+                      <MessageActions
+                        message={message}
+                        pickerOpen={pickerFor === message.id}
+                        onTogglePicker={() =>
+                          setPickerFor((current) => (current === message.id ? null : message.id))
+                        }
+                        onReply={() => startReply(message)}
+                        onEdit={() => startEdit(message)}
+                        onDelete={() => setPendingDelete(message)}
+                        onReact={(emoji) => void react(message.id, emoji)}
+                        align="start"
+                      />
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </section>
         ))}
@@ -434,9 +672,30 @@ export function ConversationThread({
       </div>
 
       <form
-        onSubmit={send}
+        onSubmit={submit}
         className="sticky bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px)+0.5rem)] z-10 md:bottom-4"
       >
+        {composerTarget ? (
+          <div className="mb-1.5 flex items-start gap-2 rounded-lg border-l-2 border-primary bg-muted/70 px-2.5 py-1.5 text-xs">
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold text-primary">
+                {editing ? "Mesajı düzenliyorsun" : "Yanıtlanıyor"}
+              </p>
+              <p className="truncate text-muted-foreground">
+                {composerTarget.text ?? "Bu mesaj görüntülenemiyor."}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={clearComposer}
+              aria-label={editing ? "Düzenlemeyi iptal et" : "Yanıtı iptal et"}
+              className="press grid size-6 shrink-0 place-items-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              <X className="size-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        ) : null}
+
         <div className="flex items-end gap-1.5 rounded-xl bg-card p-1.5 ring-1 ring-foreground/10">
           <label htmlFor="dm-draft" className="sr-only">
             Mesaj
@@ -447,23 +706,32 @@ export function ConversationThread({
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
+              if (event.key === "Escape" && composerTarget) {
+                event.preventDefault();
+                clearComposer();
+                return;
+              }
               if (event.key === "Enter" && !event.shiftKey) {
                 event.preventDefault();
-                void send();
+                void submit();
               }
             }}
             rows={1}
             maxLength={MAX_LENGTH}
-            placeholder="Mesaj yaz…"
+            placeholder={editing ? "Mesajı düzenle…" : "Mesaj yaz…"}
             className="max-h-32 min-h-11 w-full resize-none bg-transparent px-2.5 py-2.5 text-base outline-none placeholder:text-muted-foreground"
           />
           <button
             type="submit"
             disabled={sending || draft.trim() === ""}
-            aria-label={sending ? "Gönderiliyor" : "Gönder"}
+            aria-label={editing ? "Düzenlemeyi kaydet" : sending ? "Gönderiliyor" : "Gönder"}
             className="press grid size-11 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground disabled:opacity-40"
           >
-            <Send className="size-5" aria-hidden="true" />
+            {editing ? (
+              <Check className="size-5" aria-hidden="true" />
+            ) : (
+              <Send className="size-5" aria-hidden="true" />
+            )}
           </button>
         </div>
         {error ? (
@@ -497,6 +765,92 @@ export function ConversationThread({
         pending={deleting}
         onConfirm={() => void leaveConversation()}
       />
+    </div>
+  );
+}
+
+/** Mesaj başına eylemler: yanıtla, tepki, (kendi mesajında) düzenle ve sil. */
+function MessageActions({
+  message,
+  pickerOpen,
+  onTogglePicker,
+  onReply,
+  onEdit,
+  onDelete,
+  onReact,
+  align,
+}: {
+  message: ThreadMessage;
+  pickerOpen: boolean;
+  onTogglePicker: () => void;
+  onReply: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+  onReact: (emoji: string) => void;
+  align: "start" | "end";
+}) {
+  const button =
+    "press grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
+  return (
+    <div
+      className={cn(
+        "relative mb-1 flex shrink-0 items-center gap-0.5 opacity-100 transition-opacity md:opacity-0 md:group-hover/msg:opacity-100 md:group-focus-within/msg:opacity-100",
+        align === "end" ? "order-first" : "order-last",
+      )}
+    >
+      <button
+        type="button"
+        onClick={onTogglePicker}
+        aria-label="Tepki bırak"
+        aria-expanded={pickerOpen}
+        className={button}
+      >
+        <SmilePlus className="size-3.5" aria-hidden="true" />
+      </button>
+      <button type="button" onClick={onReply} aria-label="Yanıtla" className={button}>
+        <Reply className="size-3.5" aria-hidden="true" />
+      </button>
+      {message.mine ? (
+        <>
+          <button
+            type="button"
+            onClick={onEdit}
+            disabled={message.text === null}
+            aria-label="Mesajı düzenle"
+            className={cn(button, "disabled:opacity-40")}
+          >
+            <Pencil className="size-3.5" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={onDelete}
+            aria-label="Mesajı sil"
+            className={cn(button, "hover:text-destructive")}
+          >
+            <Trash2 className="size-3.5" aria-hidden="true" />
+          </button>
+        </>
+      ) : null}
+      {pickerOpen ? (
+        <div
+          className={cn(
+            "fade-scale absolute bottom-9 z-30 flex gap-0.5 rounded-full bg-popover p-1 ring-1 ring-foreground/10",
+            align === "end" ? "right-0" : "left-0",
+          )}
+        >
+          {REACTION_CHOICES.map((emoji) => (
+            <button
+              key={emoji}
+              type="button"
+              onClick={() => onReact(emoji)}
+              aria-label={`${emoji} tepkisi bırak`}
+              className="grid size-8 place-items-center rounded-full text-base transition-colors hover:bg-muted"
+            >
+              <span aria-hidden="true">{emoji}</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }

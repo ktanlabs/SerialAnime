@@ -37,6 +37,7 @@ export * from "./feature-flags";
 export * from "./features";
 export * from "./maintenance";
 export * from "./markdown";
+export * from "./messaging";
 export * from "./mal-import";
 export * from "./user-agent";
 export * from "./username";

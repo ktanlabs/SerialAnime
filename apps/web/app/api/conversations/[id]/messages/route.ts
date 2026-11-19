@@ -13,12 +13,13 @@ const STATUS = {
   frozen: 403,
   age_restricted: 403,
   invalid_text: 400,
+  invalid_reply: 400,
   request_pending: 429,
   rate_limited: 429,
   insert_failed: 500,
 } as const;
 
-/** `?after=<seq>` — son mesajlar (yalnızca konuşmanın taraflarına çözülmüş hâlde döner). */
+/** `?after=<seq>` — son mesajlar + karşı tarafın teslim/okundu sırası. */
 export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return jsonError("unauthorized", 401);
@@ -26,15 +27,15 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   if (!UUID_RE.test(id)) return jsonError("invalid_body", 400);
 
   const after = Number(new URL(request.url).searchParams.get("after") ?? "0");
-  const messages = await listMessages(
+  const page = await listMessages(
     user.id,
     id,
     Number.isInteger(after) && after >= 0 ? after : 0,
   );
-  return messages ? jsonOk({ messages }) : jsonError("not_found", 404);
+  return page ? jsonOk(page) : jsonError("not_found", 404);
 }
 
-/** `{ text }` — mesaj metni. Sunucu şifreleyerek saklar; istemci anahtar üretmez. */
+/** `{ text, replyToId? }` — mesaj metni. Sunucu şifreleyerek saklar; istemci anahtar üretmez. */
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return jsonError("unauthorized", 401);
@@ -47,7 +48,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   if (!UUID_RE.test(id) || !body || typeof body.text !== "string")
     return jsonError("invalid_body", 400);
 
-  const result = await sendMessage(user.id, id, body.text);
+  const result = await sendMessage(user.id, id, body.text, body.replyToId);
   return result.ok
     ? jsonOk({ seq: result.seq }, 201)
     : jsonError(result.error, STATUS[result.error]);

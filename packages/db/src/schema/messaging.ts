@@ -1,4 +1,5 @@
 import {
+  type AnyPgColumn,
   boolean,
   index,
   integer,
@@ -88,6 +89,8 @@ export const conversationMember = pgTable(
     joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
     /** Bu kullanıcının bu ana kadar okuduğu son mesajın sırası (okundu bilgisi). */
     lastReadSeq: integer("last_read_seq").notNull().default(0),
+    /** Bu kullanıcının cihazına ulaşan son mesajın sırası (teslim bilgisi). */
+    lastDeliveredSeq: integer("last_delivered_seq").notNull().default(0),
   },
   (table) => [
     primaryKey({ columns: [table.conversationId, table.userId] }),
@@ -113,7 +116,13 @@ export const message = pgTable(
     seq: integer("seq").notNull(),
     /** Signal protokolü zarfı: { type, body } base64 — biçim İSTEMCİ kütüphanesine aittir, sunucu içeriğini bilmez. */
     ciphertext: text("ciphertext").notNull(),
+    /** Yanıtlanan mesaj (alıntı). Silinen mesajın yanıtı `null`a düşer, mesajın kendisi kalır. */
+    replyToId: uuid("reply_to_id").references((): AnyPgColumn => message.id, {
+      onDelete: "set null",
+    }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Düzenlendiği an; `null` ise hiç düzenlenmedi. Yalnızca gönderen düzenleyebilir. */
+    editedAt: timestamp("edited_at", { withTimezone: true }),
     /** Kaybolan mesaj (Modül 7). Dolduğunda bir temizlik işi satırı siler (Faz 6+). */
     expiresAt: timestamp("expires_at", { withTimezone: true }),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
@@ -121,5 +130,28 @@ export const message = pgTable(
   (table) => [
     uniqueIndex("messages_conversation_seq_uq").on(table.conversationId, table.seq),
     index("messages_conversation_created_idx").on(table.conversationId, table.createdAt),
+    index("messages_reply_to_idx").on(table.replyToId),
+  ],
+);
+
+/**
+ * Mesaj tepkisi (Faz 11). Bir kullanıcı bir mesaja aynı emojiyi bir kez bırakır; aynı emojiyi
+ * tekrar göndermek tepkiyi kaldırır. Emoji listesi `packages/shared/src/messaging.ts` içindedir.
+ */
+export const messageReaction = pgTable(
+  "message_reactions",
+  {
+    messageId: uuid("message_id")
+      .notNull()
+      .references(() => message.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    emoji: text("emoji").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.messageId, table.userId, table.emoji] }),
+    index("message_reactions_message_idx").on(table.messageId),
   ],
 );

@@ -13,6 +13,7 @@ interface Conversation {
   isRequest: boolean;
   unread: number;
   lastAt: string;
+  lastMessage: { text: string | null; mine: boolean; at: string } | null;
 }
 
 function shortDate(iso: string): string {
@@ -183,7 +184,13 @@ function ConversationList({
                 </span>
                 <span className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
                   <span className="truncate">
-                    {item.isRequest ? "Sana mesaj göndermek istiyor" : "Şifreli sohbet"}
+                    {item.isRequest
+                      ? "Sana mesaj göndermek istiyor"
+                      : item.lastMessage
+                        ? `${item.lastMessage.mine ? "Sen: " : ""}${
+                            item.lastMessage.text ?? "Bu mesaj görüntülenemiyor."
+                          }`
+                        : "Şifreli sohbet"}
                   </span>
                   {item.unread > 0 ? (
                     <span className="ml-auto shrink-0 rounded-full bg-primary px-1.5 text-[0.65rem] font-semibold tabular-nums text-primary-foreground">
