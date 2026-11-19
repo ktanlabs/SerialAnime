@@ -4,15 +4,19 @@ import { useState } from "react";
 import Link from "next/link";
 import { Check, Loader2, Plus, Save, Trash2 } from "lucide-react";
 import {
+  BADGE_SHOWCASE_LIMIT,
   SHOWCASE_ANIME_LIMIT,
   SOCIAL_LINKS_LIMIT,
   SOCIAL_LINK_LABELS,
   SOCIAL_LINK_LABEL_TEXT,
   SOCIAL_LINK_PLACEHOLDERS,
   isSocialLinkLabel,
+  type BadgeRarity,
+  type BadgeSymbol,
   type ProfileSocialLink,
   type SocialLinkLabel,
 } from "@serialanime/shared";
+import { BadgeArt } from "@/components/gamification/BadgeArt";
 import { cn } from "@/lib/core/cn";
 
 interface LibraryOption {
@@ -28,11 +32,21 @@ interface ListOption {
   itemCount: number;
 }
 
+interface BadgeOption {
+  id: string;
+  title: string;
+  description: string;
+  rarity: BadgeRarity;
+  symbol: BadgeSymbol;
+}
+
 interface ShowcaseEditorProps {
   initialAnimeIds: number[];
+  initialBadgeIds: string[];
   initialListId: number | null;
   initialLinks: ProfileSocialLink[];
   library: LibraryOption[];
+  badges: BadgeOption[];
   lists: ListOption[];
 }
 
@@ -42,13 +56,17 @@ interface ShowcaseEditorProps {
  */
 export function ShowcaseEditor({
   initialAnimeIds,
+  initialBadgeIds,
   initialListId,
   initialLinks,
   library,
+  badges,
   lists,
 }: ShowcaseEditorProps) {
   const [animeIds, setAnimeIds] = useState(initialAnimeIds);
   const [savedAnimeIds, setSavedAnimeIds] = useState(initialAnimeIds);
+  const [badgeIds, setBadgeIds] = useState(initialBadgeIds);
+  const [savedBadgeIds, setSavedBadgeIds] = useState(initialBadgeIds);
   const [listId, setListId] = useState<number | null>(initialListId);
   const [savedListId, setSavedListId] = useState<number | null>(initialListId);
   const [savingPins, setSavingPins] = useState(false);
@@ -64,9 +82,20 @@ export function ShowcaseEditor({
   const pinsDirty =
     listId !== savedListId ||
     animeIds.length !== savedAnimeIds.length ||
-    animeIds.some((id, index) => id !== savedAnimeIds[index]);
+    animeIds.some((id, index) => id !== savedAnimeIds[index]) ||
+    badgeIds.length !== savedBadgeIds.length ||
+    badgeIds.some((id, index) => id !== savedBadgeIds[index]);
 
   const linksDirty = JSON.stringify(links) !== JSON.stringify(savedLinks);
+
+  function toggleBadge(id: string) {
+    setPinsNotice(null);
+    setBadgeIds((current) => {
+      if (current.includes(id)) return current.filter((value) => value !== id);
+      if (current.length >= BADGE_SHOWCASE_LIMIT) return current;
+      return [...current, id];
+    });
+  }
 
   function toggleAnime(id: number) {
     setPinsNotice(null);
@@ -85,10 +114,11 @@ export function ShowcaseEditor({
       const response = await fetch("/api/profile/showcase", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ animeIds, listId }),
+        body: JSON.stringify({ animeIds, badgeIds, listId }),
       });
       if (!response.ok) throw new Error();
       setSavedAnimeIds(animeIds);
+      setSavedBadgeIds(badgeIds);
       setSavedListId(listId);
       setPinsNotice("Vitrin kaydedildi.");
     } catch {
@@ -202,6 +232,54 @@ export function ShowcaseEditor({
         )}
 
         <label className="mt-4 block text-[0.8rem] font-bold uppercase tracking-wider text-muted-foreground">
+          Sabitlenen rozetler
+        </label>
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          Kazandığın rozetlerden en fazla {BADGE_SHOWCASE_LIMIT} tanesini sergile.
+        </p>
+        {badges.length === 0 ? (
+          <p className="mt-2 rounded-xl border border-dashed border-border px-3 py-2.5 text-xs text-muted-foreground">
+            Henüz rozetin yok.{" "}
+            <Link href="/gorevler" className="font-semibold text-primary hover:underline">
+              Görevleri tamamla
+            </Link>
+            ve rozet kazan.
+          </p>
+        ) : (
+          <ul className="mt-2.5 flex flex-wrap gap-2">
+            {badges.map((badge) => {
+              const position = badgeIds.indexOf(badge.id);
+              const selected = position >= 0;
+              const disabled = !selected && badgeIds.length >= BADGE_SHOWCASE_LIMIT;
+              return (
+                <li key={badge.id}>
+                  <button
+                    type="button"
+                    onClick={() => toggleBadge(badge.id)}
+                    disabled={disabled}
+                    aria-pressed={selected}
+                    title={badge.description}
+                    className={cn(
+                      "flex items-center gap-2 rounded-xl border px-2 py-1.5 text-left transition-colors",
+                      selected
+                        ? "border-primary bg-accent-soft"
+                        : "border-border bg-card hover:border-input",
+                      disabled ? "opacity-40" : "",
+                    )}
+                  >
+                    <BadgeArt symbol={badge.symbol} rarity={badge.rarity} size={26} />
+                    <span className="text-xs font-medium">{badge.title}</span>
+                    {selected ? (
+                      <span className="text-[0.68rem] font-bold text-primary">{position + 1}</span>
+                    ) : null}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
+        <label className="mt-4 block text-[0.8rem] font-bold uppercase tracking-wider text-muted-foreground">
           Sabitlenen liste
         </label>
         <p className="mt-0.5 text-xs text-muted-foreground">
@@ -251,6 +329,7 @@ export function ShowcaseEditor({
               type="button"
               onClick={() => {
                 setAnimeIds(savedAnimeIds);
+                setBadgeIds(savedBadgeIds);
                 setListId(savedListId);
                 setPinsNotice(null);
               }}

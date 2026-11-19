@@ -27,8 +27,8 @@ export function ProfileShowcaseBlock({ showcase }: { showcase?: ProfileShowcaseD
   const palette = usePalette();
   if (!showcase) return null;
 
-  const { anime, list, links } = showcase;
-  if (anime.length === 0 && !list && links.length === 0) return null;
+  const { anime, badges, list, links } = showcase;
+  if (anime.length === 0 && badges.length === 0 && !list && links.length === 0) return null;
 
   return (
     <Card style={{ gap: space.md }}>
@@ -87,6 +87,21 @@ export function ProfileShowcaseBlock({ showcase }: { showcase?: ProfileShowcaseD
         </Touch>
       ) : null}
 
+      {badges.length > 0 ? (
+        <View style={styles.linkRow}>
+          {badges.map((badge) => (
+            <View
+              key={badge.id}
+              style={[styles.badgeChip, { borderColor: palette.border, backgroundColor: palette.muted }]}
+            >
+              <Txt size={11.5} weight="medium">
+                {badge.title}
+              </Txt>
+            </View>
+          ))}
+        </View>
+      ) : null}
+
       {links.length > 0 ? (
         <View style={styles.linkRow}>
           {links.map((link) => (
@@ -124,4 +139,10 @@ const styles = StyleSheet.create({
     borderTopColor: "rgba(128,128,128,0.25)",
   },
   linkRow: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
+  badgeChip: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.sm,
+    paddingHorizontal: space.sm,
+    paddingVertical: 3,
+  },
 });

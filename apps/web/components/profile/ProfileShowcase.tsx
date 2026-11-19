@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ExternalLink, ListVideo, Pencil, Sparkles } from "lucide-react";
 import { SOCIAL_LINK_LABEL_TEXT } from "@serialanime/shared";
 import { AnimeCard } from "@/components/anime/AnimeCard";
+import { BadgeArt } from "@/components/gamification/BadgeArt";
 import type { ProfileShowcase as Showcase } from "@/lib/profile/showcase";
 
 interface ProfileShowcaseProps {
@@ -15,7 +16,11 @@ interface ProfileShowcaseProps {
  * Anonim ziyaretçide boş vitrin hiç çizilmez; sahibinde düzenleme çağrısı görünür.
  */
 export function ProfileShowcase({ showcase, isSelf = false }: ProfileShowcaseProps) {
-  const empty = showcase.anime.length === 0 && !showcase.list && showcase.links.length === 0;
+  const empty =
+    showcase.anime.length === 0 &&
+    showcase.badges.length === 0 &&
+    !showcase.list &&
+    showcase.links.length === 0;
   if (empty && !isSelf) return null;
 
   return (
@@ -41,8 +46,8 @@ export function ProfileShowcase({ showcase, isSelf = false }: ProfileShowcasePro
 
       {empty ? (
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Vitrinin boş. Kütüphanenden üç anime, herkese açık bir liste ve sosyal bağlantılarını
-          sabitleyerek profilini kişiselleştir.
+          Vitrinin boş. Kütüphanenden üç anime, kazandığın rozetler, herkese açık bir liste ve
+          sosyal bağlantılarını sabitleyerek profilini kişiselleştir.
         </p>
       ) : null}
 
@@ -51,6 +56,20 @@ export function ProfileShowcase({ showcase, isSelf = false }: ProfileShowcasePro
           {showcase.anime.map((anime) => (
             <li key={anime.id} className="min-w-0">
               <AnimeCard anime={anime} fluid />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      {showcase.badges.length > 0 ? (
+        <ul className="flex flex-wrap items-center gap-2">
+          {showcase.badges.map((badge) => (
+            <li
+              key={badge.id}
+              className="flex items-center gap-1.5 rounded-lg bg-muted/60 py-1 pl-1 pr-2.5"
+            >
+              <BadgeArt symbol={badge.symbol} rarity={badge.rarity} size={24} />
+              <span className="text-xs font-medium">{badge.title}</span>
             </li>
           ))}
         </ul>

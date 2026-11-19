@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  BADGE_SHOWCASE_LIMIT,
   SOCIAL_LINKS_LIMIT,
   SHOWCASE_ANIME_LIMIT,
   normalizeShowcaseAnimeIds,
+  normalizeShowcaseBadgeIds,
   normalizeSocialLinkUrl,
   normalizeSocialLinks,
   storedSocialLinks,
@@ -75,6 +77,29 @@ describe("normalizeShowcaseAnimeIds", () => {
     expect(normalizeShowcaseAnimeIds([0])).toBeNull();
     expect(normalizeShowcaseAnimeIds(["1"])).toBeNull();
     expect(normalizeShowcaseAnimeIds(Array.from({ length: SHOWCASE_ANIME_LIMIT + 1 }, (_, i) => i + 1))).toBeNull();
+  });
+});
+
+describe("normalizeShowcaseBadgeIds", () => {
+  it("rozet kimliklerini kırpar ve sırayı korur", () => {
+    expect(normalizeShowcaseBadgeIds([" ilk_adim", "gece_kusu"])).toEqual(["ilk_adim", "gece_kusu"]);
+    expect(normalizeShowcaseBadgeIds([])).toEqual([]);
+  });
+
+  it("tekrarı, boş değeri ve sayıyı reddeder", () => {
+    expect(normalizeShowcaseBadgeIds(["a", "a"])).toBeNull();
+    expect(normalizeShowcaseBadgeIds(["   "])).toBeNull();
+    expect(normalizeShowcaseBadgeIds([1])).toBeNull();
+    expect(normalizeShowcaseBadgeIds(["a".repeat(65)])).toBeNull();
+  });
+
+  it("sınırı aşan ve dizi olmayan girdiyi reddeder", () => {
+    expect(
+      normalizeShowcaseBadgeIds(
+        Array.from({ length: BADGE_SHOWCASE_LIMIT + 1 }, (_, index) => `rozet_${index}`),
+      ),
+    ).toBeNull();
+    expect(normalizeShowcaseBadgeIds(null)).toBeNull();
   });
 });
 

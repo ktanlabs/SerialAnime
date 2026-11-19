@@ -8,6 +8,9 @@
 /** Vitrinde en fazla kaç anime sabitlenebilir. */
 export const SHOWCASE_ANIME_LIMIT = 3;
 
+/** Vitrinde en fazla kaç rozet sabitlenebilir. */
+export const BADGE_SHOWCASE_LIMIT = 3;
+
 /** En fazla kaç sosyal bağlantı eklenebilir. */
 export const SOCIAL_LINKS_LIMIT = 4;
 
@@ -105,6 +108,21 @@ export function normalizeShowcaseAnimeIds(input: unknown): number[] | null {
     if (typeof value !== "number" || !Number.isSafeInteger(value) || value <= 0) return null;
     if (ids.includes(value)) return null;
     ids.push(value);
+  }
+  return ids;
+}
+
+/** Vitrine sabitlenecek rozet kimlikleri: tekrarsız, boş olmayan, sınır kadar. */
+export function normalizeShowcaseBadgeIds(input: unknown): string[] | null {
+  if (!Array.isArray(input) || input.length > BADGE_SHOWCASE_LIMIT) return null;
+
+  const ids: string[] = [];
+  for (const value of input) {
+    if (typeof value !== "string") return null;
+    const id = value.trim();
+    if (!id || id.length > 64) return null;
+    if (ids.includes(id)) return null;
+    ids.push(id);
   }
   return ids;
 }

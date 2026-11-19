@@ -170,6 +170,7 @@ export interface ProfileShowcaseData {
   anime: AnimeCard[];
   list: { id: number; name: string; itemCount: number } | null;
   links: { label: string; url: string }[];
+  badges: { id: string; title: string; rarity: string; symbol: string }[];
 }
 
 export interface ProfileResponse {

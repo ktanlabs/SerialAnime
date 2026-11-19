@@ -3,7 +3,10 @@ import "server-only";
 import { and, asc, db, eq, inArray, isNotNull, schema, sql } from "@serialanime/db";
 import {
   contentFilterFor,
+  getBadgeDefinition,
   storedSocialLinks,
+  type BadgeRarity,
+  type BadgeSymbol,
   type ContentViewer,
   type ProfileSocialLink,
 } from "@serialanime/shared";
@@ -21,13 +24,21 @@ export interface ShowcaseList {
   itemCount: number;
 }
 
+export interface ShowcaseBadge {
+  id: string;
+  title: string;
+  rarity: BadgeRarity;
+  symbol: BadgeSymbol;
+}
+
 export interface ProfileShowcase {
   anime: AnimeCardData[];
   list: ShowcaseList | null;
   links: ProfileSocialLink[];
+  badges: ShowcaseBadge[];
 }
 
-export const EMPTY_SHOWCASE: ProfileShowcase = { anime: [], list: null, links: [] };
+export const EMPTY_SHOWCASE: ProfileShowcase = { anime: [], list: null, links: [], badges: [] };
 
 export async function getProfileShowcase(
   userId: string,
@@ -39,7 +50,7 @@ export async function getProfileShowcase(
   ];
   if (!contentFilterFor(viewer).includeAdult) conditions.push(eq(schema.anime.isAdult, false));
 
-  const [animeRows, listRows, userRows] = await Promise.all([
+  const [animeRows, listRows, userRows, badgeRows] = await Promise.all([
     db
       .select({
         id: schema.anime.id,
@@ -78,6 +89,14 @@ export async function getProfileShowcase(
       .from(schema.user)
       .where(eq(schema.user.id, userId))
       .limit(1),
+    db
+      .select({ badgeId: schema.userBadge.badgeId })
+      .from(schema.userBadge)
+      .where(
+        and(eq(schema.userBadge.userId, userId), isNotNull(schema.userBadge.showcasePosition)),
+      )
+      .orderBy(asc(schema.userBadge.showcasePosition))
+      .limit(3),
   ]);
 
   return {
@@ -94,6 +113,20 @@ export async function getProfileShowcase(
     })),
     list: listRows[0] ?? null,
     links: storedSocialLinks(userRows[0]?.socialLinks),
+    // Tanımı kaldırılmış rozet kimlikleri sessizce atılır; vitrin bozuk kayıtla çökmez.
+    badges: badgeRows.flatMap((row) => {
+      const definition = getBadgeDefinition(row.badgeId);
+      return definition
+        ? [
+            {
+              id: definition.id,
+              title: definition.title,
+              rarity: definition.rarity,
+              symbol: definition.symbol,
+            },
+          ]
+        : [];
+    }),
   };
 }
 
@@ -103,8 +136,8 @@ export async function getProfileShowcase(
  */
 export async function getShowcaseSelection(
   userId: string,
-): Promise<{ animeIds: number[]; listId: number | null }> {
-  const [animeRows, listRows] = await Promise.all([
+): Promise<{ animeIds: number[]; listId: number | null; badgeIds: string[] }> {
+  const [animeRows, listRows, badgeRows] = await Promise.all([
     db
       .select({ animeId: schema.libraryEntry.animeId })
       .from(schema.libraryEntry)
@@ -127,9 +160,21 @@ export async function getShowcaseSelection(
         ),
       )
       .limit(1),
+    db
+      .select({ badgeId: schema.userBadge.badgeId })
+      .from(schema.userBadge)
+      .where(
+        and(eq(schema.userBadge.userId, userId), isNotNull(schema.userBadge.showcasePosition)),
+      )
+      .orderBy(asc(schema.userBadge.showcasePosition))
+      .limit(3),
   ]);
 
-  return { animeIds: animeRows.map((row) => row.animeId), listId: listRows[0]?.id ?? null };
+  return {
+    animeIds: animeRows.map((row) => row.animeId),
+    listId: listRows[0]?.id ?? null,
+    badgeIds: badgeRows.map((row) => row.badgeId),
+  };
 }
 
 /** Vitrindeki anime sırasını yazar. Kimliklerden biri kütüphanede yoksa hiçbir şey değişmez. */
@@ -200,6 +245,43 @@ export async function setPinnedList(
     }
   });
   return { ok: true };
+}
+
+/** Kazanılmamış rozet sergilenemez: yazma öncesi sahiplik tek sorguda doğrulanır. */
+export async function hasAllBadges(userId: string, badgeIds: string[]): Promise<boolean> {
+  if (badgeIds.length === 0) return true;
+  const owned = await db
+    .select({ badgeId: schema.userBadge.badgeId })
+    .from(schema.userBadge)
+    .where(and(eq(schema.userBadge.userId, userId), inArray(schema.userBadge.badgeId, badgeIds)));
+  return owned.length === badgeIds.length;
+}
+
+/**
+ * Vitrindeki rozetleri yazar. Kazanılmamış bir rozet gönderilirse hiçbir şey değişmez —
+ * vitrin, sahip olunmayan bir rozeti sergilemenin yolu olamaz.
+ */
+export async function setShowcaseBadges(userId: string, badgeIds: string[]): Promise<boolean> {
+  if (!(await hasAllBadges(userId, badgeIds))) return false;
+
+  await db.transaction(async (tx) => {
+    await tx
+      .update(schema.userBadge)
+      .set({ showcasePosition: null })
+      .where(
+        and(eq(schema.userBadge.userId, userId), isNotNull(schema.userBadge.showcasePosition)),
+      );
+
+    for (const [index, badgeId] of badgeIds.entries()) {
+      await tx
+        .update(schema.userBadge)
+        .set({ showcasePosition: index + 1 })
+        .where(
+          and(eq(schema.userBadge.userId, userId), eq(schema.userBadge.badgeId, badgeId)),
+        );
+    }
+  });
+  return true;
 }
 
 export async function setSocialLinks(userId: string, links: ProfileSocialLink[]): Promise<void> {

@@ -1,4 +1,4 @@
-import { index, integer, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { index, integer, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { user } from "./auth";
 
 /**
@@ -123,9 +123,14 @@ export const userBadge = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     badgeId: text("badge_id").notNull(),
+    /** Modül 10 — profilde sabitlenen rozet sırası (1..3). Boşsa vitrinde görünmez. */
+    showcasePosition: smallint("showcase_position"),
     earnedAt: timestamp("earned_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [primaryKey({ columns: [table.userId, table.badgeId] })],
+  (table) => [
+    primaryKey({ columns: [table.userId, table.badgeId] }),
+    index("user_badges_showcase_idx").on(table.userId, table.showcasePosition),
+  ],
 );
 
 /** Bir kullanıcının paylaşılabilir davet kodu. Lazımda (ilk istekte) üretilir. */
