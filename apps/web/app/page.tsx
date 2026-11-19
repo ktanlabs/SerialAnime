@@ -91,6 +91,7 @@ export default async function HomePage() {
         index="01"
         title="Senin için"
         accent="sakura"
+        neon
         hint={sessionUser ? "İzlediklerine göre seçildi" : "Topluluğun favorileri"}
       >
         <Suspense fallback={<RailSkeleton />}>
@@ -102,6 +103,7 @@ export default async function HomePage() {
         index="02"
         title="Bu sezon"
         accent="mikan"
+        neon
         hint={`${SEASON_LABELS[season.season] ?? ""} ${season.year}`}
       >
         <Suspense fallback={<RailSkeleton />}>
@@ -208,20 +210,29 @@ function SectionBlock({
   title,
   hint,
   accent = "primary",
+  neon = false,
   children,
 }: {
   index: string;
   title: string;
   hint?: string;
   accent?: SectionAccent;
+  /** Öne çıkan raflar: hafif neon çerçeve ve yavaş bir ışık geçişi (yalnızca 01 ve 02). */
+  neon?: boolean;
   children: React.ReactNode;
 }) {
   const tone = SECTION_ACCENTS[accent];
   return (
     <section
       aria-label={title}
-      className="relative overflow-hidden rounded-2xl border"
-      style={{ background: `linear-gradient(180deg, ${tone.glow} 0%, var(--card) 62%)`, borderColor: tone.ring }}
+      className={cn("relative overflow-hidden rounded-2xl border", neon && "neon-section")}
+      style={
+        {
+          background: `linear-gradient(180deg, ${tone.glow} 0%, var(--card) 62%)`,
+          borderColor: tone.ring,
+          ...(neon ? { "--neon-tone": tone.tone } : null),
+        } as React.CSSProperties
+      }
     >
       {/* Üst kenarda bölüm renginde ince şerit: kaydırırken blok sınırı hemen görünür. */}
       <span
@@ -229,6 +240,9 @@ function SectionBlock({
         className="absolute inset-x-0 top-0 h-[3px]"
         style={{ background: `linear-gradient(90deg, ${tone.tone}, transparent 85%)` }}
       />
+
+      {/* Neon raflarda üstten geçen yavaş ışık: hareket azaltma tercihinde durur. */}
+      {neon ? <span aria-hidden="true" className="neon-sheen" /> : null}
 
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 pb-2.5 pt-3.5 sm:px-4 sm:pb-3 sm:pt-4">
         <span

@@ -1,6 +1,17 @@
 import "server-only";
 
-import { and, db, eq, schema, sql } from "@serialanime/db";
+import { and, db, eq, isNull, ne, or, schema, sql } from "@serialanime/db";
+import {
+  buildStreakWeek,
+  shiftStreakDayKey,
+  STREAK_TIME_ZONE,
+  streakDayKey,
+  streakMilestoneIn,
+  streakState,
+  type StreakDay,
+  type StreakSummary,
+  type StreakWelcomePayload,
+} from "@serialanime/shared";
 import { awardXp } from "./gamification";
 
 /**
@@ -10,61 +21,16 @@ import { awardXp } from "./gamification";
  * istemcinin saatini/saat dilimini değiştirmek seriyi uzatmaz; dünya genelinde herkes için
  * "gün" aynı anda döner. Seri tek satırda tutulur (`user_streaks`), haftalık görünüm ise
  * izleme kayıtlarından (aynı saat diliminde) türetilir.
+ *
+ * Gün anahtarı yardımcıları `@serialanime/shared` içindedir: web, mobil ve TV aynı hesabı
+ * kullanır, gün sınırı hiçbir istemcide farklı yorumlanmaz.
  */
-const STREAK_TIME_ZONE = "Europe/Istanbul";
-const DAY_MS = 86_400_000;
+export { shiftStreakDayKey, streakDayKey };
+export type { StreakDay, StreakSummary };
+
 /** Her 7 günde bir verilen seri ödülü. */
 const XP_PER_WEEK = 25;
 const MIN_WATCH_SECONDS = 60;
-
-const dayFormatter = new Intl.DateTimeFormat("en-CA", {
-  timeZone: STREAK_TIME_ZONE,
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
-const weekdayFormatter = new Intl.DateTimeFormat("tr-TR", { timeZone: "UTC", weekday: "short" });
-
-/** "2026-11-17" — seri gününün anahtarı. */
-export function streakDayKey(date: Date = new Date()): string {
-  return dayFormatter.format(date);
-}
-
-function dayNumber(key: string): number {
-  const [year, month, day] = key.split("-").map(Number);
-  return Math.floor(Date.UTC(year ?? 1970, (month ?? 1) - 1, day ?? 1) / DAY_MS);
-}
-
-export function shiftStreakDayKey(key: string, days: number): string {
-  return shiftDayKey(key, days);
-}
-
-function shiftDayKey(key: string, days: number): string {
-  return new Date((dayNumber(key) + days) * DAY_MS).toISOString().slice(0, 10);
-}
-
-function weekdayOf(key: string): string {
-  // Gün ortası (12:00 UTC) kullanılır: saat dilimi kayması haftanın gününü değiştirmez.
-  return weekdayFormatter.format(new Date(dayNumber(key) * DAY_MS + DAY_MS / 2));
-}
-
-export interface StreakDay {
-  day: string;
-  weekday: string;
-  active: boolean;
-  today: boolean;
-}
-
-export interface StreakSummary {
-  current: number;
-  longest: number;
-  totalDays: number;
-  todayActive: boolean;
-  /** Dün aktif, bugün değil: gün bitmeden izlenmezse seri sıfırlanır. */
-  atRisk: boolean;
-  /** Son 7 gün; en sonda bugün. */
-  week: StreakDay[];
-}
 
 /** Kullanıcının son 9 gündeki aktif günleri (izleme kayıtlarından, site saat diliminde). */
 async function listRecentActiveDays(userId: string): Promise<Set<string>> {
@@ -84,7 +50,7 @@ async function listRecentActiveDays(userId: string): Promise<Set<string>> {
 
 export async function getStreakSummary(userId: string, now: Date = new Date()): Promise<StreakSummary> {
   const today = streakDayKey(now);
-  const yesterday = shiftDayKey(today, -1);
+  const yesterday = shiftStreakDayKey(today, -1);
 
   const [[row], activeDays] = await Promise.all([
     db.select().from(schema.userStreak).where(eq(schema.userStreak.userId, userId)).limit(1),
@@ -96,19 +62,56 @@ export async function getStreakSummary(userId: string, now: Date = new Date()): 
   const alive = last === today || last === yesterday;
   const current = alive ? (row?.currentStreak ?? 0) : 0;
 
-  const week: StreakDay[] = [];
-  for (let offset = 6; offset >= 0; offset -= 1) {
-    const day = shiftDayKey(today, -offset);
-    week.push({ day, weekday: weekdayOf(day), active: activeDays.has(day), today: day === today });
-  }
-
   return {
     current,
     longest: Math.max(row?.longestStreak ?? 0, current),
     totalDays: row?.totalDays ?? activeDays.size,
     todayActive,
     atRisk: alive && !todayActive,
-    week,
+    week: buildStreakWeek(today, activeDays),
+  };
+}
+
+/**
+ * Günün ilk giriş karşılaması.
+ *
+ * `last_welcome_day` koşullu tek güncellemeyle işaretlenir: aynı gün ikinci sekme, ikinci cihaz
+ * ya da sayfa yenilemesi karşılamayı tekrar göstermez. Dönüş değeri `null` ise bugünkü
+ * karşılama zaten gösterilmiştir.
+ */
+export async function claimStreakWelcome(
+  userId: string,
+  now: Date = new Date(),
+): Promise<StreakWelcomePayload | null> {
+  const today = streakDayKey(now);
+
+  const claimed = await db
+    .update(schema.userStreak)
+    .set({ lastWelcomeDay: today })
+    .where(
+      and(
+        eq(schema.userStreak.userId, userId),
+        or(isNull(schema.userStreak.lastWelcomeDay), ne(schema.userStreak.lastWelcomeDay, today)),
+      ),
+    )
+    .returning({ userId: schema.userStreak.userId });
+
+  if (claimed.length === 0) {
+    // Kullanıcının henüz seri satırı yok: oluştur (yarış varsa satır başkası tarafından açılmıştır).
+    const inserted = await db
+      .insert(schema.userStreak)
+      .values({ userId, lastWelcomeDay: today })
+      .onConflictDoNothing()
+      .returning({ userId: schema.userStreak.userId });
+    if (inserted.length === 0) return null;
+  }
+
+  const summary = await getStreakSummary(userId, now);
+  return {
+    day: today,
+    summary,
+    state: streakState(summary),
+    nextMilestoneIn: streakMilestoneIn(summary.current),
   };
 }
 
@@ -133,7 +136,7 @@ export async function recordStreakActivity(
   now: Date = new Date(),
 ): Promise<StreakActivityResult> {
   const today = streakDayKey(now);
-  const yesterday = shiftDayKey(today, -1);
+  const yesterday = shiftStreakDayKey(today, -1);
 
   const [existing] = await db.select().from(schema.userStreak).where(eq(schema.userStreak.userId, userId)).limit(1);
 

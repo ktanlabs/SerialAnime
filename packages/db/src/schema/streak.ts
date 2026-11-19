@@ -19,6 +19,11 @@ export const userStreak = pgTable("user_streaks", {
   totalDays: integer("total_days").notNull().default(0),
   /** Son aktif günün anahtarı: "2026-11-17". */
   lastActiveDay: text("last_active_day"),
+  /**
+   * Günlük karşılamanın en son gösterildiği gün ("2026-11-17"). Gün değişince istemci
+   * bir kez karşılama alır; cihaz değişse bile aynı gün ikinci kez gösterilmez.
+   */
+  lastWelcomeDay: text("last_welcome_day"),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow()

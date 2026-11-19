@@ -1,11 +1,12 @@
 import { Flame } from "lucide-react";
 import { getStreakSummary, type StreakSummary } from "@/lib/engagement/streak";
+import { streakState } from "@serialanime/shared";
 import { cn } from "@/lib/core/cn";
 
 /**
- * Anime Streak kartı: ardışık izleme günlerini gösterir. Veri sunucuda hazırlanır; haftalık
- * noktalar site saat dilimine (Europe/Istanbul) göre işaretlenir, yani istemci saatini
- * değiştirmek görünümü değiştirmez.
+ * Anime Streak kartı: ardışık izleme günlerini ve toplam istatistikleri gösterir. Veri sunucuda
+ * hazırlanır; haftalık noktalar site saat dilimine (Europe/Istanbul) göre işaretlenir, yani
+ * istemci saatini değiştirmek görünümü değiştirmez.
  */
 export async function StreakCard({ userId }: { userId: string }) {
   const summary = await getStreakSummary(userId).catch(() => null);
@@ -14,14 +15,16 @@ export async function StreakCard({ userId }: { userId: string }) {
 }
 
 function StreakCardView({ summary }: { summary: StreakSummary }) {
-  const { current, longest, week, todayActive, atRisk } = summary;
-  const message = todayActive
-    ? "Bugün tamam — seri devam ediyor."
-    : atRisk
-      ? "Seriyi koru: bugün henüz bölüm izlemedin."
-      : current === 0
-        ? "Yeni seri: bugün bir bölüm izle."
-        : "Bugün izlersen seri sürer.";
+  const { current, longest, totalDays, week, todayActive } = summary;
+  const state = streakState(summary);
+  const message =
+    state === "active"
+      ? "Bugün tamam — seri devam ediyor."
+      : state === "at-risk"
+        ? "Seriyi koru: bugün henüz bölüm izlemedin."
+        : state === "broken"
+          ? "Seri sıfırlandı; bugün izlersen yeniden başlar."
+          : "Yeni seri: bugün bir bölüm izle.";
 
   return (
     <section
@@ -42,10 +45,24 @@ function StreakCardView({ summary }: { summary: StreakSummary }) {
           <p className="text-[0.72rem] font-semibold text-muted-foreground">Anime Streak</p>
           <p className="mt-0.5 text-sm font-semibold tabular-nums">
             {current > 0 ? `${current} günlük seri` : "Seri başlamadı"}
-            <span className="ml-1.5 font-medium text-muted-foreground">· en iyi {longest}</span>
           </p>
         </div>
       </header>
+
+      <dl className="grid grid-cols-3 gap-2 text-center">
+        <div className="rounded-lg bg-muted/60 px-1 py-2">
+          <dt className="text-[0.62rem] font-medium text-muted-foreground">Seri</dt>
+          <dd className="mt-0.5 text-sm font-bold tabular-nums">{current}</dd>
+        </div>
+        <div className="rounded-lg bg-muted/60 px-1 py-2">
+          <dt className="text-[0.62rem] font-medium text-muted-foreground">En uzun</dt>
+          <dd className="mt-0.5 text-sm font-bold tabular-nums">{longest}</dd>
+        </div>
+        <div className="rounded-lg bg-muted/60 px-1 py-2">
+          <dt className="text-[0.62rem] font-medium text-muted-foreground">Toplam gün</dt>
+          <dd className="mt-0.5 text-sm font-bold tabular-nums">{totalDays}</dd>
+        </div>
+      </dl>
 
       <ol className="flex items-end justify-between gap-1" aria-label="Son yedi gün">
         {week.map((day) => (

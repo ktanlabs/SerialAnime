@@ -1167,26 +1167,109 @@
 }
 
 /* ==========================================================================
-   Bakım ekranı — açık mavi gökyüzü, sürüklenen bulutlar, akan ilerleme.
-   Animasyonlar yalnızca CSS: JS yüklenmeden de sahne canlı görünür.
+   Neon raflar — ana sayfada "Senin için" ve "Bu sezon".
+   Yalnızca yumuşak çerçeve ışığı ve yavaş bir ışık geçişi: düzen kaymaz,
+   hareket azaltma tercihinde geçiş durur.
+   ========================================================================== */
+
+.neon-section {
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--neon-tone) 22%, transparent),
+    0 16px 44px -34px color-mix(in oklab, var(--neon-tone) 85%, transparent);
+}
+
+.neon-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image: linear-gradient(
+    100deg,
+    transparent 32%,
+    color-mix(in oklab, var(--neon-tone) 20%, transparent) 50%,
+    transparent 68%
+  );
+  background-size: 220% 100%;
+  opacity: 0.5;
+  animation: neon-sheen-sweep 9s var(--ease-out) infinite;
+  mask-image: linear-gradient(to bottom, black 0%, transparent 52%);
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 52%);
+}
+
+@keyframes neon-sheen-sweep {
+  0% { background-position: 160% 0; }
+  100% { background-position: -60% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neon-sheen { animation: none; opacity: 0.3; }
+}
+
+/* ==========================================================================
+   Günlük seri karşılaması
+   ========================================================================== */
+
+.streak-welcome-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: oklch(0.18 0.01 265 / 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: overlay-in 160ms ease-out;
+  transition: opacity 140ms ease-out;
+}
+
+.streak-welcome-card {
+  position: relative;
+  width: 100%;
+  max-width: 21rem;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  border-radius: 1.5rem;
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  background-image: radial-gradient(
+    120% 70% at 50% 0%,
+    color-mix(in oklab, var(--mikan) 16%, transparent),
+    transparent 70%
+  );
+  padding: 1.5rem 1.25rem 1.25rem;
+  text-align: center;
+  box-shadow: 0 30px 80px -40px oklch(0.2 0.02 265 / 0.6);
+  animation: welcome-pop 260ms var(--ease-out) both;
+  transition: opacity 140ms ease-out;
+}
+
+@keyframes welcome-pop {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .streak-welcome-backdrop,
+  .streak-welcome-card { animation: none; }
+}
+
+/* ==========================================================================
+   Bakım ekranı — sade zemin, hafif degrade bulutlar.
+   Süs yok: yalnızca sakin bir gökyüzü ve yavaşça süzülen üç bulut.
    ========================================================================== */
 
 .maintenance-sky {
   background:
     radial-gradient(120% 90% at 50% -10%, #ffffff 0%, rgba(255, 255, 255, 0) 55%),
-    linear-gradient(180deg, #dff1ff 0%, #cfe9fb 45%, #eef8ff 100%);
+    linear-gradient(180deg, #e7f4ff 0%, #d8ecfb 55%, #f2f9ff 100%);
 }
 
-.maintenance-sun {
-  position: absolute;
-  right: -3rem;
-  top: -3.5rem;
-  width: 14rem;
-  height: 14rem;
-  border-radius: 9999px;
-  background: radial-gradient(circle, rgba(255, 236, 170, 0.95), rgba(255, 236, 170, 0) 68%);
-  animation: sun-breathe 7s ease-in-out infinite;
-  pointer-events: none;
+[data-theme="dark"] .maintenance-sky,
+[data-theme="amoled"] .maintenance-sky {
+  background:
+    radial-gradient(120% 90% at 50% -10%, oklch(0.34 0.03 240 / 0.55) 0%, transparent 55%),
+    linear-gradient(180deg, oklch(0.24 0.02 250) 0%, oklch(0.19 0.015 255) 60%, oklch(0.16 0.01 260) 100%);
 }
 
 .maintenance-cloud {
@@ -1194,12 +1277,20 @@
   width: 9rem;
   height: 2.4rem;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.85);
   box-shadow:
-    2.6rem 0.55rem 0 -0.55rem rgba(255, 255, 255, 0.88),
-    -2.4rem 0.85rem 0 -0.85rem rgba(255, 255, 255, 0.82);
-  animation: cloud-drift 30s ease-in-out infinite alternate;
+    2.6rem 0.55rem 0 -0.55rem rgba(255, 255, 255, 0.8),
+    -2.4rem 0.85rem 0 -0.85rem rgba(255, 255, 255, 0.72);
+  animation: cloud-drift 34s ease-in-out infinite alternate;
   pointer-events: none;
+}
+
+[data-theme="dark"] .maintenance-cloud,
+[data-theme="amoled"] .maintenance-cloud {
+  background: oklch(0.55 0.03 250 / 0.22);
+  box-shadow:
+    2.6rem 0.55rem 0 -0.55rem oklch(0.55 0.03 250 / 0.18),
+    -2.4rem 0.85rem 0 -0.85rem oklch(0.55 0.03 250 / 0.15);
 }
 
 .maintenance-cloud--far {
@@ -1207,56 +1298,24 @@
   top: 16%;
   opacity: 0.55;
   transform: scale(0.85);
-  animation-duration: 38s;
+  animation-duration: 42s;
 }
 
 .maintenance-cloud--mid {
   right: -1.5rem;
-  top: 34%;
-  opacity: 0.7;
+  top: 38%;
+  opacity: 0.65;
   transform: scale(1.05);
-  animation-duration: 32s;
+  animation-duration: 34s;
   animation-direction: alternate-reverse;
 }
 
 .maintenance-cloud--near {
-  left: 6%;
-  bottom: 20%;
-  opacity: 0.5;
-  transform: scale(1.25);
-  animation-duration: 42s;
-}
-
-.maintenance-cloud--small {
-  right: 10%;
-  bottom: 30%;
-  width: 5.5rem;
-  height: 1.6rem;
+  left: 8%;
+  bottom: 16%;
   opacity: 0.45;
-  animation-duration: 26s;
-}
-
-.maintenance-progress-bar {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 42%;
-  border-radius: 9999px;
-  background: linear-gradient(90deg, #7dd3fc, #0284c7);
-  animation: progress-slide 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-}
-
-.maintenance-dot {
-  display: inline-block;
-  width: 4px;
-  height: 4px;
-  border-radius: 9999px;
-  background: #0284c7;
-  animation: dot-bounce 1s ease-in-out infinite;
-}
-
-.maintenance-float {
-  animation: float-y 5.5s ease-in-out infinite;
+  transform: scale(1.25);
+  animation-duration: 48s;
 }
 
 @keyframes cloud-drift {
@@ -1264,33 +1323,6 @@
   to { translate: 0.75rem 0; }
 }
 
-@keyframes sun-breathe {
-  0%, 100% { opacity: 0.75; scale: 1; }
-  50% { opacity: 1; scale: 1.04; }
-}
-
-@keyframes progress-slide {
-  0% { left: -42%; }
-  100% { left: 100%; }
-}
-
-@keyframes dot-bounce {
-  0%, 100% { opacity: 0.35; translate: 0 0; }
-  50% { opacity: 1; translate: 0 -2px; }
-}
-
-@keyframes float-y {
-  0%, 100% { translate: 0 0; }
-  50% { translate: 0 -5px; }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .maintenance-sun,
-  .maintenance-cloud,
-  .maintenance-progress-bar,
-  .maintenance-dot,
-  .maintenance-float {
-    animation: none;
-  }
-  .maintenance-progress-bar { left: 29%; }
+  .maintenance-cloud { animation: none; }
 }

@@ -25,6 +25,7 @@ export * from "./result";
 export * from "./sanctions";
 export * from "./signup";
 export * from "./social";
+export * from "./streak";
 export * from "./text";
 export * from "./time";
 export * from "./browse";

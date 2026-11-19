@@ -1,0 +1,1 @@
+ALTER TABLE "user_streaks" ADD COLUMN "last_welcome_day" text;

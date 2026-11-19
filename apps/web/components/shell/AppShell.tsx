@@ -18,6 +18,7 @@ import { EmailVerificationGate } from "@/components/system/EmailVerificationGate
 import { OnboardingGate } from "@/components/auth/OnboardingGate";
 import { OnboardingTour } from "@/components/onboarding/OnboardingTour";
 import { QuestCelebration } from "@/components/gamification/QuestCelebration";
+import { StreakWelcome } from "@/components/home/StreakWelcome";
 import { UpdatePrompt } from "@/components/update/UpdatePrompt";
 import { authClient } from "@/lib/auth/auth-client";
 import { useHideOnScroll } from "@/lib/core/hooks";
@@ -221,6 +222,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <MaintenanceScreen
           title={lockedScope?.title}
           message={lockedScope?.description ?? maintenance.message}
+          pageScoped={Boolean(lockedScope)}
         />
       </main>
     );
@@ -301,6 +303,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       />
       <SearchOverlay open={searchOpen} onOpenChange={setSearchOpen} />
       <QuestCelebration />
+      {sessionUserId ? <StreakWelcome /> : null}
       <OnboardingTour />
       <OnboardingGate />
       <UpdatePrompt />
