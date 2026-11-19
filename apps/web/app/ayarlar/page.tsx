@@ -5,6 +5,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   ArrowLeft,
   BellRing,
+  Download,
   Link2,
   LockKeyhole,
   Palette,
@@ -27,6 +28,8 @@ import { PlayerSettings } from "@/components/settings/PlayerSettings";
 import { SafeModeSetting } from "@/components/settings/SafeModeSetting";
 import { AvatarPicker } from "@/components/profile/AvatarPicker";
 import { ProfileBasics } from "@/components/profile/ProfileBasics";
+import { ShowcaseSettings } from "@/components/settings/ShowcaseSettings";
+import { DataExport } from "@/components/settings/DataExport";
 import { SettingsNav, type SettingsSectionMeta } from "@/components/settings/SettingsNav";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { PrivacyToggle } from "@/components/social/PrivacyToggle";
@@ -155,6 +158,13 @@ export default async function SettingsPage({ searchParams }: PageProps) {
             icon: "link" as const,
             group: "Hesap",
           },
+          {
+            id: "veri",
+            label: "Veri",
+            hint: "Hesap verini indir",
+            icon: "download" as const,
+            group: "Hesap",
+          },
         ]
       : [
           {
@@ -220,7 +230,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
           id="profil"
           icon={UserRound}
           title="Profil görünümü"
-          description="Avatarını ve bannerını seç, kısa bir durum cümlesi yaz."
+          description="Avatarını ve bannerını seç, kısa bir durum cümlesi yaz, vitrinini düzenle."
         >
           <div className="flex flex-col gap-8">
             <details className="group/avatar rounded-xl border border-border bg-card">
@@ -252,6 +262,10 @@ export default async function SettingsPage({ searchParams }: PageProps) {
             <div className="border-t border-border pt-6">
               <SubHeading>Banner ve durum</SubHeading>
               <ProfileBasics initialBio={currentBio} bannerKey={bannerKey} />
+            </div>
+            <div className="border-t border-border pt-6">
+              <SubHeading>Vitrin</SubHeading>
+              <ShowcaseSettings />
             </div>
           </div>
         </Section>
@@ -369,6 +383,19 @@ export default async function SettingsPage({ searchParams }: PageProps) {
               <AccountDangerZone frozen={user.frozen} />
             </div>
           </div>
+        </Section>
+      );
+    }
+
+    if (activeId === "veri" && user) {
+      return (
+        <Section
+          id="veri"
+          icon={Download}
+          title="Verilerin"
+          description="Hesabındaki verileri tek dosyada indir."
+        >
+          <DataExport />
         </Section>
       );
     }

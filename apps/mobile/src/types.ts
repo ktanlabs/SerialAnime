@@ -166,6 +166,12 @@ export interface BrowseResponse {
   page: number;
 }
 
+export interface ProfileShowcaseData {
+  anime: AnimeCard[];
+  list: { id: number; name: string; itemCount: number } | null;
+  links: { label: string; url: string }[];
+}
+
 export interface ProfileResponse {
   profile: {
     id: string;
@@ -184,6 +190,7 @@ export interface ProfileResponse {
   canSeePosts: boolean;
   posts: Post[];
   badges: string[];
+  showcase: ProfileShowcaseData;
 }
 
 export interface NotificationsResponse {

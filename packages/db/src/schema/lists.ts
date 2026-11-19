@@ -16,6 +16,8 @@ export const customList = pgTable(
     name: text("name").notNull(),
     description: text("description"),
     visibility: text("visibility").notNull().default("private"),
+    /** Modül 10 — profilde sabitlenen liste. Kullanıcı başına tek liste (API uygular). */
+    pinned: boolean("pinned").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()

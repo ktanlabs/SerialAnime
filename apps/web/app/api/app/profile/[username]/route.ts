@@ -5,6 +5,7 @@ import { listUserPosts } from "@/lib/community/posts";
 import { getEquippedItems, listEarnedBadgeIds } from "@/lib/engagement/gamification";
 import { BANNER_EQUIP_KIND, bannerFromEquipped } from "@/lib/profile/banners";
 import { jsonError } from "@/lib/core/http";
+import { EMPTY_SHOWCASE, getProfileShowcase } from "@/lib/profile/showcase";
 
 export const dynamic = "force-dynamic";
 
@@ -24,13 +25,13 @@ export async function GET(request: Request, context: { params: Promise<{ usernam
   const isSelf = user?.id === profile.id;
   const canSeePosts = !profile.isPrivate || isSelf || relation?.edge === "following";
 
-  const [posts, badges, equipped] = await Promise.all([
+  const [posts, badges, equipped, showcase] = await Promise.all([
     canSeePosts ? listUserPosts(profile.id, user?.id ?? null, 20).catch(() => []) : Promise.resolve([]),
     listEarnedBadgeIds(profile.id).catch(() => new Set<string>()),
     getEquippedItems(profile.id).catch(() => ({}) as Record<string, string>),
+    getProfileShowcase(profile.id, viewer).catch(() => EMPTY_SHOWCASE),
   ]);
 
-  void viewer;
   return NextResponse.json(
     {
       profile: {
@@ -44,6 +45,7 @@ export async function GET(request: Request, context: { params: Promise<{ usernam
       canSeePosts,
       posts,
       badges: [...badges],
+      showcase,
     },
     { headers: appHeaders() },
   );

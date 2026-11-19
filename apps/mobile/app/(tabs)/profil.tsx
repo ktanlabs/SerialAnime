@@ -15,8 +15,9 @@ import { StyleSheet, View } from "react-native";
 import { AppHeader } from "../../src/header";
 import { Page } from "../../src/page";
 import { usePalette, useRemote, useSession, useToast } from "../../src/state";
+import { ProfileShowcaseBlock } from "../../src/showcase";
 import { font, radius, space } from "../../src/theme";
-import type { LibraryResponse } from "../../src/types";
+import type { LibraryResponse, ProfileResponse } from "../../src/types";
 import {
   Avatar,
   Button,
@@ -39,6 +40,12 @@ export default function ProfileTab() {
   const library = useRemote<LibraryResponse>(
     status === "auth" ? "/api/app/library?filter=all" : null,
   );
+  // Vitrin ayrı uçtan gelir: kütüphane yanıtı sıralamayı taşımaz.
+  const ownProfile = useRemote<ProfileResponse>(
+    status === "auth" && user?.username
+      ? `/api/app/profile/${encodeURIComponent(user.username)}`
+      : null,
+  );
 
   useFocusEffect(
     useCallback(() => {
@@ -48,9 +55,9 @@ export default function ProfileTab() {
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    await library.reload(true);
+    await Promise.all([library.reload(true), ownProfile.reload(true)]);
     setRefreshing(false);
-  }, [library]);
+  }, [library, ownProfile]);
 
   if (status !== "auth" || !user) {
     return (
@@ -113,6 +120,8 @@ export default function ProfileTab() {
           {user.bio}
         </Txt>
       ) : null}
+
+      <ProfileShowcaseBlock showcase={ownProfile.data?.showcase} />
 
       <Card padded={false}>
         <View style={styles.statsRow}>

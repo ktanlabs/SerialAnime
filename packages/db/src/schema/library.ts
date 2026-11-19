@@ -24,6 +24,8 @@ export const libraryEntry = pgTable(
     ratingHalfSteps: smallint("rating_half_steps"),
     liked: boolean("liked").notNull().default(false),
     saved: boolean("saved").notNull().default(false),
+    /** Modül 10 — profilde sabitlenen anime sırası (1..3). Boşsa vitrinde görünmez. */
+    showcasePosition: smallint("showcase_position"),
 
     startedAt: timestamp("started_at", { withTimezone: true }),
     completedAt: timestamp("completed_at", { withTimezone: true }),
@@ -37,5 +39,6 @@ export const libraryEntry = pgTable(
     uniqueIndex("library_user_anime_uq").on(table.userId, table.animeId),
     index("library_anime_idx").on(table.animeId),
     index("library_user_status_idx").on(table.userId, table.status),
+    index("library_user_showcase_idx").on(table.userId, table.showcasePosition),
   ],
 );

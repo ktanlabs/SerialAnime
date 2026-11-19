@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api, errorMessage } from "../../src/api";
 import { fmtDate, fmtRelative } from "../../src/format";
 import { LoadingBlock, usePalette, useRemote, useSession, useToast } from "../../src/state";
+import { ProfileShowcaseBlock } from "../../src/showcase";
 import { radius, space } from "../../src/theme";
 import type { ProfileResponse } from "../../src/types";
 import {
@@ -142,6 +143,8 @@ export default function PublicProfileScreen() {
                 {profile.bio}
               </Txt>
             ) : null}
+
+            <ProfileShowcaseBlock showcase={data.showcase} />
 
             {!profile.isSelf ? (
               <View style={{ flexDirection: "row", gap: space.sm }}>

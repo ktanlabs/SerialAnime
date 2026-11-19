@@ -16,6 +16,7 @@ import {
 import { LIST_VISIBILITY_LABELS, buildIdSlug, monthLabelTr, wrappedWindow, type ListVisibility } from "@serialanime/shared";
 import { AccountCard } from "@/components/profile/AccountCard";
 import { ProfileHero } from "@/components/profile/ProfileHero";
+import { ProfileShowcase } from "@/components/profile/ProfileShowcase";
 import { LevelBar } from "@/components/gamification/LevelBar";
 import { ButtonLink, EmptyState, Page, Section } from "@/components/ui/kit";
 import { SignedOutCard } from "@/components/ui/SignedOutCard";
@@ -28,6 +29,7 @@ import { getBalance, getEquippedItems } from "@/lib/engagement/gamification";
 import { WrappedCountdown } from "@/components/wrapped/WrappedCountdown";
 import { StartChecklist, type StartStep } from "@/components/onboarding/StartChecklist";
 import { styleFromEquipped } from "@/lib/profile/styles";
+import { EMPTY_SHOWCASE, getProfileShowcase } from "@/lib/profile/showcase";
 
 export const metadata: Metadata = { title: "Profil" };
 export const dynamic = "force-dynamic";
@@ -96,7 +98,7 @@ export default async function ProfilePage() {
   const handle = user?.username ?? user?.id;
   const wrapped = wrappedWindow();
 
-  const [equipped, profileRows, myLists, balance, roleLabel] = user
+  const [equipped, profileRows, myLists, balance, roleLabel, showcase] = user
     ? await Promise.all([
         getEquippedItems(user.id).catch(() => ({})),
         db
@@ -108,8 +110,9 @@ export default async function ProfilePage() {
         listMyLists(user.id).catch(() => []),
         getBalance(user.id).catch(() => ({ credits: 0, totalXp: 0 })),
         getRoleLabel(user.id).catch(() => null),
+        getProfileShowcase(user.id, user.viewer).catch(() => EMPTY_SHOWCASE),
       ])
-    : [{}, [], [], { credits: 0, totalXp: 0 }, null];
+    : [{}, [], [], { credits: 0, totalXp: 0 }, null, EMPTY_SHOWCASE];
 
   const bio = profileRows[0]?.bio ?? null;
   const startSteps: StartStep[] = [
@@ -170,6 +173,8 @@ export default async function ProfilePage() {
           next="/profil"
         />
       )}
+
+      {user ? <ProfileShowcase showcase={showcase} isSelf /> : null}
 
       {user ? (
         <section aria-label="Kısayollar" className="flex flex-col gap-2.5">

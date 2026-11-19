@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   BellRing,
   ChevronRight,
+  Download,
   Link2,
   LockKeyhole,
   Palette,
@@ -14,7 +15,16 @@ import {
 import { cn } from "@/lib/core/cn";
 
 /** İkon adları sunucudan metin olarak gelir: bileşen referansı RSC sınırından geçemez. */
-export type SettingsIconName = "palette" | "play" | "bell" | "shield" | "sparkles" | "lock" | "link" | "user";
+export type SettingsIconName =
+  | "palette"
+  | "play"
+  | "bell"
+  | "shield"
+  | "sparkles"
+  | "lock"
+  | "link"
+  | "user"
+  | "download";
 
 const ICONS: Record<SettingsIconName, LucideIcon> = {
   palette: Palette,
@@ -25,6 +35,7 @@ const ICONS: Record<SettingsIconName, LucideIcon> = {
   lock: LockKeyhole,
   link: Link2,
   user: UserRound,
+  download: Download,
 };
 
 export interface SettingsSectionMeta {

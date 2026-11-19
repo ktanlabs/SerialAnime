@@ -1,4 +1,11 @@
-import { boolean, index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { boolean, index, integer, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+
+/** Profil bağlantısı (Modül 10). Doğrulama `@serialanime/shared` içindeki normalize fonksiyonunda. */
+export interface ProfileSocialLinkValue {
+  label: string;
+  url: string;
+}
 
 /**
  * Better Auth çekirdek tabloları + username eklentisi + SerialAnime alanları.
@@ -41,6 +48,8 @@ export const user = pgTable("user", {
   // Sosyal graf (Modül 6). Gizli hesapta gönderiler yalnızca onaylı takipçilere görünür.
   isPrivate: boolean("is_private").notNull().default(false),
   bio: text("bio"),
+  // Modül 10 — vitrindeki sosyal bağlantılar (en fazla 4, yalnızca https).
+  socialLinks: jsonb("social_links").$type<ProfileSocialLinkValue[]>().notNull().default(sql`'[]'::jsonb`),
   // Modül 8/14: kapatılınca profilde yeşil çevrimiçi noktası hiç gösterilmez (Instagram tarzı gizlilik anahtarı).
   showOnlineStatus: boolean("show_online_status").notNull().default(true),
 

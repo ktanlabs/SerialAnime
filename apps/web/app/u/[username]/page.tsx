@@ -14,6 +14,7 @@ import {
 import { canViewProfilePosts, followStateFor } from "@serialanime/shared";
 import { PostCard } from "@/components/community/PostCard";
 import { ProfileHero } from "@/components/profile/ProfileHero";
+import { ProfileShowcase } from "@/components/profile/ProfileShowcase";
 import { FollowButton } from "@/components/social/FollowButton";
 import { PresenceDot } from "@/components/social/PresenceDot";
 import { ButtonLink, Callout, EmptyState, Page, Section } from "@/components/ui/kit";
@@ -22,6 +23,7 @@ import { monthLabelTr, wrappedWindow } from "@serialanime/shared";
 import { findProfileByUsername, getViewerRelation } from "@/lib/community/social";
 import { getEquippedItems } from "@/lib/engagement/gamification";
 import { styleFromEquipped } from "@/lib/profile/styles";
+import { EMPTY_SHOWCASE, getProfileShowcase } from "@/lib/profile/showcase";
 import { getPublicWrapped } from "@/lib/engagement/wrapped";
 import { listUserPosts } from "@/lib/community/posts";
 import { getSessionUser } from "@/lib/auth/viewer";
@@ -79,9 +81,10 @@ export default async function ProfilePage({ params }: PageProps) {
 
   const posts =
     canSeePosts && !banned ? await listUserPosts(profile.id, sessionUser?.id ?? null) : [];
-  const [equipped, roleLabel] = await Promise.all([
+  const [equipped, roleLabel, showcase] = await Promise.all([
     getEquippedItems(profile.id),
     getRoleLabel(profile.id).catch(() => null),
+    getProfileShowcase(profile.id, sessionUser?.viewer ?? null).catch(() => EMPTY_SHOWCASE),
   ]);
   const profileStyle = styleFromEquipped(equipped);
   // Wrapped yalnızca ayın son 7 gününde ve yalnızca kullanıcı herkese açık yaptıysa görünür.
@@ -182,7 +185,9 @@ export default async function ProfilePage({ params }: PageProps) {
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-8">
-        <div className="min-w-0">
+        <div className="flex min-w-0 flex-col gap-4">
+          <ProfileShowcase showcase={showcase} isSelf={isSelf} />
+
           {banned ? (
             <EmptyState
               icon={UserRoundX}
