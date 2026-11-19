@@ -14,7 +14,7 @@ Durum: ✅ tam · 🟡 kısmi (okuma var, yazma yok vb.) · ⛔ yok
 | Oynatıcı + bölüm ilerlemesi | `/izle/...` | `izle/[animeId]/[episode].tsx` | `PlayerView` | ✅ |
 | Kitaplık | `/listelerim` | `(tabs)/kitaplik.tsx` | ⛔ | ✅ / ⛔ |
 | Özel listeler | `/listelerim/listeler`, `/liste/[id]` | `listelerim.tsx`, `liste/[id].tsx` | ⛔ | ✅ / ⛔ |
-| Topluluk akışı | `/topluluk` (Sana göre / Son / Trend) | `(tabs)/topluluk.tsx` | ⛔ | ✅ / ⛔ |
+| Topluluk akışı | `/topluluk` (Sana göre / Son / Trend) | `(tabs)/topluluk.tsx` (aynı sekmeler) | ⛔ | ✅ / ⛔ |
 | Gönderi + yanıtlar | `/topluluk/gonderi/[id]` | `gonderi/[id].tsx` | ⛔ | ✅ / ⛔ |
 | Mesajlar | `/mesajlar` | `(tabs)/mesajlar.tsx`, `mesajlar/[id].tsx` | ⛔ | ✅ / ⛔ |
 | Bildirimler | `/bildirimler` | `bildirimler.tsx` | ⛔ | ✅ / ⛔ |
@@ -42,8 +42,8 @@ Durum: ✅ tam · 🟡 kısmi (okuma var, yazma yok vb.) · ⛔ yok
   (`/api/app/showcase`).
 - **Veri dışa aktarma** mobilde JSON dosyası üretip sistem paylaşım sayfasına verir; dosya
   uygulamanın geçici klasöründe durur, kalıcı arşiv değildir.
-- **Topluluk akışı sekmeleri** web'de vardır (Sana göre / Son / Trend); mobil akış hâlâ tek
-  kronolojik listedir.
+- **Topluluk akışı sekmeleri** iki yüzeyde de vardır (Sana göre / Son / Trend); mobil ilk açılışta
+  kronolojik akışla başlar, sıralama `/api/app/community?sort=` ile sunucudan istenir.
 - Web'de `apps/mobile` ile aynı iş kuralı iki yerde yazılmamalı: ortak mantık `packages/shared`
   veya `apps/web/lib` içinde kalır, mobil bunu `/api/app/*` üzerinden tüketir.
 

@@ -29,6 +29,15 @@ interface CommunityResponse {
   bookmarks: Post[];
 }
 
+/** Web'deki akış sekmeleriyle aynı kimlikler; sunucu `sort` parametresini anlar. */
+const SORTS = [
+  { id: "for-you", label: "Sana göre" },
+  { id: "latest", label: "Son" },
+  { id: "trending", label: "Trend" },
+] as const;
+
+type FeedSort = (typeof SORTS)[number]["id"];
+
 /**
  * Topluluk — sitenin `topluluk` sayfasının native karşılığı.
  *
@@ -43,13 +52,14 @@ export default function CommunityScreen() {
   const { toast } = useToast();
 
   const [view, setView] = useState<"feed" | "saved">("feed");
+  const [sort, setSort] = useState<FeedSort>("latest");
   const [tag, setTag] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [composerOpen, setComposerOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
 
-  const remote = useRemote<CommunityResponse>("/api/app/community");
+  const remote = useRemote<CommunityResponse>(`/api/app/community?sort=${sort}`);
 
   const reload = remote.reload;
   useFocusEffect(
@@ -128,6 +138,23 @@ export default function CommunityScreen() {
           Herkese açık: gündem, yorumlar ve alıntılar. Gönderi paylaşmak için giriş yeterli.
         </Txt>
       </View>
+
+      {/* Akış sıralaması — kaydedilenlerde uygulanmaz */}
+      {view === "feed" ? (
+        <View
+          accessibilityRole="tablist"
+          style={{ flexDirection: "row", flexWrap: "wrap", gap: space.xs }}
+        >
+          {SORTS.map((tab) => (
+            <Chip
+              key={tab.id}
+              label={tab.label}
+              active={sort === tab.id}
+              onPress={() => setSort(tab.id)}
+            />
+          ))}
+        </View>
+      ) : null}
 
       {/* Gönderi yazma */}
       <Touch
