@@ -9,7 +9,7 @@ Durum: ✅ tamamlandı · 🟡 kısmi · ⬜ yapılacak
 | 9 | Ortak temel: tasarım belirteçleri, ortak sözleşmeler, test altyapısı | ✅ | `packages/shared` sözleşmeleri + Vitest; web'de birim test komutu hâlâ no-op |
 | 10 | Web hızlı kazanımları: bakım ekranı, seri karşılama, neon şeritler, indirme sayfası | ✅ | `1.4.0` sürüm notlarında |
 | 11 | Mesajlaşma v2: yanıt, düzenleme, tepki, teslim/okundu | ✅ | `0016_solid_gressill.sql`, commit `1413da4` |
-| 12 | Profil v2: vitrin, sosyal bağlantılar, rozet vitrini | ✅ | Anime (3) + public liste + 4 bağlantı (`0017`) + rozet vitrini (`0018`); web ve mobil düzenleyici aynı kuralları kullanıyor. Sıralama seçim sırasıyla belirlenir (sürükle-bırak yok) |
+| 12 | Profil v2: vitrin, sosyal bağlantılar, rozet vitrini | ✅ | Anime (3) + public liste + 4 bağlantı (`0017`) + rozet vitrini (`0018`); web ve mobil düzenleyici aynı kuralları kullanıyor. Vitrindeki sıra ↑/↓ düğmeleriyle değiştirilir (web ve mobil) |
 | 13 | Player yeniden tasarımı + SerialUpscale | 🟡 | SerialUpscale profilleri (`off/anime/balanced/cinema`) hazır ve oynatıcı menüsüne bağlı; tercih deposu (`lib/player/prefs.ts`) ve kaynak yardımcıları (`lib/player/sources.ts`) bileşenden çıkarıldı (1.875 → 1.735 satır). WebGPU yolu yok, kare süresi ölçümü yapılmadı |
 | 14 | Topluluk, ayarlar, TV QR okutma | ✅ | Topluluk akışında **Sana göre / Son / Trend** sekmeleri (`sort` + offset imleci, `/api/posts?sort=`), ayarlar **Hesap · Deneyim · Gizlilik ve veri** olarak gruplandı; QR/kod eşleştirmesi ve `/ayarlar` için `camera=(self)` istisnası önceki turda geldi |
 | 15 | Mobil + TV uygulama v2 ve eşitlik | ✅ | Alt çubuk v2: Ana Sayfa · Keşfet · Topluluk · Mesajlar · Profil (Ayarlar/Kitaplık başlık menüsünde). Mobilde vitrin düzenleme (`/vitrin`, `/api/app/showcase`) ve veri dışa aktarma (`Ayarlar → Veri`). TV bilinçli olarak salt izleme yüzeyi |
@@ -18,7 +18,7 @@ Durum: ✅ tamamlandı · 🟡 kısmi · ⬜ yapılacak
 ## Sıradaki işler
 
 1. **Faz 13 (kalan):** `AnimePlayer.tsx` → `usePlayerEngine` + `PlayerControls` + `PlayerMenus` + `PlayerSurface`; WebGPU varsa compute yolu. Dosya 1.875 satır ve efektler/ref'ler sıkı bağlı; bölme tarayıcıda oynatma doğrulanmadan yapılmamalı. Ölçüm (kare süresi, düşen kare) alınmadan hız iddiası yazılmaz.
-2. **Faz 12 (kalan):** vitrinde sürükle-bırak sıralama, profil temaları, istatistik kartı.
+2. **Faz 12 (isteğe bağlı):** profil temaları ve istatistik kartı.
 3. **Mobil akış:** topluluk sekmeleri mobilde henüz yok (web'de var).
 4. **WebGPU ve ölçüm:** SerialUpscale için kare süresi ölçümü ve WebGPU compute yolu.
 

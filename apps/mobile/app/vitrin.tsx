@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import { Check, Link2, ListVideo, Sparkles, Trash2 } from "lucide-react-native";
+import { ArrowDown, ArrowUp, Check, Link2, ListVideo, Sparkles, Trash2 } from "lucide-react-native";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { api, errorMessage, mediaUrl } from "../src/api";
@@ -72,6 +72,16 @@ export default function ShowcaseScreen() {
       current.includes(id) ? current.filter((value) => value !== id) : current.length >= ANIME_LIMIT ? current : [...current, id],
     );
   }, []);
+
+  /** Seçili öğeyi bir sıra kaydırır; uçlarda hiçbir şey değişmez. */
+  const moveIn = <T,>(list: T[], index: number, direction: -1 | 1): T[] => {
+    const target = index + direction;
+    if (index < 0 || target < 0 || target >= list.length) return list;
+    const next = [...list];
+    const [item] = next.splice(index, 1);
+    next.splice(target, 0, item!);
+    return next;
+  };
 
   const toggleBadge = useCallback((id: string) => {
     setBadgeIds((current) =>
@@ -161,6 +171,31 @@ export default function ShowcaseScreen() {
                         <Txt size={13} numberOfLines={2} style={{ flex: 1 }}>
                           {item.title}
                         </Txt>
+                        {order >= 0 ? (
+                          <View style={styles.orderButtons}>
+                            <Touch
+                              onPress={() => setAnimeIds((current) => moveIn(current, order, -1))}
+                              disabled={order === 0}
+                              accessibilityLabel="Vitrinde yukarı taşı"
+                            >
+                              <ArrowUp size={14} color={order === 0 ? palette.surface3 : palette.mutedForeground} />
+                            </Touch>
+                            <Touch
+                              onPress={() => setAnimeIds((current) => moveIn(current, order, 1))}
+                              disabled={order === animeIds.length - 1}
+                              accessibilityLabel="Vitrinde aşağı taşı"
+                            >
+                              <ArrowDown
+                                size={14}
+                                color={
+                                  order === animeIds.length - 1
+                                    ? palette.surface3
+                                    : palette.mutedForeground
+                                }
+                              />
+                            </Touch>
+                          </View>
+                        ) : null}
                         <SelectionMark active={order >= 0} order={order} />
                       </View>
                     </Touch>
@@ -329,6 +364,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   thumb: { width: 34, height: 48, borderRadius: radius.sm, overflow: "hidden" },
+  orderButtons: { flexDirection: "row", alignItems: "center", gap: 2, marginRight: 4 },
   mark: {
     width: 24,
     height: 24,

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, Loader2, Plus, Save, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Loader2, Plus, Save, Trash2 } from "lucide-react";
 import {
   BADGE_SHOWCASE_LIMIT,
   SHOWCASE_ANIME_LIMIT,
@@ -95,6 +95,26 @@ export function ShowcaseEditor({
       if (current.length >= BADGE_SHOWCASE_LIMIT) return current;
       return [...current, id];
     });
+  }
+
+  /** Seçili öğeyi bir sıra yukarı/aşağı taşır; uçlarda hiçbir şey değişmez. */
+  function moveIn<T>(list: T[], index: number, direction: -1 | 1): T[] {
+    const target = index + direction;
+    if (index < 0 || target < 0 || target >= list.length) return list;
+    const next = [...list];
+    const [item] = next.splice(index, 1);
+    next.splice(target, 0, item!);
+    return next;
+  }
+
+  function moveAnime(index: number, direction: -1 | 1) {
+    setPinsNotice(null);
+    setAnimeIds((current) => moveIn(current, index, direction));
+  }
+
+  function moveBadge(index: number, direction: -1 | 1) {
+    setPinsNotice(null);
+    setBadgeIds((current) => moveIn(current, index, direction));
   }
 
   function toggleAnime(id: number) {
@@ -310,6 +330,63 @@ export function ShowcaseEditor({
           </p>
         ) : null}
 
+        {animeIds.length + badgeIds.length > 1 ? (
+          <div className="mt-4 rounded-lg border border-border bg-muted/40 p-3">
+            <p className="text-[0.72rem] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+              Seçilen sıra
+            </p>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Vitrinde bu sırayla görünür: animeler soldan sağa, rozetler yan yana.
+            </p>
+            <ul className="mt-2 flex flex-col gap-1.5">
+              {animeIds.map((id, index) => {
+                const item = library.find((entry) => entry.id === id);
+                return (
+                  <li
+                    key={`anime-${id}`}
+                    className="flex items-center gap-2 rounded-md bg-card px-2 py-1.5 ring-1 ring-border"
+                  >
+                    <span className="grid size-5 place-items-center rounded bg-accent-soft text-[0.7rem] font-bold text-primary">
+                      {index + 1}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-sm">{item?.title ?? `#${id}`}</span>
+                    <span className="text-[0.7rem] uppercase tracking-wide text-muted-foreground">anime</span>
+                    <OrderButtons
+                      label={item?.title ?? `#${id}`}
+                      first={index === 0}
+                      last={index === animeIds.length - 1}
+                      onUp={() => moveAnime(index, -1)}
+                      onDown={() => moveAnime(index, 1)}
+                    />
+                  </li>
+                );
+              })}
+              {badgeIds.map((id, index) => {
+                const item = badges.find((entry) => entry.id === id);
+                return (
+                  <li
+                    key={`badge-${id}`}
+                    className="flex items-center gap-2 rounded-md bg-card px-2 py-1.5 ring-1 ring-border"
+                  >
+                    <span className="grid size-5 place-items-center rounded bg-accent-soft text-[0.7rem] font-bold text-primary">
+                      {index + 1}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-sm">{item?.title ?? id}</span>
+                    <span className="text-[0.7rem] uppercase tracking-wide text-muted-foreground">rozet</span>
+                    <OrderButtons
+                      label={item?.title ?? id}
+                      first={index === 0}
+                      last={index === badgeIds.length - 1}
+                      onUp={() => moveBadge(index, -1)}
+                      onDown={() => moveBadge(index, 1)}
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ) : null}
+
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -446,5 +523,43 @@ export function ShowcaseEditor({
         ) : null}
       </div>
     </div>
+  );
+}
+
+/** Sıra düğmeleri: klavye ve ekran okuyucu için etiketli, uçlarda devre dışı. */
+function OrderButtons({
+  label,
+  first,
+  last,
+  onUp,
+  onDown,
+}: {
+  label: string;
+  first: boolean;
+  last: boolean;
+  onUp: () => void;
+  onDown: () => void;
+}) {
+  return (
+    <span className="flex shrink-0 items-center gap-0.5">
+      <button
+        type="button"
+        onClick={onUp}
+        disabled={first}
+        aria-label={`${label} öğesini yukarı taşı`}
+        className="grid size-7 place-items-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-30"
+      >
+        <ArrowUp className="size-3.5" aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        onClick={onDown}
+        disabled={last}
+        aria-label={`${label} öğesini aşağı taşı`}
+        className="grid size-7 place-items-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-30"
+      >
+        <ArrowDown className="size-3.5" aria-hidden="true" />
+      </button>
+    </span>
   );
 }
