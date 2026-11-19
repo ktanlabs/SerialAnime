@@ -10,7 +10,7 @@ Durum: ✅ tamamlandı · 🟡 kısmi · ⬜ yapılacak
 | 10 | Web hızlı kazanımları: bakım ekranı, seri karşılama, neon şeritler, indirme sayfası | ✅ | `1.4.0` sürüm notlarında |
 | 11 | Mesajlaşma v2: yanıt, düzenleme, tepki, teslim/okundu | ✅ | `0016_solid_gressill.sql`, commit `1413da4` |
 | 12 | Profil v2: vitrin, sosyal bağlantılar, rozet vitrini | 🟡 | Anime + liste + bağlantı + rozet var (`0017`, `0018`); sürükle-bırak düzen, profil temaları ve istatistik kartı yok |
-| 13 | Player yeniden tasarımı + SerialUpscale | ⬜ | `AnimePlayer.tsx` hâlâ tek dosya (1.869 satır); motor `off/sharp/smooth` modlarında, WebGL2, yalnızca web |
+| 13 | Player yeniden tasarımı + SerialUpscale | 🟡 | SerialUpscale profilleri (`off/anime/balanced/cinema`) hazır ve oynatıcı menüsüne bağlı; `AnimePlayer.tsx` hâlâ tek dosya (≈1.875 satır), WebGPU yolu yok, kare süresi ölçümü yapılmadı |
 | 14 | Topluluk, ayarlar, TV QR okutma | 🟡 | QR/kod eşleştirme ayarlara eklendi, `Permissions-Policy` yalnızca `/ayarlar` için `camera=(self)`. Topluluk sekmeleri ve ayar kategorileri yeniden düzenlenmedi |
 | 15 | Mobil + TV uygulama v2 ve eşitlik | 🟡 | Eşitlik matrisi çıkarıldı (`docs/ozellik-esitligi.md`); yeni kabuk/sekme yapısı yapılmadı |
 | 16 | Mimari ve doküman temizliği | 🟡 | Eşitlik matrisi + bu dosya yazıldı, ölü `ProfileCustomizer.tsx` kaldırıldı; büyük dosya bölme ve bağımlılık denetimi sürüyor |

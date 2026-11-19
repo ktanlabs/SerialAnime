@@ -17,6 +17,7 @@ export * from "./password";
 export * from "./permissions";
 export * from "./posts";
 export * from "./pairing";
+export * from "./upscale";
 export * from "./profile-showcase";
 export * from "./progress";
 export * from "./quests";

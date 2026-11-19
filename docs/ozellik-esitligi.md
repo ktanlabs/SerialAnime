@@ -47,8 +47,10 @@ Durum: ✅ tam · 🟡 kısmi (okuma var, yazma yok vb.) · ⛔ yok
 Bugünkü motor `apps/web/lib/player/enhancer.ts` içindedir ve **yalnızca web'dedir**:
 
 - WebGL2 ile çalışır (8 komşulu unsharp mask + hareket farkına göre kare harmanlama).
-- Modlar: `off`, `sharp`, `smooth`. Planlanan `anime`/`balanced`/`cinema` profilleri ve WebGPU
-  compute yolu henüz yok.
+- Profiller: `off`, `anime`, `balanced`, `cinema` (`packages/shared/src/upscale.ts`). Profil,
+  keskinleştirme şiddetini ve harman ağırlığını belirler; oynatıcı menüsünden seçilir ve cihazda
+  saklanır. Eski `EnhanceMode` (`off`/`sharp`/`smooth`) sözleşmesi geçiş için korunuyor.
+- WebGPU compute yolu henüz yok; motor WebGL2'ye düşer.
 - WebGL2 yoksa motor sessizce devre dışı kalır; video normal gösterilir.
 - Mobil/TV'de çalışmaz: `expo-video` kare erişimi vermez. Eşitlik için Android Media3/OpenGL
   filtresi ve iOS video composition ayrı bir iş paketidir.

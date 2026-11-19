@@ -14,6 +14,9 @@
  * ve oynatıcı normal videoyu gösterir.
  */
 
+import { UPSCALE_PROFILE_SETTINGS, type UpscaleProfile } from "@serialanime/shared";
+
+/** Motorun iç modu. Kullanıcıya gösterilen adlar SerialUpscale profilleridir (bkz. `upscale.ts`). */
 export type EnhanceMode = "off" | "sharp" | "smooth";
 
 const VERTEX_SOURCE = `#version 300 es
@@ -81,7 +84,7 @@ function compile(gl: WebGL2RenderingContext, type: number, source: string): WebG
   return shader;
 }
 
-export class VideoEnhancer {
+export class SerialUpscale {
   private gl: WebGL2RenderingContext | null = null;
   private program: WebGLProgram | null = null;
   private buffer: WebGLBuffer | null = null;
@@ -92,6 +95,8 @@ export class VideoEnhancer {
   private frames = 0;
   private raf = 0;
   private mode: EnhanceMode = "off";
+  private sharp = 0.6;
+  private blend = 0;
   private disposed = false;
   private supported = true;
 
@@ -105,8 +110,26 @@ export class VideoEnhancer {
     return this.supported;
   }
 
-  /** Modu uygular. `false` dönerse çağıran normal videoyu göstermeye devam etmeli. */
+  /**
+   * SerialUpscale profilini uygular. `false` dönerse çağıran normal videoyu göstermeye devam
+   * etmeli (WebGL2 yok ya da shader derlenemedi).
+   */
+  setProfile(profile: UpscaleProfile): boolean {
+    const settings = UPSCALE_PROFILE_SETTINGS[profile];
+    this.sharp = settings.sharp;
+    this.blend = settings.blend;
+    if (!settings.enabled) return this.apply("off");
+    return this.apply(settings.blend > 0 ? "smooth" : "sharp");
+  }
+
+  /** Eski sözleşme: doğrudan mod vererek. Geçiş döneminde korunur. */
   setMode(mode: EnhanceMode): boolean {
+    this.sharp = mode === "smooth" ? 0.45 : 0.6;
+    this.blend = mode === "smooth" ? 0.4 : 0;
+    return this.apply(mode);
+  }
+
+  private apply(mode: EnhanceMode): boolean {
     this.mode = mode;
     if (this.disposed) return false;
     if (mode === "off") {
@@ -293,8 +316,11 @@ export class VideoEnhancer {
     gl.uniform1i(this.uniforms.current ?? null, 0);
     gl.uniform1i(this.uniforms.previous ?? null, 1);
     gl.uniform2f(this.uniforms.texel ?? null, 1 / video.videoWidth, 1 / video.videoHeight);
-    gl.uniform1f(this.uniforms.sharp ?? null, this.mode === "smooth" ? 0.45 : 0.6);
-    gl.uniform1f(this.uniforms.blend ?? null, this.mode === "smooth" && this.frames > 1 ? 0.4 : 0);
+    gl.uniform1f(this.uniforms.sharp ?? null, this.sharp);
+    gl.uniform1f(this.uniforms.blend ?? null, this.blend > 0 && this.frames > 1 ? this.blend : 0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   };
 }
+
+/** Eski ad — geçiş döneminde içe aktarmaları bozmamak için korunur. */
+export { SerialUpscale as VideoEnhancer };
