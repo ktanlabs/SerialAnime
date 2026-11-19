@@ -4,7 +4,7 @@ import { Bookmark, Users } from "lucide-react";
 import { CommunitySidebar } from "@/components/community/CommunitySidebar";
 import { Timeline, type TimelineViewer } from "@/components/community/Timeline";
 import { EmptyState, Page, PageHeader } from "@/components/ui/kit";
-import { listTimeline, listTrends } from "@/lib/community/posts";
+import { listTimeline, listTrends, type TimelineSort } from "@/lib/community/posts";
 import { getSessionUser } from "@/lib/auth/viewer";
 
 export const metadata: Metadata = { title: "Topluluk" };
@@ -12,9 +12,11 @@ export const dynamic = "force-dynamic";
 
 export default async function CommunityPage() {
   const user = await getSessionUser();
+  // Açılış sekmesi izleyiciye bağlı: girişliye kişisel akış, misafire trend.
+  const initialSort: TimelineSort = user ? "for-you" : "trending";
   // Akış okunamazsa sayfayı düşürmek yerine açıklayıcı bir durum göster.
   const [timeline, trends] = await Promise.all([
-    listTimeline({ viewerId: user?.id ?? null }).catch(() => null),
+    listTimeline({ viewerId: user?.id ?? null, sort: initialSort }).catch(() => null),
     listTrends().catch(() => []),
   ]);
 
@@ -46,7 +48,8 @@ export default async function CommunityPage() {
               initial={timeline}
               viewer={viewer}
               title="Gönderiler"
-              subtitle={viewer ? "Yeni gönderi en üstte görünür" : "Gönderi paylaşmak için giriş yap"}
+              initialSort={initialSort}
+              subtitle={viewer ? "Sana göre sıralanır; sekmeyle değiştirebilirsin" : "Gönderi paylaşmak için giriş yap"}
               emptyText="Akış şu an sessiz. İlk gönderiyi sen paylaş."
             />
           ) : (

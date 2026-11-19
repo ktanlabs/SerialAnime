@@ -10,13 +10,29 @@ import {
 } from "@/lib/player/stream-cache";
 import { requestQuestCheck } from "@/lib/core/quest-events";
 import { SerialUpscale } from "@/lib/player/enhancer";
+import { UPSCALE_PROFILES, UPSCALE_PROFILE_HINTS, UPSCALE_PROFILE_LABELS } from "@serialanime/shared";
 import {
-  UPSCALE_PROFILES,
-  UPSCALE_PROFILE_HINTS,
-  UPSCALE_PROFILE_LABELS,
-  isUpscaleProfile,
-  type UpscaleProfile,
-} from "@serialanime/shared";
+  DEFAULT_PREFS,
+  RATES,
+  SEEK_STEPS,
+  prefsSnapshot,
+  subscribePrefs,
+  writePrefs,
+  type PlayerPrefs,
+} from "@/lib/player/prefs";
+import {
+  ERROR_COPY,
+  LOADING_COPY,
+  MAX_RESOLVE_ATTEMPTS,
+  POLL_INTERVAL_MS,
+  formatTime,
+  orderSourcesByHealth,
+  spotifySearchUrl,
+  type ApiSource,
+  type ApiSubtitle,
+  type IntroData,
+  type StreamResponse,
+} from "@/lib/player/sources";
 import { SubtitleOverlay } from "@/components/player/SubtitleOverlay";
 import { cn } from "@/lib/core/cn";
 import {
@@ -43,115 +59,6 @@ import {
   VolumeX,
 } from "lucide-react";
 
-/**
- * SerialAnime oynatıcısı. Gömülü çerçeve yok: akış sunucudan (`/api/player/stream`) imzalı proxy
- * yoluyla gelir, HLS m3u8'ler hls.js ile çözülür. Kendi kontrol çubuğu, kalite seçimi, altyazı
- * seçimi, kaldığı yerden devam ve ilerleme kaydı burada.
- */
-
-const SAVE_INTERVAL_MS = 15_000;
-/** Kontroller bu süre sonra kendiliğinden gizlenir (oynatma sırasında). */
-const CONTROLS_HIDE_MS = 3_200;
-/** Tek dokunuşun çift dokunuştan ayrılması için beklenecek süre. */
-const DOUBLE_TAP_MS = 320;
-/** Dokunarak gizledikten hemen sonra fare hareketi kontrolleri geri açmasın. */
-const HOVER_GRACE_MS = 400;
-
-/** Kontrol düğmeleri: mobilde 40px, masaüstünde 36px dokunma alanı. */
-const BTN =
-  "grid size-10 shrink-0 place-items-center rounded-full text-white transition-colors duration-150 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:bg-white/25 sm:size-9";
-/** Bu süreden kısa "videolar" hoster'ın silinmiş/yer tutucu kaydıdır. */
-const PLACEHOLDER_MAX_SECONDS = 6;
-
-interface PlayerPrefs {
-  /** İleri/geri sarma adımı (saniye). */
-  seekStep: number;
-  rate: number;
-  autoSkipIntro: boolean;
-  /** SerialUpscale profili: kapalı / anime / dengeli / sinema. */
-  upscale: UpscaleProfile;
-}
-
-const PREFS_KEY = "serialanime.player.prefs";
-const SEEK_STEPS = [3, 5, 10, 15, 30];
-const RATES = [0.75, 1, 1.25, 1.5, 2];
-const DEFAULT_PREFS: PlayerPrefs = { seekStep: 5, rate: 1, autoSkipIntro: false, upscale: "off" };
-
-interface IntroData {
-  intro: { start: number; end: number } | null;
-  song: { title: string; spotifyUrl: string } | null;
-}
-
-function readPrefs(): PlayerPrefs {
-  try {
-    const raw = window.localStorage.getItem(PREFS_KEY);
-    if (!raw) return DEFAULT_PREFS;
-    const parsed = JSON.parse(raw) as Partial<PlayerPrefs>;
-    return {
-      seekStep: SEEK_STEPS.includes(Number(parsed.seekStep))
-        ? Number(parsed.seekStep)
-        : DEFAULT_PREFS.seekStep,
-      rate: RATES.includes(Number(parsed.rate)) ? Number(parsed.rate) : DEFAULT_PREFS.rate,
-      autoSkipIntro: parsed.autoSkipIntro === true,
-      upscale: isUpscaleProfile(parsed.upscale) ? parsed.upscale : DEFAULT_PREFS.upscale,
-    };
-  } catch {
-    return DEFAULT_PREFS;
-  }
-}
-
-/**
- * Oyuncu tercihleri küçük bir dış depoda tutulur: localStorage'dan okuma efekt içinde setState
- * çağrısı gerektirmeden `useSyncExternalStore` ile yapılır.
- */
-let prefsCache: PlayerPrefs | null = null;
-const prefListeners = new Set<() => void>();
-
-function prefsSnapshot(): PlayerPrefs {
-  if (!prefsCache) prefsCache = readPrefs();
-  return prefsCache;
-}
-
-function subscribePrefs(listener: () => void): () => void {
-  prefListeners.add(listener);
-  return () => {
-    prefListeners.delete(listener);
-  };
-}
-
-function writePrefs(patch: Partial<PlayerPrefs>): void {
-  prefsCache = { ...prefsSnapshot(), ...patch };
-  try {
-    window.localStorage.setItem(PREFS_KEY, JSON.stringify(prefsCache));
-  } catch {
-    /* depolama kapalıysa oturumluk kalır */
-  }
-  for (const listener of prefListeners) listener();
-}
-
-interface ApiSource {
-  url: string;
-  type: "hls" | "file";
-  quality: string | null;
-  server: string | null;
-}
-
-interface ApiSubtitle {
-  url: string;
-  label: string;
-  lang: string;
-}
-
-interface StreamResponse {
-  provider?: string;
-  sources?: ApiSource[];
-  subtitles?: ApiSubtitle[];
-  expiresAt?: string;
-  /** Köprü kaynak çözerken `"pending"` döner (202). */
-  status?: string;
-  error?: string;
-}
-
 /** Sayfadaki kaynak listesinin çizmesi için oynatıcının dışa verdiği bilgi. */
 export interface PlayerSourceInfo {
   index: number;
@@ -177,71 +84,24 @@ interface AnimePlayerProps {
 type Phase = "loading" | "ready" | "error";
 
 /**
- * Kaynak yoklaması: çalışan kaynak bulunur bulunmaz oynatma başlar, ölü sunucular için
- * harcanan toplam süre `PROBE_BUDGET_MS` ile sınırlıdır (kullanıcı uzun beklemez).
+ * SerialAnime oynatıcısı. Gömülü çerçeve yok: akış sunucudan (`/api/player/stream`) imzalı proxy
+ * yoluyla gelir, HLS m3u8'ler hls.js ile çözülür. Kendi kontrol çubuğu, kalite seçimi, altyazı
+ * seçimi, kaldığı yerden devam ve ilerleme kaydı burada.
  */
-const PROBE_TIMEOUT_MS = 3_000;
 
-/** Yükleme katmanındaki tek metin. Aşama ayrıntısı kullanıcıya gösterilmez. */
-const LOADING_COPY = "Kaynak bulunuyor";
+const SAVE_INTERVAL_MS = 15_000;
+/** Kontroller bu süre sonra kendiliğinden gizlenir (oynatma sırasında). */
+const CONTROLS_HIDE_MS = 3_200;
+/** Tek dokunuşun çift dokunuştan ayrılması için beklenecek süre. */
+const DOUBLE_TAP_MS = 320;
+/** Dokunarak gizledikten hemen sonra fare hareketi kontrolleri geri açmasın. */
+const HOVER_GRACE_MS = 400;
 
-/** Köprü kaynağı çözerken yoklama: 25 × 3 sn ≈ 75 saniye (daha fazla bekletmek yerine hata). */
-const POLL_INTERVAL_MS = 3_000;
-const MAX_RESOLVE_ATTEMPTS = 25;
-
-const ERROR_COPY: Record<string, string> = {
-  player_unconfigured: "Video kaynağı bağlanmamış. Sunucuda PLAYER_GITHUB_TOKEN tanımlı olmalı.",
-  bridge_unavailable: "Kaynak çözücü başlatılamadı. Birkaç dakika sonra tekrar dene.",
-  no_source: "Bu bölüm için Türkçe altyazılı kaynak bulunamadı.",
-  forbidden: "Bu bölümü izlemek için yaş doğrulaması gerekiyor.",
-  invalid_request: "Bölüm bilgisi geçersiz.",
-  not_found: "Bölüm bulunamadı.",
-};
-
-/**
- * Tüm kaynakları AYNI ANDA yoklar ve en hızlı yanıt vereni listenin başına alır; kalanlar yedek
- * olarak durur. Sırayla denemek ilk kaynağın ağ hatasında 6 saniyeye kadar bekletiyordu.
- */
-async function orderSourcesByHealth(list: ApiSource[]): Promise<ApiSource[]> {
-  const results = await Promise.all(
-    list.map(async (source, index) => {
-      const started = performance.now();
-      try {
-        const response = await fetch(source.url, {
-          cache: "no-store",
-          signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
-        });
-        void response.body?.cancel().catch(() => undefined);
-        return { index, ok: response.ok, ms: performance.now() - started };
-      } catch {
-        return { index, ok: false, ms: Number.POSITIVE_INFINITY };
-      }
-    }),
-  );
-  const alive = results
-    .filter((item) => item.ok)
-    .sort((left, right) => left.ms - right.ms)
-    .map((item) => item.index);
-  const dead = results.filter((item) => !item.ok).map((item) => item.index);
-  return [...alive, ...dead]
-    .map((index) => list[index])
-    .filter((source): source is ApiSource => source !== undefined);
-}
-
-/** Şarkı adı bulunamadığında doğrudan Spotify aramasını açan adres. */
-function spotifySearchUrl(title: string): string {
-  return `https://open.spotify.com/search/${encodeURIComponent(`${title} opening theme`)}`;
-}
-
-function formatTime(seconds: number): string {
-  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
-  const total = Math.floor(seconds);
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = total % 60;
-  if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-  return `${m}:${String(s).padStart(2, "0")}`;
-}
+/** Kontrol düğmeleri: mobilde 40px, masaüstünde 36px dokunma alanı. */
+const BTN =
+  "grid size-10 shrink-0 place-items-center rounded-full text-white transition-colors duration-150 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:bg-white/25 sm:size-9";
+/** Bu süreden kısa "videolar" hoster'ın silinmiş/yer tutucu kaydıdır. */
+const PLACEHOLDER_MAX_SECONDS = 6;
 
 export function AnimePlayer({
   animeId,

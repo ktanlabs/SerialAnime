@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import { RefreshCw, Sparkles } from "lucide-react";
-import type { EmbeddedPost, PostDto, TimelinePage } from "@/lib/community/posts";
+import type { EmbeddedPost, PostDto, TimelinePage, TimelineSort } from "@/lib/community/posts";
 import { PostCard } from "@/components/community/PostCard";
 import { PostComposer } from "@/components/community/PostComposer";
 import { QuoteDialog } from "@/components/community/QuoteDialog";
@@ -30,12 +30,30 @@ interface TimelineProps {
   action?: React.ReactNode;
   /** Başlığın üstündeki küçük yön etiketi. */
   eyebrow?: string;
+  /** Açılışta seçili sekme; sunucudan gelen ilk sayfa bu sıralamayla üretilir. */
+  initialSort?: TimelineSort;
 }
 
 type LoadState = "idle" | "loading" | "error";
 
-/** Topluluk zaman tüneli: tek akış, gönderi yazma, alıntı ve "daha fazla yükle". */
-export function Timeline({ initial, viewer, title, subtitle, emptyText, leading, action, eyebrow }: TimelineProps) {
+const SORT_TABS: { id: TimelineSort; label: string; hint: string }[] = [
+  { id: "for-you", label: "Sana göre", hint: "Takip ettiklerin ve ilgi görenler" },
+  { id: "latest", label: "Son", hint: "En yeni gönderiler" },
+  { id: "trending", label: "Trend", hint: "Son iki haftanın en çok konuşulanları" },
+];
+
+/** `latest` akışında imleç ISO tarih, sıralı akışlarda offset olarak gönderilir. */
+function feedUrl(sort: TimelineSort, cursor?: string | null): string {
+  const params = new URLSearchParams();
+  if (sort !== "latest") params.set("sort", sort);
+  if (cursor) params.set("before", cursor);
+  const query = params.toString();
+  return query ? `/api/posts?${query}` : "/api/posts";
+}
+
+/** Topluluk zaman tüneli: sıralama sekmeleri, gönderi yazma, alıntı ve "daha fazla yükle". */
+export function Timeline({ initial, viewer, title, subtitle, emptyText, leading, action, eyebrow, initialSort = "latest" }: TimelineProps) {
+  const [sort, setSort] = useState<TimelineSort>(initialSort);
   const [posts, setPosts] = useState(initial.posts);
   const [cursor, setCursor] = useState(initial.nextCursor);
   const [state, setState] = useState<LoadState>("idle");
@@ -46,7 +64,7 @@ export function Timeline({ initial, viewer, title, subtitle, emptyText, leading,
     if (!cursor || state === "loading") return;
     setState("loading");
     try {
-      const response = await fetch(`/api/posts?before=${encodeURIComponent(cursor)}`, { cache: "no-store" });
+      const response = await fetch(feedUrl(sort, cursor), { cache: "no-store" });
       if (!response.ok) throw new Error();
       const page = (await response.json()) as TimelinePage;
       setPosts((current) => [...current, ...page.posts.filter((post) => !current.some((p) => p.id === post.id))]);
@@ -55,12 +73,12 @@ export function Timeline({ initial, viewer, title, subtitle, emptyText, leading,
     } catch {
       setState("error");
     }
-  }, [cursor, state]);
+  }, [cursor, sort, state]);
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
     try {
-      const response = await fetch("/api/posts", { cache: "no-store" });
+      const response = await fetch(feedUrl(sort), { cache: "no-store" });
       if (!response.ok) throw new Error();
       const page = (await response.json()) as TimelinePage;
       setPosts(page.posts);
@@ -71,7 +89,26 @@ export function Timeline({ initial, viewer, title, subtitle, emptyText, leading,
     } finally {
       setRefreshing(false);
     }
-  }, []);
+  }, [sort]);
+
+  const changeSort = useCallback(
+    async (next: TimelineSort) => {
+      if (next === sort || state === "loading") return;
+      setSort(next);
+      setState("loading");
+      try {
+        const response = await fetch(feedUrl(next), { cache: "no-store" });
+        if (!response.ok) throw new Error();
+        const page = (await response.json()) as TimelinePage;
+        setPosts(page.posts);
+        setCursor(page.nextCursor);
+        setState("idle");
+      } catch {
+        setState("error");
+      }
+    },
+    [sort, state],
+  );
 
   const removePost = useCallback((id: string) => {
     setPosts((current) => current.filter((post) => post.id !== id));
@@ -103,6 +140,30 @@ export function Timeline({ initial, viewer, title, subtitle, emptyText, leading,
           </button>
         </div>
       </header>
+
+      <div role="group" aria-label="Akış sıralaması" className="flex flex-wrap items-center gap-1.5">
+        {SORT_TABS.map((tab) => {
+          const active = tab.id === sort;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => void changeSort(tab.id)}
+              aria-pressed={active}
+              title={tab.hint}
+              className={cn(
+                "press h-8 rounded-full border px-3.5 text-[0.82rem] font-semibold transition-colors",
+                active
+                  ? "border-primary/30 bg-accent-soft text-primary"
+                  : "border-border text-muted-foreground hover:border-input hover:text-foreground",
+              )}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+        {state === "loading" ? <span className="ml-1 text-xs text-muted-foreground">Yükleniyor…</span> : null}
+      </div>
 
       {viewer ? (
         <div className="rounded-xl bg-card p-3 ring-1 ring-foreground/10 sm:p-4">

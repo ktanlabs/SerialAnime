@@ -9,18 +9,25 @@ Durum: ✅ tamamlandı · 🟡 kısmi · ⬜ yapılacak
 | 9 | Ortak temel: tasarım belirteçleri, ortak sözleşmeler, test altyapısı | ✅ | `packages/shared` sözleşmeleri + Vitest; web'de birim test komutu hâlâ no-op |
 | 10 | Web hızlı kazanımları: bakım ekranı, seri karşılama, neon şeritler, indirme sayfası | ✅ | `1.4.0` sürüm notlarında |
 | 11 | Mesajlaşma v2: yanıt, düzenleme, tepki, teslim/okundu | ✅ | `0016_solid_gressill.sql`, commit `1413da4` |
-| 12 | Profil v2: vitrin, sosyal bağlantılar, rozet vitrini | 🟡 | Anime + liste + bağlantı + rozet var (`0017`, `0018`); sürükle-bırak düzen, profil temaları ve istatistik kartı yok |
-| 13 | Player yeniden tasarımı + SerialUpscale | 🟡 | SerialUpscale profilleri (`off/anime/balanced/cinema`) hazır ve oynatıcı menüsüne bağlı; `AnimePlayer.tsx` hâlâ tek dosya (≈1.875 satır), WebGPU yolu yok, kare süresi ölçümü yapılmadı |
-| 14 | Topluluk, ayarlar, TV QR okutma | 🟡 | QR/kod eşleştirme ayarlara eklendi, `Permissions-Policy` yalnızca `/ayarlar` için `camera=(self)`. Topluluk sekmeleri ve ayar kategorileri yeniden düzenlenmedi |
-| 15 | Mobil + TV uygulama v2 ve eşitlik | 🟡 | Eşitlik matrisi çıkarıldı (`docs/ozellik-esitligi.md`); yeni kabuk/sekme yapısı yapılmadı |
-| 16 | Mimari ve doküman temizliği | 🟡 | Eşitlik matrisi + bu dosya yazıldı, ölü `ProfileCustomizer.tsx` kaldırıldı; büyük dosya bölme ve bağımlılık denetimi sürüyor |
+| 12 | Profil v2: vitrin, sosyal bağlantılar, rozet vitrini | ✅ | Anime (3) + public liste + 4 bağlantı (`0017`) + rozet vitrini (`0018`); web ve mobil düzenleyici aynı kuralları kullanıyor. Sıralama seçim sırasıyla belirlenir (sürükle-bırak yok) |
+| 13 | Player yeniden tasarımı + SerialUpscale | 🟡 | SerialUpscale profilleri (`off/anime/balanced/cinema`) hazır ve oynatıcı menüsüne bağlı; tercih deposu (`lib/player/prefs.ts`) ve kaynak yardımcıları (`lib/player/sources.ts`) bileşenden çıkarıldı (1.875 → 1.735 satır). WebGPU yolu yok, kare süresi ölçümü yapılmadı |
+| 14 | Topluluk, ayarlar, TV QR okutma | ✅ | Topluluk akışında **Sana göre / Son / Trend** sekmeleri (`sort` + offset imleci, `/api/posts?sort=`), ayarlar **Hesap · Deneyim · Gizlilik ve veri** olarak gruplandı; QR/kod eşleştirmesi ve `/ayarlar` için `camera=(self)` istisnası önceki turda geldi |
+| 15 | Mobil + TV uygulama v2 ve eşitlik | ✅ | Alt çubuk v2: Ana Sayfa · Keşfet · Topluluk · Mesajlar · Profil (Ayarlar/Kitaplık başlık menüsünde). Mobilde vitrin düzenleme (`/vitrin`, `/api/app/showcase`) ve veri dışa aktarma (`Ayarlar → Veri`). TV bilinçli olarak salt izleme yüzeyi |
+| 16 | Mimari ve doküman temizliği | ✅ | `messaging.ts` → `devices.ts`, `tv-app.tsx` → `tv-kit` + `tv-pairing` + `tv-search` (1.625 → 1.026 satır), `AnimePlayer.tsx` → `lib/player/prefs.ts` + `lib/player/sources.ts` (1.875 → 1.735 satır), faz0–8 notları `plans/arsiv/`e taşındı, bağımlılık denetimi yapıldı |
 
 ## Sıradaki işler
 
-1. **Faz 13:** `AnimePlayer.tsx` → `usePlayerEngine` + `PlayerControls` + `PlayerMenus` + `PlayerSurface`; motoru `SerialUpscale` adıyla profillere ayır (`off`, `anime`, `balanced`, `cinema`), WebGPU varsa compute yolu. Ölçüm (kare süresi, düşen kare) alınmadan hız iddiası yazılmaz.
-2. **Faz 14 (kalan):** topluluk akışında “Sana göre / Son / Trend” sekmeleri, ayar kategorilerinin yeniden düzenlenmesi.
-3. **Faz 15:** mobil/TV kabuğunun yeni sekme yapısı; vitrin düzenleme ve veri dışa aktarma gibi web'e özgü kalan ekranların eşitlenmesi.
-4. **Faz 16 (kalan):** `tv-app.tsx` ve `messaging.ts` bölünmesi, kullanılmayan paket denetimi, `docs/plans/faz0–8` notlarının arşivlenmesi (ADR'ler silinmez).
+1. **Faz 13 (kalan):** `AnimePlayer.tsx` → `usePlayerEngine` + `PlayerControls` + `PlayerMenus` + `PlayerSurface`; WebGPU varsa compute yolu. Dosya 1.875 satır ve efektler/ref'ler sıkı bağlı; bölme tarayıcıda oynatma doğrulanmadan yapılmamalı. Ölçüm (kare süresi, düşen kare) alınmadan hız iddiası yazılmaz.
+2. **Faz 12 (kalan):** vitrinde sürükle-bırak sıralama, profil temaları, istatistik kartı.
+3. **Mobil akış:** topluluk sekmeleri mobilde henüz yok (web'de var).
+4. **WebGPU ve ölçüm:** SerialUpscale için kare süresi ölçümü ve WebGPU compute yolu.
+
+## Bağımlılık denetimi
+
+Kaynakta geçmeyen paket taraması (scripts, JSX ve config dosyaları dahil) sonucu: **kaldırılacak
+paket yok**. `react-dom`, `next`, `typescript`, `turbo`, `prettier`, `wrangler` gibi araçlar
+kaynaktan çok komut/derleme üzerinden kullanılıyor; `shadcn` yalnızca `components.json` şeması ve
+`npx shadcn` akışı için duruyor. `expo-*` paketleri autolinking ile bağlanıyor.
 
 ## Doğrulama
 

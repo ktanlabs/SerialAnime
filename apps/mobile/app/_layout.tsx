@@ -84,6 +84,7 @@ function ThemedStack() {
         />
         <Stack.Screen name="bildirimler" options={{ animation: "slide_from_right" }} />
         <Stack.Screen name="arama" options={{ animation: "fade" }} />
+        <Stack.Screen name="vitrin" options={{ animation: "slide_from_right" }} />
         <Stack.Screen name="hukuk/[slug]" options={{ animation: "slide_from_right" }} />
         <Stack.Screen name="gonderi/[id]" options={{ animation: "slide_from_right" }} />
         <Stack.Screen name="mesajlar/[id]" options={{ animation: "slide_from_right" }} />

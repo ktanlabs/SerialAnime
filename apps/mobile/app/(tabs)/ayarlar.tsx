@@ -1,4 +1,5 @@
 import * as Application from "expo-application";
+import { File, Paths } from "expo-file-system";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
@@ -6,6 +7,7 @@ import {
   BellRing,
   Check,
   ChevronRight,
+  Download,
   ExternalLink,
   LockKeyhole,
   Palette,
@@ -18,7 +20,7 @@ import {
   UserRound,
 } from "lucide-react-native";
 import React, { useCallback, useEffect, useState } from "react";
-import { Platform, ScrollView, StyleSheet, Switch, View } from "react-native";
+import { Platform, ScrollView, Share, StyleSheet, Switch, View } from "react-native";
 import { SERVER_URL, api, errorMessage, getBaseUrl, mediaUrl } from "../../src/api";
 import { AppHeader } from "../../src/header";
 import { Page } from "../../src/page";
@@ -104,6 +106,7 @@ export default function SettingsScreen() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [sessionCount, setSessionCount] = useState<number | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   const load = useCallback(async () => {
     if (status !== "auth") {
@@ -218,6 +221,30 @@ export default function SettingsScreen() {
     }
   };
 
+  /**
+   * Hesap verisini JSON olarak indirir. Web'deki `/api/account/export` aynı yanıtı üretir;
+   * mobilde dosya uygulamanın önbelleğine yazılıp sistem paylaşım sayfasına verilir.
+   */
+  const exportData = async () => {
+    setExporting(true);
+    try {
+      const data = await api<Record<string, unknown>>("/api/account/export");
+      const stamp = new Date().toISOString().slice(0, 10);
+      const file = new File(Paths.cache, `serialanime-veri-${stamp}.json`);
+      file.create({ overwrite: true });
+      await file.write(JSON.stringify(data, null, 2));
+      await Share.share({
+        title: "SerialAnime veri dışa aktarma",
+        message: `SerialAnime hesap verin (${stamp}).\n${file.uri}`,
+        url: file.uri,
+      });
+    } catch (error) {
+      toast(errorMessage(error));
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const openWeb = (path: string) => {
     void WebBrowser.openBrowserAsync(`${getBaseUrl()}${path}`).catch(() => undefined);
   };
@@ -284,6 +311,23 @@ export default function SettingsScreen() {
             onPress={() => void patch("/api/profile/bio", { bio }, "Durum güncellendi")}
             loading={busy}
           />
+          <Divider />
+
+          <Touch onPress={() => router.push("/vitrin")} scaleOnPress={false}>
+            <View style={styles.linkRow}>
+              <Sparkles size={16} color={palette.mikan} />
+              <View style={{ flex: 1 }}>
+                <Txt size={13.5} weight="medium">
+                  Vitrin
+                </Txt>
+                <Txt size={11.5} tone="muted">
+                  Sabitlenen animeler, liste, rozetler ve bağlantılar.
+                </Txt>
+              </View>
+              <ChevronRight size={15} color={palette.mutedForeground} />
+            </View>
+          </Touch>
+
           <Touch
             onPress={() => router.push(`/profil/${settings.user.username ?? ""}`)}
             scaleOnPress={false}
@@ -505,6 +549,23 @@ export default function SettingsScreen() {
               />
             ) : null}
           </View>
+        </Section>
+      ) : null}
+
+      {/* ---------------------------------------------------------------- veri */}
+      {signedIn ? (
+        <Section icon={Download} title="Veri" description="Hesap verini JSON dosyası olarak indir.">
+          <Txt size={12.5} tone="muted" style={{ lineHeight: 19 }}>
+            Kütüphanen, gönderilerin, listelerin, rozetlerin ve ayarların tek bir JSON dosyasında
+            toplanır. Dosya uygulamanın geçici klasörüne yazılır; paylaşım sayfasından kaydedebilir
+            ya da başka bir uygulamaya gönderebilirsin.
+          </Txt>
+          <Button
+            label="Verilerimi indir"
+            variant="outline"
+            onPress={() => void exportData()}
+            loading={exporting}
+          />
         </Section>
       ) : null}
 

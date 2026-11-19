@@ -168,13 +168,6 @@ export default async function SettingsPage({ searchParams }: PageProps) {
             icon: "device" as const,
             group: "Hesap",
           },
-          {
-            id: "veri",
-            label: "Veri",
-            hint: "Hesap verini indir",
-            icon: "download" as const,
-            group: "Hesap",
-          },
         ]
       : [
           {
@@ -190,14 +183,14 @@ export default async function SettingsPage({ searchParams }: PageProps) {
       label: "Görünüm",
       hint: "Tema, vurgu, yerleşim",
       icon: "palette",
-      group: "Tercihler",
+      group: "Deneyim",
     },
     {
       id: "oynatici",
       label: "Oynatıcı",
       hint: "Hız, sarma, intro",
       icon: "play",
-      group: "Tercihler",
+      group: "Deneyim",
     },
     ...(user
       ? [
@@ -206,7 +199,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
             label: "Bildirimler",
             hint: "Ne zaman haber verilsin",
             icon: "bell" as const,
-            group: "Tercihler",
+            group: "Deneyim",
           },
         ]
       : []),
@@ -215,7 +208,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
       label: "Gizlilik ve içerik",
       hint: "Profil görünürlüğü, hassas içerik",
       icon: "shield",
-      group: "Gizlilik",
+      group: "Gizlilik ve veri",
     },
     ...(user
       ? [
@@ -224,7 +217,14 @@ export default async function SettingsPage({ searchParams }: PageProps) {
             label: "Wrapped",
             hint: "Aylık özet görünürlüğü",
             icon: "sparkles" as const,
-            group: "Gizlilik",
+            group: "Gizlilik ve veri",
+          },
+          {
+            id: "veri",
+            label: "Veri",
+            hint: "Hesap verini indir",
+            icon: "download" as const,
+            group: "Gizlilik ve veri",
           },
         ]
       : []),

@@ -1,4 +1,4 @@
-import { Home, LogIn, MessageCircle, MessagesSquare, Settings, User, UserPlus } from "lucide-react-native";
+import { Compass, Home, LogIn, MessageCircle, MessagesSquare, User, UserPlus } from "lucide-react-native";
 import { usePathname, useRouter } from "expo-router";
 import React from "react";
 import { StyleSheet, View } from "react-native";
@@ -9,9 +9,10 @@ import { useLayout } from "./tv";
 import { Touch, Txt } from "./ui";
 
 /**
- * Alt gezinme — sitenin `BottomNav`'ıyla birebir aynı beş hedef:
- * Ana Sayfa · Topluluk · Mesajlar · Profil · Ayarlar.
- * Girişsiz ziyaretçide sitenin misafir çubuğu görünür: Ana Sayfa · Topluluk · Giriş · Kayıt.
+ * Alt gezinme (v2 kabuk) — beş hedef: Ana Sayfa · Keşfet · Topluluk · Mesajlar · Profil.
+ * Keşfet çubuğa taşındı; Ayarlar çubuktan çıkarıldı ve başlıktaki menüden açılır (profil ve
+ * kitaplık da aynı menüde). Girişsiz ziyaretçide misafir çubuğu görünür:
+ * Ana Sayfa · Keşfet · Topluluk · Giriş · Kayıt.
  *
  * Etkin sekme hem renkle hem simgenin arkasındaki yumuşak kapsülle işaretlenir; etiket her zaman
  * görünür. TV'de hedefler ve yazılar büyür (10 ft mesafeden okunur).
@@ -19,6 +20,7 @@ import { Touch, Txt } from "./ui";
 
 const GUEST_TABS = [
   { href: "/", label: "Ana Sayfa", icon: Home, match: (path: string) => path === "/" },
+  { href: "/kesfet", label: "Keşfet", icon: Compass, match: (path: string) => path.startsWith("/kesfet") },
   { href: "/topluluk", label: "Topluluk", icon: MessagesSquare, match: (path: string) => path.startsWith("/topluluk") },
   { href: "/giris", label: "Giriş", icon: LogIn, match: (path: string) => path.startsWith("/giris") },
   { href: "/kayit", label: "Kayıt", icon: UserPlus, match: (path: string) => path.startsWith("/kayit") },
@@ -26,10 +28,10 @@ const GUEST_TABS = [
 
 const MEMBER_TABS = [
   { href: "/", label: "Ana Sayfa", icon: Home, match: (path: string) => path === "/" },
+  { href: "/kesfet", label: "Keşfet", icon: Compass, match: (path: string) => path.startsWith("/kesfet") },
   { href: "/topluluk", label: "Topluluk", icon: MessagesSquare, match: (path: string) => path.startsWith("/topluluk") },
   { href: "/mesajlar", label: "Mesajlar", icon: MessageCircle, match: (path: string) => path.startsWith("/mesajlar") },
   { href: "/profil", label: "Profil", icon: User, match: (path: string) => path.startsWith("/profil") },
-  { href: "/ayarlar", label: "Ayarlar", icon: Settings, match: (path: string) => path.startsWith("/ayarlar") },
 ] as const;
 
 export function AppTabBar() {

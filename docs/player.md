@@ -28,6 +28,14 @@ sonuçlar (`[GerDub]`, `[EngSub]` gibi) elenir.
 İlk açılış ~40–70 saniye sürebilir (runner başlangıcı + sağlayıcı aramaları + extractor'lar). Aynı
 bölüm ikinci kez açıldığında kaynak önbellekten gelir ve anında oynar.
 
+## Kod düzeni
+
+- `components/player/AnimePlayer.tsx` — oynatıcı bileşeni (kontrol çubuğu, menüler, yükleme akışı).
+- `lib/player/prefs.ts` — cihazda saklanan tercihler (sarma adımı, hız, intro, SerialUpscale profili)
+  ve `useSyncExternalStore` deposu.
+- `lib/player/sources.ts` — akış yanıtı tipleri, kaynak sağlık yoklaması, süre biçimlendirme.
+- `lib/player/enhancer.ts` — `SerialUpscale` (WebGL2 keskinleştirme + kare harmanlama).
+
 ## Oynatıcı özellikleri
 
 - **Kaynak seçici:** oynatıcının altında ayrı bir bölümde, hangi site/kalite olduğu yazılı

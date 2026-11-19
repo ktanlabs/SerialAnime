@@ -14,13 +14,14 @@ Durum: ✅ tam · 🟡 kısmi (okuma var, yazma yok vb.) · ⛔ yok
 | Oynatıcı + bölüm ilerlemesi | `/izle/...` | `izle/[animeId]/[episode].tsx` | `PlayerView` | ✅ |
 | Kitaplık | `/listelerim` | `(tabs)/kitaplik.tsx` | ⛔ | ✅ / ⛔ |
 | Özel listeler | `/listelerim/listeler`, `/liste/[id]` | `listelerim.tsx`, `liste/[id].tsx` | ⛔ | ✅ / ⛔ |
-| Topluluk akışı | `/topluluk` | `(tabs)/topluluk.tsx` | ⛔ | ✅ / ⛔ |
+| Topluluk akışı | `/topluluk` (Sana göre / Son / Trend) | `(tabs)/topluluk.tsx` | ⛔ | ✅ / ⛔ |
 | Gönderi + yanıtlar | `/topluluk/gonderi/[id]` | `gonderi/[id].tsx` | ⛔ | ✅ / ⛔ |
 | Mesajlar | `/mesajlar` | `(tabs)/mesajlar.tsx`, `mesajlar/[id].tsx` | ⛔ | ✅ / ⛔ |
 | Bildirimler | `/bildirimler` | `bildirimler.tsx` | ⛔ | ✅ / ⛔ |
 | Profil | `/profil`, `/u/[username]` | `(tabs)/profil.tsx`, `profil/[username].tsx` | ⛔ | ✅ / ⛔ |
-| Profil vitrini (anime, rozet, liste, bağlantı) | Profilde gösterim + `/ayarlar?bolum=profil` düzenleme | Profilde gösterim; düzenleme yok | ⛔ | 🟡 |
-| Ayarlar | `/ayarlar` | `(tabs)/ayarlar.tsx` | ⛔ | 🟡 (bölümler web'de daha geniş) |
+| Profil vitrini (anime, rozet, liste, bağlantı) | Profilde gösterim + `/ayarlar?bolum=profil` düzenleme | Profilde gösterim + `/vitrin` düzenleme | ⛔ | ✅ |
+| Ayarlar | `/ayarlar` (Hesap · Deneyim · Gizlilik ve veri) | `(tabs)/ayarlar.tsx` | ⛔ | 🟡 (bölümler web'de daha geniş) |
+| Mobil kabuk | — | Alt çubuk: Ana Sayfa · Keşfet · Topluluk · Mesajlar · Profil; Ayarlar ve Kitaplık başlık menüsünde | — | ✅ |
 | TV eşleştirme | `/esle/[secret]` + `Ayarlar → Cihazlar` (QR/kod) | TV'de kod üretir, telefonda onaylanır | `TvPairingScreen` | ✅ |
 | Takvim | `/takvim` | `takvim.tsx` | ⛔ | ✅ / ⛔ |
 | Liderlik ve seri | `/liderlik`, `/gorevler` | `liderlik.tsx`, `gorevler.tsx` | ⛔ | ✅ / ⛔ |
@@ -29,16 +30,20 @@ Durum: ✅ tam · 🟡 kısmi (okuma var, yazma yok vb.) · ⛔ yok
 | Blog | `/blog` | `blog.tsx`, `blog/[slug].tsx` | ⛔ | ✅ / ⛔ |
 | Yasal metinler | `/hukuk/[slug]` | `hukuk/[slug].tsx` | ⛔ | ✅ / ⛔ |
 | Moderasyon paneli | `/moderasyon` | `moderasyon/*` | ⛔ | ✅ / ⛔ |
-| Veri dışa aktarma | `/api/account/export`, `Ayarlar → Veri` | ⛔ | ⛔ | 🟡 yalnızca web |
-| Hesap dondurma / silme | `Ayarlar → Güvenlik` | `(tabs)/ayarlar.tsx` üzerinden çıkış | ⛔ | 🟡 |
+| Veri dışa aktarma | `/api/account/export`, `Ayarlar → Veri` | `Ayarlar → Veri` (JSON dosyası + paylaşım) | ⛔ | ✅ |
+| Hesap dondurma / silme | `Ayarlar → Güvenlik` | `(tabs)/ayarlar.tsx` → Tehlikeli bölge | ⛔ | ✅ |
 | Sürüm notları, güncelleme | `/surum-notlari`, `/api/version` | `surum-notlari.tsx`, `update-gate.tsx` | uygulama kabuğu | ✅ |
 
 ## Bilinen boşluklar
 
 - **TV** bilinçli olarak salt izleme yüzeyidir: kitaplık, topluluk, mesajlar ve profil TV'de yok.
   Mesajlaşmayı TV'ye taşımak, yanıtı telefondan vermek gibi bir akış gerektirir (platform kısıtı).
-- **Profil vitrini** mobilde yalnızca gösterilir; düzenleme web ayarlarındadır.
-- **Veri dışa aktarma** ve **hesap silme** mobilde yok.
+- **Profil vitrini** mobilde `/vitrin` ekranından düzenlenir; sunucu kuralları web ile aynıdır
+  (`/api/app/showcase`).
+- **Veri dışa aktarma** mobilde JSON dosyası üretip sistem paylaşım sayfasına verir; dosya
+  uygulamanın geçici klasöründe durur, kalıcı arşiv değildir.
+- **Topluluk akışı sekmeleri** web'de vardır (Sana göre / Son / Trend); mobil akış hâlâ tek
+  kronolojik listedir.
 - Web'de `apps/mobile` ile aynı iş kuralı iki yerde yazılmamalı: ortak mantık `packages/shared`
   veya `apps/web/lib` içinde kalır, mobil bunu `/api/app/*` üzerinden tüketir.
 

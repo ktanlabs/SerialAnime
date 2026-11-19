@@ -1,7 +1,7 @@
 import { validatePostBody } from "@serialanime/shared";
 import { isFeatureEnabled } from "@/lib/system/flags";
 import { jsonError, jsonOk, readJsonObject } from "@/lib/core/http";
-import { createPost, listTimeline } from "@/lib/community/posts";
+import { createPost, isTimelineSort, listTimeline } from "@/lib/community/posts";
 import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
@@ -9,17 +9,22 @@ export const dynamic = "force-dynamic";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * Akış. `before` imleci geçerli bir ISO tarih olmalı: bozuk bir değer eskiden veritabanı hatası
- * (500) üretiyordu; artık ilk sayfa döner.
+ * Akış. İmleç biçimi sıralamaya bağlıdır: `latest` akışında ISO tarih, sıralı akışlarda offset.
+ * Bozuk bir değer eskiden veritabanı hatası (500) üretiyordu; artık ilk sayfa döner.
  */
 export async function GET(request: Request) {
   const user = await sessionUserFromHeaders(request.headers);
-  const raw = new URL(request.url).searchParams.get("before");
-  const before = raw && !Number.isNaN(Date.parse(raw)) ? raw : null;
-  const page = await listTimeline({ viewerId: user?.id ?? null, before, limit: 20 }).catch(() => ({
-    posts: [],
-    nextCursor: null,
-  }));
+  const params = new URL(request.url).searchParams;
+  const rawSort = params.get("sort");
+  const sort = isTimelineSort(rawSort) ? rawSort : "latest";
+  const raw = params.get("before");
+  const before = sort !== "latest" ? null : raw && !Number.isNaN(Date.parse(raw)) ? raw : null;
+  const parsedOffset = raw ? Number.parseInt(raw, 10) : 0;
+  const offset = Number.isSafeInteger(parsedOffset) && parsedOffset > 0 ? parsedOffset : 0;
+
+  const page = await listTimeline({ viewerId: user?.id ?? null, before, sort, offset, limit: 20 }).catch(
+    (): { posts: []; nextCursor: null } => ({ posts: [], nextCursor: null }),
+  );
   return jsonOk(page);
 }
 

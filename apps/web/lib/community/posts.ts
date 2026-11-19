@@ -197,25 +197,132 @@ function blockFilter(viewerId: string | null) {
 
 export interface TimelinePage {
   posts: PostDto[];
-  /** Sonraki sayfa için imleç (en eski gönderinin zamanı); yoksa akış bitti. */
+  /**
+   * Sonraki sayfa için imleç: "latest" akışında en eski gönderinin zamanı (ISO), sıralı
+   * akışlarda sayfa başlangıcı (offset). Yoksa akış bitti.
+   */
   nextCursor: string | null;
 }
 
+/**
+ * Topluluk akışı sekmeleri.
+ * - `for-you`: takip edilen yazarlar önce, sonra etkileşim; girişsizde `trending` gibi davranır.
+ * - `latest`: tek ve kronolojik akış.
+ * - `trending`: son iki haftanın en çok etkileşim alan gönderileri.
+ */
+export type TimelineSort = "for-you" | "latest" | "trending";
+
+const TIMELINE_SORTS: readonly TimelineSort[] = ["for-you", "latest", "trending"];
+
+export function isTimelineSort(value: unknown): value is TimelineSort {
+  return typeof value === "string" && (TIMELINE_SORTS as readonly string[]).includes(value);
+}
+
+/** Sıralı akışın baktığı pencere ve tek seferde taradığı üst sınır. */
+const RANKED_WINDOW_DAYS = 14;
+const RANKED_SCAN_LIMIT = 200;
+
 interface TimelineOptions {
   viewerId: string | null;
-  /** Bu tarihten daha eski gönderiler gelir (ISO). */
+  /** Bu tarihten daha eski gönderiler gelir (ISO). Yalnızca `latest` akışında kullanılır. */
   before?: string | null;
   limit?: number;
   authorId?: string;
   /** Gövdede geçen "#etiket" süzgeci. */
   hashtag?: string;
+  sort?: TimelineSort;
+  /** Sıralı akışlarda atlanacak kayıt sayısı. */
+  offset?: number;
 }
 
 /**
  * Tek ve herkese açık akış: kök gönderiler (yanıtlar hariç), yeniden paylaşımlar ve alıntılar dahil.
  * Takip filtresi bilinçli olarak yok — topluluk akışı tek bir "gündem" olarak okunur.
  */
-export async function listTimeline({ viewerId, before, limit = 20, authorId, hashtag }: TimelineOptions): Promise<TimelinePage> {
+/**
+ * Etkileşim puanı: yanıt beğeniden, yeniden paylaşım da beğeniden değerlidir. Puan tek yerde
+ * tanımlı ki "trend" ve "sana göre" aynı ölçüyü kullansın.
+ */
+function engagementScore(post: PostDto): number {
+  return post.likeCount * 2 + post.replyCount * 3 + post.repostCount * 2;
+}
+
+/**
+ * Pencereli sıralı akış. Aday kümesi son iki haftanın kök gönderileriyle sınırlıdır; sıralama
+ * bellekte yapılır çünkü sayaçlar ayrı tablolarda tutuluyor ve tek sorguda sıralamak için
+ * korelasyonlu alt sorgular gerekirdi. Sayfalama offset iledir.
+ */
+async function listRankedTimeline({
+  viewerId,
+  sort,
+  offset,
+  limit,
+  authorId,
+  hashtag,
+}: Required<Pick<TimelineOptions, "viewerId" | "sort" | "offset" | "limit">> &
+  Pick<TimelineOptions, "authorId" | "hashtag">): Promise<TimelinePage> {
+  const conditions = [
+    isNull(schema.post.deletedAt),
+    isNull(schema.post.parentId),
+    sql`${schema.post.createdAt} > now() - interval '${sql.raw(String(RANKED_WINDOW_DAYS))} days'`,
+  ];
+  if (authorId) conditions.push(eq(schema.post.authorId, authorId));
+  if (hashtag) conditions.push(sql`${schema.post.body} ilike ${`%#${hashtag}%`}`);
+  const block = blockFilter(viewerId);
+  if (block) conditions.push(block);
+
+  const rows = await db
+    .select(postCols)
+    .from(schema.post)
+    .innerJoin(schema.user, eq(schema.post.authorId, schema.user.id))
+    .where(and(...conditions))
+    .orderBy(desc(schema.post.createdAt))
+    .limit(RANKED_SCAN_LIMIT);
+
+  const posts = await hydrate(rows, viewerId);
+  const followed =
+    sort === "for-you" && viewerId
+      ? new Set(
+          (
+            await db
+              .select({ id: schema.follow.followingId })
+              .from(schema.follow)
+              .where(eq(schema.follow.followerId, viewerId))
+          ).map((row) => row.id),
+        )
+      : new Set<string>();
+
+  const ranked = [...posts].sort((a, b) => {
+    if (sort === "for-you") {
+      const aFollows = followed.has(a.author.id) ? 1 : 0;
+      const bFollows = followed.has(b.author.id) ? 1 : 0;
+      if (aFollows !== bFollows) return bFollows - aFollows;
+    }
+    const byScore = engagementScore(b) - engagementScore(a);
+    if (byScore !== 0) return byScore;
+    return Date.parse(b.createdAt) - Date.parse(a.createdAt);
+  });
+
+  const page = ranked.slice(offset, offset + limit);
+  return {
+    posts: page,
+    nextCursor: offset + limit < ranked.length ? String(offset + limit) : null,
+  };
+}
+
+export async function listTimeline({
+  viewerId,
+  before,
+  limit = 20,
+  authorId,
+  hashtag,
+  sort = "latest",
+  offset = 0,
+}: TimelineOptions): Promise<TimelinePage> {
+  if (sort !== "latest") {
+    return listRankedTimeline({ viewerId, sort, offset, limit, authorId, hashtag });
+  }
+
   const conditions = [isNull(schema.post.deletedAt), isNull(schema.post.parentId)];
   if (authorId) conditions.push(eq(schema.post.authorId, authorId));
   if (hashtag) conditions.push(sql`${schema.post.body} ilike ${`%#${hashtag}%`}`);
