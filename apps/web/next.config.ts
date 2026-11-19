@@ -78,6 +78,17 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: securityHeaders },
       {
+        // İstisna YALNIZCA ayarlar: TV eşleştirme QR'ı için kamera gerekir. Global `camera=()`
+        // kalan tüm sayfalarda geçerli kalır. Sonra gelen kural aynı başlığı ezdiği için sıra önemli.
+        source: "/ayarlar/:path*",
+        headers: [
+          {
+            key: "Permissions-Policy",
+            value: "camera=(self), microphone=(), geolocation=(), payment=()",
+          },
+        ],
+      },
+      {
         // Service worker asla önbelleğe alınmamalı; aksi halde güncelleme yayılmaz.
         source: "/sw.js",
         headers: [

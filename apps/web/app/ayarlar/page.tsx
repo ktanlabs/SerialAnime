@@ -12,6 +12,7 @@ import {
   Play,
   ShieldCheck,
   Sparkles,
+  Tv,
   UserRound,
 } from "lucide-react";
 import { AppearanceSettings } from "@/components/settings/AppearanceSettings";
@@ -30,6 +31,8 @@ import { AvatarPicker } from "@/components/profile/AvatarPicker";
 import { ProfileBasics } from "@/components/profile/ProfileBasics";
 import { ShowcaseSettings } from "@/components/settings/ShowcaseSettings";
 import { DataExport } from "@/components/settings/DataExport";
+import { DevicePairing } from "@/components/settings/DevicePairing";
+import { E2eeDevices } from "@/components/settings/E2eeDevices";
 import { SettingsNav, type SettingsSectionMeta } from "@/components/settings/SettingsNav";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { PrivacyToggle } from "@/components/social/PrivacyToggle";
@@ -156,6 +159,13 @@ export default async function SettingsPage({ searchParams }: PageProps) {
             label: "Bağlantılar",
             hint: "MyAnimeList eşitlemesi",
             icon: "link" as const,
+            group: "Hesap",
+          },
+          {
+            id: "cihazlar",
+            label: "Cihazlar",
+            hint: "TV eşleştirme, şifreli cihazlar",
+            icon: "device" as const,
             group: "Hesap",
           },
           {
@@ -381,6 +391,25 @@ export default async function SettingsPage({ searchParams }: PageProps) {
             <div className="border-t border-border pt-6">
               <SubHeading>Hesap işlemleri</SubHeading>
               <AccountDangerZone frozen={user.frozen} />
+            </div>
+          </div>
+        </Section>
+      );
+    }
+
+    if (activeId === "cihazlar" && user) {
+      return (
+        <Section
+          id="cihazlar"
+          icon={Tv}
+          title="Cihazlar"
+          description="Televizyonunu hesabına bağla, şifreli mesajlaşma cihazlarını yönet."
+        >
+          <div className="flex flex-col gap-7">
+            <DevicePairing />
+            <div className="border-t border-border pt-6">
+              <SubHeading>Şifreli mesajlaşma cihazları</SubHeading>
+              <E2eeDevices userId={user.id} />
             </div>
           </div>
         </Section>

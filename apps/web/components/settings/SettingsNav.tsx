@@ -9,6 +9,7 @@ import {
   Play,
   ShieldCheck,
   Sparkles,
+  Tv,
   UserRound,
   type LucideIcon,
 } from "lucide-react";
@@ -24,7 +25,8 @@ export type SettingsIconName =
   | "lock"
   | "link"
   | "user"
-  | "download";
+  | "download"
+  | "device";
 
 const ICONS: Record<SettingsIconName, LucideIcon> = {
   palette: Palette,
@@ -36,6 +38,7 @@ const ICONS: Record<SettingsIconName, LucideIcon> = {
   link: Link2,
   user: UserRound,
   download: Download,
+  device: Tv,
 };
 
 export interface SettingsSectionMeta {
