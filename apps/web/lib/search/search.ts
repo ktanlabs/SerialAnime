@@ -3,6 +3,9 @@ import "server-only";
 import { and, db, desc, eq, ilike, isNotNull, isNull, or, schema, sql } from "@serialanime/db";
 import { buildIdSlug } from "@serialanime/shared";
 
+import { likePattern } from "@/lib/library/search-fold";
+import { foldedColumn } from "@/lib/search/title-match";
+
 /**
  * Topluluk araması (arama ekranının Anime dışındaki sekmeleri).
  * Gizli hesapların gönderileri ve özel listeler hiç döndürülmez: arama, görünürlük kurallarını atlamaz.
@@ -30,7 +33,8 @@ export interface ListHit {
 }
 
 export async function searchUsers(query: string, limit = 10): Promise<UserHit[]> {
-  const pattern = `%${query}%`;
+  // Kullanıcı `%`/`_` yazarsa joker değil düz metin aranır; Türkçe harfler katlanır ("şule" → "sule").
+  const pattern = likePattern(query);
   const rows = await db
     .select({ username: schema.user.username, name: schema.user.name, image: schema.user.image })
     .from(schema.user)
@@ -39,9 +43,9 @@ export async function searchUsers(query: string, limit = 10): Promise<UserHit[]>
         isNotNull(schema.user.username),
         eq(schema.user.onboardingCompleted, true),
         or(
-          ilike(schema.user.username, pattern),
-          ilike(schema.user.displayUsername, pattern),
-          ilike(schema.user.name, pattern),
+          ilike(foldedColumn(schema.user.username), pattern),
+          ilike(foldedColumn(schema.user.displayUsername), pattern),
+          ilike(foldedColumn(schema.user.name), pattern),
         ),
       ),
     )
@@ -55,7 +59,7 @@ export async function searchUsers(query: string, limit = 10): Promise<UserHit[]>
 
 /** Kök gönderiler (yanıtlar değil), yalnızca herkese açık hesaplardan. */
 export async function searchPosts(query: string, limit = 10): Promise<PostHit[]> {
-  const pattern = `%${query}%`;
+  const pattern = likePattern(query);
   const rows = await db
     .select({
       id: schema.post.id,
@@ -65,7 +69,14 @@ export async function searchPosts(query: string, limit = 10): Promise<PostHit[]>
     })
     .from(schema.post)
     .innerJoin(schema.user, eq(schema.post.authorId, schema.user.id))
-    .where(and(isNull(schema.post.deletedAt), isNull(schema.post.parentId), eq(schema.user.isPrivate, false), ilike(schema.post.body, pattern)))
+    .where(
+      and(
+        isNull(schema.post.deletedAt),
+        isNull(schema.post.parentId),
+        eq(schema.user.isPrivate, false),
+        ilike(foldedColumn(schema.post.body), pattern),
+      ),
+    )
     .orderBy(desc(schema.post.createdAt))
     .limit(limit);
 
@@ -79,7 +90,7 @@ export async function searchPosts(query: string, limit = 10): Promise<PostHit[]>
 
 /** Yalnızca herkese açık listeler. */
 export async function searchLists(query: string, limit = 10): Promise<ListHit[]> {
-  const pattern = `%${query}%`;
+  const pattern = likePattern(query);
   const rows = await db
     .select({
       id: schema.customList.id,
@@ -89,7 +100,7 @@ export async function searchLists(query: string, limit = 10): Promise<ListHit[]>
     })
     .from(schema.customList)
     .innerJoin(schema.user, eq(schema.customList.userId, schema.user.id))
-    .where(and(eq(schema.customList.visibility, "public"), ilike(schema.customList.name, pattern)))
+    .where(and(eq(schema.customList.visibility, "public"), ilike(foldedColumn(schema.customList.name), pattern)))
     .orderBy(desc(schema.customList.updatedAt))
     .limit(limit);
 

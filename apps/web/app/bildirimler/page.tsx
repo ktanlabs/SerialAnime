@@ -42,6 +42,7 @@ const TYPES: Record<string, { icon: LucideIcon; tone: "accent" | "success" | "da
   follow_accept: { icon: UserCheck, tone: "success" },
   follow_request: { icon: UserPlus, tone: "accent" },
   streak: { icon: Flame, tone: "danger" },
+  system: { icon: BellRing, tone: "accent" },
 };
 
 const TONE_STYLES = {
@@ -56,6 +57,7 @@ const FILTERS = [
   { id: "bahsetme", label: "Bahsetme", icon: AtSign, types: ["mention"] },
   { id: "takip", label: "Takip", icon: Users, types: ["follow", "follow_accept", "follow_request"] },
   { id: "seri", label: "Seri", icon: Flame, types: ["streak"] },
+  { id: "sistem", label: "Sistem", icon: BellRing, types: ["system"] },
 ] as const;
 
 function hrefFor(group: Group): string {

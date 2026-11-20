@@ -18,7 +18,8 @@ export function notificationText(type: NotificationType): string {
     case "mention":
       return "senden bahsetti";
     case "system":
-      return "";
+      // Aktörsüz bildirim: cümle tek başına anlamlı olmalı, aksi hâlde satır boş kalır.
+      return "SerialAnime'den yeni bir duyuru var.";
     case "streak":
       // Aktörsüz bildirim: cümlenin tamamı buradan gelir.
       return "Serin bugün sıfırlanmasın — bir bölüm izle.";
