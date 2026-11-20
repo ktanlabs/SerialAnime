@@ -36,7 +36,8 @@ kaynaktan çok komut/derleme üzerinden kullanılıyor; `shadcn` yalnızca `comp
 - Web birim testleri (`pnpm --filter @serialanime/web test`, Vitest, node ortamı): yalnızca
   veritabanı/tarayıcı gerektirmeyen saf modüller. `server-only` içeren dosyalar bu kapsamda değil.
 - Sorgu testleri (`pnpm --filter @serialanime/db test`): PGlite ile bellek içi Postgres; katalog
-  tablosunun ilgili sütunları kurulur ve üretimdeki sorgu kurucuları çalıştırılır.
+  tablosunun ilgili sütunları kurulur, üretimdeki sorgu kurucuları çalıştırılır ve **19 migration'ın
+  tamamı** sırayla uygulanıp sonuç şema denetlenir (Neon'a bağlanmadan).
 - Katman kuralı: saf metin kuralları `packages/shared`, SQL kurucuları `packages/db`, ekran/akış
   `apps/web`. Arama kuralları bu yüzden web'de değil bu iki pakette durur.
 - Mobil: `npm --prefix apps/mobile run typecheck`
