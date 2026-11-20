@@ -7,12 +7,12 @@
     "deploy": "wrangler deploy",
     "typecheck": "tsc --noEmit",
     "lint": "tsc --noEmit",
-    "test": "echo \"apps/realtime: test yok (Faz 5 sonunda eklenecek)\""
+    "test": "vitest run"
   },
-  "dependencies": {},
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20250101.0",
     "typescript": "^5.6.0",
+    "vitest": "^3.2.7",
     "wrangler": "^4.0.0"
   }
 }

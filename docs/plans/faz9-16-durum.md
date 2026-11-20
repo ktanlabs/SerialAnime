@@ -34,7 +34,10 @@ kaynaktan çok komut/derleme üzerinden kullanılıyor; `shadcn` yalnızca `comp
 
 - Web: `pnpm check:imports && pnpm lint && pnpm typecheck && pnpm test && pnpm build`
 - Web birim testleri (`pnpm --filter @serialanime/web test`, Vitest, node ortamı): yalnızca
-  veritabanı/tarayıcı gerektirmeyen saf modüller. `server-only` içeren dosyalar bu kapsamda değil.
+  veritabanı/tarayıcı gerektirmeyen modüller. `server-only` test ortamında boş modüle yönlendirilir
+  (`apps/web/test/server-only-stub.ts`), böylece medya jetonu gibi sunucu yardımcıları da test edilir.
+- Worker testleri (`pnpm --filter @serialanime/realtime test`): bağlantı jetonu doğrulaması (imza,
+  süre, gövde alanları) ve CORS köken denetimi.
 - Sorgu testleri (`pnpm --filter @serialanime/db test`): PGlite ile bellek içi Postgres; katalog
   tablosunun ilgili sütunları kurulur, üretimdeki sorgu kurucuları çalıştırılır ve **19 migration'ın
   tamamı** sırayla uygulanıp sonuç şema denetlenir (Neon'a bağlanmadan).
