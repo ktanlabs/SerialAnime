@@ -3,7 +3,16 @@ import "server-only";
 import { cookies, headers } from "next/headers";
 import { ageBracketFromBirthDate, type ContentViewer } from "@serialanime/shared";
 import { auth } from "@/lib/auth/auth";
+import { withTimeout } from "@/lib/core/with-timeout";
 import { getEnforcementState } from "@/lib/moderation/sanctions";
+
+/**
+ * Kimlik okuması için üst sınır. Oturum sorgusu askıda kalırsa sayfa onlarca saniye
+ * açılmıyordu; süre aşımında ziyaretçi anonim sayılır (kapalı-varsayılan: 18+ içerik
+ * gösterilmez, kimlikli işlem yapılmaz).
+ */
+const SESSION_TIMEOUT_MS = 3_000;
+const ENFORCEMENT_TIMEOUT_MS = 2_000;
 
 export interface SessionUser {
   id: string;
@@ -34,12 +43,8 @@ export interface SessionUser {
  * kullanıcı hâlâ göz atabilir, ayarlarını değiştirebilir, yalnızca yeni içerik paylaşamaz.
  */
 export async function sessionUserFromHeaders(requestHeaders: Headers): Promise<SessionUser | null> {
-  let session: Awaited<ReturnType<typeof auth.api.getSession>>;
-  try {
-    session = await auth.api.getSession({ headers: requestHeaders });
-  } catch {
-    return null;
-  }
+  // Hata da süre aşımı da aynı sonuca çıkar: oturum doğrulanamadı → anonim.
+  const session = await withTimeout(auth.api.getSession({ headers: requestHeaders }), SESSION_TIMEOUT_MS);
   if (!session) return null;
 
   const user = session.user as typeof session.user & {
@@ -54,10 +59,10 @@ export async function sessionUserFromHeaders(requestHeaders: Headers): Promise<S
   // Google ile gelip doğum tarihi/kullanıcı adını henüz vermemiş hesap: platformda kimliksiz sayılır (yaş kapısı).
   if (user.onboardingCompleted === false) return null;
 
-  const enforcement = await getEnforcementState(user.id).catch(() => ({
+  const enforcement = (await withTimeout(getEnforcementState(user.id), ENFORCEMENT_TIMEOUT_MS)) ?? {
     muted: false,
     banned: false,
-  }));
+  };
   if (enforcement.banned) return null;
 
   return {

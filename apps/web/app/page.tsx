@@ -35,6 +35,7 @@ import {
 import { recommendForUser } from "@/lib/catalog/recommend";
 import { getSessionUser, getViewer } from "@/lib/auth/viewer";
 import { withTimeout } from "@/lib/core/with-timeout";
+import { LIST_TIMEOUT_MS, safeList } from "@/lib/core/safe-data";
 import { listTimeline } from "@/lib/community/posts";
 import { listContinueWatching } from "@/lib/library/continue-watching";
 
@@ -335,7 +336,7 @@ async function ForYouSection({
   viewer: ContentViewer | null;
   userId: string | null;
 }) {
-  const items = await recommendForUser(viewer, userId, 12).catch(() => []);
+  const items = await safeList(recommendForUser(viewer, userId, 12));
   return (
     <AnimeRail
       title="Öneriler"
@@ -354,12 +355,12 @@ async function ContinueWatchingSection({
   viewer: ContentViewer | null;
   userId: string;
 }) {
-  const items = await listContinueWatching(viewer, userId, 10).catch(() => []);
+  const items = await safeList(listContinueWatching(viewer, userId, 10));
   return <ContinueWatchingRail items={items} />;
 }
 
 async function TrendingSection({ viewer }: { viewer: ContentViewer | null }) {
-  const items = await listTrending(viewer, 14).catch(() => []);
+  const items = await safeList(listTrending(viewer, 14));
   return <TrendingBoard items={items} />;
 }
 
@@ -370,7 +371,7 @@ async function SeasonSection({
   viewer: ContentViewer | null;
   season: ReturnType<typeof currentSeason>;
 }) {
-  const items = await listSeason(viewer, season, 10).catch(() => []);
+  const items = await safeList(listSeason(viewer, season, 10));
   return (
     <AnimeRail
       title="Bu sezon"
@@ -383,7 +384,7 @@ async function SeasonSection({
 }
 
 async function MostWatchedSection({ viewer }: { viewer: ContentViewer | null }) {
-  const items = await listMostWatched(viewer, 12).catch(() => []);
+  const items = await safeList(listMostWatched(viewer, 12));
   return (
     <AnimeRail
       title="En çok izleyenler"
@@ -396,7 +397,7 @@ async function MostWatchedSection({ viewer }: { viewer: ContentViewer | null }) 
 }
 
 async function TopRatedSection({ viewer }: { viewer: ContentViewer | null }) {
-  const items = await listTopRated(viewer, 12).catch(() => []);
+  const items = await safeList(listTopRated(viewer, 12));
   return (
     <AnimeRail
       title="En yüksek puanlı"
@@ -409,12 +410,12 @@ async function TopRatedSection({ viewer }: { viewer: ContentViewer | null }) {
 }
 
 async function RecentEpisodesSection({ viewer }: { viewer: ContentViewer | null }) {
-  const items = await listRecentEpisodes(viewer, 12).catch(() => []);
+  const items = await safeList(listRecentEpisodes(viewer, 12));
   return <LatestEpisodesRail items={items} />;
 }
 
 async function NewestSection({ viewer }: { viewer: ContentViewer | null }) {
-  const items = await listNewest(viewer, 10).catch(() => []);
+  const items = await safeList(listNewest(viewer, 10));
   return (
     <AnimeRail
       title="Son eklenenler"
@@ -427,10 +428,11 @@ async function NewestSection({ viewer }: { viewer: ContentViewer | null }) {
 }
 
 async function CommunitySection({ viewerId }: { viewerId: string | null }) {
-  const page = await listTimeline({ viewerId, limit: 3 }).catch(() => ({
-    posts: [],
-    nextCursor: null,
-  }));
+  const page =
+    (await withTimeout(listTimeline({ viewerId, limit: 3 }), LIST_TIMEOUT_MS)) ?? {
+      posts: [],
+      nextCursor: null,
+    };
   return <CommunityHighlights posts={page.posts} />;
 }
 

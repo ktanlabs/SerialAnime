@@ -14,12 +14,14 @@ import {
   labelOf,
   parseBrowseFilters,
 } from "@serialanime/shared";
-import { ArrowRight, SearchX, SlidersHorizontal, X } from "lucide-react";
+import { ArrowRight, SearchX, SlidersHorizontal, TriangleAlert, X } from "lucide-react";
 import { AnimeCard } from "@/components/anime/AnimeCard";
 import { ButtonLink, EmptyState, PageHeader, Page } from "@/components/ui/kit";
 import { getViewer } from "@/lib/auth/viewer";
 import { browseAnime } from "@/lib/catalog/catalog";
 import { cn } from "@/lib/core/cn";
+import { LIST_TIMEOUT_MS } from "@/lib/core/safe-data";
+import { withTimeout } from "@/lib/core/with-timeout";
 
 export const dynamic = "force-dynamic";
 
@@ -115,7 +117,9 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
 
   let result: Awaited<ReturnType<typeof browseAnime>> | null = null;
   try {
-    result = await browseAnime(viewer, filters);
+    // Katalog sayfası tüm gezinmenin temeli: sorgu askıda kalırsa sayfa kilitlenmesin,
+    // hata durumu kendi "yeniden dene" eylemiyle açılsın.
+    result = await withTimeout(browseAnime(viewer, filters), LIST_TIMEOUT_MS);
   } catch {
     result = null;
   }
@@ -175,7 +179,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
           href={`/anime${browseQueryString({ ...filters, genre: null }, 1)}`}
           aria-current={!filters.genre ? "page" : undefined}
           className={cn(
-            "press flex h-9 shrink-0 items-center rounded-lg px-3 text-sm font-medium",
+            "press flex h-11 shrink-0 items-center rounded-lg px-3.5 text-sm font-medium",
             !filters.genre ? "bg-primary text-primary-foreground" : "border border-border text-muted-foreground hover:border-input hover:text-foreground",
           )}
         >
@@ -189,7 +193,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
               href={`/anime${browseQueryString({ ...filters, genre: active ? null : value }, 1)}`}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "press flex h-9 shrink-0 items-center rounded-lg px-3 text-sm font-medium",
+                "press flex h-11 shrink-0 items-center rounded-lg px-3.5 text-sm font-medium",
                 active ? "bg-primary text-primary-foreground" : "border border-border text-muted-foreground hover:border-input hover:text-foreground",
               )}
             >
@@ -282,9 +286,16 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
       </div>
 
       {result === null ? (
-        <p role="status" className="rounded-xl border border-border bg-card px-4 py-6 text-sm text-muted-foreground">
-          Liste şu an yüklenemiyor. Biraz sonra tekrar dene.
-        </p>
+        <EmptyState
+          icon={TriangleAlert}
+          title="Liste şu an yüklenemiyor"
+          description="Katalog verisi alınamadı. Sayfayı yenilemek çoğu zaman yeterli olur; süzgeçlerin korunur."
+          action={
+            <ButtonLink href={`/anime${browseQueryString(filters, filters.page)}`} variant="secondary" size="sm">
+              Yeniden dene
+            </ButtonLink>
+          }
+        />
       ) : result.items.length === 0 ? (
         <EmptyState
           icon={SearchX}
