@@ -11,6 +11,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: SITE_URL, changeFrequency: "daily", priority: 1 },
     { url: `${SITE_URL}/anime`, changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE_URL}/takvim`, changeFrequency: "daily", priority: 0.7 },
+    { url: `${SITE_URL}/liderlik`, changeFrequency: "daily", priority: 0.5 },
+    { url: `${SITE_URL}/surum-notlari`, changeFrequency: "weekly", priority: 0.4 },
+    { url: `${SITE_URL}/uygulama-indir`, changeFrequency: "monthly", priority: 0.5 },
     ...["gizlilik", "sartlar", "topluluk-kurallari", "cerezler", "dmca"].map((slug) => ({ url: `${SITE_URL}/${slug}`, changeFrequency: "yearly" as const, priority: 0.3 })),
   ];
 

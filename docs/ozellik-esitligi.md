@@ -9,13 +9,13 @@ Durum: ✅ tam · 🟡 kısmi (okuma var, yazma yok vb.) · ⛔ yok
 |---|---|---|---|---|
 | Ana sayfa, raflar, izlemeye devam | `/` | `(tabs)/index.tsx` | `TvHome` | ✅ |
 | Keşfet / katalog | `/anime` | `(tabs)/kesfet.tsx` | `TvHome` rafları | ✅ |
-| Arama | `/arama` | `arama.tsx` | `TvSearch` | ✅ |
-| Anime detayı | `/anime/[id]` | `anime/[id].tsx` | `TvDetail` | ✅ |
-| Oynatıcı + bölüm ilerlemesi | `/izle/...` | `izle/[animeId]/[episode].tsx` | `PlayerView` | ✅ |
+| Arama | Üst çubuktaki arama katmanı (`SearchOverlay`, `/api/search` sekme başına) | `arama.tsx` | `TvSearch` | ✅ |
+| Anime detayı | `/anime/[slug]` | `anime/[id].tsx` | `TvDetail` | ✅ |
+| Oynatıcı + bölüm ilerlemesi | `/anime/[slug]/bolum/[n]` | `izle/[animeId]/[episode].tsx` | `PlayerView` | ✅ |
 | Kitaplık | `/listelerim` | `(tabs)/kitaplik.tsx` | ⛔ | ✅ / ⛔ |
-| Özel listeler | `/listelerim/listeler`, `/liste/[id]` | `listelerim.tsx`, `liste/[id].tsx` | ⛔ | ✅ / ⛔ |
+| Özel listeler | `/listelerim/listeler`, `/liste/[slug]` | `listelerim.tsx`, `liste/[id].tsx` | ⛔ | ✅ / ⛔ |
 | Topluluk akışı | `/topluluk` (Sana göre / Son / Trend) | `(tabs)/topluluk.tsx` (aynı sekmeler) | ⛔ | ✅ / ⛔ |
-| Gönderi + yanıtlar | `/topluluk/gonderi/[id]` | `gonderi/[id].tsx` | ⛔ | ✅ / ⛔ |
+| Gönderi + yanıtlar | `/topluluk/gonderi/[postId]` | `gonderi/[id].tsx` | ⛔ | ✅ / ⛔ |
 | Mesajlar | `/mesajlar` | `(tabs)/mesajlar.tsx`, `mesajlar/[id].tsx` | ⛔ | ✅ / ⛔ |
 | Bildirimler | `/bildirimler` | `bildirimler.tsx` | ⛔ | ✅ / ⛔ |
 | Profil | `/profil`, `/u/[username]` | `(tabs)/profil.tsx`, `profil/[username].tsx` | ⛔ | ✅ / ⛔ |
@@ -29,7 +29,7 @@ Durum: ✅ tam · 🟡 kısmi (okuma var, yazma yok vb.) · ⛔ yok
 | Wrapped | `/wrapped` | `wrapped.tsx` | ⛔ | ✅ / ⛔ |
 | Market, görevler, davet | `/market`, `/gorevler`, `/davet` | `market.tsx`, `gorevler.tsx`, `davet.tsx` | ⛔ | ✅ / ⛔ |
 | Blog | `/blog` | `blog.tsx`, `blog/[slug].tsx` | ⛔ | ✅ / ⛔ |
-| Yasal metinler | `/hukuk/[slug]` | `hukuk/[slug].tsx` | ⛔ | ✅ / ⛔ |
+| Yasal metinler | `/gizlilik`, `/sartlar`, `/cerezler`, `/topluluk-kurallari`, `/dmca` | `hukuk/[slug].tsx` | ⛔ | ✅ / ⛔ |
 | Moderasyon paneli | `/moderasyon` | `moderasyon/*` | ⛔ | ✅ / ⛔ |
 | Veri dışa aktarma | `/api/account/export`, `Ayarlar → Veri` | `Ayarlar → Veri` (JSON dosyası + paylaşım) | ⛔ | ✅ |
 | Hesap dondurma / silme | `Ayarlar → Güvenlik` | `(tabs)/ayarlar.tsx` → Tehlikeli bölge | ⛔ | ✅ |
