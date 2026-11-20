@@ -12,6 +12,8 @@ interface EpisodePlayerProps {
   posterUrl: string | null;
   signedIn: boolean;
   initialPositionSec: number;
+  /** Sıradaki bölüm (son bölümde null). */
+  nextEpisode: { number: number; href: string } | null;
 }
 
 /**
@@ -28,6 +30,7 @@ export function EpisodePlayer({
   posterUrl,
   signedIn,
   initialPositionSec,
+  nextEpisode,
 }: EpisodePlayerProps) {
   const [sources, setSources] = useState<PlayerSourceInfo[]>([]);
   const [request, setRequest] = useState<{ index: number; tick: number } | null>(null);
@@ -59,6 +62,7 @@ export function EpisodePlayer({
           initialPositionSec={initialPositionSec}
           onSourcesChange={handleSources}
           sourceRequest={request}
+          nextEpisode={nextEpisode}
         />
       </div>
 

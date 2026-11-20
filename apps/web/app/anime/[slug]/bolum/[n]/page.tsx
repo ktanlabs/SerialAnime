@@ -111,6 +111,9 @@ export default async function EpisodePage({ params }: PageProps) {
         posterUrl={httpsOrNull(anime.bannerUrl) ?? httpsOrNull(anime.coverUrl)}
         signedIn={sessionUser !== null}
         initialPositionSec={saved[0]?.positionSec ?? 0}
+        nextEpisode={
+          next ? { number: next, href: `/anime/${anime.slug}/bolum/${next}` } : null
+        }
       />
 
       <header className="flex flex-col gap-4">

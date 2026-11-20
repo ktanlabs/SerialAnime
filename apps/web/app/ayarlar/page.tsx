@@ -301,9 +301,9 @@ export default async function SettingsPage({ searchParams }: PageProps) {
           id="oynatici"
           icon={Play}
           title="Oynatıcı"
-          description="Varsayılan hız, sarma adımı ve intro davranışı."
+          description="Varsayılan hız, sarma adımı, intro ve bölüm sonu davranışı."
         >
-          <PlayerSettings />
+          <PlayerSettings signedIn={Boolean(user)} />
         </Section>
       );
     }

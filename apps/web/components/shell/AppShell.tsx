@@ -8,6 +8,8 @@ import { MegaMenu } from "@/components/shell/MegaMenu";
 import { NotificationSheet } from "@/components/shell/NotificationSheet";
 import { SearchOverlay } from "@/components/shell/SearchOverlay";
 import { TopNav } from "@/components/shell/TopNav";
+import { PlayerPrefsSync } from "@/components/player/PlayerPrefsSync";
+import { disableAccountPrefsSync } from "@/lib/player/prefs";
 import { AnnouncementBanner } from "@/components/announcement/AnnouncementBanner";
 import { AnnouncementPopup } from "@/components/announcement/AnnouncementPopup";
 import { AppPopup } from "@/components/announcement/AppPopup";
@@ -99,6 +101,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const authRoute = AUTH_ROUTES.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`),
   );
+
+  // Çıkış yapıldığında oynatıcı tercihlerinin hesaba yazılması durur (401 isteği birikmesin).
+  useEffect(() => {
+    if (!sessionUserId) disableAccountPrefsSync();
+  }, [sessionUserId]);
 
   const refreshUnread = useCallback(() => {
     if (!session) return;
@@ -304,6 +311,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <SearchOverlay open={searchOpen} onOpenChange={setSearchOpen} />
       <QuestCelebration />
       {sessionUserId ? <StreakWelcome /> : null}
+      {sessionUserId ? <PlayerPrefsSync /> : null}
       <OnboardingTour />
       <OnboardingGate />
       <UpdatePrompt />

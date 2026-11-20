@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
 import type Hls from "hls.js";
 import {
   clearClientStream,
@@ -79,6 +80,8 @@ interface AnimePlayerProps {
   onSourcesChange?: (sources: PlayerSourceInfo[]) => void;
   /** Sayfadan yapılan seçim; her seçimde `tick` artar. */
   sourceRequest?: { index: number; tick: number } | null;
+  /** Bölüm bitince teklif edilecek sıradaki bölüm; yoksa (son bölüm) geçiş katmanı çıkmaz. */
+  nextEpisode?: { number: number; href: string } | null;
 }
 
 type Phase = "loading" | "ready" | "error";
@@ -102,6 +105,8 @@ const BTN =
   "grid size-10 shrink-0 place-items-center rounded-full text-white transition-colors duration-150 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:bg-white/25 sm:size-9";
 /** Bu süreden kısa "videolar" hoster'ın silinmiş/yer tutucu kaydıdır. */
 const PLACEHOLDER_MAX_SECONDS = 6;
+/** Bölüm bitince sıradaki bölüme geçmeden önceki geri sayım. */
+const AUTOPLAY_COUNTDOWN_SEC = 5;
 
 export function AnimePlayer({
   animeId,
@@ -112,7 +117,9 @@ export function AnimePlayer({
   initialPositionSec,
   onSourcesChange,
   sourceRequest,
+  nextEpisode = null,
 }: AnimePlayerProps) {
+  const router = useRouter();
   const shellRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -140,6 +147,9 @@ export function AnimePlayer({
   const [menu, setMenu] = useState<null | "quality" | "subtitles" | "settings" | "sources">(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
+  /** Bölüm bitti ve sıradaki bölüm teklifi açık. */
+  const [upNext, setUpNext] = useState(false);
+  const [upNextLeft, setUpNextLeft] = useState(AUTOPLAY_COUNTDOWN_SEC);
 
   const prefs = useSyncExternalStore(subscribePrefs, prefsSnapshot, () => DEFAULT_PREFS);
   const [intro, setIntro] = useState<{ start: number; end: number } | null>(null);
@@ -543,6 +553,25 @@ export function AnimePlayer({
     if (currentTime < intro.start || currentTime > intro.end - 1) return;
     video.currentTime = intro.end;
   }, [currentTime, intro, prefs.autoSkipIntro]);
+
+  /* -------------------------------------------- sonraki bölüme otomatik geç */
+
+  const nextHref = nextEpisode?.href ?? null;
+  /** Yönlendirme bir kez yapılır: yeni sayfa gelene kadar efekt yeniden çalışabilir. */
+  const navigatingRef = useRef(false);
+
+  useEffect(() => {
+    if (!upNext || !nextHref || !prefs.autoplayNextEpisode) return;
+    if (upNextLeft <= 0) {
+      if (navigatingRef.current) return;
+      navigatingRef.current = true;
+      router.push(nextHref);
+      return;
+    }
+    // Geri sayım duraklatma/iptal ile kesilebilir; kalan saniye ekranda görünür.
+    const timer = window.setTimeout(() => setUpNextLeft((left) => left - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [upNext, upNextLeft, nextHref, prefs.autoplayNextEpisode, router]);
 
   /* ----------------------------------------------------- otomatik oynatma */
 
@@ -1014,6 +1043,8 @@ export function AnimePlayer({
         onPlay={() => {
           setPlaying(true);
           setStarted(true);
+          // Kullanıcı geri dönüp yeniden oynattıysa sıradaki bölüm teklifi kapanır.
+          setUpNext(false);
           showControls();
         }}
         onPause={() => {
@@ -1034,6 +1065,12 @@ export function AnimePlayer({
           ) {
             markSourceBad(sourceIndex);
             advanceSource(sourceIndex, "Bu bölümdeki kaynaklar oynatılamadı.");
+            return;
+          }
+          // Gerçek bölüm bitti: sıradaki bölüm varsa ve otomatik geçiş açıksa teklif edilir.
+          if (nextEpisode && prefs.autoplayNextEpisode) {
+            setUpNextLeft(AUTOPLAY_COUNTDOWN_SEC);
+            setUpNext(true);
           }
         }}
         onVolumeChange={(event) => {
@@ -1524,8 +1561,8 @@ export function AnimePlayer({
         </div>
       ) : null}
 
-      {/* Duraklatıldığında ortada büyük oynat düğmesi */}
-      {phase === "ready" && started && !playing && !waiting && menu === null ? (
+      {/* Duraklatıldığında ortada büyük oynat düğmesi (bölüm bitti katmanı açıkken gizlenir) */}
+      {phase === "ready" && started && !playing && !waiting && menu === null && !upNext ? (
         <button
           type="button"
           onClick={togglePlay}
@@ -1548,6 +1585,42 @@ export function AnimePlayer({
           <VolumeX className="size-3.5" aria-hidden="true" />
           Sesi aç
         </button>
+      ) : null}
+
+      {/*
+        Bölüm bitti: sıradaki bölüm geri sayımı. Yalnızca "sonraki bölüme geç" tercihi açıkken
+        çıkar; kapalıyken bölüm sonunda hiçbir şey dayatılmaz, gezinme sayfadaki bağlantılarda kalır.
+      */}
+      {phase === "ready" && upNext && nextEpisode ? (
+        <div className="absolute inset-0 z-[35] flex flex-col items-center justify-center gap-2.5 bg-black/85 px-5 text-center text-white backdrop-blur-sm">
+          <p className="text-[0.68rem] font-bold uppercase tracking-[0.16em] text-white/55">Sonraki bölüm</p>
+          <p className="max-w-[22rem] text-lg font-semibold sm:text-xl">
+            {title} · {nextEpisode.number}. bölüm
+          </p>
+          <p className="text-sm text-white/70" aria-live="polite">
+            {upNextLeft > 0 ? `${upNextLeft} saniye içinde başlıyor…` : "Başlıyor…"}
+          </p>
+          <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                navigatingRef.current = true;
+                router.push(nextEpisode.href);
+              }}
+              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+            >
+              <Play className="size-4 fill-current" aria-hidden="true" />
+              Şimdi başlat
+            </button>
+            <button
+              type="button"
+              onClick={() => setUpNext(false)}
+              className="inline-flex min-h-10 items-center rounded-lg bg-white/12 px-4 text-sm font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+            >
+              İptal
+            </button>
+          </div>
+        </div>
       ) : null}
 
       {/* Kontrol çubuğu */}
