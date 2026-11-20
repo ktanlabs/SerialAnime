@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { FOLD_FROM, FOLD_MAP, FOLD_TO, foldSearchText, likePattern } from "./search-fold";
+import { FOLD_FROM, FOLD_MAP, FOLD_TO, escapeLikeText, foldSearchText, likePattern } from "./search-fold";
 
 describe("foldSearchText", () => {
   it("büyük/küçük harf korunarak Türkçe harfleri ASCII karşılığına çevirir", () => {
@@ -50,5 +50,6 @@ describe("likePattern", () => {
 
   it("normal başlığı olduğu gibi sarar", () => {
     expect(likePattern("Singeki")).toBe("%Singeki%");
+    expect(escapeLikeText("düz metin")).toBe("düz metin");
   });
 });

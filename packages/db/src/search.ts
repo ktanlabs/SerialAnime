@@ -1,13 +1,14 @@
-import { ilike, or, schema, sql } from "@serialanime/db";
+import { ilike, or, sql } from "drizzle-orm";
+import { FOLD_FROM, FOLD_TO, escapeLikeText, foldSearchText, likePattern } from "@serialanime/shared";
 
-import { FOLD_FROM, FOLD_TO, escapeLikeText, foldSearchText, likePattern } from "@/lib/library/search-fold";
+import { anime } from "./schema";
 
 /**
  * Anime başlığı araması — tek yer.
  *
  * `lower()` yerine doğrudan `translate` kullanılır: Türkçe `İ` harfinin küçültülmesi yerel ayara
  * göre birleşik nokta üretip eşleşmeyi bozuyordu; ASCII büyük/küçük harf farkını zaten `ilike`
- * kapatıyor. Kütüphane araması ile genel arama aynı kuralı paylaşsın diye burada toplandı.
+ * kapatıyor. Kütüphane araması, genel arama ve `/anime?q=` aynı kuralı paylaşsın diye burada.
  */
 
 type TextColumn = Parameters<typeof ilike>[0];
@@ -24,15 +25,15 @@ export function foldedColumn(column: TextColumn) {
 export function animeTitleSearchCondition(query: string) {
   const pattern = likePattern(foldSearchText(query));
   return or(
-    ilike(foldedColumn(schema.anime.displayTitle), pattern),
-    ilike(foldedColumn(schema.anime.titleRomaji), pattern),
-    ilike(foldedColumn(schema.anime.titleEnglish), pattern),
-    ilike(foldedColumn(schema.anime.titleNative), pattern),
+    ilike(foldedColumn(anime.displayTitle), pattern),
+    ilike(foldedColumn(anime.titleRomaji), pattern),
+    ilike(foldedColumn(anime.titleEnglish), pattern),
+    ilike(foldedColumn(anime.titleNative), pattern),
   );
 }
 
 /** Aramayla başlayanları öne alan sıralama ifadesi (jokerler kaçırılmış, katlanmış önek). */
 export function foldedTitlePrefixRank(query: string) {
   const prefix = `${escapeLikeText(foldSearchText(query))}%`;
-  return sql`case when translate(${schema.anime.displayTitle}, ${FOLD_FROM}, ${FOLD_TO}) ilike ${prefix} then 0 else 1 end`;
+  return sql`case when translate(${anime.displayTitle}, ${FOLD_FROM}, ${FOLD_TO}) ilike ${prefix} then 0 else 1 end`;
 }

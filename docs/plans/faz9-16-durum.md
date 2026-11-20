@@ -6,7 +6,7 @@ Durum: ✅ tamamlandı · 🟡 kısmi · ⬜ yapılacak
 
 | Faz | Kapsam | Durum | Not |
 |---|---|---|---|
-| 9 | Ortak temel: tasarım belirteçleri, ortak sözleşmeler, test altyapısı | ✅ | `packages/shared` sözleşmeleri + Vitest; web'de de Vitest bağlandı (`apps/web/vitest.config.ts`, `pnpm --filter @serialanime/web test`). Sunucusuz saf mantık test edilir: arama katlama (`lib/library/search-fold.ts`), oynatıcı tercih deposu + hesap senkronu, kaynak sağlık sıralaması ve süre biçimlendirme (`lib/player/sources.ts`), bölüm gruplama, bildirim kategori susturma (33 test) |
+| 9 | Ortak temel: tasarım belirteçleri, ortak sözleşmeler, test altyapısı | ✅ | `packages/shared` sözleşmeleri + Vitest; web'de de Vitest bağlandı (`apps/web/vitest.config.ts`, `pnpm --filter @serialanime/web test`). Sunucusuz saf mantık test edilir: oynatıcı tercih deposu + hesap senkronu, kaynak sağlık sıralaması ve süre biçimlendirme (`lib/player/sources.ts`), bölüm gruplama, bildirim kategori susturma. Arama katlama `packages/shared/src/search-fold.ts` içinde testli; SQL tarafı (`packages/db/src/search.ts`) **gerçek Postgres'te** PGlite (wasm) ile 9 testle doğrulanıyor — Neon'a bağlanmadan `translate`/`ilike` davranışı ölçülüyor |
 | 10 | Web hızlı kazanımları: bakım ekranı, seri karşılama, neon şeritler, indirme sayfası | ✅ | `1.4.0` sürüm notlarında |
 | 11 | Mesajlaşma v2: yanıt, düzenleme, tepki, teslim/okundu | ✅ | `0016_solid_gressill.sql`, commit `1413da4` |
 | 12 | Profil v2: vitrin, sosyal bağlantılar, rozet vitrini | ✅ | Anime (3) + public liste + 4 bağlantı (`0017`) + rozet vitrini (`0018`); web ve mobil düzenleyici aynı kuralları kullanıyor. Vitrindeki sıra ↑/↓ düğmeleriyle değiştirilir (web ve mobil). İzleme istatistik kartı (`lib/profile/stats.ts`) bölüm, süre, tamamlanan seri, puan ortalaması ve favori türü gerçek `watch_progress`/`library_entries` verisinden gösterir; kendi profilinde ve `/u/[username]`de (gizli hesapta gizlenir) çıkar. Profil temaları market kozmetikleriyle karşılanıyor |
@@ -34,7 +34,10 @@ kaynaktan çok komut/derleme üzerinden kullanılıyor; `shadcn` yalnızca `comp
 
 - Web: `pnpm check:imports && pnpm lint && pnpm typecheck && pnpm test && pnpm build`
 - Web birim testleri (`pnpm --filter @serialanime/web test`, Vitest, node ortamı): yalnızca
-  veritabanı/tarayıcı gerektirmeyen saf modüller. `server-only` içeren dosyalar bu kapsamda değil;
-  bu yüzden arama yardımcıları `lib/library/search-fold.ts` içinde ayrı durur.
+  veritabanı/tarayıcı gerektirmeyen saf modüller. `server-only` içeren dosyalar bu kapsamda değil.
+- Sorgu testleri (`pnpm --filter @serialanime/db test`): PGlite ile bellek içi Postgres; katalog
+  tablosunun ilgili sütunları kurulur ve üretimdeki sorgu kurucuları çalıştırılır.
+- Katman kuralı: saf metin kuralları `packages/shared`, SQL kurucuları `packages/db`, ekran/akış
+  `apps/web`. Arama kuralları bu yüzden web'de değil bu iki pakette durur.
 - Mobil: `npm --prefix apps/mobile run typecheck`
 - Şema: `pnpm --filter @serialanime/db db:generate` → migration commit edilir, üretimde Vercel uygular.

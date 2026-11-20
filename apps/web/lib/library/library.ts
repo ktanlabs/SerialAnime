@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, db, desc, eq, schema, sql } from "@serialanime/db";
+import { and, animeTitleSearchCondition, asc, db, desc, eq, schema, sql } from "@serialanime/db";
 import {
   EMPTY_LIBRARY_ENTRY,
   contentFilterFor,
@@ -13,7 +13,7 @@ import {
   type LibraryStatus,
 } from "@serialanime/shared";
 import type { AnimeCardData } from "@/lib/catalog/catalog";
-import { animeTitleSearchCondition } from "@/lib/search/title-match";
+
 type LibraryRow = typeof schema.libraryEntry.$inferSelect;
 
 export function libraryRowToDto(row: LibraryRow | undefined | null): LibraryEntryDto {

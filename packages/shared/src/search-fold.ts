@@ -1,11 +1,12 @@
 /**
- * Türkçe/aksanlı harflerin arama karşılığı.
+ * Arama metni katlama: Türkçe/aksanlı harfleri ASCII karşılığına indirger.
  *
- * `server-only` içermez: SQL üreten taraf (`library.ts`) bu yardımcıları kullanır, birim testleri
- * de doğrudan bu modülü içe aktarır. Veritabanı olmadan doğrulanabilen tek parça burası.
+ * Saf ve bağımlılıksız: hem sunucu sorguları (`@serialanime/db`) hem de istemci tarafı
+ * kullanabilir. SQL tarafında `translate()` karakter bazında çalıştığı için eşleme tek
+ * tablodan üretilir; kaynak ve hedef dizelerin sırası bozulamaz.
  */
 
-/** Harf → arama karşılığı. Eşleme tek tabloda tutulur; iki paralel dizi kayması imkânsız. */
+/** Harf → arama karşılığı. */
 export const FOLD_MAP: Readonly<Record<string, string>> = {
   Ç: "C",
   Ğ: "G",
@@ -27,10 +28,7 @@ export const FOLD_MAP: Readonly<Record<string, string>> = {
   Û: "U",
 };
 
-/**
- * `translate()` karakter bazında çalışır: kaynak ve hedef dizeler aynı uzunlukta ve aynı sırada
- * olmak zorunda. Dizeler tablodan üretildiği için sıra garantidir.
- */
+/** `translate()` için kaynak dize. Hedef dizeyle aynı uzunlukta ve aynı sırada. */
 export const FOLD_FROM = Object.keys(FOLD_MAP).join("");
 export const FOLD_TO = Object.values(FOLD_MAP).join("");
 

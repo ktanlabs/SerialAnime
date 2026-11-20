@@ -1,10 +1,7 @@
 import "server-only";
 
-import { and, db, desc, eq, ilike, isNotNull, isNull, or, schema, sql } from "@serialanime/db";
-import { buildIdSlug } from "@serialanime/shared";
-
-import { likePattern } from "@/lib/library/search-fold";
-import { foldedColumn } from "@/lib/search/title-match";
+import { and, db, desc, eq, foldedColumn, ilike, isNotNull, isNull, or, schema, sql } from "@serialanime/db";
+import { buildIdSlug, likePattern } from "@serialanime/shared";
 
 /**
  * Topluluk araması (arama ekranının Anime dışındaki sekmeleri).

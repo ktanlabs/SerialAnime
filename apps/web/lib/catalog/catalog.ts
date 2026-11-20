@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, db, desc, eq, gte, lte, ne, or, schema, sql } from "@serialanime/db";
+import { and, animeTitleSearchCondition, asc, db, desc, eq, foldedTitlePrefixRank, gte, lte, ne, or, schema, sql } from "@serialanime/db";
 import {
   BROWSE_PAGE_SIZE,
   canViewItem,
@@ -10,8 +10,6 @@ import {
   type BrowseFilters,
   type ContentViewer,
 } from "@serialanime/shared";
-
-import { animeTitleSearchCondition, foldedTitlePrefixRank } from "@/lib/search/title-match";
 
 /**
  * Katalog veri erişimi. 18+ filtresi (Modül 18) burada, HER sorguda tek noktadan uygulanır:

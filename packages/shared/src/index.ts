@@ -32,6 +32,7 @@ export * from "./streak";
 export * from "./text";
 export * from "./time";
 export * from "./browse";
+export * from "./search-fold";
 export * from "./announcement";
 export * from "./blog";
 export * from "./dmca-targets";
