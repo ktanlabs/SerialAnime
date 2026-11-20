@@ -42,7 +42,9 @@ export function BottomNav({ signedIn }: { signedIn: boolean }) {
     <nav
       aria-label="Ana gezinme"
       data-tour="bottom-nav"
-      className="safe-bottom glass fixed inset-x-0 bottom-0 z-40 border-t lg:hidden"
+      /* Alt çubuk cam değil, neredeyse opak yüzey: raf başlıkları gibi içerik yazıları
+         çubuğun altından geçerken etiketlerle karışıp okunmaz hale gelmesin. */
+      className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 shadow-[0_-1px_0_oklch(0_0_0/0.04)] backdrop-blur-md lg:hidden"
     >
       <ul className="mx-auto flex max-w-lg items-stretch">
         {items.map((item) => {

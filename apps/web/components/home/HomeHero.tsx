@@ -9,6 +9,9 @@ import { buttonVariants } from "@/components/ui/button";
 import type { SpotlightData } from "@/lib/catalog/catalog";
 import { cn } from "@/lib/core/cn";
 
+/** İlk ziyaret vitrinindeki tür kısayolları: en çok aranan türler. */
+const FIRST_VISIT_GENRES = ["Action", "Romance", "Fantasy", "Comedy", "Sci-Fi", "Slice of Life"] as const;
+
 interface HeroSpotlightProps {
   /** Trend sırasına göre vitrin kayıtları (en fazla 3). */
   items: SpotlightData[];
@@ -28,24 +31,64 @@ export function HomeHero({ items, greeting }: HeroSpotlightProps) {
   const active = items[Math.min(index, lineup.length - 1)] ?? null;
 
   if (!active) {
+    /*
+     * İlk ziyaret vitrini. Veri gelmediğinde (ya da hiç vitrin yokken) boş bir kart yerine
+     * markanın ilk izlenimini kuran bir alan: başlık, iki eylem ve elle seçilmiş tür kısayolları.
+     * Süs değil: ziyaretçiyi doğrudan kataloğa sokan gerçek bağlantılar.
+     */
     return (
       <section aria-label="Öne çıkan anime" className="reveal">
-        <div className="overflow-hidden rounded-2xl border border-border bg-card px-5 py-10 sm:px-8 sm:py-14">
-          <p className="eyebrow">SerialAnime</p>
-          <h1 className="mt-2 max-w-xl text-[2rem] leading-[1.03] font-semibold tracking-[-0.04em] sm:text-[2.75rem]">
-            İzlediğin her bölüm burada birikir
-          </h1>
-          <p className="mt-3 max-w-md text-[0.95rem] leading-relaxed text-muted-foreground">
-            Kaldığın yerden devam et, sezonun öne çıkanlarını keşfet, aynı akşamı toplulukla paylaş.
-          </p>
-          <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-            <Link href="/kayit" className={cn(buttonVariants({ size: "lg" }), "w-full sm:w-auto")}>
-              Ücretsiz katıl
-            </Link>
-            <Link href="/anime" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-full sm:w-auto")}>
-              Kataloğa göz at
-              <ChevronRight className="size-4" aria-hidden="true" />
-            </Link>
+        <div className="relative isolate overflow-hidden rounded-2xl border border-border bg-card">
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 -z-10"
+            style={{
+              backgroundImage:
+                "radial-gradient(120% 90% at 12% 0%, color-mix(in oklab, var(--primary) 22%, transparent) 0%, transparent 62%), radial-gradient(90% 80% at 92% 12%, color-mix(in oklab, var(--sakura) 18%, transparent) 0%, transparent 66%)",
+            }}
+          />
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent"
+          />
+
+          <div className="px-5 py-10 sm:px-8 sm:py-14 lg:py-16">
+            <p className="eyebrow">SerialAnime</p>
+            <h1 className="mt-2 max-w-xl text-[2rem] leading-[1.03] font-semibold tracking-[-0.04em] text-balance sm:text-[2.75rem]">
+              İzlediğin her bölüm burada birikir
+            </h1>
+            <p className="mt-3 max-w-md text-[0.95rem] leading-relaxed text-muted-foreground text-pretty">
+              Kaldığın yerden devam et, sezonun öne çıkanlarını keşfet, aynı akşamı toplulukla paylaş.
+            </p>
+
+            <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+              <Link href="/kayit" className={cn(buttonVariants({ size: "lg" }), "w-full sm:w-auto")}>
+                Ücretsiz katıl
+              </Link>
+              <Link
+                href="/anime"
+                className={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-full sm:w-auto")}
+              >
+                Kataloğa göz at
+                <ChevronRight className="size-4" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="mt-8 flex flex-col gap-2 border-t border-border/70 pt-5">
+              <p className="text-xs font-medium text-muted-foreground">Türden başla</p>
+              <ul className="flex flex-wrap gap-1.5">
+                {FIRST_VISIT_GENRES.map((genre) => (
+                  <li key={genre}>
+                    <Link
+                      href={`/anime?tur=${encodeURIComponent(genre)}`}
+                      className="press inline-flex h-11 items-center rounded-full border border-border bg-card/80 px-3.5 text-[0.8rem] font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                    >
+                      {labelOf(GENRE_LABELS, genre) ?? genre}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
       </section>

@@ -34,6 +34,7 @@ import {
 } from "@/lib/catalog/catalog";
 import { recommendForUser } from "@/lib/catalog/recommend";
 import { getSessionUser, getViewer } from "@/lib/auth/viewer";
+import { withTimeout } from "@/lib/core/with-timeout";
 import { listTimeline } from "@/lib/community/posts";
 import { listContinueWatching } from "@/lib/library/continue-watching";
 
@@ -54,6 +55,9 @@ const FEATURED_GENRES = [
   "Sports",
   "Mecha",
 ] as const;
+
+/** Vitrin verisini en fazla bu kadar bekleriz; sonrasında ilk ziyaret görünümü açılır. */
+const HERO_TIMEOUT_MS = 4_000;
 
 /**
  * Ana Sayfa — mobil önce.
@@ -302,15 +306,17 @@ async function HeroSection({
   viewer: ContentViewer | null;
   greeting: string | null;
 }) {
-  const [spotlight, seasonal] = await Promise.allSettled([
-    listSpotlight(viewer, 3),
-    listSeason(viewer, currentSeason(new Date()), 3),
+  // Vitrin, sayfanın ilk izlenimi: sorgu askıda kalırsa sonsuz iskelet yerine tasarlanmış
+  // ilk ziyaret vitrini gösterilir (4 sn).
+  const [spotlightItems, seasonalItems] = await Promise.all([
+    withTimeout(listSpotlight(viewer, 3), HERO_TIMEOUT_MS),
+    withTimeout(listSeason(viewer, currentSeason(new Date()), 3), HERO_TIMEOUT_MS),
   ]);
   const items =
-    spotlight.status === "fulfilled" && spotlight.value.length > 0
-      ? spotlight.value
-      : seasonal.status === "fulfilled"
-        ? seasonal.value.map((item) => ({
+    spotlightItems && spotlightItems.length > 0
+      ? spotlightItems
+      : seasonalItems
+        ? seasonalItems.map((item) => ({
             ...item,
             bannerUrl: null,
             synopsis: null,
