@@ -21,6 +21,7 @@ import { AddToListButton } from "@/components/lists/AddToListButton";
 import { AgeRestricted } from "@/components/anime/AgeRestricted";
 import { AnimeActions } from "@/components/anime/AnimeActions";
 import { AnimeCard } from "@/components/anime/AnimeCard";
+import { AnimeStickyActions } from "@/components/anime/AnimeStickyActions";
 import { CommentsSection } from "@/components/anime/CommentsSection";
 import { EpisodeGrid } from "@/components/anime/EpisodeGrid";
 import { TrailerFacade } from "@/components/anime/TrailerFacade";
@@ -236,7 +237,8 @@ export default async function AnimePage({ params }: PageProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
 
-      <article className="pb-14">
+      {/* Mobilde yapışkan eylem çubuğu var: içerik çubuğun altında kalmayacak kadar alt boşluk. */}
+      <article className="pb-24 sm:pb-14">
         {/* Künye: poster + başlık + tek birincil eylem. */}
         <header className="relative overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10">
           {anime.bannerUrl ? (
@@ -382,7 +384,7 @@ export default async function AnimePage({ params }: PageProps) {
         <div className="pt-4">
           {/* Aksiyonlar (puan, beğeni, kaydet, durum) künyenin hemen altında: mobilde de masaüstünde de
               bölüm listesine inmeden erişilir. */}
-          <div className="mx-auto w-full max-w-2xl lg:mx-0">
+          <div id="liste" className="mx-auto w-full max-w-2xl scroll-mt-[calc(var(--header-h)+1rem)] lg:mx-0">
             <AnimeActions
               animeId={anime.id}
               totalEpisodes={anime.episodes}
@@ -535,6 +537,8 @@ export default async function AnimePage({ params }: PageProps) {
           </section>
         ) : null}
       </article>
+
+      <AnimeStickyActions slug={anime.slug} episodeNumber={watchTarget.episodeNumber} isResume={isResume} />
     </>
   );
 }

@@ -51,6 +51,7 @@ export function AnimeCard({ anime, priority = false, fluid = false, rank, hideQu
           {score ? (
             <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-md bg-background/85 px-1.5 py-0.5 text-[0.68rem] font-semibold tabular-nums text-foreground backdrop-blur-sm">
               <Star className="size-3 fill-current text-mikan" aria-hidden="true" />
+              <span className="sr-only">Puan</span>
               {score}
             </span>
           ) : null}

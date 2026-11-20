@@ -81,7 +81,8 @@ export function AnimeCardQuickAction({ animeId, title }: AnimeCardQuickActionPro
       aria-label={saved === true ? `${title} kaydedilenlerden çıkar` : `${title} kaydet`}
       title={failed ? ERROR_TEXT : saved === true ? "Kaydedildi" : "Kaydet"}
       className={cn(
-        "pointer-events-auto absolute bottom-1.5 right-1.5 z-10 grid size-9 place-items-center rounded-full",
+        // Mobilde 44 px dokunma hedefi; masaüstünde fare ile küçük ve zarif kalır.
+        "pointer-events-auto absolute bottom-1.5 right-1.5 z-10 grid size-11 place-items-center rounded-full sm:size-9",
         "bg-background/85 text-foreground shadow-sm backdrop-blur-sm",
         "transition-[opacity,background-color,color] duration-200",
         "hover:bg-background focus-visible:bg-background",
