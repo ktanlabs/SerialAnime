@@ -33,7 +33,7 @@ export function TrendingBoard({ items }: { items: AnimeCardData[] }) {
         title="Trend panosu"
         action={
           <Link
-            href="/anime?sirala=skor"
+            href="/anime?sirala=score"
             className="press -mr-1 inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             Tümü

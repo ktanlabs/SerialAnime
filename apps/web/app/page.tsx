@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { AnimeRail } from "@/components/anime/AnimeRail";
 import { ContinueWatchingRail } from "@/components/anime/ContinueWatchingRail";
+import { LatestEpisodesRail } from "@/components/anime/LatestEpisodesRail";
 import { CommunityHighlights } from "@/components/community/CommunityHighlights";
 import { DailyQuestCard } from "@/components/home/DailyQuestCard";
 import { HomeHero } from "@/components/home/HomeHero";
@@ -22,7 +23,15 @@ import { TrendingBoard } from "@/components/home/TrendingBoard";
 import { RailSkeleton, Skeleton } from "@/components/ui/skeleton";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/core/cn";
-import { listNewest, listSeason, listSpotlight, listTrending } from "@/lib/catalog/catalog";
+import {
+  listMostWatched,
+  listNewest,
+  listRecentEpisodes,
+  listSeason,
+  listSpotlight,
+  listTopRated,
+  listTrending,
+} from "@/lib/catalog/catalog";
 import { recommendForUser } from "@/lib/catalog/recommend";
 import { getSessionUser, getViewer } from "@/lib/auth/viewer";
 import { listTimeline } from "@/lib/community/posts";
@@ -117,19 +126,37 @@ export default async function HomePage() {
         </Suspense>
       </SectionBlock>
 
-      <SectionBlock index="04" title="Yeni eklenenler" accent="sakura" hint="Katalogdaki son kayıtlar">
+      <SectionBlock index="04" title="En çok izleyenler" accent="sakura" hint="Topluluğun kütüphanesinden">
+        <Suspense fallback={<RailSkeleton count={6} />}>
+          <MostWatchedSection viewer={viewer} />
+        </Suspense>
+      </SectionBlock>
+
+      <SectionBlock index="05" title="En yüksek puanlı" accent="mikan" hint="Puanı 7.0 ve üzeri">
+        <Suspense fallback={<RailSkeleton count={6} />}>
+          <TopRatedSection viewer={viewer} />
+        </Suspense>
+      </SectionBlock>
+
+      <SectionBlock index="06" title="Son eklenen bölümler" accent="primary" hint="Yayın takviminden">
+        <Suspense fallback={<RailSkeleton count={4} />}>
+          <RecentEpisodesSection viewer={viewer} />
+        </Suspense>
+      </SectionBlock>
+
+      <SectionBlock index="07" title="Yeni eklenenler" accent="sakura" hint="Katalogdaki son kayıtlar">
         <Suspense fallback={<RailSkeleton />}>
           <NewestSection viewer={viewer} />
         </Suspense>
       </SectionBlock>
 
-      <SectionBlock index="05" title="Topluluk" accent="mikan" hint="Son gönderiler">
+      <SectionBlock index="08" title="Topluluk" accent="mikan" hint="Son gönderiler">
         <Suspense fallback={<RailSkeleton count={3} />}>
           <CommunitySection viewerId={sessionUser?.id ?? null} />
         </Suspense>
       </SectionBlock>
 
-      <SectionBlock index="06" title="Türe göre gez" accent="primary" hint="Tek dokunuşla süz">
+      <SectionBlock index="09" title="Türe göre gez" accent="primary" hint="Tek dokunuşla süz">
         <GenreStrip />
       </SectionBlock>
     </div>
@@ -308,7 +335,7 @@ async function ForYouSection({
       title="Öneriler"
       items={items.map((item) => item.anime)}
       emptyText="Öneri hazırlanamadı; biraz sonra tekrar bak."
-      href="/anime?sirala=puan"
+      href="/anime?sirala=score"
       actionLabel="Tümünü gör"
     />
   );
@@ -349,6 +376,37 @@ async function SeasonSection({
   );
 }
 
+async function MostWatchedSection({ viewer }: { viewer: ContentViewer | null }) {
+  const items = await listMostWatched(viewer, 12).catch(() => []);
+  return (
+    <AnimeRail
+      title="En çok izleyenler"
+      items={items}
+      emptyText="İzleme listeleri doldukça bu raf kendiliğinden oluşur."
+      href="/anime"
+      actionLabel="Tümü"
+    />
+  );
+}
+
+async function TopRatedSection({ viewer }: { viewer: ContentViewer | null }) {
+  const items = await listTopRated(viewer, 12).catch(() => []);
+  return (
+    <AnimeRail
+      title="En yüksek puanlı"
+      items={items}
+      emptyText="Henüz yeterli puan toplanan yapım yok."
+      href="/anime?sirala=score"
+      actionLabel="Tümü"
+    />
+  );
+}
+
+async function RecentEpisodesSection({ viewer }: { viewer: ContentViewer | null }) {
+  const items = await listRecentEpisodes(viewer, 12).catch(() => []);
+  return <LatestEpisodesRail items={items} />;
+}
+
 async function NewestSection({ viewer }: { viewer: ContentViewer | null }) {
   const items = await listNewest(viewer, 10).catch(() => []);
   return (
@@ -356,7 +414,7 @@ async function NewestSection({ viewer }: { viewer: ContentViewer | null }) {
       title="Son eklenenler"
       items={items}
       emptyText="Kataloğa henüz yeni kayıt eklenmedi."
-      href="/anime?sirala=yeni"
+      href="/anime?sirala=newest"
       actionLabel="Tümü"
     />
   );

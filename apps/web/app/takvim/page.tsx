@@ -43,7 +43,7 @@ export default async function CalendarPage() {
         title="Yayın takvimi"
         description="Önümüzdeki günlerin bölümleri — saatler bulunduğun dilime göre."
         actions={
-          <ButtonLink href="/anime?sirala=yeni" variant="secondary" size="sm">
+          <ButtonLink href="/anime?sirala=newest" variant="secondary" size="sm">
             Yeni eklenenler
           </ButtonLink>
         }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
-import { Play, X } from "lucide-react";
+import { Play, Sparkles, X } from "lucide-react";
 import { cn } from "@/lib/core/cn";
 import type { ContinueWatchingItem } from "@/lib/library/continue-watching";
 
@@ -77,6 +77,12 @@ export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] 
             <span className="line-clamp-2 text-base font-semibold leading-tight tracking-[-0.02em] sm:text-lg">
               {resume.title}
             </span>
+            {resume.latestAiredEpisode !== null && resume.latestAiredEpisode > resume.episodeNumber ? (
+              <span className="inline-flex w-fit items-center gap-1 rounded-md bg-accent-soft px-1.5 py-0.5 text-[0.7rem] font-semibold text-primary">
+                <Sparkles className="size-3" aria-hidden="true" />
+                {resume.latestAiredEpisode}. bölüm yayında
+              </span>
+            ) : null}
             <span className="text-[0.8rem] text-muted-foreground">
               {resume.episodeNumber}. bölüm · kaldığın yer {formatWatchTime(resume.positionSec)}
             </span>
@@ -131,7 +137,12 @@ export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] 
                 <span className="flex min-w-0 flex-1 flex-col justify-center gap-1">
                   <span className="line-clamp-2 text-sm font-semibold leading-snug">{item.title}</span>
                   <span className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                    <span>{item.episodeNumber}. bölüm</span>
+                    <span>
+                      {item.episodeNumber}. bölüm
+                      {item.latestAiredEpisode !== null && item.latestAiredEpisode > item.episodeNumber ? (
+                        <span className="ml-1 font-semibold text-primary">yeni</span>
+                      ) : null}
+                    </span>
                     <span className="tabular-nums">{formatWatchTime(item.positionSec)}</span>
                   </span>
                   <span className="mt-0.5 block h-1 overflow-hidden rounded-full bg-muted">

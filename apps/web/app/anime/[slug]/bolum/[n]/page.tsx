@@ -4,7 +4,7 @@ import Image from "next/image";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ArrowLeft, ArrowRight, ChevronRight, Clock, ListVideo, Play, Subtitles } from "lucide-react";
 import { canViewItem, listEpisodeNumbers, parseAnimeSlugId } from "@serialanime/shared";
-import { and, db, eq, schema } from "@serialanime/db";
+import { and, db, eq, lte, schema, sql } from "@serialanime/db";
 import { AgeRestricted } from "@/components/anime/AgeRestricted";
 import { CommentsSection } from "@/components/anime/CommentsSection";
 import { EpisodePlayer } from "@/components/player/EpisodePlayer";
@@ -51,11 +51,22 @@ export default async function EpisodePage({ params }: PageProps) {
   }
   if (anime.slug !== slug) permanentRedirect(`/anime/${anime.slug}/bolum/${episodeNumber}`);
 
-  const available = listEpisodeNumbers(anime.episodes, anime.nextEpisode);
+  // Bölüm sayısı bilinmeyen yapımlarda "sıradaki bölüm" sonsuza kadar üretilmesin:
+  // yayın takvimine düşmüş en yüksek bölüm numarası üst sınır sayılır.
+  const [aired] = await db
+    .select({ maxEpisode: sql<number | null>`max(${schema.airingSchedule.episode})` })
+    .from(schema.airingSchedule)
+    .where(and(eq(schema.airingSchedule.animeId, anime.id), lte(schema.airingSchedule.airingAt, new Date())))
+    .catch(() => []);
+  const airedMaxRaw = aired?.maxEpisode === null || aired?.maxEpisode === undefined ? null : Number(aired.maxEpisode);
+  const airedMax = airedMaxRaw !== null && Number.isFinite(airedMaxRaw) ? airedMaxRaw : null;
+
+  const knownTotal = anime.episodes ?? (anime.nextEpisode !== null ? Math.max(anime.nextEpisode - 1, 1) : airedMax);
+  const available = listEpisodeNumbers(knownTotal, null);
   if (available.length > 0 && !available.includes(episodeNumber)) notFound();
 
   const prev = episodeNumber > 1 ? episodeNumber - 1 : null;
-  const next = available.length === 0 || available.includes(episodeNumber + 1) ? episodeNumber + 1 : null;
+  const next = available.includes(episodeNumber + 1) ? episodeNumber + 1 : null;
 
   // Kaldığı yerden devam (yalnızca oturum açıksa).
   const saved = sessionUser

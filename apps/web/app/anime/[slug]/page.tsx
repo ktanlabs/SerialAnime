@@ -20,12 +20,13 @@ import {
 import { AddToListButton } from "@/components/lists/AddToListButton";
 import { AgeRestricted } from "@/components/anime/AgeRestricted";
 import { AnimeActions } from "@/components/anime/AnimeActions";
+import { AnimeCard } from "@/components/anime/AnimeCard";
 import { CommentsSection } from "@/components/anime/CommentsSection";
 import { EpisodeGrid } from "@/components/anime/EpisodeGrid";
 import { TrailerFacade } from "@/components/anime/TrailerFacade";
 import { LocalTime } from "@/components/calendar/LocalTime";
 import { Section } from "@/components/ui/kit";
-import { findAnimeByAnilistId } from "@/lib/catalog/catalog";
+import { findAnimeByAnilistId, listSimilar } from "@/lib/catalog/catalog";
 import { getCommunityStats, getLibraryEntry } from "@/lib/library/library";
 import { getEpisodeMediaQuick } from "@/lib/tmdb/episode-media";
 import { SITE_NAME } from "@/lib/core/site";
@@ -105,6 +106,8 @@ export default async function AnimePage({ params }: PageProps) {
 
   // Başlık değiştiyse eski adresler kalıcı olarak güncel adrese yönlenir.
   if (anime.slug !== slug) permanentRedirect(`/anime/${anime.slug}`);
+
+  const similar = await listSimilar(viewer, { id: anime.id, genres: anime.genres }, 12).catch(() => []);
 
   // Etkileşim verisi alınamazsa sayfa yine açılır (boş/varsayılan değerlerle).
   const [entry, community, lastWatched, progressRows, airings, episodeMediaResult] = await Promise.all([
@@ -504,6 +507,33 @@ export default async function AnimePage({ params }: PageProps) {
             </aside>
           </div>
         </div>
+
+        {similar.length > 0 ? (
+          <section
+            aria-label="Benzer animeler"
+            className="mt-8 flex flex-col gap-3 border-t border-border pt-6"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-[1.05rem] font-semibold tracking-[-0.02em] sm:text-lg">Benzer animeler</h2>
+              {anime.genres[0] ? (
+                <Link
+                  href={`/anime?tur=${encodeURIComponent(anime.genres[0])}`}
+                  className="press -mr-1 inline-flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+                >
+                  Tümü
+                  <ChevronRight className="size-3.5" aria-hidden="true" />
+                </Link>
+              ) : null}
+            </div>
+            <ul className="rail pb-1">
+              {similar.map((item) => (
+                <li key={item.id} className="shrink-0">
+                  <AnimeCard anime={item} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
       </article>
     </>
   );

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, db, desc, eq, gte, ilike, lte, or, schema, sql } from "@serialanime/db";
+import { and, asc, db, desc, eq, gte, ilike, lte, ne, or, schema, sql } from "@serialanime/db";
 import {
   BROWSE_PAGE_SIZE,
   canViewItem,
@@ -88,6 +88,109 @@ export async function listNewest(viewer: ContentViewer | null, limit = 12): Prom
     .where(visibilityCondition(viewer))
     .orderBy(desc(schema.anime.createdAt), desc(schema.anime.id))
     .limit(limit);
+}
+
+/**
+ * "En çok izlenen": kütüphaneye ekleyen tekil kullanıcı sayısına göre sıralanır.
+ * Popülerlik yalnızca eşitlik bozucudur; veri tamamen gerçek kullanıcı kayıtlarından gelir.
+ */
+export async function listMostWatched(viewer: ContentViewer | null, limit = 12): Promise<AnimeCardData[]> {
+  const watchers = sql<number>`count(distinct ${schema.libraryEntry.userId})`;
+  return db
+    .select(cardColumns)
+    .from(schema.anime)
+    .innerJoin(schema.libraryEntry, eq(schema.libraryEntry.animeId, schema.anime.id))
+    .where(visibilityCondition(viewer))
+    .groupBy(schema.anime.id)
+    .orderBy(desc(watchers), desc(sql`coalesce(${schema.anime.popularity}, 0)`))
+    .limit(limit);
+}
+
+/** "En yüksek puanlı": 70/100 altındaki kayıtlar listeye girmez (puanı olmayanlar da dışarıda kalır). */
+export async function listTopRated(viewer: ContentViewer | null, limit = 12): Promise<AnimeCardData[]> {
+  return db
+    .select(cardColumns)
+    .from(schema.anime)
+    .where(and(visibilityCondition(viewer), sql`coalesce(${schema.anime.averageScore}, 0) >= 70`))
+    .orderBy(desc(sql`coalesce(${schema.anime.averageScore}, 0)`), desc(sql`coalesce(${schema.anime.popularity}, 0)`))
+    .limit(limit);
+}
+
+/**
+ * "Benzer animeler": tür kesişimi, sonra topluluk puanı ve popülerlik.
+ * Hentai benzerlik hesabına girmez; 18+ ve Safe Mode koşulları diğer sorgularla aynıdır.
+ */
+export async function listSimilar(
+  viewer: ContentViewer | null,
+  target: { id: number; genres: readonly string[] },
+  limit = 12,
+): Promise<AnimeCardData[]> {
+  const genres = [...new Set(target.genres.filter((genre) => genre !== "Hentai"))].slice(0, 6);
+  if (genres.length === 0) return [];
+
+  const matches = genres.map((genre) => sql`${schema.anime.genres} @> ARRAY[${genre}]::text[]`);
+  const overlapScore = sql.join(
+    matches.map((match) => sql`case when ${match} then 1 else 0 end`),
+    sql` + `,
+  );
+
+  return db
+    .select(cardColumns)
+    .from(schema.anime)
+    .where(and(visibilityCondition(viewer), ne(schema.anime.id, target.id), or(...matches)))
+    .orderBy(
+      desc(overlapScore),
+      desc(sql`coalesce(${schema.anime.averageScore}, 0)`),
+      desc(sql`coalesce(${schema.anime.popularity}, 0)`),
+    )
+    .limit(limit);
+}
+
+/** Ana sayfa "Son eklenen bölümler" rafı: yayın takviminden geçmişe dönük en yeni bölümler. */
+export interface RecentEpisodeData {
+  animeId: number;
+  slug: string;
+  title: string;
+  coverUrl: string | null;
+  coverColor: string | null;
+  episode: number;
+  /** ISO 8601; biçimlendirme istemcide yapılır (saat dilimi farkı olmasın). */
+  airedAt: string;
+}
+
+/**
+ * Son yayınlanan bölümler. Aynı anime birden fazla bölümle rafı doldurmasın diye
+ * anime başına yalnızca en yeni bölüm tutulur.
+ */
+export async function listRecentEpisodes(
+  viewer: ContentViewer | null,
+  limit = 12,
+): Promise<RecentEpisodeData[]> {
+  const rows = await db
+    .select({
+      animeId: schema.anime.id,
+      slug: schema.anime.slug,
+      title: schema.anime.displayTitle,
+      coverUrl: schema.anime.coverUrl,
+      coverColor: schema.anime.coverColor,
+      episode: schema.airingSchedule.episode,
+      airedAt: schema.airingSchedule.airingAt,
+    })
+    .from(schema.airingSchedule)
+    .innerJoin(schema.anime, eq(schema.airingSchedule.animeId, schema.anime.id))
+    .where(and(lte(schema.airingSchedule.airingAt, new Date()), visibilityCondition(viewer)))
+    .orderBy(desc(schema.airingSchedule.airingAt))
+    .limit(limit * 4);
+
+  const seen = new Set<number>();
+  const items: RecentEpisodeData[] = [];
+  for (const row of rows) {
+    if (seen.has(row.animeId)) continue;
+    seen.add(row.animeId);
+    items.push({ ...row, airedAt: row.airedAt.toISOString() });
+    if (items.length === limit) break;
+  }
+  return items;
 }
 
 export async function listTrending(viewer: ContentViewer | null, limit = 12): Promise<AnimeCardData[]> {

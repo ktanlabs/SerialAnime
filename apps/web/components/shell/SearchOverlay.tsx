@@ -2,12 +2,58 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { Search } from "lucide-react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { Clock, Search, X } from "lucide-react";
 import { FORMAT_LABELS, labelOf, relativeTimeTr } from "@serialanime/shared";
 import { Sheet, SheetClose } from "@/components/ui/Sheet";
 import type { AnimeCardData } from "@/lib/catalog/catalog";
 import { cn } from "@/lib/core/cn";
+
+const RECENT_KEY = "serialanime:recent-searches";
+const NO_RECENT: string[] = [];
+
+/**
+ * Son aramalar bu cihazda (localStorage) tutulur. Okuma `useSyncExternalStore` ile yapılır:
+ * sunucuda boş liste, istemcide gerçek liste — hidrasyon uyuşmazlığı olmaz.
+ */
+let recentCache: string[] | null = null;
+const recentListeners = new Set<() => void>();
+
+function readRecent(): string[] {
+  if (recentCache !== null) return recentCache;
+  try {
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(RECENT_KEY) ?? "[]");
+    recentCache = Array.isArray(parsed)
+      ? parsed.filter((value): value is string => typeof value === "string").slice(0, 6)
+      : [];
+  } catch {
+    recentCache = [];
+  }
+  return recentCache;
+}
+
+function subscribeRecent(listener: () => void) {
+  recentListeners.add(listener);
+  const onStorage = () => {
+    recentCache = null;
+    listener();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    recentListeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+function writeRecent(next: string[]) {
+  recentCache = next;
+  try {
+    window.localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+  } catch {
+    // Depolama kapalıysa liste yalnızca bu oturumda yaşar.
+  }
+  for (const listener of recentListeners) listener();
+}
 
 const SEARCH_TABS = ["Anime", "Kullanıcı", "Gönderi", "Liste"] as const;
 type SearchTab = (typeof SEARCH_TABS)[number];
@@ -41,9 +87,19 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
   const [tab, setTab] = useState<SearchTab>("Anime");
   const [query, setQuery] = useState("");
   const [result, setResult] = useState<SearchResult | null>(null);
+  const recent = useSyncExternalStore(subscribeRecent, readRecent, () => NO_RECENT);
 
   const trimmed = query.trim();
   const searchable = trimmed.length >= 2;
+
+  function remember(value: string) {
+    const next = [value, ...recent.filter((item) => item.toLocaleLowerCase("tr") !== value.toLocaleLowerCase("tr"))].slice(0, 6);
+    writeRecent(next);
+  }
+
+  function clearRecent() {
+    writeRecent([]);
+  }
 
   useEffect(() => {
     if (!searchable) return;
@@ -123,7 +179,37 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
 
       <div role="tabpanel" className="flex-1 overflow-y-auto px-4 pb-6" aria-live="polite">
         {trimmed.length < 2 ? (
-          <p className="px-2 py-10 text-center text-sm text-muted-foreground">Aramak için en az 2 harf yaz.</p>
+          recent.length > 0 ? (
+            <div className="px-1 py-4">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-sm font-semibold text-muted-foreground">Son aramalar</h2>
+                <button
+                  type="button"
+                  onClick={clearRecent}
+                  className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+                >
+                  <X className="size-3.5" aria-hidden="true" />
+                  Temizle
+                </button>
+              </div>
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {recent.map((value) => (
+                  <li key={value}>
+                    <button
+                      type="button"
+                      onClick={() => setQuery(value)}
+                      className="inline-flex h-10 max-w-full items-center gap-1.5 rounded-lg bg-muted px-3 text-sm font-medium hover:bg-secondary"
+                    >
+                      <Clock className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                      <span className="truncate">{value}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <p className="px-2 py-10 text-center text-sm text-muted-foreground">Aramak için en az 2 harf yaz.</p>
+          )
         ) : current === null ? (
           <p className="px-2 py-10 text-center text-sm text-muted-foreground">Aranıyor…</p>
         ) : current.items === null ? (
@@ -134,7 +220,13 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
           <ul className="flex flex-col gap-1">
             {current.items.map((hit) => (
               // Sonuca dokununca arama katmanı kapanır: yön değişimi tek başına katmanı kapatmıyor.
-              <li key={hit.key} onClick={() => onOpenChange(false)}>
+              <li
+                key={hit.key}
+                onClick={() => {
+                  remember(trimmed);
+                  onOpenChange(false);
+                }}
+              >
                 <SheetClose asChild>
                   <HitRow hit={hit} />
                 </SheetClose>

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, db, desc, eq, gte, schema } from "@serialanime/db";
+import { and, db, desc, eq, gte, inArray, lte, schema, sql } from "@serialanime/db";
 import { contentFilterFor, type ContentViewer } from "@serialanime/shared";
 
 export interface ContinueWatchingItem {
@@ -14,6 +14,8 @@ export interface ContinueWatchingItem {
   durationSec: number;
   /** İlerleme yüzdesi (0-100); süre bilinmiyorsa 0. */
   percent: number;
+  /** Yayın takvimine göre yayınlanmış en son bölüm; bilinmiyorsa null. */
+  latestAiredEpisode: number | null;
 }
 
 /**
@@ -57,8 +59,33 @@ export async function listContinueWatching(
     items.push({
       ...row,
       percent: row.durationSec > 1 ? Math.min(100, Math.round((row.positionSec / row.durationSec) * 100)) : 0,
+      latestAiredEpisode: null,
     });
     if (items.length === limit) break;
   }
-  return items;
+  if (items.length === 0) return items;
+
+  // Haftalık dizilerde "yeni bölüm yayında" bilgisi tek sorguda toplanır (N+1 yok).
+  const latestAired = new Map<number, number>();
+  const scheduleRows = await db
+    .select({
+      animeId: schema.airingSchedule.animeId,
+      latest: sql<number | null>`max(${schema.airingSchedule.episode})`,
+    })
+    .from(schema.airingSchedule)
+    .where(
+      and(
+        inArray(schema.airingSchedule.animeId, items.map((item) => item.id)),
+        lte(schema.airingSchedule.airingAt, new Date()),
+      ),
+    )
+    .groupBy(schema.airingSchedule.animeId)
+    .catch(() => []);
+
+  for (const row of scheduleRows) {
+    const value = row.latest === null ? null : Number(row.latest);
+    if (value !== null && Number.isFinite(value)) latestAired.set(row.animeId, value);
+  }
+
+  return items.map((item) => ({ ...item, latestAiredEpisode: latestAired.get(item.id) ?? null }));
 }
