@@ -234,6 +234,20 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
             ))}
           </ul>
         )}
+
+        {/* Katalogda süzgeçli tam liste: arama katmanı yalnızca ilk sonuçları gösterir. */}
+        {tab === "Anime" && (current?.items?.length ?? 0) > 0 ? (
+          <Link
+            href={`/anime?q=${encodeURIComponent(trimmed)}`}
+            onClick={() => {
+              remember(trimmed);
+              onOpenChange(false);
+            }}
+            className="mt-1 flex h-10 items-center justify-center rounded-lg border border-border text-sm font-semibold text-primary hover:bg-muted"
+          >
+            Katalogda tüm sonuçları gör
+          </Link>
+        ) : null}
       </div>
     </Sheet>
   );

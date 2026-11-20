@@ -266,6 +266,8 @@ export async function browseAnime(
     .where(
       and(
         visibilityCondition(viewer),
+        // Başlık araması: kütüphane ve genel arama ile aynı katlanmış kural.
+        filters.q ? animeTitleSearchCondition(filters.q) : undefined,
         filters.genre ? sql`${schema.anime.genres} @> ARRAY[${filters.genre}]::text[]` : undefined,
         filters.season ? eq(schema.anime.season, filters.season) : undefined,
         filters.year ? eq(schema.anime.seasonYear, filters.year) : undefined,

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ADULT_GENRE,
+  BROWSE_QUERY_MAX,
   BROWSE_SORTS,
   BROWSE_SORT_LABELS,
   FORMAT_LABELS,
@@ -37,6 +38,9 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 const selectClass =
   "h-10 w-full min-w-0 appearance-none rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none transition-colors hover:border-input focus:border-primary sm:w-auto sm:min-w-[9rem]";
 
+const inputClass =
+  "h-10 w-full min-w-0 rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:border-input focus:border-primary sm:w-auto sm:min-w-[12rem]";
+
 interface FilterFieldsProps {
   filters: ReturnType<typeof parseBrowseFilters>;
   years: number[];
@@ -47,6 +51,16 @@ interface FilterFieldsProps {
 function FilterFields({ filters, years, mobile = false }: FilterFieldsProps) {
   return (
     <div className={mobile ? "grid grid-cols-2 gap-2" : "flex flex-wrap items-center gap-2"}>
+      <input
+        type="search"
+        name="q"
+        defaultValue={filters.q ?? ""}
+        placeholder="Başlıkta ara"
+        aria-label="Başlıkta ara"
+        maxLength={BROWSE_QUERY_MAX}
+        enterKeyHint="search"
+        className={cn(inputClass, mobile ? "col-span-2" : "sm:flex-1")}
+      />
       <select name="bicim" defaultValue={filters.format ?? ""} aria-label="Biçim" className={selectClass}>
         <option value="">Tüm biçimler</option>
         {Object.entries(FORMAT_LABELS).map(([value, label]) => (
@@ -111,6 +125,12 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
   const years = Array.from({ length: currentYear + 2 - 1989 }, (_, index) => currentYear + 1 - index);
 
   const activeChips = [
+    filters.q
+      ? {
+          label: `“${filters.q}”`,
+          href: `/anime${browseQueryString({ ...filters, q: null }, 1)}`,
+        }
+      : null,
     filters.genre
       ? {
           label: labelOf(GENRE_LABELS, filters.genre) ?? filters.genre,

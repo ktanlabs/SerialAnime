@@ -7,6 +7,8 @@ import { FORMAT_LABELS, type AnimeSeason } from "./catalog";
 export const BROWSE_PAGE_SIZE = 24;
 export const BROWSE_MAX_PAGE = 200;
 export const BROWSE_MIN_YEAR = 1960;
+/** Başlık araması üst sınırı: daha uzun girdi kırpılır, sorguya sınırsız metin girmez. */
+export const BROWSE_QUERY_MAX = 60;
 
 export const BROWSE_SORTS = ["popularity", "score", "newest"] as const;
 export type BrowseSort = (typeof BROWSE_SORTS)[number];
@@ -42,6 +44,8 @@ export const ADULT_GENRE = "Hentai";
 const SEASONS: readonly AnimeSeason[] = ["WINTER", "SPRING", "SUMMER", "FALL"];
 
 export interface BrowseFilters {
+  /** Başlıkta arama (`?q=`); boşsa null. Türkçe karakter ve harf durumundan bağımsız eşleşir. */
+  q: string | null;
   genre: string | null;
   season: AnimeSeason | null;
   year: number | null;
@@ -63,12 +67,14 @@ function integerIn(value: string | undefined, min: number, max: number): number 
 }
 
 export function parseBrowseFilters(params: RawParams, currentYear: number): BrowseFilters {
+  const q = first(params.q)?.normalize("NFKC").replace(/\s+/g, " ").trim().slice(0, BROWSE_QUERY_MAX);
   const genre = first(params.tur);
   const season = first(params.sezon);
   const format = first(params.bicim);
   const sort = first(params.sirala);
 
   return {
+    q: q ? q : null,
     genre: genre !== undefined && (Object.hasOwn(GENRE_LABELS, genre) || genre === ADULT_GENRE) ? genre : null,
     season: SEASONS.find((candidate) => candidate === season) ?? null,
     year: integerIn(first(params.yil), BROWSE_MIN_YEAR, currentYear + 2),
@@ -81,6 +87,7 @@ export function parseBrowseFilters(params: RawParams, currentYear: number): Brow
 /** Süzgeçleri adres sorgusuna çevirir (varsayılanlar yazılmaz). `page` verilirse sayfayı ezer. */
 export function browseQueryString(filters: BrowseFilters, page: number = filters.page): string {
   const query = new URLSearchParams();
+  if (filters.q) query.set("q", filters.q);
   if (filters.genre) query.set("tur", filters.genre);
   if (filters.season) query.set("sezon", filters.season);
   if (filters.year) query.set("yil", String(filters.year));
@@ -92,5 +99,13 @@ export function browseQueryString(filters: BrowseFilters, page: number = filters
 }
 
 export function hasBrowseFilters(filters: BrowseFilters): boolean {
-  return filters.genre !== null || filters.season !== null || filters.year !== null || filters.format !== null || filters.sort !== "popularity" || filters.page > 1;
+  return (
+    filters.q !== null ||
+    filters.genre !== null ||
+    filters.season !== null ||
+    filters.year !== null ||
+    filters.format !== null ||
+    filters.sort !== "popularity" ||
+    filters.page > 1
+  );
 }
