@@ -6,7 +6,7 @@ Durum: ✅ tamamlandı · 🟡 kısmi · ⬜ yapılacak
 
 | Faz | Kapsam | Durum | Not |
 |---|---|---|---|
-| 9 | Ortak temel: tasarım belirteçleri, ortak sözleşmeler, test altyapısı | ✅ | `packages/shared` sözleşmeleri + Vitest; web'de de Vitest bağlandı (`apps/web/vitest.config.ts`, `pnpm --filter @serialanime/web test`). Sunucusuz saf mantık test edilir: arama katlama (`lib/library/search-fold.ts`), oynatıcı tercih deposu + hesap senkronu, bölüm gruplama, bildirim kategori susturma (25 test) |
+| 9 | Ortak temel: tasarım belirteçleri, ortak sözleşmeler, test altyapısı | ✅ | `packages/shared` sözleşmeleri + Vitest; web'de de Vitest bağlandı (`apps/web/vitest.config.ts`, `pnpm --filter @serialanime/web test`). Sunucusuz saf mantık test edilir: arama katlama (`lib/library/search-fold.ts`), oynatıcı tercih deposu + hesap senkronu, kaynak sağlık sıralaması ve süre biçimlendirme (`lib/player/sources.ts`), bölüm gruplama, bildirim kategori susturma (33 test) |
 | 10 | Web hızlı kazanımları: bakım ekranı, seri karşılama, neon şeritler, indirme sayfası | ✅ | `1.4.0` sürüm notlarında |
 | 11 | Mesajlaşma v2: yanıt, düzenleme, tepki, teslim/okundu | ✅ | `0016_solid_gressill.sql`, commit `1413da4` |
 | 12 | Profil v2: vitrin, sosyal bağlantılar, rozet vitrini | ✅ | Anime (3) + public liste + 4 bağlantı (`0017`) + rozet vitrini (`0018`); web ve mobil düzenleyici aynı kuralları kullanıyor. Vitrindeki sıra ↑/↓ düğmeleriyle değiştirilir (web ve mobil). İzleme istatistik kartı (`lib/profile/stats.ts`) bölüm, süre, tamamlanan seri, puan ortalaması ve favori türü gerçek `watch_progress`/`library_entries` verisinden gösterir; kendi profilinde ve `/u/[username]`de (gizli hesapta gizlenir) çıkar. Profil temaları market kozmetikleriyle karşılanıyor |
