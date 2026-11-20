@@ -3,65 +3,22 @@
 import { useSyncExternalStore } from "react";
 import { Check, Gauge, SkipForward } from "lucide-react";
 import { cn } from "@/lib/core/cn";
-
-const PREFS_KEY = "serialanime.player.prefs";
-const SEEK_STEPS = [3, 5, 10, 15, 30] as const;
-const RATES = [0.75, 1, 1.25, 1.5, 2] as const;
-
-interface PlayerPrefs {
-  seekStep: number;
-  rate: number;
-  autoSkipIntro: boolean;
-}
-
-const DEFAULTS: PlayerPrefs = { seekStep: 5, rate: 1, autoSkipIntro: false };
-
-function readPrefs(): PlayerPrefs {
-  try {
-    const raw = window.localStorage.getItem(PREFS_KEY);
-    if (!raw) return DEFAULTS;
-    const parsed = JSON.parse(raw) as Partial<PlayerPrefs>;
-    return {
-      seekStep: SEEK_STEPS.includes(Number(parsed.seekStep) as (typeof SEEK_STEPS)[number])
-        ? Number(parsed.seekStep)
-        : DEFAULTS.seekStep,
-      rate: RATES.includes(Number(parsed.rate) as (typeof RATES)[number]) ? Number(parsed.rate) : DEFAULTS.rate,
-      autoSkipIntro: parsed.autoSkipIntro === true,
-    };
-  } catch {
-    return DEFAULTS;
-  }
-}
+import {
+  DEFAULT_PREFS,
+  RATES,
+  SEEK_STEPS,
+  prefsSnapshot,
+  subscribePrefs,
+  writePrefs,
+} from "@/lib/player/prefs";
 
 /**
- * Aynı anahtar oynatıcıda da okunur. Depo modül düzeyinde tutulur ve
- * `useSyncExternalStore` ile abone olunur; efekt içinde setState çağrılmaz.
+ * Depo `lib/player/prefs.ts`te tek: burada ikinci bir kopya tutulmaz. Aksi hâlde ayarlar
+ * sayfasındaki önbellek ile oynatıcınınki ayrışıyor, oynatıcı eski değeri görüyor ve kısmi
+ * yazma (ör. yalnızca hız) diğer tercihleri — SerialUpscale profilini — siliyordu.
  */
-let cache: PlayerPrefs | null = null;
-const listeners = new Set<() => void>();
-
-function snapshot(): PlayerPrefs {
-  if (!cache) cache = readPrefs();
-  return cache;
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
-function write(patch: Partial<PlayerPrefs>): void {
-  cache = { ...snapshot(), ...patch };
-  try {
-    window.localStorage.setItem(PREFS_KEY, JSON.stringify(cache));
-  } catch {
-    /* depolama kapalıysa oturumluk kalır */
-  }
-  for (const listener of listeners) listener();
-}
-
 export function PlayerSettings() {
-  const prefs = useSyncExternalStore(subscribe, snapshot, () => DEFAULTS);
+  const prefs = useSyncExternalStore(subscribePrefs, prefsSnapshot, () => DEFAULT_PREFS);
 
   return (
     <div className="flex flex-col gap-5">
@@ -75,7 +32,7 @@ export function PlayerSettings() {
             <button
               key={rate}
               type="button"
-              onClick={() => write({ rate })}
+              onClick={() => writePrefs({ rate })}
               aria-pressed={prefs.rate === rate}
               className={cn(
                 "h-9 rounded-lg border px-3.5 text-sm font-semibold transition-colors",
@@ -100,7 +57,7 @@ export function PlayerSettings() {
             <button
               key={step}
               type="button"
-              onClick={() => write({ seekStep: step })}
+              onClick={() => writePrefs({ seekStep: step })}
               aria-pressed={prefs.seekStep === step}
               className={cn(
                 "h-9 rounded-lg border px-3.5 text-sm font-semibold transition-colors",
@@ -118,7 +75,7 @@ export function PlayerSettings() {
 
       <button
         type="button"
-        onClick={() => write({ autoSkipIntro: !prefs.autoSkipIntro })}
+        onClick={() => writePrefs({ autoSkipIntro: !prefs.autoSkipIntro })}
         aria-pressed={prefs.autoSkipIntro}
         className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-3.5 py-3 text-left transition-colors hover:border-primary/40"
       >
@@ -135,6 +92,13 @@ export function PlayerSettings() {
           <Check className="size-3.5" aria-hidden="true" />
         </span>
       </button>
+
+      {prefs.upscale !== "off" ? (
+        <p className="rounded-lg bg-muted/60 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+          SerialUpscale profili: <span className="font-semibold text-foreground">{prefs.upscale}</span>. Kaliteyi
+          oynatıcı menüsünden değiştirebilirsin.
+        </p>
+      ) : null}
 
       <p className="text-xs text-muted-foreground">Oynatıcı ayarları bu cihazda saklanır; her cihazda ayrı seçebilirsin.</p>
     </div>
