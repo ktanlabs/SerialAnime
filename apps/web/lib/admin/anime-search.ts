@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, db, desc, eq, ilike, or, schema, sql } from "@serialanime/db";
+import { db, desc, eq, ilike, or, schema, sql } from "@serialanime/db";
 
 /**
  * Yönetim araması: katalogdaki TÜM kayıtlar (18+ dâhil) aranır.

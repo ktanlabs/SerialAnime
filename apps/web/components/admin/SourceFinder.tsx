@@ -98,11 +98,6 @@ const ERROR_TEXT: Record<string, string> = {
   tmdb_failed: "Kapaklar alınamadı. TMDB anahtarı yoksa bölüm kartları anime kapağını kullanır.",
 };
 
-function clampEpisode(value: number, max: number): number {
-  if (!Number.isFinite(value)) return 1;
-  return Math.min(Math.max(Math.round(value), 1), Math.max(max, 1));
-}
-
 function formatExpiry(iso: string | null): string | null {
   if (!iso) return null;
   const date = new Date(iso);
@@ -167,26 +162,21 @@ export function SourceFinder({ initialAnime = null }: { initialAnime?: AdminAnim
 
   const searchInput = useRef<HTMLInputElement>(null);
   const pollCount = useRef(0);
-  const selectedRef = useRef<AdminAnimeHit | null>(null);
-  selectedRef.current = selected;
-
-  useEffect(() => {
-    setRecent(readRecent());
-  }, []);
 
   /* ---------------------------------------------------------- arama */
 
   useEffect(() => {
     const trimmed = query.trim();
-    if (trimmed.length === 0) {
-      setHits([]);
-      setSearching(false);
-      setSearchError(null);
-      return;
-    }
     let alive = true;
-    setSearching(true);
+    // Tüm durum yazımları zamanlayıcının içinde: efekt gövdesinde eşzamanlı setState yok.
     const timer = window.setTimeout(() => {
+      if (trimmed.length === 0) {
+        setHits([]);
+        setSearching(false);
+        setSearchError(null);
+        return;
+      }
+      setSearching(true);
       fetch(`/api/admin/anime-search?q=${encodeURIComponent(trimmed)}`, { cache: "no-store" })
         .then(async (response) => {
           const data = (await response.json().catch(() => ({}))) as { results?: AdminAnimeHit[]; error?: string };
@@ -234,8 +224,7 @@ export function SourceFinder({ initialAnime = null }: { initialAnime?: AdminAnim
 
   const run = useCallback(
     async (dispatch: boolean, overrides?: { animeId?: number; from?: number; to?: number }) => {
-      const anime = selectedRef.current;
-      const animeId = overrides?.animeId ?? anime?.id;
+      const animeId = overrides?.animeId ?? selected?.id;
       if (!animeId) {
         setError("Önce bir anime seç.");
         return;
@@ -265,7 +254,7 @@ export function SourceFinder({ initialAnime = null }: { initialAnime?: AdminAnim
         setBusy(null);
       }
     },
-    [from, to],
+    [from, to, selected],
   );
 
   // Bekleyen bölümler varken durum sessizce yenilenir; sonuç "Hazır"a döner.
@@ -393,7 +382,11 @@ export function SourceFinder({ initialAnime = null }: { initialAnime?: AdminAnim
               setQuery(event.target.value);
               setOpen(true);
             }}
-            onFocus={() => setOpen(true)}
+            onFocus={() => {
+              setOpen(true);
+              // Son aramalar her odakta tazelenir (mount efekti yerine).
+              setRecent(readRecent());
+            }}
             onKeyDown={(event) => {
               if (event.key === "ArrowDown") {
                 event.preventDefault();
