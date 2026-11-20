@@ -24,8 +24,9 @@ jobs:
           cache: pnpm
 
       - name: Install
-        # pnpm-lock.yaml güncellenene kadar (hls.js eklendi) kilit dosyası dondurulmaz; güncelleyince --frozen-lockfile'a dön.
-        run: pnpm install --no-frozen-lockfile
+        # Kilit dosyası güncel: hls.js 1.7.4 depoda. Bağımlılık değişirse `pnpm install` sonrası
+        # pnpm-lock.yaml commit edilir; aksi hâlde CI burada durur (istenen davranış).
+        run: pnpm install --frozen-lockfile
 
       - name: Import yolları
         run: pnpm check:imports

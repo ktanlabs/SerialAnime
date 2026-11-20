@@ -24,12 +24,12 @@ const ACCENT: Record<PopupDto["accent"], { chip: string; button: string; glow: s
   },
   sakura: {
     chip: "bg-sakura/15 text-sakura",
-    button: "bg-sakura text-white hover:bg-sakura/90",
+    button: "bg-sakura text-sakura-foreground hover:bg-sakura/90",
     glow: "from-sakura/25",
   },
   mikan: {
     chip: "bg-mikan/20 text-foreground",
-    button: "bg-mikan text-black hover:bg-mikan/90",
+    button: "bg-mikan text-mikan-foreground hover:bg-mikan/90",
     glow: "from-mikan/30",
   },
   ink: {

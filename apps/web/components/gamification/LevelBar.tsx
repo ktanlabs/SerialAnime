@@ -40,7 +40,7 @@ export function LevelBar({ compact = false }: { compact?: boolean }) {
         <span className="flex items-center gap-2 text-muted-foreground">
           <span>{formatXp(data.totalXp)} XP</span>
           <span aria-hidden="true">·</span>
-          <span className="font-semibold text-mikan">{formatXp(data.credits)} Kredi</span>
+          <span className="font-semibold text-mikan-ink">{formatXp(data.credits)} Kredi</span>
         </span>
       </div>
       <div className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={Math.round(data.progress * 100)} aria-valuemin={0} aria-valuemax={100} aria-label={`Seviye ${data.level} ilerlemesi`}>

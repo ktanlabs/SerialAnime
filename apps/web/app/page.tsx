@@ -209,21 +209,24 @@ type SectionAccent = "primary" | "sakura" | "mikan";
  * Amaç bölümleri bir bakışta ayırt etmek; süs değil, hiyerarşi. Renk yalnızca başlık
  * bandı ve numara rozetinde yoğun, gövdede kart rengine döner — içerik okunabilir kalır.
  */
-const SECTION_ACCENTS: Record<SectionAccent, { tone: string; glow: string; ring: string; chip: string }> = {
+const SECTION_ACCENTS: Record<SectionAccent, { tone: string; on: string; glow: string; ring: string; chip: string }> = {
   primary: {
     tone: "var(--primary)",
+    on: "var(--primary-foreground)",
     glow: "color-mix(in oklab, var(--primary) 14%, var(--card))",
     ring: "color-mix(in oklab, var(--primary) 34%, var(--border))",
     chip: "color-mix(in oklab, var(--primary) 12%, var(--card))",
   },
   sakura: {
     tone: "var(--sakura)",
+    on: "var(--sakura-foreground)",
     glow: "color-mix(in oklab, var(--sakura) 13%, var(--card))",
     ring: "color-mix(in oklab, var(--sakura) 30%, var(--border))",
     chip: "color-mix(in oklab, var(--sakura) 12%, var(--card))",
   },
   mikan: {
     tone: "var(--mikan)",
+    on: "var(--mikan-foreground)",
     glow: "color-mix(in oklab, var(--mikan) 15%, var(--card))",
     ring: "color-mix(in oklab, var(--mikan) 34%, var(--border))",
     chip: "color-mix(in oklab, var(--mikan) 13%, var(--card))",
@@ -278,8 +281,8 @@ function SectionBlock({
 
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 pb-2.5 pt-3.5 sm:px-4 sm:pb-3 sm:pt-4">
         <span
-          className="inline-flex h-7 min-w-7 items-center justify-center rounded-lg px-1.5 text-[0.72rem] font-extrabold tabular-nums text-white shadow-sm"
-          style={{ backgroundColor: tone.tone }}
+          className="inline-flex h-7 min-w-7 items-center justify-center rounded-lg px-1.5 text-[0.72rem] font-extrabold tabular-nums shadow-sm"
+          style={{ backgroundColor: tone.tone, color: tone.on }}
           aria-hidden="true"
         >
           {index}

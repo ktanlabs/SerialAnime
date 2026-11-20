@@ -137,7 +137,7 @@ export function ProfileHero({
                 className={cn(
                   "inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[0.68rem] font-medium",
                   roleLabel === "Kurucu"
-                    ? "bg-mikan/15 text-mikan"
+                    ? "bg-mikan/15 text-mikan-ink"
                     : "bg-muted text-muted-foreground",
                 )}
               >

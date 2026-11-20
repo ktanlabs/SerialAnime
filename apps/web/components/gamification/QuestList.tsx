@@ -101,7 +101,7 @@ export function QuestList() {
               </div>
               <div className="px-4 py-2.5 text-center">
                 <dt className="text-xs text-muted-foreground">Kazanılan Sakura</dt>
-                <dd className="text-lg font-bold tabular-nums text-mikan">{formatXp(totalCredits)}</dd>
+                <dd className="text-lg font-bold tabular-nums text-mikan-ink">{formatXp(totalCredits)}</dd>
               </div>
             </dl>
           </div>
@@ -247,7 +247,7 @@ export function QuestList() {
                         <Sparkles className="size-3" aria-hidden="true" />
                         {formatXp(quest.rewardXp)} XP
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-mikan/12 px-2 py-1 text-xs font-semibold text-mikan">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-mikan/12 px-2 py-1 text-xs font-semibold text-mikan-ink">
                         {formatXp(quest.rewardCredits)} Sakura
                       </span>
                     </div>

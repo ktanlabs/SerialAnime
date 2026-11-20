@@ -49,9 +49,15 @@
   --ring: oklch(0.62 0.15 var(--accent-h));
   --line-strong: oklch(0.845 0.008 265);
 
-  /* Sabit anlam renkleri */
-  --sakura: oklch(0.63 0.19 5);
-  --mikan: oklch(0.73 0.15 70);
+  /* Sabit anlam renkleri.
+     Bu renkler metin olarak da kullanılır; değerler beyaz zeminde 4.5:1 üstünde kalacak
+     şekilde seçildi (sakura 5.16:1, mikan mürekkebi 4.79:1). Dolgu üstüne yazı için
+     `*-foreground` eşleri kullanılır; çipler ve rozetler bu yüzden ayrı token taşır. */
+  --sakura: oklch(0.56 0.19 5);
+  --sakura-foreground: oklch(0.995 0 0);
+  --mikan: oklch(0.7 0.15 70);
+  --mikan-ink: oklch(0.56 0.15 70);
+  --mikan-foreground: oklch(0.22 0.04 70);
   --success: oklch(0.56 0.12 158);
 
   /* Gölgeler: neredeyse yok, katmanları çizgi ayırır */
@@ -114,7 +120,10 @@
   --line-strong: oklch(0.36 0.01 265);
 
   --sakura: oklch(0.72 0.17 5);
+  --sakura-foreground: oklch(0.24 0.05 5);
   --mikan: oklch(0.8 0.14 70);
+  --mikan-ink: oklch(0.8 0.14 70);
+  --mikan-foreground: oklch(0.22 0.04 70);
   --success: oklch(0.7 0.13 158);
 
   --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.4);
@@ -196,7 +205,10 @@
   --color-accent-fg: var(--accent-fg);
   --color-accent-soft: var(--accent);
   --color-sakura: var(--sakura);
+  --color-sakura-foreground: var(--sakura-foreground);
   --color-mikan: var(--mikan);
+  --color-mikan-ink: var(--mikan-ink);
+  --color-mikan-foreground: var(--mikan-foreground);
   --color-success: var(--success);
   --color-danger: var(--danger);
 

@@ -617,7 +617,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
                     {item.owned ? (
                       <span className="shrink-0 text-[0.7rem] font-bold text-primary">Aç</span>
                     ) : (
-                      <span className="shrink-0 text-[0.72rem] font-bold tabular-nums text-mikan">
+                      <span className="shrink-0 text-[0.72rem] font-bold tabular-nums text-mikan-ink">
                         {formatXp(item.priceCredits)}
                         <span className="ml-1 font-semibold text-muted-foreground">Sakura</span>
                       </span>
