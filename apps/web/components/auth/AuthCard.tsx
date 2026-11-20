@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Sparkles } from "lucide-react";
+import { Bookmark, Sparkles, Trophy, Users } from "lucide-react";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { BrandLockup, BrandMark } from "@/components/brand/BrandMark";
 import { cn } from "@/lib/core/cn";
@@ -14,12 +14,6 @@ interface AuthCardProps {
   /** Marka panelindeki poster duvarı için anime kapakları (AniList CDN). Boşsa gradyan gösterilir. */
   artwork?: readonly (string | null)[];
 }
-
-const HIGHLIGHTS = [
-  "Kaldığın saniyeden devam et — bölüm, cihaz fark etmez.",
-  "İzlediklerini listelere ayır, sezonu takip et.",
-  "Toplulukta tartış, aynı akşamı paylaş.",
-];
 
 /** Poster duvarı: kapağı olan animeler hafif eğimli kartlar hâlinde belirir. */
 function PosterWall({
@@ -56,6 +50,55 @@ function PosterWall({
         </span>
       ))}
     </div>
+  );
+}
+
+/**
+ * Kapak yokken marka panelinin boş kalmaması için ürünün üç sütunu.
+ *
+ * Poster duvarı yalnızca gerçek kapaklarla gösterilir (boş poster "yüklenmedi" gibi durur);
+ * bu yüzden kapak yokken panelde sahte görsel değil, platformun ne olduğunu anlatan
+ * kısa kartlar durur. İçerik yüklendiğinde posterler bu kartların yerini alır.
+ */
+const PILLARS = [
+  {
+    icon: Bookmark,
+    title: "İzleme günlüğü",
+    text: "Durum, bölüm ve kaldığın saniye tek yerde saklanır.",
+  },
+  {
+    icon: Trophy,
+    title: "Sezon takibi",
+    text: "Yayın takvimi, puanlar ve görevler tek akışta.",
+  },
+  {
+    icon: Users,
+    title: "Topluluk",
+    text: "Aynı akşamı izleyenlerle tartış, listelerini paylaş.",
+  },
+] as const;
+
+function PillarStack() {
+  return (
+    <ul className="flex flex-col gap-2" aria-label="SerialAnime neler yapar">
+      {PILLARS.map((pillar) => (
+        <li
+          key={pillar.title}
+          className="flex items-start gap-3 rounded-xl border border-border bg-card/90 p-3 shadow-sm"
+        >
+          <span
+            className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-primary"
+            aria-hidden="true"
+          >
+            <pillar.icon className="size-4" />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold leading-snug">{pillar.title}</span>
+            <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">{pillar.text}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -137,22 +180,13 @@ export function AuthCard({ title, subtitle, children, footer, artwork = [] }: Au
             <h2 className="text-[2.1rem] leading-[1.08] font-semibold tracking-[-0.035em] text-balance xl:text-[2.6rem]">
               Anime günlüğün, listen ve topluluğun tek yerde.
             </h2>
-            <ul className="mt-6 flex flex-col gap-2.5">
-              {HIGHLIGHTS.map((line) => (
-                <li
-                  key={line}
-                  className="flex items-start gap-2.5 text-sm leading-relaxed text-muted-foreground"
-                >
-                  <span
-                    className="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-primary"
-                    aria-hidden="true"
-                  />
-                  {line}
-                </li>
-              ))}
-            </ul>
+            {/* Aynı üç şeyi iki kez söylememek için maddeler kaldırıldı: aşağıdaki kartlar
+                zaten platformun üç sütununu tek tek anlatıyor. */}
+            <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground text-pretty">
+              Kaldığın saniyeden devam et — bölüm, cihaz fark etmez.
+            </p>
           </div>
-          <PosterWall artwork={artwork} />
+          {artwork.some(Boolean) ? <PosterWall artwork={artwork} /> : <PillarStack />}
         </div>
 
         <p className="relative text-xs leading-relaxed text-muted-foreground">
