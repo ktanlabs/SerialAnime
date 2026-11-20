@@ -8,4 +8,7 @@
 - `kurulum-kontrol-listesi.md` — yayına alma adımları ve ortam değişkenleri.
 - `test-kontrol-listesi.md` — el ile test senaryoları.
 - `player.md` — oynatıcı ve görüntü motoru notları.
-- `baslangic-promptu.md` — ürün kapsamı, modüller ve yol haritası (çelişkide bu doküman kazanır).
+- `proje-gelistirme-talimati.md` — **yürürlükteki geliştirme talimatı** (kullanıcı tarafından 20 Kasım
+  2026'da verildi). Geliştirme yalnızca bu metne göre ilerler; çelişkide bu doküman kazanır.
+- `baslangic-promptu.md` — önceki ürün kapsamı/modül/yol haritası metni. Tarihsel referans olarak
+  durur, yürürlükte değildir.

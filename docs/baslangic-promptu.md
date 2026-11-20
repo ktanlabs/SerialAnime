@@ -1,5 +1,9 @@
 # SerialAnime — Proje Başlangıç Prompt'u (v1)
 
+> **Arşiv notu (20 Kasım 2026):** Yürürlükteki geliştirme talimatı
+> [`proje-gelistirme-talimati.md`](./proje-gelistirme-talimati.md)'dir. Bu metin tarihsel referans
+> olarak durur; çelişkide yeni talimat kazanır.
+
 > Bu doküman, SerialAnime projesini geliştirecek AI kodlama asistanı için tek doğruluk kaynağıdır.
 > Çelişki durumunda bu doküman kazanır. Belirsiz kalan yerde varsayım yapma, sor.
 
