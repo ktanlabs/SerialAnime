@@ -36,6 +36,8 @@ kaynaktan çok komut/derleme üzerinden kullanılıyor; `shadcn` yalnızca `comp
 - Web birim testleri (`pnpm --filter @serialanime/web test`, Vitest, node ortamı): yalnızca
   veritabanı/tarayıcı gerektirmeyen modüller. `server-only` test ortamında boş modüle yönlendirilir
   (`apps/web/test/server-only-stub.ts`), böylece medya jetonu gibi sunucu yardımcıları da test edilir.
+  Kapsam: oynatıcı tercihleri ve kaynak sıralaması, medya imzası, bölüm gruplama, bildirim
+  kategorileri ve API giriş doğrulaması (`parsePositiveInt`, `readJsonObject`).
 - Worker testleri (`pnpm --filter @serialanime/realtime test`): bağlantı jetonu doğrulaması (imza,
   süre, gövde alanları) ve CORS köken denetimi.
 - Sorgu testleri (`pnpm --filter @serialanime/db test`): PGlite ile bellek içi Postgres; katalog

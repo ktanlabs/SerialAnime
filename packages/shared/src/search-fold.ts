@@ -48,3 +48,16 @@ export function escapeLikeText(value: string): string {
 export function likePattern(value: string): string {
   return `%${escapeLikeText(value)}%`;
 }
+
+/** Arama sorgusunun üst sınırı (karakter). `/anime?q=` ile aynı sınır. */
+export const SEARCH_QUERY_MAX = 60;
+
+/**
+ * Kullanıcı sorgusunu normalize eder: NFKC (tam genişlik/uyumluluk biçimleri ASCII'ye iner),
+ * çoklu boşluk tek boşluk, baş/son boşluk atılır, sorgu `SEARCH_QUERY_MAX` ile kırpılır.
+ * Kırpma Türkçe karakteri ikiye bölmesin diye kod noktası bazında yapılır.
+ */
+export function normalizeSearchQuery(input: string): string {
+  const collapsed = input.normalize("NFKC").replace(/\s+/g, " ").trim();
+  return [...collapsed].slice(0, SEARCH_QUERY_MAX).join("").trim();
+}

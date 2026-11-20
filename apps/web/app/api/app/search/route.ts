@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { normalizeSearchQuery, searchAnime } from "@/lib/catalog/catalog";
+import { normalizeSearchQuery } from "@serialanime/shared";
+import { searchAnime } from "@/lib/catalog/catalog";
 import { searchLists, searchPosts, searchUsers } from "@/lib/search/search";
 import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 

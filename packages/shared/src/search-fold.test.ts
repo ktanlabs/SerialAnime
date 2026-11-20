@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import { FOLD_FROM, FOLD_MAP, FOLD_TO, escapeLikeText, foldSearchText, likePattern } from "./search-fold";
+import {
+  FOLD_FROM,
+  FOLD_MAP,
+  FOLD_TO,
+  SEARCH_QUERY_MAX,
+  escapeLikeText,
+  foldSearchText,
+  likePattern,
+  normalizeSearchQuery,
+} from "./search-fold";
 
 describe("foldSearchText", () => {
   it("büyük/küçük harf korunarak Türkçe harfleri ASCII karşılığına çevirir", () => {
@@ -51,5 +60,34 @@ describe("likePattern", () => {
   it("normal başlığı olduğu gibi sarar", () => {
     expect(likePattern("Singeki")).toBe("%Singeki%");
     expect(escapeLikeText("düz metin")).toBe("düz metin");
+  });
+});
+
+describe("normalizeSearchQuery", () => {
+  it("boşlukları sadeleştirir ve uçları temizler", () => {
+    expect(normalizeSearchQuery("  ölüm \n\t defteri  ")).toBe("ölüm defteri");
+    expect(normalizeSearchQuery("   ")).toBe("");
+  });
+
+  it("uyumluluk biçimlerini NFKC ile ASCII'ye indirir (tam genişlik harfler)", () => {
+    expect(normalizeSearchQuery("ＮＡＲＵＴＯ")).toBe("NARUTO");
+    expect(normalizeSearchQuery("①")).toBe("1");
+  });
+
+  it("üst sınırda kırpar, kırpma sonrası boşluk bırakmaz", () => {
+    expect(normalizeSearchQuery("a".repeat(SEARCH_QUERY_MAX + 10))).toHaveLength(SEARCH_QUERY_MAX);
+    expect(normalizeSearchQuery(`${"a".repeat(SEARCH_QUERY_MAX - 1)} b`)).toHaveLength(SEARCH_QUERY_MAX - 1);
+  });
+
+  it("çok baytlı karakteri ortadan bölmez (kod noktası bazında kırpar)", () => {
+    const exactly = `${"a".repeat(SEARCH_QUERY_MAX - 1)}ş`;
+    expect([...normalizeSearchQuery(exactly)]).toHaveLength(SEARCH_QUERY_MAX);
+    expect(normalizeSearchQuery(exactly).endsWith("ş")).toBe(true);
+
+    const overflow = `${"a".repeat(SEARCH_QUERY_MAX)}ş`;
+    const normalized = normalizeSearchQuery(overflow);
+    expect([...normalized]).toHaveLength(SEARCH_QUERY_MAX);
+    // Bozuk kod noktası (�) oluşmamalı: kesme karakter sınırında.
+    expect(normalized).not.toContain("\uFFFD");
   });
 });

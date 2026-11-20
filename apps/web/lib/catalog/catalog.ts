@@ -3,6 +3,7 @@ import "server-only";
 import { and, animeTitleSearchCondition, asc, db, desc, eq, foldedTitlePrefixRank, gte, lte, ne, or, schema, sql } from "@serialanime/db";
 import {
   BROWSE_PAGE_SIZE,
+  normalizeSearchQuery,
   canViewItem,
   contentFilterFor,
   type AiringEntry,
@@ -286,10 +287,6 @@ export async function findAnimeByAnilistId(anilistId: number) {
 }
 
 export type AnimeDetail = NonNullable<Awaited<ReturnType<typeof findAnimeByAnilistId>>>;
-
-export function normalizeSearchQuery(input: string): string {
-  return input.normalize("NFKC").replace(/\s+/g, " ").trim().slice(0, 60);
-}
 
 export async function searchAnime(
   viewer: ContentViewer | null,
