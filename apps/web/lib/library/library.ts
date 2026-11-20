@@ -13,6 +13,7 @@ import {
   type LibraryStatus,
 } from "@serialanime/shared";
 import type { AnimeCardData } from "@/lib/catalog/catalog";
+import { FOLD_FROM, FOLD_TO, foldSearchText, likePattern } from "@/lib/library/search-fold";
 
 type LibraryRow = typeof schema.libraryEntry.$inferSelect;
 
@@ -87,28 +88,6 @@ export const LIBRARY_SORT_LABELS: Record<LibrarySort, string> = {
 
 export function isLibrarySort(value: unknown): value is LibrarySort {
   return typeof value === "string" && (LIBRARY_SORTS as readonly string[]).includes(value);
-}
-
-/** `%`, `_` ve `\\` kullanıcı girdisinde joker olarak çalışmasın. */
-function likePattern(value: string): string {
-  return `%${value.replace(/[\\%_]/g, (character) => `\\${character}`)}%`;
-}
-
-/**
- * Türkçe/aksanlı harflerin arama karşılığı. Sıra sıra eşlenir: `translate` karakter bazında
- * çalıştığı için iki dizi aynı uzunlukta ve aynı sırada olmalı.
- */
-const FOLD_FROM = "ÇĞİÖŞÜçğıöşüâîûÂÎÛ";
-const FOLD_TO = "CGIOSUcgiosuaiuAIU";
-
-/** Sorgudaki harfleri arama biçimine çevirir: "Şingeki" → "Singeki" (ILIKE harf durumunu eşitler). */
-function foldSearchText(value: string): string {
-  return [...value]
-    .map((character) => {
-      const index = FOLD_FROM.indexOf(character);
-      return index === -1 ? character : FOLD_TO[index]!;
-    })
-    .join("");
 }
 
 /**

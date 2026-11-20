@@ -6,14 +6,14 @@ Durum: ✅ tamamlandı · 🟡 kısmi · ⬜ yapılacak
 
 | Faz | Kapsam | Durum | Not |
 |---|---|---|---|
-| 9 | Ortak temel: tasarım belirteçleri, ortak sözleşmeler, test altyapısı | ✅ | `packages/shared` sözleşmeleri + Vitest; web'de birim test komutu hâlâ no-op |
+| 9 | Ortak temel: tasarım belirteçleri, ortak sözleşmeler, test altyapısı | ✅ | `packages/shared` sözleşmeleri + Vitest; web'de de Vitest bağlandı (`apps/web/vitest.config.ts`, `pnpm --filter @serialanime/web test`). Sunucusuz saf mantık test edilir: arama katlama (`lib/library/search-fold.ts`), oynatıcı tercih deposu + hesap senkronu, bölüm gruplama, bildirim kategori susturma (25 test) |
 | 10 | Web hızlı kazanımları: bakım ekranı, seri karşılama, neon şeritler, indirme sayfası | ✅ | `1.4.0` sürüm notlarında |
 | 11 | Mesajlaşma v2: yanıt, düzenleme, tepki, teslim/okundu | ✅ | `0016_solid_gressill.sql`, commit `1413da4` |
 | 12 | Profil v2: vitrin, sosyal bağlantılar, rozet vitrini | ✅ | Anime (3) + public liste + 4 bağlantı (`0017`) + rozet vitrini (`0018`); web ve mobil düzenleyici aynı kuralları kullanıyor. Vitrindeki sıra ↑/↓ düğmeleriyle değiştirilir (web ve mobil). İzleme istatistik kartı (`lib/profile/stats.ts`) bölüm, süre, tamamlanan seri, puan ortalaması ve favori türü gerçek `watch_progress`/`library_entries` verisinden gösterir; kendi profilinde ve `/u/[username]`de (gizli hesapta gizlenir) çıkar. Profil temaları market kozmetikleriyle karşılanıyor |
 | 13 | Player yeniden tasarımı + SerialUpscale | 🟡 | SerialUpscale profilleri (`off/anime/balanced/cinema`) hazır ve oynatıcı menüsüne bağlı; tercih deposu (`lib/player/prefs.ts`) ve kaynak yardımcıları (`lib/player/sources.ts`) bileşenden çıkarıldı. Bölüm sonunda sıradaki bölüme 5 saniyelik geri sayımla geçiş eklendi (`autoplayNextEpisode`); intro atlama ve sonraki bölüm tercihi hesaba yazılıyor (`GET/POST /api/settings/player`, `PlayerPrefsSync`), hız/sarma/görüntü profili cihazda kalıyor. WebGPU yolu yok, kare süresi ölçümü yapılmadı |
 | 14 | Topluluk, ayarlar, TV QR okutma | ✅ | Topluluk akışında **Sana göre / Son / Trend** sekmeleri (`sort` + offset imleci, `/api/posts?sort=`, mobilde `/api/app/community?sort=`), ayarlar **Hesap · Deneyim · Gizlilik ve veri** olarak gruplandı; QR/kod eşleştirmesi ve `/ayarlar` için `camera=(self)` istisnası önceki turda geldi |
 | 15 | Mobil + TV uygulama v2 ve eşitlik | ✅ | Alt çubuk v2: Ana Sayfa · Keşfet · Topluluk · Mesajlar · Profil (Ayarlar/Kitaplık başlık menüsünde). Mobilde vitrin düzenleme (`/vitrin`, `/api/app/showcase`), günlük seri karşılaması (`src/streak-welcome.tsx`, `/api/app/streak/welcome`) ve veri dışa aktarma (`Ayarlar → Veri`). TV bilinçli olarak salt izleme yüzeyi |
-| 16 | Mimari ve doküman temizliği | ✅ | `messaging.ts` → `devices.ts`, `tv-app.tsx` → `tv-kit` + `tv-pairing` + `tv-search` (1.625 → 1.026 satır), `AnimePlayer.tsx` → `lib/player/prefs.ts` + `lib/player/sources.ts` (1.875 → 1.735 satır), faz0–8 notları `plans/arsiv/`e taşındı, bağımlılık denetimi yapıldı |
+| 16 | Mimari ve doküman temizliği | ✅ | `messaging.ts` → `devices.ts`, `tv-app.tsx` → `tv-kit` + `tv-pairing` + `tv-search` (1.625 → 1.026 satır), `AnimePlayer.tsx` → `lib/player/prefs.ts` + `lib/player/sources.ts` (1.875 → 1.735 satır), `library.ts` → `lib/library/search-fold.ts` (saf arama yardımcıları, `server-only` yok), faz0–8 notları `plans/arsiv/`e taşındı, bağımlılık denetimi yapıldı |
 
 ## Sıradaki işler
 
@@ -31,5 +31,8 @@ kaynaktan çok komut/derleme üzerinden kullanılıyor; `shadcn` yalnızca `comp
 ## Doğrulama
 
 - Web: `pnpm check:imports && pnpm lint && pnpm typecheck && pnpm test && pnpm build`
+- Web birim testleri (`pnpm --filter @serialanime/web test`, Vitest, node ortamı): yalnızca
+  veritabanı/tarayıcı gerektirmeyen saf modüller. `server-only` içeren dosyalar bu kapsamda değil;
+  bu yüzden arama yardımcıları `lib/library/search-fold.ts` içinde ayrı durur.
 - Mobil: `npm --prefix apps/mobile run typecheck`
 - Şema: `pnpm --filter @serialanime/db db:generate` → migration commit edilir, üretimde Vercel uygular.
