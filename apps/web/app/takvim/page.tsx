@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { CalendarClock, CalendarOff, Clock3 } from "lucide-react";
 import { AiringCalendar } from "@/components/calendar/AiringCalendar";
 import { LocalTime } from "@/components/calendar/LocalTime";
 import { ButtonLink, Callout, Page, PageHeader } from "@/components/ui/kit";
 import { listAiringBetween } from "@/lib/catalog/catalog";
-import { getViewer } from "@/lib/auth/viewer";
+import { getSessionUser } from "@/lib/auth/viewer";
+import { listLibraryAnimeIds } from "@/lib/library/library";
+import { cn } from "@/lib/core/cn";
 
 export const metadata: Metadata = {
   title: "Yayın Takvimi",
@@ -15,8 +18,15 @@ export const dynamic = "force-dynamic";
 
 const HOUR = 3600 * 1000;
 
-export default async function CalendarPage() {
-  const viewer = await getViewer();
+interface PageProps {
+  searchParams: Promise<{ benim?: string }>;
+}
+
+export default async function CalendarPage({ searchParams }: PageProps) {
+  const { benim } = await searchParams;
+  const user = await getSessionUser();
+  const viewer = user?.viewer ?? null;
+  const onlyMine = benim === "1" && Boolean(user);
   const now = new Date();
 
   let entries: Awaited<ReturnType<typeof listAiringBetween>> = [];
@@ -26,6 +36,11 @@ export default async function CalendarPage() {
     entries = await listAiringBetween(viewer, new Date(now.getTime() - 6 * HOUR), new Date(now.getTime() + 8 * 24 * HOUR));
   } catch {
     failed = true;
+  }
+
+  if (onlyMine && user) {
+    const mine = new Set(await listLibraryAnimeIds(user.id).catch(() => []));
+    entries = entries.filter((entry) => mine.has(entry.animeId));
   }
 
   const upcoming = entries
@@ -48,6 +63,29 @@ export default async function CalendarPage() {
           </ButtonLink>
         }
       />
+
+      {user ? (
+        <div className="rail gap-2" aria-label="Takvim süzgeci">
+          {[
+            { href: "/takvim", label: "Tüm yayınlar", active: !onlyMine },
+            { href: "/takvim?benim=1", label: "Kütüphanemde", active: onlyMine },
+          ].map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={item.active ? "page" : undefined}
+              className={cn(
+                "press flex h-9 shrink-0 items-center rounded-lg px-3.5 text-sm font-medium",
+                item.active
+                  ? "bg-primary text-primary-foreground"
+                  : "border border-border bg-card text-muted-foreground hover:border-input hover:text-foreground",
+              )}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
+      ) : null}
 
       {!failed ? (
         <dl className="hairline-grid grid-cols-1 sm:grid-cols-3">
@@ -101,7 +139,9 @@ export default async function CalendarPage() {
           </Callout>
         ) : entries.length === 0 ? (
           <Callout icon={CalendarOff}>
-            Bu pencerede kayıtlı yayın yok. Katalogda yayın tarihi girildikçe takvim dolar.
+            {onlyMine
+              ? "Kütüphanendeki animelerin önümüzdeki günlerde yayını yok. Tüm yayınlara geçebilirsin."
+              : "Bu pencerede kayıtlı yayın yok. Katalogda yayın tarihi girildikçe takvim dolar."}
           </Callout>
         ) : (
           <AiringCalendar entries={entries} nowIso={now.toISOString()} />

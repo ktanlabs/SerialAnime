@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, db, desc, eq, schema, sql } from "@serialanime/db";
+import { and, asc, db, desc, eq, ilike, or, schema, sql } from "@serialanime/db";
 import {
   EMPTY_LIBRARY_ENTRY,
   contentFilterFor,
@@ -75,10 +75,35 @@ export function isLibraryFilter(value: unknown): value is LibraryFilter {
   return typeof value === "string" && (LIBRARY_FILTERS as readonly string[]).includes(value);
 }
 
+export const LIBRARY_SORTS = ["updated", "title", "rating", "score"] as const;
+export type LibrarySort = (typeof LIBRARY_SORTS)[number];
+
+export const LIBRARY_SORT_LABELS: Record<LibrarySort, string> = {
+  updated: "Son güncel",
+  title: "Başlık",
+  rating: "Puanım",
+  score: "Site puanı",
+};
+
+export function isLibrarySort(value: unknown): value is LibrarySort {
+  return typeof value === "string" && (LIBRARY_SORTS as readonly string[]).includes(value);
+}
+
+/** `%`, `_` ve `\\` kullanıcı girdisinde joker olarak çalışmasın. */
+function likePattern(value: string): string {
+  return `%${value.replace(/[\\%_]/g, (character) => `\\${character}`)}%`;
+}
+
 export interface LibraryListItem extends AnimeCardData {
   status: LibraryStatus | null;
   episodesWatched: number;
   rating: number | null;
+}
+
+interface ListLibraryOptions {
+  /** Başlıkta arama (Türkçe karakterden bağımsız, büyük/küçük harf duyarsız). */
+  query?: string;
+  sort?: LibrarySort;
 }
 
 /** Kullanıcının kütüphanesi. 18+ filtresi burada da uygulanır (yaş kısıtı sonradan değişse bile sızıntı olmaz). */
@@ -87,6 +112,7 @@ export async function listLibrary(
   viewer: ContentViewer | null,
   filter: LibraryFilter,
   limit = 120,
+  options: ListLibraryOptions = {},
 ): Promise<LibraryListItem[]> {
   const conditions = [eq(schema.libraryEntry.userId, userId)];
   if (filter === "liked") conditions.push(eq(schema.libraryEntry.liked, true));
@@ -95,6 +121,37 @@ export async function listLibrary(
   else conditions.push(eq(schema.libraryEntry.status, filter));
 
   if (!contentFilterFor(viewer).includeAdult) conditions.push(eq(schema.anime.isAdult, false));
+
+  const query = options.query?.trim();
+  if (query) {
+    const pattern = likePattern(query);
+    const titleMatch = or(
+      ilike(schema.anime.displayTitle, pattern),
+      ilike(schema.anime.titleRomaji, pattern),
+      ilike(schema.anime.titleEnglish, pattern),
+    );
+    if (titleMatch) conditions.push(titleMatch);
+  }
+
+  // Eşit değerlerde son güncellenen öne geçer: liste sırası her istekte aynı kalır.
+  const orderBy = (() => {
+    switch (options.sort ?? "updated") {
+      case "title":
+        return [asc(schema.anime.displayTitle)];
+      case "rating":
+        return [
+          sql`${schema.libraryEntry.ratingHalfSteps} desc nulls last`,
+          desc(schema.libraryEntry.updatedAt),
+        ];
+      case "score":
+        return [
+          sql`${schema.anime.averageScore} desc nulls last`,
+          desc(schema.libraryEntry.updatedAt),
+        ];
+      default:
+        return [desc(schema.libraryEntry.updatedAt)];
+    }
+  })();
 
   const rows = await db
     .select({
@@ -114,7 +171,7 @@ export async function listLibrary(
     .from(schema.libraryEntry)
     .innerJoin(schema.anime, eq(schema.libraryEntry.animeId, schema.anime.id))
     .where(and(...conditions))
-    .orderBy(desc(schema.libraryEntry.updatedAt))
+    .orderBy(...orderBy)
     .limit(limit);
 
   return rows.map(({ ratingHalfSteps, status, ...rest }) => ({
@@ -122,4 +179,50 @@ export async function listLibrary(
     status: isLibraryStatus(status) ? status : null,
     rating: ratingHalfSteps === null ? null : halfStepsToStars(ratingHalfSteps),
   }));
+}
+
+/** "Yalnızca kütüphanemdekiler" süzgeci için kimlik kümesi (takvim gibi yüzeyler). */
+export async function listLibraryAnimeIds(userId: string): Promise<number[]> {
+  const rows = await db
+    .select({ animeId: schema.libraryEntry.animeId })
+    .from(schema.libraryEntry)
+    .where(eq(schema.libraryEntry.userId, userId));
+  return rows.map((row) => row.animeId);
+}
+
+export type LibraryCounts = Record<LibraryFilter, number>;
+
+/** Sekme sayaçları. Tek sorguda toplanır; her sekme için ayrı sayım yapılmaz. */
+export async function countLibrary(
+  userId: string,
+  viewer: ContentViewer | null,
+): Promise<LibraryCounts> {
+  const conditions = [eq(schema.libraryEntry.userId, userId)];
+  if (!contentFilterFor(viewer).includeAdult) conditions.push(eq(schema.anime.isAdult, false));
+
+  const [row] = await db
+    .select({
+      all: sql<number>`count(*) filter (where ${schema.libraryEntry.status} is not null)::int`,
+      watching: sql<number>`count(*) filter (where ${schema.libraryEntry.status} = 'watching')::int`,
+      completed: sql<number>`count(*) filter (where ${schema.libraryEntry.status} = 'completed')::int`,
+      planned: sql<number>`count(*) filter (where ${schema.libraryEntry.status} = 'planned')::int`,
+      on_hold: sql<number>`count(*) filter (where ${schema.libraryEntry.status} = 'on_hold')::int`,
+      dropped: sql<number>`count(*) filter (where ${schema.libraryEntry.status} = 'dropped')::int`,
+      liked: sql<number>`count(*) filter (where ${schema.libraryEntry.liked})::int`,
+      saved: sql<number>`count(*) filter (where ${schema.libraryEntry.saved})::int`,
+    })
+    .from(schema.libraryEntry)
+    .innerJoin(schema.anime, eq(schema.libraryEntry.animeId, schema.anime.id))
+    .where(and(...conditions));
+
+  return {
+    all: row?.all ?? 0,
+    watching: row?.watching ?? 0,
+    completed: row?.completed ?? 0,
+    planned: row?.planned ?? 0,
+    on_hold: row?.on_hold ?? 0,
+    dropped: row?.dropped ?? 0,
+    liked: row?.liked ?? 0,
+    saved: row?.saved ?? 0,
+  };
 }

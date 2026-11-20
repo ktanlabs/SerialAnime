@@ -30,6 +30,8 @@ import { WrappedCountdown } from "@/components/wrapped/WrappedCountdown";
 import { StartChecklist, type StartStep } from "@/components/onboarding/StartChecklist";
 import { styleFromEquipped } from "@/lib/profile/styles";
 import { EMPTY_SHOWCASE, getProfileShowcase } from "@/lib/profile/showcase";
+import { getWatchStats } from "@/lib/profile/stats";
+import { WatchStatsCard } from "@/components/profile/WatchStatsCard";
 
 export const metadata: Metadata = { title: "Profil" };
 export const dynamic = "force-dynamic";
@@ -98,7 +100,7 @@ export default async function ProfilePage() {
   const handle = user?.username ?? user?.id;
   const wrapped = wrappedWindow();
 
-  const [equipped, profileRows, myLists, balance, roleLabel, showcase] = user
+  const [equipped, profileRows, myLists, balance, roleLabel, showcase, watchStats] = user
     ? await Promise.all([
         getEquippedItems(user.id).catch(() => ({})),
         db
@@ -111,8 +113,9 @@ export default async function ProfilePage() {
         getBalance(user.id).catch(() => ({ credits: 0, totalXp: 0 })),
         getRoleLabel(user.id).catch(() => null),
         getProfileShowcase(user.id, user.viewer).catch(() => EMPTY_SHOWCASE),
+        getWatchStats(user.id, user.viewer).catch(() => null),
       ])
-    : [{}, [], [], { credits: 0, totalXp: 0 }, null, EMPTY_SHOWCASE];
+    : [{}, [], [], { credits: 0, totalXp: 0 }, null, EMPTY_SHOWCASE, null];
 
   const bio = profileRows[0]?.bio ?? null;
   const startSteps: StartStep[] = [
@@ -175,6 +178,8 @@ export default async function ProfilePage() {
       )}
 
       {user ? <ProfileShowcase showcase={showcase} isSelf /> : null}
+
+      {watchStats ? <WatchStatsCard stats={watchStats} isSelf /> : null}
 
       {user ? (
         <section aria-label="Kısayollar" className="flex flex-col gap-2.5">

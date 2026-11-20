@@ -1,11 +1,24 @@
 import type { Metadata } from "next";
-import { BookOpen, ListPlus } from "lucide-react";
+import Link from "next/link";
+import { BookOpen, ListPlus, Search, Star, X } from "lucide-react";
 import { LIBRARY_STATUS_LABELS } from "@serialanime/shared";
 import { AnimeCard } from "@/components/anime/AnimeCard";
 import { ButtonLink, Callout, EmptyState, Page, PageHeader, TabsNav } from "@/components/ui/kit";
 import { SignedOutCard } from "@/components/ui/SignedOutCard";
-import { isLibraryFilter, listLibrary, type LibraryFilter, type LibraryListItem } from "@/lib/library/library";
+import {
+  LIBRARY_SORTS,
+  LIBRARY_SORT_LABELS,
+  countLibrary,
+  isLibraryFilter,
+  isLibrarySort,
+  listLibrary,
+  type LibraryCounts,
+  type LibraryFilter,
+  type LibraryListItem,
+  type LibrarySort,
+} from "@/lib/library/library";
 import { getSessionUser } from "@/lib/auth/viewer";
+import { cn } from "@/lib/core/cn";
 
 export const metadata: Metadata = { title: "Listelerim", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -19,12 +32,32 @@ const TAB_LABELS: Record<LibraryFilter, string> = {
 const TAB_ORDER: LibraryFilter[] = ["all", "watching", "completed", "planned", "on_hold", "dropped", "liked", "saved"];
 
 interface PageProps {
-  searchParams: Promise<{ durum?: string }>;
+  searchParams: Promise<{ durum?: string; q?: string; sirala?: string }>;
+}
+
+/** Filtre, arama ve sıralamayı tek adreste toplar; her bağlantı diğerlerini korur. */
+function libraryHref({
+  filter,
+  query,
+  sort,
+}: {
+  filter: LibraryFilter;
+  query: string;
+  sort: LibrarySort;
+}): string {
+  const params = new URLSearchParams();
+  if (filter !== "all") params.set("durum", filter);
+  if (query) params.set("q", query);
+  if (sort !== "updated") params.set("sirala", sort);
+  const search = params.toString();
+  return search ? `/listelerim?${search}` : "/listelerim";
 }
 
 export default async function LibraryPage({ searchParams }: PageProps) {
-  const { durum } = await searchParams;
+  const { durum, q, sirala } = await searchParams;
   const filter: LibraryFilter = isLibraryFilter(durum) ? durum : "all";
+  const query = (q ?? "").trim().slice(0, 80);
+  const sort: LibrarySort = isLibrarySort(sirala) ? sirala : "updated";
   const user = await getSessionUser();
 
   if (!user) {
@@ -47,14 +80,18 @@ export default async function LibraryPage({ searchParams }: PageProps) {
   }
 
   let items: LibraryListItem[] = [];
+  let counts: LibraryCounts | null = null;
   let failed = false;
   try {
-    items = await listLibrary(user.id, user.viewer, filter);
+    [items, counts] = await Promise.all([
+      listLibrary(user.id, user.viewer, filter, 120, { query: query || undefined, sort }),
+      countLibrary(user.id, user.viewer),
+    ]);
   } catch {
     failed = true;
   }
 
-  const watching = filter === "all" ? items.filter((item) => item.status === "watching").length : 0;
+  const watching = filter === "all" && !query ? items.filter((item) => item.status === "watching").length : 0;
 
   return (
     <Page width="wide" className="gap-5 sm:gap-6">
@@ -72,17 +109,76 @@ export default async function LibraryPage({ searchParams }: PageProps) {
       <TabsNav
         label="Liste filtresi"
         items={TAB_ORDER.map((tab) => ({
-          href: tab === "all" ? "/listelerim" : `/listelerim?durum=${tab}`,
-          label: TAB_LABELS[tab],
+          href: libraryHref({ filter: tab, query, sort }),
+          label: counts ? `${TAB_LABELS[tab]} · ${counts[tab]}` : TAB_LABELS[tab],
           active: tab === filter,
         }))}
       />
 
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <form
+          method="get"
+          action="/listelerim"
+          role="search"
+          className="flex min-w-0 gap-2 sm:max-w-md sm:flex-1"
+        >
+          {filter !== "all" ? <input type="hidden" name="durum" value={filter} /> : null}
+          {sort !== "updated" ? <input type="hidden" name="sirala" value={sort} /> : null}
+          <input
+            type="search"
+            name="q"
+            defaultValue={query}
+            inputMode="search"
+            autoComplete="off"
+            aria-label="Kütüphanende ara"
+            placeholder="Kütüphanende ara…"
+            className="h-10 min-w-0 flex-1 rounded-card border border-border bg-muted px-3 text-base placeholder:text-muted-foreground"
+          />
+          <button
+            type="submit"
+            className="press inline-flex h-10 shrink-0 items-center gap-1.5 rounded-card bg-primary px-3.5 text-sm font-semibold text-primary-foreground"
+          >
+            <Search className="size-4" aria-hidden="true" />
+            Ara
+          </button>
+        </form>
+
+        <div className="no-scrollbar flex gap-1.5 overflow-x-auto" aria-label="Sıralama">
+          {LIBRARY_SORTS.map((option) => {
+            const active = option === sort;
+            return (
+              <Link
+                key={option}
+                href={libraryHref({ filter, query, sort: option })}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "press flex h-9 shrink-0 items-center rounded-lg px-3 text-xs font-semibold",
+                  active ? "bg-accent-soft text-primary" : "border border-border text-muted-foreground hover:border-input hover:text-foreground",
+                )}
+              >
+                {LIBRARY_SORT_LABELS[option]}
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+
       {!failed ? (
         <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-muted-foreground">
           <span className="text-lg font-semibold tabular-nums text-foreground">{items.length}</span>
-          <span>{TAB_LABELS[filter]} anime</span>
+          <span>
+            {query ? `sonuç: “${query}”` : `${TAB_LABELS[filter]} anime`}
+          </span>
           {watching > 0 ? <span className="text-xs">· {watching} tanesi izleniyor</span> : null}
+          {query ? (
+            <Link
+              href={libraryHref({ filter, query: "", sort })}
+              className="press inline-flex items-center gap-1 rounded-[0.375rem] border border-input px-2 py-0.5 text-xs font-medium text-foreground hover:bg-muted"
+            >
+              Aramayı temizle
+              <X className="size-3" aria-hidden="true" />
+            </Link>
+          ) : null}
         </p>
       ) : null}
 
@@ -90,10 +186,28 @@ export default async function LibraryPage({ searchParams }: PageProps) {
         <Callout tone="danger">Listen şu an yüklenemiyor. Biraz sonra tekrar dene.</Callout>
       ) : items.length === 0 ? (
         <EmptyState
-          icon={BookOpen}
-          title={filter === "all" ? "Kütüphanen henüz boş" : `${TAB_LABELS[filter]} listende bir şey yok`}
-          description="Bir animenin sayfasından izleme durumunu seçerek listene ekleyebilirsin."
-          action={<ButtonLink href="/anime">Animelere göz at</ButtonLink>}
+          icon={query ? Search : BookOpen}
+          title={
+            query
+              ? `“${query}” kütüphanende yok`
+              : filter === "all"
+                ? "Kütüphanen henüz boş"
+                : `${TAB_LABELS[filter]} listende bir şey yok`
+          }
+          description={
+            query
+              ? "Başlığın bir bölümünü yazmayı dene ya da aramayı temizle."
+              : "Bir animenin sayfasından izleme durumunu seçerek listene ekleyebilirsin."
+          }
+          action={
+            query ? (
+              <ButtonLink href={libraryHref({ filter, query: "", sort })} variant="secondary">
+                Aramayı temizle
+              </ButtonLink>
+            ) : (
+              <ButtonLink href="/anime">Animelere göz at</ButtonLink>
+            )
+          }
         />
       ) : (
         <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
@@ -104,6 +218,15 @@ export default async function LibraryPage({ searchParams }: PageProps) {
                 <p className="mt-1.5 inline-flex items-center gap-1 rounded-[0.375rem] bg-accent-soft px-1.5 py-0.5 text-[0.7rem] font-medium tabular-nums text-primary">
                   {item.episodesWatched}
                   {item.episodes ? ` / ${item.episodes}` : ""} bölüm
+                </p>
+              ) : null}
+              {item.rating !== null ? (
+                <p
+                  className="mt-1.5 inline-flex items-center gap-0.5 text-[0.7rem] font-semibold tabular-nums text-muted-foreground"
+                  aria-label={`Puanım: ${item.rating.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} / 5`}
+                >
+                  <Star className="size-3 fill-current text-primary" aria-hidden="true" />
+                  {item.rating.toLocaleString("tr-TR", { maximumFractionDigits: 1 })}
                 </p>
               ) : null}
             </li>
