@@ -30,6 +30,8 @@ const TAB_LABELS: Record<LibraryFilter, string> = {
   saved: "Kaydettiklerim",
 };
 const TAB_ORDER: LibraryFilter[] = ["all", "watching", "completed", "planned", "on_hold", "dropped", "liked", "saved"];
+/** Tek istekte çizilen en fazla kart; sayaç bu sınıra dayanınca "+" ile gösterilir. */
+const LIST_LIMIT = 120;
 
 interface PageProps {
   searchParams: Promise<{ durum?: string; q?: string; sirala?: string }>;
@@ -84,8 +86,9 @@ export default async function LibraryPage({ searchParams }: PageProps) {
   let failed = false;
   try {
     [items, counts] = await Promise.all([
-      listLibrary(user.id, user.viewer, filter, 120, { query: query || undefined, sort }),
-      countLibrary(user.id, user.viewer),
+      listLibrary(user.id, user.viewer, filter, LIST_LIMIT, { query: query || undefined, sort }),
+      // Sayaçlar da aramaya uyar: listede 3 sonuç varken sekmede 120 yazmaz.
+      countLibrary(user.id, user.viewer, query || undefined),
     ]);
   } catch {
     failed = true;
@@ -165,7 +168,9 @@ export default async function LibraryPage({ searchParams }: PageProps) {
 
       {!failed ? (
         <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-muted-foreground">
-          <span className="text-lg font-semibold tabular-nums text-foreground">{items.length}</span>
+          <span className="text-lg font-semibold tabular-nums text-foreground">
+            {items.length >= LIST_LIMIT ? `${LIST_LIMIT}+` : items.length}
+          </span>
           <span>
             {query ? `sonuç: “${query}”` : `${TAB_LABELS[filter]} anime`}
           </span>

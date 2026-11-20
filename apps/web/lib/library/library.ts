@@ -94,6 +94,42 @@ function likePattern(value: string): string {
   return `%${value.replace(/[\\%_]/g, (character) => `\\${character}`)}%`;
 }
 
+/**
+ * Türkçe/aksanlı harflerin arama karşılığı. Sıra sıra eşlenir: `translate` karakter bazında
+ * çalıştığı için iki dizi aynı uzunlukta ve aynı sırada olmalı.
+ */
+const FOLD_FROM = "ÇĞİÖŞÜçğıöşüâîûÂÎÛ";
+const FOLD_TO = "CGIOSUcgiosuaiuAIU";
+
+/** Sorgudaki harfleri arama biçimine çevirir: "Şingeki" → "Singeki" (ILIKE harf durumunu eşitler). */
+function foldSearchText(value: string): string {
+  return [...value]
+    .map((character) => {
+      const index = FOLD_FROM.indexOf(character);
+      return index === -1 ? character : FOLD_TO[index]!;
+    })
+    .join("");
+}
+
+/**
+ * Başlığı arama biçimine çeviren SQL ifadesi. `lower()` yerine doğrudan `translate` kullanılır:
+ * Türkçe `İ` harfinin küçültülmesi yerel ayara göre birleşik nokta üretip eşleşmeyi bozuyordu;
+ * ASCII büyük/küçük harf farkını zaten `ilike` kapatıyor.
+ */
+function foldedTitle(column: Parameters<typeof ilike>[0]) {
+  return sql`translate(${column}, ${FOLD_FROM}, ${FOLD_TO})`;
+}
+
+/** Başlık araması koşulu (Türkçe karakterden ve büyük/küçük harften bağımsız). */
+function titleSearchCondition(query: string) {
+  const pattern = likePattern(foldSearchText(query));
+  return or(
+    ilike(foldedTitle(schema.anime.displayTitle), pattern),
+    ilike(foldedTitle(schema.anime.titleRomaji), pattern),
+    ilike(foldedTitle(schema.anime.titleEnglish), pattern),
+  );
+}
+
 export interface LibraryListItem extends AnimeCardData {
   status: LibraryStatus | null;
   episodesWatched: number;
@@ -124,12 +160,7 @@ export async function listLibrary(
 
   const query = options.query?.trim();
   if (query) {
-    const pattern = likePattern(query);
-    const titleMatch = or(
-      ilike(schema.anime.displayTitle, pattern),
-      ilike(schema.anime.titleRomaji, pattern),
-      ilike(schema.anime.titleEnglish, pattern),
-    );
+    const titleMatch = titleSearchCondition(query);
     if (titleMatch) conditions.push(titleMatch);
   }
 
@@ -192,13 +223,22 @@ export async function listLibraryAnimeIds(userId: string): Promise<number[]> {
 
 export type LibraryCounts = Record<LibraryFilter, number>;
 
-/** Sekme sayaçları. Tek sorguda toplanır; her sekme için ayrı sayım yapılmaz. */
+/**
+ * Sekme sayaçları. Tek sorguda toplanır; her sekme için ayrı sayım yapılmaz.
+ * `query` verilirse sayaçlar aramaya da uyar; aksi hâlde liste 3 sonuç gösterirken sekme 120 derdi.
+ */
 export async function countLibrary(
   userId: string,
   viewer: ContentViewer | null,
+  query?: string,
 ): Promise<LibraryCounts> {
   const conditions = [eq(schema.libraryEntry.userId, userId)];
   if (!contentFilterFor(viewer).includeAdult) conditions.push(eq(schema.anime.isAdult, false));
+  const trimmed = query?.trim();
+  if (trimmed) {
+    const titleMatch = titleSearchCondition(trimmed);
+    if (titleMatch) conditions.push(titleMatch);
+  }
 
   const [row] = await db
     .select({
