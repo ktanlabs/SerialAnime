@@ -42,6 +42,11 @@ export function foldSearchText(value: string): string {
 }
 
 /** `%`, `_` ve `\` kullanıcı girdisinde joker olarak çalışmasın. */
+export function escapeLikeText(value: string): string {
+  return value.replace(/[\\%_]/g, (character) => `\\${character}`);
+}
+
+/** `ilike` için "içerir" deseni. */
 export function likePattern(value: string): string {
-  return `%${value.replace(/[\\%_]/g, (character) => `\\${character}`)}%`;
+  return `%${escapeLikeText(value)}%`;
 }

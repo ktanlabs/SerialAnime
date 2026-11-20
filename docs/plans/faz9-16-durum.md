@@ -19,6 +19,7 @@ Durum: ✅ tamamlandı · 🟡 kısmi · ⬜ yapılacak
 
 1. **Faz 13 (kalan):** `AnimePlayer.tsx` → `usePlayerEngine` + `PlayerControls` + `PlayerMenus` + `PlayerSurface`; WebGPU varsa compute yolu. Dosya 1.875 satır ve efektler/ref'ler sıkı bağlı; bölme tarayıcıda oynatma doğrulanmadan yapılmamalı. Ölçüm (kare süresi, düşen kare) alınmadan hız iddiası yazılmaz.
 2. **Kütüphane:** `/listelerim` başlıkta arama (`?q=`, Türkçe karakterden bağımsız: `translate` ile `ş→s`, `ı→i`, `â→a`), dört sıralama (`?sirala=updated|title|rating|score`) ve sekme sayaçları sunar; `/takvim?benim=1` yalnızca kütüphanedeki animelerin yayınlarını gösterir.
+   **Başlık araması tek kural** (`lib/search/title-match.ts`): kütüphane ve genel arama (üst arama kutusu, `/api/search`, mobil `/api/app/search`) aynı katlanmış eşlemeyi kullanır; sıralamada “arananla başlayan” öne alınırken de aynı katlama uygulanır. Türkçe klavyesi olmayan kullanıcı “singeki” yazınca “Şingeki”yi bulur.
 3. **WebGPU ve ölçüm:** SerialUpscale için kare süresi ölçümü ve WebGPU compute yolu.
 
 ## Bağımlılık denetimi

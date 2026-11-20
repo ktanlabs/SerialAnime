@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, db, desc, eq, ilike, or, schema, sql } from "@serialanime/db";
+import { and, asc, db, desc, eq, schema, sql } from "@serialanime/db";
 import {
   EMPTY_LIBRARY_ENTRY,
   contentFilterFor,
@@ -13,8 +13,7 @@ import {
   type LibraryStatus,
 } from "@serialanime/shared";
 import type { AnimeCardData } from "@/lib/catalog/catalog";
-import { FOLD_FROM, FOLD_TO, foldSearchText, likePattern } from "@/lib/library/search-fold";
-
+import { animeTitleSearchCondition } from "@/lib/search/title-match";
 type LibraryRow = typeof schema.libraryEntry.$inferSelect;
 
 export function libraryRowToDto(row: LibraryRow | undefined | null): LibraryEntryDto {
@@ -90,25 +89,6 @@ export function isLibrarySort(value: unknown): value is LibrarySort {
   return typeof value === "string" && (LIBRARY_SORTS as readonly string[]).includes(value);
 }
 
-/**
- * Başlığı arama biçimine çeviren SQL ifadesi. `lower()` yerine doğrudan `translate` kullanılır:
- * Türkçe `İ` harfinin küçültülmesi yerel ayara göre birleşik nokta üretip eşleşmeyi bozuyordu;
- * ASCII büyük/küçük harf farkını zaten `ilike` kapatıyor.
- */
-function foldedTitle(column: Parameters<typeof ilike>[0]) {
-  return sql`translate(${column}, ${FOLD_FROM}, ${FOLD_TO})`;
-}
-
-/** Başlık araması koşulu (Türkçe karakterden ve büyük/küçük harften bağımsız). */
-function titleSearchCondition(query: string) {
-  const pattern = likePattern(foldSearchText(query));
-  return or(
-    ilike(foldedTitle(schema.anime.displayTitle), pattern),
-    ilike(foldedTitle(schema.anime.titleRomaji), pattern),
-    ilike(foldedTitle(schema.anime.titleEnglish), pattern),
-  );
-}
-
 export interface LibraryListItem extends AnimeCardData {
   status: LibraryStatus | null;
   episodesWatched: number;
@@ -139,7 +119,7 @@ export async function listLibrary(
 
   const query = options.query?.trim();
   if (query) {
-    const titleMatch = titleSearchCondition(query);
+    const titleMatch = animeTitleSearchCondition(query);
     if (titleMatch) conditions.push(titleMatch);
   }
 
@@ -215,7 +195,7 @@ export async function countLibrary(
   if (!contentFilterFor(viewer).includeAdult) conditions.push(eq(schema.anime.isAdult, false));
   const trimmed = query?.trim();
   if (trimmed) {
-    const titleMatch = titleSearchCondition(trimmed);
+    const titleMatch = animeTitleSearchCondition(trimmed);
     if (titleMatch) conditions.push(titleMatch);
   }
 

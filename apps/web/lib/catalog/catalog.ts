@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, db, desc, eq, gte, ilike, lte, ne, or, schema, sql } from "@serialanime/db";
+import { and, asc, db, desc, eq, gte, lte, ne, or, schema, sql } from "@serialanime/db";
 import {
   BROWSE_PAGE_SIZE,
   canViewItem,
@@ -10,6 +10,8 @@ import {
   type BrowseFilters,
   type ContentViewer,
 } from "@serialanime/shared";
+
+import { animeTitleSearchCondition, foldedTitlePrefixRank } from "@/lib/search/title-match";
 
 /**
  * Katalog veri erişimi. 18+ filtresi (Modül 18) burada, HER sorguda tek noktadan uygulanır:
@@ -285,11 +287,6 @@ export async function findAnimeByAnilistId(anilistId: number) {
 
 export type AnimeDetail = NonNullable<Awaited<ReturnType<typeof findAnimeByAnilistId>>>;
 
-/** ILIKE joker karakterlerini kaçışlar (kullanıcı `%` ya da `_` yazsa da düz metin aranır). */
-function escapeLike(input: string): string {
-  return input.replace(/[\\%_]/g, "\\$&");
-}
-
 export function normalizeSearchQuery(input: string): string {
   return input.normalize("NFKC").replace(/\s+/g, " ").trim().slice(0, 60);
 }
@@ -302,26 +299,14 @@ export async function searchAnime(
   const query = normalizeSearchQuery(rawQuery);
   if (query.length < 2) return [];
 
-  const contains = `%${escapeLike(query)}%`;
-  const prefix = `${escapeLike(query.toLowerCase())}%`;
-
   return db
     .select(cardColumns)
     .from(schema.anime)
-    .where(
-      and(
-        visibilityCondition(viewer),
-        or(
-          ilike(schema.anime.displayTitle, contains),
-          ilike(schema.anime.titleRomaji, contains),
-          ilike(schema.anime.titleEnglish, contains),
-          ilike(schema.anime.titleNative, contains),
-        ),
-      ),
-    )
+    .where(and(visibilityCondition(viewer), animeTitleSearchCondition(query)))
     .orderBy(
-      // Başlığı aranan metinle BAŞLAYANLAR önce, sonra popülerlik.
-      sql`case when lower(${schema.anime.displayTitle}) like ${prefix} then 0 else 1 end`,
+      // Başlığı aranan metinle BAŞLAYANLAR önce, sonra popülerlik. İki taraf da katlanmış:
+      // "singeki" yazan "Şingeki"yi de öne alır.
+      foldedTitlePrefixRank(query),
       desc(sql`coalesce(${schema.anime.popularity}, 0)`),
     )
     .limit(limit);
