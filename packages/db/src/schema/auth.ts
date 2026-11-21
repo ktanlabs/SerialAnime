@@ -60,6 +60,15 @@ export const user = pgTable("user", {
   // Modül 15 — aylık Wrapped'ı profilinde herkese açık gösterme tercihi.
   wrappedPublic: boolean("wrapped_public").notNull().default(false),
 
+  /**
+   * Kayıt sonrası onboarding'de seçilen türler (AniList tür adları). Öneri motorunun soğuk
+   * başlangıcını besler: kütüphanesi boş kullanıcıya yalnızca trend listesi yerine zevkine
+   * yakın başlıklar gösterilir.
+   */
+  preferredGenres: jsonb("preferred_genres").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+  /** Tercih adımı tamamlandı ya da atlandı; dolu ise kullanıcı bir daha onboarding'e alınmaz. */
+  genrePreferencesAt: timestamp("genre_preferences_at", { withTimezone: true }),
+
   // Modül 7 — bildirim tercihleri (kategori bazlı). Kapalı kategori listede ve okunmamış sayısında görünmez.
   notifyFollows: boolean("notify_follows").notNull().default(true),
   notifyLikes: boolean("notify_likes").notNull().default(true),

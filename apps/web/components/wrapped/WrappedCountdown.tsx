@@ -23,7 +23,10 @@ function parts(ms: number) {
 /** Ayın son haftası gelmeden gösterilen geri sayım (saniye saniye güncellenir). */
 export function WrappedCountdown({ periodKey, opensAt, onReached }: WrappedCountdownProps) {
   const target = new Date(opensAt).getTime();
-  const [remaining, setRemaining] = useState(() => target - Date.now());
+  // Sunucu ile istemci farklı anlarda render ettiği için süre ilk boyamada HESAPLANMAZ:
+  // `Date.now()` ile başlangıç değeri vermek hydration sırasında metin uyuşmazlığına yol açıyordu
+  // (ölçüldü: sunucu 38, istemci 37 saniye). Değer yalnızca istemcide, effect içinde doldurulur.
+  const [remaining, setRemaining] = useState<number | null>(null);
 
   useEffect(() => {
     const tick = () => {
@@ -36,8 +39,13 @@ export function WrappedCountdown({ periodKey, opensAt, onReached }: WrappedCount
     return () => window.clearInterval(timer);
   }, [target, onReached]);
 
-  const { days, hours, minutes, seconds } = parts(remaining);
-  const openDate = new Date(opensAt).toLocaleDateString("tr-TR", { day: "numeric", month: "long" });
+  const { days, hours, minutes, seconds } = parts(remaining ?? 0);
+  // Tarih biçimi de sunucu/istemci saat dilimine göre kaymasın diye sabit saat diliminde üretilir.
+  const openDate = new Date(opensAt).toLocaleDateString("tr-TR", {
+    day: "numeric",
+    month: "long",
+    timeZone: "Europe/Istanbul",
+  });
 
   const cells = [
     { value: days, label: "gün" },
@@ -60,7 +68,7 @@ export function WrappedCountdown({ periodKey, opensAt, onReached }: WrappedCount
             className="rounded-xl border border-border bg-muted/60 px-2 py-3 text-center"
           >
             <dd className="text-2xl font-bold tabular-nums leading-none sm:text-3xl">
-              {String(cell.value).padStart(2, "0")}
+              {remaining === null ? "--" : String(cell.value).padStart(2, "0")}
             </dd>
             <dt className="mt-1 text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">{cell.label}</dt>
           </div>

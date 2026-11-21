@@ -18,6 +18,7 @@ import { AccountBlockedScreen } from "@/components/system/AccountBlockedScreen";
 import { AccountFrozenScreen } from "@/components/system/AccountFrozenScreen";
 import { EmailVerificationGate } from "@/components/system/EmailVerificationGate";
 import { OnboardingGate } from "@/components/auth/OnboardingGate";
+import { GenreOnboardingGate } from "@/components/auth/GenreOnboardingGate";
 import { OnboardingTour } from "@/components/onboarding/OnboardingTour";
 import { QuestCelebration } from "@/components/gamification/QuestCelebration";
 import { StreakWelcome } from "@/components/home/StreakWelcome";
@@ -314,6 +315,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {sessionUserId ? <PlayerPrefsSync /> : null}
       <OnboardingTour />
       <OnboardingGate />
+      <GenreOnboardingGate />
       <UpdatePrompt />
       {visibleAccount && !visibleAccount.emailVerified ? (
         <EmailVerificationGate email={session?.user?.email ?? null} />

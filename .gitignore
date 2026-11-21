@@ -29,3 +29,8 @@ apps/mobile/ios/
 
 # yerel kurulum günlükleri
 .toolchain-*.log
+
+# Playwright (uçtan uca testler)
+apps/web/e2e/.auth/
+apps/web/test-results/
+apps/web/playwright-report/

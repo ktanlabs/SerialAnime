@@ -85,3 +85,11 @@ her turda çözmek hem saatlik kota hem de imza ömrü nedeniyle mümkün değil
   hemen "Türkçe altyazılı kaynak bulunamadı" gösterir.
 - Workflow herhangi bir adımda düşerse `--notify-failure` adımı aynı işareti bırakır; oynatıcı
   dakikalarca beklemez.
+
+## Otomatik test
+
+`apps/web/e2e/oynatici.spec.ts`, gerçek sağlayıcı kaynağı olmadan (köprü anahtarı gerekmeden) oynatıcıyı
+uçtan uca sınar: `apps/web/scripts/e2e-player-source.mts` geçici bir `player_stream_cache` satırına
+herkese açık bir MP4 yazar, test oynatma/ilerleme/devam akışını doğrular ve satırı siler. Bu, köprü
+akışının (workflow + Migurdex) yerine geçmez; onu yalnızca `PLAYER_GITHUB_TOKEN` ve GitHub Actions
+sırrı tanımlıyken gerçek bir bölümle elle doğrulamak gerekir.

@@ -3,6 +3,7 @@ import "server-only";
 import { and, db, desc, eq, notInArray, schema, sql } from "@serialanime/db";
 import { contentFilterFor, type ContentViewer } from "@serialanime/shared";
 import { listTrending, type AnimeCardData } from "@/lib/catalog/catalog";
+import { preferredGenresFor } from "@/lib/profile/preferences";
 
 /**
  * Kişiselleştirilmiş anime önerileri.
@@ -15,7 +16,9 @@ import { listTrending, type AnimeCardData } from "@/lib/catalog/catalog";
  *     izlediğin anime tekrar önerilmez.
  *  3. Her aday puanlanır: tür uyumu + topluluk puanı + popülerlik. Tür uyumu baskın olduğu için
  *     sıralama gerçekten zevke göre olur.
- *  4. Kütüphane boşsa (yeni kullanıcı) trend listesine düşülür: soğuk başlangıç boş ekran göstermez.
+ *  4. Kütüphane boşsa onboarding'de seçilen türler tohum olarak kullanılır (talimat §11): yeni
+ *     kullanıcı da zevkine yakın başlıklar görür. Tercih de yoksa trend listesine düşülür —
+ *     soğuk başlangıç hiçbir zaman boş ekran göstermez.
  *
  * 18+ ve Safe Mode filtreleri `contentFilterFor` üzerinden uygulanır: öneri, göremeyeceğin bir
  * başlığı asla döndürmez.
@@ -87,9 +90,18 @@ export async function recommendForUser(
   }
 
   const { weights, seen } = await libraryWeights(userId);
+  // Onboarding tercihleri kütüphaneden bağımsız çalışır: kütüphane boşken tek sinyal bunlar.
+  const preferred = await preferredGenresFor(userId).catch(() => []);
+
   if (weights.size === 0) {
-    const trending = await listTrending(viewer, limit).catch(() => []);
-    return trending.map((anime) => ({ anime, reason: "Bu hafta öne çıkanlar" }));
+    if (preferred.length === 0) {
+      const trending = await listTrending(viewer, limit).catch(() => []);
+      return trending.map((anime) => ({ anime, reason: "Bu hafta öne çıkanlar" }));
+    }
+    for (const genre of preferred) weights.set(genre, 1.6);
+  } else {
+    // Kütüphane sinyali baskın kalır; tercihler yalnızca hafif bir yön verir.
+    for (const genre of preferred) weights.set(genre, (weights.get(genre) ?? 0) + 0.6);
   }
 
   const topGenres = [...weights.entries()]

@@ -11,6 +11,7 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "test:e2e": "pnpm --filter @serialanime/web test:e2e",
     "check:imports": "node scripts/check-imports.mjs",
     "format": "prettier --write .",
     "db:generate": "pnpm --filter @serialanime/db db:generate",

@@ -31,6 +31,7 @@ import { StartChecklist, type StartStep } from "@/components/onboarding/StartChe
 import { styleFromEquipped } from "@/lib/profile/styles";
 import { EMPTY_SHOWCASE, getProfileShowcase } from "@/lib/profile/showcase";
 import { getWatchStats } from "@/lib/profile/stats";
+import { getGenrePreferences } from "@/lib/profile/preferences";
 import { WatchStatsCard } from "@/components/profile/WatchStatsCard";
 
 export const metadata: Metadata = { title: "Profil" };
@@ -118,6 +119,9 @@ export default async function ProfilePage() {
     : [{}, [], [], { credits: 0, totalXp: 0 }, null, EMPTY_SHOWCASE, null];
 
   const bio = profileRows[0]?.bio ?? null;
+  const genrePreferences = user
+    ? await getGenrePreferences(user.id).catch(() => ({ genres: [], completedAt: null }))
+    : { genres: [], completedAt: null };
   const startSteps: StartStep[] = [
     {
       title: "Bir avatar seç",
@@ -142,6 +146,12 @@ export default async function ProfilePage() {
       description: "Bir bölüm izle ya da gönderi paylaş; XP ve Sakura kazan.",
       href: "/gorevler",
       done: balance.totalXp > 0,
+    },
+    {
+      title: "Zevkini seç",
+      description: "Sevdiğin türleri seç; ana sayfandaki öneriler sana göre sıralansın.",
+      href: "/hosgeldin?duzenle=1",
+      done: genrePreferences.genres.length > 0,
     },
   ];
   const profileStyle = styleFromEquipped(equipped);

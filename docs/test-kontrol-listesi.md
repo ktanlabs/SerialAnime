@@ -56,3 +56,13 @@ Her madde bir senaryodur; mobilde (dar ekran) ve masaüstünde dene. Hata bulurs
 - [ ] PWA: ana ekrana ekle; çevrimdışı açılış sayfası.
 - [ ] `/sitemap.xml` ve `/robots.txt`; preview dağıtımları `noindex`.
 - [ ] Yük testi (isteğe bağlı): `k6 run -e SITE_URL=https://<site> tests/load/k6-smoke.js`.
+
+## Uçtan uca (E2E) otomatik testler
+- [ ] Kökten `pnpm test:e2e`: kendi Next.js sunucusunu 3100 portunda başlatır ve 23 testi masaüstü + Pixel 5 boyutlarında koşar.
+  - Aynı dizinde çalışan bir `next dev` varsa önce kapatılmalı: Next 16 ikinci bir dev sunucusuna izin vermez.
+  - İlk kurulum: `pnpm exec playwright install chromium`; tarayıcı sistem kütüphaneleri için `playwright install-deps chromium` (root gerekir).
+- [ ] Kapsam: misafir profilde giriş çağrısı, hatalı/doğru giriş, 320 px taşma, oturumlu sayfalar (`/profil`, `/bildirimler`, `/mesajlar`, `/listelerim`, `/ayarlar`), oturum API'si ve toplulukta gönderi oluştur → sayfa yenilemesinden sonra kalıcılık → beğeni → silme.
+- [ ] Test kullanıcısı `apps/web/scripts/e2e-seed.mts` ile yazılır (varsayılan: `e2e@serialanime.test`); `NODE_ENV=production` iken betik çalışmayı reddeder. Adres/şifre `E2E_USER_EMAIL`, `E2E_USERNAME`, `E2E_USER_PASSWORD` ile değiştirilir.
+- [ ] Kayıt akışı e-posta doğrulaması istediği için test kullanıcısı doğrudan veritabanına yazılır; Resend anahtarı gerekmez.
+- [ ] Oynatıcı (`e2e/oynatici.spec.ts`): geçici bir `player_stream_cache` kaydıyla gerçek MP4 oynatılır, imzalı medya proxy'sinden geçtiği doğrulanır, ilerleme veritabanına yazılır ve bölüm yeniden açıldığında kaldığı yerden devam eder. Test kaynağı ve ilerleme kaydı test sonunda silinir (`scripts/e2e-player-source.mts`).
+- [ ] Onboarding (`e2e/onboarding.spec.ts`): tür tercihi olmayan kullanıcı ana sayfadan `/hosgeldin`e yönlenir; seçimler kaydedilir, özet gösterilir ve `GET /api/onboarding/turler` kalıcı olduğunu doğrular. Test kullanıcısının durumu test öncesi sıfırlanır, sonrasında geri yüklenir.

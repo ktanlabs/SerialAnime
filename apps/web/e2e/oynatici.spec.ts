@@ -1,0 +1,61 @@
+import { execFileSync } from "node:child_process";
+import { expect, test } from "@playwright/test";
+import { katmanlariKapat } from "./yardimci";
+
+/**
+ * Oynatıcı uçtan uca (talimat §7 ve §20).
+ *
+ * Köprü anahtarı (PLAYER_GITHUB_TOKEN) olmadan gerçek sağlayıcı kaynağı çözülemiyor; bu yüzden test
+ * `player_stream_cache` tablosuna geçici bir MP4 yazıp oynatıcının kendi akışını (imzalı medya
+ * proxy'si dâhil) sınar. Test sonunda kaynak ve test ilerlemesi silinir.
+ */
+const BOLUM_YOLU = "/anime/one-piece-21/bolum/1";
+
+function betik(komut: string): string {
+  return execFileSync(
+    "node",
+    ["--env-file-if-exists=../../.env", "--import", "tsx", "scripts/e2e-player-source.mts", komut],
+    { cwd: process.cwd(), encoding: "utf8" },
+  );
+}
+
+test.describe("oynatıcı", () => {
+  test.beforeAll(() => {
+    betik("ac");
+  });
+
+  test.afterAll(() => {
+    betik("kapat");
+  });
+
+  test("videoyu oynatır, ilerlemeyi kaydeder ve kaldığı yerden devam eder", async ({ page }) => {
+    await page.goto(BOLUM_YOLU);
+    await katmanlariKapat(page);
+
+    const video = page.locator("video");
+    await expect(video).toBeVisible({ timeout: 30_000 });
+    // Medya imzalı proxy'den geçti ve süre okunabildi.
+    await page.waitForFunction(() => (document.querySelector("video")?.duration ?? 0) > 1, null, {
+      timeout: 45_000,
+    });
+
+    await page.getByRole("button", { name: "Oynat" }).first().click();
+    await page.waitForFunction(() => (document.querySelector("video")?.currentTime ?? 0) > 6, null, {
+      timeout: 45_000,
+    });
+
+    // Sayfadan ayrılmak ilerlemeyi zorla kaydeder (persist(true)).
+    await page.goto("/topluluk", { waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(1_500);
+
+    const kayit = JSON.parse(betik("durum")) as { positionSec: number | null };
+    expect(kayit.positionSec, "izleme ilerlemesi veritabanına yazılmalı").toBeGreaterThan(4);
+
+    // Aynı bölüm yeniden açıldığında kaldığı yerden devam eder.
+    await page.goto(BOLUM_YOLU);
+    await katmanlariKapat(page);
+    await page.waitForFunction(() => (document.querySelector("video")?.currentTime ?? 0) >= 4, null, {
+      timeout: 45_000,
+    });
+  });
+});

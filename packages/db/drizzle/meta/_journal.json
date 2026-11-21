@@ -134,6 +134,13 @@
       "when": 1795084699540,
       "tag": "0018_silky_ulik",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1795252748879,
+      "tag": "0019_slippery_goliath",
+      "breakpoints": true
     }
   ]
 }
