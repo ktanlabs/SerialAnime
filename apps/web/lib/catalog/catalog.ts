@@ -1,6 +1,22 @@
 import "server-only";
 
-import { and, animeTitleSearchCondition, asc, db, desc, eq, foldedTitlePrefixRank, gte, lte, ne, or, schema, sql } from "@serialanime/db";
+import {
+  and,
+  animeTitleSearchCondition,
+  animeTitleSimilarityCondition,
+  animeTitleSimilarityScore,
+  asc,
+  db,
+  desc,
+  eq,
+  foldedTitlePrefixRank,
+  gte,
+  lte,
+  ne,
+  or,
+  schema,
+  sql,
+} from "@serialanime/db";
 import {
   BROWSE_PAGE_SIZE,
   normalizeSearchQuery,
@@ -296,7 +312,7 @@ export async function searchAnime(
   const query = normalizeSearchQuery(rawQuery);
   if (query.length < 2) return [];
 
-  return db
+  const exact = await db
     .select(cardColumns)
     .from(schema.anime)
     .where(and(visibilityCondition(viewer), animeTitleSearchCondition(query)))
@@ -307,6 +323,24 @@ export async function searchAnime(
       desc(sql`coalesce(${schema.anime.popularity}, 0)`),
     )
     .limit(limit);
+
+  if (exact.length > 0) return exact;
+
+  /*
+   * Hiç sonuç yoksa yazım hatası olabilir: trigram benzerliğiyle en yakın başlıklar döner
+   * ("shingeky" → "Shingeki no Kyojin"). Yalnızca boş sonuçta devreye girer; doğru yazılmış
+   * sorguların listesini benzer başlıklarla kirletmez. pg_trgm yoksa sessizce boş döner.
+   */
+  return db
+    .select(cardColumns)
+    .from(schema.anime)
+    .where(and(visibilityCondition(viewer), animeTitleSimilarityCondition(query)))
+    .orderBy(
+      desc(animeTitleSimilarityScore(query)),
+      desc(sql`coalesce(${schema.anime.popularity}, 0)`),
+    )
+    .limit(limit)
+    .catch(() => []);
 }
 
 /** Site haritası: yalnızca 18+ olmayan kayıtlar. */

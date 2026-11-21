@@ -32,6 +32,42 @@ export function animeTitleSearchCondition(query: string) {
   );
 }
 
+/**
+ * Yazım hatası toleransı eşiği (`word_similarity`, 0–1).
+ *
+ * `similarity` yalnızca tüm metni karşılaştırdığı için uzun başlıklarda yazım hatasını kaçırıyordu:
+ * "shingeky" ↔ "Shingeki no Kyojin" yalnızca 0,33 veriyordu. Ölçülen `word_similarity` değerleri:
+ * shingeky 0,78 · kaguy 0,83 · "attak on titan" 0,72 · alakasız (naruto/sasuke) 0. Eşik 0,6:
+ * gerçek yazım hatalarını yakalar, alakasız başlıkları getirmez.
+ */
+export const TITLE_SIMILARITY_THRESHOLD = 0.6;
+
+function foldedWordSimilarity(column: TextColumn, foldedQuery: string) {
+  return sql<number>`word_similarity(${foldedQuery}, lower(${foldedColumn(column)}))`;
+}
+
+/**
+ * Dört başlık alanı arasındaki en yüksek kelime-benzerliği (0–1).
+ * Sorgu katlanır ve küçük harfe çevrilir; böylece "Şingeky" ile "shingeky" aynı sonucu verir.
+ */
+export function animeTitleSimilarityScore(query: string) {
+  const folded = foldSearchText(query).toLowerCase();
+  return sql<number>`greatest(
+    ${foldedWordSimilarity(anime.displayTitle, folded)},
+    ${foldedWordSimilarity(anime.titleRomaji, folded)},
+    ${foldedWordSimilarity(anime.titleEnglish, folded)},
+    ${foldedWordSimilarity(anime.titleNative, folded)}
+  )`;
+}
+
+/**
+ * Yazım hatası toleranslı eşleşme koşulu. Yalnızca BİREBİR arama boş döndüğünde kullanılır:
+ * doğru yazılmış sorguların sonuçlarını benzer başlıklarla kirletmemek için.
+ */
+export function animeTitleSimilarityCondition(query: string) {
+  return sql`${animeTitleSimilarityScore(query)} > ${TITLE_SIMILARITY_THRESHOLD}`;
+}
+
 /** Aramayla başlayanları öne alan sıralama ifadesi (jokerler kaçırılmış, katlanmış önek). */
 export function foldedTitlePrefixRank(query: string) {
   const prefix = `${escapeLikeText(foldSearchText(query))}%`;
