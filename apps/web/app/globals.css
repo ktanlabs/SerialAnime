@@ -274,19 +274,15 @@
     outline-offset: 2px;
   }
 
-  /* Form alanları: mobilde 16 px, tek çizgi, net odak. */
+  /*
+   * Form alanları her genişlikte 16 px: iOS Safari 16 px'in altındaki alanlara
+   * odaklanınca sayfayı zoom'lar. Önceki "640 px üstünde 15 px" kuralı tablette
+   * (768 px) aynı zoom'u tetikliyordu.
+   */
   input,
   textarea,
   select {
     font-size: 1rem;
-  }
-
-  @media (min-width: 640px) {
-    input,
-    textarea,
-    select {
-      font-size: 0.9375rem;
-    }
   }
 }
 

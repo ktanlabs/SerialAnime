@@ -18,7 +18,7 @@ import { AccountCard } from "@/components/profile/AccountCard";
 import { ProfileHero } from "@/components/profile/ProfileHero";
 import { ProfileShowcase } from "@/components/profile/ProfileShowcase";
 import { LevelBar } from "@/components/gamification/LevelBar";
-import { ButtonLink, EmptyState, Page, Section } from "@/components/ui/kit";
+import { ButtonLink, EmptyState, Page, PageHeader, Section } from "@/components/ui/kit";
 import { SignedOutCard } from "@/components/ui/SignedOutCard";
 import { RowListSkeleton } from "@/components/ui/skeleton";
 import { getSessionUser } from "@/lib/auth/viewer";
@@ -174,17 +174,25 @@ export default async function ProfilePage() {
           ]}
         />
       ) : (
-        <SignedOutCard
-          icon={Sparkles}
-          title="SerialAnime'ye katıl"
-          description="İzlediklerini takip et, liste oluştur ve toplulukla tartış."
-          bullets={[
-            "Kaldığın bölümden devam et, izleme geçmişin cihazlar arasında eşitlenir.",
-            "İzlediklerini listelere ayır, sezonu takip et.",
-            "Gönderi, yorum ve mesajlarla topluluğa katıl.",
-          ]}
-          next="/profil"
-        />
+        <>
+          {/* Girişsiz görünümde sayfanın tek bir h1'i olmalı: kart kendi h2'sini çizer. */}
+          <PageHeader
+            eyebrow="Hesabın"
+            title="Profil"
+            description="İzlediklerini takip et, liste oluştur ve toplulukla tartış."
+          />
+          <SignedOutCard
+            icon={Sparkles}
+            title="SerialAnime'ye katıl"
+            description="Hesabınla birlikte günlüğün, listelerin ve topluluk kimliğin açılır."
+            bullets={[
+              "Kaldığın bölümden devam et, izleme geçmişin cihazlar arasında eşitlenir.",
+              "İzlediklerini listelere ayır, sezonu takip et.",
+              "Gönderi, yorum ve mesajlarla topluluğa katıl.",
+            ]}
+            next="/profil"
+          />
+        </>
       )}
 
       {user ? <ProfileShowcase showcase={showcase} isSelf /> : null}

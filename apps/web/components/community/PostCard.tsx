@@ -244,6 +244,13 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
   const display = state.repostOf ?? state;
   const isPureRepost = state.repostOf !== null;
   const focus = variant === "focus";
+  // Sunucu ve istemci aynı metni üretsin diye sabit yerel ayar + UTC.
+  const absoluteDate = new Intl.DateTimeFormat("tr-TR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(display.createdAt));
 
   async function like() {
     setError(null);
@@ -326,7 +333,14 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
           !editing && "hover:ring-foreground/20",
         )}
       >
-        <Link href={`/u/${display.author.username ?? ""}`} className="shrink-0" tabIndex={-1} aria-hidden="true">
+        {/* Avatar, hemen yanındaki ad bağlantısıyla aynı yere gider; klavye sırasını
+            ikiye katlamamak için odak dışı ama erişilebilir bir adı var. */}
+        <Link
+          href={`/u/${display.author.username ?? ""}`}
+          className="shrink-0"
+          tabIndex={-1}
+          aria-label={`${display.author.name} profili`}
+        >
           <Avatar name={display.author.name || display.author.username || "?"} src={display.author.image} size={focus ? "lg" : "md"} />
         </Link>
 
@@ -386,9 +400,17 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
                 <span className="min-w-0 truncate text-muted-foreground">@{display.author.username ?? "kullanici"}</span>
                 <span className="shrink-0 text-muted-foreground" aria-hidden="true">
                   ·
-                </span>                  <Link href={`/topluluk/gonderi/${display.id}`} className="shrink-0 text-muted-foreground hover:underline">
-                    {isClient ? relativeTimeTr(display.createdAt) : ""}
-                  </Link>
+                </span>
+                {/* Zaman damgası istemcide göreli yazılır (sunucu/istemci saati farkı
+                    metni kaydırmasın). Bu yüzden bağlantı sunucu HTML'inde boş kalıyordu:
+                    erişilebilir adı her zaman sabit, UTC'ye göre biçimlenen tarihten gelir. */}
+                <Link
+                  href={`/topluluk/gonderi/${display.id}`}
+                  aria-label={`Gönderiyi aç — ${absoluteDate}`}
+                  className="shrink-0 text-muted-foreground hover:underline"
+                >
+                  <time dateTime={display.createdAt}>{isClient ? relativeTimeTr(display.createdAt) : ""}</time>
+                </Link>
                 {display.editedAt ? <span className="shrink-0 text-muted-foreground">· düzenlendi</span> : null}
               </div>
 
