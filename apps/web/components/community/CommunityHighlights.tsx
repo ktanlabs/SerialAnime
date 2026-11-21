@@ -4,23 +4,28 @@ import { relativeTimeTr } from "@serialanime/shared";
 import { Avatar, SectionHeader } from "@/components/ui/kit";
 import type { PostDto } from "@/lib/community/posts";
 
-/** Ana sayfa: topluluğun son gönderileri (tam kart yerine kısa özet). */
-export function CommunityHighlights({ posts }: { posts: PostDto[] }) {
+/**
+ * Ana sayfa: topluluğun son gönderileri (tam kart yerine kısa özet).
+ * `header=false`: bölüm başlığı ve "akışa git" bağlantısı dış blokta durur.
+ */
+export function CommunityHighlights({ posts, header = true }: { posts: PostDto[]; header?: boolean }) {
   return (
     <section aria-label="Topluluk" className="flex flex-col gap-3">
-      <SectionHeader
-        eyebrow="Topluluk"
-        title="Topluluktan"
-        action={
-          <Link
-            href="/topluluk"
-            className="press -mr-1 inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
-          >
-            Akışa git
-            <ArrowRight className="size-3.5" aria-hidden="true" />
-          </Link>
-        }
-      />
+      {header ? (
+        <SectionHeader
+          eyebrow="Topluluk"
+          title="Topluluktan"
+          action={
+            <Link
+              href="/topluluk"
+              className="press -mr-1 inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              Akışa git
+              <ArrowRight className="size-3.5" aria-hidden="true" />
+            </Link>
+          }
+        />
+      ) : null}
 
       {posts.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border bg-card/60 p-4 text-sm text-muted-foreground">

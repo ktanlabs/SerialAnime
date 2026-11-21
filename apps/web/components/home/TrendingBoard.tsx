@@ -11,11 +11,12 @@ import type { AnimeCardData } from "@/lib/catalog/catalog";
  * Trend panosu: ilk beş büyük sıralı satır, kalanlar kompakt poster ızgarası.
  * Numaralar gerçek bir sıralamayı anlatır; renk yalnızca ilk üçü işaretler.
  */
-export function TrendingBoard({ items }: { items: AnimeCardData[] }) {
+/** `header=false`: ana sayfada bölüm başlığı ve bağlantısı dış blokta durur. */
+export function TrendingBoard({ items, header = true }: { items: AnimeCardData[]; header?: boolean }) {
   if (items.length === 0) {
     return (
       <section aria-label="Trend olanlar">
-        <SectionHeader title="Trend" eyebrow="Bu hafta" />
+        {header ? <SectionHeader title="Trend" eyebrow="Bu hafta" /> : null}
         <p className="mt-3 rounded-xl border border-dashed border-border bg-card/60 px-5 py-8 text-center text-sm text-muted-foreground">
           Katalog hazırlanıyor. Animeler kısa süre içinde burada olacak.
         </p>
@@ -28,19 +29,21 @@ export function TrendingBoard({ items }: { items: AnimeCardData[] }) {
 
   return (
     <section aria-label="Trend olanlar" className="flex flex-col gap-4">
-      <SectionHeader
-        eyebrow="Bu hafta"
-        title="Trend panosu"
-        action={
-          <Link
-            href="/anime?sirala=score"
-            className="press -mr-1 inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
-          >
-            Tümü
-            <ChevronRight className="size-3.5" aria-hidden="true" />
-          </Link>
-        }
-      />
+      {header ? (
+        <SectionHeader
+          eyebrow="Bu hafta"
+          title="Trend panosu"
+          action={
+            <Link
+              href="/anime?sirala=score"
+              className="press -mr-1 inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              Tümü
+              <ChevronRight className="size-3.5" aria-hidden="true" />
+            </Link>
+          }
+        />
+      ) : null}
 
       <div className="grid gap-5 lg:grid-cols-[1.05fr_0.95fr] lg:gap-6">
         <ol className="divide-y divide-border border-y border-border">

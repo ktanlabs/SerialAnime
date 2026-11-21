@@ -23,6 +23,11 @@ interface AnimeRailProps {
   ranked?: boolean;
   /** Bölüm kimlik rengi (ana sayfada blokları ayırt eder). */
   tone?: "accent" | "success" | "mikan" | "sakura";
+  /**
+   * Başlık satırı çizilsin mi? Ana sayfada bölüm başlığı ve "tümünü gör" bağlantısı
+   * bloğun kendisinde durur; raf aynı başlığı ikinci kez yazmaz (`false`).
+   */
+  header?: boolean;
 }
 
 /**
@@ -40,26 +45,29 @@ export function AnimeRail({
   prioritizeFirst = false,
   ranked = false,
   tone,
+  header = true,
 }: AnimeRailProps) {
   return (
     <section aria-label={title} className="flex flex-col gap-3">
-      <SectionHeader
-        title={title}
-        eyebrow={eyebrow}
-        tone={tone}
-        action={
-          action ??
-          (href ? (
-            <Link
-              href={href}
-              className="press -mr-1 inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
-            >
-              {actionLabel}
-              <ArrowRight className="size-3.5" aria-hidden="true" />
-            </Link>
-          ) : null)
-        }
-      />
+      {header ? (
+        <SectionHeader
+          title={title}
+          eyebrow={eyebrow}
+          tone={tone}
+          action={
+            action ??
+            (href ? (
+              <Link
+                href={href}
+                className="press -mr-1 inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                {actionLabel}
+                <ArrowRight className="size-3.5" aria-hidden="true" />
+              </Link>
+            ) : null)
+          }
+        />
+      ) : null}
 
       {items.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border bg-card/60 p-4 text-sm text-muted-foreground">

@@ -1,17 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import type { LucideIcon } from "lucide-react";
 import { currentSeason, GENRE_LABELS, SEASON_LABELS } from "@serialanime/shared";
 import type { ContentViewer } from "@serialanime/shared";
-import {
-  ArrowRight,
-  BookmarkPlus,
-  CalendarDays,
-  Compass,
-  ListVideo,
-  MessagesSquare,
-  Sparkles,
-} from "lucide-react";
+import { ArrowRight, CalendarDays, Compass, ListVideo, MessagesSquare } from "lucide-react";
 import { AnimeRail } from "@/components/anime/AnimeRail";
 import { ContinueWatchingRail } from "@/components/anime/ContinueWatchingRail";
 import { LatestEpisodesRail } from "@/components/anime/LatestEpisodesRail";
@@ -64,8 +55,12 @@ const HERO_TIMEOUT_MS = 4_000;
  * Ana Sayfa — mobil önce.
  *
  * Tek kolon akış: vitrin → (girişliyse) kaldığın yer → sezon → trend → yeni →
- * topluluk → türler. Bölümler numaralı ve çizgiyle ayrılmış; her raf ekranın
- * kenarına kadar kayıyor, masaüstünde içerik geniş kolona yayılıyor.
+ * topluluk → türler. Bölümler ince bir renk kuralı ve sıra numarasıyla ayrılır;
+ * her raf ekranın kenarına kadar kayıyor, masaüstünde geniş kolona yayılıyor.
+ *
+ * Tasarım kararı: sayfa "gece gösterimi programı" gibi okunur — tek bir vitrin,
+ * ardından sakin raflar. Renk yalnızca bölüm kimliği ve seçili durum için kullanılır;
+ * dokuz ayrı renkli kart dokusu yerine tek bir editoryal ritim vardır.
  */
 export default async function HomePage() {
   const viewer = await getViewer();
@@ -105,8 +100,8 @@ export default async function HomePage() {
         index="01"
         title="Senin için"
         accent="sakura"
-        neon
         hint={sessionUser ? "İzlediklerine göre seçildi" : "Topluluğun favorileri"}
+        action={<RailLink href="/anime?sirala=score" label="Tümünü gör" />}
       >
         <Suspense fallback={<RailSkeleton />}>
           <ForYouSection viewer={viewer} userId={sessionUser?.id ?? null} />
@@ -117,27 +112,47 @@ export default async function HomePage() {
         index="02"
         title="Bu sezon"
         accent="mikan"
-        neon
         hint={`${SEASON_LABELS[season.season] ?? ""} ${season.year}`}
+        action={
+          <RailLink href={`/anime?sezon=${season.season}&yil=${season.year}`} label="Tümünü gör" />
+        }
       >
         <Suspense fallback={<RailSkeleton />}>
           <SeasonSection viewer={viewer} season={season} />
         </Suspense>
       </SectionBlock>
 
-      <SectionBlock index="03" title="Trend" accent="primary" hint="Bu hafta en çok izlenenler">
+      <SectionBlock
+        index="03"
+        title="Trend"
+        accent="primary"
+        hint="Bu hafta en çok izlenenler"
+        action={<RailLink href="/anime?sirala=score" label="Tümü" />}
+      >
         <Suspense fallback={<RailSkeleton count={6} />}>
           <TrendingSection viewer={viewer} />
         </Suspense>
       </SectionBlock>
 
-      <SectionBlock index="04" title="En çok izleyenler" accent="sakura" hint="Topluluğun kütüphanesinden">
+      <SectionBlock
+        index="04"
+        title="En çok izleyenler"
+        accent="sakura"
+        hint="Topluluğun kütüphanesinden"
+        action={<RailLink href="/anime" label="Tümü" />}
+      >
         <Suspense fallback={<RailSkeleton count={6} />}>
           <MostWatchedSection viewer={viewer} />
         </Suspense>
       </SectionBlock>
 
-      <SectionBlock index="05" title="En yüksek puanlı" accent="mikan" hint="Puanı 7.0 ve üzeri">
+      <SectionBlock
+        index="05"
+        title="En yüksek puanlı"
+        accent="mikan"
+        hint="Puanı 7.0 ve üzeri"
+        action={<RailLink href="/anime?sirala=score" label="Tümü" />}
+      >
         <Suspense fallback={<RailSkeleton count={6} />}>
           <TopRatedSection viewer={viewer} />
         </Suspense>
@@ -149,13 +164,25 @@ export default async function HomePage() {
         </Suspense>
       </SectionBlock>
 
-      <SectionBlock index="07" title="Yeni eklenenler" accent="sakura" hint="Katalogdaki son kayıtlar">
+      <SectionBlock
+        index="07"
+        title="Yeni eklenenler"
+        accent="sakura"
+        hint="Katalogdaki son kayıtlar"
+        action={<RailLink href="/anime?sirala=newest" label="Tümü" />}
+      >
         <Suspense fallback={<RailSkeleton />}>
           <NewestSection viewer={viewer} />
         </Suspense>
       </SectionBlock>
 
-      <SectionBlock index="08" title="Topluluk" accent="mikan" hint="Son gönderiler">
+      <SectionBlock
+        index="08"
+        title="Topluluk"
+        accent="mikan"
+        hint="Son gönderiler"
+        action={<RailLink href="/topluluk" label="Akışa git" />}
+      >
         <Suspense fallback={<RailSkeleton count={3} />}>
           <CommunitySection viewerId={sessionUser?.id ?? null} />
         </Suspense>
@@ -175,18 +202,39 @@ const QUICK_LINKS = [
   { href: "/listelerim", label: "Listelerim", icon: ListVideo },
 ] as const;
 
-/** Dört sabit hedef: ana sayfadan çıkmadan en sık gidilen yerlere tek dokunuş. */
+/** Bölüm başlığındaki tek satırlık bağlantı: raflar kendi başlığını çizmediği için
+ * "tümünü gör" burada durur. */
+function RailLink({ href, label }: { href: string; label: string }) {
+  return (
+    <Link
+      href={href}
+      className="press -mr-1 inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[0.8rem] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:text-sm"
+    >
+      {label}
+      <ArrowRight className="size-3.5" aria-hidden="true" />
+    </Link>
+  );
+}
+
+/**
+ * Dört sabit hedef: ana sayfadan çıkmadan en sık gidilen yerlere tek dokunuş.
+ * Tek bir bölünmüş şerit — dört ayrı kart, sayfanın ilk ekranında gereksiz kutu
+ * kalabalığı yaratıyordu. Hücreler 44 px dokunma hedefini korur.
+ */
 function QuickLinks() {
   return (
-    <nav aria-label="Hızlı erişim" className="grid grid-cols-4 gap-2">
+    <nav
+      aria-label="Hızlı erişim"
+      className="grid grid-cols-4 divide-x divide-border overflow-hidden rounded-xl border border-border bg-card"
+    >
       {QUICK_LINKS.map((link) => (
         <Link
           key={link.href}
           href={link.href}
-          className="press flex flex-col items-center gap-1.5 rounded-xl bg-card py-3 ring-1 ring-foreground/10 hover:ring-foreground/20"
+          className="press flex min-h-11 flex-col items-center justify-center gap-1 px-1 py-2.5 text-[0.72rem] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:flex-row sm:gap-2 sm:text-sm"
         >
-          <link.icon className="size-[1.15rem] text-muted-foreground" aria-hidden="true" />
-          <span className="text-[0.68rem] font-medium">{link.label}</span>
+          <link.icon className="size-4 shrink-0" aria-hidden="true" />
+          <span className="truncate">{link.label}</span>
         </Link>
       ))}
     </nav>
@@ -205,100 +253,62 @@ function HeroSkeleton() {
 type SectionAccent = "primary" | "sakura" | "mikan";
 
 /**
- * Bölüm rengi: her blok kendi renk ailesiyle ayrı bir kart olarak durur.
- * Amaç bölümleri bir bakışta ayırt etmek; süs değil, hiyerarşi. Renk yalnızca başlık
- * bandı ve numara rozetinde yoğun, gövdede kart rengine döner — içerik okunabilir kalır.
+ * Bölüm rengi: yalnızca ince kural ve sıra numarası için. Renk dokusu (dolgu, neon
+ * çerçeve, renkli rozet) kaldırıldı — dokuz bölüm aynı süsü tekrarlayınca hiyerarşi
+ * değil gürültü üretiyordu. İçerik kartları kendi başına konuşur, bölüm onlara
+ * yalnızca bir başlık ve ince bir renk işareti verir.
  */
-const SECTION_ACCENTS: Record<SectionAccent, { tone: string; on: string; glow: string; ring: string; chip: string }> = {
-  primary: {
-    tone: "var(--primary)",
-    on: "var(--primary-foreground)",
-    glow: "color-mix(in oklab, var(--primary) 14%, var(--card))",
-    ring: "color-mix(in oklab, var(--primary) 34%, var(--border))",
-    chip: "color-mix(in oklab, var(--primary) 12%, var(--card))",
-  },
-  sakura: {
-    tone: "var(--sakura)",
-    on: "var(--sakura-foreground)",
-    glow: "color-mix(in oklab, var(--sakura) 13%, var(--card))",
-    ring: "color-mix(in oklab, var(--sakura) 30%, var(--border))",
-    chip: "color-mix(in oklab, var(--sakura) 12%, var(--card))",
-  },
-  mikan: {
-    tone: "var(--mikan)",
-    on: "var(--mikan-foreground)",
-    glow: "color-mix(in oklab, var(--mikan) 15%, var(--card))",
-    ring: "color-mix(in oklab, var(--mikan) 34%, var(--border))",
-    chip: "color-mix(in oklab, var(--mikan) 13%, var(--card))",
-  },
+const SECTION_TONES: Record<SectionAccent, string> = {
+  primary: "var(--primary)",
+  sakura: "var(--sakura)",
+  mikan: "var(--mikan)",
 };
 
 /**
- * Numaralı bölüm kartı.
- *
- * Önceden bölümler yalnızca ince bir çizgiyle ayrılıyordu; kaydırırken nerede yeni bir
- * bölümün başladığı kayboluyordu. Artık her bölüm kendi renkli başlık bandı, dolgulu
- * gövdesi ve yuvarlatılmış çerçevesiyle ayrı bir yüzey.
+ * Bölüm başlığı: solda renkli, tabular sıra numarası; altında ince bir kural.
+ * Numara süs değil, rafların sırasını gösteren gerçek bir işaret.
  */
 function SectionBlock({
   index,
   title,
   hint,
   accent = "primary",
-  neon = false,
+  action,
   children,
 }: {
   index: string;
   title: string;
   hint?: string;
   accent?: SectionAccent;
-  /** Öne çıkan raflar: hafif neon çerçeve ve yavaş bir ışık geçişi (yalnızca 01 ve 02). */
-  neon?: boolean;
+  /** Sağ üstteki "tümünü gör" bağlantısı; raf kendi başlığını çizmez. */
+  action?: React.ReactNode;
   children: React.ReactNode;
 }) {
-  const tone = SECTION_ACCENTS[accent];
+  const tone = SECTION_TONES[accent];
   return (
-    <section
-      aria-label={title}
-      className={cn("relative overflow-hidden rounded-2xl border", neon && "neon-section")}
-      style={
-        {
-          background: `linear-gradient(180deg, ${tone.glow} 0%, var(--card) 62%)`,
-          borderColor: tone.ring,
-          ...(neon ? { "--neon-tone": tone.tone } : null),
-        } as React.CSSProperties
-      }
-    >
-      {/* Üst kenarda bölüm renginde ince şerit: kaydırırken blok sınırı hemen görünür. */}
+    <section aria-label={title} className="relative flex min-w-0 flex-col gap-3 pt-4">
       <span
         aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-[3px]"
-        style={{ background: `linear-gradient(90deg, ${tone.tone}, transparent 85%)` }}
+        className="absolute inset-x-0 top-0 h-px"
+        style={{ backgroundImage: `linear-gradient(90deg, ${tone}, var(--border) 34%, transparent 88%)` }}
       />
 
-      {/* Neon raflarda üstten geçen yavaş ışık: hareket azaltma tercihinde durur. */}
-      {neon ? <span aria-hidden="true" className="neon-sheen" /> : null}
-
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 pb-2.5 pt-3.5 sm:px-4 sm:pb-3 sm:pt-4">
+      <header className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
         <span
-          className="inline-flex h-7 min-w-7 items-center justify-center rounded-lg px-1.5 text-[0.72rem] font-extrabold tabular-nums shadow-sm"
-          style={{ backgroundColor: tone.tone, color: tone.on }}
           aria-hidden="true"
+          className="text-[0.72rem] font-semibold tabular-nums tracking-[0.06em]"
+          style={{ color: tone }}
         >
           {index}
         </span>
-        <h2 className="min-w-0 flex-1 truncate text-[1.1rem] font-bold tracking-[-0.025em] sm:text-xl">{title}</h2>
-        {hint ? (
-          <p
-            className="hidden shrink-0 rounded-full px-2.5 py-1 text-[0.68rem] font-semibold text-muted-foreground sm:block"
-            style={{ backgroundColor: tone.chip }}
-          >
-            {hint}
-          </p>
-        ) : null}
+        <h2 className="min-w-0 text-[1.12rem] font-semibold tracking-[-0.025em] sm:text-xl">{title}</h2>
+        <div className="ml-auto flex items-center gap-3">
+          {hint ? <p className="hidden text-xs text-muted-foreground sm:block">{hint}</p> : null}
+          {action}
+        </div>
       </header>
 
-      <div className="px-3 pb-3.5 sm:px-4 sm:pb-4">{children}</div>
+      <div className="min-w-0">{children}</div>
     </section>
   );
 }
@@ -343,10 +353,9 @@ async function ForYouSection({
   return (
     <AnimeRail
       title="Öneriler"
+      header={false}
       items={items.map((item) => item.anime)}
       emptyText="Öneri hazırlanamadı; biraz sonra tekrar bak."
-      href="/anime?sirala=score"
-      actionLabel="Tümünü gör"
     />
   );
 }
@@ -364,7 +373,7 @@ async function ContinueWatchingSection({
 
 async function TrendingSection({ viewer }: { viewer: ContentViewer | null }) {
   const items = await safeList(listTrending(viewer, 14));
-  return <TrendingBoard items={items} />;
+  return <TrendingBoard items={items} header={false} />;
 }
 
 async function SeasonSection({
@@ -378,10 +387,9 @@ async function SeasonSection({
   return (
     <AnimeRail
       title="Bu sezon"
+      header={false}
       items={items}
       emptyText="Bu sezonun animeleri henüz eklenmedi."
-      href={`/anime?sezon=${season.season}&yil=${season.year}`}
-      actionLabel="Tümünü gör"
     />
   );
 }
@@ -391,10 +399,9 @@ async function MostWatchedSection({ viewer }: { viewer: ContentViewer | null }) 
   return (
     <AnimeRail
       title="En çok izleyenler"
+      header={false}
       items={items}
       emptyText="İzleme listeleri doldukça bu raf kendiliğinden oluşur."
-      href="/anime"
-      actionLabel="Tümü"
     />
   );
 }
@@ -404,10 +411,9 @@ async function TopRatedSection({ viewer }: { viewer: ContentViewer | null }) {
   return (
     <AnimeRail
       title="En yüksek puanlı"
+      header={false}
       items={items}
       emptyText="Henüz yeterli puan toplanan yapım yok."
-      href="/anime?sirala=score"
-      actionLabel="Tümü"
     />
   );
 }
@@ -422,10 +428,9 @@ async function NewestSection({ viewer }: { viewer: ContentViewer | null }) {
   return (
     <AnimeRail
       title="Son eklenenler"
+      header={false}
       items={items}
       emptyText="Kataloğa henüz yeni kayıt eklenmedi."
-      href="/anime?sirala=newest"
-      actionLabel="Tümü"
     />
   );
 }
@@ -436,38 +441,40 @@ async function CommunitySection({ viewerId }: { viewerId: string | null }) {
       posts: [],
       nextCursor: null,
     };
-  return <CommunityHighlights posts={page.posts} />;
+  return <CommunityHighlights posts={page.posts} header={false} />;
 }
 
 /* ---------------------------------------------------------------------------
    Yeni ziyaretçi: hesap açmadan da ne yapacağı belli.
    --------------------------------------------------------------------------- */
 
-const START_STEPS: { icon: LucideIcon; title: string; text: string; href: string; cta: string }[] =
-  [
-    {
-      icon: Compass,
-      title: "Keşfet",
-      text: "Türe, sezona ya da puana göre süz; ne izleyeceğini tek bakışta seç.",
-      href: "/anime",
-      cta: "Kataloğa göz at",
-    },
-    {
-      icon: BookmarkPlus,
-      title: "Listene ekle",
-      text: "İzliyorum, bitirdim ya da sonra izleyeceğim — durum tek dokunuşla kaydedilir.",
-      href: "/kayit",
-      cta: "Ücretsiz hesap aç",
-    },
-    {
-      icon: Sparkles,
-      title: "Kaldığın yerden devam et",
-      text: "Bölüm, saniye ve cihaz fark etmez: kaldığın yer ana sayfada seni bekler.",
-      href: "/giris",
-      cta: "Giriş yap",
-    },
-  ];
+const START_STEPS: { title: string; text: string; href: string; cta: string }[] = [
+  {
+    title: "Keşfet",
+    text: "Türe, sezona ya da puana göre süz; ne izleyeceğini tek bakışta seç.",
+    href: "/anime",
+    cta: "Kataloğa göz at",
+  },
+  {
+    title: "Listene ekle",
+    text: "İzliyorum, bitirdim ya da sonra izleyeceğim — durum tek dokunuşla kaydedilir.",
+    href: "/kayit",
+    cta: "Ücretsiz hesap aç",
+  },
+  {
+    title: "Kaldığın yerden devam et",
+    text: "Bölüm, saniye ve cihaz fark etmez: kaldığın yer ana sayfada seni bekler.",
+    href: "/giris",
+    cta: "Giriş yap",
+  },
+];
 
+/**
+ * Misafir için üç adım: tek panel, ince ayraçlar ve büyük sıra numaraları.
+ * Her adımın kendi kartı + renkli ikon kutusu vardı; üç satırlık bir akışta bu, panelin
+ * kendi başlığını bastıran bir kutu yığınıydı. Adımlar gerçek bir sıra olduğu için
+ * numara kalıyor — süs olarak değil, sıranın kendisi olarak.
+ */
 function StartHere() {
   return (
     <section aria-label="Yeni misin?" className="flex flex-col gap-3">
@@ -481,31 +488,23 @@ function StartHere() {
         </Link>
       </header>
 
-      <ol className="flex flex-col gap-2">
+      <ol className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
         {START_STEPS.map((step, index) => (
           <li key={step.title}>
-            <Link
-              href={step.href}
-              className="press flex items-start gap-3 rounded-xl border border-border bg-card p-3.5 hover:border-input"
-            >
-              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
-                <step.icon className="size-4" aria-hidden="true" />
+            <Link href={step.href} className="press flex items-start gap-3 p-4 transition-colors hover:bg-muted/60">
+              <span
+                className="w-7 shrink-0 pt-px text-[1.05rem] font-semibold tabular-nums leading-6 text-muted-foreground"
+                aria-hidden="true"
+              >
+                {String(index + 1).padStart(2, "0")}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="flex items-baseline gap-1.5">
-                  <span className="text-[0.7rem] font-semibold tabular-nums text-muted-foreground">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span className="text-sm font-semibold">{step.title}</span>
-                </span>
+                <span className="block text-sm font-semibold">{step.title}</span>
                 <span className="mt-0.5 block text-[0.82rem] leading-relaxed text-muted-foreground">
                   {step.text}
                 </span>
               </span>
-              <ArrowRight
-                className="mt-2 size-4 shrink-0 text-muted-foreground"
-                aria-hidden="true"
-              />
+              <ArrowRight className="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             </Link>
           </li>
         ))}

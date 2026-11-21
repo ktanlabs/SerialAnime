@@ -126,19 +126,26 @@ export function HomeHero({ items, greeting }: HeroSpotlightProps) {
             </>
           ) : null}
 
-          <div className="flex items-center gap-1.5 p-3">
-            <span className="rounded-md bg-white/12 px-2 py-1 text-[0.68rem] font-semibold text-white backdrop-blur-sm">
-              Öne çıkan
-            </span>
+          {/*
+            Üst bilgi tek satır: iki ayrı "pill" kutusu görselin üzerinde gereksiz gürültü
+            yaratıyordu. Etiket artık başlığın üstünde küçük bir künye satırı.
+          */}
+          <p className="flex flex-wrap items-center gap-x-1.5 px-4 pt-4 text-[0.72rem] font-semibold text-white/80 sm:px-6 sm:pt-6">
+            Öne çıkan
             {score ? (
-              <span className="inline-flex items-center gap-1 rounded-md bg-white/12 px-2 py-1 text-[0.68rem] font-semibold text-white backdrop-blur-sm">
-                <Star className="size-3 fill-current text-mikan" aria-hidden="true" />
-                {score}
-              </span>
+              <>
+                <span aria-hidden="true" className="text-white/35">
+                  ·
+                </span>
+                <span className="inline-flex items-center gap-1 text-white/90">
+                  <Star className="size-3 fill-current text-mikan" aria-hidden="true" />
+                  {score}
+                </span>
+              </>
             ) : null}
-          </div>
+          </p>
 
-          <div className="flex flex-col gap-3 p-4 pt-0 text-white sm:p-6 sm:pt-0">
+          <div className="mt-auto flex flex-col gap-3 p-4 pt-3 text-white sm:p-6 sm:pt-4">
             {greeting ? <p className="text-xs text-white/70">{greeting}</p> : null}
 
             <h1 className="text-[1.9rem] leading-[1.03] font-semibold tracking-[-0.04em] text-balance sm:text-[2.4rem]">
@@ -157,7 +164,7 @@ export function HomeHero({ items, greeting }: HeroSpotlightProps) {
             </p>
 
             {active.synopsis ? (
-              <p className="line-clamp-2 max-w-xl text-[0.85rem] leading-relaxed text-white/80 sm:text-sm">
+              <p className="line-clamp-2 max-w-lg text-[0.85rem] leading-relaxed text-white/80 sm:text-sm">
                 {active.synopsis.replace(/<[^>]*>/g, "").replace(/\s+/g, " ")}
               </p>
             ) : null}
@@ -202,7 +209,14 @@ export function HomeHero({ items, greeting }: HeroSpotlightProps) {
                       aria-pressed={isActive}
                       className={cn(
                         "press flex w-full items-center gap-3 rounded-lg border p-2 text-left",
-                        isActive ? "border-primary/50 bg-primary text-foreground" : "border-transparent hover:bg-muted",
+                        /*
+                          Seçili satır eskiden düz mavi dolguydu: üstüne gelen koyu metin
+                          okunmuyordu. Seçim artık zemin değil işaret: yumuşak vurgu zemini,
+                          renkli çerçeve ve sol kenarda 2 px accent çizgisi.
+                        */
+                        isActive
+                          ? "border-primary/45 bg-accent-soft shadow-[inset_2px_0_0_var(--primary)]"
+                          : "border-transparent hover:bg-muted",
                       )}
                     >
                       <span className="relative aspect-[2/3] w-10 shrink-0 overflow-hidden rounded-[0.3rem] bg-muted">
@@ -238,7 +252,9 @@ export function HomeHero({ items, greeting }: HeroSpotlightProps) {
               aria-pressed={chapterIndex === index}
               className={cn(
                 "press flex min-w-0 flex-1 items-center gap-2 rounded-lg border p-1.5 text-left",
-                chapterIndex === index ? "border-primary/50 bg-primary" : "border-border bg-card",
+                chapterIndex === index
+                  ? "border-primary/45 bg-accent-soft shadow-[inset_2px_0_0_var(--primary)]"
+                  : "border-border bg-card",
               )}
             >
               <span className="relative aspect-[2/3] w-7 shrink-0 overflow-hidden rounded-[0.25rem] bg-muted">
