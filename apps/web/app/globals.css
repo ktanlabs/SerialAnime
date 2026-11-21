@@ -35,9 +35,10 @@
   --secondary-foreground: oklch(0.28 0.012 265);
 
   /* Eylem */
-  --primary: oklch(0.555 0.19 var(--accent-h));
+  /* 0.52: accent-soft zemininde metin olarak 4.73, sayfa zemininde 5.1 (AA). */
+  --primary: oklch(0.52 0.19 var(--accent-h));
   --primary-foreground: oklch(0.995 0 0);
-  --primary-hover: oklch(0.505 0.19 var(--accent-h));
+  --primary-hover: oklch(0.47 0.19 var(--accent-h));
   --accent: oklch(0.955 0.014 var(--accent-h));
   --accent-foreground: oklch(0.36 0.1 var(--accent-h));
   --destructive: oklch(0.575 0.2 27);

@@ -161,7 +161,7 @@ export function PlayerSurface({ engine, title, episodeNumber, posterUrl, nextEpi
               <p className="text-sm font-medium tracking-tight">{message ?? LOADING_COPY}</p>
               <span className="player-loading-bar" aria-hidden="true" />
             </div>
-            <p className="max-w-[22rem] truncate text-xs text-white/45">
+            <p className="max-w-[22rem] truncate text-xs text-white/60">
               {title} · {episodeNumber}. bölüm
             </p>
           </div>

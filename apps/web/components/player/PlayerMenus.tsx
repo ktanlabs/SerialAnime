@@ -238,7 +238,7 @@ export function PlayerMenus({
               </button>
             ))}
           </div>
-          <p className="px-1 pb-2 text-[0.68rem] leading-relaxed text-white/45">
+          <p className="px-1 pb-2 text-[0.68rem] leading-relaxed text-white/60">
             {UPSCALE_PROFILE_HINTS[prefs.upscale]} Görüntü cihazın GPU&apos;sunda işlenir; cihaz
             zorlanırsa kapat.
           </p>

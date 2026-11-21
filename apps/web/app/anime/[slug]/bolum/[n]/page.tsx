@@ -162,7 +162,7 @@ export default async function EpisodePage({ params }: PageProps) {
               </span>
             </Link>
           ) : (
-            <span className="flex min-h-16 items-center gap-3 rounded-xl border border-dashed border-border p-3 text-sm text-muted-foreground/70">
+            <span className="flex min-h-16 items-center gap-3 rounded-xl border border-dashed border-border p-3 text-sm text-muted-foreground">
               <ArrowLeft className="size-4" aria-hidden="true" />
               İlk bölüm
             </span>
@@ -185,7 +185,7 @@ export default async function EpisodePage({ params }: PageProps) {
               </span>
             </Link>
           ) : (
-            <span className="flex min-h-16 items-center justify-center gap-2 rounded-xl border border-dashed border-border p-3 text-sm text-muted-foreground/70">
+            <span className="flex min-h-16 items-center justify-center gap-2 rounded-xl border border-dashed border-border p-3 text-sm text-muted-foreground">
               Son bölüm
               <ArrowRight className="size-4" aria-hidden="true" />
             </span>
