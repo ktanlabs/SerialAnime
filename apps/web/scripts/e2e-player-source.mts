@@ -93,6 +93,30 @@ async function kaynakKaldir(): Promise<void> {
   console.log("[e2e] geçici oynatıcı kaynağı ve test ilerlemesi kaldırıldı");
 }
 
+/**
+ * Bölümü hak sahibi talebiyle kaldırılmış gibi engeller (`stream_blocks`).
+ * DMCA akışının oynatmayı gerçekten durdurduğunu test etmek için kullanılır.
+ */
+async function engelle(): Promise<void> {
+  await db
+    .insert(schema.streamBlock)
+    .values({ animeId: ANIME_ID, episodeNumber: EPISODE, reason: "E2E testi" })
+    .onConflictDoNothing();
+  console.log(`[e2e] bölüm engellendi (anime ${ANIME_ID}, bölüm ${EPISODE})`);
+}
+
+async function engeliKaldir(): Promise<void> {
+  await db
+    .delete(schema.streamBlock)
+    .where(
+      and(
+        eq(schema.streamBlock.animeId, ANIME_ID),
+        eq(schema.streamBlock.episodeNumber, EPISODE),
+      ),
+    );
+  console.log("[e2e] engel kaldırıldı");
+}
+
 async function durum(): Promise<void> {
   const user = await testKullanicisi();
   if (!user) {
@@ -128,8 +152,14 @@ switch (komut) {
   case "durum":
     await durum();
     break;
+  case "engelle":
+    await engelle();
+    break;
+  case "engeli-kaldir":
+    await engeliKaldir();
+    break;
   default:
-    console.error("Kullanım: e2e-player-source.mts ac|kapat|durum");
+    console.error("Kullanım: e2e-player-source.mts ac|kapat|durum|engelle|engeli-kaldir");
     process.exitCode = 1;
 }
 

@@ -4,6 +4,7 @@ import { getSessionUser } from "@/lib/auth/viewer";
 import { jsonError, jsonOk, parsePositiveInt } from "@/lib/core/http";
 import {
   bridgeConfigured,
+  isStreamBlocked,
   NO_SOURCE_TTL_MS,
   readCachedStream,
   requestResolve,
@@ -77,6 +78,11 @@ export async function GET(request: Request) {
   const anime = rows[0];
   if (!anime) return jsonError("not_found", 404);
   if (!canViewItem(viewer, { isAdult: anime.isAdult })) return jsonError("forbidden", 403);
+
+  // Hak sahibi talebiyle kaldırılan içerik: ne önbellekten servis edilir ne de yeniden çözülür.
+  if (await isStreamBlocked(anime.id, episode).catch(() => false)) {
+    return jsonError("dmca_blocked", 451);
+  }
 
   const cached = await readCachedStream(anime.id, episode).catch(() => null);
   if (cached) {

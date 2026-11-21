@@ -26,5 +26,10 @@ export async function POST(request: Request, context: Context) {
     removeAnime: status === "accepted" && removeAnime,
   });
   if (!result.ok) return jsonError(result.error, 404);
-  return jsonOk({ ok: true, disabledSources: result.disabledSources, removedAnime: result.removedAnime });
+  return jsonOk({
+    ok: true,
+    disabledSources: result.disabledSources,
+    blockedStreams: result.blockedStreams,
+    removedAnime: result.removedAnime,
+  });
 }

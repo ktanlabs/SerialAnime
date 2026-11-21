@@ -17,6 +17,7 @@ export * from "./posts";
 export * from "./rbac";
 export * from "./releases";
 export * from "./social";
+export * from "./stream-blocks";
 export * from "./streak";
 export * from "./video-sources";
 export * from "./wrapped";

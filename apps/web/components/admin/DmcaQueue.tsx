@@ -43,14 +43,22 @@ export function DmcaQueue() {
       });
       if (!response.ok) throw new Error();
       if (status === "accepted") {
-        const data = (await response.json().catch(() => ({}))) as { disabledSources?: number; removedAnime?: number };
+        const data = (await response.json().catch(() => ({}))) as {
+          disabledSources?: number;
+          blockedStreams?: number;
+          removedAnime?: number;
+        };
         const parts: string[] = [];
-        if (data.disabledSources) parts.push(`${data.disabledSources} video kaynağı otomatik kapatıldı`);
+        if (data.blockedStreams) {
+          // Oynatma bu kayıtla durur; video_sources işaretlemesi tek başına oynatıcıyı etkilemiyordu.
+          parts.push(`${data.blockedStreams} bölüm/animede oynatma engellendi`);
+        }
+        if (data.disabledSources) parts.push(`${data.disabledSources} video kaynağı kapatıldı`);
         if (data.removedAnime) parts.push(`${data.removedAnime} anime katalogdan kaldırıldı`);
         setNotice(
           parts.length > 0
-            ? `Kabul edildi: ${parts.join(", ")}.`
-            : "Kabul edildi. Talepteki adreslerle eşleşen kaynak bulunamadı; içeriği Video kaynakları bölümünden elle kapat.",
+            ? `Kabul edildi: ${parts.join(", ")} Oynatma istekleri 451 ile reddediliyor.`
+            : "Kabul edildi. Talepteki adreslerle eşleşen içerik bulunamadı; engellenecek bölümü elle seçmen gerekebilir.",
         );
       }
       setItems((current) => current?.filter((item) => item.id !== id) ?? current);

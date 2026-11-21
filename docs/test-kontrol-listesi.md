@@ -43,7 +43,7 @@ Her madde bir senaryodur; mobilde (dar ekran) ve masaüstünde dene. Hata bulurs
 ## Yönetim
 - [ ] Rol ve izinler: Moderatör/Editör/Blog Yazarı yalnızca kendi bölümlerini görür; API'ler izinsiz 403 verir.
 - [ ] Yaptırım (uyarı/susturma/yasak) ve denetim günlüğü.
-- [ ] DMCA formu → kuyruk → "kabul" eşleşen kaynakları kapatır (sayı gösterilir); hata bildir (anonim) ve saatlik sınır.
+- [ ] DMCA formu → kuyruk → "kabul": eşleşen bölüm/animeler `stream_blocks` tablosuna yazılır, önbellekteki akış silinir ve oynatıcı 451 + "hak sahibinin talebiyle kaldırıldı" gösterir (masaüstü + mobil E2E: `e2e/oynatici.spec.ts`). Eski `video_sources` işaretlemesi tek başına oynatmayı durdurmuyordu.
 - [ ] Sürüm yayınla → "Yenilikler" ekranı bu cihazda hemen, diğer cihazlarda ≤ 5 dk içinde.
 - [ ] Özellik bayrakları: yorumları/gönderileri/kayıtları kapat → ilgili işlem "geçici olarak kapalı" der; geri aç.
 - [ ] Duyuru çubuğu: yayınla (~1 dk), kapat (X) → bu cihazda bir daha çıkmaz; "Kapat" ile yayından kaldır.
@@ -58,7 +58,7 @@ Her madde bir senaryodur; mobilde (dar ekran) ve masaüstünde dene. Hata bulurs
 - [ ] Yük testi (isteğe bağlı): `k6 run -e SITE_URL=https://<site> tests/load/k6-smoke.js`.
 
 ## Uçtan uca (E2E) otomatik testler
-- [ ] Kökten `pnpm test:e2e`: kendi Next.js sunucusunu 3100 portunda başlatır; masaüstü + Pixel 5 projelerinde 37 test koşar.
+- [ ] Kökten `pnpm test:e2e`: kendi Next.js sunucusunu 3100 portunda başlatır; masaüstü + Pixel 5 projelerinde 39 test koşar.
   - Aynı dizinde çalışan bir `next dev` varsa önce kapatılmalı: Next 16 ikinci bir dev sunucusuna izin vermez.
   - İlk kurulum: `pnpm exec playwright install chromium`; tarayıcı sistem kütüphaneleri için `playwright install-deps chromium` (root gerekir).
 - [ ] Kapsam: misafir profilde giriş çağrısı, hatalı/doğru giriş, 320 px taşma, oturumlu sayfalar (`/profil`, `/bildirimler`, `/mesajlar`, `/listelerim`, `/ayarlar`), oturum API'si ve toplulukta gönderi oluştur → sayfa yenilemesinden sonra kalıcılık → beğeni → silme.

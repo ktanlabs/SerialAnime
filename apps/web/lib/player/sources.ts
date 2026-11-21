@@ -51,6 +51,8 @@ export const ERROR_COPY: Record<string, string> = {
   bridge_unavailable: "Kaynak çözücü başlatılamadı. Birkaç dakika sonra tekrar dene.",
   no_source: "Bu bölüm için Türkçe altyazılı kaynak bulunamadı.",
   forbidden: "Bu bölümü izlemek için yaş doğrulaması gerekiyor.",
+  // 451: hak sahibi talebiyle kaldırıldı (bkz. stream_blocks).
+  dmca_blocked: "Bu içerik hak sahibinin talebiyle kaldırıldı.",
   invalid_request: "Bölüm bilgisi geçersiz.",
   not_found: "Bölüm bulunamadı.",
 };

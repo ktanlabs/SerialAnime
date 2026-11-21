@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { and, db, eq, lt, schema } from "@serialanime/db";
+import { and, db, eq, isNull, lt, or, schema } from "@serialanime/db";
 import type { PlayerCachedSource } from "@serialanime/db";
 
 /**
@@ -39,6 +39,24 @@ export interface CachedStream {
 
 export function bridgeConfigured(): boolean {
   return TOKEN !== "";
+}
+
+/**
+ * Bölüm engelli mi (hak sahibi talebiyle kaldırıldı)? Anime geneli engel tüm bölümleri kapsar.
+ * Engel varsa kaynak çözme hiç denenmez; önbellekteki eski kayıt da servis edilmez.
+ */
+export async function isStreamBlocked(animeId: number, episode: number): Promise<boolean> {
+  const rows = await db
+    .select({ id: schema.streamBlock.id })
+    .from(schema.streamBlock)
+    .where(
+      and(
+        eq(schema.streamBlock.animeId, animeId),
+        or(isNull(schema.streamBlock.episodeNumber), eq(schema.streamBlock.episodeNumber, episode)),
+      ),
+    )
+    .limit(1);
+  return rows.length > 0;
 }
 
 export async function readCachedStream(

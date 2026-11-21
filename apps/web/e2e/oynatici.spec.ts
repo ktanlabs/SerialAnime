@@ -50,6 +50,20 @@ test.describe("oynatıcı", () => {
     await expect(page.getByText("Oynatma hızı")).toBeHidden();
   });
 
+  test("hak sahibi talebiyle kaldırılan bölüm oynatılmaz", async ({ page }) => {
+    betik("engelle");
+    try {
+      await page.goto(BOLUM_YOLU);
+      await katmanlariKapat(page);
+      // /api/player/stream 451 döner; oynatıcı nedeni kullanıcıya yazar.
+      await expect(page.getByText(/hak sahibinin talebiyle kaldırıldı/)).toBeVisible({
+        timeout: 30_000,
+      });
+    } finally {
+      betik("engeli-kaldir");
+    }
+  });
+
   test("kontrol çubuğundan sarma videoyu ileri alır", async ({ page }) => {
     await page.goto(BOLUM_YOLU);
     await katmanlariKapat(page);

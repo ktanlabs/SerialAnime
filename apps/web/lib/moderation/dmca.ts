@@ -54,7 +54,9 @@ export async function listDmcaRequests(status: DmcaStatus, limit = 50): Promise<
   return rows.map((row) => ({ ...row, status: toDmcaStatus(row.status), createdAt: row.createdAt.toISOString() }));
 }
 
-export type ResolveDmcaResult = { ok: true; disabledSources: number; removedAnime: number } | { ok: false; error: "not_found" };
+export type ResolveDmcaResult =
+  | { ok: true; disabledSources: number; blockedStreams: number; removedAnime: number }
+  | { ok: false; error: "not_found" };
 
 /**
  * DMCA kabul edilince, talepteki adreslerin eşleştiği video kaynakları OTOMATİK kapatılır:
@@ -99,6 +101,62 @@ export async function disableSourcesForDmca(requestId: number, targets: DmcaTarg
 }
 
 /**
+ * Kabul edilen talebin kapsamını OYNATMA katmanına uygular.
+ *
+ * `disableSourcesForDmca` yalnızca `video_sources` tablosunu işaretliyordu; oynatıcı o tabloyu hiç
+ * okumuyor (akış `player_stream_cache`ten geliyor), yani kaldırma oynatmayı durdurmuyordu. Burada
+ * hedefler `stream_blocks` tablosuna yazılır ve o bölümün önbelleği hemen silinir; `/api/player/stream`
+ * engelli bölüm için 451 döner.
+ */
+export async function blockStreamsForDmca(requestId: number, targets: DmcaTargets): Promise<number> {
+  const reason = `DMCA talebi #${requestId}`;
+  const rows: { animeId: number; episodeNumber: number | null }[] = [];
+
+  if (targets.animes.length > 0) {
+    const found = await db
+      .select({ id: schema.anime.id })
+      .from(schema.anime)
+      .where(inArray(schema.anime.anilistId, targets.animes));
+    for (const row of found) rows.push({ animeId: row.id, episodeNumber: null });
+  }
+
+  if (targets.episodes.length > 0) {
+    const found = await db
+      .select({ id: schema.anime.id, anilistId: schema.anime.anilistId })
+      .from(schema.anime)
+      .where(inArray(schema.anime.anilistId, targets.episodes.map((target) => target.anilistId)));
+    const byAnilistId = new Map(found.map((row) => [row.anilistId, row.id]));
+    for (const target of targets.episodes) {
+      const animeId = byAnilistId.get(target.anilistId);
+      if (animeId) rows.push({ animeId, episodeNumber: target.episode });
+    }
+  }
+
+  if (rows.length === 0) return 0;
+
+  await db
+    .insert(schema.streamBlock)
+    .values(rows.map((row) => ({ ...row, reason, dmcaRequestId: requestId })))
+    .onConflictDoNothing();
+
+  // Engel aynı anda geçerli olsun: önbellekteki akış hemen düşer, bir sonraki istek yeniden çözmez.
+  for (const row of rows) {
+    await db
+      .delete(schema.playerStreamCache)
+      .where(
+        row.episodeNumber === null
+          ? eq(schema.playerStreamCache.animeId, row.animeId)
+          : and(
+              eq(schema.playerStreamCache.animeId, row.animeId),
+              eq(schema.playerStreamCache.episodeNumber, row.episodeNumber),
+            ),
+      );
+  }
+
+  return rows.length;
+}
+
+/**
  * DMCA talebi kabul edilirken istenirse eşleşen animeleri katalogdan tamamen kaldırır.
  * İlişkili kayıtlar (bölümler, yorumlar, kaynaklar) şemadaki cascade kurallarıyla birlikte silinir;
  * bu yüzden yalnızca açık onayla çağrılır ve denetim kaydına yazılır.
@@ -140,6 +198,7 @@ export async function resolveDmcaRequest(
 
   const targets = status === "accepted" ? extractDmcaTargets(updated.infringingLocation, new URL(SITE_URL).host) : null;
   const disabledSources = targets ? await disableSourcesForDmca(id, targets) : 0;
+  const blockedStreams = targets ? await blockStreamsForDmca(id, targets) : 0;
   const removedAnime = targets && options.removeAnime ? await removeAnimeForDmca(id, moderatorId, targets) : 0;
 
   await writeAuditLog({
@@ -147,7 +206,7 @@ export async function resolveDmcaRequest(
     action: "dmca.resolve",
     targetType: "dmca_request",
     targetId: String(id),
-    metadata: { status, disabledSources, removedAnime },
+    metadata: { status, disabledSources, blockedStreams, removedAnime },
   });
-  return { ok: true, disabledSources, removedAnime };
+  return { ok: true, disabledSources, blockedStreams, removedAnime };
 }
