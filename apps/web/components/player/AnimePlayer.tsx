@@ -102,7 +102,7 @@ const HOVER_GRACE_MS = 400;
 
 /** Kontrol düğmeleri: mobilde 40px, masaüstünde 36px dokunma alanı. */
 const BTN =
-  "grid size-10 shrink-0 place-items-center rounded-full text-white transition-colors duration-150 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:bg-white/25 sm:size-9";
+  "grid size-9 shrink-0 place-items-center rounded-full text-white transition-colors duration-150 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:bg-white/25";
 /** Bu süreden kısa "videolar" hoster'ın silinmiş/yer tutucu kaydıdır. */
 const PLACEHOLDER_MAX_SECONDS = 6;
 /** Bölüm bitince sıradaki bölüme geçmeden önceki geri sayım. */
@@ -1692,11 +1692,11 @@ export function AnimePlayer({
             <RotateCw className="size-4.5" aria-hidden="true" />
           </button>
 
-          <span className="ml-0.5 shrink-0 text-[0.7rem] font-semibold tabular-nums text-white/85 sm:ml-1.5 sm:text-xs">
+          <span className="ml-0.5 shrink-0 text-[0.65rem] font-semibold tabular-nums text-white/85 sm:ml-1.5 sm:text-xs">
             {formatTime(currentTime)} / {formatTime(duration)}
           </span>
 
-          <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
+          <div className="ml-auto flex min-w-0 items-center gap-0 sm:gap-1">
             {provider ? (
               <span className="mr-1 hidden rounded-full bg-white/10 px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wide text-white/70 sm:inline">
                 {provider}
@@ -1710,7 +1710,7 @@ export function AnimePlayer({
               }
               aria-label={`SerialUpscale: ${prefs.upscale === "off" ? "kapalı" : UPSCALE_PROFILE_LABELS[prefs.upscale]}`}
               aria-pressed={prefs.upscale !== "off"}
-              className={cn(BTN, prefs.upscale !== "off" && "text-primary")}
+              className={cn(BTN, "hidden sm:grid", prefs.upscale !== "off" && "text-primary")}
             >
               <Sparkles className="size-4.5" aria-hidden="true" />
             </button>

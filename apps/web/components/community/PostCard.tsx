@@ -109,8 +109,8 @@ export function PostActionsStrip({
   }
 
   return (
-    <div className="mt-2 flex items-center justify-between gap-1 text-xs">
-      <div className="flex items-center gap-1 sm:gap-2">
+    <div className="mt-2 flex flex-wrap items-center justify-between gap-1 text-xs">
+      <div className="flex min-w-0 flex-wrap items-center gap-1 sm:gap-2">
         <button
           type="button"
           onClick={onReply}

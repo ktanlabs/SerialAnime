@@ -38,10 +38,10 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 }
 
 const selectClass =
-  "h-10 w-full min-w-0 appearance-none rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none transition-colors hover:border-input focus:border-primary sm:w-auto sm:min-w-[9rem]";
+  "h-10 w-full min-w-0 appearance-none rounded-lg border border-border bg-card px-3 text-base text-foreground outline-none transition-colors hover:border-input focus:border-primary sm:w-auto sm:min-w-[9rem] sm:text-sm";
 
 const inputClass =
-  "h-10 w-full min-w-0 rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:border-input focus:border-primary sm:w-auto sm:min-w-[12rem]";
+  "h-10 w-full min-w-0 rounded-lg border border-border bg-card px-3 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:border-input focus:border-primary sm:w-auto sm:min-w-[12rem] sm:text-sm";
 
 interface FilterFieldsProps {
   filters: ReturnType<typeof parseBrowseFilters>;
