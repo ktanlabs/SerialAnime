@@ -20,7 +20,7 @@ import {
   User,
   type LucideIcon,
 } from "lucide-react";
-import { FEATURES } from "@serialanime/shared";
+import { FEATURES, SEASON_LABELS, currentSeason } from "@serialanime/shared";
 import { BrandLockup } from "@/components/brand/BrandMark";
 import { cn } from "@/lib/core/cn";
 
@@ -93,6 +93,10 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
  */
 export function SideNav({ user, unreadNotifications = 0, unreadMessages = 0, onOpenMenu }: SideNavProps) {
   const pathname = usePathname();
+  // Yan menünün altındaki sezon kısayolu gerçek veriden gelir: sunucu ve istemci aynı
+  // mevsimi hesaplar (sınır geçişi dışında aynı sonuç).
+  const season = currentSeason(new Date());
+  const seasonLabel = `${SEASON_LABELS[season.season] ?? ""} ${season.year}`.trim();
 
   const library: NavItem[] = [
     { href: "/listelerim", label: "Listelerim", icon: ListVideo },
@@ -120,7 +124,10 @@ export function SideNav({ user, unreadNotifications = 0, unreadMessages = 0, onO
         </Link>
       </div>
 
-      <nav aria-label="Ana gezinme" className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-3 py-4">
+      <nav
+        aria-label="Ana gezinme"
+        className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-3 py-4"
+      >
         <ul className="flex flex-col gap-0.5">
           {PRIMARY.map((item) => (
             <li key={item.href}>
@@ -152,6 +159,19 @@ export function SideNav({ user, unreadNotifications = 0, unreadMessages = 0, onO
             </ul>
           </div>
         ) : null}
+
+        {/* Uzun ekranda menünün ortasında kalan boşluk, gerçek bir hedefle doldurulur:
+            mevcut sezonun rafı. Doku/kart değil, ince kurallı tek satırlık künye. */}
+        <div className="mt-auto pt-4">
+          <Link
+            href={`/anime?sezon=${season.season}&yil=${season.year}`}
+            className="press block rounded-lg border border-border p-3 transition-colors hover:border-input"
+          >
+            <span className="block text-[0.7rem] font-medium text-muted-foreground">Bu sezon</span>
+            <span className="mt-0.5 block text-sm font-semibold text-foreground">{seasonLabel}</span>
+            <span className="mt-0.5 block text-xs text-muted-foreground">Sezonun animelerine git</span>
+          </Link>
+        </div>
       </nav>
 
       <div className="shrink-0 border-t border-border p-3">

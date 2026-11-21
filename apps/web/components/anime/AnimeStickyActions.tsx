@@ -16,13 +16,19 @@ interface AnimeStickyActionsProps {
  * eylemine geri dönmek için başa kaydırmak zorunda kalmasın. Çubuk alt gezinmenin
  * ÜSTÜNDE durur (alt çubuğu kapatmaz) ve yalnızca mobilde görünür; masaüstünde
  * künyedeki eylemler zaten ekranda kalıyor.
+ *
+ * NOT: Konum `position: fixed` ile viewport'a göre hesaplanır. Bir üst öğede kalan
+ * `transform`, fixed çocuklar için kapsayıcı blok yaratır ve çubuk sayfanın en altına
+ * yapışır. Bu yüzden sayfa geçiş animasyonu yalnızca opacity kullanır
+ * (`globals.css` → `.page-enter`).
  */
 export function AnimeStickyActions({ slug, episodeNumber, isResume }: AnimeStickyActionsProps) {
   return (
     <div
+      data-testid="anime-sticky-actions"
       // Alt çubuk yüksekliği + güvenli alan kadar yukarıda: iki çubuk üst üste binmez.
       style={{ bottom: "calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px))" }}
-      className="fixed inset-x-0 z-30 border-t border-border bg-background/95 px-3 py-2 shadow-[0_-1px_0_oklch(0_0_0/0.04)] backdrop-blur-md sm:hidden"
+      className="scroll-reveal-bar fixed inset-x-0 z-30 border-t border-border bg-background/95 px-3 py-2 shadow-[0_-1px_0_oklch(0_0_0/0.04)] backdrop-blur-md sm:hidden"
     >
       <div className="mx-auto flex max-w-lg items-center gap-2">
         <Link

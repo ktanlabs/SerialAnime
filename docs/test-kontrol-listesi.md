@@ -60,7 +60,7 @@ Her madde bir senaryodur; mobilde (dar ekran) ve masaüstünde dene. Hata bulurs
 - [ ] Yük testi (isteğe bağlı): `k6 run -e SITE_URL=https://<site> tests/load/k6-smoke.js`.
 
 ## Uçtan uca (E2E) otomatik testler
-- [ ] Kökten `pnpm test:e2e`: kendi Next.js sunucusunu 3100 portunda başlatır; masaüstü + Pixel 5 projelerinde 43 test koşar.
+- [ ] Kökten `pnpm test:e2e`: kendi Next.js sunucusunu 3100 portunda başlatır; masaüstü + Pixel 5 projelerinde 44 test koşar.
   - Aynı dizinde çalışan bir `next dev` varsa önce kapatılmalı: Next 16 ikinci bir dev sunucusuna izin vermez.
   - İlk kurulum: `pnpm exec playwright install chromium`; tarayıcı sistem kütüphaneleri için `playwright install-deps chromium` (root gerekir).
 - [ ] Kapsam: misafir profilde giriş çağrısı, hatalı/doğru giriş, 320 px taşma, oturumlu sayfalar (`/profil`, `/bildirimler`, `/mesajlar`, `/listelerim`, `/ayarlar`), oturum API'si ve toplulukta gönderi oluştur → sayfa yenilemesinden sonra kalıcılık → beğeni → silme.
@@ -70,5 +70,6 @@ Her madde bir senaryodur; mobilde (dar ekran) ve masaüstünde dene. Hata bulurs
 - [ ] Oynatıcı (`e2e/oynatici.spec.ts`): geçici bir `player_stream_cache` kaydıyla gerçek MP4 oynatılır, imzalı medya proxy'sinden geçtiği doğrulanır, ilerleme veritabanına yazılır ve bölüm yeniden açıldığında kaldığı yerden devam eder. Test kaynağı ve ilerleme kaydı test sonunda silinir (`scripts/e2e-player-source.mts`).
 - [ ] Oynatıcı menüleri (`e2e/oynatici.spec.ts`): ayarlar menüsü açılır, hız seçimi `aria-pressed` ile doğrulanır, karartmaya dokununca kapanır (masaüstü + mobil).
 - [ ] Kontrol çubuğu (`e2e/oynatici.spec.ts`): çubuktaki sarma düğmesi videoyu gerçekten ileri alır (masaüstü + mobil).
+- [ ] Anime detayı mobil eylem çubuğu (`e2e/detay.spec.ts`): çubuk sayfa başında gizli, kaydırınca viewport tabanına sabitlenir ve alt gezinmenin üstünde biter. Sayfa geçiş animasyonundaki `transform` kaldırıldığı için regresyon testi sabit konumu doğrular.
 - [ ] Arama (`e2e/arama.spec.ts`): Türkçe harf yazılmadan ("singeki" → "Shingeki no Kyojin"), yazım hatasıyla ("shingeky") doğru başlık bulunur; alakasız sorgu sonuç uydurmaz. Arama indeksleri `packages/db/drizzle/0020_search_folded_indexes.sql` ile katlanmış ifade üzerine kurulur.
 - [ ] Onboarding (`e2e/onboarding.spec.ts`): tür tercihi olmayan kullanıcı ana sayfadan `/hosgeldin`e yönlenir; seçimler kaydedilir, özet gösterilir ve `GET /api/onboarding/turler` kalıcı olduğunu doğrular. Test kullanıcısının durumu test öncesi sıfırlanır, sonrasında geri yüklenir.

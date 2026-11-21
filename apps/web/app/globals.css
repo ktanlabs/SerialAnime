@@ -94,7 +94,14 @@
   --radius-sheet: calc(var(--radius) + 0.375rem);
 }
 
-[data-theme="dark"] {
+/*
+ * AMOLED, koyu temanın üstüne yalnızca yüzeyleri (siyah zemin, daha koyu kart ve
+ * çizgiler) yazar. Bu yüzden koyu tema bloğu amoled'i de kapsar: aksi hâlde
+ * `--foreground` açık temanın koyu değerinde kalıyor ve AMOLED'de metin siyah
+ * üstüne siyah oluyordu.
+ */
+[data-theme="dark"],
+[data-theme="amoled"] {
   --background: oklch(0.152 0.006 265);
   --foreground: oklch(0.972 0.003 265);
   --card: oklch(0.19 0.007 265);
@@ -295,6 +302,31 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/*
+ * Mobil eylem çubuğu: sayfa başında künyedeki "izle" düğmesiyle üst üste binen
+ * ikinci bir birincil eylem göstermesin diye çubuk 320 px kaydırmadan sonra belirir.
+ * Kaydırma zaman çizelgesi desteklenmiyorsa çubuk her zaman görünür kalır:
+ * güvenli varsayılan, JS yok.
+ */
+@supports (animation-timeline: scroll()) {
+  .scroll-reveal-bar {
+    animation: scroll-reveal-bar linear both;
+    animation-timeline: scroll();
+    animation-range: 320px 420px;
+  }
+}
+
+@keyframes scroll-reveal-bar {
+  from {
+    transform: translateY(calc(100% + var(--tabbar-h)));
+    visibility: hidden;
+  }
+  to {
+    transform: translateY(0);
+    visibility: visible;
+  }
+}
+
 @utility glass {
   background: var(--glass-bg);
   border-color: var(--glass-line);
@@ -398,7 +430,16 @@
 .fade-scale[data-state="closed"] { animation: overlay-out 100ms ease-in forwards; }
 
 .rise-in { animation: rise-in 200ms var(--ease-out) both; }
-.page-enter { animation: page-enter 140ms ease-out both; }
+/*
+ * Sayfa geçişi YALNIZCA opacity kullanır.
+ *
+ * Bir üst öğede `transform` kaldığında (animation `both` ile son karede bile olsa)
+ * o öğe `position: fixed` çocuklar için kapsayıcı blok olur. Bu yüzden animasyon
+ * bitince transform `matrix(1,0,0,1,0,0)` olarak kalıyor ve sabit eylem çubuğu gibi
+ * öğeler viewport yerine sayfanın en altına yapışıyordu. Opacity düzen kutusu
+ * yaratmaz; geçiş yine yumuşak kalır.
+ */
+.page-enter { animation: page-enter 220ms var(--ease-out) both; }
 
 /* Kaydırmayla açılan bölümler: JS yok. */
 .reveal {
@@ -1137,20 +1178,8 @@
 }
 
 /* ---- Sayfa geçişi -------------------------------------------------------- */
-@keyframes page-enter {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 6px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-.page-enter {
-  animation: page-enter 220ms var(--ease-out) both;
-}
+/* Tanım tek yerde (yukarıda) ve yalnızca opacity kullanır; burada ikinci bir
+   `@keyframes page-enter` tanımı transform'u geri getiriyordu. */
 
 /* ---- Varsayılan profil bannerları (market dışı) -------------------------- */
 /* Altı sahne; hepsi CSS ile çizilir, görsel dosyası ve dış istek yok. */
