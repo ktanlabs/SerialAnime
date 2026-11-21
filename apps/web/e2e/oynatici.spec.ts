@@ -50,6 +50,25 @@ test.describe("oynatıcı", () => {
     await expect(page.getByText("Oynatma hızı")).toBeHidden();
   });
 
+  test("kontrol çubuğundan sarma videoyu ileri alır", async ({ page }) => {
+    await page.goto(BOLUM_YOLU);
+    await katmanlariKapat(page);
+    await page.waitForFunction(() => (document.querySelector("video")?.duration ?? 0) > 20, null, {
+      timeout: 45_000,
+    });
+
+    // Otomatik oynatma zamanı kendiliğinden ilerletmesin: duraklat.
+    await page.evaluate(() => document.querySelector("video")?.pause());
+    await page.locator("div[aria-label$='bölüm oynatıcısı']").first().focus();
+    const once = await page.evaluate(() => document.querySelector("video")?.currentTime ?? 0);
+
+    await page.getByRole("button", { name: /^5 saniye ileri$/ }).click();
+
+    await expect
+      .poll(() => page.evaluate(() => document.querySelector("video")?.currentTime ?? 0))
+      .toBeGreaterThan(once + 3);
+  });
+
   test("videoyu oynatır, ilerlemeyi kaydeder ve kaldığı yerden devam eder", async ({ page }) => {
     await page.goto(BOLUM_YOLU);
     await katmanlariKapat(page);
