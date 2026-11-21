@@ -47,9 +47,8 @@ export default async function CommunityPage() {
             <Timeline
               initial={timeline}
               viewer={viewer}
-              title="Gönderiler"
+              header={false}
               initialSort={initialSort}
-              subtitle={viewer ? "Sana göre sıralanır; sekmeyle değiştirebilirsin" : "Gönderi paylaşmak için giriş yap"}
               emptyText="Akış şu an sessiz. İlk gönderiyi sen paylaş."
             />
           ) : (

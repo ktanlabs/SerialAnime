@@ -12,6 +12,7 @@ import { HomeHero } from "@/components/home/HomeHero";
 import { StreakCard } from "@/components/home/StreakCard";
 import { TrendingBoard } from "@/components/home/TrendingBoard";
 import { RailSkeleton, Skeleton } from "@/components/ui/skeleton";
+import { SectionBlock } from "@/components/ui/kit";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/core/cn";
 import {
@@ -247,69 +248,6 @@ function HeroSkeleton() {
       <span className="sr-only">Vitrin yükleniyor…</span>
       <Skeleton className="h-[26rem] w-full rounded-2xl sm:h-[22rem] lg:h-[26rem]" />
     </div>
-  );
-}
-
-type SectionAccent = "primary" | "sakura" | "mikan";
-
-/**
- * Bölüm rengi: yalnızca ince kural ve sıra numarası için. Renk dokusu (dolgu, neon
- * çerçeve, renkli rozet) kaldırıldı — dokuz bölüm aynı süsü tekrarlayınca hiyerarşi
- * değil gürültü üretiyordu. İçerik kartları kendi başına konuşur, bölüm onlara
- * yalnızca bir başlık ve ince bir renk işareti verir.
- */
-const SECTION_TONES: Record<SectionAccent, string> = {
-  primary: "var(--primary)",
-  sakura: "var(--sakura)",
-  mikan: "var(--mikan)",
-};
-
-/**
- * Bölüm başlığı: solda renkli, tabular sıra numarası; altında ince bir kural.
- * Numara süs değil, rafların sırasını gösteren gerçek bir işaret.
- */
-function SectionBlock({
-  index,
-  title,
-  hint,
-  accent = "primary",
-  action,
-  children,
-}: {
-  index: string;
-  title: string;
-  hint?: string;
-  accent?: SectionAccent;
-  /** Sağ üstteki "tümünü gör" bağlantısı; raf kendi başlığını çizmez. */
-  action?: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  const tone = SECTION_TONES[accent];
-  return (
-    <section aria-label={title} className="relative flex min-w-0 flex-col gap-3 pt-4">
-      <span
-        aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-px"
-        style={{ backgroundImage: `linear-gradient(90deg, ${tone}, var(--border) 34%, transparent 88%)` }}
-      />
-
-      <header className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-        <span
-          aria-hidden="true"
-          className="text-[0.72rem] font-semibold tabular-nums tracking-[0.06em]"
-          style={{ color: tone }}
-        >
-          {index}
-        </span>
-        <h2 className="min-w-0 text-[1.12rem] font-semibold tracking-[-0.025em] sm:text-xl">{title}</h2>
-        <div className="ml-auto flex items-center gap-3">
-          {hint ? <p className="hidden text-xs text-muted-foreground sm:block">{hint}</p> : null}
-          {action}
-        </div>
-      </header>
-
-      <div className="min-w-0">{children}</div>
-    </section>
   );
 }
 

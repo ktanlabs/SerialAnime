@@ -29,6 +29,8 @@ interface EpisodeGridProps {
   airDates?: Record<number, string>;
   /** Bölüm numarası → kendine özgü kapak ve TMDB'den Türkçe bölüm adı/özeti. */
   episodeMedia?: Record<number, { stillUrl?: string | null; title?: string | null; overview?: string | null }>;
+  /** Başlığı sayfanın editoryal bölüm başlığı çiziyorsa kapatılır (tek başlık kuralı). */
+  header?: boolean;
 }
 
 function formatAirDate(iso: string): string | null {
@@ -56,6 +58,7 @@ export function EpisodeGrid({
   progress = {},
   airDates = {},
   episodeMedia = {},
+  header = true,
 }: EpisodeGridProps) {
   const groups = useMemo(() => groupEpisodesBySeason(episodes), [episodes]);
   const watched = useMemo(() => new Set(watchedEpisodes), [watchedEpisodes]);
@@ -76,29 +79,27 @@ export function EpisodeGrid({
     : 0;
 
   return (
-    <section
-      id="bolumler"
-      aria-label="Bölümler"
-      className="scroll-mt-[calc(var(--header-h)+1rem)] overflow-hidden rounded-xl border border-border bg-card shadow-sm"
-    >
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border px-4 py-3 sm:px-5">
-        <h2 className="text-lg font-bold tracking-tight">Bölümler</h2>
-        {episodes.length > 0 ? (
-          <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-            <ListVideo className="size-3.5" aria-hidden="true" />
-            {episodes.length} bölüm · {groups.length} sezon
-          </p>
-        ) : null}
-        {resumeEpisode !== null ? (
-          <Link
-            href={`/anime/${slug}/bolum/${resumeEpisode}`}
-            className="press ml-auto inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-bold text-primary"
-          >
-            <Play className="size-3 fill-current" aria-hidden="true" />
-            {resumeEpisode}. bölümden devam et
-          </Link>
-        ) : null}
-      </header>
+    <section aria-label={header ? "Bölümler" : undefined} className="overflow-hidden rounded-xl border border-border bg-card">
+      {header ? (
+        <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border px-4 py-3 sm:px-5">
+          <h2 className="text-lg font-bold tracking-tight">Bölümler</h2>
+          {episodes.length > 0 ? (
+            <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+              <ListVideo className="size-3.5" aria-hidden="true" />
+              {episodes.length} bölüm · {groups.length} sezon
+            </p>
+          ) : null}
+          {resumeEpisode !== null ? (
+            <Link
+              href={`/anime/${slug}/bolum/${resumeEpisode}`}
+              className="press ml-auto inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-bold text-primary"
+            >
+              <Play className="size-3 fill-current" aria-hidden="true" />
+              {resumeEpisode}. bölümden devam et
+            </Link>
+          ) : null}
+        </header>
+      ) : null}
 
       {episodes.length === 0 ? (
         <p className="px-4 py-4 text-sm text-muted-foreground sm:px-5">Bölüm bilgisi henüz eklenmedi.</p>
@@ -119,7 +120,7 @@ export function EpisodeGrid({
                   className={cn(
                     "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-sm font-semibold transition-colors",
                     index === seasonIndex
-                      ? "bg-primary text-primary-foreground shadow-sm"
+                      ? "bg-accent-soft text-primary ring-1 ring-inset ring-primary/30"
                       : "border border-border bg-card text-muted-foreground hover:text-foreground",
                   )}
                 >

@@ -180,7 +180,9 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
           aria-current={!filters.genre ? "page" : undefined}
           className={cn(
             "press flex h-11 shrink-0 items-center rounded-lg px-3.5 text-sm font-medium",
-            !filters.genre ? "bg-primary text-primary-foreground" : "border border-border text-muted-foreground hover:border-input hover:text-foreground",
+            !filters.genre
+              ? "bg-accent-soft text-primary ring-1 ring-inset ring-primary/30"
+              : "border border-border text-muted-foreground hover:border-input hover:text-foreground",
           )}
         >
           Tümü
@@ -194,7 +196,9 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
               aria-current={active ? "page" : undefined}
               className={cn(
                 "press flex h-11 shrink-0 items-center rounded-lg px-3.5 text-sm font-medium",
-                active ? "bg-primary text-primary-foreground" : "border border-border text-muted-foreground hover:border-input hover:text-foreground",
+                active
+                  ? "bg-accent-soft text-primary ring-1 ring-inset ring-primary/30"
+                  : "border border-border text-muted-foreground hover:border-input hover:text-foreground",
               )}
             >
               {label}
@@ -203,12 +207,13 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
         })}
       </div>
 
-      {/* Masaüstü: yapışkan süzgeç çubuğu. */}
+      {/* Masaüstü: yapışkan süzgeç çubuğu. Kart yerine ince bir kural kullanır:
+          çubuk sayfanın üstünde durur ama ekstra kutu kalabalığı yaratmaz. */}
       <div className="hidden lg:block">
         <form
           method="get"
           action="/anime"
-          className="glass sticky top-[calc(var(--header-h)+0.5rem)] z-20 flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2.5"
+          className="sticky top-[calc(var(--header-h)+0.5rem)] z-20 flex flex-wrap items-center gap-2 border-b border-border bg-background/95 py-2.5 backdrop-blur-sm"
         >
           <FilterFields filters={filters} years={years} />
           {activeChips.length > 0 ? (

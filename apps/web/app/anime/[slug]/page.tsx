@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound, permanentRedirect } from "next/navigation";
-import { Building2, CalendarDays, ChevronRight, Clock, Layers, Play, ShieldAlert, Star } from "lucide-react";
+import { Building2, CalendarDays, ChevronRight, Clock, Layers, Play, Star } from "lucide-react";
 import { and, db, desc, eq, schema } from "@serialanime/db";
 import {
   EMPTY_LIBRARY_ENTRY,
@@ -26,7 +26,7 @@ import { CommentsSection } from "@/components/anime/CommentsSection";
 import { EpisodeGrid } from "@/components/anime/EpisodeGrid";
 import { TrailerFacade } from "@/components/anime/TrailerFacade";
 import { LocalTime } from "@/components/calendar/LocalTime";
-import { Section } from "@/components/ui/kit";
+import { SectionBlock } from "@/components/ui/kit";
 import { findAnimeByAnilistId, listSimilar } from "@/lib/catalog/catalog";
 import { getCommunityStats, getLibraryEntry } from "@/lib/library/library";
 import { getEpisodeMediaQuick } from "@/lib/tmdb/episode-media";
@@ -211,6 +211,19 @@ export default async function AnimePage({ params }: PageProps) {
   const cleanSynopsis = turkishSynopsis ?? originalSynopsis;
   const synopsisIsTurkish = turkishSynopsis !== null;
 
+  // Bölüm numaraları gerçek sıradır: olmayan bölüm (özet/fragman) numara tüketmez.
+  const numbers = (() => {
+    let index = 0;
+    const next = () => String(++index).padStart(2, "0");
+    return {
+      episodes: next(),
+      synopsis: cleanSynopsis ? next() : null,
+      trailer: trailerId ? next() : null,
+      comments: next(),
+      similar: next(),
+    };
+  })();
+
   const facts = [
     score ? { icon: Star, label: "Puan", value: `${score} / 5` } : null,
     anime.episodes ? { icon: Layers, label: "Bölüm", value: String(anime.episodes) } : null,
@@ -274,16 +287,19 @@ export default async function AnimePage({ params }: PageProps) {
             </div>
 
             <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-1.5 text-[0.7rem] font-medium text-muted-foreground">
-                {format ? <span className="rounded-md bg-muted px-2 py-0.5 text-foreground">{format}</span> : null}
-                {status ? <span className="rounded-md bg-muted px-2 py-0.5 text-foreground">{status}</span> : null}
-                {age ? (
-                  <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-foreground">
-                    <ShieldAlert className="size-3" aria-hidden="true" />
-                    {age}
-                  </span>
-                ) : null}
-              </div>
+              {format || status || age ? (
+                <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.72rem] font-medium tracking-[0.05em] text-muted-foreground uppercase">
+                  {format ? <span className="text-primary">{format}</span> : null}
+                  {[status, age]
+                    .filter((part): part is string => Boolean(part))
+                    .map((part) => (
+                      <span key={part} className="inline-flex items-center gap-2.5">
+                        <span className="size-1 rounded-full bg-input" aria-hidden="true" />
+                        {part}
+                      </span>
+                    ))}
+                </p>
+              ) : null}
 
               <h1 className="mt-2 max-w-3xl text-[1.45rem] leading-[1.1] font-semibold tracking-[-0.035em] text-balance sm:text-[2.1rem]">
                 {anime.displayTitle}
@@ -316,8 +332,10 @@ export default async function AnimePage({ params }: PageProps) {
                   ))}
               </div>
 
+              {/* Satır sınırı yalnızca `line-clamp` ile: `sm:block` sınıfı display'i ezince
+                  kırpma kayboluyor ve künye tam İngilizce özetle doluyordu. */}
               {cleanSynopsis ? (
-                <p className="mt-3 hidden max-w-2xl text-sm leading-relaxed text-muted-foreground text-pretty sm:line-clamp-2 sm:block">
+                <p className="mt-3 line-clamp-2 max-w-2xl text-sm leading-relaxed text-muted-foreground text-pretty max-sm:hidden">
                   {cleanSynopsis}
                 </p>
               ) : null}
@@ -364,15 +382,11 @@ export default async function AnimePage({ params }: PageProps) {
                 ...(cleanSynopsis ? [{ href: "#ozet", label: "Özet" }] : []),
                 ...(trailerId ? [{ href: "#fragman", label: "Fragman" }] : []),
                 { href: "#yorumlar", label: "Yorumlar" },
-              ].map((item, index) => (
+              ].map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
-                  className={
-                    index === 0
-                      ? "press flex h-10 shrink-0 items-center rounded-lg bg-accent-soft px-3 text-sm font-semibold text-primary"
-                      : "press flex h-10 shrink-0 items-center rounded-lg px-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
-                  }
+                  className="press flex h-10 shrink-0 items-center rounded-lg px-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
                 >
                   {item.label}
                 </a>
@@ -405,49 +419,86 @@ export default async function AnimePage({ params }: PageProps) {
 
           <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
             {/* Ana sütun: önce izle, sonra oku. */}
-            <div className="flex min-w-0 flex-col gap-8">
-              <EpisodeGrid
-                slug={anime.slug}
-                episodes={episodeNumbers}
-                resumeEpisode={resumeAt?.episodeNumber ?? null}
-                watchedEpisodes={completedEpisodes}
-                posterUrl={anime.bannerUrl ?? anime.coverUrl}
-                posterColor={anime.coverColor}
-                progress={progressByEpisode}
-                airDates={airDatesByEpisode}
-                episodeMedia={episodeMedia}
-              />
+            <div className="flex min-w-0 flex-col gap-9">
+              <SectionBlock
+                id="bolumler"
+                index={numbers.episodes}
+                title="Bölümler"
+                hint={episodeNumbers.length > 0 ? `${episodeNumbers.length} bölüm` : undefined}
+                action={
+                  resumeAt ? (
+                    <Link
+                      href={`/anime/${anime.slug}/bolum/${resumeAt.episodeNumber}`}
+                      className="press -mr-1 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+                    >
+                      <Play className="size-3.5 fill-current" aria-hidden="true" />
+                      {resumeAt.episodeNumber}. bölümden devam et
+                    </Link>
+                  ) : null
+                }
+                className="scroll-mt-[calc(var(--header-h)+1rem)]"
+              >
+                <EpisodeGrid
+                  header={false}
+                  slug={anime.slug}
+                  episodes={episodeNumbers}
+                  resumeEpisode={resumeAt?.episodeNumber ?? null}
+                  watchedEpisodes={completedEpisodes}
+                  posterUrl={anime.bannerUrl ?? anime.coverUrl}
+                  posterColor={anime.coverColor}
+                  progress={progressByEpisode}
+                  airDates={airDatesByEpisode}
+                  episodeMedia={episodeMedia}
+                />
+              </SectionBlock>
 
               {cleanSynopsis ? (
-                <Section id="ozet" title="Özet" className="scroll-mt-[calc(var(--header-h)+1rem)] rounded-xl bg-card p-4 ring-1 ring-foreground/10">
-                  <details className="group">
-                    <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-                      <p className="line-clamp-4 text-[0.95rem] leading-relaxed text-muted-foreground text-pretty group-open:hidden">
-                        {cleanSynopsis}
-                      </p>
-                      <span className="mt-1.5 inline-flex items-center gap-1 text-sm font-semibold text-primary group-open:hidden">
-                        Devamını oku <ChevronRight className="size-3.5" aria-hidden="true" />
-                      </span>
-                    </summary>
-                    <p className="text-[0.95rem] leading-relaxed text-pretty">{cleanSynopsis}</p>
-                  </details>
-                  <p className="mt-2 text-[0.7rem] text-muted-foreground">
-                    {synopsisIsTurkish ? "Özet metni Türkçeye çevrilmiştir." : "Özet metni AniList'ten alınmıştır."}
-                  </p>
-                </Section>
+                <SectionBlock
+                  id="ozet"
+                  index={numbers.synopsis ?? ""}
+                  title="Özet"
+                  className="scroll-mt-[calc(var(--header-h)+1rem)]"
+                >
+                  <div className="max-w-2xl">
+                    <details className="group">
+                      <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                        <p className="line-clamp-4 text-[0.95rem] leading-relaxed text-muted-foreground text-pretty group-open:hidden">
+                          {cleanSynopsis}
+                        </p>
+                        <span className="mt-1.5 inline-flex items-center gap-1 text-sm font-semibold text-primary group-open:hidden">
+                          Devamını oku <ChevronRight className="size-3.5" aria-hidden="true" />
+                        </span>
+                      </summary>
+                      <p className="text-[0.95rem] leading-relaxed text-pretty">{cleanSynopsis}</p>
+                    </details>
+                    <p className="mt-2 text-[0.7rem] text-muted-foreground">
+                      {synopsisIsTurkish ? "Özet metni Türkçeye çevrilmiştir." : "Özet metni AniList'ten alınmıştır."}
+                    </p>
+                  </div>
+                </SectionBlock>
               ) : null}
 
               {trailerId ? (
-                <Section id="fragman" title="Fragman" className="scroll-mt-[calc(var(--header-h)+1rem)] rounded-xl bg-card p-4 ring-1 ring-foreground/10">
+                <SectionBlock
+                  id="fragman"
+                  index={numbers.trailer ?? ""}
+                  title="Fragman"
+                  className="scroll-mt-[calc(var(--header-h)+1rem)]"
+                >
                   <div className="overflow-hidden rounded-xl border border-border">
                     <TrailerFacade videoId={trailerId} title={anime.displayTitle} posterUrl={anime.bannerUrl ?? anime.coverUrl} />
                   </div>
-                </Section>
+                </SectionBlock>
               ) : null}
 
-              <Section id="yorumlar" title="Yorumlar" className="scroll-mt-[calc(var(--header-h)+1rem)] rounded-xl bg-card p-4 ring-1 ring-foreground/10">
+              <SectionBlock
+                id="yorumlar"
+                index={numbers.comments}
+                title="Yorumlar"
+                className="scroll-mt-[calc(var(--header-h)+1rem)]"
+              >
                 <CommentsSection animeId={anime.id} episode={null} />
-              </Section>
+              </SectionBlock>
             </div>
 
             {/* Yan sütun: kullanıcının yapabilecekleri + künye. */}
@@ -511,13 +562,11 @@ export default async function AnimePage({ params }: PageProps) {
         </div>
 
         {similar.length > 0 ? (
-          <section
-            aria-label="Benzer animeler"
-            className="mt-8 flex flex-col gap-3 border-t border-border pt-6"
-          >
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="text-[1.05rem] font-semibold tracking-[-0.02em] sm:text-lg">Benzer animeler</h2>
-              {anime.genres[0] ? (
+          <SectionBlock
+            index={numbers.similar}
+            title="Benzer animeler"
+            action={
+              anime.genres[0] ? (
                 <Link
                   href={`/anime?tur=${encodeURIComponent(anime.genres[0])}`}
                   className="press -mr-1 inline-flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -525,8 +574,10 @@ export default async function AnimePage({ params }: PageProps) {
                   Tümü
                   <ChevronRight className="size-3.5" aria-hidden="true" />
                 </Link>
-              ) : null}
-            </div>
+              ) : null
+            }
+            className="mt-8"
+          >
             <ul className="rail pb-1">
               {similar.map((item) => (
                 <li key={item.id} className="shrink-0">
@@ -534,7 +585,7 @@ export default async function AnimePage({ params }: PageProps) {
                 </li>
               ))}
             </ul>
-          </section>
+          </SectionBlock>
         ) : null}
       </article>
 

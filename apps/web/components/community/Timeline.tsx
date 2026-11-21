@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useState } from "react";
-import { RefreshCw, Sparkles } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import type { EmbeddedPost, PostDto, TimelinePage, TimelineSort } from "@/lib/community/posts";
 import { PostCard } from "@/components/community/PostCard";
 import { PostComposer } from "@/components/community/PostComposer";
@@ -19,7 +19,9 @@ export interface TimelineViewer {
 interface TimelineProps {
   initial: TimelinePage;
   viewer: TimelineViewer | null;
-  title: string;
+  /** Sayfanın kendi başlığı varsa kapatılır (tek başlık kuralı). */
+  header?: boolean;
+  title?: string;
   /** Başlığın altında görünen küçük açıklama. */
   subtitle?: string;
   /** Akış boşken gösterilecek metin. */
@@ -52,7 +54,18 @@ function feedUrl(sort: TimelineSort, cursor?: string | null): string {
 }
 
 /** Topluluk zaman tüneli: sıralama sekmeleri, gönderi yazma, alıntı ve "daha fazla yükle". */
-export function Timeline({ initial, viewer, title, subtitle, emptyText, leading, action, eyebrow, initialSort = "latest" }: TimelineProps) {
+export function Timeline({
+  initial,
+  viewer,
+  header = true,
+  title,
+  subtitle,
+  emptyText,
+  leading,
+  action,
+  eyebrow,
+  initialSort = "latest",
+}: TimelineProps) {
   const [sort, setSort] = useState<TimelineSort>(initialSort);
   const [posts, setPosts] = useState(initial.posts);
   const [cursor, setCursor] = useState(initial.nextCursor);
@@ -118,30 +131,42 @@ export function Timeline({ initial, viewer, title, subtitle, emptyText, leading,
     setPosts((current) => [post, ...current]);
   }, []);
 
+  const refreshButton = (
+    <button
+      type="button"
+      onClick={() => void refresh()}
+      disabled={refreshing}
+      className="press grid size-9 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50"
+      aria-label="Akışı yenile"
+    >
+      <RefreshCw className={cn("size-4", refreshing && "animate-spin")} aria-hidden="true" />
+    </button>
+  );
+
   return (
     <section className="flex min-w-0 flex-col gap-3">
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        {leading}
-        <div className="min-w-0 flex-1">
-          {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
-          <h2 className="text-[1.05rem] font-semibold tracking-[-0.02em]">{title}</h2>
-          {subtitle ? <p className="truncate text-xs text-muted-foreground">{subtitle}</p> : null}
-        </div>
-        <div className="ml-auto flex items-center gap-1.5">
-          {action}
-          <button
-            type="button"
-            onClick={() => void refresh()}
-            disabled={refreshing}
-            className="press grid size-9 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50"
-            aria-label="Akışı yenile"
-          >
-            <RefreshCw className={cn("size-4", refreshing && "animate-spin")} aria-hidden="true" />
-          </button>
-        </div>
-      </header>
+      {header ? (
+        <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          {leading}
+          <div className="min-w-0 flex-1">
+            {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
+            {title ? <h2 className="text-[1.05rem] font-semibold tracking-[-0.02em]">{title}</h2> : null}
+            {subtitle ? <p className="truncate text-xs text-muted-foreground">{subtitle}</p> : null}
+          </div>
+          <div className="ml-auto flex items-center gap-1.5">
+            {action}
+            {refreshButton}
+          </div>
+        </header>
+      ) : null}
 
-      <div role="group" aria-label="Akış sıralaması" className="flex flex-wrap items-center gap-1.5">
+      {/* Sıralama sekmeleri alt çizgiyle işaretlenir: kapsül dolgusu sayfadaki
+          tek "seçim" rengini sıradan düğmelere dağıtıyordu. */}
+      <div
+        role="group"
+        aria-label="Akış sıralaması"
+        className="flex flex-wrap items-center gap-1 border-b border-border"
+      >
         {SORT_TABS.map((tab) => {
           const active = tab.id === sort;
           return (
@@ -152,17 +177,21 @@ export function Timeline({ initial, viewer, title, subtitle, emptyText, leading,
               aria-pressed={active}
               title={tab.hint}
               className={cn(
-                "press h-8 rounded-full border px-3.5 text-[0.82rem] font-semibold transition-colors",
+                "press relative flex h-10 items-center px-3 text-sm first:pl-0",
                 active
-                  ? "border-primary/30 bg-accent-soft text-primary"
-                  : "border-border text-muted-foreground hover:border-input hover:text-foreground",
+                  ? "font-semibold text-foreground"
+                  : "font-medium text-muted-foreground hover:text-foreground",
               )}
             >
               {tab.label}
+              {active ? (
+                <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-primary" aria-hidden="true" />
+              ) : null}
             </button>
           );
         })}
         {state === "loading" ? <span className="ml-1 text-xs text-muted-foreground">Yükleniyor…</span> : null}
+        {header ? null : <span className="ml-auto">{refreshButton}</span>}
       </div>
 
       {viewer ? (
@@ -170,19 +199,26 @@ export function Timeline({ initial, viewer, title, subtitle, emptyText, leading,
           <PostComposer viewer={viewer} onPosted={prepend} />
         </div>
       ) : (
-        <div className="flex flex-col gap-3 rounded-xl bg-accent px-4 py-4 ring-1 ring-primary/15 sm:flex-row sm:items-center">
-          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-soft text-primary">
-            <Sparkles className="size-5" aria-hidden="true" />
-          </span>
+        // Misafir çağrısı: dolgulu mavi blok yerine ince kurallı tek şerit; metin
+        // kendi zemininde kalır, kontrast düşmez.
+        <div className="flex flex-col gap-3 border-y border-border py-3.5 sm:flex-row sm:items-center">
           <div className="min-w-0 flex-1">
-            <p className="font-semibold">Topluluğa katıl</p>
-            <p className="text-sm text-muted-foreground">Gönderi paylaşmak, yanıtlamak ve alıntılamak için giriş yap.</p>
+            <p className="text-sm font-semibold">Topluluğa katıl</p>
+            <p className="text-sm text-muted-foreground">
+              Gönderi paylaşmak, yanıtlamak ve alıntılamak için giriş yap.
+            </p>
           </div>
           <div className="flex gap-2">
-            <Link href="/giris" className="h-9 rounded-lg bg-primary px-4 text-sm font-bold leading-9 text-primary-foreground">
+            <Link
+              href="/giris"
+              className="press inline-flex h-9 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"
+            >
               Giriş yap
             </Link>
-            <Link href="/kayit" className="h-9 rounded-lg border border-border px-4 text-sm font-semibold leading-9 hover:bg-muted">
+            <Link
+              href="/kayit"
+              className="press inline-flex h-9 items-center rounded-lg border border-border px-4 text-sm font-semibold hover:bg-muted"
+            >
               Kayıt ol
             </Link>
           </div>

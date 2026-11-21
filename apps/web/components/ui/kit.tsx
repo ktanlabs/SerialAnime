@@ -118,6 +118,81 @@ export function Section({ title, eyebrow, action, children, className, id, revea
   );
 }
 
+/**
+ * Editoryal bölüm rengi: yalnızca ince üst kural ve sıra numarası için. Renk dokusu
+ * (dolgu, neon çerçeve, renkli rozet) yok — renk bölümün kimliğini söyler, süslemez.
+ */
+export type EditorialTone = "primary" | "sakura" | "mikan";
+
+const EDITORIAL_TONES: Record<EditorialTone, string> = {
+  primary: "var(--primary)",
+  sakura: "var(--sakura)",
+  mikan: "var(--mikan)",
+};
+
+interface SectionBlockProps {
+  /** "01", "02"… — rafların gerçek sırası. */
+  index: string;
+  title: string;
+  hint?: string;
+  accent?: EditorialTone;
+  /** Sağ üstteki bağlantı ("tümünü gör", "akışa git"…). */
+  action?: ReactNode;
+  id?: string;
+  className?: string;
+  children: ReactNode;
+}
+
+/**
+ * Editoryal bölüm başlığı — tüm sayfalarda tek uygulama.
+ *
+ * Solda renkli, tabular sıra numarası, yanında tek bir başlık; üstte ince renkli kural.
+ * İçerik bileşenleri kendi başlığını çizmez (`header={false}`): aynı başlık iki kez
+ * yazılmaz. Kart dokusu yoktur; bloğu kart olmadan da okunur kılan şey ritimdir.
+ */
+export function SectionBlock({
+  index,
+  title,
+  hint,
+  accent = "primary",
+  action,
+  id,
+  className,
+  children,
+}: SectionBlockProps) {
+  const tone = EDITORIAL_TONES[accent];
+  return (
+    <section
+      id={id}
+      aria-label={title}
+      className={cn("relative flex min-w-0 flex-col gap-3 pt-4", className)}
+    >
+      <span
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-px"
+        style={{ backgroundImage: `linear-gradient(90deg, ${tone}, var(--border) 34%, transparent 88%)` }}
+      />
+
+      <header className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+        <span
+          aria-hidden="true"
+          className="text-[0.72rem] font-semibold tabular-nums tracking-[0.06em]"
+          style={{ color: tone }}
+        >
+          {index}
+        </span>
+        <h2 className="min-w-0 text-[1.12rem] font-semibold tracking-[-0.025em] sm:text-xl">{title}</h2>
+        <div className="ml-auto flex items-center gap-3">
+          {hint ? <p className="hidden text-xs text-muted-foreground sm:block">{hint}</p> : null}
+          {action}
+        </div>
+      </header>
+
+      <div className="min-w-0">{children}</div>
+    </section>
+  );
+}
+
 /** Bölümler arası ince renkli ayraç: blokların nerede başladığını renkle belli eder. */
 export function SectionRule({ tone = "accent" }: { tone?: SectionTone }) {
   return (

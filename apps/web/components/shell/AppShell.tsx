@@ -36,6 +36,8 @@ const POLL_INTERVAL_MS = 30_000;
  * ana içeriği sıkıştırdığı için bu yollar lg'de daha geniş tuval alır.
  */
 const WIDE_PAGE_PREFIXES = [
+  // Katalog ızgarası ve anime künyesi (bölüm listesi + yan sütun) dar tuvalde sıkışıyordu.
+  "/anime",
   "/topluluk",
   "/takvim",
   "/gorevler",

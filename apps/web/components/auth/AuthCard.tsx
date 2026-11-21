@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Bookmark, Sparkles, Trophy, Users } from "lucide-react";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { BrandLockup, BrandMark } from "@/components/brand/BrandMark";
 import { cn } from "@/lib/core/cn";
@@ -15,7 +14,11 @@ interface AuthCardProps {
   artwork?: readonly (string | null)[];
 }
 
-/** Poster duvarı: kapağı olan animeler hafif eğimli kartlar hâlinde belirir. */
+/**
+ * Poster duvarı: kapaklı animeler tek sıra hâlinde, hizada durur.
+ * Eğim/dağınık yükseklik denemesi kaldırıldı — kapağı olan gerçek kapaklar
+ * süs gibi değil, bir program şeridi gibi okunur.
+ */
 function PosterWall({
   artwork,
   compact = false,
@@ -28,16 +31,14 @@ function PosterWall({
   if (covers.length === 0) return null;
 
   return (
-    <div className={cn("flex items-end", compact ? "gap-1.5" : "gap-2")} aria-hidden="true">
-      {covers.map((cover, index) => (
+    <div className={cn("flex items-start", compact ? "gap-1.5" : "gap-2")} aria-hidden="true">
+      {covers.map((cover) => (
         <span
           key={cover}
           className={cn(
             "relative aspect-[2/3] shrink-0 overflow-hidden rounded-lg border border-border bg-muted",
             compact ? "w-10" : "w-14 sm:w-16",
-            index % 2 === 0 ? "-rotate-2" : "rotate-1",
           )}
-          style={{ marginBottom: index % 2 === 0 ? 0 : compact ? 6 : 12 }}
         >
           <Image
             src={cover}
@@ -58,21 +59,18 @@ function PosterWall({
  *
  * Poster duvarı yalnızca gerçek kapaklarla gösterilir (boş poster "yüklenmedi" gibi durur);
  * bu yüzden kapak yokken panelde sahte görsel değil, platformun ne olduğunu anlatan
- * kısa kartlar durur. İçerik yüklendiğinde posterler bu kartların yerini alır.
+ * üç satır durur. Kart ve renkli ikon kutusu yok: ince ayraçlar yeter.
  */
 const PILLARS = [
   {
-    icon: Bookmark,
     title: "İzleme günlüğü",
     text: "Durum, bölüm ve kaldığın saniye tek yerde saklanır.",
   },
   {
-    icon: Trophy,
     title: "Sezon takibi",
     text: "Yayın takvimi, puanlar ve görevler tek akışta.",
   },
   {
-    icon: Users,
     title: "Topluluk",
     text: "Aynı akşamı izleyenlerle tartış, listelerini paylaş.",
   },
@@ -80,17 +78,17 @@ const PILLARS = [
 
 function PillarStack() {
   return (
-    <ul className="flex flex-col gap-2" aria-label="SerialAnime neler yapar">
-      {PILLARS.map((pillar) => (
-        <li
-          key={pillar.title}
-          className="flex items-start gap-3 rounded-xl border border-border bg-card/90 p-3 shadow-sm"
-        >
+    <ul
+      className="flex flex-col divide-y divide-border border-y border-border"
+      aria-label="SerialAnime neler yapar"
+    >
+      {PILLARS.map((pillar, index) => (
+        <li key={pillar.title} className="flex items-start gap-3 py-3">
           <span
-            className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-primary"
+            className="w-5 shrink-0 pt-0.5 text-[0.7rem] font-semibold tabular-nums text-muted-foreground"
             aria-hidden="true"
           >
-            <pillar.icon className="size-4" />
+            {String(index + 1).padStart(2, "0")}
           </span>
           <span className="min-w-0">
             <span className="block text-sm font-semibold leading-snug">{pillar.title}</span>
@@ -115,15 +113,6 @@ export function AuthCard({ title, subtitle, children, footer, artwork = [] }: Au
     <div className="flex min-h-dvh flex-col bg-bg lg:grid lg:grid-cols-[1fr_minmax(0,30rem)]">
       {/* ---------------- MOBİL KAPAK ---------------- */}
       <header className="relative overflow-hidden border-b border-border bg-card px-5 pb-12 pt-[max(1.1rem,env(safe-area-inset-top))] lg:hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -left-20 -top-24 size-56 rounded-full bg-accent-soft blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-16 top-6 size-40 rounded-full bg-primary/10 blur-2xl"
-        />
-
         <div className="relative flex items-center justify-between">
           <Link href="/" aria-label="SerialAnime ana sayfa" className="rounded-lg">
             <BrandLockup compact />
@@ -132,8 +121,8 @@ export function AuthCard({ title, subtitle, children, footer, artwork = [] }: Au
         </div>
 
         <div className="relative mt-6">
-          <p className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-primary">
-            <Sparkles className="size-3" aria-hidden="true" />
+          <p className="flex items-center gap-2 text-[0.68rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+            <span className="h-px w-6 shrink-0 bg-primary" aria-hidden="true" />
             SerialAnime
           </p>
           <h1 className="mt-2.5 text-[1.85rem] leading-[1.08] font-semibold tracking-[-0.035em] text-balance">
@@ -154,16 +143,7 @@ export function AuthCard({ title, subtitle, children, footer, artwork = [] }: Au
       </header>
 
       {/* ---------------- MASAÜSTÜ MARKA PANELİ ---------------- */}
-      <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-border bg-muted p-10 lg:flex xl:p-12">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.5] [background-image:linear-gradient(to_right,var(--line)_1px,transparent_1px),linear-gradient(to_bottom,var(--line)_1px,transparent_1px)] [background-size:48px_48px]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -left-24 -top-24 size-80 rounded-full bg-accent-soft blur-3xl"
-        />
-
+      <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-border bg-muted/40 p-10 lg:flex xl:p-12">
         <Link
           href="/"
           className="relative inline-flex w-fit items-center gap-3"
@@ -175,12 +155,18 @@ export function AuthCard({ title, subtitle, children, footer, artwork = [] }: Au
           </span>
         </Link>
 
-        <div className="relative my-auto flex max-w-lg flex-col gap-10 py-10">
+        {/* Künye bloğu alta yaslanır: üstte tek bir sakin boşluk, altta editoryal künye.
+            Blur lekeleri ve ızgara deseni kaldırıldı; renk yalnızca ince çizgide. */}
+        <div className="relative mt-auto flex max-w-lg flex-col gap-7 pb-8 pt-16">
           <div>
-            <h2 className="text-[2.1rem] leading-[1.08] font-semibold tracking-[-0.035em] text-balance xl:text-[2.6rem]">
+            <p className="flex items-center gap-2 text-[0.68rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+              <span className="h-px w-6 shrink-0 bg-primary" aria-hidden="true" />
+              SerialAnime
+            </p>
+            <h2 className="mt-4 text-[2.1rem] leading-[1.08] font-semibold tracking-[-0.035em] text-balance xl:text-[2.6rem]">
               Anime günlüğün, listen ve topluluğun tek yerde.
             </h2>
-            {/* Aynı üç şeyi iki kez söylememek için maddeler kaldırıldı: aşağıdaki kartlar
+            {/* Aynı üç şeyi iki kez söylememek için maddeler kaldırıldı: aşağıdaki satırlar
                 zaten platformun üç sütununu tek tek anlatıyor. */}
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground text-pretty">
               Kaldığın saniyeden devam et — bölüm, cihaz fark etmez.
