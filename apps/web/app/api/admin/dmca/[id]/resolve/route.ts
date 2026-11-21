@@ -31,5 +31,7 @@ export async function POST(request: Request, context: Context) {
     disabledSources: result.disabledSources,
     blockedStreams: result.blockedStreams,
     removedAnime: result.removedAnime,
+    restoredSources: result.restoredSources,
+    unblockedStreams: result.unblockedStreams,
   });
 }

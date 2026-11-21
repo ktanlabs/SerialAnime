@@ -20,3 +20,9 @@
 - **DMCA `accepted` → eşleşen video kaynakları otomatik kapatılır** (ADR 0014'ün "otomatik değil" kararı bu kapsamda
   güncellendi). Eşleşme: bölüm adresi → bölüm, anime adresi → anime, video adresi → birebir aynı kaynak. Kayıt silinmez,
   nedeni yazılır ve kendiliğinden geri açılmaz. Gönderi/yorum gibi diğer içerikler için eşleme hâlâ moderatörde.
+- **Engel tek yönlü değil (2026-11-21).** `stream_blocks` kayıtları `/moderasyon/raporlar` → "Engellenen içerikler"
+  listesinde anime/bölüm/neden ile görünür; yönetici tek tek kaldırabilir (`POST
+  /api/admin/stream-blocks/[id]/unblock`). Kabul edilmiş bir talebe karşı bildirim girilirse (`counter_noticed`) o
+  talebin yazdığı tüm engeller silinir, aynı talep yüzünden kapatılan `video_sources` satırları yeniden açılır ve
+  oynatma bir sonraki istekte yeniden çözülür. İki yol da denetim günlüğüne yazılır; karşı bildirim kabulü
+  engeli kaldırır ama katalogdan silinmiş animeyi geri getirmez.

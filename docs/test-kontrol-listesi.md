@@ -44,6 +44,8 @@ Her madde bir senaryodur; mobilde (dar ekran) ve masaüstünde dene. Hata bulurs
 - [ ] Rol ve izinler: Moderatör/Editör/Blog Yazarı yalnızca kendi bölümlerini görür; API'ler izinsiz 403 verir.
 - [ ] Yaptırım (uyarı/susturma/yasak) ve denetim günlüğü.
 - [ ] DMCA formu → kuyruk → "kabul": eşleşen bölüm/animeler `stream_blocks` tablosuna yazılır, önbellekteki akış silinir ve oynatıcı 451 + "hak sahibinin talebiyle kaldırıldı" gösterir (masaüstü + mobil E2E: `e2e/oynatici.spec.ts`). Eski `video_sources` işaretlemesi tek başına oynatmayı durdurmuyordu.
+- [ ] "Engellenen içerikler" listesi engelli bölümleri anime/bölüm/neden ile gösterir; "Engeli kaldır" kaydı siler, liste tazelenir ve oynatma bir sonraki istekte yeniden çözülür (E2E: `e2e/dmca-yonetim.spec.ts`).
+- [ ] DMCA kuyruğu sekmeleri (Bekleyen / Kabul edilen / Karşı bildirim); kabul edilmiş talepte "Karşı bildirimi kabul et" o talebin oynatma engellerini kaldırır, o talep yüzünden kapatılan video kaynaklarını yeniden açar ve bölüm yeniden oynar. İşlem denetim günlüğüne yazılır (E2E: `e2e/dmca-yonetim.spec.ts`).
 - [ ] Sürüm yayınla → "Yenilikler" ekranı bu cihazda hemen, diğer cihazlarda ≤ 5 dk içinde.
 - [ ] Özellik bayrakları: yorumları/gönderileri/kayıtları kapat → ilgili işlem "geçici olarak kapalı" der; geri aç.
 - [ ] Duyuru çubuğu: yayınla (~1 dk), kapat (X) → bu cihazda bir daha çıkmaz; "Kapat" ile yayından kaldır.
@@ -58,11 +60,12 @@ Her madde bir senaryodur; mobilde (dar ekran) ve masaüstünde dene. Hata bulurs
 - [ ] Yük testi (isteğe bağlı): `k6 run -e SITE_URL=https://<site> tests/load/k6-smoke.js`.
 
 ## Uçtan uca (E2E) otomatik testler
-- [ ] Kökten `pnpm test:e2e`: kendi Next.js sunucusunu 3100 portunda başlatır; masaüstü + Pixel 5 projelerinde 39 test koşar.
+- [ ] Kökten `pnpm test:e2e`: kendi Next.js sunucusunu 3100 portunda başlatır; masaüstü + Pixel 5 projelerinde 43 test koşar.
   - Aynı dizinde çalışan bir `next dev` varsa önce kapatılmalı: Next 16 ikinci bir dev sunucusuna izin vermez.
   - İlk kurulum: `pnpm exec playwright install chromium`; tarayıcı sistem kütüphaneleri için `playwright install-deps chromium` (root gerekir).
 - [ ] Kapsam: misafir profilde giriş çağrısı, hatalı/doğru giriş, 320 px taşma, oturumlu sayfalar (`/profil`, `/bildirimler`, `/mesajlar`, `/listelerim`, `/ayarlar`), oturum API'si ve toplulukta gönderi oluştur → sayfa yenilemesinden sonra kalıcılık → beğeni → silme.
 - [ ] Test kullanıcısı `apps/web/scripts/e2e-seed.mts` ile yazılır (varsayılan: `e2e@serialanime.test`); `NODE_ENV=production` iken betik çalışmayı reddeder. Adres/şifre `E2E_USER_EMAIL`, `E2E_USERNAME`, `E2E_USER_PASSWORD` ile değiştirilir.
+- [ ] DMCA yönetim testi verisini `apps/web/scripts/e2e-dmca.mts hazirla|temizle` yazar/siler: test kullanıcısına geçici `moderator` rolü, kabul edilecek bir talep ve elle kaldırılacak bir engel; temizlikte rol de geri alınır. Ayrı bölüm kullanır (bölüm 2), oynatıcı testinin bölümüyle (bölüm 1) çakışmaz.
 - [ ] Kayıt akışı e-posta doğrulaması istediği için test kullanıcısı doğrudan veritabanına yazılır; Resend anahtarı gerekmez.
 - [ ] Oynatıcı (`e2e/oynatici.spec.ts`): geçici bir `player_stream_cache` kaydıyla gerçek MP4 oynatılır, imzalı medya proxy'sinden geçtiği doğrulanır, ilerleme veritabanına yazılır ve bölüm yeniden açıldığında kaldığı yerden devam eder. Test kaynağı ve ilerleme kaydı test sonunda silinir (`scripts/e2e-player-source.mts`).
 - [ ] Oynatıcı menüleri (`e2e/oynatici.spec.ts`): ayarlar menüsü açılır, hız seçimi `aria-pressed` ile doğrulanır, karartmaya dokununca kapanır (masaüstü + mobil).

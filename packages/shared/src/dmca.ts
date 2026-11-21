@@ -3,6 +3,15 @@ import { fail, ok, type Result } from "./result";
 export const DMCA_STATUSES = ["pending", "accepted", "rejected", "counter_noticed"] as const;
 export type DmcaStatus = (typeof DMCA_STATUSES)[number];
 
+export function isDmcaStatus(value: unknown): value is DmcaStatus {
+  return typeof value === "string" && (DMCA_STATUSES as readonly string[]).includes(value);
+}
+
+/** Veritabanındaki serbest metni bilinen bir duruma indirger; tanınmayan değer "pending" sayılır. */
+export function toDmcaStatus(value: string): DmcaStatus {
+  return isDmcaStatus(value) ? value : "pending";
+}
+
 export const DMCA_TEXT_MAX = 4000;
 export const DMCA_SHORT_MAX = 300;
 

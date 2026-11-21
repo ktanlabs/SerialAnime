@@ -1,8 +1,9 @@
-import { Bug, FileWarning, ShieldAlert } from "lucide-react";
+import { Ban, Bug, FileWarning, ShieldAlert } from "lucide-react";
 import { hasPermission, type Permission } from "@serialanime/shared";
 import { AdminSection } from "@/components/admin/AdminSection";
 import { BugReportQueue } from "@/components/admin/BugReportQueue";
 import { DmcaQueue } from "@/components/admin/DmcaQueue";
+import { StreamBlockList } from "@/components/admin/StreamBlockList";
 import { ReportQueue } from "@/components/moderation/ReportQueue";
 import { EmptyState } from "@/components/ui/kit";
 import { getPermissionsForUser } from "@/lib/auth/rbac";
@@ -23,8 +24,13 @@ export default async function AdminReportsPage() {
       </AdminSection>
     ) : null,
     can("dmca.review") ? (
-      <AdminSection key="dmca" icon={FileWarning} title="DMCA talepleri" description="Telif bildirimleri: kabul, ret ya da karşı bildirim olarak kapatılır.">
+      <AdminSection key="dmca" icon={FileWarning} title="DMCA talepleri" description="Telif bildirimleri: kabul, ret ya da karşı bildirim olarak kapatılır. Karşı bildirim kabul edilince engel kalkar.">
         <DmcaQueue />
+      </AdminSection>
+    ) : null,
+    can("dmca.review") ? (
+      <AdminSection key="blocks" icon={Ban} title="Engellenen içerikler" description="Oynatması kapatılan bölümler; engel kaldırılınca oynatma yeniden çözülür.">
+        <StreamBlockList />
       </AdminSection>
     ) : null,
     can("bugs.review") ? (

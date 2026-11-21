@@ -1,9 +1,10 @@
 import "server-only";
 
 import { and, count, db, desc, eq, inArray, schema, sql } from "@serialanime/db";
-import { extractDmcaTargets, validateDmcaForm, type DmcaFormInput, type DmcaStatus, type DmcaTargets } from "@serialanime/shared";
+import { extractDmcaTargets, toDmcaStatus, validateDmcaForm, type DmcaFormInput, type DmcaStatus, type DmcaTargets } from "@serialanime/shared";
 import { SITE_URL } from "@/lib/core/site";
 import { writeAuditLog } from "@/lib/moderation/audit";
+import { unblockStreamsForDmca } from "@/lib/moderation/stream-blocks";
 
 const HOURLY_LIMIT = 5;
 
@@ -44,18 +45,20 @@ export interface DmcaRequestView {
   createdAt: string;
 }
 
-const DMCA_STATUS_SET = new Set(["pending", "accepted", "rejected", "counter_noticed"]);
-function toDmcaStatus(value: string): DmcaStatus {
-  return DMCA_STATUS_SET.has(value) ? (value as DmcaStatus) : "pending";
-}
-
 export async function listDmcaRequests(status: DmcaStatus, limit = 50): Promise<DmcaRequestView[]> {
   const rows = await db.select().from(schema.dmcaRequest).where(eq(schema.dmcaRequest.status, status)).orderBy(desc(schema.dmcaRequest.createdAt)).limit(limit);
   return rows.map((row) => ({ ...row, status: toDmcaStatus(row.status), createdAt: row.createdAt.toISOString() }));
 }
 
 export type ResolveDmcaResult =
-  | { ok: true; disabledSources: number; blockedStreams: number; removedAnime: number }
+  | {
+      ok: true;
+      disabledSources: number;
+      blockedStreams: number;
+      removedAnime: number;
+      restoredSources: number;
+      unblockedStreams: number;
+    }
   | { ok: false; error: "not_found" };
 
 /**
@@ -98,6 +101,22 @@ export async function disableSourcesForDmca(requestId: number, targets: DmcaTarg
   }
 
   return total;
+}
+
+/**
+ * Karşı bildirim kabul edilince, o talep yüzünden kapatılan video kaynaklarını yeniden açar.
+ * Yalnızca kapatma nedeni bu talebe ait olan satırlara dokunur (`disabledReason`); başka bir
+ * gerekçeyle kapatılmış kaynaklar kapalı kalır.
+ */
+export async function restoreSourcesForDmca(requestId: number): Promise<number> {
+  const reason = `DMCA talebi #${requestId}`;
+  const source = schema.videoSource;
+  const rows = await db
+    .update(source)
+    .set({ enabled: true, disabledReason: null, updatedAt: sql`now()` })
+    .where(and(eq(source.enabled, false), eq(source.disabledReason, reason)))
+    .returning({ id: source.id });
+  return rows.length;
 }
 
 /**
@@ -201,12 +220,20 @@ export async function resolveDmcaRequest(
   const blockedStreams = targets ? await blockStreamsForDmca(id, targets) : 0;
   const removedAnime = targets && options.removeAnime ? await removeAnimeForDmca(id, moderatorId, targets) : 0;
 
+  /*
+   * Karşı bildirim kabulü kaldırmayı geri alır: bu talebin yazdığı oynatma engelleri silinir ve
+   * aynı talep yüzünden kapatılan video kaynakları yeniden açılır. Önbellekteki akış engel
+   * yazılırken silinmişti; oynatma bir sonraki istekte yeniden çözülür.
+   */
+  const restoredSources = status === "counter_noticed" ? await restoreSourcesForDmca(id) : 0;
+  const unblockedStreams = status === "counter_noticed" ? await unblockStreamsForDmca(id, moderatorId) : 0;
+
   await writeAuditLog({
     actorId: moderatorId,
     action: "dmca.resolve",
     targetType: "dmca_request",
     targetId: String(id),
-    metadata: { status, disabledSources, blockedStreams, removedAnime },
+    metadata: { status, disabledSources, blockedStreams, removedAnime, restoredSources, unblockedStreams },
   });
-  return { ok: true, disabledSources, blockedStreams, removedAnime };
+  return { ok: true, disabledSources, blockedStreams, removedAnime, restoredSources, unblockedStreams };
 }
