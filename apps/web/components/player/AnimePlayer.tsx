@@ -11,11 +11,9 @@ import {
 } from "@/lib/player/stream-cache";
 import { requestQuestCheck } from "@/lib/core/quest-events";
 import { SerialUpscale } from "@/lib/player/enhancer";
-import { UPSCALE_PROFILES, UPSCALE_PROFILE_HINTS, UPSCALE_PROFILE_LABELS } from "@serialanime/shared";
+import { UPSCALE_PROFILE_LABELS } from "@serialanime/shared";
 import {
   DEFAULT_PREFS,
-  RATES,
-  SEEK_STEPS,
   prefsSnapshot,
   subscribePrefs,
   writePrefs,
@@ -34,11 +32,11 @@ import {
   type IntroData,
   type StreamResponse,
 } from "@/lib/player/sources";
+import { PlayerMenus } from "@/components/player/PlayerMenus";
 import { SubtitleOverlay } from "@/components/player/SubtitleOverlay";
 import { cn } from "@/lib/core/cn";
 import {
   Captions,
-  Check,
   FastForward,
   Gauge,
   Loader2,
@@ -1271,263 +1269,24 @@ export function AnimePlayer({
       ) : null}
 
       {/* Ayar menüleri */}
-      {menu ? (
-        <button
-          type="button"
-          className="absolute inset-0 z-20 cursor-default"
-          onClick={() => setMenu(null)}
-          aria-label="Menüyü kapat"
-        />
-      ) : null}
-
-      {menu === "sources" ? (
-        <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] right-2 z-40 max-h-[60%] w-[min(14rem,calc(100vw-1rem))] overflow-y-auto rounded-xl border border-white/15 bg-black/90 p-1 text-white shadow-lg backdrop-blur sm:right-3">
-          <p className="px-3 py-1.5 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">
-            Kaynak
-          </p>
-          {healthySources.length === 0 ? (
-            <p className="px-3 py-2 text-xs text-white/50">Kaynak bulunamadı.</p>
-          ) : (
-            healthySources.map((source) => (
-              <button
-                key={source.index}
-                type="button"
-                onClick={() => {
-                  setSourceIndex(source.index);
-                  setMenu(null);
-                }}
-                className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10"
-              >
-                <span className="flex min-w-0 flex-col">
-                  <span className="truncate font-semibold">
-                    {source.server ?? `Kaynak ${source.index + 1}`}
-                  </span>
-                  <span className="text-[0.68rem] text-white/55">
-                    {source.quality ?? "kalite bilinmiyor"}
-                  </span>
-                </span>
-                {source.index === sourceIndex ? (
-                  <Check className="size-4 shrink-0 text-primary" aria-hidden="true" />
-                ) : null}
-              </button>
-            ))
-          )}
-        </div>
-      ) : null}
-
-      {menu === "quality" ? (
-        <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] right-2 z-40 w-44 overflow-hidden rounded-xl border border-white/15 bg-black/90 p-1 text-white shadow-lg backdrop-blur sm:right-3">
-          <p className="px-3 py-1.5 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">
-            Kalite
-          </p>
-          <button
-            type="button"
-            onClick={() => selectLevel(-1)}
-            className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm hover:bg-white/10"
-          >
-            Otomatik
-            {levelIndex === -1 ? (
-              <Check className="size-4 text-primary" aria-hidden="true" />
-            ) : null}
-          </button>
-          {levels.map((level) => (
-            <button
-              key={level.index}
-              type="button"
-              onClick={() => selectLevel(level.index)}
-              className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm hover:bg-white/10"
-            >
-              {level.label}
-              {levelIndex === level.index ? (
-                <Check className="size-4 text-primary" aria-hidden="true" />
-              ) : null}
-            </button>
-          ))}
-        </div>
-      ) : null}
-
-      {menu === "subtitles" ? (
-        <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] right-2 z-40 max-h-[60%] w-52 overflow-y-auto rounded-xl border border-white/15 bg-black/90 p-1 text-white shadow-lg backdrop-blur sm:right-3">
-          <p className="px-3 py-1.5 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">
-            Altyazı
-          </p>
-          <button
-            type="button"
-            onClick={() => selectSubtitle(-1)}
-            className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm hover:bg-white/10"
-          >
-            Kapalı
-            {activeSubtitle === -1 ? (
-              <Check className="size-4 text-primary" aria-hidden="true" />
-            ) : null}
-          </button>
-          {subtitleOptions.length === 0 ? (
-            <p className="px-3 py-2 text-xs text-white/50">Bu kaynakta altyazı bulunamadı.</p>
-          ) : (
-            subtitleOptions.map((option, index) => (
-              <button
-                key={`${option.label}-${index}`}
-                type="button"
-                onClick={() => selectSubtitle(index)}
-                className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10"
-              >
-                {option.label}
-                {activeSubtitle === index ? (
-                  <Check className="size-4 text-primary" aria-hidden="true" />
-                ) : null}
-              </button>
-            ))
-          )}
-        </div>
-      ) : null}
-
-      {menu === "settings" ? (
-        <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] right-2 z-40 max-h-[60%] w-[min(19rem,calc(100%-1rem))] overflow-y-auto rounded-xl border border-white/15 bg-black/90 p-2 text-white shadow-lg backdrop-blur sm:right-3">
-          <p className="px-1 pb-1 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">
-            Oynatma hızı
-          </p>
-          <div className="mb-2 flex flex-wrap gap-1 px-1">
-            {RATES.map((rate) => (
-              <button
-                key={rate}
-                type="button"
-                onClick={() => updatePrefs({ rate })}
-                aria-pressed={prefs.rate === rate}
-                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                  prefs.rate === rate
-                    ? "bg-white text-black"
-                    : "bg-white/10 text-white/80 hover:bg-white/20"
-                }`}
-              >
-                {rate}x
-              </button>
-            ))}
-          </div>
-          <p className="px-1 pb-1 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">
-            Atla adımı
-          </p>
-          <div className="mb-2 flex flex-wrap gap-1 px-1">
-            {SEEK_STEPS.map((step) => (
-              <button
-                key={step}
-                type="button"
-                onClick={() => updatePrefs({ seekStep: step })}
-                aria-pressed={prefs.seekStep === step}
-                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                  prefs.seekStep === step
-                    ? "bg-white text-black"
-                    : "bg-white/10 text-white/80 hover:bg-white/20"
-                }`}
-              >
-                {step}s
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={() => updatePrefs({ autoSkipIntro: !prefs.autoSkipIntro })}
-            aria-pressed={prefs.autoSkipIntro}
-            className="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-2 text-left text-sm hover:bg-white/10"
-          >
-            İntroyu otomatik atla
-            {prefs.autoSkipIntro ? (
-              <Check className="size-4 text-primary" aria-hidden="true" />
-            ) : null}
-          </button>
-
-          <p className="px-1 pb-1 pt-2 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">
-            SerialUpscale (cihaz içi)
-          </p>
-          <div className="mb-1 flex flex-wrap gap-1 px-1">
-            {UPSCALE_PROFILES.map((profile) => (
-              <button
-                key={profile}
-                type="button"
-                onClick={() => updatePrefs({ upscale: profile })}
-                aria-pressed={prefs.upscale === profile}
-                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                  prefs.upscale === profile
-                    ? "bg-white text-black"
-                    : "bg-white/10 text-white/80 hover:bg-white/20"
-                }`}
-              >
-                {UPSCALE_PROFILE_LABELS[profile]}
-              </button>
-            ))}
-          </div>
-          <p className="px-1 pb-2 text-[0.68rem] leading-relaxed text-white/45">
-            {UPSCALE_PROFILE_HINTS[prefs.upscale]} Görüntü cihazın GPU&apos;sunda işlenir; cihaz
-            zorlanırsa kapat.
-          </p>
-
-          {/* Dar ekranda kaynak ve kalite seçimi burada; geniş ekranda kontrol çubuğunda ayrı düğmeler var. */}
-          <p className="px-1 pb-1 pt-2 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">
-            Kaynak
-          </p>
-          <div className="mb-2 flex flex-col gap-0.5 px-1">
-            {healthySources.length === 0 ? (
-              <p className="text-xs text-white/50">Kaynak bulunamadı.</p>
-            ) : (
-              healthySources.map((source) => (
-                <button
-                  key={source.index}
-                  type="button"
-                  onClick={() => {
-                    setSourceIndex(source.index);
-                    setMenu(null);
-                  }}
-                  className="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-white/10"
-                >
-                  <span className="truncate">
-                    {source.server ?? `Kaynak ${source.index + 1}`}
-                    <span className="ml-1.5 text-[0.7rem] text-white/50">
-                      {source.quality ?? ""}
-                    </span>
-                  </span>
-                  {source.index === sourceIndex ? (
-                    <Check className="size-4 shrink-0 text-primary" aria-hidden="true" />
-                  ) : null}
-                </button>
-              ))
-            )}
-          </div>
-
-          {levels.length > 0 ? (
-            <>
-              <p className="px-1 pb-1 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">
-                Kalite
-              </p>
-              <div className="flex flex-wrap gap-1 px-1">
-                <button
-                  type="button"
-                  onClick={() => selectLevel(-1)}
-                  className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                    levelIndex === -1
-                      ? "bg-white text-black"
-                      : "bg-white/10 text-white/80 hover:bg-white/20"
-                  }`}
-                >
-                  Otomatik
-                </button>
-                {levels.map((level) => (
-                  <button
-                    key={level.index}
-                    type="button"
-                    onClick={() => selectLevel(level.index)}
-                    className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                      levelIndex === level.index
-                        ? "bg-white text-black"
-                        : "bg-white/10 text-white/80 hover:bg-white/20"
-                    }`}
-                  >
-                    {level.label}
-                  </button>
-                ))}
-              </div>
-            </>
-          ) : null}
-        </div>
-      ) : null}
+      <PlayerMenus
+        menu={menu}
+        onClose={() => setMenu(null)}
+        sources={healthySources}
+        sourceIndex={sourceIndex}
+        onSelectSource={(index) => {
+          setSourceIndex(index);
+          setMenu(null);
+        }}
+        levels={levels}
+        levelIndex={levelIndex}
+        onSelectLevel={selectLevel}
+        subtitleOptions={subtitleOptions}
+        activeSubtitle={activeSubtitle}
+        onSelectSubtitle={selectSubtitle}
+        prefs={prefs}
+        onUpdatePrefs={updatePrefs}
+      />
 
       {/* İntro aralığında çıkan atla / şarkı düğmeleri */}
       {phase === "ready" &&

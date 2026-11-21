@@ -28,6 +28,28 @@ test.describe("oynatıcı", () => {
     betik("kapat");
   });
 
+  test("ayar menüsü açılır, hız seçilir ve kapanır", async ({ page }) => {
+    await page.goto(BOLUM_YOLU);
+    await katmanlariKapat(page);
+    await page.waitForFunction(() => (document.querySelector("video")?.duration ?? 0) > 1, null, {
+      timeout: 45_000,
+    });
+
+    // Kontroller oynatma sırasında kendiliğinden gizlenir; dokunmatik bağlamda hover
+    // çalışmadığı için oynatıcıyı odaklayarak geri getiriyoruz (onFocus → showControls).
+    await page.locator("div[aria-label$='bölüm oynatıcısı']").first().focus();
+    await page.getByRole("button", { name: /Oynatıcı ayarları/ }).click();
+    await expect(page.getByText("Oynatma hızı")).toBeVisible();
+
+    const hiz = page.getByRole("button", { name: "1.5x", exact: true });
+    await hiz.click();
+    await expect(hiz).toHaveAttribute("aria-pressed", "true");
+
+    // Karartma tüm oynatıcıyı kaplar; mobilde menü paneli ortayı kapatabildiği için sol üstten tıkla.
+    await page.getByRole("button", { name: "Menüyü kapat" }).click({ position: { x: 6, y: 6 } });
+    await expect(page.getByText("Oynatma hızı")).toBeHidden();
+  });
+
   test("videoyu oynatır, ilerlemeyi kaydeder ve kaldığı yerden devam eder", async ({ page }) => {
     await page.goto(BOLUM_YOLU);
     await katmanlariKapat(page);
