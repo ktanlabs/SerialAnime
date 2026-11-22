@@ -12,7 +12,7 @@ interface SocialAuthProps {
 }
 
 const buttonClass =
-  "flex h-12 w-full items-center justify-center gap-2 rounded-lg border border-border bg-card font-semibold shadow-sm transition-colors hover:border-input hover:bg-muted disabled:opacity-60";
+  "flex h-12 w-full items-center justify-center gap-2 rounded-md bg-muted/50 font-semibold text-foreground transition-colors hover:bg-muted disabled:opacity-60";
 
 function GoogleMark() {
   return (

@@ -187,7 +187,7 @@ export function SignUpFlow({
             aria-current={index === step ? "step" : undefined}
             className="flex flex-1 flex-col gap-1.5"
           >
-            <span className={cn("h-1.5 rounded-full", index <= step ? "bg-primary" : "bg-muted")} />
+            <span className={cn("h-1.5 rounded-full", index <= step ? "bg-primary" : "bg-border")} />
             <span className={cn("text-xs font-medium", index === step ? "text-foreground" : "text-muted-foreground")}>
               {index + 1}. {label}
             </span>
@@ -259,7 +259,7 @@ export function SignUpFlow({
               autoFocus
             />
             {birthCheck?.ok && birthCheck.value.ageBracket === "teen" ? (
-              <p className="rounded-xl bg-muted p-3 text-sm">
+              <p className="rounded-lg bg-muted/60 px-3 py-2.5 text-sm">
                 18 yaşından küçük hesaplarda 18+ içerikler her zaman kapalıdır.
               </p>
             ) : null}
@@ -267,7 +267,7 @@ export function SignUpFlow({
         ) : null}
 
         {errors.form ? (
-          <p role="alert" className="rounded-xl bg-muted p-3 text-sm text-destructive">
+          <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive">
             {errors.form}
           </p>
         ) : null}

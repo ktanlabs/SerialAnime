@@ -46,7 +46,7 @@ export function ForgotPasswordForm() {
       }
     >
       {done ? (
-        <p role="status" className="rounded-xl bg-muted p-4 text-sm">
+        <p role="status" className="rounded-lg bg-muted/60 px-4 py-3 text-sm">
           Bu e-posta adresiyle kayıtlı bir hesap varsa sıfırlama bağlantısını gönderdik. Gelen kutunu ve spam
           klasörünü kontrol et.
         </p>

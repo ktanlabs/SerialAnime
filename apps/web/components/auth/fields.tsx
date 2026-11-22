@@ -15,7 +15,8 @@ interface FieldShellProps {
 }
 
 function FieldShell({ id, label, error, hint, children }: FieldShellProps) {
-  return (      <div className="flex flex-col gap-1.5">
+  return (
+    <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-[0.8rem] font-semibold text-muted-foreground">
         {label}
       </label>
@@ -27,8 +28,12 @@ function FieldShell({ id, label, error, hint, children }: FieldShellProps) {
   );
 }
 
+/*
+ * Alanlar çerçeve değil dolgu ile ayrılır (yayın platformu dili): odaklandığında ince marka
+ * halkası belirir. Yazı 16 px'in altına inmez — iOS alanı büyütüp sayfayı kaydırmasın.
+ */
 const INPUT_CLASS =
-  "h-12 w-full rounded-lg border border-border bg-card px-4 text-foreground shadow-sm outline-none transition-colors placeholder:text-muted-foreground hover:border-input focus:border-primary aria-[invalid=true]:border-destructive disabled:opacity-60";
+  "h-12 w-full rounded-md bg-muted/50 px-4 text-base text-foreground outline-none ring-1 ring-transparent transition-colors placeholder:text-muted-foreground hover:bg-muted/70 focus:bg-muted/70 focus:ring-primary aria-[invalid=true]:ring-destructive disabled:opacity-60";
 
 interface TextFieldProps {
   label: string;
@@ -144,7 +149,7 @@ export function PasswordStrength({ score, pwned, visible }: PasswordStrengthProp
         {[1, 2, 3, 4].map((segment) => (
           <span
             key={segment}
-            className={cn("h-1.5 flex-1 rounded-full", segment <= filled ? SEGMENT_COLORS[score] : "bg-muted")}
+            className={cn("h-1.5 flex-1 rounded-full", segment <= filled ? SEGMENT_COLORS[score] : "bg-border")}
           />
         ))}
       </div>
@@ -178,10 +183,10 @@ export function ActionButton({ children, disabled, type = "submit", onClick, var
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "h-12 w-full rounded-lg px-6 font-semibold transition-[transform,box-shadow,opacity] duration-150 active:scale-[0.99] disabled:opacity-50",
+        "h-12 w-full rounded-md px-6 font-semibold transition-colors duration-150 disabled:opacity-50",
         variant === "primary"
-          ? "accent-gradient text-primary-foreground shadow-sm hover:opacity-95"
-          : "border border-border bg-muted text-foreground hover:bg-secondary",
+          ? "bg-primary text-primary-foreground hover:bg-primary/90"
+          : "bg-muted text-foreground hover:bg-secondary",
       )}
     >
       {children}
