@@ -113,40 +113,67 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
 
   return (
     <section aria-label="Puan ve liste" className="rounded-xl bg-card p-4 sm:p-5">
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setSheetOpen(true)}
-          aria-haspopup="dialog"
-          className={cn(
-            "flex h-12 flex-1 items-center justify-center gap-2 rounded-lg px-5 font-semibold",
-            entry.status ? "bg-primary text-primary-foreground" : "bg-muted text-foreground",
-          )}
-        >
-          {entry.status ? <Check className="size-5" aria-hidden="true" /> : <Plus className="size-5" aria-hidden="true" />}
-          {statusLabel}
-        </button>
-
-        <div className="flex flex-col items-center">
-          <IconButton
-            label={entry.liked ? "Beğeniyi kaldır" : "Beğen"}
-            aria-pressed={entry.liked}
-            onClick={() => save({ liked: !entry.liked })}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSheetOpen(true)}
+            aria-haspopup="dialog"
+            className={cn(
+              "inline-flex h-11 w-full items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold transition-colors sm:w-auto",
+              entry.status
+                ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                : "bg-muted text-foreground hover:bg-secondary",
+            )}
           >
-            <Heart className={cn("size-6", entry.liked && "fill-sakura text-sakura")} aria-hidden="true" />
-          </IconButton>
-          <span className="-mt-1 text-xs text-muted-foreground tabular-nums">{Math.max(likeCount, 0)}</span>
+            {entry.status ? <Check className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
+            {statusLabel}
+          </button>
+
+          {/* Beğeni ve kaydet: sayı düğmenin içinde, ayrı etiket satırı yok. */}
+          <button
+            type="button"
+            aria-pressed={entry.liked}
+            aria-label={entry.liked ? "Beğeniyi kaldır" : "Beğen"}
+            onClick={() => save({ liked: !entry.liked })}
+            className={cn(
+              "inline-flex h-11 items-center gap-1.5 rounded-md px-3 text-sm font-semibold tabular-nums transition-colors",
+              entry.liked
+                ? "bg-sakura/15 text-sakura"
+                : "bg-muted text-muted-foreground hover:bg-secondary hover:text-foreground",
+            )}
+          >
+            <Heart className={cn("size-4", entry.liked && "fill-current")} aria-hidden="true" />
+            {Math.max(likeCount, 0)}
+            <span className="sr-only">beğeni</span>
+          </button>
+
+          <button
+            type="button"
+            aria-pressed={entry.saved}
+            aria-label={entry.saved ? "Kaydedilenlerden çıkar" : "Kaydet"}
+            onClick={() => save({ saved: !entry.saved })}
+            className={cn(
+              "inline-flex h-11 items-center gap-1.5 rounded-md px-3 text-sm font-semibold tabular-nums transition-colors",
+              entry.saved
+                ? "bg-primary/15 text-primary"
+                : "bg-muted text-muted-foreground hover:bg-secondary hover:text-foreground",
+            )}
+          >
+            <Bookmark className={cn("size-4", entry.saved && "fill-current")} aria-hidden="true" />
+            {Math.max(saveCount, 0)}
+            <span className="sr-only">kaydetme</span>
+          </button>
         </div>
 
-        <div className="flex flex-col items-center">
-          <IconButton
-            label={entry.saved ? "Kaydedilenlerden çıkar" : "Kaydet"}
-            aria-pressed={entry.saved}
-            onClick={() => save({ saved: !entry.saved })}
-          >
-            <Bookmark className={cn("size-6", entry.saved && "fill-primary text-primary")} aria-hidden="true" />
-          </IconButton>
-          <span className="-mt-1 text-xs text-muted-foreground tabular-nums">{Math.max(saveCount, 0)}</span>
+        <div className="flex shrink-0 flex-col gap-1 sm:items-end sm:border-l sm:border-border sm:pl-6">
+          <StarRating value={entry.rating} onChange={(rating) => save({ rating })} />
+          {community.ratingAverage !== null ? (
+            <p className="text-xs text-muted-foreground">
+              Topluluk <span className="font-semibold text-foreground">{community.ratingAverage.toString().replace(".", ",")}</span> / 5
+              {` · ${community.ratingCount} oy`}
+            </p>
+          ) : null}
         </div>
       </div>
 
@@ -156,16 +183,6 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
           {totalEpisodes ? ` / ${totalEpisodes}` : ""} bölüm izlendi
         </p>
       ) : null}
-
-      <div className="mt-4 border-t border-border pt-4">
-        <StarRating value={entry.rating} onChange={(rating) => save({ rating })} />
-        {community.ratingAverage !== null ? (
-          <p className="mt-2 text-sm text-muted-foreground">
-            Topluluk puanı: <span className="font-semibold text-foreground">{community.ratingAverage.toString().replace(".", ",")}</span> / 5
-            {` (${community.ratingCount} oy)`}
-          </p>
-        ) : null}
-      </div>
 
       {error ? (
         <p role="alert" className="mt-3 text-sm text-destructive">

@@ -69,7 +69,7 @@ export function CommentsSection({ animeId, episode }: CommentsSectionProps) {
             <MessageSquare className="size-3.5 text-primary" aria-hidden="true" />
             {episode === null ? "Seri tartışması" : `${episode}. bölüm`}
           </p>
-          <h2 className="mt-0.5 text-[1.05rem] font-semibold tracking-[-0.02em] sm:text-lg">Yorumlar</h2>
+          <h2 className="mt-0.5 text-[1.2rem] font-semibold tracking-[-0.03em] sm:text-[1.35rem]">Yorumlar</h2>
         </div>
         {state.status === "ready" && total > 0 ? (
           <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">

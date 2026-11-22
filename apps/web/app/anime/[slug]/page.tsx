@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound, permanentRedirect } from "next/navigation";
-import { Building2, CalendarDays, ChevronRight, Clock, Layers, Play, Star } from "lucide-react";
+import { CalendarDays, ChevronRight, Play, Star } from "lucide-react";
 import { and, db, desc, eq, schema } from "@serialanime/db";
 import {
   EMPTY_LIBRARY_ENTRY,
@@ -215,12 +215,23 @@ export default async function AnimePage({ params }: PageProps) {
   const cleanSynopsis = turkishSynopsis ?? originalSynopsis;
   const synopsisIsTurkish = turkishSynopsis !== null;
 
+  // Yan sütundaki künye: tek panelde etiket–değer satırları (puan, durum, tarih, stüdyo…).
   const facts = [
-    score ? { icon: Star, label: "Puan", value: `${score} / 5` } : null,
-    anime.episodes ? { icon: Layers, label: "Bölüm", value: String(anime.episodes) } : null,
-    anime.durationMin ? { icon: Clock, label: "Süre", value: `${anime.durationMin} dk` } : null,
-    season && anime.seasonYear ? { icon: CalendarDays, label: "Sezon", value: `${season} ${anime.seasonYear}` } : null,
-  ].filter((fact): fact is { icon: typeof Star; label: string; value: string } => fact !== null);
+    score ? { label: "AniList puanı", value: `${score} / 5` } : null,
+    community.ratingAverage !== null
+      ? {
+          label: "Topluluk",
+          value: `${community.ratingAverage.toString().replace(".", ",")} / 5 · ${community.ratingCount} oy`,
+        }
+      : null,
+    status ? { label: "Durum", value: status } : null,
+    anime.episodes ? { label: "Bölüm", value: `${anime.episodes} bölüm` } : null,
+    anime.durationMin ? { label: "Süre", value: `${anime.durationMin} dk` } : null,
+    season && anime.seasonYear ? { label: "Sezon", value: `${season} ${anime.seasonYear}` } : null,
+    startDate ? { label: "Yayın", value: startDate } : null,
+    studioNames.length > 0 ? { label: "Stüdyo", value: studioNames.join(", ") } : null,
+    age ? { label: "Yaş sınıfı", value: age } : null,
+  ].filter((fact): fact is { label: string; value: string } => fact !== null);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -408,10 +419,9 @@ export default async function AnimePage({ params }: PageProps) {
           </nav>
         </header>
 
-        <div className="pt-4">
-          {/* Aksiyonlar (puan, beğeni, kaydet, durum) künyenin hemen altında: mobilde de masaüstünde de
-              bölüm listesine inmeden erişilir. */}
-          <div id="liste" className="mx-auto w-full max-w-2xl scroll-mt-[calc(var(--header-h)+1rem)] lg:mx-0">
+        <div className="pt-5">
+          {/* Puan ve liste şeridi: künyenin hemen altında, iki sütuna girmeden tam genişlikte. */}
+          <div id="liste" className="scroll-mt-[calc(var(--header-h)+1rem)]">
             <AnimeActions
               animeId={anime.id}
               totalEpisodes={anime.episodes}
@@ -421,7 +431,7 @@ export default async function AnimePage({ params }: PageProps) {
           </div>
 
           {anime.nextEpisode && anime.nextAiringAt ? (
-            <p className="mt-5 flex items-start gap-2.5 rounded-xl border border-primary/25 bg-accent-soft/60 px-3.5 py-3 text-sm">
+            <p className="mt-3 flex items-start gap-2.5 rounded-xl bg-accent-soft/60 px-3.5 py-3 text-sm">
               <CalendarDays className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
               <span>
                 Sıradaki bölüm: <strong className="font-semibold">{anime.nextEpisode}. bölüm</strong> ·{" "}
@@ -430,7 +440,7 @@ export default async function AnimePage({ params }: PageProps) {
             </p>
           ) : null}
 
-          <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+          <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start lg:gap-10">
             {/* Ana sütun: önce izle, sonra oku. */}
             <div className="flex min-w-0 flex-col gap-9">
               <SectionBlock
@@ -470,17 +480,21 @@ export default async function AnimePage({ params }: PageProps) {
                   title="Özet"
                   className="scroll-mt-[calc(var(--header-h)+1rem)]"
                 >
-                  <div className="max-w-2xl">
+                                      <div className="max-w-2xl">
                     <details className="group">
                       <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
                         <p className="line-clamp-4 text-[0.95rem] leading-relaxed text-muted-foreground text-pretty group-open:hidden">
                           {cleanSynopsis}
                         </p>
-                        <span className="mt-1.5 inline-flex items-center gap-1 text-sm font-semibold text-primary group-open:hidden">
+                        <span className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-primary group-open:hidden">
                           Devamını oku <ChevronRight className="size-3.5" aria-hidden="true" />
                         </span>
                       </summary>
                       <p className="text-[0.95rem] leading-relaxed text-pretty">{cleanSynopsis}</p>
+                      <span className="mt-2 hidden items-center gap-1 text-sm font-semibold text-muted-foreground group-open:inline-flex">
+                        Daralt
+                        <ChevronRight className="size-3.5 -rotate-90" aria-hidden="true" />
+                      </span>
                     </details>
                     <p className="mt-2 text-[0.7rem] text-muted-foreground">
                       {synopsisIsTurkish ? "Özet metni Türkçeye çevrilmiştir." : "Özet metni AniList'ten alınmıştır."}
@@ -495,78 +509,64 @@ export default async function AnimePage({ params }: PageProps) {
                   title="Fragman"
                   className="scroll-mt-[calc(var(--header-h)+1rem)]"
                 >
-                  <div className="overflow-hidden rounded-xl border border-border">
+                  <div className="overflow-hidden rounded-xl bg-card">
                     <TrailerFacade videoId={trailerId} title={anime.displayTitle} posterUrl={anime.bannerUrl ?? anime.coverUrl} />
                   </div>
                 </SectionBlock>
               ) : null}
-
-              <SectionBlock
-                id="yorumlar"
-                title="Yorumlar"
-                className="scroll-mt-[calc(var(--header-h)+1rem)]"
-              >
-                <CommentsSection animeId={anime.id} episode={null} />
-              </SectionBlock>
             </div>
 
-            {/* Yan sütun: kullanıcının yapabilecekleri + künye. */}
-            <aside className="flex flex-col gap-5 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]">
-              {facts.length > 0 ? (
-                <dl className="hairline-grid hidden grid-cols-2 lg:grid">
-                  {facts.map((fact) => (
-                    <div key={fact.label} className="flex flex-col gap-0.5 p-3">
-                      <dt className="flex items-center gap-1.5 text-[0.7rem] text-muted-foreground">
-                        <fact.icon className="size-3.5" aria-hidden="true" />
-                        {fact.label}
-                      </dt>
-                      <dd className="text-sm font-semibold tabular-nums">{fact.value}</dd>
-                    </div>
-                  ))}
-                </dl>
+            {/* Yan sütun: künye ve türler. Mobilde bölümlerin hemen ardından gelir. */}
+            <aside className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]">
+              <section aria-label="Künye" className="rounded-xl bg-card p-4 sm:p-5">
+                <h2 className="text-[0.95rem] font-semibold tracking-[-0.01em]">Künye</h2>
+                {facts.length > 0 ? (
+                  <dl className="mt-2.5 divide-y divide-border/70 text-sm">
+                    {facts.map((fact) => (
+                      <div key={fact.label} className="flex items-start justify-between gap-3 py-2">
+                        <dt className="shrink-0 text-muted-foreground">{fact.label}</dt>
+                        <dd className="min-w-0 text-right font-medium text-balance">{fact.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : null}
+              </section>
+
+              {anime.genres.length > 0 ? (
+                <section aria-label="Türler" className="rounded-xl bg-card p-4 sm:p-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="text-[0.95rem] font-semibold tracking-[-0.01em]">Türler</h2>
+                    <Link
+                      href="/anime"
+                      className="press inline-flex items-center gap-0.5 rounded-md px-1 py-0.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+                    >
+                      Katalog
+                      <ChevronRight className="size-3" aria-hidden="true" />
+                    </Link>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {anime.genres.map((genre) => (
+                      <Link
+                        key={genre}
+                        href={`/anime?tur=${encodeURIComponent(genre)}`}
+                        className="press inline-flex h-8 items-center rounded-md bg-muted px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
+                      >
+                        {labelOf(GENRE_LABELS, genre)}
+                      </Link>
+                    ))}
+                  </div>
+                </section>
               ) : null}
 
-              <div className="flex flex-col gap-4 rounded-xl bg-card p-4 text-sm ring-1 ring-foreground/10">
-                {studioNames.length > 0 ? (
-                  <div className="flex gap-3">
-                    <span className="flex w-20 shrink-0 items-center gap-1.5 text-muted-foreground">
-                      <Building2 className="size-3.5" aria-hidden="true" />
-                      Stüdyo
-                    </span>
-                    <span className="font-medium">{studioNames.join(", ")}</span>
-                  </div>
-                ) : null}
-                {startDate ? (
-                  <div className="flex gap-3">
-                    <span className="flex w-20 shrink-0 items-center gap-1.5 text-muted-foreground">
-                      <CalendarDays className="size-3.5" aria-hidden="true" />
-                      Yayın
-                    </span>
-                    <span className="font-medium">{startDate}</span>
-                  </div>
-                ) : null}
-                {anime.genres.length > 0 ? (
-                  <div className="flex flex-col gap-2 border-t border-border pt-4">
-                    <span className="text-muted-foreground">Türler</span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {anime.genres.map((genre) => (
-                        <Link
-                          key={genre}
-                          href={`/anime?tur=${encodeURIComponent(genre)}`}
-                          className="press rounded-[0.375rem] border border-border px-2 py-1 text-xs font-medium text-foreground hover:border-primary hover:text-primary"
-                        >
-                          {labelOf(GENRE_LABELS, genre)}
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
-              </div>
-
-              <p className="text-xs leading-relaxed text-muted-foreground">
+              <p className="px-1 text-xs leading-relaxed text-muted-foreground">
                 Altyazı yoksa oynatıcı Türkçe altyazıyı otomatik arar; bulunamazsa video altyazısız açılır.
               </p>
             </aside>
+          </div>
+
+          {/* Yorumlar iki sütunun altında, tam genişlikte: okuma akışı bölünmez. */}
+          <div id="yorumlar" className="mt-10 scroll-mt-[calc(var(--header-h)+1rem)]">
+            <CommentsSection animeId={anime.id} episode={null} />
           </div>
         </div>
 
@@ -584,7 +584,7 @@ export default async function AnimePage({ params }: PageProps) {
                 </Link>
               ) : null
             }
-            className="mt-8"
+            className="mt-10"
           >
             <RailScroller label="Benzer animeler">
               {similar.map((item) => (
