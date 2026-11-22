@@ -41,6 +41,7 @@ const WIDE_PAGE_PREFIXES = [
   "/topluluk",
   "/takvim",
   "/gorevler",
+  "/basarimlar",
   "/liderlik",
   "/profil",
   "/bildirimler",

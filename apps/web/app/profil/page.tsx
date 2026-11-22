@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import {
+  Award,
   Bell,
   CalendarDays,
   ChevronRight,
@@ -89,6 +90,7 @@ const SHORTCUTS = [
   { href: "/bildirimler", label: "Bildirimler", icon: Bell, requiresAuth: true },
   { href: "/mesajlar", label: "Mesajlar", icon: MessageSquare, requiresAuth: true },
   { href: "/gorevler", label: "Görevler", icon: Trophy, requiresAuth: true },
+  { href: "/basarimlar", label: "Başarımlar", icon: Award, requiresAuth: true },
   { href: "/wrapped", label: "Wrapped", icon: Sparkles, requiresAuth: true },
   { href: "/davet", label: "Arkadaşını davet et", icon: UserPlus, requiresAuth: true },
   { href: "/takvim", label: "Yayın takvimi", icon: CalendarDays, requiresAuth: false },

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Award,
   Bell,
   CalendarDays,
   Compass,
@@ -101,6 +102,7 @@ export function SideNav({ user, unreadNotifications = 0, unreadMessages = 0, onO
   const library: NavItem[] = [
     { href: "/listelerim", label: "Listelerim", icon: ListVideo },
     { href: "/gorevler", label: "Görevler", icon: Trophy },
+    { href: "/basarimlar", label: "Başarımlar", icon: Award },
     { href: "/liderlik", label: "Liderlik", icon: Crown },
     { href: "/wrapped", label: "Wrapped", icon: Sparkles },
     ...(FEATURES.xpMarket ? [{ href: "/market", label: "Market", icon: ShoppingBag }] : []),

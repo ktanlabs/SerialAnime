@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CalendarCheck, Flame, Sparkles, TrendingUp, X } from "lucide-react";
 import type { StreakState, StreakWelcomePayload, StreakWelcomeResponse } from "@serialanime/shared";
+import { StreakWeek } from "@/components/gamification/StreakWeek";
 import { cn } from "@/lib/core/cn";
 
 /**
@@ -59,6 +60,8 @@ export function StreakWelcome() {
 
   const { summary, state, nextMilestoneIn } = welcome;
   const copy = STATE_COPY[state];
+  const cyclePercent = Math.round(((7 - nextMilestoneIn) / 7) * 100);
+  const gained = summary.todayActive;
 
   return (
     <div
@@ -85,74 +88,93 @@ export function StreakWelcome() {
           <X className="size-4" aria-hidden="true" />
         </button>
 
-        <span
-          className={cn(
-            "grid size-14 place-items-center rounded-2xl",
-            summary.todayActive
-              ? "bg-orange-500/15 text-orange-500"
-              : "bg-muted text-muted-foreground",
-          )}
-          aria-hidden="true"
-        >
-          <Flame className={cn("size-7", summary.todayActive && "streak-flame")} />
-        </span>
+        <div className="relative mx-auto grid size-20 place-items-center">
+          <span
+            aria-hidden="true"
+            className={cn(
+              "absolute inset-0 rounded-full",
+              gained ? "bg-orange-500/12" : "bg-muted/70",
+            )}
+          />
+          <span
+            className={cn(
+              "relative grid size-14 place-items-center rounded-2xl",
+              gained
+                ? "bg-orange-500/18 text-orange-500 shadow-[0_10px_30px_-16px_rgb(249_115_22/0.8)]"
+                : "bg-muted text-muted-foreground",
+            )}
+            aria-hidden="true"
+          >
+            <Flame className={cn("size-8", gained && "streak-flame")} />
+          </span>
+        </div>
 
         <p className="mt-3 text-[0.68rem] font-bold uppercase tracking-[0.16em] text-muted-foreground">
           Günün serisi
         </p>
-        <h2 id="streak-welcome-title" className="mt-1 text-2xl font-extrabold tracking-[-0.03em]">
-          {summary.current > 0 ? `${summary.current} günlük seri` : copy.title}
+        <h2 id="streak-welcome-title" className="mt-1 text-[1.9rem] font-extrabold leading-none tracking-[-0.03em]">
+          {summary.current > 0 ? (
+            <>
+              {summary.current}
+              <span className="ml-1 text-base font-semibold text-muted-foreground">günlük seri</span>
+            </>
+          ) : (
+            copy.title
+          )}
         </h2>
-        <p id="streak-welcome-text" className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-          {copy.text}
-        </p>
 
-        <dl className="mt-4 grid grid-cols-3 gap-2">
-          <div className="rounded-xl bg-muted/60 px-2 py-2.5 text-center">
-            <dt className="text-[0.65rem] font-medium text-muted-foreground">Geçmiş</dt>
+        {gained ? (
+          <p className="reward-pop mx-auto mt-2 inline-flex items-center gap-1.5 rounded-full bg-orange-500/12 px-2.5 py-1 text-[0.7rem] font-bold text-orange-600 dark:text-orange-400">
+            <Sparkles className="size-3" aria-hidden="true" />
+            Bugünün günü serine eklendi
+          </p>
+        ) : (
+          <p id="streak-welcome-text" className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            {copy.text}
+          </p>
+        )}
+        {gained ? (
+          <p id="streak-welcome-text" className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            {copy.text}
+          </p>
+        ) : null}
+
+        <StreakWeek week={summary.week} className="mt-4" />
+
+        <dl className="mt-4 flex items-stretch divide-x divide-border/60 text-center">
+          <div className="flex-1 px-1">
+            <dt className="text-[0.62rem] font-medium text-muted-foreground">Seri</dt>
             <dd className="mt-0.5 text-lg font-bold tabular-nums">{summary.current}</dd>
           </div>
-          <div className="rounded-xl bg-muted/60 px-2 py-2.5 text-center">
-            <dt className="text-[0.65rem] font-medium text-muted-foreground">En uzun</dt>
+          <div className="flex-1 px-1">
+            <dt className="text-[0.62rem] font-medium text-muted-foreground">En uzun</dt>
             <dd className="mt-0.5 text-lg font-bold tabular-nums">{summary.longest}</dd>
           </div>
-          <div className="rounded-xl bg-muted/60 px-2 py-2.5 text-center">
-            <dt className="text-[0.65rem] font-medium text-muted-foreground">Toplam gün</dt>
+          <div className="flex-1 px-1">
+            <dt className="text-[0.62rem] font-medium text-muted-foreground">Toplam gün</dt>
             <dd className="mt-0.5 text-lg font-bold tabular-nums">{summary.totalDays}</dd>
           </div>
         </dl>
 
-        <ol className="mt-4 flex items-center justify-between gap-1" aria-label="Son yedi gün">
-          {summary.week.map((day) => (
-            <li key={day.day} className="flex flex-1 flex-col items-center gap-1">
-              <span
-                className={cn(
-                  "grid h-7 w-full place-items-center rounded-md text-[0.6rem] font-bold",
-                  day.active
-                    ? "bg-orange-500/15 text-orange-600 dark:text-orange-400"
-                    : "bg-muted text-muted-foreground/60",
-                  day.today && "ring-1 ring-orange-500/50",
-                )}
-                title={day.active ? "İzledin" : "İzlemedin"}
-              >
-                {day.active ? "●" : "·"}
-              </span>
-              <span
-                className={cn(
-                  "text-[0.58rem] font-medium",
-                  day.today ? "text-foreground" : "text-muted-foreground",
-                )}
-              >
-                {day.weekday}
-              </span>
-            </li>
-          ))}
-        </ol>
-
-        <p className="mt-3 flex items-center justify-center gap-1.5 text-[0.7rem] font-medium text-muted-foreground">
-          <TrendingUp className="size-3.5 text-primary" aria-hidden="true" />
-          Sonraki haftalık eşiğe {nextMilestoneIn} gün
-        </p>
+        <div className="mt-4 flex flex-col gap-1.5 text-left">
+          <p className="flex items-center justify-between gap-2 text-[0.7rem] font-medium text-muted-foreground">
+            <span className="flex items-center gap-1.5">
+              <TrendingUp className="size-3.5 text-primary" aria-hidden="true" />
+              Haftalık ödüle
+            </span>
+            <span className="font-semibold tabular-nums text-foreground">{nextMilestoneIn} gün</span>
+          </p>
+          <div
+            className="h-1.5 overflow-hidden rounded-full bg-muted"
+            role="progressbar"
+            aria-label="Haftalık seri ödülü ilerlemesi"
+            aria-valuenow={cyclePercent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <div className="h-full rounded-full bg-orange-500" style={{ width: `${cyclePercent}%` }} />
+          </div>
+        </div>
 
         <div className="mt-4 flex flex-col gap-2">
           <button

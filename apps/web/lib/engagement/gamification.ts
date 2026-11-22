@@ -189,6 +189,58 @@ export async function listEarnedBadgeIds(userId: string): Promise<Set<string>> {
   return new Set(rows.map((row) => row.badgeId));
 }
 
+export interface BadgeBoardEntry {
+  id: string;
+  title: string;
+  description: string;
+  rarity: (typeof BADGE_DEFINITIONS)[number]["rarity"];
+  symbol: (typeof BADGE_DEFINITIONS)[number]["symbol"];
+  threshold: number;
+  rewardXp: number;
+  earned: boolean;
+  /** ISO tarih; kazanılmadıysa null. */
+  earnedAt: string | null;
+  /** Rozetin koşuluna ait toplam olay sayısı (kazanıldıysa eşiği geçer). */
+  progress: number;
+}
+
+/**
+ * Başarım merkezi: rozet tanımlarını kazanıldı bilgisi ve koşul ilerlemesiyle birleştirir.
+ *
+ * Ayrı bir rozet sayacı tutulmaz: ilerleme, görev ve rozet değerlendirmesinin zaten yazdığı
+ * `quest_event_log` satırlarının olay bazlı sayımıdır. `invite_accepted` gibi doğrudan rozet
+ * verilen olaylar bu günlüğe yazılmadığı için ilerlemeleri 0 görünür; kazanıldıysa tarih gelir.
+ */
+export async function listBadgeBoard(userId: string): Promise<BadgeBoardEntry[]> {
+  const [earnedRows, eventRows] = await Promise.all([
+    db
+      .select({ badgeId: schema.userBadge.badgeId, earnedAt: schema.userBadge.earnedAt })
+      .from(schema.userBadge)
+      .where(eq(schema.userBadge.userId, userId)),
+    db
+      .select({ event: schema.questEventLog.event, total: sql<number>`count(*)::int` })
+      .from(schema.questEventLog)
+      .where(eq(schema.questEventLog.userId, userId))
+      .groupBy(schema.questEventLog.event),
+  ]);
+
+  const earnedAtById = new Map(earnedRows.map((row) => [row.badgeId, row.earnedAt.toISOString()]));
+  const countByEvent = new Map(eventRows.map((row) => [row.event, row.total]));
+
+  return BADGE_DEFINITIONS.map((badge) => ({
+    id: badge.id,
+    title: badge.title,
+    description: badge.description,
+    rarity: badge.rarity,
+    symbol: badge.symbol,
+    threshold: badge.threshold,
+    rewardXp: badge.rewardXp,
+    earned: earnedAtById.has(badge.id),
+    earnedAt: earnedAtById.get(badge.id) ?? null,
+    progress: countByEvent.get(badge.event) ?? 0,
+  }));
+}
+
 export interface QuestView {
   id: string;
   kind: (typeof QUEST_DEFINITIONS)[number]["kind"];

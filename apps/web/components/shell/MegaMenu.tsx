@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import {
+  Award,
   Bug,
   CalendarDays,
   Crown,
@@ -41,6 +42,7 @@ const ICONS: Record<string, LucideIcon> = {
   "/takvim": CalendarDays,
   "/listelerim": ListVideo,
   "/gorevler": Trophy,
+  "/basarimlar": Award,
   "/liderlik": Crown,
   "/market": ShoppingBag,
   "/davet": Gift,

@@ -1288,6 +1288,21 @@
   .streak-flame { animation: none; }
 }
 
+/* Ödül şeritleri (seviye atlama, seri kazanımı): bir kez oynar, kalıcı hareket bırakmaz. */
+@keyframes reward-pop {
+  0% { opacity: 0; transform: translateY(6px) scale(0.94); }
+  60% { opacity: 1; transform: translateY(0) scale(1.02); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.reward-pop {
+  animation: reward-pop 420ms var(--ease-out, ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reward-pop { animation: none; }
+}
+
 /* ==========================================================================
    Neon raflar — ana sayfada "Senin için" ve "Bu sezon".
    Yalnızca yumuşak çerçeve ışığı ve yavaş bir ışık geçişi: düzen kaymaz,
