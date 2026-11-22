@@ -141,7 +141,7 @@ export function DevicePairing() {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-start gap-3 rounded-xl border border-border bg-card p-3.5">
+      <div className="flex items-start gap-3 rounded-lg bg-muted/40 p-3.5">
         <span
           className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-primary"
           aria-hidden="true"
@@ -242,7 +242,7 @@ export function DevicePairing() {
             event.preventDefault();
             if (typedCode) void approve({ code: typedCode });
           }}
-          className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3.5"
+          className="flex flex-col gap-2 rounded-lg bg-muted/40 p-3.5"
         >
           <label htmlFor="pairing-code" className="text-sm font-semibold">
             TV&apos;deki kod
@@ -257,7 +257,7 @@ export function DevicePairing() {
               maxLength={PAIRING_CODE_LENGTH + 3}
               placeholder="123456"
               aria-describedby="pairing-code-help"
-              className="h-11 min-w-0 flex-1 rounded-lg border border-border bg-card px-3 font-mono text-base tracking-[0.3em] outline-none focus:border-primary"
+              className="h-11 min-w-0 flex-1 rounded-md bg-muted/50 px-3 font-mono text-base tracking-[0.3em] outline-none ring-1 ring-transparent focus:ring-primary"
             />
             <button
               type="submit"

@@ -54,7 +54,7 @@ export function AvatarPicker({ initialImage }: AvatarPickerProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3 rounded-xl border border-border bg-muted/60 p-3">
+      <div className="flex items-center gap-3 rounded-lg bg-muted/50 p-3">
         <span className="relative size-14 shrink-0 overflow-hidden rounded-full bg-muted ring-2 ring-primary/30">
           {current ? (
             <Image src={current} alt="" fill unoptimized sizes="56px" className="object-cover" />
@@ -102,7 +102,7 @@ export function AvatarPicker({ initialImage }: AvatarPickerProps) {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Karakter adıyla ara…"
-            className="h-10 w-full rounded-lg border border-border bg-card pl-9 pr-9 text-sm outline-none placeholder:text-muted-foreground focus:border-primary"
+            className="h-10 w-full rounded-md bg-background pl-9 pr-9 text-base outline-none placeholder:text-muted-foreground ring-1 ring-transparent focus:ring-primary"
           />
           {query ? (
             <button

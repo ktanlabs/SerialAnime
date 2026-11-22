@@ -64,7 +64,7 @@ export function AccountDangerZone({ frozen }: { frozen: boolean }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="rounded-xl border border-border bg-card p-3.5">
+      <div className="rounded-lg bg-muted/40 p-3.5">
         <p className="flex items-center gap-2 text-sm font-semibold">
           <Snowflake className="size-4 text-primary" aria-hidden="true" />
           Hesabı dondur
@@ -77,7 +77,7 @@ export function AccountDangerZone({ frozen }: { frozen: boolean }) {
           type="button"
           onClick={() => void setFrozen(!frozen)}
           disabled={busy !== null}
-          className="mt-2.5 inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-muted px-3.5 text-sm font-semibold text-foreground disabled:opacity-60"
+          className="mt-2.5 inline-flex h-10 items-center gap-2 rounded-md bg-background px-3.5 text-sm font-semibold text-foreground disabled:opacity-60"
         >
           {busy === "freeze" ? (
             <Loader2 className="size-4 animate-spin" aria-hidden="true" />
@@ -86,7 +86,7 @@ export function AccountDangerZone({ frozen }: { frozen: boolean }) {
         </button>
       </div>
 
-      <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-3.5">
+      <div className="rounded-lg bg-destructive/10 p-3.5">
         <p className="flex items-center gap-2 text-sm font-semibold text-destructive">
           <AlertTriangle className="size-4" aria-hidden="true" />
           Hesabı kalıcı olarak sil
@@ -125,7 +125,7 @@ export function AccountDangerZone({ frozen }: { frozen: boolean }) {
               onChange={(event) => setTyped(event.target.value)}
               aria-label="Silme onayı"
               autoCapitalize="characters"
-              className="h-11 w-full rounded-lg border border-border bg-card px-3 text-base outline-none focus:border-destructive"
+              className="h-11 w-full rounded-md bg-background px-3 text-base outline-none ring-1 ring-border focus:ring-destructive"
             />
           </span>
         }

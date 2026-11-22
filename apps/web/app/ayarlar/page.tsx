@@ -81,9 +81,9 @@ function Section({
 }) {
   return (
     <Panel id={id} padded={false} className="min-w-0 scroll-mt-24 overflow-hidden">
-      <div className="flex items-start gap-3 border-b border-border px-4 py-4 sm:px-6 sm:py-5">
+      <div className="flex items-start gap-3 border-b border-border/60 px-4 py-4 sm:px-6 sm:py-5">
         <span
-          className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-primary"
+          className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"
           aria-hidden="true"
         >
           <Icon className="size-4" />
@@ -243,7 +243,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
           description="Avatarını ve bannerını seç, kısa bir durum cümlesi yaz, vitrinini düzenle."
         >
           <div className="flex flex-col gap-8">
-            <details className="group/avatar rounded-xl border border-border bg-card">
+            <details className="group/avatar rounded-lg bg-muted/40">
               <summary className="flex cursor-pointer list-none items-center gap-3 p-3.5 [&::-webkit-details-marker]:hidden">
                 <span className="relative size-12 shrink-0 overflow-hidden rounded-full bg-muted ring-1 ring-border">
                   {user.image ? (
@@ -261,19 +261,19 @@ export default async function SettingsPage({ searchParams }: PageProps) {
                     Hazır avatarlardan birini seç · değiştirmek için aç
                   </span>
                 </span>
-                <span className="rounded-full border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground group-open/avatar:hidden">
+                <span className="rounded-md bg-background px-3 py-1.5 text-xs font-semibold text-muted-foreground group-open/avatar:hidden">
                   Değiştir
                 </span>
               </summary>
-              <div className="border-t border-border p-4">
+              <div className="border-t border-border/60 p-4">
                 <AvatarPicker initialImage={user.image} />
               </div>
             </details>
-            <div className="border-t border-border pt-6">
+            <div className="border-t border-border/60 pt-6">
               <SubHeading>Banner ve durum</SubHeading>
               <ProfileBasics initialBio={currentBio} bannerKey={bannerKey} />
             </div>
-            <div className="border-t border-border pt-6">
+            <div className="border-t border-border/60 pt-6">
               <SubHeading>Vitrin</SubHeading>
               <ShowcaseSettings />
             </div>
@@ -376,19 +376,19 @@ export default async function SettingsPage({ searchParams }: PageProps) {
               <SubHeading>E-posta adresi</SubHeading>
               <EmailChange />
             </div>
-            <div className="border-t border-border pt-6">
+            <div className="border-t border-border/60 pt-6">
               <SubHeading>Şifre</SubHeading>
               <PasswordChange />
             </div>
-            <div className="border-t border-border pt-6">
+            <div className="border-t border-border/60 pt-6">
               <SubHeading>Geçiş anahtarları</SubHeading>
               <PasskeyManager />
             </div>
-            <div className="border-t border-border pt-6">
+            <div className="border-t border-border/60 pt-6">
               <SubHeading>Açık oturumlar</SubHeading>
               <SessionManager />
             </div>
-            <div className="border-t border-border pt-6">
+            <div className="border-t border-border/60 pt-6">
               <SubHeading>Hesap işlemleri</SubHeading>
               <AccountDangerZone frozen={user.frozen} />
             </div>
@@ -407,7 +407,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
         >
           <div className="flex flex-col gap-7">
             <DevicePairing />
-            <div className="border-t border-border pt-6">
+            <div className="border-t border-border/60 pt-6">
               <SubHeading>Şifreli mesajlaşma cihazları</SubHeading>
               <E2eeDevices userId={user.id} />
             </div>

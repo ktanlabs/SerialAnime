@@ -26,7 +26,7 @@ export function PlayerSettings({ signedIn }: { signedIn: boolean }) {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <p className="mb-2 flex items-center gap-1.5 text-[0.8rem] font-bold uppercase tracking-wider text-muted-foreground">
+        <p className="mb-2 flex items-center gap-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
           <Gauge className="size-3.5 text-primary" aria-hidden="true" />
           Varsayılan oynatma hızı
         </p>
@@ -38,10 +38,10 @@ export function PlayerSettings({ signedIn }: { signedIn: boolean }) {
               onClick={() => writePrefs({ rate })}
               aria-pressed={prefs.rate === rate}
               className={cn(
-                "h-9 rounded-lg border px-3.5 text-sm font-semibold transition-colors",
+                "h-9 rounded-md px-3.5 text-sm font-semibold transition-colors",
                 prefs.rate === rate
-                  ? "border-primary bg-accent-soft text-primary"
-                  : "border-border bg-card text-muted-foreground hover:text-foreground",
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground",
               )}
             >
               {rate}x
@@ -51,7 +51,7 @@ export function PlayerSettings({ signedIn }: { signedIn: boolean }) {
       </div>
 
       <div>
-        <p className="mb-2 flex items-center gap-1.5 text-[0.8rem] font-bold uppercase tracking-wider text-muted-foreground">
+        <p className="mb-2 flex items-center gap-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
           <SkipForward className="size-3.5 text-primary" aria-hidden="true" />
           Sarma adımı
         </p>
@@ -63,10 +63,10 @@ export function PlayerSettings({ signedIn }: { signedIn: boolean }) {
               onClick={() => writePrefs({ seekStep: step })}
               aria-pressed={prefs.seekStep === step}
               className={cn(
-                "h-9 rounded-lg border px-3.5 text-sm font-semibold transition-colors",
+                "h-9 rounded-md px-3.5 text-sm font-semibold transition-colors",
                 prefs.seekStep === step
-                  ? "border-primary bg-accent-soft text-primary"
-                  : "border-border bg-card text-muted-foreground hover:text-foreground",
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground",
               )}
             >
               {step} sn
@@ -94,7 +94,7 @@ export function PlayerSettings({ signedIn }: { signedIn: boolean }) {
       </div>
 
       {prefs.upscale !== "off" ? (
-        <p className="rounded-lg bg-muted/60 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+        <p className="rounded-lg bg-muted/40 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
           SerialUpscale profili: <span className="font-semibold text-foreground">{prefs.upscale}</span>. Kaliteyi
           oynatıcı menüsünden değiştirebilirsin.
         </p>
@@ -128,7 +128,7 @@ function SwitchRow({
       type="button"
       onClick={onToggle}
       aria-pressed={checked}
-      className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-3.5 py-3 text-left transition-colors hover:border-primary/40"
+      className="flex items-center justify-between gap-3 rounded-lg bg-muted/40 px-3.5 py-3 text-left transition-colors hover:bg-muted/70"
     >
       <span className="flex min-w-0 items-start gap-2.5">
         <Icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
@@ -141,7 +141,9 @@ function SwitchRow({
         aria-hidden="true"
         className={cn(
           "grid size-6 shrink-0 place-items-center rounded-full border transition-colors",
-          checked ? "border-primary bg-primary text-primary-foreground" : "border-border text-transparent",
+          checked
+            ? "border-transparent bg-primary text-primary-foreground"
+            : "border-transparent text-transparent ring-1 ring-border",
         )}
       >
         <Check className="size-3.5" />

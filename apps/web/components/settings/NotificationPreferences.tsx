@@ -71,21 +71,21 @@ export function NotificationPreferences({
           <button
             type="button"
             onClick={() => void saveAll(true)}
-            className="h-9 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
+            className="h-9 rounded-md bg-muted/50 px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
           >
             Hepsini aç
           </button>
           <button
             type="button"
             onClick={() => void saveAll(false)}
-            className="h-9 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted"
+            className="h-9 rounded-md bg-muted/50 px-3 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted"
           >
             Hepsini kapat
           </button>
         </div>
       </div>
 
-      <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+      <ul className="divide-y divide-border/60 overflow-hidden rounded-lg bg-muted/30">
         {NOTIFICATION_CATEGORIES.map((category) => {
           const meta = NOTIFICATION_CATEGORY_META[category];
           return (

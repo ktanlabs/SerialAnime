@@ -67,7 +67,7 @@ function Segment<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="flex gap-1 rounded-full border border-border bg-card p-1"
+      className="flex gap-1 rounded-md bg-muted/50 p-1"
     >
       {options.map((option) => (
         <button
@@ -77,9 +77,9 @@ function Segment<T extends string>({
           aria-checked={value === option.id}
           onClick={() => onChange(option.id)}
           className={cn(
-            "h-9 flex-1 rounded-lg px-3 text-sm font-semibold transition-colors",
+            "h-9 flex-1 rounded-md px-3 text-sm font-semibold transition-colors",
             value === option.id
-              ? "bg-accent-soft text-primary"
+              ? "bg-background text-foreground shadow-sm"
               : "text-muted-foreground hover:text-foreground",
           )}
         >
@@ -134,16 +134,11 @@ export function AppearanceSettings() {
                 aria-checked={active}
                 onClick={() => setTheme(choice)}
                 className={cn(
-                  "group relative overflow-hidden rounded-lg border p-2 text-left transition-colors",
-                  active
-                    ? "border-primary bg-accent-soft"
-                    : "border-border bg-card hover:border-input",
+                  "group relative overflow-hidden rounded-lg p-2 text-left transition-colors",
+                  active ? "bg-muted/70 ring-1 ring-primary" : "bg-muted/40 hover:bg-muted/60",
                 )}
               >
-                <span
-                  className="flex h-10 gap-1 overflow-hidden rounded-md border border-border"
-                  aria-hidden="true"
-                >
+                <span className="flex h-10 gap-1 overflow-hidden rounded-md" aria-hidden="true">
                   <span className="flex-1" style={{ background: meta.swatches[0] }} />
                   <span className="flex-1" style={{ background: meta.swatches[1] }} />
                 </span>
@@ -247,7 +242,7 @@ export function AppearanceSettings() {
       </div>
 
       {/* Anahtarlar */}
-      <div className="flex flex-col divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+      <div className="flex flex-col divide-y divide-border/60 overflow-hidden rounded-lg bg-muted/30">
         <div className="flex items-center gap-4 px-3.5 py-3">
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold">Arka plan parıltısı</span>
@@ -288,7 +283,7 @@ export function AppearanceSettings() {
             onClick={() => {
               applyAppearance(DEFAULT_APPEARANCE);
             }}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
+            className="inline-flex h-9 items-center gap-1.5 rounded-md bg-background px-3 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
           >
             <RotateCcw className="size-3.5" aria-hidden="true" />
             Sıfırla
