@@ -25,9 +25,9 @@ export function StartChecklist({ steps }: { steps: StartStep[] }) {
   return (
     <section
       aria-label="Başlangıç adımları"
-      className="overflow-hidden rounded-xl border border-border bg-card shadow-sm"
+      className="overflow-hidden rounded-xl bg-card"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-4 py-4 sm:px-5">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/60 px-4 py-4 sm:px-5">
         <div className="min-w-0">
           <p className="eyebrow flex items-center gap-2">
             <Sparkles className="size-3.5" aria-hidden="true" />
@@ -44,11 +44,11 @@ export function StartChecklist({ steps }: { steps: StartStep[] }) {
         </div>
       </div>
 
-      <div className="h-1.5 w-full bg-muted" aria-hidden="true">
-        <div className="h-full accent-gradient transition-[width]" style={{ width: `${percent}%` }} />
+      <div className="h-1 w-full bg-border" aria-hidden="true">
+        <div className="h-full bg-primary transition-[width]" style={{ width: `${percent}%` }} />
       </div>
 
-      <ol className="divide-y divide-border">
+      <ol className="divide-y divide-border/60">
         {steps.map((step) => (
           <li key={step.title}>
             <Link
