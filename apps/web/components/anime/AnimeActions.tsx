@@ -84,7 +84,7 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
 
   if (initialEntry === null) {
     return (
-      <section aria-label="Puan ve liste" className="rounded-card border border-border bg-card p-5">
+      <section aria-label="Puan ve liste" className="rounded-xl bg-card p-4 sm:p-5">
         <h2 className="text-lg font-semibold">Puan ver, kaydet, listene ekle</h2>
         <p className="mt-1 text-sm text-muted-foreground">Bunun için giriş yapman gerekiyor.</p>
         <div className="mt-4 flex flex-col gap-2 sm:flex-row">
@@ -112,7 +112,7 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
   const maxEpisodes = totalEpisodes && totalEpisodes > 0 ? totalEpisodes : 10_000;
 
   return (
-    <section aria-label="Puan ve liste" className="rounded-card border border-border bg-card p-5">
+    <section aria-label="Puan ve liste" className="rounded-xl bg-card p-4 sm:p-5">
       <div className="flex items-center gap-2">
         <button
           type="button"
