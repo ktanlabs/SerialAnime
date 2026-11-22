@@ -14,6 +14,8 @@ interface EpisodePlayerProps {
   initialPositionSec: number;
   /** Sıradaki bölüm (son bölümde null). */
   nextEpisode: { number: number; href: string } | null;
+  /** Önceki bölüm (ilk bölümde null). */
+  prevEpisode: { number: number; href: string } | null;
 }
 
 /**
@@ -31,6 +33,7 @@ export function EpisodePlayer({
   signedIn,
   initialPositionSec,
   nextEpisode,
+  prevEpisode,
 }: EpisodePlayerProps) {
   const [sources, setSources] = useState<PlayerSourceInfo[]>([]);
   const [request, setRequest] = useState<{ index: number; tick: number } | null>(null);
@@ -51,7 +54,7 @@ export function EpisodePlayer({
 
   return (
     <div className="flex flex-col">
-      <div className="overflow-hidden rounded-xl border border-border bg-black">
+      <div className="overflow-hidden rounded-xl bg-black ring-1 ring-white/5">
         <AnimePlayer
           key={`${animeId}-${episodeNumber}`}
           animeId={animeId}
@@ -63,6 +66,7 @@ export function EpisodePlayer({
           onSourcesChange={handleSources}
           sourceRequest={request}
           nextEpisode={nextEpisode}
+          prevEpisode={prevEpisode}
         />
       </div>
 

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   Captions,
   Gauge,
@@ -12,6 +13,8 @@ import {
   RotateCcw,
   RotateCw,
   Settings2,
+  SkipBack,
+  SkipForward,
   Sparkles,
   Volume1,
   Volume2,
@@ -28,6 +31,13 @@ const BTN =
   "grid size-9 shrink-0 place-items-center rounded-full text-white transition-colors duration-150 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:bg-white/25";
 
 interface PlayerControlsProps {
+  /** Oynatılan bölümün kimliği (üst şeritte durur). */
+  title: string;
+  episodeNumber: number;
+  /** Önceki bölüm; ilk bölümde null. */
+  prevEpisode: { number: number; href: string } | null;
+  /** Sonraki bölüm; son bölümde null. */
+  nextEpisode: { number: number; href: string } | null;
   controlled: boolean;
   progress: number;
   bufferedPercent: number;
@@ -66,6 +76,10 @@ interface PlayerControlsProps {
  * Durum tutmaz; tüm değerler ve eylemler `AnimePlayer`dan gelir.
  */
 export function PlayerControls({
+  title,
+  episodeNumber,
+  prevEpisode,
+  nextEpisode,
   controlled,
   progress,
   bufferedPercent,
@@ -97,8 +111,35 @@ export function PlayerControls({
   const VolumeIcon = muted || volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
 
   return (
-    <div
-      className={`absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/95 via-black/65 to-transparent px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-12 transition-opacity duration-200 sm:px-4 sm:pb-3 ${
+    <>
+      {/*
+        Üst şerit: oynatılan bölümün kimliği. Kontrollerle birlikte gelir ve gider; böylece
+        video hiçbir zaman kalıcı yazıyla kaplanmaz.
+      */}
+      <div
+        className={`absolute inset-x-0 top-0 z-30 bg-gradient-to-b from-black/85 via-black/45 to-transparent px-3 pb-10 pt-[max(0.7rem,env(safe-area-inset-top))] transition-opacity duration-200 sm:px-4 ${
+          controlled ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+        onPointerEnter={onControlsEnter}
+        onPointerLeave={onControlsLeave}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-[0.85rem] font-semibold tracking-[-0.01em] text-white sm:text-base">
+              {title}
+            </p>
+            <p className="text-[0.7rem] font-medium text-white/60">{episodeNumber}. bölüm</p>
+          </div>
+          {nextEpisode ? (
+            <span className="hidden shrink-0 rounded-full bg-white/10 px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-wide text-white/70 sm:inline">
+              Sıradaki: {nextEpisode.number}. bölüm
+            </span>
+          ) : null}
+        </div>
+      </div>
+
+      <div
+        className={`absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/95 via-black/65 to-transparent px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-12 transition-opacity duration-200 sm:px-4 sm:pb-3 ${
         controlled ? "opacity-100" : "pointer-events-none opacity-0"
       }`}
       onPointerEnter={onControlsEnter}
@@ -145,11 +186,12 @@ export function PlayerControls({
           )}
         </button>
 
+        {/* Sarma düğmeleri dar ekranda gizli: aynı işi dokunma yüzeyindeki merkez düğmeleri yapar. */}
         <button
           type="button"
           onClick={() => onSkip(-prefs.seekStep)}
           aria-label={`${prefs.seekStep} saniye geri`}
-          className={BTN}
+          className={cn(BTN, "hidden sm:grid")}
         >
           <RotateCcw className="size-4.5" aria-hidden="true" />
         </button>
@@ -157,7 +199,7 @@ export function PlayerControls({
           type="button"
           onClick={() => onSkip(prefs.seekStep)}
           aria-label={`${prefs.seekStep} saniye ileri`}
-          className={BTN}
+          className={cn(BTN, "hidden sm:grid")}
         >
           <RotateCw className="size-4.5" aria-hidden="true" />
         </button>
@@ -167,6 +209,31 @@ export function PlayerControls({
         </span>
 
         <div className="ml-auto flex min-w-0 items-center gap-0 sm:gap-1">
+          {/* Bölüm gezinme: önceki hep görünür, sonraki her genişlikte erişilebilir. */}
+          {prevEpisode ? (
+            <Link
+              href={prevEpisode.href}
+              aria-label={`${prevEpisode.number}. bölüme geç`}
+              className={cn(BTN, "hidden sm:grid")}
+            >
+              <SkipBack className="size-4.5" aria-hidden="true" />
+            </Link>
+          ) : (
+            <span className={cn(BTN, "hidden cursor-default opacity-30 sm:grid")} aria-hidden="true">
+              <SkipBack className="size-4.5" />
+            </span>
+          )}
+
+          {nextEpisode ? (
+            <Link href={nextEpisode.href} aria-label={`${nextEpisode.number}. bölüme geç`} className={BTN}>
+              <SkipForward className="size-4.5" aria-hidden="true" />
+            </Link>
+          ) : (
+            <span className={cn(BTN, "cursor-default opacity-30")} aria-hidden="true">
+              <SkipForward className="size-4.5" />
+            </span>
+          )}
+
           {provider ? (
             <span className="mr-1 hidden rounded-full bg-white/10 px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wide text-white/70 sm:inline">
               {provider}
@@ -272,6 +339,7 @@ export function PlayerControls({
           </button>
         </div>
       </div>
-    </div>
+      </div>
+    </>
   );
 }

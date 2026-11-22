@@ -324,7 +324,7 @@ export function PlayerSurface({ engine, title, episodeNumber, posterUrl, nextEpi
         <button
           type="button"
           onClick={toggleMute}
-          className="absolute right-2.5 top-2.5 z-30 inline-flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur transition-colors hover:bg-black/85"
+          className="absolute right-2.5 top-14 z-30 inline-flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur transition-colors hover:bg-black/85"
         >
           <VolumeX className="size-3.5" aria-hidden="true" />
           Sesi aç
