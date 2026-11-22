@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   Check,
   CheckCheck,
+  Lock,
   MessageCircle,
   MoreVertical,
   Pencil,
@@ -401,7 +402,7 @@ export function ConversationThread({
 
   return (
     <div className="flex min-h-[calc(100dvh-var(--header-h)-var(--tabbar-h)-3rem)] flex-col gap-3">
-      <header className="sticky top-[calc(var(--header-h)+env(safe-area-inset-top,0px)+0.25rem)] z-20 flex items-center gap-1.5 rounded-xl bg-card/95 py-1.5 pl-1 pr-1.5 ring-1 ring-foreground/10 backdrop-blur-md">
+      <header className="sticky top-[calc(var(--header-h)+env(safe-area-inset-top,0px)+0.25rem)] z-20 flex items-center gap-1.5 border-b border-border/70 bg-background/90 py-1.5 pl-1 pr-1.5 backdrop-blur-md">
         <Link
           href="/mesajlar"
           aria-label="Mesajlara dön"
@@ -426,7 +427,7 @@ export function ConversationThread({
                 @{peerName}
               </span>
               <span className="flex items-center gap-1 text-[0.68rem] font-medium text-muted-foreground">
-                <MessageCircle className="size-2.5" aria-hidden="true" /> gizli sohbet
+                <Lock className="size-2.5" aria-hidden="true" /> gizli sohbet
               </span>
             </span>
           </Link>
@@ -488,7 +489,7 @@ export function ConversationThread({
       ) : null}
 
       {detail?.isRequest ? (
-        <div className="flex flex-col gap-2.5 rounded-xl bg-accent px-3.5 py-3 text-sm ring-1 ring-primary/20">
+        <div className="flex flex-col gap-2.5 rounded-xl bg-primary/10 px-3.5 py-3 text-sm ring-1 ring-primary/25">
           <p>
             <strong className="font-semibold">@{peerName}</strong> sana mesaj isteği gönderdi. Kabul
             edersen konuşma açılır; reddedersen konuşma silinir.
@@ -516,7 +517,7 @@ export function ConversationThread({
         {detail && messages.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 py-14 text-center">
             <span
-              className="grid size-14 place-items-center rounded-2xl bg-accent text-primary"
+              className="grid size-14 place-items-center rounded-xl bg-muted text-muted-foreground"
               aria-hidden="true"
             >
               <MessageCircle className="size-6" />
@@ -532,7 +533,7 @@ export function ConversationThread({
 
         {groups.map((group) => (
           <section key={group.key} aria-label={group.label} className="flex flex-col gap-2">
-            <p className="mx-auto rounded-full bg-muted px-2.5 py-0.5 text-[0.65rem] font-medium text-muted-foreground">
+            <p className="mx-auto text-[0.68rem] font-medium tracking-wide text-muted-foreground">
               {group.label}
             </p>
             <ul className="flex flex-col gap-1">
@@ -573,7 +574,7 @@ export function ConversationThread({
                           "px-3.5 py-2 text-[0.94rem] leading-relaxed",
                           message.mine
                             ? "bg-primary text-primary-foreground"
-                            : "bg-card text-foreground ring-1 ring-foreground/10",
+                            : "bg-muted/70 text-foreground",
                           message.mine ? "rounded-2xl rounded-br-md" : "rounded-2xl rounded-bl-md",
                         )}
                       >
@@ -633,10 +634,10 @@ export function ConversationThread({
                               aria-pressed={reaction.mine}
                               aria-label={`${reaction.emoji} tepkisi, ${reaction.count} kişi`}
                               className={cn(
-                                "flex items-center gap-1 rounded-full bg-card px-2 py-0.5 text-[0.72rem] ring-1 transition-colors",
+                                "flex items-center gap-1 rounded-full bg-muted/70 px-2 py-0.5 text-[0.72rem] transition-colors",
                                 reaction.mine
-                                  ? "ring-primary/60 text-foreground"
-                                  : "ring-foreground/10 text-muted-foreground hover:ring-foreground/25",
+                                  ? "bg-primary/15 text-primary"
+                                  : "text-muted-foreground hover:bg-muted",
                               )}
                             >
                               <span aria-hidden="true">{reaction.emoji}</span>
@@ -696,7 +697,7 @@ export function ConversationThread({
           </div>
         ) : null}
 
-        <div className="flex items-end gap-1.5 rounded-xl bg-card p-1.5 ring-1 ring-foreground/10">
+        <div className="flex items-end gap-1.5 rounded-xl bg-muted/50 p-1.5">
           <label htmlFor="dm-draft" className="sr-only">
             Mesaj
           </label>

@@ -34,7 +34,7 @@ export default async function MessagesPage() {
           className="flex flex-col gap-3 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]"
           aria-label="Mesaj bilgileri"
         >
-          <div className="flex items-start gap-2.5 rounded-xl bg-card px-4 py-3.5 ring-1 ring-foreground/10">
+          <div className="flex items-start gap-2.5 rounded-xl bg-card px-4 py-3.5">
             <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
             <p className="text-xs leading-relaxed text-muted-foreground">
               Mesajlar sunucuda şifrelenerek saklanır. Anahtar üretmen, cihaz eklemen ya da herhangi

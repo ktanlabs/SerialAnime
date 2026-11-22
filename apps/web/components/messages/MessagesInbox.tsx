@@ -79,7 +79,7 @@ export function MessagesInbox({ userId }: { userId: string }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex items-start gap-2.5 rounded-xl bg-muted/60 px-3.5 py-3 text-[0.8rem] leading-relaxed text-muted-foreground ring-1 ring-foreground/5">
+      <div className="flex items-start gap-2.5 px-1 text-[0.8rem] leading-relaxed text-muted-foreground">
         <Lock className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
         <p>
           Sohbetlerin yalnızca sen ve karşı taraf tarafından okunabilir. Birine yazmak için
@@ -96,7 +96,7 @@ export function MessagesInbox({ userId }: { userId: string }) {
 
       {requests.length > 0 ? (
         <section aria-label="Mesaj istekleri" className="flex flex-col gap-2">
-          <div className="flex items-baseline justify-between gap-3">
+          <div className="flex items-baseline justify-between gap-3 px-1">
             <h2 className="text-sm font-semibold">Mesaj istekleri</h2>
             <span className="text-xs tabular-nums text-muted-foreground">{requests.length}</span>
           </div>
@@ -105,7 +105,7 @@ export function MessagesInbox({ userId }: { userId: string }) {
       ) : null}
 
       <section aria-label="Sohbetler" className="flex flex-col gap-2">
-        <div className="flex items-baseline justify-between gap-3">
+        <div className="flex items-baseline justify-between gap-3 px-1">
           <h2 className="text-sm font-semibold">Sohbetler</h2>
           {chats.length > 0 ? (
             <span className="text-xs tabular-nums text-muted-foreground">{chats.length} kişi</span>
@@ -145,13 +145,13 @@ function ConversationList({
   onDelete: (item: Conversation) => void;
 }) {
   return (
-    <ul className="stagger flex flex-col gap-2">
+    <ul className="stagger divide-y divide-border/60 overflow-hidden rounded-xl bg-card">
       {items.map((item) => {
         const name = item.peer.username ?? "kullanıcı";
         return (
           <li
             key={item.id}
-            className="group relative flex items-center gap-1 rounded-xl bg-card pr-1 ring-1 ring-foreground/10 transition-colors hover:ring-foreground/20"
+            className="group relative flex items-center gap-1 pr-1 transition-colors hover:bg-muted/25"
           >
             <Link
               href={`/mesajlar/${item.id}`}
