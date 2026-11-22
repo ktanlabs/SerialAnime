@@ -22,12 +22,33 @@ import { useHydrated } from "@/lib/core/hydration";
 import { Switch } from "@/components/ui/Switch";
 import { cn } from "@/lib/core/cn";
 
-const THEME_META: Record<ThemeChoice, { label: string; hint: string; swatches: string[] }> = {
-  system: { label: "Sistem", hint: "Cihazı takip eder", swatches: ["#f7fafe", "#0d0f1e"] },
-  light: { label: "Açık", hint: "Gündüz", swatches: ["#ffffff", "#eef2f9"] },
-  dark: { label: "Koyu", hint: "Gece", swatches: ["#1b1e2e", "#2a2e44"] },
-  amoled: { label: "AMOLED", hint: "Saf siyah", swatches: ["#000000", "#121319"] },
-};
+/**
+ * Tema önizlemeleri gerçek token değerlerini taşır (`--background` / `--card` / `--muted`).
+ * Böylece palet değiştiğinde önizleme kendiliğinden doğru kalır; tahmini hex yok.
+ */
+const THEME_META: Record<ThemeChoice, { label: string; hint: string; swatches: [string, string] }> =
+  {
+    system: {
+      label: "Sistem",
+      hint: "Cihazı takip eder",
+      swatches: ["oklch(0.994 0.001 265)", "oklch(0.152 0.006 265)"],
+    },
+    light: {
+      label: "Açık",
+      hint: "Gündüz",
+      swatches: ["oklch(1 0 0)", "oklch(0.962 0.004 265)"],
+    },
+    dark: {
+      label: "Koyu",
+      hint: "Gece",
+      swatches: ["oklch(0.152 0.006 265)", "oklch(0.235 0.008 265)"],
+    },
+    amoled: {
+      label: "AMOLED",
+      hint: "Saf siyah",
+      swatches: ["oklch(0 0 0)", "oklch(0.185 0.004 265)"],
+    },
+  };
 
 const FIELD_LABEL = "text-[0.8rem] font-semibold text-muted-foreground";
 
@@ -43,7 +64,11 @@ function Segment<T extends string>({
   label: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex gap-1 rounded-full border border-border bg-card p-1">
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className="flex gap-1 rounded-full border border-border bg-card p-1"
+    >
       {options.map((option) => (
         <button
           key={option.id}
@@ -53,7 +78,9 @@ function Segment<T extends string>({
           onClick={() => onChange(option.id)}
           className={cn(
             "h-9 flex-1 rounded-lg px-3 text-sm font-semibold transition-colors",
-            value === option.id ? "bg-accent-soft text-primary" : "text-muted-foreground hover:text-foreground",
+            value === option.id
+              ? "bg-accent-soft text-primary"
+              : "text-muted-foreground hover:text-foreground",
           )}
         >
           {option.label}
@@ -70,12 +97,18 @@ const getServerAppearance = () => DEFAULT_APPEARANCE;
  * yazı ölçeği, hareket ve arka plan parıltısı. Tümü anında uygulanır ve bu cihazda saklanır.
  */
 export function AppearanceSettings() {
-  const appearance = useSyncExternalStore(subscribeToAppearance, readAppearance, getServerAppearance);
+  const appearance = useSyncExternalStore(
+    subscribeToAppearance,
+    readAppearance,
+    getServerAppearance,
+  );
   const { theme: storedTheme, setTheme } = useTheme();
   const hydrated = useHydrated();
 
   const theme: ThemeChoice =
-    hydrated && THEME_CHOICES.includes(storedTheme as ThemeChoice) ? (storedTheme as ThemeChoice) : "system";
+    hydrated && THEME_CHOICES.includes(storedTheme as ThemeChoice)
+      ? (storedTheme as ThemeChoice)
+      : "system";
 
   const update = (patch: Partial<Appearance>) => applyAppearance({ ...appearance, ...patch });
   const activeHue = accentHue(appearance.accent, appearance.hue);
@@ -85,7 +118,11 @@ export function AppearanceSettings() {
       {/* Tema */}
       <section aria-label="Tema">
         <h3 className={FIELD_LABEL}>Tema</h3>
-        <div role="radiogroup" aria-label="Tema" className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div
+          role="radiogroup"
+          aria-label="Tema"
+          className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4"
+        >
           {THEME_CHOICES.map((choice) => {
             const meta = THEME_META[choice];
             const active = theme === choice;
@@ -98,10 +135,15 @@ export function AppearanceSettings() {
                 onClick={() => setTheme(choice)}
                 className={cn(
                   "group relative overflow-hidden rounded-lg border p-2 text-left transition-colors",
-                  active ? "border-primary bg-accent-soft" : "border-border bg-card hover:border-input",
+                  active
+                    ? "border-primary bg-accent-soft"
+                    : "border-border bg-card hover:border-input",
                 )}
               >
-                <span className="flex h-10 gap-1 overflow-hidden rounded-md border border-border" aria-hidden="true">
+                <span
+                  className="flex h-10 gap-1 overflow-hidden rounded-md border border-border"
+                  aria-hidden="true"
+                >
                   <span className="flex-1" style={{ background: meta.swatches[0] }} />
                   <span className="flex-1" style={{ background: meta.swatches[1] }} />
                 </span>
@@ -147,7 +189,9 @@ export function AppearanceSettings() {
                   ...(active ? { boxShadow: "0 0 0 2px var(--accent)" } : {}),
                 }}
               >
-                {active ? <Check className="size-4 text-[var(--accent-fg)]" aria-hidden="true" /> : null}
+                {active ? (
+                  <Check className="size-4 text-[var(--accent-fg)]" aria-hidden="true" />
+                ) : null}
               </button>
             );
           })}
@@ -207,7 +251,9 @@ export function AppearanceSettings() {
         <div className="flex items-center gap-4 px-3.5 py-3">
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold">Arka plan parıltısı</span>
-            <span className="block text-xs text-muted-foreground">Vurgu renginden türeyen yumuşak ışık.</span>
+            <span className="block text-xs text-muted-foreground">
+              Vurgu renginden türeyen yumuşak ışık.
+            </span>
           </span>
           <Switch
             checked={appearance.glow}
@@ -219,7 +265,9 @@ export function AppearanceSettings() {
         <div className="flex items-center gap-4 px-3.5 py-3">
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold">Sakin hareket</span>
-            <span className="block text-xs text-muted-foreground">Animasyonları ve geçişleri en aza indirir.</span>
+            <span className="block text-xs text-muted-foreground">
+              Animasyonları ve geçişleri en aza indirir.
+            </span>
           </span>
           <Switch
             checked={appearance.motion === "calm"}
@@ -231,7 +279,9 @@ export function AppearanceSettings() {
         <div className="flex items-center gap-4 px-3.5 py-3">
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold">Varsayılana dön</span>
-            <span className="block text-xs text-muted-foreground">Vurgu, köşe, yazı ve hareket ayarlarını sıfırlar.</span>
+            <span className="block text-xs text-muted-foreground">
+              Vurgu, köşe, yazı ve hareket ayarlarını sıfırlar.
+            </span>
           </span>
           <button
             type="button"
@@ -246,7 +296,9 @@ export function AppearanceSettings() {
         </div>
       </div>
 
-      <p className="text-xs text-muted-foreground">Görünüm tercihleri bu cihazda saklanır ve giriş yapmadan da geçerlidir.</p>
+      <p className="text-xs text-muted-foreground">
+        Görünüm tercihleri bu cihazda saklanır ve giriş yapmadan da geçerlidir.
+      </p>
     </div>
   );
 }

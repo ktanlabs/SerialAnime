@@ -20,6 +20,9 @@
 
 :root {
   --accent-h: 258;
+  /* Vurgu paleti ve renk seçici önizlemeleri bu iki değerle çizilir (oklch L/C). */
+  --accent-l: 0.6;
+  --accent-c: 0.18;
   --radius: 0.75rem;
 
   /* Yüzeyler ve metin */
@@ -91,7 +94,8 @@
   --r-field: var(--radius-field);
   --r-sheet: var(--radius-sheet);
   --radius-card: var(--radius);
-  --radius-field: calc(var(--radius) - 0.25rem);
+  /* Keskin köşede negatif yarıçap olmaması için alt sınır 0. */
+  --radius-field: max(0rem, calc(var(--radius) - 0.25rem));
   --radius-sheet: calc(var(--radius) + 0.375rem);
 }
 
@@ -103,6 +107,9 @@
  */
 [data-theme="dark"],
 [data-theme="amoled"] {
+  /* Vurgu tonu koyu zeminde daha açık ve daha az doygun görünür. */
+  --accent-l: 0.72;
+  --accent-c: 0.145;
   --background: oklch(0.152 0.006 265);
   --foreground: oklch(0.972 0.003 265);
   --card: oklch(0.19 0.007 265);
@@ -168,6 +175,43 @@
   font-size: 106.25%;
 }
 
+/*
+ * Köşe yuvarlaklığı (Görünüm > Köşeler). Tek değişken bütün ölçeği taşır: kart,
+ * alan, düğme ve çekmece yarıçapları `--radius`tan türetilir. Keskin seçenekte
+ * türetilen değerler `max(0rem, …)` ile sıfırın altına inmez.
+ */
+:root[data-radius="soft"] {
+  --radius: 0.75rem;
+}
+:root[data-radius="sharp"] {
+  --radius: 0.3rem;
+}
+:root[data-radius="round"] {
+  --radius: 1rem;
+}
+
+/*
+ * Arka plan parıltısı (Görünüm > Arka plan parıltısı). Vurgu tonundan türeyen iki
+ * çok yumuşak ışık: yalnızca `body`nin arka plan görüntüsüdür, düzen kutusu
+ * yaratmaz ve kaydırmaz. Renk, vurgu tonunun ham kanallarından gelir; `color-mix`
+ * yok, dolayısıyla desteklenmeyen tarayıcıda dolu renkli lekeye düşen yedek de yok.
+ */
+:root[data-glow="on"] body {
+  background-image:
+    radial-gradient(
+      52rem 28rem at 78% -10%,
+      oklch(var(--accent-l) var(--accent-c) var(--accent-h) / 0.1),
+      transparent 72%
+    ),
+    radial-gradient(
+      40rem 24rem at 4% -6%,
+      oklch(var(--accent-l) var(--accent-c) var(--accent-h) / 0.06),
+      transparent 70%
+    );
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
 /* Sakin hareket: animasyonları fiilen kapat (erişilebilirlik tercihi) */
 :root[data-motion="calm"] *,
 :root[data-motion="calm"] *::before,
@@ -220,8 +264,8 @@
   --color-success: var(--success);
   --color-danger: var(--danger);
 
-  --radius-sm: calc(var(--radius) - 0.375rem);
-  --radius-md: calc(var(--radius) - 0.25rem);
+  --radius-sm: max(0rem, calc(var(--radius) - 0.375rem));
+  --radius-md: max(0rem, calc(var(--radius) - 0.25rem));
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 0.25rem);
   --radius-card: var(--radius-card);
