@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Star } from "lucide-react";
+import { Play, Star } from "lucide-react";
 import { FORMAT_LABELS, labelOf } from "@serialanime/shared";
 import { AnimeCardQuickAction } from "@/components/anime/AnimeCardQuickAction";
 import { cn } from "@/lib/core/cn";
@@ -19,8 +19,11 @@ interface AnimeCardProps {
 }
 
 /**
- * 2:3 kapak kartı — vitrindeki afiş diliyle aynı: yuvarlak köşe, tek hairline
- * çerçeve, okunur tek tip rozet. Kapak yüklenene kadar AniList ana rengi görünür.
+ * 2:3 afiş kartı — yayın platformu rafının temel taşı.
+ *
+ * Afiş çerçevesizdir: kartı sayfadan ayıran şey çizgi değil, görselin kendisi ve
+ * hover'da havaya kalkması (`poster` yardımcı sınıfı). Başlık afişin altında durur
+ * (Prime Video düzeni): telefonda hover yok, kullanıcı neye baktığını okumalı.
  *
  * Hızlı eylem düğmesi bağlantının DIŞINDA, afişin kapladığı alana hizalanmış bir
  * katmanda durur; böylece iç içe etkileşimli öğe oluşmaz ve tıklama karta gitmez.
@@ -30,10 +33,15 @@ export function AnimeCard({ anime, priority = false, fluid = false, rank, hideQu
   const score = anime.averageScore ? (anime.averageScore / 20).toFixed(1) : null;
 
   return (
-    <div className={cn("press group relative", fluid ? "w-full min-w-0" : "w-[8.5rem] shrink-0 sm:w-36")}>
-      <Link href={`/anime/${anime.slug}`} className="flex flex-col gap-2">
+    <div
+      className={cn(
+        "group relative",
+        fluid ? "w-full min-w-0" : "w-[8.75rem] shrink-0 sm:w-40 lg:w-[10.5rem]",
+      )}
+    >
+      <Link href={`/anime/${anime.slug}`} className="flex flex-col gap-2 rounded-lg">
         <div
-          className="relative aspect-[2/3] overflow-hidden rounded-xl bg-muted ring-1 ring-foreground/10 transition-[transform,box-shadow] duration-200 group-hover:-translate-y-0.5 group-hover:shadow-md group-active:translate-y-0"
+          className="poster relative aspect-[2/3] overflow-hidden bg-muted"
           style={anime.coverColor ? { backgroundColor: anime.coverColor } : undefined}
         >
           {anime.coverUrl ? (
@@ -41,15 +49,25 @@ export function AnimeCard({ anime, priority = false, fluid = false, rank, hideQu
               src={anime.coverUrl}
               alt=""
               fill
-              sizes="(min-width: 640px) 144px, 136px"
+              sizes="(min-width: 1024px) 168px, (min-width: 640px) 160px, 140px"
               priority={priority}
               unoptimized
-              className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+              className="object-cover"
             />
           ) : null}
 
+          {/* Hover'da afişin ortasında beliren oynat işareti: kartın nereye gittiğini söyler. */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 grid place-items-center bg-black/25 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+          >
+            <span className="grid size-11 place-items-center rounded-full bg-white/95 text-black shadow-lg">
+              <Play className="size-4 fill-current" />
+            </span>
+          </span>
+
           {score ? (
-            <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-md bg-background/85 px-1.5 py-0.5 text-[0.68rem] font-semibold tabular-nums text-foreground backdrop-blur-sm">
+            <span className="absolute top-1.5 left-1.5 inline-flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5 text-[0.68rem] font-semibold tabular-nums text-white backdrop-blur-sm">
               <Star className="size-3 fill-current text-mikan" aria-hidden="true" />
               <span className="sr-only">Puan</span>
               {score}
@@ -59,8 +77,8 @@ export function AnimeCard({ anime, priority = false, fluid = false, rank, hideQu
           {rank ? (
             <span
               className={cn(
-                "absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-md text-[0.7rem] font-bold tabular-nums backdrop-blur-sm",
-                rank <= 3 ? "bg-primary text-primary-foreground" : "bg-background/85 text-foreground",
+                "absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-md text-[0.7rem] font-bold tabular-nums backdrop-blur-sm",
+                rank <= 3 ? "bg-primary text-primary-foreground" : "bg-black/70 text-white",
               )}
               aria-label={`${rank}. sırada`}
             >
@@ -69,9 +87,13 @@ export function AnimeCard({ anime, priority = false, fluid = false, rank, hideQu
           ) : null}
         </div>
 
-        <div className="min-w-0">
-          <p className="line-clamp-2 text-[0.82rem] font-medium leading-snug sm:text-[0.88rem]">{anime.title}</p>
-          {meta ? <p className="mt-1 truncate text-xs text-muted-foreground">{meta}</p> : null}
+        <div className="min-w-0 px-0.5">
+          <p className="line-clamp-2 text-[0.82rem] leading-snug font-medium sm:text-[0.86rem]">
+            {anime.title}
+          </p>
+          {meta ? (
+            <p className="mt-0.5 truncate text-[0.72rem] text-muted-foreground">{meta}</p>
+          ) : null}
         </div>
       </Link>
 

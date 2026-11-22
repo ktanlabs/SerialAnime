@@ -2,7 +2,14 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { currentSeason, GENRE_LABELS, SEASON_LABELS } from "@serialanime/shared";
 import type { ContentViewer } from "@serialanime/shared";
-import { ArrowRight, CalendarDays, Compass, ListVideo, MessagesSquare } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarDays,
+  ChevronRight,
+  Compass,
+  ListVideo,
+  MessagesSquare,
+} from "lucide-react";
 import { AnimeRail } from "@/components/anime/AnimeRail";
 import { ContinueWatchingRail } from "@/components/anime/ContinueWatchingRail";
 import { LatestEpisodesRail } from "@/components/anime/LatestEpisodesRail";
@@ -56,12 +63,13 @@ const HERO_TIMEOUT_MS = 4_000;
  * Ana Sayfa — mobil önce.
  *
  * Tek kolon akış: vitrin → (girişliyse) kaldığın yer → sezon → trend → yeni →
- * topluluk → türler. Bölümler ince bir renk kuralı ve sıra numarasıyla ayrılır;
- * her raf ekranın kenarına kadar kayıyor, masaüstünde geniş kolona yayılıyor.
+ * topluluk → türler. Raflar ekranın kenarına kadar kayıyor, masaüstünde geniş
+ * kolona yayılıyor; sıra numarası ve renkli kural yok.
  *
- * Tasarım kararı: sayfa "gece gösterimi programı" gibi okunur — tek bir vitrin,
- * ardından sakin raflar. Renk yalnızca bölüm kimliği ve seçili durum için kullanılır;
- * dokuz ayrı renkli kart dokusu yerine tek bir editoryal ritim vardır.
+ * Tasarım kararı (yayın platformu düzeni): sayfa açıldığında kullanıcı bir afişe
+ * bakar, bir menüye değil. Vitrin kabuğun kenar boşluklarını yer ve tam genişlik
+ * çalışır; altındaki rafları taşıyan şey editoryal süs değil, büyük başlık ve afiş
+ * tipografisidir. Renk yalnızca seçili durum ve vurgu için kullanılır.
  */
 export default async function HomePage() {
   const viewer = await getViewer();
@@ -98,9 +106,7 @@ export default async function HomePage() {
       )}
 
       <SectionBlock
-        index="01"
         title="Senin için"
-        accent="sakura"
         hint={sessionUser ? "İzlediklerine göre seçildi" : "Topluluğun favorileri"}
         action={<RailLink href="/anime?sirala=score" label="Tümünü gör" />}
       >
@@ -110,9 +116,7 @@ export default async function HomePage() {
       </SectionBlock>
 
       <SectionBlock
-        index="02"
         title="Bu sezon"
-        accent="mikan"
         hint={`${SEASON_LABELS[season.season] ?? ""} ${season.year}`}
         action={
           <RailLink href={`/anime?sezon=${season.season}&yil=${season.year}`} label="Tümünü gör" />
@@ -124,9 +128,7 @@ export default async function HomePage() {
       </SectionBlock>
 
       <SectionBlock
-        index="03"
         title="Trend"
-        accent="primary"
         hint="Bu hafta en çok izlenenler"
         action={<RailLink href="/anime?sirala=score" label="Tümü" />}
       >
@@ -136,9 +138,7 @@ export default async function HomePage() {
       </SectionBlock>
 
       <SectionBlock
-        index="04"
         title="En çok izleyenler"
-        accent="sakura"
         hint="Topluluğun kütüphanesinden"
         action={<RailLink href="/anime" label="Tümü" />}
       >
@@ -148,9 +148,7 @@ export default async function HomePage() {
       </SectionBlock>
 
       <SectionBlock
-        index="05"
         title="En yüksek puanlı"
-        accent="mikan"
         hint="Puanı 7.0 ve üzeri"
         action={<RailLink href="/anime?sirala=score" label="Tümü" />}
       >
@@ -159,16 +157,14 @@ export default async function HomePage() {
         </Suspense>
       </SectionBlock>
 
-      <SectionBlock index="06" title="Son eklenen bölümler" accent="primary" hint="Yayın takviminden">
+      <SectionBlock title="Son eklenen bölümler" hint="Yayın takviminden">
         <Suspense fallback={<RailSkeleton count={4} />}>
           <RecentEpisodesSection viewer={viewer} />
         </Suspense>
       </SectionBlock>
 
       <SectionBlock
-        index="07"
         title="Yeni eklenenler"
-        accent="sakura"
         hint="Katalogdaki son kayıtlar"
         action={<RailLink href="/anime?sirala=newest" label="Tümü" />}
       >
@@ -178,9 +174,7 @@ export default async function HomePage() {
       </SectionBlock>
 
       <SectionBlock
-        index="08"
         title="Topluluk"
-        accent="mikan"
         hint="Son gönderiler"
         action={<RailLink href="/topluluk" label="Akışa git" />}
       >
@@ -189,7 +183,7 @@ export default async function HomePage() {
         </Suspense>
       </SectionBlock>
 
-      <SectionBlock index="09" title="Türe göre gez" accent="primary" hint="Tek dokunuşla süz">
+      <SectionBlock title="Türe göre gez" hint="Tek dokunuşla süz">
         <GenreStrip />
       </SectionBlock>
     </div>
@@ -209,10 +203,10 @@ function RailLink({ href, label }: { href: string; label: string }) {
   return (
     <Link
       href={href}
-      className="press -mr-1 inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[0.8rem] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:text-sm"
+      className="press -mr-1 inline-flex shrink-0 items-center gap-0.5 rounded-md px-2 py-1.5 text-[0.8rem] font-medium text-muted-foreground transition-colors hover:text-foreground sm:text-[0.85rem]"
     >
       {label}
-      <ArrowRight className="size-3.5" aria-hidden="true" />
+      <ChevronRight className="size-3.5" aria-hidden="true" />
     </Link>
   );
 }
@@ -246,7 +240,7 @@ function HeroSkeleton() {
   return (
     <div role="status" aria-busy="true">
       <span className="sr-only">Vitrin yükleniyor…</span>
-      <Skeleton className="h-[26rem] w-full rounded-2xl sm:h-[22rem] lg:h-[26rem]" />
+      <Skeleton className="h-[31rem] w-full sm:h-[33rem] lg:h-[37rem]" />
     </div>
   );
 }

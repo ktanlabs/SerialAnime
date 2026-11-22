@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Play } from "lucide-react";
+import { RailScroller } from "@/components/ui/RailScroller";
 import type { RecentEpisodeData } from "@/lib/catalog/catalog";
 
 /**
@@ -20,7 +21,7 @@ export function LatestEpisodesRail({ items }: { items: RecentEpisodeData[] }) {
   }
 
   return (
-    <ul className="rail pb-1">
+    <RailScroller label="Son eklenen bölümler">
       {items.map((item) => (
         <li key={`${item.animeId}-${item.episode}`} className="w-[15rem] shrink-0 sm:w-[16.5rem]">
           <Link
@@ -28,7 +29,7 @@ export function LatestEpisodesRail({ items }: { items: RecentEpisodeData[] }) {
             className="press group flex flex-col gap-2"
           >
             <span
-              className="relative block aspect-video overflow-hidden rounded-xl bg-muted ring-1 ring-foreground/10"
+              className="relative block aspect-video overflow-hidden rounded-lg bg-muted"
               style={item.coverColor ? { backgroundColor: item.coverColor } : undefined}
             >
               {item.coverUrl ? (
@@ -45,7 +46,7 @@ export function LatestEpisodesRail({ items }: { items: RecentEpisodeData[] }) {
                 className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent"
                 aria-hidden="true"
               />
-              <span className="absolute left-2 top-2 rounded-md bg-background/85 px-1.5 py-0.5 text-[0.68rem] font-semibold tabular-nums text-foreground backdrop-blur-sm">
+              <span className="absolute top-2 left-2 rounded-md bg-black/70 px-1.5 py-0.5 text-[0.68rem] font-semibold tabular-nums text-white backdrop-blur-sm">
                 {item.episode}. bölüm
               </span>
               <span
@@ -67,7 +68,7 @@ export function LatestEpisodesRail({ items }: { items: RecentEpisodeData[] }) {
           </Link>
         </li>
       ))}
-    </ul>
+    </RailScroller>
   );
 }
 

@@ -61,7 +61,7 @@ export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] 
       <div className="relative">
         <Link
           href={`/anime/${resume.slug}/bolum/${resume.episodeNumber}`}
-          className="press group flex items-stretch gap-3 overflow-hidden rounded-xl bg-card p-2.5 pr-11 ring-1 ring-foreground/10 hover:ring-foreground/20 sm:gap-4 sm:p-3 sm:pr-14"
+          className="press group flex items-stretch gap-3 overflow-hidden rounded-xl bg-card p-2.5 pr-11 hover:bg-muted/50 sm:gap-4 sm:p-3 sm:pr-14"
         >
           <span
             className="relative block h-[7rem] w-[4.9rem] shrink-0 overflow-hidden rounded-lg bg-muted sm:h-32 sm:w-[5.6rem]"
@@ -124,7 +124,7 @@ export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] 
             <li key={item.id} className="relative w-[15.5rem] shrink-0 sm:w-[17rem]">
               <Link
                 href={`/anime/${item.slug}/bolum/${item.episodeNumber}`}
-                className="press flex gap-3 rounded-xl bg-card p-2.5 pr-9 ring-1 ring-foreground/10 hover:bg-muted/40 hover:ring-foreground/20"
+                className="press flex gap-3 rounded-xl bg-card p-2.5 pr-9 hover:bg-muted/50"
               >
                 <span
                   className="relative block h-[4.75rem] w-[3.4rem] shrink-0 overflow-hidden rounded-md bg-muted"

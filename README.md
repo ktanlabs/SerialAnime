@@ -78,11 +78,14 @@ Migration dosyaları Codespaces'te üretilip repoya girer; Vercel yalnızca uygu
 ## Tasarım sistemi
 
 Bütün arayüz tek bir token setinden türetilir (`apps/web/app/globals.css`): OKLCH semantik renkler,
-üç tema (açık / koyu / AMOLED), tipografi, yarıçap, gölge ve hareket. Bileşenler yalnızca token
-adlarını kullanır (`bg-card`, `text-muted-foreground`, `border`); sabit renk yazılmaz. Ortak yapı
-taşları `apps/web/components/ui/` altındadır (`kit.tsx`, `button`, `card`, `input`, `skeleton`,
-`sheet`, `toast`). Kullanıcı Ayarlar → Görünüm'den vurgu rengi, yarıçap, yazı ölçeği ve hareket
-seviyesini değiştirir; bunlar `--accent-h` ve `data-*` öznitelikleriyle CSS'e yazılır.
+üç tema (açık / koyu / AMOLED), tipografi, yarıçap, gölge ve hareket. Varsayılan koyudur: yayın
+platformu düzeni, afişi sayfadan öne çıkarır (neredeyse siyah zemin, ondan bir ton açık kart,
+çizgi yerine yüzey farkı). Bileşenler yalnızca token adlarını kullanır (`bg-card`,
+`text-muted-foreground`, `border`); sabit renk yazılmaz. Ortak yapı taşları
+`apps/web/components/ui/` altındadır (`kit.tsx`, `button`, `card`, `input`, `skeleton`, `sheet`,
+`toast`, `RailScroller`). Ana sayfa vitrini tam genişlik `hero-scrim` perdesiyle, raflar
+kenara kadar kayan ve masaüstünde oklarla gezilen `poster` kartlarla çalışır. Kullanıcı Ayarlar → Görünüm'den vurgu rengi, yarıçap, yazı ölçeği ve
+hareket seviyesini değiştirir; bunlar `--accent-h` ve `data-*` öznitelikleriyle CSS'e yazılır.
 
 Kurallar: mobil önce; dokunma hedefi ≥ 44 px; form alanı metni ≥ 16 px; gövde metni 4.5:1
 kontrast; animasyon yalnızca `transform` + `opacity`; saydamlıkla soluklaştırılmış metin yok;

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { AnimeCard } from "@/components/anime/AnimeCard";
+import { RailScroller } from "@/components/ui/RailScroller";
 import { SectionHeader } from "@/components/ui/kit";
 import type { AnimeCardData } from "@/lib/catalog/catalog";
 
@@ -74,13 +75,13 @@ export function AnimeRail({
           {emptyText}
         </p>
       ) : (
-        <ul className="rail pb-1">
+        <RailScroller label={title}>
           {items.map((anime, index) => (
             <li key={anime.id} className="shrink-0">
               <AnimeCard anime={anime} priority={prioritizeFirst && index < 3} rank={ranked ? index + 1 : undefined} />
             </li>
           ))}
-        </ul>
+        </RailScroller>
       )}
     </section>
   );

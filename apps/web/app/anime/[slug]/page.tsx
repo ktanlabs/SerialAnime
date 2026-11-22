@@ -26,6 +26,7 @@ import { CommentsSection } from "@/components/anime/CommentsSection";
 import { EpisodeGrid } from "@/components/anime/EpisodeGrid";
 import { TrailerFacade } from "@/components/anime/TrailerFacade";
 import { LocalTime } from "@/components/calendar/LocalTime";
+import { RailScroller } from "@/components/ui/RailScroller";
 import { SectionBlock } from "@/components/ui/kit";
 import { findAnimeByAnilistId, listSimilar } from "@/lib/catalog/catalog";
 import { getCommunityStats, getLibraryEntry } from "@/lib/library/library";
@@ -210,19 +211,6 @@ export default async function AnimePage({ params }: PageProps) {
   const originalSynopsis = anime.synopsis?.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim() ?? null;
   const cleanSynopsis = turkishSynopsis ?? originalSynopsis;
   const synopsisIsTurkish = turkishSynopsis !== null;
-
-  // Bölüm numaraları gerçek sıradır: olmayan bölüm (özet/fragman) numara tüketmez.
-  const numbers = (() => {
-    let index = 0;
-    const next = () => String(++index).padStart(2, "0");
-    return {
-      episodes: next(),
-      synopsis: cleanSynopsis ? next() : null,
-      trailer: trailerId ? next() : null,
-      comments: next(),
-      similar: next(),
-    };
-  })();
 
   const facts = [
     score ? { icon: Star, label: "Puan", value: `${score} / 5` } : null,
@@ -422,7 +410,6 @@ export default async function AnimePage({ params }: PageProps) {
             <div className="flex min-w-0 flex-col gap-9">
               <SectionBlock
                 id="bolumler"
-                index={numbers.episodes}
                 title="Bölümler"
                 hint={episodeNumbers.length > 0 ? `${episodeNumbers.length} bölüm` : undefined}
                 action={
@@ -455,7 +442,6 @@ export default async function AnimePage({ params }: PageProps) {
               {cleanSynopsis ? (
                 <SectionBlock
                   id="ozet"
-                  index={numbers.synopsis ?? ""}
                   title="Özet"
                   className="scroll-mt-[calc(var(--header-h)+1rem)]"
                 >
@@ -481,7 +467,6 @@ export default async function AnimePage({ params }: PageProps) {
               {trailerId ? (
                 <SectionBlock
                   id="fragman"
-                  index={numbers.trailer ?? ""}
                   title="Fragman"
                   className="scroll-mt-[calc(var(--header-h)+1rem)]"
                 >
@@ -493,7 +478,6 @@ export default async function AnimePage({ params }: PageProps) {
 
               <SectionBlock
                 id="yorumlar"
-                index={numbers.comments}
                 title="Yorumlar"
                 className="scroll-mt-[calc(var(--header-h)+1rem)]"
               >
@@ -563,7 +547,6 @@ export default async function AnimePage({ params }: PageProps) {
 
         {similar.length > 0 ? (
           <SectionBlock
-            index={numbers.similar}
             title="Benzer animeler"
             action={
               anime.genres[0] ? (
@@ -578,13 +561,13 @@ export default async function AnimePage({ params }: PageProps) {
             }
             className="mt-8"
           >
-            <ul className="rail pb-1">
+            <RailScroller label="Benzer animeler">
               {similar.map((item) => (
                 <li key={item.id} className="shrink-0">
                   <AnimeCard anime={item} />
                 </li>
               ))}
-            </ul>
+            </RailScroller>
           </SectionBlock>
         ) : null}
       </article>
