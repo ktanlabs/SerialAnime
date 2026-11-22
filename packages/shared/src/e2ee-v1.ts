@@ -13,7 +13,7 @@
  * gönderilmiş geçmiş mesajlar çözülebilir. Yeni cihaz, eklenmeden önceki mesajları çözemez. Anahtar doğrulaması "güvenlik kodu"
  * karşılaştırmasıyla yapılır; yapılmazsa kötü niyetli sunucu anahtar değiştirebilir (TOFU). Bu protokol bağımsız bir kriptografi
  * denetiminden GEÇMEMİŞTİR; ilkeller denetlenmiş yerleşik WebCrypto'dandır, birleşim ise bu dosyadadır. Zarf `v` alanı sürümlüdür:
- * ileride Signal/MLS tabanlı bir uygulamaya geçilebilir (bkz. docs/adr/0018).
+ * ileride Signal/MLS tabanlı bir uygulamaya geçilebilir.
  */
 export const E2EE_VERSION = 1;
 export const MAX_ENVELOPE_BYTES = 16 * 1024;

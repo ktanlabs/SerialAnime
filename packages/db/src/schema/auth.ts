@@ -11,7 +11,7 @@ export interface ProfileSocialLinkValue {
  * Better Auth çekirdek tabloları + username eklentisi + SerialAnime alanları.
  *
  * ÖNEMLİ: Better Auth şema biçimini sürümler arasında değiştirebilir. Kaynak doğruluk
- * `pnpm auth:generate` çıktısıdır (bkz. docs/adr/0003). Bu dosya onunla karşılaştırılıp
+ * `pnpm auth:generate` çıktısıdır. Bu dosya onunla karşılaştırılıp
  * farklar giderilmeden migration üretilmemelidir.
  */
 

@@ -24,7 +24,7 @@ import { isFeatureEnabled } from "@/lib/system/flags";
  * Next.js dışında yükler. İstemciye sızması `@serialanime/db` içe aktarımıyla zaten derleme hatası verir.
  *
  * DOĞRULAMA NOTU: Better Auth API'si sürümler arasında değişebiliyor. Bu dosya `pnpm install`
- * sonrası güncel dokümana karşı kontrol edilmelidir (docs/adr/0003). Özellikle: `drizzleAdapter`
+ * sonrası Better Auth'un güncel dokümanına karşı kontrol edilmelidir. Özellikle: `drizzleAdapter`
  * içe aktarma yolu, `username` eklentisi seçenekleri ve `databaseHooks` imzası.
  */
 export const auth = betterAuth({

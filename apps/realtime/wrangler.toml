@@ -1,5 +1,5 @@
 # SerialAnime realtime Worker (Modül 8). Cloudflare Workers + Durable Objects (Hibernation API).
-# Neden Cloudflare, neden Vercel değil: docs/adr/0001. Ücretsiz katman: günlük istek limiti aşılırsa
+# Neden Cloudflare, neden Vercel değil: Vercel'de kalıcı WebSocket/Durable Object yok. Ücretsiz katman: günlük istek limiti aşılırsa
 # istekler hata verir (sürpriz fatura yok); Hibernation sayesinde boşta bekleyen bağlantı süre ücreti üretmez.
 #
 # DOĞRULANMADI: bu dosya `wrangler deploy` ile hiç çalıştırılmadı (bu ortamda ağ erişimi ve wrangler CLI yok).

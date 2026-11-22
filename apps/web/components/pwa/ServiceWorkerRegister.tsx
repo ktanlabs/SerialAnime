@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 /**
  * Faz 0: yalnızca kayıt. Service worker şimdilik önbellekleme yapmaz;
- * precache/offline stratejisi Serwist ile eklenecek (bkz. docs/adr/0002-faz0-service-worker.md).
+ * precache/offline stratejisi Serwist ile eklenecek.
  */
 export function ServiceWorkerRegister() {
   useEffect(() => {

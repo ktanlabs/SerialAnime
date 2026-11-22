@@ -22,7 +22,7 @@ const productionOnly = process.env.NODE_ENV === "production";
  * İçerik Güvenliği Politikası. Nonce'suz (`'unsafe-inline'`) başlangıç sürümü: harici betik kaynaklarını, eklentileri,
  * `<base>` değiştirmeyi, çerçeveye gömülmeyi ve izinsiz form hedeflerini engeller. Varsayılan RAPOR-ONLY'dir
  * (engellemez; ihlaller `/api/csp-report` ile Vercel log'una `[csp]` satırı olarak düşer). Log temizse Vercel'de
- * `CSP_ENFORCE=true` tanımlayıp yeniden dağıt. Nonce'lu sıkı sürüm sonraki adımdır (bkz. docs/adr/0015-*).
+ * `CSP_ENFORCE=true` tanımlayıp yeniden dağıt. Nonce'lu sıkı sürüm sonraki adımdır.
  */
 const contentSecurityPolicy = [
   "default-src 'self'",

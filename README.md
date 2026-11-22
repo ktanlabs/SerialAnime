@@ -2,6 +2,16 @@
 
 Anime izleme günlüğü ve topluluk platformu — mobil-first, PWA-first, Vercel üzerinde.
 
+## Dokümanlar
+
+Tek yürürlükteki doküman **[`docs/proje-gelistirme-talimati.md`](docs/proje-gelistirme-talimati.md)**.
+Geliştirme yalnızca bu talimata göre ilerler; çelişkide talimat kazanır. Talimat kullanıcı
+tarafından verilmiştir, değiştirilmez.
+
+Bunun dışındaki rehber, ADR, faz planı ve kontrol listesi dosyaları 22 Kasım 2026'da kullanıcı
+isteğiyle kaldırıldı. Kararların gerekçeleri artık kodun kendi yorumlarında ve commit
+geçmişinde durur; bu README kurulum, yayın ve günlük iş akışını anlatır.
+
 ## Çalışma düzeni
 
 1. Repoyu GitHub'a yükle → **Code → Codespaces → Create codespace**. pnpm ve bağımlılıklar kendiliğinden kurulur; hiçbir şey sorulmaz.
@@ -46,32 +56,46 @@ apps/web            Next.js uygulaması (App Router)
     integrations/   MyAnimeList
     player/         oynatıcı arayüz sözleşmesi (PlayerAdapter/VideoProvider)
     system/         sürüm kayıtları, cron kapısı
+apps/mobile         Expo tabanlı Android/iOS uygulaması (web API'sini kullanır)
 apps/realtime       Cloudflare Worker + Durable Objects (presence)
 packages/shared     Saf iş kuralları (yaş kapısı, şifre, XP …) — testli
-apps/web/lib/content   blog ve duyuru sorguları
 packages/db         Drizzle şeması + migration'lar (drizzle/)
 scripts/            setup (kurulum), dev, vercel-build, check-imports
-docs/               ADR'ler (adr/), faz planları (plans/), başlangıç promptu
+docs/               yalnızca proje-gelistirme-talimati.md
 ```
 
 ## Günlük işler
 
-| İş | Komut |
-|---|---|
-| Kalite kapıları (CI ile aynı) | `pnpm check:imports && pnpm lint && pnpm typecheck && pnpm test && pnpm build` |
-| Şemayı değiştirdikten sonra | `pnpm db:generate` → oluşan `packages/db/drizzle/` dosyalarını **commit et** (uygulamayı Vercel yapar) |
-| Dosya taşıdıktan sonra | `pnpm check:imports` (bozuk içe aktarmaları saniyeler içinde bulur) |
+| İş                            | Komut                                                                                                  |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Kalite kapıları (CI ile aynı) | `pnpm check:imports && pnpm lint && pnpm typecheck && pnpm test && pnpm build`                         |
+| Şemayı değiştirdikten sonra   | `pnpm db:generate` → oluşan `packages/db/drizzle/` dosyalarını **commit et** (uygulamayı Vercel yapar) |
+| Dosya taşıdıktan sonra        | `pnpm check:imports` (bozuk içe aktarmaları saniyeler içinde bulur)                                    |
+| Mobil uygulama                | `pnpm mobile`; APK için `pnpm apk`                                                                     |
 
 Migration dosyaları Codespaces'te üretilip repoya girer; Vercel yalnızca uygular, `db:generate` çalıştırmaz.
+
+## Tasarım sistemi
+
+Bütün arayüz tek bir token setinden türetilir (`apps/web/app/globals.css`): OKLCH semantik renkler,
+üç tema (açık / koyu / AMOLED), tipografi, yarıçap, gölge ve hareket. Bileşenler yalnızca token
+adlarını kullanır (`bg-card`, `text-muted-foreground`, `border`); sabit renk yazılmaz. Ortak yapı
+taşları `apps/web/components/ui/` altındadır (`kit.tsx`, `button`, `card`, `input`, `skeleton`,
+`sheet`, `toast`). Kullanıcı Ayarlar → Görünüm'den vurgu rengi, yarıçap, yazı ölçeği ve hareket
+seviyesini değiştirir; bunlar `--accent-h` ve `data-*` öznitelikleriyle CSS'e yazılır.
+
+Kurallar: mobil önce; dokunma hedefi ≥ 44 px; form alanı metni ≥ 16 px; gövde metni 4.5:1
+kontrast; animasyon yalnızca `transform` + `opacity`; saydamlıkla soluklaştırılmış metin yok;
+`prefers-reduced-motion` ve "Sakin" tercihi hareketi kapatır.
 
 ## Güvenlik başlıkları
 
 Production'da CSP `Content-Security-Policy-Report-Only` olarak gider: ihlaller Vercel log'unda `[csp]` satırı olarak görünür.
-Log temizse Vercel'de `CSP_ENFORCE=true` tanımla ve yeniden dağıt (ADR 0015). Anonim hata bildirimi saatte en fazla 20 ile sınırlıdır.
+Log temizse Vercel'de `CSP_ENFORCE=true` tanımla ve yeniden dağıt. Anonim hata bildirimi saatte en fazla 20 ile sınırlıdır.
 
 ## Video kaynakları ve oynatıcı
 
-- Oynatıcı kendi `<video>` tabanlıdır (`components/player/VideoPlayer.tsx`): hız, altyazı (.vtt), intro atlama, kaldığı yerden devam,
+- Oynatıcı kendi `<video>` tabanlıdır (`components/player/`): hız, altyazı (.vtt), intro atlama, kaldığı yerden devam,
   ilerleme kaydı ve sonraki bölüme geçiş. Kaynak türleri: `file` (MP4/WebM, her tarayıcıda), `hls` (Safari/iOS/Android'de yerel, diğer tarayıcılarda `hls.js`; kaynak sunucu CORS'a izin vermeli),
   `youtube` (nocookie gömme).
 - Kaynaklar **Moderasyon Paneli → Video kaynakları** bölümünden eklenir (`catalog.edit` izni). **Hak sahibi ve hakkı belgeleyen kayıt zorunludur**;
@@ -83,11 +107,10 @@ Log temizse Vercel'de `CSP_ENFORCE=true` tanımla ve yeniden dağıt (ADR 0015).
 
 `apps/realtime` Vercel'e değil **Cloudflare**'a dağıtılır: `cd apps/realtime && wrangler secret put REALTIME_TOKEN_SECRET && wrangler deploy`,
 sonra `.env`'e `REALTIME_TOKEN_SECRET` (aynı değer) ve `REALTIME_BASE_URL` eklenir. Boşsa presence sessizce kapalı kalır.
-Ayrıntı: `docs/adr/0008-*.md`.
 
 ## İlk yönetici
 
-`FOUNDER_EMAIL`'e e-postanı yaz, o adresle kayıt olup doğrula: ilk izin kontrolünde "Kurucu" rolü atanır (ADR 0012).
+`FOUNDER_EMAIL`'e e-postanı yaz, o adresle kayıt olup doğrula: ilk izin kontrolünde "Kurucu" rolü atanır.
 
 ## Kurallar (özet)
 
