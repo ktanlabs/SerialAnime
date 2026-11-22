@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { ChevronRight, Info, Play, Star } from "lucide-react";
 import { FORMAT_LABELS, GENRE_LABELS, labelOf } from "@serialanime/shared";
 import type { SpotlightData } from "@/lib/catalog/catalog";
@@ -14,8 +14,8 @@ const FIRST_VISIT_GENRES = ["Action", "Romance", "Fantasy", "Comedy", "Sci-Fi", 
 interface HeroSpotlightProps {
   /** Trend sırasına göre vitrin kayıtları (en fazla 3). */
   items: SpotlightData[];
-  /** Girişli kullanıcıya selamlama. */
-  greeting?: string | null;
+  /** Girişli kullanıcının adı; vitrinin sağ üstünde selamlama olarak durur. */
+  viewerName?: string | null;
 }
 
 /**
@@ -26,12 +26,17 @@ interface HeroSpotlightProps {
  * (altta sayfa zemini, solda metin perdesi, üstte sabit çubuk için karartma) iner.
  *
  * Masaüstünde sağda "sıradaki" sütunu durur; telefonda aynı işi alttaki noktalar yapar.
- * Otomatik dönen slayt yok: kullanıcı neye baktığını kendi seçer.
+ * Otomatik dönen slayt yok: kullanıcı neye baktığını kendi seçer — parmağıyla yana
+ * kaydırarak, noktalara dokunarak ya da sıradaki listeden seçerek.
  */
-export function HomeHero({ items, greeting }: HeroSpotlightProps) {
+export function HomeHero({ items, viewerName }: HeroSpotlightProps) {
   const [index, setIndex] = useState(0);
   const lineup = items.slice(0, 3);
   const active = items[Math.min(index, lineup.length - 1)] ?? null;
+
+  // Kaydırma: başlangıç noktası ve son kaydırmanın zamanı (tıklamayı bastırmak için).
+  const swipeStart = useRef<{ x: number; y: number; pointerId: number } | null>(null);
+  const lastSwipeAt = useRef(0);
 
   if (!active) {
     /*
@@ -119,11 +124,48 @@ export function HomeHero({ items, greeting }: HeroSpotlightProps) {
   const score = active.averageScore ? (active.averageScore / 20).toFixed(1) : null;
   const image = active.bannerUrl ?? active.coverUrl;
 
+  function handlePointerDown(event: ReactPointerEvent<HTMLElement>) {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    swipeStart.current = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
+  }
+
+  function handlePointerEnd(event: ReactPointerEvent<HTMLElement>) {
+    const start = swipeStart.current;
+    swipeStart.current = null;
+    if (!start || start.pointerId !== event.pointerId || lineup.length < 2) return;
+
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    // Yatay hareket belirgin değilse (dikey sayfa kaydırma, sade dokunma) vitrin değişmez.
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+
+    lastSwipeAt.current = Date.now();
+    setIndex((current) =>
+      dx < 0 ? (current + 1) % lineup.length : (current - 1 + lineup.length) % lineup.length,
+    );
+  }
+
+  function handleClickCapture(event: ReactMouseEvent<HTMLElement>) {
+    // Kaydırmadan sonra gelen tıklama bağlantıya dönüşmesin.
+    if (Date.now() - lastSwipeAt.current > 350) return;
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
   return (
     <section
       aria-label="Öne çıkan anime"
-      className="reveal relative isolate -mx-4 -mt-4 overflow-hidden bg-card sm:-mx-6 lg:-mx-8"
+      className="reveal relative isolate -mx-4 -mt-4 touch-pan-y overflow-hidden bg-card sm:-mx-6 lg:-mx-8"
       style={active.coverColor ? { backgroundColor: active.coverColor } : undefined}
+      onPointerDown={handlePointerDown}
+      onPointerUp={handlePointerEnd}
+      onPointerCancel={() => {
+        swipeStart.current = null;
+      }}
+      onPointerLeave={() => {
+        swipeStart.current = null;
+      }}
+      onClickCapture={handleClickCapture}
     >
       {image ? (
         <>
@@ -134,8 +176,9 @@ export function HomeHero({ items, greeting }: HeroSpotlightProps) {
             fill
             priority={index === 0}
             unoptimized
+            draggable={false}
             sizes="100vw"
-            className="-z-20 object-cover object-[center_28%]"
+            className="-z-20 object-cover object-[center_28%] pointer-events-none"
           />
           <span className="absolute inset-0 -z-10 hero-scrim" aria-hidden="true" />
         </>
@@ -152,11 +195,17 @@ export function HomeHero({ items, greeting }: HeroSpotlightProps) {
 
       <div className="mx-auto grid min-h-[31rem] max-w-6xl gap-6 px-4 pt-16 pb-9 sm:min-h-[33rem] sm:px-6 sm:pt-20 lg:min-h-[37rem] lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-end lg:gap-10 lg:px-8 lg:pb-14">
         <div className="flex min-w-0 flex-col justify-end text-white">
-          <p className="flex items-center gap-2 text-[0.66rem] font-semibold tracking-[0.26em] text-white/75 uppercase">
-            <span aria-hidden="true" className="h-3 w-0.5 bg-sakura" />
-            Öne çıkan
-            {greeting ? <span className="tracking-normal normal-case text-white/60">· {greeting}</span> : null}
-          </p>
+          <div className="flex items-center justify-between gap-3">
+            <p className="flex shrink-0 items-center gap-2 text-[0.66rem] font-semibold tracking-[0.26em] text-white/75 uppercase">
+              <span aria-hidden="true" className="h-3 w-0.5 bg-sakura" />
+              Öne çıkan
+            </p>
+            {viewerName ? (
+              <p className="min-w-0 truncate text-[0.78rem] font-medium text-white/55">
+                Hoş geldin, <span className="font-semibold text-white">{viewerName}</span>
+              </p>
+            ) : null}
+          </div>
 
           <h1 className="mt-3 max-w-[34rem] text-[2rem] leading-[1.02] font-semibold tracking-[-0.04em] text-balance sm:text-[2.9rem] lg:text-[3.4rem]">
             {active.title}

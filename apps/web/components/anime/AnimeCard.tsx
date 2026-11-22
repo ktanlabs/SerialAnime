@@ -25,6 +25,9 @@ interface AnimeCardProps {
  * hover'da havaya kalkması (`poster` yardımcı sınıfı). Başlık afişin altında durur
  * (Prime Video düzeni): telefonda hover yok, kullanıcı neye baktığını okumalı.
  *
+ * Metin alanı iki satıra sabittir: kısa ya da uzun başlık fark etmeksizin rafın
+ * bütün kartları aynı yükseklikte kalır, alt kenarlar birbirini tutar.
+ *
  * Hızlı eylem düğmesi bağlantının DIŞINDA, afişin kapladığı alana hizalanmış bir
  * katmanda durur; böylece iç içe etkileşimli öğe oluşmaz ve tıklama karta gitmez.
  */
@@ -88,12 +91,12 @@ export function AnimeCard({ anime, priority = false, fluid = false, rank, hideQu
         </div>
 
         <div className="min-w-0 px-0.5">
-          <p className="line-clamp-2 text-[0.82rem] leading-snug font-medium sm:text-[0.86rem]">
+          <p className="line-clamp-2 min-h-[2.75em] text-[0.82rem] leading-snug font-medium sm:text-[0.86rem]">
             {anime.title}
           </p>
-          {meta ? (
-            <p className="mt-0.5 truncate text-[0.72rem] text-muted-foreground">{meta}</p>
-          ) : null}
+          <p className="mt-0.5 min-h-[1.2em] truncate text-[0.72rem] leading-[1.2] text-muted-foreground">
+            {meta}
+          </p>
         </div>
       </Link>
 

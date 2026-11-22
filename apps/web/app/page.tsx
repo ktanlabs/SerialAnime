@@ -81,7 +81,7 @@ export default async function HomePage() {
       <Suspense fallback={<HeroSkeleton />}>
         <HeroSection
           viewer={viewer}
-          greeting={sessionUser?.username ? `Hoş geldin, ${sessionUser.username}` : null}
+          viewerName={sessionUser?.username ?? null}
         />
       </Suspense>
 
@@ -247,10 +247,10 @@ function HeroSkeleton() {
 
 async function HeroSection({
   viewer,
-  greeting,
+  viewerName,
 }: {
   viewer: ContentViewer | null;
-  greeting: string | null;
+  viewerName: string | null;
 }) {
   // Vitrin, sayfanın ilk izlenimi: sorgu askıda kalırsa sonsuz iskelet yerine tasarlanmış
   // ilk ziyaret vitrini gösterilir (4 sn).
@@ -271,7 +271,7 @@ async function HeroSection({
             durationMin: null,
           }))
         : [];
-  return <HomeHero items={items} greeting={greeting} />;
+  return <HomeHero items={items} viewerName={viewerName} />;
 }
 
 async function ForYouSection({
