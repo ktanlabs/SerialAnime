@@ -171,10 +171,10 @@ export default async function ProfilePage({ params }: PageProps) {
       {wrapped ? (
         <Link
           href="/wrapped"
-          className="press flex items-center gap-3 rounded-xl border border-border bg-card p-4 hover:border-input"
+          className="press flex items-center gap-3 rounded-xl bg-muted/40 p-4 hover:bg-muted/60"
         >
           <span
-            className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-soft text-primary"
+            className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/12 text-primary"
             aria-hidden="true"
           >
             <Sparkles className="size-5" />
@@ -250,7 +250,7 @@ export default async function ProfilePage({ params }: PageProps) {
             </p>
           </div>
 
-          <dl className="flex flex-col gap-3 border-t border-border pt-4 text-sm">
+          <dl className="flex flex-col gap-3 border-t border-border/60 pt-4 text-sm">
             <div className="flex items-center gap-2.5">
               <CalendarDays className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               <dt className="sr-only">Katılım</dt>

@@ -245,7 +245,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
           <div className="flex flex-col gap-8">
             <details className="group/avatar rounded-lg bg-muted/40">
               <summary className="flex cursor-pointer list-none items-center gap-3 p-3.5 [&::-webkit-details-marker]:hidden">
-                <span className="relative size-12 shrink-0 overflow-hidden rounded-full bg-muted ring-1 ring-border">
+                <span className="relative size-12 shrink-0 overflow-hidden rounded-full bg-muted">
                   {user.image ? (
                     // eslint-disable-next-line @next/next/no-img-element -- sabit boyutlu önizleme
                     <img src={user.image} alt="" className="size-full object-cover" />
@@ -261,7 +261,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
                     Hazır avatarlardan birini seç · değiştirmek için aç
                   </span>
                 </span>
-                <span className="rounded-md bg-background px-3 py-1.5 text-xs font-semibold text-muted-foreground group-open/avatar:hidden">
+                <span className="rounded-md bg-background/60 px-3 py-1.5 text-xs font-semibold text-muted-foreground group-open/avatar:hidden">
                   Değiştir
                 </span>
               </summary>

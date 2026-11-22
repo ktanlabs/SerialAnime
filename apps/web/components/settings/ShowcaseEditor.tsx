@@ -192,15 +192,13 @@ export function ShowcaseEditor({
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <h3 className="text-[0.8rem] font-bold uppercase tracking-wider text-muted-foreground">
-          Sabitlenen animeler
-        </h3>
+        <h3 className="eyebrow">Sabitlenen animeler</h3>
         <p className="mt-0.5 text-xs text-muted-foreground">
           Kütüphanenden en fazla {SHOWCASE_ANIME_LIMIT} anime seç. Sıra, seçtiğin sıradır.
         </p>
 
         {library.length === 0 ? (
-          <p className="mt-2 rounded-xl border border-dashed border-border px-3 py-2.5 text-xs text-muted-foreground">
+          <p className="mt-2.5 rounded-lg bg-muted/40 px-3 py-2.5 text-xs text-muted-foreground">
             Vitrin için önce kütüphanene anime ekle.
           </p>
         ) : (
@@ -217,9 +215,9 @@ export function ShowcaseEditor({
                     disabled={disabled}
                     aria-pressed={selected}
                     className={cn(
-                      "group relative w-full overflow-hidden rounded-lg text-left ring-1 transition-[box-shadow,opacity]",
-                      selected ? "ring-2 ring-primary" : "ring-foreground/10",
-                      disabled ? "opacity-40" : "hover:ring-foreground/25",
+                      "group relative w-full overflow-hidden rounded-lg text-left ring-2 transition-[box-shadow,opacity]",
+                      selected ? "ring-primary" : "ring-transparent",
+                      disabled ? "opacity-40" : "hover:ring-foreground/20",
                     )}
                   >
                     <span
@@ -251,14 +249,12 @@ export function ShowcaseEditor({
           </ul>
         )}
 
-        <label className="mt-4 block text-[0.8rem] font-bold uppercase tracking-wider text-muted-foreground">
-          Sabitlenen rozetler
-        </label>
+        <label className="mt-5 block eyebrow">Sabitlenen rozetler</label>
         <p className="mt-0.5 text-xs text-muted-foreground">
           Kazandığın rozetlerden en fazla {BADGE_SHOWCASE_LIMIT} tanesini sergile.
         </p>
         {badges.length === 0 ? (
-          <p className="mt-2 rounded-xl border border-dashed border-border px-3 py-2.5 text-xs text-muted-foreground">
+          <p className="mt-2.5 rounded-lg bg-muted/40 px-3 py-2.5 text-xs text-muted-foreground">
             Henüz rozetin yok.{" "}
             <Link href="/gorevler" className="font-semibold text-primary hover:underline">
               Görevleri tamamla
@@ -280,10 +276,8 @@ export function ShowcaseEditor({
                     aria-pressed={selected}
                     title={badge.description}
                     className={cn(
-                      "flex items-center gap-2 rounded-xl border px-2 py-1.5 text-left transition-colors",
-                      selected
-                        ? "border-primary bg-accent-soft"
-                        : "border-border bg-card hover:border-input",
+                      "flex items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors",
+                      selected ? "bg-primary/15" : "bg-muted/40 hover:bg-muted/70",
                       disabled ? "opacity-40" : "",
                     )}
                   >
@@ -299,9 +293,7 @@ export function ShowcaseEditor({
           </ul>
         )}
 
-        <label className="mt-4 block text-[0.8rem] font-bold uppercase tracking-wider text-muted-foreground">
-          Sabitlenen liste
-        </label>
+        <label className="mt-5 block eyebrow">Sabitlenen liste</label>
         <p className="mt-0.5 text-xs text-muted-foreground">
           Yalnızca herkese açık listeler sabitlenebilir.
         </p>
@@ -311,7 +303,7 @@ export function ShowcaseEditor({
             setPinsNotice(null);
             setListId(event.target.value ? Number(event.target.value) : null);
           }}
-          className="mt-2 h-11 w-full rounded-lg border border-border bg-card px-3 text-base outline-none focus:border-primary"
+          className="mt-2 h-11 w-full rounded-lg bg-muted/50 px-3 text-base outline-none ring-1 ring-transparent focus:bg-muted/70 focus:ring-primary"
         >
           <option value="">Liste sabitleme</option>
           {lists.map((list) => (
@@ -331,10 +323,8 @@ export function ShowcaseEditor({
         ) : null}
 
         {animeIds.length + badgeIds.length > 1 ? (
-          <div className="mt-4 rounded-lg border border-border bg-muted/40 p-3">
-            <p className="text-[0.72rem] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-              Seçilen sıra
-            </p>
+          <div className="mt-4 rounded-lg bg-muted/40 p-3">
+            <p className="eyebrow">Seçilen sıra</p>
             <p className="mt-0.5 text-xs text-muted-foreground">
               Vitrinde bu sırayla görünür: animeler soldan sağa, rozetler yan yana.
             </p>
@@ -344,9 +334,9 @@ export function ShowcaseEditor({
                 return (
                   <li
                     key={`anime-${id}`}
-                    className="flex items-center gap-2 rounded-md bg-card px-2 py-1.5 ring-1 ring-border"
+                    className="flex items-center gap-2 rounded-md bg-background/60 px-2 py-1.5"
                   >
-                    <span className="grid size-5 place-items-center rounded bg-accent-soft text-[0.7rem] font-bold text-primary">
+                    <span className="grid size-5 place-items-center rounded bg-primary/15 text-[0.7rem] font-bold text-primary">
                       {index + 1}
                     </span>
                     <span className="min-w-0 flex-1 truncate text-sm">{item?.title ?? `#${id}`}</span>
@@ -366,9 +356,9 @@ export function ShowcaseEditor({
                 return (
                   <li
                     key={`badge-${id}`}
-                    className="flex items-center gap-2 rounded-md bg-card px-2 py-1.5 ring-1 ring-border"
+                    className="flex items-center gap-2 rounded-md bg-background/60 px-2 py-1.5"
                   >
-                    <span className="grid size-5 place-items-center rounded bg-accent-soft text-[0.7rem] font-bold text-primary">
+                    <span className="grid size-5 place-items-center rounded bg-primary/15 text-[0.7rem] font-bold text-primary">
                       {index + 1}
                     </span>
                     <span className="min-w-0 flex-1 truncate text-sm">{item?.title ?? id}</span>
@@ -434,9 +424,7 @@ export function ShowcaseEditor({
       </div>
 
       <div className="border-t border-border pt-6">
-        <h3 className="text-[0.8rem] font-bold uppercase tracking-wider text-muted-foreground">
-          Sosyal bağlantılar
-        </h3>
+        <h3 className="eyebrow">Sosyal bağlantılar</h3>
         <p className="mt-0.5 text-xs text-muted-foreground">
           En fazla {SOCIAL_LINKS_LIMIT} bağlantı. Yalnızca https adresleri kabul edilir.
         </p>
@@ -454,7 +442,7 @@ export function ShowcaseEditor({
                       updateLink(index, { label: event.target.value as SocialLinkLabel });
                     }
                   }}
-                  className="h-11 w-28 shrink-0 rounded-lg border border-border bg-card px-2 text-sm outline-none focus:border-primary"
+                  className="h-11 w-32 shrink-0 rounded-lg bg-muted/50 px-2 text-base outline-none ring-1 ring-transparent focus:bg-muted/70 focus:ring-primary"
                 >
                   {SOCIAL_LINK_LABELS.map((label) => (
                     <option key={label} value={label} disabled={label !== link.label && used.has(label)}>
@@ -468,7 +456,7 @@ export function ShowcaseEditor({
                   placeholder={SOCIAL_LINK_PLACEHOLDERS[link.label]}
                   inputMode="url"
                   autoCapitalize="none"
-                  className="h-11 min-w-0 flex-1 rounded-lg border border-border bg-card px-3 text-base outline-none focus:border-primary"
+                  className="h-11 min-w-0 flex-1 rounded-lg bg-muted/50 px-3 text-base outline-none ring-1 ring-transparent focus:bg-muted/70 focus:ring-primary"
                 />
                 <button
                   type="button"
@@ -491,7 +479,7 @@ export function ShowcaseEditor({
             <button
               type="button"
               onClick={addLink}
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-semibold text-foreground hover:bg-muted"
+              className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-muted/40 px-3 text-sm font-semibold text-foreground hover:bg-muted"
             >
               <Plus className="size-4" aria-hidden="true" />
               Bağlantı ekle

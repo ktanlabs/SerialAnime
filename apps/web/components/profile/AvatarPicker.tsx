@@ -79,7 +79,7 @@ export function AvatarPicker({ initialImage }: AvatarPickerProps) {
             type="button"
             onClick={() => void save("reset")}
             disabled={pending !== null}
-            className="ml-auto inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
+            className="ml-auto inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-background/60 px-3 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
           >
             <RotateCcw className="size-3.5" aria-hidden="true" />
             Kaldır
@@ -102,7 +102,7 @@ export function AvatarPicker({ initialImage }: AvatarPickerProps) {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Karakter adıyla ara…"
-            className="h-10 w-full rounded-md bg-background pl-9 pr-9 text-base outline-none placeholder:text-muted-foreground ring-1 ring-transparent focus:ring-primary"
+            className="h-10 w-full rounded-md bg-muted/50 pl-9 pr-9 text-base outline-none placeholder:text-muted-foreground ring-1 ring-transparent focus:bg-muted/70 focus:ring-primary"
           />
           {query ? (
             <button
@@ -121,7 +121,7 @@ export function AvatarPicker({ initialImage }: AvatarPickerProps) {
       </div>
 
       {filtered.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border px-3 py-6 text-center text-sm text-muted-foreground">
+        <p className="rounded-xl bg-muted/40 px-3 py-6 text-center text-sm text-muted-foreground">
           &quot;{query}&quot; için avatar bulunamadı. Farklı bir isim dene.
         </p>
       ) : (

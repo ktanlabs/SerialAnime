@@ -50,8 +50,8 @@ export function BannerPicker({ initialKey }: BannerPickerProps) {
                 disabled={pending !== null}
                 aria-pressed={active}
                 className={cn(
-                  "group block w-full overflow-hidden rounded-lg border bg-card text-left transition-colors",
-                  active ? "border-primary" : "border-border hover:border-input",
+                  "group block w-full overflow-hidden rounded-lg bg-muted/40 text-left transition-colors",
+                  active ? "ring-2 ring-primary" : "ring-1 ring-transparent hover:ring-foreground/20",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                   pending === banner.key && "opacity-70",
                 )}

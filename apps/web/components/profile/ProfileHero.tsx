@@ -32,10 +32,11 @@ interface ProfileHeroProps {
 }
 
 /**
- * Profil başlığı — mobil önce.
+ * Profil başlığı — yayın platformu afişi gibi.
  *
- * Telefonda: kapak → üst üste binen avatar → ad/kullanıcı adı → tek satır sayılar
- * → tam genişlik eylemler. Masaüstünde eylemler sağ üste taşınır.
+ * Kapak tam genişlikte akar ve alt kenarı sayfa zeminine karışır; avatar bu geçişin
+ * üstüne biner. Ad büyük ve sıkı, künye tek satır, sayılar kutu değil düz bir şerit.
+ * Kart çerçevesi yok: hiyerarşiyi kapak, tipografi ve boşluk kurar.
  */
 export function ProfileHero({
   name,
@@ -56,13 +57,10 @@ export function ProfileHero({
   const avatar = style.avatar ?? image;
 
   return (
-    <section
-      aria-label="Profil bilgileri"
-      className="overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10"
-    >
+    <section aria-label="Profil bilgileri" className="overflow-hidden rounded-2xl">
       <div
         className={cn(
-          "relative h-20 overflow-hidden sm:h-28",
+          "relative h-36 overflow-hidden sm:h-52",
           style.bannerClass || style.backgroundClass,
         )}
         style={
@@ -76,7 +74,7 @@ export function ProfileHero({
         {!style.bannerClass && !style.backgroundClass && !style.cover ? (
           <div className="absolute inset-0 bg-muted" aria-hidden="true" />
         ) : null}
-        <div className="absolute inset-0 gradient-veil opacity-60" aria-hidden="true" />
+        <div className="absolute inset-0 hero-scrim" aria-hidden="true" />
         {style.effectClass ? (
           <span
             aria-hidden="true"
@@ -88,13 +86,13 @@ export function ProfileHero({
         ) : null}
       </div>
 
-      <div className="px-4 pb-4 sm:px-5 sm:pb-5">
+      <div className="relative px-4 pb-5 sm:px-6">
         <div className="flex items-end justify-between gap-3">
-          <span className="relative -mt-8 shrink-0 sm:-mt-12">
+          <span className="relative -mt-14 shrink-0 sm:-mt-16">
             <AvatarFrame value={style.frameValue ?? ""} />
             <span
               className={cn(
-                "relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-card bg-muted text-2xl font-semibold text-muted-foreground sm:size-24",
+                "relative grid size-24 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-background bg-muted text-2xl font-semibold text-muted-foreground sm:size-28",
                 style.frameClass,
               )}
             >
@@ -112,7 +110,7 @@ export function ProfileHero({
             {isSelf ? (
               <Link
                 href="/ayarlar?bolum=profil"
-                className="press grid size-10 place-items-center rounded-lg bg-muted text-foreground hover:bg-secondary sm:hidden"
+                className="press grid size-10 place-items-center rounded-lg bg-background/70 text-foreground backdrop-blur hover:bg-muted sm:hidden"
                 aria-label="Profili düzenle"
               >
                 <PenLine className="size-4" aria-hidden="true" />
@@ -121,11 +119,11 @@ export function ProfileHero({
           </div>
         </div>
 
-        <div className="mt-2.5 min-w-0">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <div className="mt-3 min-w-0">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
             <h1
               className={cn(
-                "min-w-0 max-w-full break-words text-[1.4rem] leading-tight font-semibold tracking-[-0.03em] sm:text-2xl",
+                "min-w-0 max-w-full break-words text-[1.75rem] leading-[1.08] font-semibold tracking-[-0.04em] sm:text-[2.15rem]",
                 style.nameClass,
                 style.nameFontClass,
               )}
@@ -159,7 +157,7 @@ export function ProfileHero({
             ) : null}
           </div>
 
-          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.8rem] text-muted-foreground">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.82rem] text-muted-foreground">
             <span className="truncate">@{handle}</span>
             {style.plaque ? (
               <>
@@ -179,11 +177,11 @@ export function ProfileHero({
           </div>
 
           {bio ? (
-            <p className="mt-2.5 break-words text-[0.9rem] leading-relaxed text-foreground/90">
+            <p className="mt-3 max-w-2xl break-words text-[0.92rem] leading-relaxed text-foreground/85 text-pretty">
               {bio}
             </p>
           ) : isSelf ? (
-            <p className="mt-2.5 text-[0.9rem] text-muted-foreground">
+            <p className="mt-3 text-[0.92rem] text-muted-foreground">
               Henüz durum cümlesi yok.{" "}
               <Link
                 href="/ayarlar?bolum=profil"
@@ -196,19 +194,19 @@ export function ProfileHero({
         </div>
 
         {stats.length > 0 ? (
-          <dl className="mt-4 grid grid-cols-3 divide-x divide-border rounded-xl bg-muted/50 py-2.5">
+          <dl className="mt-5 flex flex-wrap items-baseline gap-x-7 gap-y-2">
             {stats.map((stat) => (
-              <div key={stat.label} className="px-2 text-center">
-                <dd className="text-[1.05rem] font-semibold leading-none tabular-nums">
+              <div key={stat.label} className="flex items-baseline gap-1.5">
+                <dd className="text-[1.15rem] leading-none font-semibold tabular-nums">
                   {stat.value}
                 </dd>
-                <dt className="mt-1 text-[0.7rem] text-muted-foreground">{stat.label}</dt>
+                <dt className="text-[0.8rem] text-muted-foreground">{stat.label}</dt>
               </div>
             ))}
           </dl>
         ) : null}
 
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div className="mt-5 flex flex-wrap items-center gap-2">
           {actions ? (
             <div className="flex w-full flex-wrap items-center gap-2 [&>*]:flex-1 sm:[&>*]:flex-none">
               {actions}
@@ -224,7 +222,7 @@ export function ProfileHero({
               </Link>
               <Link
                 href={`/u/${handle}`}
-                className="press inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-muted px-4 text-sm font-medium text-foreground hover:bg-secondary sm:flex-none"
+                className="press inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-muted/60 px-4 text-sm font-medium text-foreground hover:bg-muted sm:flex-none"
               >
                 <ExternalLink className="size-4" aria-hidden="true" />
                 Herkese açık

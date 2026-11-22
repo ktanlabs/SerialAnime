@@ -65,7 +65,7 @@ async function MyLists({ userId }: { userId: string }) {
       {lists.slice(0, 4).map((list) => (
         <li key={list.id}>
           <Link href={`/liste/${buildIdSlug(list.name, list.id)}`} className="press group flex h-full items-center gap-3 p-3.5 hover:bg-muted/60">
-            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-primary" aria-hidden="true">
+            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/12 text-primary" aria-hidden="true">
               <ListVideo className="size-4" />
             </span>
             <span className="min-w-0 flex-1">
@@ -207,7 +207,7 @@ export default async function ProfilePage() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="press flex h-full items-center gap-2.5 rounded-xl bg-card p-3 ring-1 ring-foreground/10 hover:ring-foreground/20"
+                  className="press flex h-full items-center gap-2.5 rounded-xl bg-muted/40 p-3 hover:bg-muted/70"
                 >
                   <span
                     className="grid size-8 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"
@@ -226,7 +226,7 @@ export default async function ProfilePage() {
 
       {user ? (
         <section aria-label="İlerleme" className="grid gap-2 sm:grid-cols-2">
-          <div className="flex flex-col gap-3 rounded-xl bg-card p-3.5 ring-1 ring-foreground/10">
+          <div className="flex flex-col gap-3 rounded-xl bg-muted/40 p-4">
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs text-muted-foreground">Seviye</p>
               <Link href="/gorevler" className="press text-xs font-semibold text-primary hover:underline">
@@ -236,7 +236,7 @@ export default async function ProfilePage() {
             <LevelBar />
           </div>
 
-          <div className="flex flex-col gap-3 rounded-xl bg-card p-3.5 ring-1 ring-foreground/10">
+          <div className="flex flex-col gap-3 rounded-xl bg-muted/40 p-4">
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs text-muted-foreground">
                 {wrapped.isOpen ? monthLabelTr(wrapped.periodKey) : "Aylık özet"}
@@ -286,7 +286,7 @@ export default async function ProfilePage() {
 
         <aside className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]" aria-label="Hesap">
           {user ? (
-            <div className="rounded-xl bg-card p-4 ring-1 ring-foreground/10">
+            <div className="rounded-xl bg-muted/40 p-4">
               <p className="eyebrow mb-2.5">Oturum</p>
               <AccountCard email={profileRows[0]?.email ?? ""} />
             </div>
