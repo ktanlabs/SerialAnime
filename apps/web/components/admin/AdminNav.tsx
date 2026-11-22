@@ -45,8 +45,10 @@ export function AdminNav({ items }: { items: AdminNavItem[] }) {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex h-10 shrink-0 items-center gap-2 rounded-lg px-3.5 text-sm font-semibold transition-colors lg:h-11 lg:rounded-lg lg:px-3",
-              active ? "bg-primary text-primary-foreground shadow-sm" : "border border-border bg-card text-muted-foreground hover:text-foreground lg:border-transparent lg:bg-transparent",
+              "flex h-10 shrink-0 items-center gap-2 rounded-lg px-3.5 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring lg:h-11 lg:rounded-lg lg:px-3",
+              active
+                ? "bg-primary text-primary-foreground"
+                : "bg-muted/40 text-muted-foreground hover:bg-muted/70 hover:text-foreground lg:bg-transparent",
             )}
           >
             <Icon className="size-4 shrink-0" aria-hidden="true" />
@@ -55,7 +57,7 @@ export function AdminNav({ items }: { items: AdminNavItem[] }) {
               <span
                 className={cn(
                   "ml-auto rounded-full px-1.5 py-0.5 text-[0.65rem] font-bold tabular-nums",
-                  active ? "bg-primary-fg/20 text-primary-foreground" : "bg-destructive/15 text-destructive",
+                  active ? "bg-primary-foreground/20 text-primary-foreground" : "bg-destructive/15 text-destructive",
                 )}
               >
                 {item.badge}

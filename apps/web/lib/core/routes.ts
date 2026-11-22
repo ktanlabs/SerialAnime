@@ -39,22 +39,6 @@ export function shouldHideChrome(pathname: string): boolean {
   return AUTH_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));
 }
 
-export interface PlannedPage {
-  title: string;
-  description: string;
-  /** Yol haritasındaki faz numarası (README / starter prompt Bölüm 16). */
-  phase: number;
-}
-
-/** Henüz geliştirilmemiş ama menüde yer alan sayfalar. Bilinmeyen slug → 404. */
-export const PLANNED_PAGES: Record<string, PlannedPage> = {
-  blog: {
-    title: "Blog ve Haberler",
-    description: "SerialAnime'den haberler ve yazılar.",
-    phase: 7,
-  },
-};
-
 export interface MenuLink {
   href: string;
   label: string;

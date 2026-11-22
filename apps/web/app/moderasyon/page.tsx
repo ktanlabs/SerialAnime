@@ -11,15 +11,18 @@ import { cn } from "@/lib/core/cn";
 
 export const dynamic = "force-dynamic";
 
+/** Sayaç bloğu: kutu değil, tek kılavuz çizgisiyle ayrılmış yüzey (diğer panolarla aynı ritim). */
 function Tile({ icon: Icon, label, value, hint }: { icon: LucideIcon; label: string; value: number | null; hint?: string }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
-      <div className="flex items-center gap-2 text-muted-foreground">
-        <Icon className="size-4 text-primary" aria-hidden="true" />
-        <p className="text-xs font-semibold uppercase tracking-wide">{label}</p>
-      </div>
-      <p className="mt-2 text-2xl font-bold tabular-nums">{value === null ? "—" : value.toLocaleString("tr-TR")}</p>
-      {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p> : null}
+    <div className="flex flex-col gap-1 p-4">
+      <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        <Icon className="size-3.5 text-primary" aria-hidden="true" />
+        {label}
+      </dt>
+      <dd className="text-2xl font-semibold tabular-nums tracking-[-0.02em]">
+        {value === null ? "—" : value.toLocaleString("tr-TR")}
+      </dd>
+      {hint ? <dd className="text-xs text-muted-foreground">{hint}</dd> : null}
     </div>
   );
 }
@@ -38,7 +41,7 @@ function QueueRow({
   tone?: "neutral" | "warn";
 }) {
   return (
-    <Link href={href} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/60">
+    <Link href={href} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50">
       <span
         className={cn(
           "grid size-8 shrink-0 place-items-center rounded-full",
@@ -73,7 +76,7 @@ export default async function AdminOverviewPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <dl className="hairline-grid grid-cols-2 lg:grid-cols-4">
         <Tile icon={Database} label="Anime kaydı" value={counters.anime} />
         <Tile icon={MessageSquare} label="Gönderi" value={counters.posts} />
         <Tile icon={Users} label="Üye" value={counters.users} />
@@ -83,7 +86,7 @@ export default async function AdminOverviewPage() {
           value={counters.missingCovers}
           hint={can("catalog.edit") ? "Katalog bölümünden doldurulabilir" : undefined}
         />
-      </div>
+      </dl>
 
       {canReports || canDmca || canBugs ? (
         <AdminSection title="Bekleyen işler" description="Sıraya giren talepler — bölüm sayfasında işlenir." padded={false} icon={ShieldAlert}>
@@ -121,7 +124,7 @@ export default async function AdminOverviewPage() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="group flex items-start gap-3 rounded-xl border border-border bg-card p-3 transition-colors hover:border-primary/40 hover:bg-accent-soft/40"
+                className="group flex items-start gap-3 rounded-xl bg-muted/40 p-3 ring-1 ring-foreground/8 transition-colors hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-bold">{item.label}</span>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Crown, Trophy } from "lucide-react";
 import { formatXp, levelFromXp } from "@serialanime/shared";
-import { Avatar, EmptyState, Page, PageHeader } from "@/components/ui/kit";
+import { Avatar, EmptyState, Page, PageHeader, TabsNav } from "@/components/ui/kit";
 import { getSessionUser } from "@/lib/auth/viewer";
 import { LEADERBOARD_PERIODS, listLeaderboard, parseLeaderboardPeriod, type LeaderboardEntry } from "@/lib/engagement/leaderboard";
 import { cn } from "@/lib/core/cn";
@@ -17,6 +17,64 @@ interface PageProps {
   searchParams: Promise<{ donem?: string }>;
 }
 
+const MEDALS = ["Altın", "Gümüş", "Bronz"] as const;
+
+function displayNameOf(entry: LeaderboardEntry): string {
+  return entry.displayName ?? entry.username ?? "İzleyici";
+}
+
+/** Podyum: ilk üç sıra tek bakışta. Kutu yerine yüzey tonu ve tipografi ölçeği kullanılır. */
+function Podium({ entries }: { entries: LeaderboardEntry[] }) {
+  return (
+    <ol className="grid gap-2 sm:grid-cols-3" aria-label="İlk üç sıra">
+      {entries.map((entry, index) => {
+        const name = displayNameOf(entry);
+        const level = levelFromXp(entry.level).level;
+        const inner = (
+          <>
+            <span className="flex items-center gap-1.5 text-[0.66rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+              {index === 0 ? <Crown className="size-3.5 text-primary" aria-hidden="true" /> : null}
+              {index + 1}. sıra · {MEDALS[index]}
+            </span>
+            <Avatar name={name} src={entry.image} size="lg" className={cn(index === 0 && "size-[4.25rem]")} />
+            <span className="flex min-w-0 flex-col items-center gap-0.5">
+              <span className="max-w-full truncate text-[0.95rem] font-semibold tracking-[-0.02em]">
+                {name}
+                {entry.isViewer ? <span className="ml-1.5 text-[0.68rem] font-medium text-primary">sen</span> : null}
+              </span>
+              <span className="text-[0.68rem] text-muted-foreground">Seviye {level}</span>
+            </span>
+            <span className="mt-auto flex flex-col items-center gap-0.5">
+              <span className="text-xl font-semibold tabular-nums tracking-[-0.02em]">{formatXp(entry.periodXp)}</span>
+              <span className="text-[0.62rem] font-medium uppercase tracking-[0.08em] text-muted-foreground">XP</span>
+            </span>
+          </>
+        );
+
+        const className = cn(
+          "flex h-full flex-col items-center gap-2 rounded-2xl p-4 text-center ring-1",
+          index === 0
+            ? "bg-primary/10 ring-primary/25 sm:py-5"
+            : "bg-muted/40 ring-foreground/8",
+          entry.isViewer && index !== 0 && "ring-primary/30",
+        );
+
+        return (
+          <li key={entry.userId} className="min-w-0">
+            {entry.username ? (
+              <Link href={`/u/${entry.username}`} className={cn(className, "press block transition-colors hover:bg-muted/60")}>
+                {inner}
+              </Link>
+            ) : (
+              <div className={className}>{inner}</div>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 /** Liderlik tablosu — XP yalnızca sunucuda yazıldığı için sıralama istemciden değiştirilemez. */
 export default async function LeaderboardPage({ searchParams }: PageProps) {
   const { donem } = await searchParams;
@@ -25,6 +83,10 @@ export default async function LeaderboardPage({ searchParams }: PageProps) {
 
   const board = await listLeaderboard(period, user?.id ?? null).catch(() => null);
   const activePeriod = LEADERBOARD_PERIODS.find((item) => item.id === period) ?? LEADERBOARD_PERIODS[0]!;
+  const entries = board?.entries ?? [];
+  const top = entries.slice(0, 3);
+  const rest = entries.slice(3);
+  const viewerOutside = board?.viewer && board.viewer.rank > entries.length ? board.viewer : null;
 
   return (
     <Page className="gap-5 sm:gap-6">
@@ -34,55 +96,61 @@ export default async function LeaderboardPage({ searchParams }: PageProps) {
         description={`${activePeriod.hint}. Bölüm izledikçe, görev tamamladıkça yükselirsin.`}
       />
 
-      <nav aria-label="Dönem" className="flex gap-1.5">
-        {LEADERBOARD_PERIODS.map((item) => (
-          <Link
-            key={item.id}
-            href={`/liderlik?donem=${item.id === "all" ? "all" : "hafta"}`}
-            aria-current={item.id === period ? "page" : undefined}
-            className={cn(
-              "press inline-flex h-9 items-center rounded-lg px-3.5 text-sm font-semibold transition-colors",
-              item.id === period
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "border border-border bg-card text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {item.label}
-          </Link>
-        ))}
-      </nav>
+      <TabsNav
+        label="Dönem"
+        items={LEADERBOARD_PERIODS.map((item) => ({
+          href: item.id === "week" ? "/liderlik" : `/liderlik?donem=${item.id}`,
+          label: item.label,
+          active: item.id === period,
+        }))}
+      />
 
-      {!board || board.entries.length === 0 ? (
+      {entries.length === 0 ? (
         <EmptyState
           icon={Trophy}
           title="Tablo henüz boş"
           description="Bu dönemde XP kazanan olmadı. Bir bölüm izleyip ilk sıraya geç."
           action={
-            <Link href="/anime" className="press inline-flex h-9 items-center rounded-lg bg-primary px-3.5 text-sm font-semibold text-primary-foreground">
+            <Link
+              href="/anime"
+              className="press inline-flex h-9 items-center rounded-lg bg-primary px-3.5 text-sm font-semibold text-primary-foreground"
+            >
               Kataloğa göz at
             </Link>
           }
         />
       ) : (
-        <div className="flex flex-col gap-3">
-          {board.viewer && board.viewer.rank > 50 ? (
-            <div className="rounded-xl border border-primary/25 bg-accent-soft/60 p-3">
-              <p className="mb-2 text-[0.7rem] font-semibold text-muted-foreground">Senin sıran</p>
-              <LeaderboardRow entry={board.viewer} />
+        <div className="flex flex-col gap-4">
+          <Podium entries={top} />
+
+          {viewerOutside ? (
+            <div className="rounded-xl bg-primary/10 ring-1 ring-primary/25">
+              <p className="px-3.5 pt-2.5 text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-primary">
+                Senin sıran
+              </p>
+              <LeaderboardRow entry={viewerOutside} />
             </div>
           ) : null}
 
-          <ol className="flex flex-col divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-            {board.entries.map((entry) => (
-              <li key={entry.userId}>
-                <LeaderboardRow entry={entry} />
-              </li>
-            ))}
-          </ol>
+          {rest.length > 0 ? (
+            <section aria-label="Sıralamanın devamı" className="flex flex-col gap-2">
+              <div className="flex items-baseline justify-between gap-2 px-0.5">
+                <h2 className="text-sm font-semibold">4. sıradan sonrası</h2>
+                <p className="text-xs text-muted-foreground">İlk 50</p>
+              </div>
+              <ol className="divide-y divide-border/60 overflow-hidden rounded-xl bg-muted/25">
+                {rest.map((entry) => (
+                  <li key={entry.userId}>
+                    <LeaderboardRow entry={entry} />
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ) : null}
 
-          <p className="text-xs text-muted-foreground">
-            {formatXp(board.participants)} kişi bu dönemde XP kazandı. Sıralama yalnızca kazanılan XP&apos;ye göre;
-            aynı bölümü tekrar izlemek yeni XP vermez.
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {formatXp(board?.participants ?? 0)} kişi bu dönemde XP kazandı. Sıralama yalnızca kazanılan
+            XP&apos;ye göre; aynı bölümü tekrar izlemek yeni XP vermez.
           </p>
         </div>
       )}
@@ -92,29 +160,18 @@ export default async function LeaderboardPage({ searchParams }: PageProps) {
 
 function LeaderboardRow({ entry }: { entry: LeaderboardEntry }) {
   const profileHref = entry.username ? `/u/${entry.username}` : null;
-  const name = entry.displayName ?? entry.username ?? "İzleyici";
+  const name = displayNameOf(entry);
   const level = levelFromXp(entry.level).level;
 
   const inner = (
     <div
       className={cn(
-        "flex items-center gap-3 px-3 py-2.5 transition-colors",
-        entry.isViewer ? "bg-accent-soft/40" : profileHref ? "hover:bg-muted/60" : "",
+        "flex items-center gap-3 px-3 py-2.5 transition-colors sm:px-3.5",
+        entry.isViewer ? "bg-primary/8" : profileHref ? "hover:bg-muted/60" : "",
       )}
     >
-      <span
-        className={cn(
-          "grid size-8 shrink-0 place-items-center rounded-lg text-sm font-bold tabular-nums",
-          entry.rank === 1
-            ? "bg-amber-400/20 text-amber-600 dark:text-amber-400"
-            : entry.rank === 2
-              ? "bg-slate-400/20 text-slate-600 dark:text-slate-300"
-              : entry.rank === 3
-                ? "bg-orange-700/15 text-orange-700 dark:text-orange-400"
-                : "bg-muted text-muted-foreground",
-        )}
-      >
-        {entry.rank === 1 ? <Crown className="size-4" aria-hidden="true" /> : entry.rank}
+      <span className="w-6 shrink-0 text-center text-sm font-semibold tabular-nums text-muted-foreground">
+        {entry.rank}
       </span>
 
       <Avatar name={name} src={entry.image} size="sm" />
@@ -124,15 +181,15 @@ function LeaderboardRow({ entry }: { entry: LeaderboardEntry }) {
           {name}
           {entry.isViewer ? <span className="ml-1.5 text-[0.68rem] font-medium text-primary">sen</span> : null}
         </span>
-        <span className="text-[0.68rem] text-muted-foreground">
+        <span className="block truncate text-[0.68rem] text-muted-foreground">
           Seviye {level}
           {entry.username && entry.username !== name ? ` · @${entry.username}` : ""}
         </span>
       </span>
 
       <span className="shrink-0 text-right">
-        <span className="block text-sm font-bold tabular-nums">{formatXp(entry.periodXp)}</span>
-        <span className="text-[0.65rem] font-medium text-muted-foreground">XP</span>
+        <span className="block text-sm font-semibold tabular-nums">{formatXp(entry.periodXp)}</span>
+        <span className="text-[0.62rem] font-medium uppercase tracking-[0.08em] text-muted-foreground">XP</span>
       </span>
     </div>
   );

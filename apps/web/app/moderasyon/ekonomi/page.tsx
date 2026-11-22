@@ -26,13 +26,13 @@ function Tile({
   hint?: string;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
-      <div className="flex items-center gap-2 text-muted-foreground">
-        <Icon className="size-4 text-primary" aria-hidden="true" />
-        <p className="text-xs font-semibold uppercase tracking-wide">{label}</p>
-      </div>
-      <p className="mt-2 text-2xl font-bold tabular-nums">{value}</p>
-      {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p> : null}
+    <div className="flex flex-col gap-1 p-4">
+      <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        <Icon className="size-3.5 text-primary" aria-hidden="true" />
+        {label}
+      </dt>
+      <dd className="text-2xl font-semibold tabular-nums tracking-[-0.02em]">{value}</dd>
+      {hint ? <dd className="text-xs text-muted-foreground">{hint}</dd> : null}
     </div>
   );
 }
@@ -63,12 +63,12 @@ export default async function AdminEconomyPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <dl className="hairline-grid grid-cols-2 lg:grid-cols-4">
         <Tile icon={ShoppingBag} label="Satın alma" value={totals ? formatXp(totals.purchases) : "—"} hint="Tüm zamanlar" />
         <Tile icon={Coins} label="Harcanan Sakura" value={totals ? formatXp(totals.creditsSpent) : "—"} hint="Market cirosu" />
         <Tile icon={Wallet} label="Dolaşımdaki" value={totals ? formatXp(totals.circulatingCredits) : "—"} hint="Kullanıcı bakiyeleri toplamı" />
         <Tile icon={Sparkles} label="Kuşanılan" value={totals ? formatXp(totals.equipped) : "—"} hint={`${totals?.uniqueBuyers ?? 0} alıcı`} />
-      </div>
+      </dl>
 
       <AdminSection
         icon={Gift}
