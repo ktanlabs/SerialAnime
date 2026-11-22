@@ -1,7 +1,10 @@
 # Dokümanlar
 
 - `adr/` — mimari karar kayıtları (yeni karar: `0000-template.md`'yi kopyala). ADR'ler silinmez.
-- `plans/` — faz faz plan ve durum notları: `faz9-16-durum.md` (yürürlükteki program).
+- `tasarim-sistemi.md` — renk/tipografi/boşluk tokenları, bileşen envanteri ve durumları,
+  hareket standardı, erişilebilirlik sözleşmesi. Ekran değiştiren herkes önce buraya bakar.
+- `plans/` — faz faz plan ve durum notları: `faz1-teknik-plan.md` (talimat fazları, analiz ve
+  Faz 2–7 yol haritası), `faz9-16-durum.md` (önceki program).
   İlk programın notları `plans/arsiv/faz0-plan.md` … `faz8-plan.md` altında arşivlendi; tarihsel
   kayıt olarak durur, güncellenmez.
 - `ozellik-esitligi.md` — web / mobil / TV özellik matrisi, bilinen boşluklar ve SerialUpscale sınırları.

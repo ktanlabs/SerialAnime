@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Check, Copy, Gift, Link2, Share2, Users } from "lucide-react";
 import { formatXp, INVITE_REWARD } from "@serialanime/shared";
 import { Callout } from "@/components/ui/kit";
+import { useToast } from "@/components/ui/toast";
 
 interface InviteData {
   code: string;
@@ -11,7 +12,8 @@ interface InviteData {
   invitedCount: number;
 }
 
-type LoadState = { status: "loading" } | { status: "error" } | { status: "ready"; data: InviteData };
+type LoadState =
+  { status: "loading" } | { status: "error" } | { status: "ready"; data: InviteData };
 
 /**
  * Davet kartı — mobil önce.
@@ -22,6 +24,7 @@ type LoadState = { status: "loading" } | { status: "error" } | { status: "ready"
 export function InviteCard() {
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [copied, setCopied] = useState(false);
+  const toast = useToast();
 
   useEffect(() => {
     fetch("/api/invites", { cache: "no-store" })
@@ -39,7 +42,12 @@ export function InviteCard() {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Pano izni yoksa bağlantı zaten ekranda seçilebilir durumda.
+      // Pano izni yok: bağlantı ekranda seçilebilir durumda, sessizce geçme — söyle.
+      toast.show({
+        tone: "danger",
+        title: "Bağlantı kopyalanamadı",
+        description: "Adresi seçip elle kopyalayabilirsin.",
+      });
     }
   }
 
@@ -56,10 +64,18 @@ export function InviteCard() {
   }
 
   if (state.status === "loading") {
-    return <div className="h-56 animate-pulse rounded-2xl bg-muted" role="status" aria-label="Davet bağlantın hazırlanıyor" />;
+    return (
+      <div
+        className="h-56 animate-pulse rounded-2xl bg-muted"
+        role="status"
+        aria-label="Davet bağlantın hazırlanıyor"
+      />
+    );
   }
   if (state.status === "error") {
-    return <Callout tone="danger">Davet bağlantın yüklenemedi. Sayfayı yenileyip tekrar dene.</Callout>;
+    return (
+      <Callout tone="danger">Davet bağlantın yüklenemedi. Sayfayı yenileyip tekrar dene.</Callout>
+    );
   }
 
   const { data } = state;
@@ -101,7 +117,11 @@ export function InviteCard() {
             onClick={() => void copyLink(data.link)}
             className="press inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary-foreground text-sm font-semibold text-primary"
           >
-            {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
+            {copied ? (
+              <Check className="size-4" aria-hidden="true" />
+            ) : (
+              <Copy className="size-4" aria-hidden="true" />
+            )}
             {copied ? "Kopyalandı" : "Kopyala"}
           </button>
           <button
@@ -117,7 +137,10 @@ export function InviteCard() {
 
       <div className="grid grid-cols-2 gap-2">
         <div className="flex flex-col gap-1.5 rounded-xl bg-card p-3.5 ring-1 ring-foreground/10">
-          <span className="grid size-8 place-items-center rounded-lg bg-muted text-muted-foreground" aria-hidden="true">
+          <span
+            className="grid size-8 place-items-center rounded-lg bg-muted text-muted-foreground"
+            aria-hidden="true"
+          >
             <Gift className="size-4" />
           </span>
           <p className="text-[0.68rem] font-medium text-muted-foreground">Sen kazanırsın</p>
@@ -129,7 +152,10 @@ export function InviteCard() {
           </p>
         </div>
         <div className="flex flex-col gap-1.5 rounded-xl bg-card p-3.5 ring-1 ring-foreground/10">
-          <span className="grid size-8 place-items-center rounded-lg bg-muted text-muted-foreground" aria-hidden="true">
+          <span
+            className="grid size-8 place-items-center rounded-lg bg-muted text-muted-foreground"
+            aria-hidden="true"
+          >
             <Users className="size-4" />
           </span>
           <p className="text-[0.68rem] font-medium text-muted-foreground">Arkadaşın kazanır</p>

@@ -5,6 +5,7 @@ import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { IS_PRODUCTION_DEPLOY, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/core/site";
 import { APPEARANCE_INIT_SCRIPT } from "@/lib/core/appearance";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
+import { ToastProvider } from "@/components/ui/toast";
 import { RouteProgress } from "@/components/shell/RouteProgress";
 import "./globals.css";
 
@@ -83,8 +84,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         className={`${sans.variable} ${bebas.variable} ${caveat.variable} font-sans antialiased`}
       >
         <ThemeProvider>
-          <RouteProgress />
-          <AppShell>{children}</AppShell>
+          <ToastProvider>
+            <RouteProgress />
+            <AppShell>{children}</AppShell>
+          </ToastProvider>
         </ThemeProvider>
         <ServiceWorkerRegister />
       </body>
