@@ -44,7 +44,7 @@ export function CommunityHighlights({ posts, header = true }: { posts: PostDto[]
               <li key={post.id}>
                 <Link
                   href={`/topluluk/gonderi/${display.id}`}
-                  className="press block py-3.5 hover:bg-muted/40"
+                  className="press block py-3.5 transition-colors hover:bg-muted/25"
                 >
                   <span className="flex items-center gap-2 text-sm">
                     <Avatar name={author.name || author.username || "?"} src={author.image} size="sm" className="size-7" />
@@ -57,7 +57,7 @@ export function CommunityHighlights({ posts, header = true }: { posts: PostDto[]
                       {relativeTimeTr(display.createdAt)}
                     </span>
                   </span>
-                  <span className="mt-1.5 line-clamp-2 block text-[0.9375rem] leading-snug">{display.body}</span>
+                  <span className="mt-1.5 line-clamp-2 block text-[0.9375rem] leading-relaxed">{display.body}</span>
                   <span className="mt-2 flex items-center gap-4 text-xs text-muted-foreground">
                     <span className="inline-flex items-center gap-1">
                       <MessageCircle className="size-3.5" aria-hidden="true" />

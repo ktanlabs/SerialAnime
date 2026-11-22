@@ -160,12 +160,13 @@ export function Timeline({
         </header>
       ) : null}
 
-      {/* Sıralama sekmeleri alt çizgiyle işaretlenir: kapsül dolgusu sayfadaki
-          tek "seçim" rengini sıradan düğmelere dağıtıyordu. */}
+      {/* Akış tek yüzey: sekmeler, yazma satırı ve gönderiler aynı panelde;
+          aralarında kutu değil ince çizgi var (X düzeni). Sekmeler alt çizgiyle işaretlenir. */}
+      <div className="min-w-0 overflow-hidden rounded-xl bg-card">
       <div
         role="group"
         aria-label="Akış sıralaması"
-        className="flex flex-wrap items-center gap-1 border-b border-border"
+        className="flex flex-wrap items-center gap-1 border-b border-border/70 px-3 sm:px-4"
       >
         {SORT_TABS.map((tab) => {
           const active = tab.id === sort;
@@ -195,13 +196,11 @@ export function Timeline({
       </div>
 
       {viewer ? (
-        <div className="rounded-xl bg-card p-3 ring-1 ring-foreground/10 sm:p-4">
-          <PostComposer viewer={viewer} onPosted={prepend} />
-        </div>
+        <PostComposer viewer={viewer} onPosted={prepend} />
       ) : (
         // Misafir çağrısı: dolgulu mavi blok yerine ince kurallı tek şerit; metin
         // kendi zemininde kalır, kontrast düşmez.
-        <div className="flex flex-col gap-3 border-y border-border py-3.5 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-3 border-b border-border/70 px-3 py-3.5 sm:flex-row sm:items-center sm:px-4">
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold">Topluluğa katıl</p>
             <p className="text-sm text-muted-foreground">
@@ -226,11 +225,11 @@ export function Timeline({
       )}
 
       {posts.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
+        <p className="px-4 py-12 text-center text-sm text-muted-foreground">
           {emptyText ?? "Akış şu an sessiz. İlk gönderiyi sen paylaş."}
         </p>
       ) : (
-        <ul className="flex flex-col gap-2.5">
+        <ul className="[&>li:last-child>article]:border-b-0">
           {posts.map((post) => (
             <li key={post.id}>
               <PostCard
@@ -245,22 +244,22 @@ export function Timeline({
       )}
 
       {cursor ? (
-        <div className="flex flex-col items-center gap-2 py-5">
-          <button
-            type="button"
-            onClick={() => void loadMore()}
-            disabled={state === "loading"}
-            className="h-11 rounded-lg border border-border bg-card px-5 text-sm font-semibold transition-colors hover:bg-muted disabled:opacity-50"
-          >
-            {state === "loading" ? "Yükleniyor…" : "Daha fazla göster"}
-          </button>
-          {state === "error" ? (
-            <p role="alert" className="text-xs text-destructive">
-              Daha fazla gönderi yüklenemedi. Tekrar dene.
-            </p>
-          ) : null}
-        </div>
+        <button
+          type="button"
+          onClick={() => void loadMore()}
+          disabled={state === "loading"}
+          className="w-full border-t border-border/70 px-4 py-3.5 text-sm font-semibold text-primary transition-colors hover:bg-muted/40 disabled:opacity-50"
+        >
+          {state === "loading" ? "Yükleniyor…" : "Daha fazla göster"}
+        </button>
       ) : null}
+
+      {state === "error" && !cursor ? (
+        <p role="alert" className="border-t border-border/70 px-4 py-3 text-xs text-destructive">
+          Akış yüklenemedi. Yenilemeyi dene.
+        </p>
+      ) : null}
+      </div>
 
       <QuoteDialog open={quoteOf !== null} onOpenChange={(open) => (open ? undefined : setQuoteOf(null))} quoteOf={quoteOf} viewer={viewer} onQuoted={prepend} />
     </section>

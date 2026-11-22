@@ -33,7 +33,7 @@ export default async function CommunityPage() {
         actions={
           <Link
             href="/topluluk/kaydedilenler"
-            className="press inline-flex h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-medium text-muted-foreground transition-colors hover:border-input hover:text-foreground"
+            className="press inline-flex h-9 items-center gap-1.5 rounded-md bg-card px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
             <Bookmark className="size-4" aria-hidden="true" />
             Kaydedilenler

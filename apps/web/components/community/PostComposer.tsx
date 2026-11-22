@@ -98,7 +98,7 @@ export function PostComposer({
     <form
       onSubmit={submit}
       className={cn(
-        "flex gap-3 border-b border-border px-4 py-3 sm:px-5",
+        "flex gap-3 border-b border-border/70 px-3 py-3 sm:px-4",
         quoteOf && "border-b-0",
       )}
     >
@@ -124,7 +124,7 @@ export function PostComposer({
         />
 
         {quoteOf ? (
-          <div className="mb-2 rounded-xl border border-border p-3">
+          <div className="mb-2 rounded-lg bg-muted/40 p-3">
             <span className="flex flex-wrap items-center gap-x-1.5 text-[0.8125rem]">
               <Avatar name={quoteOf.author.name || quoteOf.author.username || "?"} src={quoteOf.author.image} size="sm" className="size-6" />
               <span className="font-semibold">{quoteOf.author.name}</span>

@@ -109,8 +109,9 @@ export function PostActionsStrip({
   }
 
   return (
-    <div className="mt-2 flex flex-wrap items-center justify-between gap-1 text-xs">
-      <div className="flex min-w-0 flex-wrap items-center gap-1 sm:gap-2">
+    <div className="mt-2 flex items-center justify-between gap-2 text-xs">
+      {/* Eylemler satıra yayılır (X düzeni): her düğme kendi dokunma alanında kalır. */}
+      <div className="flex min-w-0 flex-1 items-center justify-between gap-1 sm:gap-3 -ml-1 max-w-[22rem]">
         <button
           type="button"
           onClick={onReply}
@@ -216,7 +217,7 @@ function QuotedPost({ post }: { post: NonNullable<PostDto["quoteOf"] | PostDto["
   return (
     <Link
       href={`/topluluk/gonderi/${post.id}`}
-      className="mt-2 block rounded-xl border border-border p-3 transition-colors hover:border-input hover:bg-muted/50"
+      className="mt-2 block rounded-lg bg-muted/40 p-3 transition-colors hover:bg-muted/60"
     >
       <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[0.8125rem]">
         <Avatar name={post.author.name || post.author.username || "?"} src={post.author.image} size="sm" className="size-6" />
@@ -329,8 +330,9 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
     <>
       <article
         className={cn(
-          "group relative flex gap-3 rounded-xl bg-card px-3.5 py-3 ring-1 ring-foreground/10 transition-colors sm:px-4",
-          !editing && "hover:ring-foreground/20",
+          // X düzeni: kart yok, tek yüzeyin içinde ince ayraçlı satır.
+          "group relative flex gap-3 border-b border-border/60 px-3 py-3 transition-colors sm:px-4 sm:py-3.5",
+          !editing && "hover:bg-muted/25",
         )}
       >
         {/* Avatar, hemen yanındaki ad bağlantısıyla aynı yere gider; klavye sırasını
