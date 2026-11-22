@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Thread } from "@/components/community/Thread";
 import type { TimelineViewer } from "@/components/community/Timeline";
+import { Page } from "@/components/ui/kit";
 import { getPostById, listAncestors, listReplies } from "@/lib/community/posts";
 import { getSessionUser } from "@/lib/auth/viewer";
 
@@ -26,8 +27,8 @@ export default async function PostThreadPage({ params }: PageProps) {
     : null;
 
   return (
-    <div className="mx-auto w-full max-w-3xl py-5 sm:py-7">
+    <Page width="narrow" className="py-5 sm:py-7">
       <Thread post={post} ancestors={ancestors} replies={replies} viewer={viewer} />
-    </div>
+    </Page>
   );
 }

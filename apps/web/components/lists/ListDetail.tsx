@@ -1,15 +1,21 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
+import { AlertCircle, ListVideo } from "lucide-react";
 import { moveItem } from "@serialanime/shared";
 import { ListAddAnime } from "@/components/lists/ListAddAnime";
 import { EditableListItem, ListItemRow } from "@/components/lists/ListItemRow";
+import { Callout, EmptyState } from "@/components/ui/kit";
 
 interface ListDetailProps {
   listId: number;
   editable: boolean;
   initialItems: EditableListItem[];
 }
+
+const CATALOG_LINK =
+  "press inline-flex h-9 items-center rounded-lg bg-primary px-3.5 text-sm font-semibold text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
 
 /** Liste öğeleri: sahibiyse yeniden sıralanabilir ve kaldırılabilir (iyimser günceller, hata olursa geri alır). */
 export function ListDetail({ listId, editable, initialItems }: ListDetailProps) {
@@ -66,38 +72,60 @@ export function ListDetail({ listId, editable, initialItems }: ListDetailProps) 
   return (
     <div className="flex flex-col gap-3">
       {editable ? (
-        <ListAddAnime listId={listId} existingIds={items.map((item) => item.id)} onAdded={(item) => setItems((current) => [...current, item])} />
+        <ListAddAnime
+          listId={listId}
+          existingIds={items.map((item) => item.id)}
+          onAdded={(item) => setItems((current) => [...current, item])}
+        />
       ) : null}
+
       {error ? (
-        <p role="alert" className="text-sm text-destructive">
+        <Callout tone="danger" icon={AlertCircle}>
           {error}
-        </p>
+        </Callout>
       ) : null}
+
       {items.length === 0 ? (
-        <p className="rounded-card border border-dashed border-border bg-card p-4 text-sm text-muted-foreground">Bu liste henüz boş.</p>
-      ) : null}
-      <ul className="flex flex-col gap-2">
-        {items.map((item, index) => (
-          <ListItemRow
-            key={item.id}
-            item={item}
-            index={index}
-            count={items.length}
-            editable={editable}
-            onMove={handleMove}
-            onRemove={(animeId) => void handleRemove(animeId)}
-            dragging={dragIndex === index}
-            dropTarget={dragIndex !== null && overIndex === index && dragIndex !== index}
-            onDragStart={setDragIndex}
-            onDragEnter={setOverIndex}
-            onDrop={handleDrop}
-            onDragEnd={() => {
-              setDragIndex(null);
-              setOverIndex(null);
-            }}
-          />
-        ))}
-      </ul>
+        <EmptyState
+          icon={ListVideo}
+          title="Bu liste henüz boş"
+          description={
+            editable
+              ? "Yukarıdaki arama alanından anime ekleyerek listene başla."
+              : "Liste sahibi bu listeye henüz anime eklemedi."
+          }
+          action={
+            editable ? undefined : (
+              <Link href="/anime" className={CATALOG_LINK}>
+                Kataloğa göz at
+              </Link>
+            )
+          }
+        />
+      ) : (
+        <ul className="divide-y divide-border/60 overflow-hidden rounded-2xl bg-muted/20 ring-1 ring-foreground/8">
+          {items.map((item, index) => (
+            <ListItemRow
+              key={item.id}
+              item={item}
+              index={index}
+              count={items.length}
+              editable={editable}
+              onMove={handleMove}
+              onRemove={(animeId) => void handleRemove(animeId)}
+              dragging={dragIndex === index}
+              dropTarget={dragIndex !== null && overIndex === index && dragIndex !== index}
+              onDragStart={setDragIndex}
+              onDragEnter={setOverIndex}
+              onDrop={handleDrop}
+              onDragEnd={() => {
+                setDragIndex(null);
+                setOverIndex(null);
+              }}
+            />
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

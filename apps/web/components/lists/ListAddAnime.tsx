@@ -83,7 +83,10 @@ export function ListAddAnime({ listId, existingIds, onAdded }: ListAddAnimeProps
   }
 
   return (
-    <section aria-label="Listeye anime ekle" className="flex flex-col gap-2 rounded-card border border-border bg-card p-3">
+    <section
+      aria-label="Listeye anime ekle"
+      className="flex flex-col gap-2 rounded-2xl bg-muted/25 p-3 ring-1 ring-foreground/8"
+    >
       <label htmlFor="list-add-search" className="text-sm font-semibold">
         Listeye anime ekle
       </label>
@@ -103,7 +106,7 @@ export function ListAddAnime({ listId, existingIds, onAdded }: ListAddAnimeProps
             setMessage(null);
           }
         }}
-        className="h-11 w-full rounded-card border border-border bg-muted px-3 text-base"
+        className="h-11 w-full rounded-lg bg-card px-3.5 text-base ring-1 ring-foreground/10 outline-none transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
       />
 
       {message ? (
@@ -120,8 +123,8 @@ export function ListAddAnime({ listId, existingIds, onAdded }: ListAddAnimeProps
           {hits.map((hit) => {
             const inList = existingIds.includes(hit.id);
             return (
-              <li key={hit.id} className="flex items-center gap-3 rounded-xl p-1">
-                <span className="relative h-14 w-10 shrink-0 overflow-hidden rounded-lg bg-muted">
+              <li key={hit.id} className="flex items-center gap-3 rounded-lg p-1 transition-colors hover:bg-muted/40">
+                <span className="relative h-14 w-10 shrink-0 overflow-hidden rounded-lg bg-muted ring-1 ring-foreground/8">
                   {hit.coverUrl ? <Image src={hit.coverUrl} alt="" fill unoptimized sizes="40px" className="object-cover" /> : null}
                 </span>
                 <span className="min-w-0 flex-1">
@@ -133,7 +136,7 @@ export function ListAddAnime({ listId, existingIds, onAdded }: ListAddAnimeProps
                   disabled={inList || addingId === hit.id}
                   onClick={() => void add(hit)}
                   aria-label={inList ? `${hit.title} zaten listede` : `${hit.title} listeye ekle`}
-                  className="flex h-11 shrink-0 items-center gap-1 rounded-lg bg-muted px-4 text-sm font-semibold disabled:opacity-60"
+                  className="flex h-11 shrink-0 items-center gap-1 rounded-lg bg-card px-4 text-sm font-semibold ring-1 ring-foreground/10 outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
                 >
                   {inList ? <Check className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
                   {inList ? "Listede" : addingId === hit.id ? "Ekleniyor…" : "Ekle"}

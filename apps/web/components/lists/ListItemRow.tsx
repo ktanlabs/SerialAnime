@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ChevronDown, ChevronUp, X } from "lucide-react";
 import { IconButton } from "@/components/ui/IconButton";
+import { cn } from "@/lib/core/cn";
 
 export interface EditableListItem {
   id: number; // animeId
@@ -31,26 +32,65 @@ interface ListItemRowProps {
 }
 
 /** Yeniden sıralama: yukarı/aşağı düğmeleri (ekran okuyucu ve dokunma dostu) + masaüstünde sürükle-bırak. */
-export function ListItemRow({ item, index, count, editable, onMove, onRemove, dragging = false, dropTarget = false, onDragStart, onDragEnter, onDrop, onDragEnd }: ListItemRowProps) {
+export function ListItemRow({
+  item,
+  index,
+  count,
+  editable,
+  onMove,
+  onRemove,
+  dragging = false,
+  dropTarget = false,
+  onDragStart,
+  onDragEnter,
+  onDrop,
+  onDragEnd,
+}: ListItemRowProps) {
   const [removing, setRemoving] = useState(false);
 
   return (
     <li
       draggable={editable}
-      onDragStart={editable ? (event) => { event.dataTransfer.effectAllowed = "move"; onDragStart?.(index); } : undefined}
+      onDragStart={
+        editable
+          ? (event) => {
+              event.dataTransfer.effectAllowed = "move";
+              onDragStart?.(index);
+            }
+          : undefined
+      }
       onDragOver={editable ? (event) => event.preventDefault() : undefined}
       onDragEnter={editable ? () => onDragEnter?.(index) : undefined}
-      onDrop={editable ? (event) => { event.preventDefault(); onDrop?.(index); } : undefined}
+      onDrop={
+        editable
+          ? (event) => {
+              event.preventDefault();
+              onDrop?.(index);
+            }
+          : undefined
+      }
       onDragEnd={editable ? () => onDragEnd?.() : undefined}
-      className={`flex items-center gap-3 rounded-xl border bg-card p-2 pr-2 ${dropTarget ? "border-primary" : "border-border"} ${dragging ? "opacity-50" : ""}`}
+      className={cn(
+        "flex items-center gap-3 p-2 transition-colors",
+        editable && "hover:bg-muted/40",
+        dropTarget && "bg-primary/10",
+        dragging && "opacity-50",
+      )}
     >
-      <Link href={`/anime/${item.slug}`} className="flex min-w-0 flex-1 items-center gap-3">
-        <span className="relative h-16 w-11 shrink-0 overflow-hidden rounded-lg bg-muted">
-          {item.coverUrl ? <Image src={item.coverUrl} alt="" fill unoptimized sizes="44px" className="object-cover" /> : null}
+      <Link
+        href={`/anime/${item.slug}`}
+        className="group flex min-w-0 flex-1 items-center gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <span className="relative h-16 w-11 shrink-0 overflow-hidden rounded-lg bg-muted ring-1 ring-foreground/8">
+          {item.coverUrl ? (
+            <Image src={item.coverUrl} alt="" fill unoptimized sizes="44px" className="object-cover" />
+          ) : null}
         </span>
         <span className="min-w-0">
-          <span className="line-clamp-2 font-semibold">{item.title}</span>
-          {item.note ? <span className="line-clamp-1 block text-sm text-muted-foreground">{item.note}</span> : null}
+          <span className="line-clamp-2 font-semibold group-hover:underline">{item.title}</span>
+          {item.note ? (
+            <span className="line-clamp-1 block text-sm text-muted-foreground">{item.note}</span>
+          ) : null}
         </span>
       </Link>
 

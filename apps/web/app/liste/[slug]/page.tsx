@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Globe, ListVideo, Lock, UserRound } from "lucide-react";
 import { LIST_VISIBILITY_LABELS, parseTrailingId, type ListVisibility } from "@serialanime/shared";
 import { ListDetail } from "@/components/lists/ListDetail";
-import { Badge, Page, PageHeader, Panel } from "@/components/ui/kit";
+import { Badge, Page, PageHeader } from "@/components/ui/kit";
 import { canViewList, getListItems, getListRow, getUsername } from "@/lib/library/lists";
 import { getSessionUser } from "@/lib/auth/viewer";
 
@@ -55,8 +55,9 @@ export default async function ListPage({ params }: PageProps) {
         eyebrow="Liste"
         title={list.name}
         description={
-          list.description ||
-          `${ownerUsername ? `@${ownerUsername}` : "Serialanime kullanıcısı"} tarafından hazırlandı.`
+          ownerUsername
+            ? `@${ownerUsername} tarafından hazırlandı.`
+            : "Serialanime kullanıcısı tarafından hazırlandı."
         }
         actions={
           <Badge tone={mine ? "accent" : "neutral"}>
@@ -66,7 +67,13 @@ export default async function ListPage({ params }: PageProps) {
         }
       />
 
-      <dl className="flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-border py-3 text-sm">
+      {list.description ? (
+        <p className="max-w-[68ch] whitespace-pre-line text-[0.95rem] leading-relaxed text-muted-foreground">
+          {list.description}
+        </p>
+      ) : null}
+
+      <dl className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl bg-muted/25 px-3.5 py-3 text-sm ring-1 ring-foreground/8">
         <div className="flex items-baseline gap-1.5">
           <dt className="text-muted-foreground">Anime</dt>
           <dd className="font-semibold tabular-nums">{items.length}</dd>
@@ -82,17 +89,11 @@ export default async function ListPage({ params }: PageProps) {
             {LIST_VISIBILITY_LABELS[list.visibility as ListVisibility]}
           </dd>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex min-w-0 items-center gap-1.5">
           <dt className="text-muted-foreground">Sahibi</dt>
           <dd className="truncate font-medium">{ownerUsername ? `@${ownerUsername}` : "—"}</dd>
         </div>
       </dl>
-
-      {list.description ? (
-        <Panel tone="sunken" className="text-[0.95rem] leading-relaxed">
-          <p className="whitespace-pre-line">{list.description}</p>
-        </Panel>
-      ) : null}
 
       <ListDetail
         listId={list.id}

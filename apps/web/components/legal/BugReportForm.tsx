@@ -2,9 +2,16 @@
 
 import { usePathname } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { CheckCircle2 } from "lucide-react";
 import { BUG_REPORT_ERROR_MESSAGES, validateBugReport, type BugReportError } from "@serialanime/shared";
+import { Callout } from "@/components/ui/kit";
 
 const APP_BUILD = process.env.NEXT_PUBLIC_BUILD_ID ?? "dev";
+
+const FIELD =
+  "h-12 w-full rounded-lg bg-muted/50 px-3.5 text-base font-normal ring-1 ring-foreground/10 outline-none transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring";
+const AREA =
+  "w-full resize-y rounded-lg bg-muted/50 p-3 text-base font-normal ring-1 ring-foreground/10 outline-none transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring";
 
 /** Hata bildir: başlık + açıklama; sürüm/derleme kimliği ve geldiğin sayfa otomatik eklenir. */
 export function BugReportForm({ referrerPath }: { referrerPath: string | null }) {
@@ -49,28 +56,36 @@ export function BugReportForm({ referrerPath }: { referrerPath: string | null })
 
   if (done) {
     return (
-      <p role="status" className="rounded-card border border-border bg-card p-5 text-sm">
-        Bildirimin için teşekkürler, inceleyeceğiz.
-      </p>
+      <Callout tone="success" icon={CheckCircle2}>
+        Bildirimin için teşekkürler, inceleyeceğiz. Ek bilgiye ihtiyaç duyarsak bu bildirim üzerinden döneriz.
+      </Callout>
     );
   }
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-3">
-      <label className="flex flex-col gap-1 text-sm font-semibold">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+      <label className="flex flex-col gap-1.5 text-sm font-semibold">
         Kısa başlık
-        <input value={title} onChange={(e) => setTitle(e.target.value)} className="h-12 rounded-xl border border-border bg-card px-4 font-normal outline-none focus:border-primary" />
+        <input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="Ör. Bölüm sayfasında oynatıcı açılmıyor"
+          className={FIELD}
+        />
       </label>
-      <label className="flex flex-col gap-1 text-sm font-semibold">
+      <label className="flex flex-col gap-1.5 text-sm font-semibold">
         Ne oldu?
         <textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           rows={5}
-          className="resize-y rounded-xl border border-border bg-card p-3 font-normal outline-none focus:border-primary"
+          placeholder="Ne yaptın, ne bekliyordun, bunun yerine ne oldu?"
+          className={AREA}
         />
       </label>
-      <p className="text-xs text-muted-foreground">Sürüm bilgisi ve geldiğin sayfa otomatik olarak eklenir.</p>
+      <p className="text-xs leading-relaxed text-muted-foreground">
+        Sürüm bilgisi ve geldiğin sayfa otomatik olarak eklenir.
+      </p>
 
       {error ? (
         <p role="alert" className="text-sm text-destructive">
@@ -78,7 +93,11 @@ export function BugReportForm({ referrerPath }: { referrerPath: string | null })
         </p>
       ) : null}
 
-      <button type="submit" disabled={submitting} className="h-12 rounded-lg bg-primary font-semibold text-primary-foreground disabled:opacity-50">
+      <button
+        type="submit"
+        disabled={submitting}
+        className="h-12 rounded-lg bg-primary font-semibold text-primary-foreground outline-none transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:opacity-50"
+      >
         {submitting ? "Gönderiliyor…" : "Gönder"}
       </button>
     </form>

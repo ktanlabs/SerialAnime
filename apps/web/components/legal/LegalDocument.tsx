@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, CalendarClock, ListTree, Scale } from "lucide-react";
 import { LEGAL_LAST_UPDATED, LEGAL_LINKS } from "@/lib/legal/constants";
-import { Badge, PageHeader, Panel, TabsNav } from "@/components/ui/kit";
+import { Badge, PageHeader, TabsNav } from "@/components/ui/kit";
 
 export interface LegalSection {
   heading: string;
@@ -38,7 +38,7 @@ function TableOfContents({ sections }: { sections: LegalSection[] }) {
         <li key={section.heading}>
           <a
             href={`#bolum-${index + 1}`}
-            className="group flex gap-2 rounded-md py-0.5 text-muted-foreground transition-colors hover:text-foreground"
+            className="group flex gap-2 rounded-md py-0.5 text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span className="tabular-nums text-muted-foreground/70 group-hover:text-primary">{String(index + 1).padStart(2, "0")}</span>
             <span className="line-clamp-2">{section.heading}</span>
@@ -77,7 +77,7 @@ export function LegalDocument({
                 Son güncelleme: {LEGAL_LAST_UPDATED}
               </span>
             }
-            actions={<Badge tone="accent">{doc.sections.length} bölüm</Badge>}
+            actions={<Badge tone="neutral">{doc.sections.length} bölüm</Badge>}
           />
 
           <LegalTabs currentHref={currentHref} />
@@ -87,7 +87,7 @@ export function LegalDocument({
       <div className="grid gap-6 lg:grid-cols-[16rem_1fr] lg:gap-10">
         <aside className="lg:sticky lg:top-24 lg:self-start">
           {/* Mobil: yer kaplamayan katlanır içindekiler */}
-          <details className="group rounded-xl border border-border bg-muted/60 p-4 lg:hidden">
+          <details className="group rounded-xl bg-muted/25 p-4 ring-1 ring-foreground/8 lg:hidden">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-bold">
               <span className="inline-flex items-center gap-2">
                 <ListTree className="size-4 text-primary" aria-hidden="true" />
@@ -95,24 +95,24 @@ export function LegalDocument({
               </span>
               <span className="text-xs font-semibold text-muted-foreground group-open:hidden">{doc.sections.length} bölüm</span>
             </summary>
-            <div className="mt-3">
+            <div className="mt-2.5">
               <TableOfContents sections={doc.sections} />
             </div>
           </details>
 
-          <Panel tone="sunken" className="hidden p-4 lg:block">
-            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          <div className="hidden rounded-xl bg-muted/25 p-4 ring-1 ring-foreground/8 lg:block">
+            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
               <Scale className="size-3.5" aria-hidden="true" />
               İçindekiler
             </p>
-            <div className="mt-3">
+            <div className="mt-2.5">
               <TableOfContents sections={doc.sections} />
             </div>
-          </Panel>
+          </div>
         </aside>
 
         <article className="flex max-w-[68ch] flex-col gap-6 text-[0.95rem] leading-7">
-          <div className="flex flex-col gap-3 rounded-xl border border-border bg-muted/50 p-4 text-muted-foreground sm:p-5">
+          <div className="flex flex-col gap-3 rounded-xl bg-muted/25 p-4 leading-relaxed text-muted-foreground ring-1 ring-foreground/8 sm:p-5">
             {doc.intro.map((text, index) => (
               <p key={index}>{text}</p>
             ))}
@@ -122,7 +122,7 @@ export function LegalDocument({
             <section
               key={section.heading}
               id={`bolum-${index + 1}`}
-              className="flex scroll-mt-24 flex-col gap-2 border-t border-border pt-5"
+              className="flex scroll-mt-24 flex-col gap-2 border-t border-border/60 pt-5"
             >
               <h2 className="text-xl font-bold tracking-tight sm:text-[1.35rem]">
                 <span className="mr-2 tabular-nums text-primary">{String(index + 1).padStart(2, "0")}</span>
@@ -147,14 +147,14 @@ export function LegalDocument({
             </section>
           ))}
 
-          <nav aria-label="Diğer yasal metinler" className="mt-2 border-t border-border pt-5">
+          <nav aria-label="Diğer yasal metinler" className="mt-2 border-t border-border/60 pt-5">
             <p className="eyebrow">Diğer yasal metinler</p>
-            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+            <ul className="mt-2.5 divide-y divide-border/60 overflow-hidden rounded-xl bg-muted/25 ring-1 ring-foreground/8">
               {LEGAL_LINKS.filter((link) => link.href !== currentHref).map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold transition-colors hover:border-input hover:bg-muted"
+                    className="group flex items-center justify-between gap-3 px-4 py-3 text-sm font-semibold outline-none transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <span className="line-clamp-2">{link.label}</span>
                     <ArrowRight
