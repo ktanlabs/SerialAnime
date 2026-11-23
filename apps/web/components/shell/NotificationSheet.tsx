@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Bell, CheckCheck, Sparkles, X } from "lucide-react";
 import {
@@ -9,6 +10,7 @@ import {
   type NotificationGroup,
   type NotificationItem,
 } from "@serialanime/shared";
+import { NotificationLink } from "@/components/community/NotificationLink";
 import { IconButton } from "@/components/ui/IconButton";
 import { Sheet, SheetClose } from "@/components/ui/Sheet";
 import { notificationText } from "@/lib/community/notification-text";
@@ -66,6 +68,7 @@ function groupDay(group: NotificationGroup): "new" | "earlier" {
  * Okunmamışlar üstte ve vurgulu; satırlar avatar yığını + tek cümlelik özetle taranabilir.
  */
 export function NotificationSheet({ open, onOpenChange, onMarkedRead }: NotificationSheetProps) {
+  const router = useRouter();
   const isClient = useIsClient();
   const [state, setState] = useState<LoadState>({ status: "loading" });
 
@@ -100,6 +103,8 @@ export function NotificationSheet({ open, onOpenChange, onMarkedRead }: Notifica
     } catch {
       // Bir sonraki açılışta gerçek durum tekrar çekilir.
     }
+    // Açık sayfa (ör. /bildirimler) okundu durumunu kendi sunucu çıktısında taşır: bayat kalmasın.
+    router.refresh();
   }
 
   const hasUnread = state.status === "ready" && state.groups.some((group) => !group.read);
@@ -217,9 +222,10 @@ function NotificationGroupList({
       <ul className="flex flex-col gap-1">
         {groups.map((group) => (
           <li key={group.id}>
-            <Link
+            <NotificationLink
               href={notificationHref(group)}
-              onClick={onNavigate}
+              targetId={group.targetType === "post" ? group.targetId : null}
+              onNavigate={onNavigate}
               className={cn(
                 "flex items-start gap-3 rounded-2xl px-2.5 py-2.5 transition-colors",
                 group.read ? "hover:bg-muted/70" : "bg-accent-soft/50 hover:bg-accent-soft/70",
@@ -254,7 +260,7 @@ function NotificationGroupList({
                   </span>
                 ) : null}
               </span>
-            </Link>
+            </NotificationLink>
           </li>
         ))}
       </ul>

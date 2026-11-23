@@ -28,7 +28,9 @@ import {
   SectionHeader,
 } from "@/components/ui/kit";
 import { SignedOutCard } from "@/components/ui/SignedOutCard";
-import { listNotificationItems, markAllNotificationsRead } from "@/lib/community/notifications";
+import { MarkAllReadButton } from "@/components/community/MarkAllReadButton";
+import { NotificationLink } from "@/components/community/NotificationLink";
+import { listNotificationItems } from "@/lib/community/notifications";
 import { notificationText } from "@/lib/community/notification-text";
 import { getSessionUser } from "@/lib/auth/viewer";
 import { cn } from "@/lib/core/cn";
@@ -165,8 +167,8 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
     );
   }
 
+  // Sayfa yalnızca okur: okundu işaretlemesi kullanıcının "Tümünü okundu işaretle" eylemine bağlı.
   const groups = await listNotificationItems(user.id);
-  await markAllNotificationsRead(user.id); // sayfayı açmak, tümünü okundu sayar
   const unread = groups.filter((group) => !group.read).length;
 
   const active: NotificationFilter =
@@ -235,8 +237,15 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
                 icon={BellRing}
                 className="border-primary/25 bg-primary/[0.06] text-primary"
               >
-                <span className="font-semibold">{unread} yeni bildirim</span>{" "}
-                <span className="text-xs opacity-80">bu sayfayı açınca okundu sayıldı.</span>
+                <div className="flex flex-wrap items-center justify-between gap-2.5">
+                  <p>
+                    <span className="font-semibold tabular-nums">{unread} yeni bildirim</span>{" "}
+                    <span className="text-xs opacity-80">
+                      sen temizleyene kadar okunmamış kalır.
+                    </span>
+                  </p>
+                  <MarkAllReadButton count={unread} />
+                </div>
               </Callout>
             ) : null}
 
@@ -268,8 +277,9 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
                       const initial = (username ?? "?").slice(0, 1).toLocaleUpperCase("tr");
                       return (
                         <li key={group.id}>
-                          <Link
+                          <NotificationLink
                             href={hrefFor(group)}
+                            targetId={group.targetType === "post" ? group.targetId : null}
                             className={cn(
                               "flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                               !group.read && "bg-primary/[0.05]",
@@ -304,7 +314,7 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
                             {!group.read ? (
                               <span className="mt-2 size-2 shrink-0 rounded-full bg-primary" aria-label="Okunmadı" />
                             ) : null}
-                          </Link>
+                          </NotificationLink>
                         </li>
                       );
                     })}

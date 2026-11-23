@@ -132,3 +132,20 @@ export async function markAllNotificationsRead(userId: string): Promise<void> {
     .set({ readAt: sql`now()` })
     .where(and(eq(schema.notification.userId, userId), isNull(schema.notification.readAt)));
 }
+
+/**
+ * Tek bir hedefin (gönderi) bildirimlerini okundu sayar: kullanıcı bildirime tıklayıp
+ * gönderiyi açtığında yalnızca o satır temizlenir, diğerleri okunmamış kalır.
+ */
+export async function markNotificationsReadForTarget(userId: string, targetId: string): Promise<void> {
+  await db
+    .update(schema.notification)
+    .set({ readAt: sql`now()` })
+    .where(
+      and(
+        eq(schema.notification.userId, userId),
+        eq(schema.notification.targetId, targetId),
+        isNull(schema.notification.readAt),
+      ),
+    );
+}
