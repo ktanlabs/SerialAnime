@@ -207,8 +207,8 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
       ) : (
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
           <div className="flex min-w-0 flex-col gap-4">
-            {/* Süzgeç */}
-            <div className="rail gap-2">
+            {/* Süzgeç: uzun listede kaybolmasın diye mobilde üst çubuğun altına yapışır. */}
+            <div className="rail sticky top-[calc(var(--header-h)+0.25rem)] z-10 -mx-1 gap-2 rounded-xl bg-background/85 px-1 py-1.5 backdrop-blur-md">
               {FILTERS.map((item) => {
                 const Icon = item.icon;
                 const count = item.types
