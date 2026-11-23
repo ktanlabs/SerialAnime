@@ -430,6 +430,33 @@ export default async function AnimePage({ params }: PageProps) {
             />
           </div>
 
+          {/* İzleme özeti: bölüm sayısı, kalan ve toplam süre — gerçek veriden. */}
+          {episodeNumbers.length > 0 ? (
+            <dl className="mt-3 grid grid-cols-3 divide-x divide-border/60 rounded-xl bg-muted/30 py-3 ring-1 ring-foreground/8">
+              <div className="flex flex-col items-center gap-0.5 px-2">
+                <dt className="text-[0.7rem] text-muted-foreground">İzlenen</dt>
+                <dd className="text-lg font-semibold tabular-nums">
+                  {completedEpisodes.length}
+                  <span className="text-sm font-normal text-muted-foreground"> / {episodeNumbers.length}</span>
+                </dd>
+              </div>
+              <div className="flex flex-col items-center gap-0.5 px-2">
+                <dt className="text-[0.7rem] text-muted-foreground">Kalan</dt>
+                <dd className="text-lg font-semibold tabular-nums">
+                  {Math.max(0, episodeNumbers.length - completedEpisodes.length)}
+                </dd>
+              </div>
+              <div className="flex flex-col items-center gap-0.5 px-2">
+                <dt className="text-[0.7rem] text-muted-foreground">Toplam süre</dt>
+                <dd className="text-lg font-semibold tabular-nums">
+                  {anime.durationMin
+                    ? `${Math.max(1, Math.round((episodeNumbers.length * anime.durationMin) / 60))} sa`
+                    : "—"}
+                </dd>
+              </div>
+            </dl>
+          ) : null}
+
           {anime.nextEpisode && anime.nextAiringAt ? (
             <p className="mt-3 flex items-start gap-2.5 rounded-xl bg-accent-soft/60 px-3.5 py-3 text-sm">
               <CalendarDays className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />

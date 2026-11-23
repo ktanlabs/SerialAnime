@@ -501,6 +501,14 @@
   to { opacity: 1; }
 }
 
+/* Vitrin slaytının ilerlemesi: süre, HomeHero'daki otomatik geçişle aynı (9 sn). */
+@keyframes hero-progress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+.hero-progress { animation: hero-progress 9s linear forwards; }
+
 .overlay[data-state="open"] { animation: overlay-in 140ms ease-out; }
 .overlay[data-state="closed"] { animation: overlay-out 110ms ease-in forwards; }
 .sheet-up[data-state="open"] { animation: sheet-up-in 220ms var(--ease-out); }

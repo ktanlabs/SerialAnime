@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { ChevronRight, Info, Play, Star } from "lucide-react";
 import { FORMAT_LABELS, GENRE_LABELS, labelOf } from "@serialanime/shared";
 import type { SpotlightData } from "@/lib/catalog/catalog";
@@ -37,6 +37,23 @@ export function HomeHero({ items, viewerName }: HeroSpotlightProps) {
   // Kaydırma: başlangıç noktası ve son kaydırmanın zamanı (tıklamayı bastırmak için).
   const swipeStart = useRef<{ x: number; y: number; pointerId: number } | null>(null);
   const lastSwipeAt = useRef(0);
+
+  //
+  // Kendiliğinden dönen vitrin: yayın platformlarının vitrini canlı tutmasını sağlar.
+  // Fare vitrinin üstündeyken, klavye odağı vitrindeyken ve "hareketi azalt" tercihi
+  // açıkken durur; kullanıcı okuduğu afişin altından kaymaz.
+  //
+  const [paused, setPaused] = useState(false);
+  const lineupLength = lineup.length;
+
+  useEffect(() => {
+    if (paused || lineupLength < 2) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      setIndex((current) => (current + 1) % lineupLength);
+    }, 9000);
+    return () => window.clearInterval(timer);
+  }, [paused, lineupLength]);
 
   if (!active) {
     /*
@@ -166,6 +183,12 @@ export function HomeHero({ items, viewerName }: HeroSpotlightProps) {
         swipeStart.current = null;
       }}
       onClickCapture={handleClickCapture}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false);
+      }}
     >
       {image ? (
         <>
@@ -192,6 +215,25 @@ export function HomeHero({ items, viewerName }: HeroSpotlightProps) {
           }}
         />
       )}
+
+      {/* Slayt ilerlemesi: ince çizgi, afişin dibinde. Mobilde de görünür. */}
+      {lineup.length > 1 ? (
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 z-10 flex gap-1 px-4 sm:px-6 lg:px-8"
+        >
+          {lineup.map((chapter, chapterIndex) => (
+            <span key={chapter.id} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/20">
+              {chapterIndex === index ? (
+                <span
+                  key={`${chapter.id}-${index}`}
+                  className={cn("hero-progress block h-full rounded-full bg-white", paused && "[animation-play-state:paused]")}
+                />
+              ) : null}
+            </span>
+          ))}
+        </div>
+      ) : null}
 
       <div className="mx-auto grid min-h-[31rem] max-w-6xl gap-6 px-4 pt-16 pb-9 sm:min-h-[33rem] sm:px-6 sm:pt-20 lg:min-h-[37rem] lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-end lg:gap-10 lg:px-8 lg:pb-14">
         <div className="flex min-w-0 flex-col justify-end text-white">

@@ -14,8 +14,9 @@ import {
   labelOf,
   parseBrowseFilters,
 } from "@serialanime/shared";
-import { ArrowRight, SearchX, SlidersHorizontal, TriangleAlert, X } from "lucide-react";
+import { ArrowRight, ChevronRight, LayoutGrid, List, SearchX, SlidersHorizontal, TriangleAlert, X } from "lucide-react";
 import { AnimeCard } from "@/components/anime/AnimeCard";
+import { MoodCollections } from "@/components/home/MoodCollections";
 import { ButtonLink, EmptyState, PageHeader, Page } from "@/components/ui/kit";
 import { getViewer } from "@/lib/auth/viewer";
 import { browseAnime } from "@/lib/catalog/catalog";
@@ -113,7 +114,11 @@ function FilterFields({ filters, years, mobile = false }: FilterFieldsProps) {
 export default async function BrowsePage({ searchParams }: { searchParams: SearchParams }) {
   const viewer = await getViewer();
   const currentYear = new Date().getFullYear();
-  const filters = parseBrowseFilters(await searchParams, currentYear);
+  const params = await searchParams;
+  const filters = parseBrowseFilters(params, currentYear);
+  // Görünüm tercihi adreste taşınır: süzgeçler ve sayfa numarası korunur, JS gerekmez.
+  const view = params.gorunum === "liste" ? "liste" : "izgara";
+  const withView = (href: string) => (view === "liste" ? `${href}${href.includes("?") ? "&" : "?"}gorunum=liste` : href);
 
   let result: Awaited<ReturnType<typeof browseAnime>> | null = null;
   try {
@@ -172,6 +177,21 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
           ) : null
         }
       />
+
+      {!hasBrowseFilters(filters) ? (
+        <section aria-label="Koleksiyonlar" className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+            <div>
+              <p className="eyebrow">Koleksiyonlar</p>
+              <h2 className="mt-0.5 text-[1.2rem] font-semibold tracking-[-0.03em] sm:text-[1.35rem]">
+                Ne izleyeceğine karar ver
+              </h2>
+            </div>
+            <p className="text-xs text-muted-foreground">Duyguna göre seçilmiş tür kapıları</p>
+          </div>
+          <MoodCollections />
+        </section>
+      ) : null}
 
       {/* Tür şeridi: en sık kullanılan süzgeç, tek dokunuş. */}
       <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap">
@@ -314,27 +334,90 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
         />
       ) : (
         <>
-          <div className="flex items-baseline justify-between gap-3 border-b border-border pb-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
             <p className="text-sm">
               <span className="font-semibold tabular-nums">{result.items.length}</span>{" "}
               <span className="text-muted-foreground">sonuç · {BROWSE_SORT_LABELS[filters.sort]}</span>
             </p>
-            <p className="text-xs text-muted-foreground">Sayfa {filters.page}</p>
+            <div className="flex items-center gap-2">
+              <p className="text-xs text-muted-foreground">Sayfa {filters.page}</p>
+              <div className="flex items-center gap-0.5 rounded-lg bg-muted/50 p-0.5 ring-1 ring-foreground/8" role="group" aria-label="Görünüm">
+                {[
+                  { id: "izgara", label: "Izgara görünümü", icon: LayoutGrid, href: `/anime${browseQueryString(filters, filters.page)}` },
+                  { id: "liste", label: "Liste görünümü", icon: List, href: withView(`/anime${browseQueryString(filters, filters.page)}`) },
+                ].map((option) => {
+                  const Icon = option.icon;
+                  const active = view === option.id;
+                  return (
+                    <Link
+                      key={option.id}
+                      href={option.href}
+                      aria-label={option.label}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "press grid size-8 place-items-center rounded-md transition-colors",
+                        active ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      <Icon className="size-4" aria-hidden="true" />
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
           </div>
-          <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
-            {result.items.map((anime, index) => (
-              <li key={anime.id} className="reveal">
-                <AnimeCard anime={anime} priority={index < 6} fluid />
-              </li>
-            ))}
-          </ul>
+          {view === "liste" ? (
+            <ul className="divide-y divide-border/60 overflow-hidden rounded-xl bg-card ring-1 ring-foreground/8">
+              {result.items.map((anime) => (
+                <li key={anime.id} className="reveal">
+                  <Link
+                    href={`/anime/${anime.slug}`}
+                    className="press group flex items-center gap-3 p-3 hover:bg-muted/40"
+                  >
+                    <span
+                      className="relative aspect-[2/3] w-12 shrink-0 overflow-hidden rounded-md bg-muted"
+                      style={anime.coverColor ? { backgroundColor: anime.coverColor } : undefined}
+                    >
+                      {anime.coverUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- liste görünümünde 48px sabit afiş
+                        <img src={anime.coverUrl} alt="" className="size-full object-cover" loading="lazy" />
+                      ) : null}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="line-clamp-1 text-sm font-semibold">{anime.title}</span>
+                      <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+                        {[labelOf(FORMAT_LABELS, anime.format), anime.seasonYear]
+                          .filter(Boolean)
+                          .join(" · ")}
+                        {anime.episodes ? ` · ${anime.episodes} bölüm` : ""}
+                        {anime.averageScore ? (
+                          <span className="font-semibold tabular-nums text-foreground">
+                            {(anime.averageScore / 20).toFixed(1)}
+                          </span>
+                        ) : null}
+                      </span>
+                    </span>
+                    <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+              {result.items.map((anime, index) => (
+                <li key={anime.id} className="reveal">
+                  <AnimeCard anime={anime} priority={index < 6} fluid />
+                </li>
+              ))}
+            </ul>
+          )}
         </>
       )}
 
       {result && (filters.page > 1 || result.hasMore) ? (
         <nav aria-label="Sayfalar" className="flex items-center justify-between gap-2 border-t border-border pt-4">
           {filters.page > 1 ? (
-            <ButtonLink href={`/anime${browseQueryString(filters, filters.page - 1)}`} variant="secondary" size="sm">
+            <ButtonLink href={withView(`/anime${browseQueryString(filters, filters.page - 1)}`)} variant="secondary" size="sm">
               Önceki
             </ButtonLink>
           ) : (
@@ -342,7 +425,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
           )}
           <span className="text-sm tabular-nums text-muted-foreground">Sayfa {filters.page}</span>
           {result.hasMore ? (
-            <ButtonLink href={`/anime${browseQueryString(filters, filters.page + 1)}`} variant="secondary" size="sm">
+            <ButtonLink href={withView(`/anime${browseQueryString(filters, filters.page + 1)}`)} variant="secondary" size="sm">
               Sonraki
             </ButtonLink>
           ) : (

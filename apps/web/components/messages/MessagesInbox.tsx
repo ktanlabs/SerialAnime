@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
-import { ChevronRight, Inbox, Lock, MoreVertical, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ChevronRight, Inbox, Lock, MoreVertical, Plus, Search, Trash2, X } from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/kit";
 import { RowListSkeleton } from "@/components/ui/skeleton";
@@ -35,6 +35,8 @@ export function MessagesInbox({ userId }: { userId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [target, setTarget] = useState<Conversation | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<"all" | "unread" | "requests">("all");
 
   const load = useCallback(async () => {
     try {
@@ -73,9 +75,25 @@ export function MessagesInbox({ userId }: { userId: string }) {
     }
   }
 
-  const requests = (items ?? []).filter((item) => item.isRequest);
-  const chats = (items ?? []).filter((item) => !item.isRequest);
+  const needle = query.trim().toLocaleLowerCase("tr");
+  const matches = useMemo(() => {
+    const list = items ?? [];
+    return list.filter((item) => {
+      if (filter === "unread" && item.unread === 0) return false;
+      if (filter === "requests" && !item.isRequest) return false;
+      if (!needle) return true;
+      const name = (item.peer.username ?? "kullanıcı").toLocaleLowerCase("tr");
+      const last = item.lastMessage?.text?.toLocaleLowerCase("tr") ?? "";
+      return name.includes(needle) || last.includes(needle);
+    });
+  }, [items, filter, needle]);
+
+  const requests = matches.filter((item) => item.isRequest);
+  const chats = matches.filter((item) => !item.isRequest);
   const loading = items === null && !error;
+  const unreadTotal = (items ?? []).reduce((sum, item) => sum + (item.unread > 0 ? 1 : 0), 0);
+  const requestTotal = (items ?? []).filter((item) => item.isRequest).length;
+  const emptyResult = items !== null && matches.length === 0 && (items.length > 0);
 
   return (
     <div className="flex flex-col gap-5">
@@ -87,6 +105,81 @@ export function MessagesInbox({ userId }: { userId: string }) {
           kullan.
         </p>
       </div>
+
+      {/* Arama ve süzgeç: çok sohbeti olan kullanıcı için liste taranabilir kalır. */}
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center gap-2">
+          <label className="relative min-w-0 flex-1">
+            <span className="sr-only">Sohbetlerde ara</span>
+            <Search
+              className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Kişi veya mesaj ara"
+              className="h-11 w-full rounded-lg bg-muted/50 pl-10 pr-9 text-base ring-1 ring-foreground/10 outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            />
+            {query ? (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label="Aramayı temizle"
+                className="press absolute right-1 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            ) : null}
+          </label>
+          <Link
+            href="/mesajlar/yeni"
+            className="press grid size-11 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground hover:bg-primary/90"
+            aria-label="Yeni sohbet başlat"
+          >
+            <Plus className="size-5" aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div className="rail gap-1.5">
+          {[
+            { id: "all" as const, label: "Tümü", count: (items ?? []).length },
+            { id: "unread" as const, label: "Okunmamış", count: unreadTotal },
+            { id: "requests" as const, label: "İstekler", count: requestTotal },
+          ].map((option) => {
+            const active = filter === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => setFilter(option.id)}
+                aria-pressed={active}
+                className={
+                  active
+                    ? "press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-primary/10 px-3.5 text-sm font-medium text-primary ring-1 ring-primary/25"
+                    : "press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-sm font-medium text-muted-foreground ring-1 ring-foreground/8 hover:text-foreground"
+                }
+              >
+                {option.label}
+                {option.count > 0 ? <span className="tabular-nums opacity-70">{option.count}</span> : null}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {emptyResult ? (
+        <EmptyState
+          icon={Search}
+          title="Eşleşen sohbet yok"
+          description={
+            query
+              ? `“${query}” için kişi ya da mesaj bulunamadı.`
+              : "Bu süzgeçte sohbet yok. Tümü sekmesine geçebilirsin."
+          }
+        />
+      ) : null}
 
       {error ? (
         <p role="alert" className="text-sm text-destructive">
@@ -112,7 +205,7 @@ export function MessagesInbox({ userId }: { userId: string }) {
           ) : null}
         </div>
         {loading ? <RowListSkeleton count={4} /> : null}
-        {!loading && chats.length === 0 && requests.length === 0 ? (
+        {!loading && chats.length === 0 && requests.length === 0 && !emptyResult ? (
           <EmptyState
             icon={Inbox}
             title="Henüz sohbetin yok"

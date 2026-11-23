@@ -33,13 +33,32 @@ export default async function CommunityPage() {
         actions={
           <Link
             href="/topluluk/kaydedilenler"
-            className="press inline-flex h-9 items-center gap-1.5 rounded-md bg-card px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+            className="press inline-flex h-9 items-center gap-1.5 rounded-md bg-card px-3 text-sm font-medium text-muted-foreground ring-1 ring-foreground/8 transition-colors hover:text-foreground"
           >
             <Bookmark className="size-4" aria-hidden="true" />
             Kaydedilenler
           </Link>
         }
       />
+
+      {/* Mobil: gündem etiketleri akışın üstünde kayar. Masaüstünde aynı liste yan panelde. */}
+      {trends.length > 0 ? (
+        <div className="lg:hidden">
+          <p className="eyebrow mb-2">Gündem · son 3 gün</p>
+          <div className="rail gap-2" aria-label="Gündem etiketleri">
+            {trends.map((trend) => (
+              <Link
+                key={trend.tag}
+                href={`/topluluk/etiket/${encodeURIComponent(trend.tag)}`}
+                className="press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-card px-3 text-sm font-medium ring-1 ring-foreground/8 hover:bg-muted/60"
+              >
+                #{trend.tag}
+                <span className="text-xs tabular-nums text-muted-foreground">{trend.count}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-8">
         <div className="min-w-0">

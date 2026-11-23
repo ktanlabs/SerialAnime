@@ -59,14 +59,24 @@ const TONE_STYLES = {
   danger: "bg-destructive/12 text-destructive",
 } as const;
 
-const FILTERS = [
+interface NotificationFilter {
+  id: string;
+  label: string;
+  icon: LucideIcon;
+  types: readonly string[] | null;
+  /** Yalnızca okunmamışları gösteren sekme. */
+  unreadOnly?: boolean;
+}
+
+const FILTERS: readonly NotificationFilter[] = [
   { id: "all", label: "Tümü", icon: Bell, types: null },
+  { id: "okunmamis", label: "Okunmamış", icon: BellRing, types: null, unreadOnly: true },
   { id: "etkilesim", label: "Etkileşim", icon: Heart, types: ["like", "reply", "repost"] },
   { id: "bahsetme", label: "Bahsetme", icon: AtSign, types: ["mention"] },
   { id: "takip", label: "Takip", icon: Users, types: ["follow", "follow_accept", "follow_request"] },
   { id: "seri", label: "Seri", icon: Flame, types: ["streak"] },
   { id: "sistem", label: "Sistem", icon: BellRing, types: ["system"] },
-] as const;
+];
 
 const FILTER_BASE =
   "press flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-sm font-medium ring-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -132,8 +142,13 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
   await markAllNotificationsRead(user.id); // sayfayı açmak, tümünü okundu sayar
   const unread = groups.filter((group) => !group.read).length;
 
-  const active = FILTERS.find((item) => item.id === tur) ?? FILTERS[0];
-  const filtered = active.types ? groups.filter((group) => (active.types as readonly string[]).includes(group.type)) : groups;
+  const active: NotificationFilter =
+    FILTERS.find((item) => item.id === tur) ?? { id: "all", label: "Tümü", icon: Bell, types: null };
+  const filtered = active.types
+    ? groups.filter((group) => (active.types as readonly string[]).includes(group.type))
+    : active.unreadOnly
+      ? groups.filter((group) => !group.read)
+      : groups;
   const days = groupByDay(filtered);
 
   return (
@@ -169,7 +184,9 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
                 const Icon = item.icon;
                 const count = item.types
                   ? groups.filter((group) => (item.types as readonly string[]).includes(group.type)).length
-                  : groups.length;
+                  : item.unreadOnly
+                    ? groups.filter((group) => !group.read).length
+                    : groups.length;
                 const selected = active.id === item.id;
                 return (
                   <Link

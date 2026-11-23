@@ -95,6 +95,16 @@ export default async function LibraryPage({ searchParams }: PageProps) {
   }
 
   const watching = filter === "all" && !query ? items.filter((item) => item.status === "watching").length : 0;
+  const overview = counts
+    ? [
+        { id: "watching" as const, label: "İzleniyor", value: counts.watching, color: "var(--primary)" },
+        { id: "completed" as const, label: "Bitirildi", value: counts.completed, color: "var(--success)" },
+        { id: "planned" as const, label: "Planlandı", value: counts.planned, color: "var(--mikan)" },
+        { id: "on_hold" as const, label: "Beklemede", value: counts.on_hold, color: "var(--muted-foreground)" },
+        { id: "dropped" as const, label: "Bırakıldı", value: counts.dropped, color: "var(--destructive)" },
+      ]
+    : [];
+  const overviewTotal = overview.reduce((sum, entry) => sum + entry.value, 0);
 
   return (
     <Page width="wide" className="gap-5 sm:gap-6">
@@ -108,6 +118,52 @@ export default async function LibraryPage({ searchParams }: PageProps) {
           </ButtonLink>
         }
       />
+
+      {/* Kütüphane özeti: sayaçlar sekme metnine gömülü kalmaz, tek bakışta dağılımı gösterir. */}
+      {counts && overviewTotal > 0 ? (
+        <section
+          aria-label="Kütüphane özeti"
+          className="grid gap-4 rounded-xl bg-muted/30 p-4 ring-1 ring-foreground/8 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-6 sm:p-5"
+        >
+          <div className="flex items-baseline gap-2 sm:flex-col sm:items-start sm:gap-0.5">
+            <p className="text-[1.9rem] leading-none font-semibold tracking-[-0.04em] tabular-nums">
+              {overviewTotal}
+            </p>
+            <p className="text-xs text-muted-foreground">kütüphanede anime</p>
+          </div>
+
+          <div className="min-w-0">
+            <div
+              className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full"
+              role="img"
+              aria-label={overview.map((entry) => `${entry.label}: ${entry.value}`).join(", ")}
+            >
+              {overview.map((entry) =>
+                entry.value > 0 ? (
+                  <span
+                    key={entry.id}
+                    style={{ width: `${(entry.value / overviewTotal) * 100}%`, backgroundColor: entry.color }}
+                  />
+                ) : null,
+              )}
+            </div>
+            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
+              {overview.map((entry) => (
+                <li key={entry.id}>
+                  <Link
+                    href={libraryHref({ filter: entry.id, query: "", sort })}
+                    className="press inline-flex items-center gap-1.5 rounded-md text-xs text-muted-foreground hover:text-foreground"
+                  >
+                    <span className="size-2 rounded-full" style={{ backgroundColor: entry.color }} aria-hidden="true" />
+                    {entry.label}
+                    <span className="font-semibold tabular-nums text-foreground">{entry.value}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
 
       <TabsNav
         label="Liste filtresi"

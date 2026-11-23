@@ -4,6 +4,9 @@ import Link from "next/link";
 import {
   CalendarDays,
   Globe2,
+  Info,
+  LayoutGrid,
+  ListVideo,
   Lock,
   MessageSquare,
   ShieldCheck,
@@ -11,7 +14,13 @@ import {
   Users,
   UserRoundX,
 } from "lucide-react";
-import { canViewProfilePosts, followStateFor } from "@serialanime/shared";
+import {
+  LIST_VISIBILITY_LABELS,
+  buildIdSlug,
+  canViewProfilePosts,
+  followStateFor,
+  type ListVisibility,
+} from "@serialanime/shared";
 import { PostCard } from "@/components/community/PostCard";
 import { ProfileHero } from "@/components/profile/ProfileHero";
 import { ProfileShowcase } from "@/components/profile/ProfileShowcase";
@@ -28,6 +37,7 @@ import { getWatchStats } from "@/lib/profile/stats";
 import { WatchStatsCard } from "@/components/profile/WatchStatsCard";
 import { getPublicWrapped } from "@/lib/engagement/wrapped";
 import { listUserPosts } from "@/lib/community/posts";
+import { listMyLists } from "@/lib/library/lists";
 import { getSessionUser } from "@/lib/auth/viewer";
 import { getRoleLabel } from "@/lib/auth/rbac";
 import { getEnforcementState, listSanctionsForUser } from "@/lib/moderation/sanctions";
@@ -37,7 +47,11 @@ export const dynamic = "force-dynamic";
 
 interface PageProps {
   params: Promise<{ username: string }>;
+  searchParams: Promise<{ sekme?: string }>;
 }
+
+const PROFILE_TABS = ["gonderiler", "listeler", "hakkinda"] as const;
+type ProfileTab = (typeof PROFILE_TABS)[number];
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { username } = await params;
@@ -46,8 +60,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return { title: `@${profile.username}`, robots: { index: false, follow: false } };
 }
 
-export default async function ProfilePage({ params }: PageProps) {
+export default async function ProfilePage({ params, searchParams }: PageProps) {
   const { username } = await params;
+  const { sekme } = await searchParams;
+  const tab: ProfileTab = PROFILE_TABS.find((candidate) => candidate === sekme) ?? "gonderiler";
   const profile = await findProfileByUsername(username);
   if (!profile) notFound();
 
@@ -83,11 +99,15 @@ export default async function ProfilePage({ params }: PageProps) {
 
   const posts =
     canSeePosts && !banned ? await listUserPosts(profile.id, sessionUser?.id ?? null) : [];
-  const [equipped, roleLabel, showcase] = await Promise.all([
+  const [equipped, roleLabel, showcase, profileLists] = await Promise.all([
     getEquippedItems(profile.id),
     getRoleLabel(profile.id).catch(() => null),
     getProfileShowcase(profile.id, sessionUser?.viewer ?? null).catch(() => EMPTY_SHOWCASE),
+    listMyLists(profile.id).catch(() => []),
   ]);
+  const isSelfProfile = sessionUser?.id === profile.id;
+  // Gizli listeler sahibinden başkasına gösterilmez.
+  const visibleLists = profileLists.filter((list) => isSelfProfile || list.visibility === "public");
   const profileStyle = styleFromEquipped(equipped);
   // Gizli/gönderi görülemeyen hesapta izleme sayıları da gösterilmez; istatistik, gizlilik
   // ayarını aşmanın yolu olamaz.
@@ -200,13 +220,99 @@ export default async function ProfilePage({ params }: PageProps) {
         </Link>
       ) : null}
 
+      {/* Profil sekmeleri: gönderiler, listeler ve künye aynı sayfada, adresle ayrılır. */}
+      <nav
+        aria-label="Profil bölümleri"
+        className="flex gap-1 overflow-hidden rounded-xl bg-muted/40 p-1 ring-1 ring-foreground/8"
+      >
+        {[
+          { id: "gonderiler" as const, label: "Gönderiler", count: posts.length, icon: LayoutGrid },
+          { id: "listeler" as const, label: "Listeler", count: visibleLists.length, icon: ListVideo },
+          { id: "hakkinda" as const, label: "Hakkında", count: null, icon: Info },
+        ].map((item) => {
+          const Icon = item.icon;
+          const active = tab === item.id;
+          return (
+            <Link
+              key={item.id}
+              href={`/u/${profile.username}${item.id === "gonderiler" ? "" : `?sekme=${item.id}`}`}
+              aria-current={active ? "page" : undefined}
+              className={`press flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg text-sm font-medium transition-colors ${
+                active
+                  ? "bg-background text-foreground shadow-sm ring-1 ring-foreground/8"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Icon className="size-4" aria-hidden="true" />
+              <span className="truncate">{item.label}</span>
+              {item.count !== null && item.count > 0 ? (
+                <span className="tabular-nums opacity-60">{item.count}</span>
+              ) : null}
+            </Link>
+          );
+        })}
+      </nav>
+
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-8">
         <div className="flex min-w-0 flex-col gap-4">
-          <ProfileShowcase showcase={showcase} isSelf={isSelf} />
+          {tab === "hakkinda" ? (
+            <div className="flex flex-col gap-4">
+              <ProfileShowcase showcase={showcase} isSelf={isSelf} />
+              {watchStats ? <WatchStatsCard stats={watchStats} isSelf={isSelf} /> : null}
+            </div>
+          ) : null}
 
-          {watchStats ? <WatchStatsCard stats={watchStats} isSelf={isSelf} /> : null}
+          {tab === "listeler" ? (
+            visibleLists.length === 0 ? (
+              <EmptyState
+                icon={ListVideo}
+                title="Herkese açık liste yok"
+                description={
+                  isSelfProfile
+                    ? "Liste oluşturup herkese açık yaparsan burada görünür."
+                    : "Bu hesap henüz bir listesini paylaşmadı."
+                }
+                action={
+                  isSelfProfile ? (
+                    <ButtonLink href="/listelerim/listeler" size="sm">
+                      Liste oluştur
+                    </ButtonLink>
+                  ) : undefined
+                }
+              />
+            ) : (
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {visibleLists.map((list) => (
+                  <li key={list.id}>
+                    <Link
+                      href={`/liste/${buildIdSlug(list.name, list.id)}`}
+                      className="press group flex h-full flex-col gap-3 rounded-xl bg-card p-4 ring-1 ring-foreground/8 transition-colors hover:bg-muted/30"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+                          <ListVideo className="size-4" aria-hidden="true" />
+                        </span>
+                        <span className="rounded-md bg-muted px-1.5 py-0.5 text-[0.65rem] font-medium text-muted-foreground">
+                          {LIST_VISIBILITY_LABELS[list.visibility as ListVisibility]}
+                        </span>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold">{list.name}</p>
+                        <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                          {list.description?.trim() || `${list.itemCount} anime · açıklama yok`}
+                        </p>
+                      </div>
+                      <span className="mt-auto text-xs font-medium text-muted-foreground">
+                        {list.itemCount} anime
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )
+          ) : null}
 
-          {banned ? (
+          {tab === "gonderiler" ? (banned ? (
             <EmptyState
               icon={UserRoundX}
               title="Gönderiler gizli"
@@ -244,9 +350,10 @@ export default async function ProfilePage({ params }: PageProps) {
                 ))}
               </ul>
             </Section>
-          )}
+          )) : null}
         </div>
 
+        {tab === "hakkinda" ? (
         <aside
           className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]"
           aria-label="Profil bilgileri"
@@ -309,6 +416,7 @@ export default async function ProfilePage({ params }: PageProps) {
             </ButtonLink>
           ) : null}
         </aside>
+        ) : null}
       </div>
     </Page>
   );

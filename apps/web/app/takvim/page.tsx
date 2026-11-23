@@ -38,18 +38,21 @@ export default async function CalendarPage({ searchParams }: PageProps) {
     failed = true;
   }
 
+  // Kütüphane kesişimi süzgeçten bağımsız hesaplanır: "bugün kütüphanemden kaç bölüm var?"
+  const libraryIds = user ? new Set(await listLibraryAnimeIds(user.id).catch(() => [])) : new Set<number>();
   if (onlyMine && user) {
-    const mine = new Set(await listLibraryAnimeIds(user.id).catch(() => []));
-    entries = entries.filter((entry) => mine.has(entry.animeId));
+    entries = entries.filter((entry) => libraryIds.has(entry.animeId));
   }
 
   const upcoming = entries
     .filter((entry) => new Date(entry.airingAt).getTime() > now.getTime())
     .sort((a, b) => new Date(a.airingAt).getTime() - new Date(b.airingAt).getTime());
   const next = upcoming[0];
-  const todayCount = entries.filter(
+  const todayEntries = entries.filter(
     (entry) => new Date(entry.airingAt).toDateString() === now.toDateString(),
-  ).length;
+  );
+  const todayCount = todayEntries.length;
+  const todayMine = user ? todayEntries.filter((entry) => libraryIds.has(entry.animeId)).length : 0;
 
   return (
     <Page width="wide" className="gap-6 sm:gap-7">
@@ -88,7 +91,7 @@ export default async function CalendarPage({ searchParams }: PageProps) {
       ) : null}
 
       {!failed ? (
-        <dl className="hairline-grid grid-cols-1 sm:grid-cols-3">
+        <dl className="hairline-grid grid-cols-2 lg:grid-cols-4">
           <div className="flex flex-col gap-1 p-4">
             <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <CalendarClock className="size-3.5" aria-hidden="true" />
@@ -105,6 +108,16 @@ export default async function CalendarPage({ searchParams }: PageProps) {
             <dd className="text-2xl font-semibold tabular-nums">{todayCount}</dd>
             <dd className="text-xs text-muted-foreground">bölüm yayınlanıyor</dd>
           </div>
+          {user ? (
+            <div className="flex flex-col gap-1 p-4">
+              <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Clock3 className="size-3.5" aria-hidden="true" />
+                Kütüphanemden
+              </dt>
+              <dd className="text-2xl font-semibold tabular-nums">{todayMine}</dd>
+              <dd className="text-xs text-muted-foreground">bugünkü bölüm senin listende</dd>
+            </div>
+          ) : null}
           <div className="flex flex-col gap-1 p-4">
             <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Clock3 className="size-3.5" aria-hidden="true" />

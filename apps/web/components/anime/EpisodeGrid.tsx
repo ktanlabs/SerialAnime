@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useMemo, useState } from "react";
-import { Check, ChevronRight, ListVideo, Play } from "lucide-react";
+import { ArrowDownWideNarrow, Check, ChevronRight, ListVideo, Play, Search, X } from "lucide-react";
 import { EPISODES_PER_SEASON, EPISODES_PER_PAGE, groupEpisodesBySeason } from "@/lib/anime/episodes";
 import { cn } from "@/lib/core/cn";
 
@@ -77,6 +77,31 @@ export function EpisodeGrid({
   const watchedInSeason = currentSeason
     ? currentSeason.episodes.filter((episode) => progress[episode]?.completed ?? watched.has(episode)).length
     : 0;
+
+  //
+  // Bölüm tarayıcısı: uzun sezonlarda "hangi bölümde kalmıştım?" sorusunu aramak
+  // yerine yazarak yanıtlamak için. Sıralama ve "izlenmeyenler" süzgeci aynı
+  // çubukta durur; hepsi istemci tarafında, sayfa yenilenmeden çalışır.
+  //
+  const [query, setQuery] = useState("");
+  const [unwatchedOnly, setUnwatchedOnly] = useState(false);
+  const [newestFirst, setNewestFirst] = useState(false);
+  const isFiltering = query.trim().length > 0 || unwatchedOnly || newestFirst;
+
+  const filteredEpisodes = useMemo(() => {
+    const episodes = currentSeason?.episodes ?? [];
+    const needle = query.trim().toLocaleLowerCase("tr");
+    const rows = episodes.filter((episode) => {
+      const done = progress[episode]?.completed ?? watched.has(episode);
+      if (unwatchedOnly && done) return false;
+      if (!needle) return true;
+      const title = episodeMedia[episode]?.title?.toLocaleLowerCase("tr") ?? "";
+      return String(episode).includes(needle) || title.includes(needle);
+    });
+    if (newestFirst) rows.reverse();
+    return rows;
+  }, [currentSeason, query, unwatchedOnly, newestFirst, progress, watched, episodeMedia]);
+  const listedEpisodes = isFiltering ? filteredEpisodes : (page?.episodes ?? []);
 
   return (
     <section aria-label={header ? "Bölümler" : undefined} className="overflow-hidden rounded-xl bg-card">
@@ -163,8 +188,84 @@ export function EpisodeGrid({
             ) : null}
           </div>
 
-          <ol className="mt-3 flex flex-col gap-1.5">
-            {(page?.episodes ?? []).map((episode) => {
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <label className="relative min-w-0 flex-1 sm:max-w-xs">
+              <span className="sr-only">Bölüm ara</span>
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Bölüm no veya adı"
+                className="h-10 w-full rounded-lg bg-muted/50 pl-9 pr-9 text-base ring-1 ring-foreground/10 outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label="Bölüm aramasını temizle"
+                  className="press absolute right-1 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                >
+                  <X className="size-3.5" aria-hidden="true" />
+                </button>
+              ) : null}
+            </label>
+
+            <button
+              type="button"
+              onClick={() => setUnwatchedOnly((current) => !current)}
+              aria-pressed={unwatchedOnly}
+              className={cn(
+                "press inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium ring-1 transition-colors",
+                unwatchedOnly
+                  ? "bg-primary/10 text-primary ring-primary/25"
+                  : "bg-card text-muted-foreground ring-foreground/10 hover:text-foreground",
+              )}
+            >
+              İzlenmeyenler
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setNewestFirst((current) => !current)}
+              aria-pressed={newestFirst}
+              className={cn(
+                "press inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium ring-1 transition-colors",
+                newestFirst
+                  ? "bg-primary/10 text-primary ring-primary/25"
+                  : "bg-card text-muted-foreground ring-foreground/10 hover:text-foreground",
+              )}
+            >
+              <ArrowDownWideNarrow className="size-4" aria-hidden="true" />
+              {newestFirst ? "Yeni → eski" : "Eski → yeni"}
+            </button>
+
+            {isFiltering ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  setUnwatchedOnly(false);
+                  setNewestFirst(false);
+                }}
+                className="press inline-flex h-10 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-muted-foreground hover:text-foreground"
+              >
+                Sıfırla
+              </button>
+            ) : null}
+          </div>
+
+          {listedEpisodes.length === 0 ? (
+            <p className="mt-3 rounded-lg bg-muted/40 px-3 py-6 text-center text-sm text-muted-foreground">
+              Bu süzgeçle eşleşen bölüm yok. Arama terimini kısalt ya da sıfırla.
+            </p>
+          ) : null}
+
+          <ol className="mt-2 flex flex-col gap-1.5">
+            {listedEpisodes.map((episode) => {
               const isCurrent = episode === resumeEpisode;
               const state = progress[episode];
               const completed = state?.completed ?? watched.has(episode);

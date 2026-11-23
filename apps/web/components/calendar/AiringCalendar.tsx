@@ -27,6 +27,7 @@ function dayLabel(dayKey: string, todayKey: string, tomorrowKey: string): { top:
 export function AiringCalendar({ entries, nowIso }: AiringCalendarProps) {
   const isClient = useIsClient();
   const [selected, setSelected] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
 
   const model = useMemo(() => {
     if (!isClient) return null;
@@ -47,6 +48,55 @@ export function AiringCalendar({ entries, nowIso }: AiringCalendarProps) {
 
   return (
     <div className="flex flex-col gap-5">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-xs text-muted-foreground">Saatler bulunduğun dilime göre.</p>
+        <div className="flex items-center gap-0.5 rounded-lg bg-muted/50 p-0.5 ring-1 ring-foreground/8" role="group" aria-label="Takvim görünümü">
+          {[
+            { id: false, label: "Gün gün" },
+            { id: true, label: "Tüm hafta" },
+          ].map((option) => (
+            <button
+              key={String(option.id)}
+              type="button"
+              aria-pressed={showAll === option.id}
+              onClick={() => setShowAll(option.id)}
+              className={cn(
+                "press rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
+                showAll === option.id
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {showAll ? (
+        <div className="flex flex-col gap-4">
+          {model.dayKeys.map((key) => {
+            const label = dayLabel(key, todayKey, tomorrowKey);
+            const dayEntries = model.groups.get(key) ?? [];
+            return (
+              <section key={key} aria-label={`${label.top} ${label.bottom}`} className="flex flex-col gap-2">
+                <header className="flex items-baseline justify-between gap-2 border-b border-border/60 pb-1.5">
+                  <h3 className="text-sm font-semibold">
+                    {label.top}
+                    <span className="ml-2 text-xs font-normal text-muted-foreground">{label.bottom}</span>
+                  </h3>
+                  <span className="text-xs tabular-nums text-muted-foreground">{dayEntries.length} yayın</span>
+                </header>
+                <AiringList
+                  entries={dayEntries}
+                  emptyText="Bu gün için kayıtlı yayın yok."
+                />
+              </section>
+            );
+          })}
+        </div>
+      ) : (
+        <>
       <div
         role="tablist"
         aria-label="Gün seç"
@@ -92,6 +142,8 @@ export function AiringCalendar({ entries, nowIso }: AiringCalendarProps) {
       <div role="tabpanel" aria-live="polite" key={activeKey} className="rise-in">
         <AiringList entries={activeEntries} emptyText="Bu gün için kayıtlı yayın yok." />
       </div>
+        </>
+      )}
     </div>
   );
 }

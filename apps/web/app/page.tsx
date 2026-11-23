@@ -16,8 +16,9 @@ import { LatestEpisodesRail } from "@/components/anime/LatestEpisodesRail";
 import { CommunityHighlights } from "@/components/community/CommunityHighlights";
 import { DailyQuestCard } from "@/components/home/DailyQuestCard";
 import { HomeHero } from "@/components/home/HomeHero";
+import { MoodCollections } from "@/components/home/MoodCollections";
 import { StreakCard } from "@/components/home/StreakCard";
-import { TrendingBoard } from "@/components/home/TrendingBoard";
+import { TopTenRail } from "@/components/home/TopTenRail";
 import { RailSkeleton, Skeleton } from "@/components/ui/skeleton";
 import { SectionBlock } from "@/components/ui/kit";
 import { buttonVariants } from "@/components/ui/button";
@@ -37,6 +38,7 @@ import { withTimeout } from "@/lib/core/with-timeout";
 import { LIST_TIMEOUT_MS, safeList } from "@/lib/core/safe-data";
 import { listTimeline } from "@/lib/community/posts";
 import { listContinueWatching } from "@/lib/library/continue-watching";
+import { listLibrary } from "@/lib/library/library";
 
 // İçerik izleyiciye göre değişir (18+ filtresi): sayfa her istekte sunucuda üretilir.
 export const dynamic = "force-dynamic";
@@ -106,6 +108,16 @@ export default async function HomePage() {
       )}
 
       <SectionBlock
+        title="Bugünün ilk 10'u"
+        hint="Bu hafta topluluğun en çok izledikleri"
+        action={<RailLink href="/anime?sirala=score" label="Tümü" />}
+      >
+        <Suspense fallback={<RailSkeleton count={5} />}>
+          <TopTenSection viewer={viewer} />
+        </Suspense>
+      </SectionBlock>
+
+      <SectionBlock
         title="Senin için"
         hint={sessionUser ? "İzlediklerine göre seçildi" : "Topluluğun favorileri"}
         action={<RailLink href="/anime?sirala=score" label="Tümünü gör" />}
@@ -114,6 +126,12 @@ export default async function HomePage() {
           <ForYouSection viewer={viewer} userId={sessionUser?.id ?? null} />
         </Suspense>
       </SectionBlock>
+
+      {sessionUser ? (
+        <Suspense fallback={null}>
+          <SavedForLaterSection viewer={viewer} userId={sessionUser.id} />
+        </Suspense>
+      ) : null}
 
       <SectionBlock
         title="Bu sezon"
@@ -124,16 +142,6 @@ export default async function HomePage() {
       >
         <Suspense fallback={<RailSkeleton />}>
           <SeasonSection viewer={viewer} season={season} />
-        </Suspense>
-      </SectionBlock>
-
-      <SectionBlock
-        title="Trend"
-        hint="Bu hafta en çok izlenenler"
-        action={<RailLink href="/anime?sirala=score" label="Tümü" />}
-      >
-        <Suspense fallback={<RailSkeleton count={6} />}>
-          <TrendingSection viewer={viewer} />
         </Suspense>
       </SectionBlock>
 
@@ -181,6 +189,10 @@ export default async function HomePage() {
         <Suspense fallback={<RailSkeleton count={3} />}>
           <CommunitySection viewerId={sessionUser?.id ?? null} />
         </Suspense>
+      </SectionBlock>
+
+      <SectionBlock title="Ruh haline göre" hint="Ne izleyeceğine duygun karar versin">
+        <MoodCollections />
       </SectionBlock>
 
       <SectionBlock title="Türe göre gez" hint="Tek dokunuşla süz">
@@ -303,9 +315,35 @@ async function ContinueWatchingSection({
   return <ContinueWatchingRail items={items} />;
 }
 
-async function TrendingSection({ viewer }: { viewer: ContentViewer | null }) {
-  const items = await safeList(listTrending(viewer, 14));
-  return <TrendingBoard items={items} header={false} />;
+async function TopTenSection({ viewer }: { viewer: ContentViewer | null }) {
+  const items = await safeList(listTrending(viewer, 10));
+  return <TopTenRail items={items} />;
+}
+
+/** "Sonra izleyeceğim" rafı: yalnızca doluysa çizilir, boşken sayfayı şişirmez. */
+async function SavedForLaterSection({
+  viewer,
+  userId,
+}: {
+  viewer: ContentViewer | null;
+  userId: string;
+}) {
+  const items = await safeList(listLibrary(userId, viewer, "planned", 12));
+  if (items.length === 0) return null;
+  return (
+    <SectionBlock
+      title="Sonra izleyeceklerim"
+      hint="Listenden, hazır bekliyor"
+      action={<RailLink href="/listelerim?durum=planned" label="Tümü" />}
+    >
+      <AnimeRail
+        title="Sonra izleyeceklerim"
+        header={false}
+        items={items}
+        emptyText="Listene bir şeyler ekle; bu raf kendiliğinden dolar."
+      />
+    </SectionBlock>
+  );
 }
 
 async function SeasonSection({
