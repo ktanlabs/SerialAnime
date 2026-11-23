@@ -199,10 +199,10 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
           href={`/anime${browseQueryString({ ...filters, genre: null }, 1)}`}
           aria-current={!filters.genre ? "page" : undefined}
           className={cn(
-            "press flex h-11 shrink-0 items-center rounded-lg px-3.5 text-sm font-medium",
+            "press flex h-10 shrink-0 items-center rounded-full px-3.5 text-sm font-medium",
             !filters.genre
-              ? "bg-accent-soft text-primary ring-1 ring-inset ring-primary/30"
-              : "border border-border text-muted-foreground hover:border-input hover:text-foreground",
+              ? "bg-primary text-primary-foreground"
+              : "bg-card text-muted-foreground ring-1 ring-foreground/10 hover:text-foreground",
           )}
         >
           Tümü
@@ -215,10 +215,10 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
               href={`/anime${browseQueryString({ ...filters, genre: active ? null : value }, 1)}`}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "press flex h-11 shrink-0 items-center rounded-lg px-3.5 text-sm font-medium",
+                "press flex h-10 shrink-0 items-center rounded-full px-3.5 text-sm font-medium",
                 active
-                  ? "bg-accent-soft text-primary ring-1 ring-inset ring-primary/30"
-                  : "border border-border text-muted-foreground hover:border-input hover:text-foreground",
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-card text-muted-foreground ring-1 ring-foreground/10 hover:text-foreground",
               )}
             >
               {label}
@@ -273,7 +273,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
           ))}
         </div>
 
-        <details className="group rounded-xl border border-border bg-card">
+        <details className="group rounded-2xl bg-card ring-1 ring-foreground/8">
           <summary className="press flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
             <span className="inline-flex items-center gap-2">
               <SlidersHorizontal className="size-4 text-primary" aria-hidden="true" />
@@ -367,7 +367,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
             </div>
           </div>
           {view === "liste" ? (
-            <ul className="divide-y divide-border/60 overflow-hidden rounded-xl bg-card ring-1 ring-foreground/8">
+            <ul className="divide-y divide-border/60 overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/8">
               {result.items.map((anime) => (
                 <li key={anime.id} className="reveal">
                   <Link

@@ -316,7 +316,7 @@ export default async function AnimePage({ params }: PageProps) {
                 </p>
               ) : null}
 
-              <h1 className="mt-2 max-w-[38rem] text-[1.9rem] leading-[1.04] font-semibold tracking-[-0.04em] text-balance text-white sm:text-[2.6rem] lg:text-[3rem]">
+              <h1 className="display-title mt-2 max-w-[38rem] text-[2.3rem] text-white sm:text-[3.1rem] lg:text-[3.6rem]">
                 {anime.displayTitle}
               </h1>
               {anime.titleRomaji || anime.titleNative ? (
@@ -358,7 +358,7 @@ export default async function AnimePage({ params }: PageProps) {
               <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
                 <Link
                   href={`/anime/${anime.slug}/bolum/${watchTarget.episodeNumber}`}
-                  className="inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-md bg-white px-6 text-[0.95rem] font-semibold text-black transition-colors hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:w-auto"
+                  className="inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-white px-7 text-[0.95rem] font-bold text-black transition-colors hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:w-auto"
                 >
                   <Play className="size-4 fill-current" aria-hidden="true" />
                   {isResume ? `${resumeAt.episodeNumber}. bölümden devam et` : `${watchTarget.episodeNumber}. bölümü izle`}
@@ -366,14 +366,14 @@ export default async function AnimePage({ params }: PageProps) {
                 {trailerId ? (
                   <a
                     href="#fragman"
-                    className="inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-md border border-white/25 bg-white/10 px-4 text-[0.9rem] font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:w-auto"
+                    className="inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 text-[0.9rem] font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:w-auto"
                   >
                     Fragman
                     <ChevronRight className="size-4" aria-hidden="true" />
                   </a>
                 ) : null}
                 {/* Kullanıcı listeleri: simge ve metin renkleri koyu vitrin için zorlanır. */}
-                <div className="flex h-12 items-center justify-center rounded-md border border-white/25 bg-white/10 px-1 backdrop-blur-sm [&_button]:text-white [&_button:hover]:bg-white/15">
+                <div className="flex h-12 items-center justify-center rounded-full border border-white/25 bg-white/10 px-1 backdrop-blur-sm [&_button]:text-white [&_button:hover]:bg-white/15">
                   <AddToListButton animeId={anime.id} signedIn={sessionUser !== null} />
                 </div>
                 <ShareButton
@@ -382,6 +382,25 @@ export default async function AnimePage({ params }: PageProps) {
                   className="w-full sm:w-auto"
                 />
               </div>
+
+              {(anime.genres.length > 0 || community.saveCount > 0) ? (
+                <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                  {community.saveCount > 0 ? (
+                    <span className="inline-flex items-center rounded-full bg-white/12 px-2.5 py-1 text-[0.72rem] font-semibold text-white/85 ring-1 ring-white/15">
+                      {community.saveCount} kişi listesinde
+                    </span>
+                  ) : null}
+                  {anime.genres.slice(0, 4).map((genre) => (
+                    <Link
+                      key={genre}
+                      href={`/anime?tur=${encodeURIComponent(genre)}`}
+                      className="press inline-flex items-center rounded-full bg-white/10 px-2.5 py-1 text-[0.72rem] font-medium text-white/80 ring-1 ring-white/12 transition-colors hover:bg-white/20 hover:text-white"
+                    >
+                      {labelOf(GENRE_LABELS, genre)}
+                    </Link>
+                  ))}
+                </div>
+              ) : null}
 
               {progressPercent !== null ? (
                 <div className="mt-3 flex max-w-sm items-center gap-2 text-xs text-white/70">

@@ -2,7 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, LogIn, MessageCircle, MessagesSquare, Settings, User, UserPlus, type LucideIcon } from "lucide-react";
+import {
+  Home,
+  LogIn,
+  MessageCircle,
+  MessagesSquare,
+  Search,
+  Settings,
+  User,
+  UserPlus,
+  type LucideIcon,
+} from "lucide-react";
 import { TAB_ITEMS, type TabIcon } from "@/lib/core/routes";
 import { cn } from "@/lib/core/cn";
 
@@ -17,6 +27,7 @@ const ICONS: Record<TabIcon, LucideIcon> = {
 /** Girişsiz ziyaretçi için alt çubuk: profil/ayarlar yerine giriş ve kayıt. */
 const GUEST_ITEMS = [
   { href: "/", label: "Ana Sayfa", icon: Home },
+  { href: "/anime", label: "Keşfet", icon: Search },
   { href: "/topluluk", label: "Topluluk", icon: MessagesSquare },
   { href: "/giris", label: "Giriş", icon: LogIn },
   { href: "/kayit", label: "Kayıt", icon: UserPlus },
@@ -28,11 +39,11 @@ function isActive(pathname: string, href: string): boolean {
 }
 
 /**
- * Alt çubuk (yalnızca mobil).
+ * Alt çubuk (yalnızca mobil) — yayın platformu dili.
  *
- * Ekranın altına oturan düz çubuk: içeriği kapatmaz, başparmak menzilinde kalır.
- * Etkin sekme hem renkle hem simgenin arkasındaki yumuşak kapsülle işaretlenir;
- * etiket her zaman görünür.
+ * Ekranın altına oturan cam çubuk; etkin sekme dolu simge, kısa vurgu çizgisi ve
+ * vurgu rengiyle işaretlenir. Etiket her zaman görünür, dokunma hedefi çubuğun
+ * tamamıdır (≥ 44 px). İçerik çubuğun altına girmez: gövde alt boşluğu kabukta.
  */
 export function BottomNav({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname();
@@ -42,11 +53,9 @@ export function BottomNav({ signedIn }: { signedIn: boolean }) {
     <nav
       aria-label="Ana gezinme"
       data-tour="bottom-nav"
-      /* Alt çubuk cam değil, neredeyse opak yüzey: raf başlıkları gibi içerik yazıları
-         çubuğun altından geçerken etiketlerle karışıp okunmaz hale gelmesin. */
-      className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 shadow-[0_-1px_0_oklch(0_0_0/0.04)] backdrop-blur-md lg:hidden"
+      className="glass-bar safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-white/5 lg:hidden"
     >
-      <ul className="mx-auto flex max-w-lg items-stretch">
+      <ul className="mx-auto flex max-w-lg items-stretch px-1.5">
         {items.map((item) => {
           const Icon = item.icon;
           const active = isActive(pathname, item.href);
@@ -56,18 +65,22 @@ export function BottomNav({ signedIn }: { signedIn: boolean }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "press relative flex h-[var(--tabbar-h)] flex-col items-center justify-center gap-1 text-[0.66rem] font-medium",
+                  "press relative flex h-[var(--tabbar-h)] flex-col items-center justify-center gap-[3px] text-[0.63rem] font-medium",
                   active ? "text-primary" : "text-muted-foreground",
                 )}
               >
                 <span
+                  aria-hidden="true"
                   className={cn(
-                    "grid h-7 w-12 place-items-center rounded-full transition-colors",
-                    active && "bg-primary/10",
+                    "absolute top-0 h-[2px] w-6 rounded-full transition-opacity",
+                    active ? "bg-primary opacity-100" : "opacity-0",
                   )}
-                >
-                  <Icon className="size-[1.2rem]" strokeWidth={active ? 2.2 : 1.8} aria-hidden="true" />
-                </span>
+                />
+                <Icon
+                  className={cn("size-[1.35rem] transition-transform", active && "-translate-y-px")}
+                  strokeWidth={active ? 2.4 : 1.7}
+                  aria-hidden="true"
+                />
                 <span className="max-w-full truncate px-1">{item.label}</span>
               </Link>
             </li>

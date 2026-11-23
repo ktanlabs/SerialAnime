@@ -115,15 +115,20 @@
    * alıp afişe vermek. Bu yüzden zemin neredeyse siyah, kartlar ondan bir ton açık;
    * hiyerarşiyi ince çizgi değil yüzey farkı kurar.
    */
-  --background: oklch(0.155 0.006 265);
-  --foreground: oklch(0.975 0.003 265);
-  --card: oklch(0.196 0.007 265);
+  /*
+   * Sinema salonu v4: zemin neredeyse siyah (Netflix/Prime kuralı), kartlar ondan
+   * iki ton açık. Göz sayfadan değil afişten başlar; hiyerarşiyi çizgi değil
+   * yüzey farkı ve poster ışığı kurar.
+   */
+  --background: oklch(0.128 0.004 265);
+  --foreground: oklch(0.985 0.002 265);
+  --card: oklch(0.177 0.006 265);
   --card-foreground: var(--foreground);
-  --popover: oklch(0.214 0.007 265);
+  --popover: oklch(0.205 0.007 265);
   --popover-foreground: var(--foreground);
-  --muted: oklch(0.242 0.008 265);
-  --muted-foreground: oklch(0.748 0.01 265);
-  --secondary: oklch(0.242 0.008 265);
+  --muted: oklch(0.225 0.007 265);
+  --muted-foreground: oklch(0.775 0.009 265);
+  --secondary: oklch(0.225 0.007 265);
   --secondary-foreground: var(--foreground);
 
   --primary: oklch(0.72 0.145 var(--accent-h));
@@ -134,10 +139,12 @@
   --destructive: oklch(0.66 0.19 25);
   --destructive-foreground: oklch(0.14 0.01 265);
 
-  --border: oklch(0.276 0.008 265);
-  --input: oklch(0.32 0.008 265);
-  --ring: oklch(0.72 0.13 var(--accent-h));
-  --line-strong: oklch(0.37 0.01 265);
+  --border: oklch(0.258 0.008 265);
+  --input: oklch(0.315 0.008 265);
+  --ring: oklch(0.76 0.13 var(--accent-h));
+  --line-strong: oklch(0.365 0.01 265);
+  /* Vitrin zemini: hero'nun altına düşen en koyu katman. */
+  --screen-deep: oklch(0.088 0.003 265);
 
   --sakura: oklch(0.72 0.17 5);
   --sakura-foreground: oklch(0.24 0.05 5);
@@ -155,8 +162,8 @@
   --glass-line: oklch(0.28 0.008 265 / 0.55);
 
   --bg: var(--background);
-  --bg-deep: oklch(0.124 0.005 265);
-  --surface-3: oklch(0.276 0.008 265);
+  --bg-deep: var(--screen-deep);
+  --surface-3: oklch(0.262 0.008 265);
 }
 
 [data-theme="amoled"] {
@@ -454,6 +461,48 @@
 @utility accent-gradient {
   background-color: var(--primary);
   background-image: none;
+}
+
+/* ---------------------------------------------------------------------------
+   Sinematik yüzeyler (v4)
+   -------------------------------------------------------------------------- */
+
+/*
+ * Vitrin perdesi — yalnızca siyahtan kurulur, temadan bağımsızdır: metin her zaman
+ * görselin üstünde durur. Alttaki geçiş sayfa zeminine dikişsiz bağlanır.
+ */
+@utility cinema-veil {
+  background-image:
+    linear-gradient(to top, var(--background) 0%, oklch(0.128 0.004 265 / 0.86) 26%, transparent 72%),
+    linear-gradient(to right, oklch(0 0 0 / 0.86) 0%, oklch(0 0 0 / 0.45) 46%, oklch(0 0 0 / 0.08) 78%),
+    linear-gradient(to bottom, oklch(0 0 0 / 0.6) 0%, transparent 30%);
+}
+
+/* Afiş/afiş-dışı kartlar için havaya kalkma: yalnızca işaretçi olan cihazlarda. */
+@utility screen-card {
+  background-color: var(--card);
+  box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.045);
+}
+
+/* Sabit kabuk çubukları: cam değil, yüzeyin kendisi + ince ışık çizgisi. */
+@utility glass-bar {
+  background-color: oklch(0.128 0.004 265 / 0.82);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: inset 0 -1px 0 oklch(1 0 0 / 0.06);
+}
+
+/* Uzun başlıklar: yayın platformu afiş tipografisi. */
+@utility display-title {
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+/* Rafın iki ucundaki yumuşak kesme: kartlar ekranın kenarından "çıkar". */
+@utility rail-fade {
+  mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
 }
 
 /* ---------------------------------------------------------------------------

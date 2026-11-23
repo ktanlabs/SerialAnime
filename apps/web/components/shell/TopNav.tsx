@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { Bell, Menu, Search } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Bell, Menu, MessageCircle, Search } from "lucide-react";
 import { BrandLockup } from "@/components/brand/BrandMark";
 import { cn } from "@/lib/core/cn";
 
@@ -38,29 +40,50 @@ function withCount(label: string, count: number): string {
 }
 
 /**
- * Üst çubuk.
+ * Üst çubuk — yayın platformu kabuğu.
  *
- * Mobil: marka, arama, bildirim, menü — dört hedef, tekrar yok, hepsi 40 px.
- * Masaüstü: gezinme yan menüde olduğu için çubuk yalnızca arama ve bildirimi taşır.
- * Aşağı kaydırınca gizlenir, yukarı kaydırınca geri gelir.
+ * Sayfanın tepesinde şeffaftır: vitrin görselinin üstünde yalnızca ince bir
+ * karartma durur, böylece afiş ekranın tamamını kaplar. Aşağı kaydırınca cam
+ * yüzeye döner ve okunurluğu korur. Aşağı kaydırırken tamamen gizlenir, yukarı
+ * kaydırınca geri gelir.
+ *
+ * Mobil: marka, arama, mesajlar, bildirim, menü. Masaüstü: arama kapsülü ve
+ * bildirimler — gezinme yan menüde.
  */
 export function TopNav({
   hidden,
   unreadNotifications,
+  unreadMessages,
   user,
   onOpenSearch,
   onOpenNotifications,
   onOpenMenu,
 }: TopNavProps) {
+  const pathname = usePathname();
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Yalnızca vitrinli sayfaların tepesinde tamamen şeffaf başlar.
+  const overHero = pathname === "/" && !scrolled;
+
   return (
     <header
       className={cn(
-        "safe-top glass fixed inset-x-0 top-0 z-40 border-b lg:left-60",
-        "transition-transform duration-200 ease-out will-change-transform",
+        "safe-top fixed inset-x-0 top-0 z-40 lg:left-60",
+        "transition-[transform,background-color,backdrop-filter] duration-300 ease-out will-change-transform",
         hidden && "-translate-y-[130%]",
+        overHero
+          ? "bg-gradient-to-b from-black/70 via-black/25 to-transparent"
+          : "glass-bar border-b border-white/5",
       )}
     >
-      <div className="flex h-[var(--header-h)] w-full items-center gap-1.5 px-4 sm:px-6 lg:px-8">
+      <div className="flex h-[var(--header-h)] w-full items-center gap-2 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
           aria-label="SerialAnime ana sayfa"
@@ -69,24 +92,35 @@ export function TopNav({
           <BrandLockup compact />
         </Link>
 
-        <div className="ml-auto flex items-center gap-1.5">
+        <div className="ml-auto flex items-center gap-1">
           <button
             type="button"
             onClick={onOpenSearch}
             aria-label="Ara"
             data-tour="search"
             className={cn(
-              "press flex size-10 items-center justify-center rounded-lg text-muted-foreground",
-              "hover:bg-muted hover:text-foreground",
-              "lg:h-10 lg:w-80 lg:justify-start lg:gap-2 lg:border lg:border-input lg:bg-background lg:px-3",
+              "press flex size-10 items-center justify-center rounded-full text-foreground/85",
+              "hover:bg-white/10 hover:text-foreground",
+              "lg:h-9 lg:w-72 lg:justify-start lg:gap-2 lg:rounded-full lg:bg-white/8 lg:px-4 lg:ring-1 lg:ring-white/10 lg:backdrop-blur-sm",
             )}
           >
-            <Search className="size-[1.05rem] shrink-0" aria-hidden="true" />
-            <span className="hidden text-sm lg:block">Anime, kullanıcı veya gönderi ara</span>
-            <kbd className="ml-auto hidden shrink-0 rounded border border-border bg-muted px-1.5 py-0.5 font-sans text-[0.65rem] font-medium text-muted-foreground lg:block">
+            <Search className="size-[1.1rem] shrink-0" aria-hidden="true" />
+            <span className="hidden text-sm text-muted-foreground lg:block">Anime, kişi veya gönderi ara</span>
+            <kbd className="ml-auto hidden shrink-0 rounded border border-white/15 bg-white/5 px-1.5 py-0.5 font-sans text-[0.62rem] font-medium text-muted-foreground lg:block">
               /
             </kbd>
           </button>
+
+          {user ? (
+            <Link
+              href="/mesajlar"
+              aria-label={withCount("Mesajlar", unreadMessages)}
+              className="press relative grid size-10 place-items-center rounded-full text-foreground/85 hover:bg-white/10 hover:text-foreground"
+            >
+              <MessageCircle className="size-[1.1rem]" aria-hidden="true" />
+              <CountBadge count={unreadMessages} />
+            </Link>
+          ) : null}
 
           {user ? (
             <button
@@ -95,9 +129,9 @@ export function TopNav({
               aria-haspopup="dialog"
               data-tour="notifications"
               onClick={onOpenNotifications}
-              className="press relative grid size-10 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="press relative grid size-10 place-items-center rounded-full text-foreground/85 hover:bg-white/10 hover:text-foreground"
             >
-              <Bell className="size-[1.05rem]" aria-hidden="true" />
+              <Bell className="size-[1.1rem]" aria-hidden="true" />
               <CountBadge count={unreadNotifications} />
             </button>
           ) : null}
@@ -108,9 +142,9 @@ export function TopNav({
             aria-haspopup="dialog"
             data-tour="menu"
             onClick={onOpenMenu}
-            className="press grid size-10 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground lg:hidden"
+            className="press grid size-10 place-items-center rounded-full text-foreground/85 hover:bg-white/10 hover:text-foreground lg:hidden"
           >
-            <Menu className="size-[1.15rem]" aria-hidden="true" />
+            <Menu className="size-[1.2rem]" aria-hidden="true" />
           </button>
         </div>
       </div>

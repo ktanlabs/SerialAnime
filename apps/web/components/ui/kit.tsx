@@ -7,12 +7,11 @@ import { Badge as UiBadge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 
 /* ---------------------------------------------------------------------------
-   Sayfa yapı taşları.
+   Sayfa yapı taşları — sinematik sürüm.
 
-   Her sayfa aynı ritmi izler: sayfa kabuğu (Page) → başlık (PageHeader) →
-   bölümler (Section) → ana/yan sütun (SplitLayout). Böylece sayfalar arasında
-   boşluk, hiyerarşi ve genişlik tutarlı kalır; her sayfa kendi ölçüsünü
-   uydurmaz. Sunucu bileşenleridir; durum tutmazlar.
+   Yayın platformu ritmi: sayfa (Page) → dev başlık (PageHeader) → raflar
+   (SectionBlock) → yüzeyler (Panel). Başlıklar afiş tipografisiyle, gövde metni
+   sakin; renk yalnızca vurgu ve durum için. Sunucu bileşenleridir, durum tutmazlar.
    --------------------------------------------------------------------------- */
 
 interface PageProps {
@@ -25,12 +24,18 @@ interface PageProps {
 const PAGE_WIDTHS = {
   narrow: "max-w-3xl",
   default: "max-w-5xl",
-  wide: "max-w-[80rem]",
+  wide: "max-w-[84rem]",
 } as const;
 
 export function Page({ children, className, width = "default" }: PageProps) {
   return (
-    <div className={cn("mx-auto flex w-full min-w-0 flex-col gap-6 py-5 sm:gap-8 sm:py-7", PAGE_WIDTHS[width], className)}>
+    <div
+      className={cn(
+        "mx-auto flex w-full min-w-0 flex-col gap-6 py-5 sm:gap-9 sm:py-8",
+        PAGE_WIDTHS[width],
+        className,
+      )}
+    >
       {children}
     </div>
   );
@@ -45,21 +50,33 @@ interface PageHeaderProps {
   className?: string;
 }
 
+/**
+ * Sayfa başlığı — yayın platformu künyesi.
+ *
+ * Etiket ince bir vurgu çubuğuyla açılır, başlık ekranın en büyük tipografisidir,
+ * açıklama tek sütun genişliğinde kalır. Eylemler mobilde başlığın altına iner;
+ * hiçbir düğme başlığı sıkıştırmaz.
+ */
 export function PageHeader({ title, eyebrow, description, actions, className }: PageHeaderProps) {
   return (
     <header
       className={cn(
-        "flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6",
+        "flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-8",
         className,
       )}
     >
       <div className="min-w-0">
-        {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
-        <h1 className="mt-1.5 text-[1.75rem] leading-[1.06] font-semibold tracking-[-0.035em] text-balance sm:text-[2.25rem]">
-          {title}
-        </h1>
+        {eyebrow ? (
+          <p className="flex items-center gap-2 text-[0.68rem] font-semibold uppercase tracking-[0.24em] text-muted-foreground">
+            <span className="h-3 w-[3px] shrink-0 rounded-full bg-sakura" aria-hidden="true" />
+            {eyebrow}
+          </p>
+        ) : null}
+        <h1 className="display-title mt-2 text-[2.1rem] sm:text-[2.75rem]">{title}</h1>
         {description ? (
-          <p className="mt-2.5 max-w-xl text-[0.9rem] leading-relaxed text-muted-foreground text-pretty sm:text-sm">{description}</p>
+          <p className="mt-2.5 max-w-2xl text-[0.92rem] leading-relaxed text-muted-foreground text-pretty sm:text-[0.95rem]">
+            {description}
+          </p>
         ) : null}
       </div>
       {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
@@ -95,7 +112,7 @@ export function Section({ title, eyebrow, action, children, className, id, revea
         <div className="flex items-end justify-between gap-3">
           <div className="min-w-0">
             {eyebrow ? (
-              <p className="eyebrow flex items-center gap-1.5">
+              <p className="flex items-center gap-1.5 text-[0.66rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                 {tone ? (
                   <span
                     className="size-1.5 shrink-0 rounded-full"
@@ -106,9 +123,7 @@ export function Section({ title, eyebrow, action, children, className, id, revea
                 {eyebrow}
               </p>
             ) : null}
-            {title ? (
-              <h2 className="mt-0.5 text-[1.05rem] font-semibold tracking-[-0.02em] sm:text-lg">{title}</h2>
-            ) : null}
+            {title ? <h2 className="mt-1 text-[1.3rem] font-semibold tracking-[-0.03em] sm:text-[1.5rem]">{title}</h2> : null}
           </div>
           {action}
         </div>
@@ -131,17 +146,16 @@ interface SectionBlockProps {
 /**
  * Raf başlığı — yayın platformu düzeni.
  *
- * Sıra numarası ve renkli üst kural yok: keşif ekranında başlığı taşıyan şey
- * tipografidir. Başlık büyük ve sıkı, açıklama yanında sakin, eylem bağlantısı
- * aynı satırda. İçerik bileşenleri kendi başlığını çizmez (`header={false}`):
- * aynı başlık iki kez yazılmaz.
+ * Büyük ve sıkı başlık, yanında sakin bir açıklama, aynı satırda "tümünü gör".
+ * İçerik bileşenleri kendi başlığını çizmez (`header={false}`): aynı başlık iki
+ * kez yazılmaz.
  */
 export function SectionBlock({ title, hint, action, id, className, children }: SectionBlockProps) {
   return (
-    <section id={id} aria-label={title} className={cn("flex min-w-0 flex-col gap-2.5", className)}>
+    <section id={id} aria-label={title} className={cn("flex min-w-0 flex-col gap-3", className)}>
       <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
-          <h2 className="text-[1.2rem] font-semibold tracking-[-0.03em] sm:text-[1.35rem]">{title}</h2>
+          <h2 className="text-[1.35rem] font-semibold tracking-[-0.035em] sm:text-[1.6rem]">{title}</h2>
           {hint ? <p className="text-xs text-muted-foreground sm:text-[0.8rem]">{hint}</p> : null}
         </div>
         {action}
@@ -172,7 +186,6 @@ export function SplitLayout({
   return (
     <div
       className={cn("grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_var(--aside-w)] lg:gap-8", className)}
-      // Sabit genişlikli yan sütun: lg'de iki kolon, altında tek kolon.
       style={{ "--aside-w": asideWidth } as CSSProperties}
     >
       <div className={cn("flex min-w-0 flex-col gap-6", asideFirstOnMobile && "order-2 lg:order-1")}>{children}</div>
@@ -199,10 +212,10 @@ export function Panel({ className, tone = "default", padded = true, ...rest }: P
   return (
     <Card
       className={cn(
-        "gap-0 py-0 ring-1",
-        tone === "default" && "bg-card ring-foreground/10",
-        tone === "sunken" && "bg-muted/50 ring-foreground/8",
-        tone === "accent" && "bg-primary text-primary-foreground ring-primary/20",
+        "gap-0 rounded-2xl py-0 ring-1 ring-foreground/10",
+        tone === "default" && "bg-card",
+        tone === "sunken" && "bg-muted/40 ring-foreground/8",
+        tone === "accent" && "bg-primary text-primary-foreground ring-primary/25",
         padded && "p-4 sm:p-5",
         className,
       )}
@@ -224,7 +237,7 @@ export function SectionHeader({ title, eyebrow, action, className, tone }: Secti
     <div className={cn("flex items-end justify-between gap-3", className)}>
       <div className="min-w-0">
         {eyebrow ? (
-          <p className="eyebrow flex items-center gap-1.5">
+          <p className="flex items-center gap-1.5 text-[0.66rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
             {tone ? (
               <span
                 className="size-1.5 shrink-0 rounded-full"
@@ -235,7 +248,7 @@ export function SectionHeader({ title, eyebrow, action, className, tone }: Secti
             {eyebrow}
           </p>
         ) : null}
-        <h2 className="mt-0.5 text-[1.05rem] font-semibold tracking-[-0.02em] sm:text-lg">{title}</h2>
+        <h2 className="mt-1 text-[1.15rem] font-semibold tracking-[-0.03em] sm:text-[1.3rem]">{title}</h2>
       </div>
       {action}
     </div>
@@ -273,7 +286,7 @@ export function ButtonLink({
 }: ButtonLinkProps) {
   const classes = cn(
     buttonVariants({ variant: BUTTON_STYLES[variant], size: BUTTON_SIZES[size] }),
-    "font-semibold",
+    "rounded-full font-semibold",
     className,
   );
 
@@ -306,15 +319,17 @@ export function EmptyState({ icon: Icon, title, description, action, className }
   return (
     <div
       className={cn(
-        "flex flex-col items-center gap-2 rounded-xl border border-dashed border-border bg-card/60 px-5 py-12 text-center",
+        "flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border bg-card/50 px-5 py-14 text-center",
         className,
       )}
     >
-      <span className="grid size-11 place-items-center rounded-lg bg-muted text-muted-foreground">
-        <Icon className="size-[1.15rem]" aria-hidden="true" />
+      <span className="grid size-14 place-items-center rounded-full bg-muted/70 text-muted-foreground ring-1 ring-foreground/8">
+        <Icon className="size-6" aria-hidden="true" />
       </span>
-      <p className="mt-1 text-sm font-semibold">{title}</p>
-      {description ? <p className="max-w-sm text-sm leading-relaxed text-muted-foreground text-pretty">{description}</p> : null}
+      <p className="mt-2 text-base font-semibold">{title}</p>
+      {description ? (
+        <p className="max-w-sm text-sm leading-relaxed text-muted-foreground text-pretty">{description}</p>
+      ) : null}
       {action ? <div className="mt-2">{action}</div> : null}
     </div>
   );
@@ -339,7 +354,7 @@ export function Callout({ children, icon: Icon, tone = "info", className }: Call
     <div
       role={tone === "danger" ? "alert" : "status"}
       className={cn(
-        "flex items-start gap-2.5 rounded-lg border px-3.5 py-3 text-sm leading-relaxed",
+        "flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm leading-relaxed",
         CALLOUT_TONES[tone],
         className,
       )}
@@ -361,7 +376,7 @@ export function Badge({ children, tone = "neutral", className }: BadgeProps) {
     <UiBadge
       variant={tone === "accent" ? "default" : tone === "danger" ? "destructive" : "secondary"}
       className={cn(
-        "h-auto shrink-0 gap-1 rounded-md px-1.5 py-0.5 text-[0.68rem] font-medium",
+        "h-auto shrink-0 gap-1 rounded-full px-2 py-0.5 text-[0.68rem] font-medium",
         tone === "success" && "text-success",
         className,
       )}
@@ -380,12 +395,12 @@ interface AvatarProps {
 
 const AVATAR_SIZES = { sm: "size-8 text-xs", md: "size-11 text-sm", lg: "size-16 text-lg" } as const;
 
-/** Görsel yoksa baş harf; Image yerine düz `img` değil, çağıran yerde `next/image` kullanılmıyorsa bu yeterli. */
+/** Görsel yoksa baş harf; halka, avatarı yüzeyden ayırır. */
 export function Avatar({ name, src, size = "md", className }: AvatarProps) {
   return (
     <span
       className={cn(
-        "relative grid shrink-0 place-items-center overflow-hidden rounded-full bg-muted font-semibold text-muted-foreground ring-1 ring-border",
+        "relative grid shrink-0 place-items-center overflow-hidden rounded-full bg-muted font-semibold text-muted-foreground ring-1 ring-foreground/10",
         AVATAR_SIZES[size],
         className,
       )}
@@ -422,7 +437,7 @@ interface TabsNavProps {
 }
 
 /**
- * Bağlantı tabanlı sekmeler (JS yok, sayfa yenilenir; sunucu tarafı süzgeçlerle uyumlu).
+ * Bağlantı tabanlı sekmeler (JS yok; sunucu tarafı süzgeçlerle uyumlu).
  * Kapsül yerine alt çizgi: sekmeler birbirinden ayrışır, sayfa daha az "düğme" taşır.
  */
 export function TabsNav({ items, label }: TabsNavProps) {

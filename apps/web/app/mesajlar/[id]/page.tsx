@@ -43,7 +43,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
 
   if (UUID_RE.test(id)) {
     return (
-      <div className="flex flex-col gap-4 py-4">
+      <div className="flex flex-col py-2 sm:py-3">
         <ConversationThread conversationId={id} userId={user.id} />
       </div>
     );

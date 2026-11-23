@@ -284,7 +284,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               : cn(
                   "mx-auto px-4 sm:px-6 lg:px-8",
                   pathname === "/"
-                    ? "max-w-3xl lg:max-w-6xl"
+                    ? "max-w-3xl lg:max-w-[86rem]"
                     : isWidePage(pathname)
                       ? "max-w-3xl lg:max-w-5xl"
                       : "max-w-3xl",

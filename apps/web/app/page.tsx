@@ -18,6 +18,7 @@ import { DailyQuestCard } from "@/components/home/DailyQuestCard";
 import { HomeHero } from "@/components/home/HomeHero";
 import { MoodCollections } from "@/components/home/MoodCollections";
 import { StreakCard } from "@/components/home/StreakCard";
+import { TonightPicker } from "@/components/home/TonightPicker";
 import { TopTenRail } from "@/components/home/TopTenRail";
 import { RailSkeleton, Skeleton } from "@/components/ui/skeleton";
 import { SectionBlock } from "@/components/ui/kit";
@@ -114,6 +115,12 @@ export default async function HomePage() {
       >
         <Suspense fallback={<RailSkeleton count={5} />}>
           <TopTenSection viewer={viewer} />
+        </Suspense>
+      </SectionBlock>
+
+      <SectionBlock title="Bu akşam" hint="Kararsızsan tek dokunuş">
+        <Suspense fallback={<Skeleton className="h-40 w-full rounded-2xl" />}>
+          <TonightSection viewer={viewer} />
         </Suspense>
       </SectionBlock>
 
@@ -252,7 +259,7 @@ function HeroSkeleton() {
   return (
     <div role="status" aria-busy="true">
       <span className="sr-only">Vitrin yükleniyor…</span>
-      <Skeleton className="h-[31rem] w-full sm:h-[33rem] lg:h-[37rem]" />
+      <Skeleton className="h-[34rem] w-full sm:h-[36rem] lg:h-[40rem]" />
     </div>
   );
 }
@@ -313,6 +320,12 @@ async function ContinueWatchingSection({
 }) {
   const items = await safeList(listContinueWatching(viewer, userId, 10));
   return <ContinueWatchingRail items={items} />;
+}
+
+/** "Bu akşam ne izlesem?": en yüksek puanlı havuzdan rastgele öneri. */
+async function TonightSection({ viewer }: { viewer: ContentViewer | null }) {
+  const items = await safeList(listTopRated(viewer, 24));
+  return <TonightPicker items={items} />;
 }
 
 async function TopTenSection({ viewer }: { viewer: ContentViewer | null }) {
