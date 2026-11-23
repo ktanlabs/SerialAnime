@@ -64,6 +64,21 @@ export function LegalDocument({
   /** Bir sayfada metin gömülü gösterilecekse başlık ve sekme şeridi atlanır. */
   hideHeader?: boolean;
 }) {
+  /* Okuma süresi metnin kendi sözcüklerinden hesaplanır; ayrı bir alan tutulmaz. */
+  const wordCount = [
+    ...doc.intro,
+    ...doc.sections.flatMap((section) => [
+      section.heading,
+      ...(section.paragraphs ?? []),
+      ...(section.items ?? []),
+      ...(section.after ?? []),
+    ]),
+  ]
+    .join(" ")
+    .split(/\s+/)
+    .filter(Boolean).length;
+  const readMinutes = Math.max(1, Math.round(wordCount / 200));
+
   return (
     <div className={hideHeader ? "flex flex-col gap-5" : "flex flex-col gap-5 py-5"}>
       {hideHeader ? null : (
@@ -77,7 +92,12 @@ export function LegalDocument({
                 Son güncelleme: {LEGAL_LAST_UPDATED}
               </span>
             }
-            actions={<Badge tone="neutral">{doc.sections.length} bölüm</Badge>}
+            actions={
+              <span className="inline-flex flex-wrap items-center gap-1.5">
+                <Badge tone="neutral">{doc.sections.length} bölüm</Badge>
+                <Badge tone="neutral">~{readMinutes} dk okuma</Badge>
+              </span>
+            }
           />
 
           <LegalTabs currentHref={currentHref} />
@@ -93,7 +113,9 @@ export function LegalDocument({
                 <ListTree className="size-4 text-primary" aria-hidden="true" />
                 İçindekiler
               </span>
-              <span className="text-xs font-semibold text-muted-foreground group-open:hidden">{doc.sections.length} bölüm</span>
+              <span className="text-xs font-semibold text-muted-foreground group-open:hidden">
+                {doc.sections.length} bölüm · ~{readMinutes} dk
+              </span>
             </summary>
             <div className="mt-2.5">
               <TableOfContents sections={doc.sections} />

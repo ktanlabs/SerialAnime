@@ -312,6 +312,8 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
   const [credits, setCredits] = useState(0);
   const [kindFilter, setKindFilter] = useState<"all" | MarketItemKind>("all");
   const [rarityFilter, setRarityFilter] = useState<"all" | MarketRarity>("all");
+  const [collectionFilter, setCollectionFilter] = useState<"all" | string>("all");
+  const [priceSort, setPriceSort] = useState<"default" | "asc" | "desc">("default");
   const [ownedOnly, setOwnedOnly] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -349,18 +351,28 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
     return KIND_ORDER.filter((kind) => present.has(kind));
   }, [items]);
 
+  /** Koleksiyonlar ürünlerden türetilir; en kalabalık koleksiyon başta gelir. */
+  const collections = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of items ?? []) counts.set(item.collection, (counts.get(item.collection) ?? 0) + 1);
+    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "tr"));
+  }, [items]);
+
   const visible = useMemo(() => {
     const list = items ?? [];
     return list
       .filter((item) => (kindFilter === "all" ? true : item.kind === kindFilter))
       .filter((item) => (rarityFilter === "all" ? true : item.rarity === rarityFilter))
+      .filter((item) => (collectionFilter === "all" ? true : item.collection === collectionFilter))
       .filter((item) => (ownedOnly ? item.owned : true))
       .slice()
       .sort((a, b) => {
+        if (priceSort === "asc") return a.priceCredits - b.priceCredits;
+        if (priceSort === "desc") return b.priceCredits - a.priceCredits;
         if (a.owned !== b.owned) return a.owned ? 1 : -1;
         return MARKET_RARITY_ORDER[b.rarity] - MARKET_RARITY_ORDER[a.rarity] || a.priceCredits - b.priceCredits;
       });
-  }, [items, kindFilter, rarityFilter, ownedOnly]);
+  }, [items, kindFilter, rarityFilter, collectionFilter, priceSort, ownedOnly]);
 
   const ownedCount = (items ?? []).filter((item) => item.owned).length;
   const equippedCount = (items ?? []).filter((item) => item.equipped).length;
@@ -561,6 +573,70 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
             Yalnızca bende olanlar
           </button>
         </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="shrink-0 text-[0.62rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+            Sıralama
+          </span>
+          {(
+            [
+              { id: "default", label: "Önerilen" },
+              { id: "asc", label: "Ucuz önce" },
+              { id: "desc", label: "Pahalı önce" },
+            ] as const
+          ).map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              onClick={() => setPriceSort(option.id)}
+              aria-pressed={priceSort === option.id}
+              className={cn(
+                "inline-flex h-8 items-center rounded-lg px-3 text-xs font-semibold transition-colors",
+                priceSort === option.id
+                  ? "bg-primary/10 text-primary ring-1 ring-primary/25"
+                  : "bg-muted/30 text-muted-foreground ring-1 ring-foreground/8 hover:text-foreground",
+              )}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+
+        {collections.length > 1 ? (
+          <div className="rail gap-1.5" aria-label="Koleksiyonlar">
+            <button
+              type="button"
+              onClick={() => setCollectionFilter("all")}
+              aria-pressed={collectionFilter === "all"}
+              className={cn(
+                "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors",
+                collectionFilter === "all"
+                  ? "bg-primary/10 text-primary ring-1 ring-primary/25"
+                  : "bg-muted/30 text-muted-foreground ring-1 ring-foreground/8 hover:text-foreground",
+              )}
+            >
+              Tüm koleksiyonlar
+              <span className="tabular-nums opacity-70">{items.length}</span>
+            </button>
+            {collections.map(([collection, count]) => (
+              <button
+                key={collection}
+                type="button"
+                onClick={() => setCollectionFilter(collection)}
+                aria-pressed={collectionFilter === collection}
+                className={cn(
+                  "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors",
+                  collectionFilter === collection
+                    ? "bg-primary/10 text-primary ring-1 ring-primary/25"
+                    : "bg-muted/30 text-muted-foreground ring-1 ring-foreground/8 hover:text-foreground",
+                )}
+              >
+                {collection}
+                <span className="tabular-nums opacity-70">{count}</span>
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
 
       {visible.length === 0 ? (
@@ -574,6 +650,8 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
               onClick={() => {
                 setKindFilter("all");
                 setRarityFilter("all");
+                setCollectionFilter("all");
+                setPriceSort("default");
                 setOwnedOnly(false);
               }}
               className="inline-flex h-9 items-center rounded-lg bg-muted/50 px-3.5 text-sm font-semibold ring-1 ring-foreground/10 transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"

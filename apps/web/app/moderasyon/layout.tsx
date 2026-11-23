@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { BookOpenCheck, ShieldAlert } from "lucide-react";
 import { FEATURES, MODERATION_ENTRY_PERMISSIONS, hasAnyPermission, hasPermission, type Permission } from "@serialanime/shared";
 import { AdminNav, type AdminNavItem } from "@/components/admin/AdminNav";
+import Link from "next/link";
+import { cn } from "@/lib/core/cn";
 import { ButtonLink, EmptyState, PageHeader } from "@/components/ui/kit";
 import { getPermissionsForUser } from "@/lib/auth/rbac";
 import { getSessionUser } from "@/lib/auth/viewer";
@@ -73,6 +75,34 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           </span>
         }
       />
+
+      {/* Mobil: bekleyen işler tek şeritte; geniş ekranda rozetler zaten menüde. */}
+      <nav aria-label="Bekleyen işler" className="lg:hidden">
+        <ul className="grid grid-cols-3 divide-x divide-border/60 overflow-hidden rounded-xl bg-muted/20 ring-1 ring-foreground/8">
+          {([
+            { label: "Rapor", value: counters.openReports },
+            { label: "DMCA", value: counters.openDmca },
+            { label: "Hata", value: counters.openBugs },
+          ] as const).map((item) => (
+            <li key={item.label}>
+              <Link
+                href="/moderasyon/raporlar"
+                className="flex flex-col gap-0.5 px-3 py-2.5 transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+              >
+                <span className="text-[0.65rem] font-medium text-muted-foreground">{item.label}</span>
+                <span
+                  className={cn(
+                    "text-lg font-semibold leading-tight tabular-nums",
+                    typeof item.value === "number" && item.value > 0 && "text-destructive",
+                  )}
+                >
+                  {typeof item.value === "number" ? item.value.toLocaleString("tr-TR") : "—"}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       <div className="lg:grid lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:items-start lg:gap-6">
         <div className="lg:sticky lg:top-[calc(var(--header-h)+1.25rem)]">

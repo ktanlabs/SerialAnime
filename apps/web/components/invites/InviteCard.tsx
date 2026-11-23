@@ -5,6 +5,9 @@ import { Check, Copy, Gift, Link2, Share2, Users } from "lucide-react";
 import { formatXp, INVITE_REWARD } from "@serialanime/shared";
 import { Callout } from "@/components/ui/kit";
 import { useToast } from "@/components/ui/toast";
+import { cn } from "@/lib/core/cn";
+
+const MILESTONES = [1, 3, 5, 10] as const;
 
 interface InviteData {
   code: string;
@@ -79,6 +82,10 @@ export function InviteCard() {
   }
 
   const { data } = state;
+  const nextTarget = MILESTONES.find((milestone) => milestone > data.invitedCount) ?? null;
+  const milestonePercent = nextTarget
+    ? Math.min(100, Math.round((data.invitedCount / nextTarget) * 100))
+    : 100;
 
   return (
     <div className="flex flex-col gap-2.5">
@@ -167,6 +174,64 @@ export function InviteCard() {
           </p>
         </div>
       </div>
+
+      <section
+        aria-labelledby="katilim-yolculugu"
+        className="rounded-xl bg-muted/20 p-4 ring-1 ring-foreground/8"
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+          <h2 id="katilim-yolculugu" className="text-sm font-semibold">
+            Katılım yolculuğu
+          </h2>
+          <p className="text-[0.7rem] font-semibold tabular-nums text-muted-foreground">
+            {data.invitedCount} katılım
+          </p>
+        </div>
+
+        <div
+          className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-muted"
+          role="progressbar"
+          aria-label="Sıradaki katılım eşiğine ilerleme"
+          aria-valuenow={milestonePercent}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        >
+          <div
+            className="h-full rounded-full bg-primary transition-[width]"
+            style={{ width: `${milestonePercent}%` }}
+          />
+        </div>
+
+        <ol className="mt-3 flex items-center justify-between gap-1">
+          {MILESTONES.map((milestone) => {
+            const reached = data.invitedCount >= milestone;
+            return (
+              <li key={milestone} className="flex flex-col items-center gap-1">
+                <span
+                  className={cn(
+                    "grid size-8 place-items-center rounded-full text-[0.72rem] font-bold tabular-nums ring-1",
+                    reached
+                      ? "bg-success text-white ring-success/30"
+                      : "bg-card text-muted-foreground ring-foreground/10",
+                  )}
+                  aria-hidden="true"
+                >
+                  {reached ? <Check className="size-3.5" /> : milestone}
+                </span>
+                <span className="text-[0.62rem] font-semibold tabular-nums text-muted-foreground">
+                  {milestone} davet
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+
+        <p className="mt-2.5 text-[0.72rem] leading-relaxed text-muted-foreground">
+          {nextTarget
+            ? `Sıradaki eşik ${nextTarget} katılım — ${nextTarget - data.invitedCount} davet kaldı.`
+            : "Tüm eşikleri geçtin; yeni davetler kazanç üretmeye devam ediyor."}
+        </p>
+      </section>
     </div>
   );
 }

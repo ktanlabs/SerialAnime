@@ -25,6 +25,69 @@ const dateFormat = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "lo
 /** Rozet duvarında mitik rozetler önce gelir: kazanılanlar kendi içinde yine bu sırayla dizilir. */
 const RARITY_ORDER = { legendary: 3, epic: 2, rare: 1, common: 0 } as const;
 
+/** Rozet duvarı nadirliğe göre bölümlere ayrılır; sıra mitikten yaygına doğru. */
+const RARITY_GROUPS = (["legendary", "epic", "rare", "common"] as const).map((rarity) => ({
+  rarity,
+  label: BADGE_RARITY_LABELS[rarity],
+}));
+
+type BadgeEntry = Awaited<ReturnType<typeof listBadgeBoard>>[number];
+
+/** Tek rozet kartı: nadirlik bölümlerinde yeniden kullanılır. */
+function BadgeCard({ badge }: { badge: BadgeEntry }) {
+  const percent = badge.threshold <= 1 ? 0 : Math.min(Math.round((badge.progress / badge.threshold) * 100), 100);
+  return (
+    <div
+      className={cn(
+        "flex h-full flex-col gap-3 rounded-xl p-3.5",
+        badge.earned ? "bg-primary/[0.07]" : "bg-muted/40",
+      )}
+    >
+      <div className="flex items-start gap-3">
+        <BadgeArt symbol={badge.symbol} rarity={badge.rarity} earned={badge.earned} size={44} />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-2">
+            <p className="truncate text-sm font-semibold">{badge.title}</p>
+            <span className="shrink-0 text-[0.6rem] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+              {BADGE_RARITY_LABELS[badge.rarity]}
+            </span>
+          </div>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{badge.description}</p>
+        </div>
+      </div>
+
+      {badge.earned ? (
+        <p className="mt-auto flex items-center gap-1.5 text-[0.7rem] font-semibold text-success">
+          <Check className="size-3.5" aria-hidden="true" />
+          Kazanıldı
+          {badge.earnedAt ? (
+            <span className="font-medium text-muted-foreground">· {dateFormat.format(new Date(badge.earnedAt))}</span>
+          ) : null}
+        </p>
+      ) : (
+        <div className="mt-auto flex flex-col gap-1.5">
+          <div
+            className="h-1.5 overflow-hidden rounded-full bg-muted"
+            role="progressbar"
+            aria-label={`${badge.title} ilerlemesi`}
+            aria-valuenow={percent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <div className="h-full rounded-full bg-primary/60" style={{ width: `${percent}%` }} />
+          </div>
+          <p className="flex items-center justify-between gap-2 text-[0.68rem] font-medium text-muted-foreground">
+            <span className="tabular-nums">
+              {Math.min(badge.progress, badge.threshold)}/{badge.threshold}
+            </span>
+            <span className="font-semibold text-primary">+{formatXp(badge.rewardXp)} XP</span>
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 const STATE_TEXT = {
   active: "Bugün tamam, seri devam ediyor.",
   "at-risk": "Bugün henüz izlemedin — seri risk altında.",
@@ -73,6 +136,16 @@ export default async function AchievementsPage() {
     if (RARITY_ORDER[a.rarity] !== RARITY_ORDER[b.rarity]) return RARITY_ORDER[b.rarity] - RARITY_ORDER[a.rarity];
     return a.threshold - b.threshold;
   });
+
+  const nextBadge =
+    sortedBadges
+      .filter((badge) => !badge.earned)
+      .sort((a, b) => b.progress / b.threshold - a.progress / a.threshold)[0] ?? null;
+  const nextBadgePercent = nextBadge
+    ? nextBadge.threshold <= 1
+      ? 0
+      : Math.min(Math.round((nextBadge.progress / nextBadge.threshold) * 100), 100)
+    : 0;
 
   const state = streak ? streakState(streak) : "new";
   const toMilestone = streak ? streakMilestoneIn(streak.current) : 7;
@@ -329,62 +402,63 @@ export default async function AchievementsPage() {
             Rozet tanımları yüklenemedi. Sayfayı yenileyip tekrar dene.
           </p>
         ) : (
-          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {sortedBadges.map((badge) => {
-              const percent = badge.threshold <= 1 ? 0 : Math.min(Math.round((badge.progress / badge.threshold) * 100), 100);
-              return (
-                <li
-                  key={badge.id}
-                  className={cn(
-                    "flex flex-col gap-3 rounded-xl p-3.5",
-                    badge.earned ? "bg-primary/[0.07]" : "bg-muted/40",
-                  )}
-                >
-                  <div className="flex items-start gap-3">
-                    <BadgeArt symbol={badge.symbol} rarity={badge.rarity} earned={badge.earned} size={44} />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-2">
-                        <p className="truncate text-sm font-semibold">{badge.title}</p>
-                        <span className="shrink-0 text-[0.6rem] font-bold uppercase tracking-[0.08em] text-muted-foreground">
-                          {BADGE_RARITY_LABELS[badge.rarity]}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{badge.description}</p>
-                    </div>
+          <div className="flex flex-col gap-5">
+            {nextBadge ? (
+              <div className="flex flex-col gap-3 rounded-xl bg-primary/[0.06] p-3.5 ring-1 ring-primary/20 sm:flex-row sm:items-center sm:gap-4 sm:p-4">
+                <BadgeArt symbol={nextBadge.symbol} rarity={nextBadge.rarity} earned={false} size={44} />
+                <div className="min-w-0 flex-1">
+                  <p className="eyebrow">Sıradaki rozet</p>
+                  <p className="text-sm font-semibold leading-snug">{nextBadge.title}</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                    {nextBadge.threshold - nextBadge.progress > 0
+                      ? `Hedefe ${nextBadge.threshold - nextBadge.progress} adım kaldı.`
+                      : "Eşik tamam; rozet bir sonraki hesaplamada açılır."}
+                  </p>
+                </div>
+                <div className="sm:w-48">
+                  <div
+                    className="h-1.5 overflow-hidden rounded-full bg-muted"
+                    role="progressbar"
+                    aria-label={`${nextBadge.title} ilerlemesi`}
+                    aria-valuenow={nextBadgePercent}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                  >
+                    <div className="h-full rounded-full bg-primary" style={{ width: `${nextBadgePercent}%` }} />
                   </div>
+                  <p className="mt-1 flex items-center justify-between gap-2 text-[0.68rem] tabular-nums text-muted-foreground">
+                    <span>
+                      {Math.min(nextBadge.progress, nextBadge.threshold)}/{nextBadge.threshold}
+                    </span>
+                    <span className="font-semibold text-primary">+{formatXp(nextBadge.rewardXp)} XP</span>
+                  </p>
+                </div>
+              </div>
+            ) : null}
 
-                  {badge.earned ? (
-                    <p className="mt-auto flex items-center gap-1.5 text-[0.7rem] font-semibold text-success">
-                      <Check className="size-3.5" aria-hidden="true" />
-                      Kazanıldı
-                      {badge.earnedAt ? (
-                        <span className="font-medium text-muted-foreground">· {dateFormat.format(new Date(badge.earnedAt))}</span>
-                      ) : null}
-                    </p>
-                  ) : (
-                    <div className="mt-auto flex flex-col gap-1.5">
-                      <div
-                        className="h-1.5 overflow-hidden rounded-full bg-muted"
-                        role="progressbar"
-                        aria-label={`${badge.title} ilerlemesi`}
-                        aria-valuenow={percent}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                      >
-                        <div className="h-full rounded-full bg-primary/60" style={{ width: `${percent}%` }} />
-                      </div>
-                      <p className="flex items-center justify-between gap-2 text-[0.68rem] font-medium text-muted-foreground">
-                        <span className="tabular-nums">
-                          {Math.min(badge.progress, badge.threshold)}/{badge.threshold}
-                        </span>
-                        <span className="font-semibold text-primary">+{formatXp(badge.rewardXp)} XP</span>
-                      </p>
-                    </div>
-                  )}
-                </li>
+            {RARITY_GROUPS.map((group) => {
+              const items = sortedBadges.filter((badge) => badge.rarity === group.rarity);
+              if (items.length === 0) return null;
+              const earned = items.filter((badge) => badge.earned).length;
+              return (
+                <section key={group.rarity} aria-label={`${group.label} rozetler`} className="flex flex-col gap-2">
+                  <header className="flex items-baseline justify-between gap-2 px-0.5">
+                    <h3 className="text-sm font-semibold">{group.label}</h3>
+                    <span className="text-[0.7rem] font-semibold tabular-nums text-muted-foreground">
+                      {earned}/{items.length} açıldı
+                    </span>
+                  </header>
+                  <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                    {items.map((badge) => (
+                      <li key={badge.id}>
+                        <BadgeCard badge={badge} />
+                      </li>
+                    ))}
+                  </ul>
+                </section>
               );
             })}
-          </ul>
+          </div>
         )}
       </Section>
     </Page>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CalendarDays, Check, Rocket, Sparkles, Sun, Target, Trophy, type LucideIcon } from "lucide-react";
+import { ArrowUpDown, CalendarDays, Check, Rocket, Search, Sparkles, Sun, Target, Trophy, X, type LucideIcon } from "lucide-react";
 import { formatXp, type QuestKind } from "@serialanime/shared";
 import { Badge, Callout } from "@/components/ui/kit";
 import { cn } from "@/lib/core/cn";
@@ -42,6 +42,8 @@ const FILTER_IDLE = "bg-card text-muted-foreground ring-foreground/8 hover:bg-mu
 export function QuestList() {
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [filter, setFilter] = useState<QuestKind | "all">("all");
+  const [query, setQuery] = useState("");
+  const [closestFirst, setClosestFirst] = useState(false);
 
   useEffect(() => {
     fetch("/api/quests", { cache: "no-store" })
@@ -72,7 +74,16 @@ export function QuestList() {
   const totalXp = completed.reduce((sum, quest) => sum + quest.rewardXp, 0);
   const totalCredits = completed.reduce((sum, quest) => sum + quest.rewardCredits, 0);
   const overallPercent = quests.length === 0 ? 0 : Math.round((completed.length / quests.length) * 100);
-  const visible = filter === "all" ? quests : quests.filter((quest) => quest.kind === filter);
+  const needle = query.trim().toLocaleLowerCase("tr");
+  const searched = needle
+    ? quests.filter((quest) => `${quest.title} ${quest.description}`.toLocaleLowerCase("tr").includes(needle))
+    : quests;
+  const ratio = (quest: QuestItem) => (quest.target <= 0 ? 1 : quest.progress / quest.target);
+  const visible = (filter === "all" ? searched : searched.filter((quest) => quest.kind === filter))
+    .slice()
+    .sort((a, b) =>
+      closestFirst ? Number(a.completed) - Number(b.completed) || ratio(b) - ratio(a) : 0,
+    );
 
   return (
     <div className="flex flex-col gap-5">
@@ -148,10 +159,56 @@ export function QuestList() {
         </Callout>
       ) : null}
 
+      {/* Arama ve sıralama: mobilde alt alta, geniş ekranda tek satır. */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="relative flex-1">
+          <label htmlFor="gorev-ara" className="sr-only">
+            Görev ara
+          </label>
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <input
+            id="gorev-ara"
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Görev ara: yorum, liste, bölüm…"
+            autoComplete="off"
+            className="h-10 w-full rounded-lg bg-card pl-9 pr-9 text-base ring-1 ring-foreground/10 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
+          />
+          {query ? (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              aria-label="Aramayı temizle"
+              className="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <X className="size-3.5" aria-hidden="true" />
+            </button>
+          ) : null}
+        </div>
+        <button
+          type="button"
+          onClick={() => setClosestFirst((value) => !value)}
+          aria-pressed={closestFirst}
+          className={cn(
+            "press inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg px-3.5 text-sm font-semibold ring-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            closestFirst
+              ? "bg-primary/10 text-primary ring-primary/25"
+              : "bg-card text-muted-foreground ring-foreground/10 hover:bg-muted/60 hover:text-foreground",
+          )}
+        >
+          <ArrowUpDown className="size-3.5" aria-hidden="true" />
+          {closestFirst ? "Tamamlanmaya yakın" : "Varsayılan sıra"}
+        </button>
+      </div>
+
       {/* Tür süzgeci */}
       <div role="tablist" aria-label="Görev türü" className="rail gap-2">
         {FILTERS.map((item) => {
-          const count = item.id === "all" ? quests.length : quests.filter((quest) => quest.kind === item.id).length;
+          const count = item.id === "all" ? searched.length : searched.filter((quest) => quest.kind === item.id).length;
           if (count === 0) return null;
           const selected = filter === item.id;
           return (
@@ -171,9 +228,24 @@ export function QuestList() {
       </div>
 
       {visible.length === 0 ? (
-        <p className="rounded-xl bg-muted/30 px-4 py-8 text-center text-sm text-muted-foreground">
-          Bu türde şu an görev yok.
-        </p>
+        <div className="rounded-xl bg-muted/30 px-4 py-8 text-center">
+          <p className="text-sm font-semibold">Eşleşen görev yok</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+            {needle ? `"${query.trim()}" aramasına uygun görev bulunamadı.` : "Bu türde şu an görev yok."}
+          </p>
+          {needle || filter !== "all" ? (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setFilter("all");
+              }}
+              className="mt-2 text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Süzgeçleri temizle
+            </button>
+          ) : null}
+        </div>
       ) : null}
 
       {/* Tür bazlı bölümler: kart yığını değil, tek yüzeyde ayraçlı satırlar. */}

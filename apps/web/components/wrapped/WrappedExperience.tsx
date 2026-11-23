@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Download, LockKeyhole, Play, Sparkles } from "lucide-react";
 import { formatXp, monthLabelTr } from "@serialanime/shared";
+import { WEEKDAY_LABELS_TR } from "@/lib/engagement/wrapped-shared";
 import { WrappedCountdown } from "@/components/wrapped/WrappedCountdown";
 import { WrappedStory } from "@/components/wrapped/WrappedStory";
 import { ButtonLink, Callout, Panel, SectionHeader } from "@/components/ui/kit";
@@ -145,6 +146,10 @@ export function WrappedExperience() {
 
   const { summary } = data;
   const daysLeft = Math.max(1, Math.ceil(data.msRemaining / 86_400_000));
+  const elapsedDays = Math.max(1, new Date().getDate());
+  const dailyAverage = (summary.episodesWatched / elapsedDays).toFixed(1).replace(".", ",");
+  const weekdayLabel =
+    summary.mostActiveWeekday === null ? null : WEEKDAY_LABELS_TR[summary.mostActiveWeekday] ?? null;
 
   return (
     <>
@@ -173,6 +178,26 @@ export function WrappedExperience() {
             <HeroStat label="Saat" value={String(summary.hoursWatched).replace(".", ",")} />
             <HeroStat label="XP" value={formatXp(summary.xpEarned)} />
           </dl>
+
+          {/* Ay içi türetilmiş kırıntılar: özetin kendi alanlarından, ek veri istemeden. */}
+          <ul className="relative flex flex-wrap gap-1.5 text-[0.72rem] font-medium">
+            <li className="inline-flex items-center gap-1.5 rounded-full bg-muted/50 px-2.5 py-1 text-muted-foreground ring-1 ring-foreground/8">
+              Günde ortalama
+              <span className="font-bold tabular-nums text-foreground">{dailyAverage} bölüm</span>
+            </li>
+            {summary.topGenre ? (
+              <li className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-primary ring-1 ring-primary/20">
+                Favori tür
+                <span className="font-bold">{summary.topGenre}</span>
+              </li>
+            ) : null}
+            {weekdayLabel ? (
+              <li className="inline-flex items-center gap-1.5 rounded-full bg-muted/50 px-2.5 py-1 text-muted-foreground ring-1 ring-foreground/8">
+                En aktif gün
+                <span className="font-bold text-foreground">{weekdayLabel}</span>
+              </li>
+            ) : null}
+          </ul>
 
           <div className="relative flex flex-wrap items-center gap-2">
             <button
