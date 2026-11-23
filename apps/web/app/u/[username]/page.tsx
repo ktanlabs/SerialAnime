@@ -122,8 +122,16 @@ export default async function ProfilePage({ params }: PageProps) {
         joinedLabel={`${joinedLabel} katıldı`}
         presence={<PresenceDot online={Boolean(online)} />}
         stats={[
-          { value: profile.followerCount, label: "takipçi" },
-          { value: profile.followingCount, label: "takip" },
+          {
+            value: profile.followerCount,
+            label: "takipçi",
+            href: `/u/${profile.username}/takipciler`,
+          },
+          {
+            value: profile.followingCount,
+            label: "takip",
+            href: `/u/${profile.username}/takip`,
+          },
           { value: posts.length, label: "gönderi" },
         ]}
         actions={

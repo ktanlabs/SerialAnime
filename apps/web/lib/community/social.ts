@@ -1,12 +1,13 @@
 import "server-only";
 
-import { and, count, db, desc, eq, or, schema, sql } from "@serialanime/db";
+import { and, count, db, desc, eq, inArray, or, schema, sql } from "@serialanime/db";
 import { recordQuestEvent } from "@/lib/engagement/gamification";
 import {
   canViewProfilePosts,
   planFollowAction,
   type FollowActionError,
   type FollowEdgeState,
+  type FollowState,
   type NotificationType,
   type ProfilePrivacy,
   type ViewerRelation,
@@ -160,6 +161,97 @@ export async function listPendingFollowRequests(targetId: string): Promise<Pendi
     .orderBy(desc(schema.followRequest.createdAt))
     .limit(100);
   return rows.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() }));
+}
+
+export type FollowDirection = "followers" | "following";
+
+export interface FollowConnection {
+  id: string;
+  username: string;
+  name: string;
+  image: string | null;
+  bio: string | null;
+  isPrivate: boolean;
+  /** İzleyicinin bu kişiyle ilişkisi; satırdaki takip düğmesi bununla başlar. */
+  followState: FollowState;
+}
+
+/**
+ * Bir profilin takipçileri veya takip ettikleri — en yeni ilişki önce.
+ * Gizlilik kararı çağıran sayfada verilir (gizli hesabın listesi yalnızca sahibine
+ * ve onaylı takipçilerine açılır); burada yalnızca veri okunur.
+ */
+export async function listFollowConnections(
+  profileId: string,
+  direction: FollowDirection,
+  viewerId: string | null,
+  limit = 100,
+): Promise<FollowConnection[]> {
+  const isFollowers = direction === "followers";
+  const rows = await db
+    .select({
+      id: schema.user.id,
+      username: schema.user.username,
+      name: schema.user.name,
+      image: schema.user.image,
+      bio: schema.user.bio,
+      isPrivate: schema.user.isPrivate,
+    })
+    .from(schema.follow)
+    .innerJoin(
+      schema.user,
+      isFollowers
+        ? eq(schema.follow.followerId, schema.user.id)
+        : eq(schema.follow.followingId, schema.user.id),
+    )
+    .where(
+      isFollowers ? eq(schema.follow.followingId, profileId) : eq(schema.follow.followerId, profileId),
+    )
+    .orderBy(desc(schema.follow.createdAt))
+    .limit(limit);
+
+  if (rows.length === 0) return [];
+
+  const ids = rows.map((row) => row.id);
+  const following = new Set<string>();
+  const requested = new Set<string>();
+  if (viewerId) {
+    const [followRows, requestRows] = await Promise.all([
+      db
+        .select({ id: schema.follow.followingId })
+        .from(schema.follow)
+        .where(and(eq(schema.follow.followerId, viewerId), inArray(schema.follow.followingId, ids))),
+      db
+        .select({ id: schema.followRequest.targetId })
+        .from(schema.followRequest)
+        .where(and(eq(schema.followRequest.requesterId, viewerId), inArray(schema.followRequest.targetId, ids))),
+    ]);
+    for (const row of followRows) following.add(row.id);
+    for (const row of requestRows) requested.add(row.id);
+  }
+
+  return rows.flatMap((row) => {
+    if (!row.username) return [];
+    const followState: FollowState =
+      viewerId === row.id
+        ? "self"
+        : following.has(row.id)
+          ? "following"
+          : requested.has(row.id)
+            ? "requested"
+            : "not_following";
+    return [
+      {
+        id: row.id,
+        username: row.username,
+        name: row.name,
+        image: row.image,
+        bio: row.bio,
+        isPrivate: row.isPrivate,
+        followState,
+      },
+    ];
+  });
 }
 
 export { canViewProfilePosts };

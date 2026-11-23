@@ -8,6 +8,8 @@ import { AvatarFrame, ProfilePlaque } from "@/components/profile/AvatarFrame";
 interface ProfileStat {
   value: ReactNode;
   label: string;
+  /** Sayıya tıklanınca açılacak liste (ör. takipçiler). */
+  href?: string;
 }
 
 interface ProfileHeroProps {
@@ -194,16 +196,32 @@ export function ProfileHero({
         </div>
 
         {stats.length > 0 ? (
-          <dl className="mt-5 flex flex-wrap items-baseline gap-x-7 gap-y-2">
-            {stats.map((stat) => (
-              <div key={stat.label} className="flex items-baseline gap-1.5">
-                <dd className="text-[1.15rem] leading-none font-semibold tabular-nums">
-                  {stat.value}
-                </dd>
-                <dt className="text-[0.8rem] text-muted-foreground">{stat.label}</dt>
-              </div>
-            ))}
-          </dl>
+          <ul className="mt-5 flex flex-wrap items-baseline gap-x-7 gap-y-2">
+            {stats.map((stat) => {
+              const content = (
+                <>
+                  <span className="text-[1.15rem] leading-none font-semibold tabular-nums">
+                    {stat.value}
+                  </span>
+                  <span className="text-[0.8rem] text-muted-foreground">{stat.label}</span>
+                </>
+              );
+              return (
+                <li key={stat.label}>
+                  {stat.href ? (
+                    <Link
+                      href={stat.href}
+                      className="press inline-flex items-baseline gap-1.5 rounded-md hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {content}
+                    </Link>
+                  ) : (
+                    <div className="flex items-baseline gap-1.5">{content}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
         ) : null}
 
         <div className="mt-5 flex flex-wrap items-center gap-2">

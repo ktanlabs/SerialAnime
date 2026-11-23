@@ -34,6 +34,11 @@ const FILTERS: { id: QuestKind | "all"; label: string }[] = [
   ...KIND_ORDER.map((kind) => ({ id: kind, label: KIND_META[kind].label })),
 ];
 
+const FILTER_BASE =
+  "press flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-sm font-medium ring-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const FILTER_SELECTED = "bg-primary/10 text-primary ring-primary/25";
+const FILTER_IDLE = "bg-card text-muted-foreground ring-foreground/8 hover:bg-muted/60 hover:text-foreground";
+
 export function QuestList() {
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [filter, setFilter] = useState<QuestKind | "all">("all");
@@ -51,12 +56,8 @@ export function QuestList() {
   if (state.status === "loading") {
     return (
       <div className="flex flex-col gap-3" role="status" aria-label="Görevler yükleniyor">
-        <div className="h-40 animate-pulse rounded-xl bg-muted" />
-        <div className="grid gap-3 sm:grid-cols-2">
-          {Array.from({ length: 4 }).map((_, index) => (
-            <div key={index} className="h-36 animate-pulse rounded-xl bg-muted" />
-          ))}
-        </div>
+        <div className="h-40 animate-pulse rounded-xl bg-muted/40 ring-1 ring-foreground/8" />
+        <div className="h-64 animate-pulse rounded-xl bg-muted/40 ring-1 ring-foreground/8" />
       </div>
     );
   }
@@ -75,8 +76,8 @@ export function QuestList() {
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Genel ilerleme */}
-      <div className="rounded-xl bg-muted/40 p-5 sm:p-6">
+      {/* Genel ilerleme: tek yüzey, ince ayraçlar. */}
+      <div className="rounded-xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6">
         <div className="flex flex-col gap-5">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="min-w-0">
@@ -93,7 +94,7 @@ export function QuestList() {
               </p>
             </div>
 
-            <dl className="flex items-stretch gap-0 divide-x divide-border/60 rounded-xl bg-background/50">
+            <dl className="flex items-stretch gap-0 divide-x divide-border/60 rounded-lg bg-muted/40 ring-1 ring-foreground/8">
               <div className="px-4 py-2.5 text-center">
                 <dt className="text-xs text-muted-foreground">Kazanılan XP</dt>
                 <dd className="text-lg font-bold tabular-nums">{formatXp(totalXp)}</dd>
@@ -123,8 +124,8 @@ export function QuestList() {
               const done = items.filter((quest) => quest.completed).length;
               const Icon = KIND_META[kind].icon;
               return (
-                <li key={kind} className="flex items-center gap-2.5 rounded-xl bg-background/50 px-3 py-2">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/12 text-primary" aria-hidden="true">
+                <li key={kind} className="flex items-center gap-2.5 rounded-lg bg-muted/40 px-3 py-2 ring-1 ring-foreground/8">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary" aria-hidden="true">
                     <Icon className="size-4" />
                   </span>
                   <span className="min-w-0">
@@ -160,10 +161,7 @@ export function QuestList() {
               type="button"
               aria-selected={selected}
               onClick={() => setFilter(item.id)}
-              className={cn(
-                "flex h-10 shrink-0 items-center gap-1.5 rounded-lg px-4 text-sm font-semibold transition-colors",
-                selected ? "bg-primary text-primary-foreground shadow-sm" : "bg-muted/40 text-muted-foreground hover:bg-muted/70 hover:text-foreground",
-              )}
+              className={cn(FILTER_BASE, selected ? FILTER_SELECTED : FILTER_IDLE)}
             >
               {item.label}
               <span className="tabular-nums opacity-70">{count}</span>
@@ -173,39 +171,39 @@ export function QuestList() {
       </div>
 
       {visible.length === 0 ? (
-        <p className="rounded-xl bg-muted/40 px-4 py-6 text-center text-sm text-muted-foreground">
+        <p className="rounded-xl bg-muted/30 px-4 py-8 text-center text-sm text-muted-foreground">
           Bu türde şu an görev yok.
         </p>
       ) : null}
 
-      {/* Tür bazlı bölümler */}
+      {/* Tür bazlı bölümler: kart yığını değil, tek yüzeyde ayraçlı satırlar. */}
       {KIND_ORDER.map((kind) => {
         const items = visible.filter((quest) => quest.kind === kind);
         if (items.length === 0) return null;
         const Icon = KIND_META[kind].icon;
         return (
-          <section key={kind} aria-label={KIND_META[kind].label} className="flex flex-col gap-3">
-            <header className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 text-base font-bold tracking-tight sm:text-lg">
+          <section key={kind} aria-label={KIND_META[kind].label} className="flex flex-col gap-2.5">
+            <header className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-[1.05rem] font-semibold tracking-[-0.02em] sm:text-lg">
                 <Icon className="size-4 text-primary" aria-hidden="true" />
                 {KIND_META[kind].label}
-                <span className="text-xs font-semibold text-muted-foreground">{items.length}</span>
+                <span className="text-xs font-semibold tabular-nums text-muted-foreground">{items.length}</span>
               </h2>
               <p className="text-xs text-muted-foreground">{KIND_META[kind].hint}</p>
             </header>
 
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <ul className="overflow-hidden divide-y divide-border/60 rounded-xl bg-card ring-1 ring-foreground/10">
               {items.map((quest) => {
                 const percent = Math.min(Math.round((quest.progress / quest.target) * 100), 100);
                 return (
                   <li
                     key={quest.id}
                     className={cn(
-                      "flex flex-col gap-3 rounded-xl p-4 transition-colors",
-                      quest.completed ? "bg-success/[0.08]" : "bg-muted/40",
+                      "flex flex-col gap-2.5 p-4 transition-colors",
+                      quest.completed && "bg-success/[0.05]",
                     )}
                   >
-                    <div className="flex items-start gap-2.5">
+                    <div className="flex items-start gap-3">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <p className="text-sm font-semibold leading-snug">{quest.title}</p>
@@ -222,9 +220,9 @@ export function QuestList() {
                       )}
                     </div>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
                       <div
-                        className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
+                        className="h-1.5 min-w-32 flex-1 overflow-hidden rounded-full bg-muted"
                         role="progressbar"
                         aria-valuenow={percent}
                         aria-valuemin={0}
@@ -239,14 +237,11 @@ export function QuestList() {
                       <span className="shrink-0 text-xs font-semibold tabular-nums text-muted-foreground">
                         {quest.progress}/{quest.target}
                       </span>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-primary/12 px-2 py-1 text-xs font-semibold text-primary">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-1.5 py-0.5 text-xs font-semibold text-primary">
                         <Sparkles className="size-3" aria-hidden="true" />
                         {formatXp(quest.rewardXp)} XP
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-mikan/12 px-2 py-1 text-xs font-semibold text-mikan-ink">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-mikan/12 px-1.5 py-0.5 text-xs font-semibold text-mikan-ink">
                         {formatXp(quest.rewardCredits)} Sakura
                       </span>
                     </div>

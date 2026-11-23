@@ -17,7 +17,15 @@ import {
 } from "lucide-react";
 import { summarizeActors } from "@serialanime/shared";
 import { LocalTime } from "@/components/calendar/LocalTime";
-import { ButtonLink, EmptyState, PageHeader, Panel, SectionHeader } from "@/components/ui/kit";
+import {
+  ButtonLink,
+  Callout,
+  EmptyState,
+  Page,
+  PageHeader,
+  Panel,
+  SectionHeader,
+} from "@/components/ui/kit";
 import { SignedOutCard } from "@/components/ui/SignedOutCard";
 import { listNotifications, markAllNotificationsRead } from "@/lib/community/notifications";
 import { notificationText } from "@/lib/community/notification-text";
@@ -46,7 +54,7 @@ const TYPES: Record<string, { icon: LucideIcon; tone: "accent" | "success" | "da
 };
 
 const TONE_STYLES = {
-  accent: "bg-accent-soft text-primary",
+  accent: "bg-primary/10 text-primary",
   success: "bg-success/15 text-success",
   danger: "bg-destructive/12 text-destructive",
 } as const;
@@ -59,6 +67,11 @@ const FILTERS = [
   { id: "seri", label: "Seri", icon: Flame, types: ["streak"] },
   { id: "sistem", label: "Sistem", icon: BellRing, types: ["system"] },
 ] as const;
+
+const FILTER_BASE =
+  "press flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-sm font-medium ring-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const FILTER_SELECTED = "bg-primary/10 text-primary ring-primary/25";
+const FILTER_IDLE = "bg-card text-muted-foreground ring-foreground/8 hover:bg-muted/60 hover:text-foreground";
 
 function hrefFor(group: Group): string {
   if (group.targetType === "post" && group.targetId) return `/topluluk/gonderi/${group.targetId}`;
@@ -98,7 +111,7 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
 
   if (!user) {
     return (
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 py-5 sm:gap-6 sm:py-7">
+      <Page className="gap-5 sm:gap-6">
         <PageHeader eyebrow="Hesap" title="Bildirimler" />
         <SignedOutCard
           icon={BellOff}
@@ -111,7 +124,7 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
           ]}
           next="/bildirimler"
         />
-      </div>
+      </Page>
     );
   }
 
@@ -124,7 +137,7 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
   const days = groupByDay(filtered);
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 py-5 sm:gap-6 sm:py-7">
+    <Page className="gap-5 sm:gap-6">
       <PageHeader
         eyebrow="Hesap"
         title="Bildirimler"
@@ -163,10 +176,7 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
                     key={item.id}
                     href={item.id === "all" ? "/bildirimler" : `/bildirimler?tur=${item.id}`}
                     aria-current={selected ? "page" : undefined}
-                    className={cn(
-                      "press flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-sm font-medium",
-                      selected ? "border-fg bg-fg text-bg" : "border border-border bg-card text-muted-foreground hover:border-input hover:text-foreground",
-                    )}
+                    className={cn(FILTER_BASE, selected ? FILTER_SELECTED : FILTER_IDLE)}
                   >
                     <Icon className="size-3.5" aria-hidden="true" />
                     {item.label}
@@ -177,71 +187,82 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
             </div>
 
             {unread > 0 ? (
-              <p className="flex items-center gap-2 rounded-lg border border-primary/30 bg-accent-soft px-3.5 py-2.5 text-sm text-primary">
-                <BellRing className="size-4 shrink-0" aria-hidden="true" />
-                <span className="font-semibold">{unread} yeni bildirim</span>
+              <Callout
+                icon={BellRing}
+                className="border-primary/25 bg-primary/[0.06] text-primary"
+              >
+                <span className="font-semibold">{unread} yeni bildirim</span>{" "}
                 <span className="text-xs opacity-80">bu sayfayı açınca okundu sayıldı.</span>
-              </p>
+              </Callout>
             ) : null}
 
             {filtered.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
-                Bu türde bildirim yok.
-              </p>
+              <EmptyState
+                icon={Bell}
+                title="Bu türde bildirim yok"
+                description="Başka bir süzgeç seçerek tüm bildirimlerini görebilirsin."
+                action={
+                  <ButtonLink href="/bildirimler" variant="secondary" size="sm">
+                    Tüm bildirimler
+                  </ButtonLink>
+                }
+              />
             ) : null}
 
             {days.map((day) => (
-              <section key={day.label} aria-label={day.label} className="flex flex-col gap-2">
+              <section key={day.label} aria-label={day.label} className="flex flex-col gap-2.5">
                 <div className="flex items-baseline justify-between gap-2">
                   <h2 className="text-sm font-semibold">{day.label}</h2>
                   <p className="text-xs tabular-nums text-muted-foreground">{day.items.length} bildirim</p>
                 </div>
-                <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-                  {day.items.map((group) => {
-                    const meta = TYPES[group.type] ?? { icon: Bell, tone: "accent" as const };
-                    const Icon = meta.icon;
-                    const username = group.actors[0]?.username;
-                    const initial = (username ?? "?").slice(0, 1).toLocaleUpperCase("tr");
-                    return (
-                      <li key={group.id}>
-                        <Link
-                          href={hrefFor(group)}
-                          className={cn(
-                            "flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-muted/70",
-                            !group.read && "bg-accent-soft/40",
-                          )}
-                        >
-                          <span className="relative shrink-0" aria-hidden="true">
-                            <span className="grid size-10 place-items-center rounded-lg bg-muted text-sm font-semibold text-foreground">
-                              {initial}
+                <Panel padded={false} className="overflow-hidden">
+                  <ul className="divide-y divide-border/60">
+                    {day.items.map((group) => {
+                      const meta = TYPES[group.type] ?? { icon: Bell, tone: "accent" as const };
+                      const Icon = meta.icon;
+                      const username = group.actors[0]?.username;
+                      const initial = (username ?? "?").slice(0, 1).toLocaleUpperCase("tr");
+                      return (
+                        <li key={group.id}>
+                          <Link
+                            href={hrefFor(group)}
+                            className={cn(
+                              "flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                              !group.read && "bg-primary/[0.05]",
+                            )}
+                          >
+                            <span className="relative shrink-0" aria-hidden="true">
+                              <span className="grid size-10 place-items-center rounded-lg bg-muted text-sm font-semibold text-foreground ring-1 ring-foreground/8">
+                                {initial}
+                              </span>
+                              <span
+                                className={cn(
+                                  "absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-[0.25rem] ring-2 ring-card",
+                                  TONE_STYLES[meta.tone],
+                                )}
+                              >
+                                <Icon className="size-3" />
+                              </span>
                             </span>
-                            <span
-                              className={cn(
-                                "absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-[0.25rem] ring-2 ring-surface",
-                                TONE_STYLES[meta.tone],
-                              )}
-                            >
-                              <Icon className="size-3" />
-                            </span>
-                          </span>
 
-                          <span className="min-w-0 flex-1">
-                            <span className="block break-words text-sm leading-snug">
-                              <span className="font-semibold">{summarizeActors(group)}</span> {notificationText(group.type)}
+                            <span className="min-w-0 flex-1">
+                              <span className="block break-words text-sm leading-snug">
+                                <span className="font-semibold">{summarizeActors(group)}</span> {notificationText(group.type)}
+                              </span>
+                              <span className="mt-1 block text-xs text-muted-foreground">
+                                <LocalTime iso={group.createdAt} mode="datetime" />
+                              </span>
                             </span>
-                            <span className="mt-1 block text-xs text-muted-foreground">
-                              <LocalTime iso={group.createdAt} mode="datetime" />
-                            </span>
-                          </span>
 
-                          {!group.read ? (
-                            <span className="mt-2 size-2 shrink-0 rounded-full bg-primary" aria-label="Okunmadı" />
-                          ) : null}
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
+                            {!group.read ? (
+                              <span className="mt-2 size-2 shrink-0 rounded-full bg-primary" aria-label="Okunmadı" />
+                            ) : null}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </Panel>
               </section>
             ))}
           </div>
@@ -259,15 +280,21 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
 
             <Panel className="flex flex-col gap-2">
               <SectionHeader title="Topluluk" eyebrow="Keşfet" />
-              <Link href="/topluluk" className="text-sm font-semibold text-primary hover:underline">
+              <Link
+                href="/topluluk"
+                className="press -mx-1 rounded-md px-1 text-sm font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
                 Akışa git
               </Link>
-              <Link href="/takvim" className="text-sm font-semibold text-primary hover:underline">
+              <Link
+                href="/takvim"
+                className="press -mx-1 rounded-md px-1 text-sm font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
                 Yayın takvimi
               </Link>
               <Link
                 href={`/u/${user.username ?? user.id}`}
-                className="text-sm font-semibold text-primary hover:underline"
+                className="press -mx-1 rounded-md px-1 text-sm font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Herkese açık profilim
               </Link>
@@ -275,6 +302,6 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
           </aside>
         </div>
       )}
-    </div>
+    </Page>
   );
 }
