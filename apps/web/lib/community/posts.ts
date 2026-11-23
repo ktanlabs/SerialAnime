@@ -402,6 +402,72 @@ export interface Trend {
   count: number;
 }
 
+/**
+ * Etiket adını akış süzgecine çevirir: sorguya joker karakter sızmasın diye yalnızca
+ * `extractHashtags` ile aynı karakter kümesi kalır.
+ */
+export function normalizeHashtag(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9_ığüşöçi]/g, "").slice(0, 30);
+}
+
+export interface HashtagStats {
+  /** Etiketi taşıyan kök gönderi sayısı. */
+  postCount: number;
+  /** Aynı gönderilerde birlikte geçen etiketler; en sık geçenler önce. */
+  related: Trend[];
+}
+
+/**
+ * Etiket sayfasının künyesi: kaç gönderide geçtiği ve birlikte kullanılan etiketler.
+ * İlgili etiketler son 200 gönderiden türetilir — sayfanın kendi listesiyle aynı kaynaktan.
+ */
+export async function getHashtagStats(hashtag: string, relatedLimit = 6): Promise<HashtagStats> {
+  const tag = normalizeHashtag(hashtag);
+  if (!tag) return { postCount: 0, related: [] };
+  const pattern = `%#${tag}%`;
+
+  const [totalRows, rows] = await Promise.all([
+    db
+      .select({ n: count() })
+      .from(schema.post)
+      .where(
+        and(
+          isNull(schema.post.deletedAt),
+          isNull(schema.post.parentId),
+          sql`${schema.post.body} ilike ${pattern}`,
+        ),
+      ),
+    db
+      .select({ body: schema.post.body })
+      .from(schema.post)
+      .where(
+        and(
+          isNull(schema.post.deletedAt),
+          isNull(schema.post.parentId),
+          sql`${schema.post.body} ilike ${pattern}`,
+        ),
+      )
+      .orderBy(desc(schema.post.createdAt))
+      .limit(200),
+  ]);
+
+  const tally = new Map<string, number>();
+  for (const row of rows) {
+    for (const other of extractHashtags(row.body)) {
+      if (other === tag) continue;
+      tally.set(other, (tally.get(other) ?? 0) + 1);
+    }
+  }
+
+  return {
+    postCount: totalRows[0]?.n ?? 0,
+    related: [...tally.entries()]
+      .map(([relatedTag, n]) => ({ tag: relatedTag, count: n }))
+      .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, "tr"))
+      .slice(0, relatedLimit),
+  };
+}
+
 /** Son 3 günün gönderilerinden çıkarılan etiketler; en sık geçenler önce. */
 export async function listTrends(limit = 6): Promise<Trend[]> {
   const rows = await db

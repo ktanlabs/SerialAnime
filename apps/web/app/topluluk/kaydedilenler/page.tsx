@@ -31,24 +31,28 @@ export default async function BookmarksPage() {
 
   const posts = await listBookmarkedPosts(user.id);
   const viewer: TimelineViewer = { id: user.id, name: user.name, image: user.image, username: user.username };
+  const countLabel =
+    posts.length > 0 ? `${posts.length} gönderi · yalnızca sen görürsün` : "Yalnızca sen görebilirsin";
 
   return (
     <div className="py-4 sm:py-5">
       <Timeline
         initial={{ posts, nextCursor: null }}
         viewer={viewer}
+        /* Liste sunucudan geldi: sekmeler genel akışı yükleyip kayıtları ezmesin. */
+        live={false}
         eyebrow="Topluluk"
         leading={
           <Link
             href="/topluluk"
-            className="grid size-9 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:text-foreground"
+            className="grid size-11 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:text-foreground"
             aria-label="Akışa dön"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
           </Link>
         }
         title="Kaydedilenler"
-        subtitle="Yalnızca sen görebilirsin"
+        subtitle={countLabel}
         emptyText="Henüz kaydedilmiş gönderi yok. Gönderilerin altındaki yer imi simgesiyle buraya ekleyebilirsin."
       />
     </div>

@@ -1,7 +1,7 @@
 import { validatePostBody } from "@serialanime/shared";
 import { isFeatureEnabled } from "@/lib/system/flags";
 import { jsonError, jsonOk, readJsonObject } from "@/lib/core/http";
-import { createPost, isTimelineSort, listTimeline } from "@/lib/community/posts";
+import { createPost, isTimelineSort, listTimeline, normalizeHashtag } from "@/lib/community/posts";
 import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
@@ -22,9 +22,17 @@ export async function GET(request: Request) {
   const parsedOffset = raw ? Number.parseInt(raw, 10) : 0;
   const offset = Number.isSafeInteger(parsedOffset) && parsedOffset > 0 ? parsedOffset : 0;
 
-  const page = await listTimeline({ viewerId: user?.id ?? null, before, sort, offset, limit: 20 }).catch(
-    (): { posts: []; nextCursor: null } => ({ posts: [], nextCursor: null }),
-  );
+  // Etiket akışı sayfası da aynı uçtan beslenir: sekme değişince genel akışa düşmesin.
+  const hashtag = normalizeHashtag(params.get("hashtag") ?? "") || undefined;
+
+  const page = await listTimeline({
+    viewerId: user?.id ?? null,
+    before,
+    sort,
+    offset,
+    limit: 20,
+    ...(hashtag ? { hashtag } : {}),
+  }).catch((): { posts: []; nextCursor: null } => ({ posts: [], nextCursor: null }));
   return jsonOk(page);
 }
 

@@ -34,6 +34,13 @@ interface TimelineProps {
   eyebrow?: string;
   /** Açılışta seçili sekme; sunucudan gelen ilk sayfa bu sıralamayla üretilir. */
   initialSort?: TimelineSort;
+  /** Etiket akışı: sekmeler ve "daha fazla" bu etikete göre istek atar. */
+  hashtag?: string;
+  /**
+   * Sayfa canlı akışa bağlı mı? Kaydedilenler gibi kendi listesini sunucudan alan yüzeylerde
+   * `false` verilir: sekmeler ve yenile düğmesi genel akışı yükleyip listeyi bozamaz.
+   */
+  live?: boolean;
 }
 
 type LoadState = "idle" | "loading" | "error";
@@ -45,10 +52,11 @@ const SORT_TABS: { id: TimelineSort; label: string; hint: string }[] = [
 ];
 
 /** `latest` akışında imleç ISO tarih, sıralı akışlarda offset olarak gönderilir. */
-function feedUrl(sort: TimelineSort, cursor?: string | null): string {
+function feedUrl(sort: TimelineSort, cursor?: string | null, hashtag?: string): string {
   const params = new URLSearchParams();
   if (sort !== "latest") params.set("sort", sort);
   if (cursor) params.set("before", cursor);
+  if (hashtag) params.set("hashtag", hashtag);
   const query = params.toString();
   return query ? `/api/posts?${query}` : "/api/posts";
 }
@@ -65,6 +73,8 @@ export function Timeline({
   action,
   eyebrow,
   initialSort = "latest",
+  hashtag,
+  live = true,
 }: TimelineProps) {
   const [sort, setSort] = useState<TimelineSort>(initialSort);
   const [posts, setPosts] = useState(initial.posts);
@@ -77,7 +87,7 @@ export function Timeline({
     if (!cursor || state === "loading") return;
     setState("loading");
     try {
-      const response = await fetch(feedUrl(sort, cursor), { cache: "no-store" });
+      const response = await fetch(feedUrl(sort, cursor, hashtag), { cache: "no-store" });
       if (!response.ok) throw new Error();
       const page = (await response.json()) as TimelinePage;
       setPosts((current) => [...current, ...page.posts.filter((post) => !current.some((p) => p.id === post.id))]);
@@ -86,12 +96,12 @@ export function Timeline({
     } catch {
       setState("error");
     }
-  }, [cursor, sort, state]);
+  }, [cursor, sort, state, hashtag]);
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
     try {
-      const response = await fetch(feedUrl(sort), { cache: "no-store" });
+      const response = await fetch(feedUrl(sort, null, hashtag), { cache: "no-store" });
       if (!response.ok) throw new Error();
       const page = (await response.json()) as TimelinePage;
       setPosts(page.posts);
@@ -102,7 +112,7 @@ export function Timeline({
     } finally {
       setRefreshing(false);
     }
-  }, [sort]);
+  }, [sort, hashtag]);
 
   const changeSort = useCallback(
     async (next: TimelineSort) => {
@@ -110,7 +120,7 @@ export function Timeline({
       setSort(next);
       setState("loading");
       try {
-        const response = await fetch(feedUrl(next), { cache: "no-store" });
+        const response = await fetch(feedUrl(next, null, hashtag), { cache: "no-store" });
         if (!response.ok) throw new Error();
         const page = (await response.json()) as TimelinePage;
         setPosts(page.posts);
@@ -120,7 +130,7 @@ export function Timeline({
         setState("error");
       }
     },
-    [sort, state],
+    [sort, state, hashtag],
   );
 
   const removePost = useCallback((id: string) => {
@@ -155,7 +165,7 @@ export function Timeline({
           </div>
           <div className="ml-auto flex items-center gap-1.5">
             {action}
-            {refreshButton}
+            {live ? refreshButton : null}
           </div>
         </header>
       ) : null}
@@ -163,6 +173,7 @@ export function Timeline({
       {/* Akış tek yüzey: sekmeler, yazma satırı ve gönderiler aynı panelde;
           aralarında kutu değil ince çizgi var (X düzeni). Sekmeler alt çizgiyle işaretlenir. */}
       <div className="min-w-0 overflow-hidden rounded-xl bg-card">
+      {live ? (
       <div
         role="group"
         aria-label="Akış sıralaması"
@@ -194,6 +205,7 @@ export function Timeline({
         {state === "loading" ? <span className="ml-1 text-xs text-muted-foreground">Yükleniyor…</span> : null}
         {header ? null : <span className="ml-auto">{refreshButton}</span>}
       </div>
+      ) : null}
 
       {viewer ? (
         <PostComposer viewer={viewer} onPosted={prepend} />
