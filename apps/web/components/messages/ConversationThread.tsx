@@ -2,17 +2,30 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FormEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import {
   ArrowDown,
   ArrowLeft,
   Check,
   CheckCheck,
+  CheckCircle2,
+  Copy,
+  CornerUpLeft,
+  Forward,
+  Loader2,
   Lock,
   MessageCircle,
   MoreVertical,
   Pencil,
-  Reply,
   Send,
   SmilePlus,
   Trash2,
@@ -20,7 +33,9 @@ import {
 } from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { IconButton } from "@/components/ui/IconButton";
+import { Sheet } from "@/components/ui/Sheet";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/core/cn";
 
 interface Detail {
@@ -70,11 +85,26 @@ interface Receipts {
   peerLastReadSeq: number;
 }
 
+interface InboxRow {
+  id: string;
+  peer: { id: string; username: string | null };
+  lastAt: string;
+  unread: number;
+}
+
+interface OpenMenu {
+  message: ThreadMessage;
+  /** Masaüstü menüsünün kırpılmış konumu (viewport koordinatı). */
+  left: number;
+  top: number;
+}
+
 const MAX_LENGTH = 2000;
 /** `packages/shared/src/messaging.ts` ile aynı liste (istemci paketine sunucu kodu taşınmasın diye yerel). */
 const REACTION_CHOICES = ["❤️", "😂", "👍", "😮", "😢", "🔥"];
 /** Yazarken tek dokunuşla eklenen ifadeler: mobilde klavye değiştirmeye gerek yok. */
 const QUICK_EMOJI = ["😀", "😂", "🥹", "❤️", "🔥", "👍", "🎉", "😮"];
+const LONG_PRESS_MS = 420;
 const SEND_ERRORS: Record<string, string> = {
   banned: "Bu kullanıcı yasaklandığı için mesajlaşamazsın.",
   request_pending: "Karşı taraf isteğini kabul edene kadar en fazla 3 mesaj gönderebilirsin.",
@@ -138,10 +168,12 @@ function DeliveryTicks({ state }: { state: "sent" | "delivered" | "read" }) {
  *
  * Sabit yükseklikte tek ekran: başlık ve yazma alanı sabit, mesajlar kendi içinde
  * kayar. Böylece telefonda klavye açılınca yazma alanı yerinde kalır, yeni mesaj
- * geldiğinde sayfa zıplamaz.
+ * geldiğinde sayfa zıplamaz. Yatay taşma yoktur: balonlar genişliğe göre küçülür,
+ * uzun kelime ve bağlantılar kırılır.
  *
- * Faz 11 korunuyor: alıntılı yanıt, düzenleme, tepkiler, teslim/okundu tikleri.
- * Yeni: aşağı atla düğmesi, hızlı ifade şeridi, mesaj sayısı başlıkta.
+ * Mesaj balonuna uzun basmak (dokunmatik) veya sağ tıklamak eylem menüsünü açar:
+ * tepki, yanıtla, kopyala, ilet, düzenle, sil. Mobilde alttan yükselen eylem
+ * sayfası, masaüstünde imlecin yanında konumlanan menü olarak açılır.
  */
 export function ConversationThread({
   conversationId,
@@ -159,20 +191,29 @@ export function ConversationThread({
   const [draft, setDraft] = useState("");
   const [replyTo, setReplyTo] = useState<ThreadMessage | null>(null);
   const [editing, setEditing] = useState<ThreadMessage | null>(null);
-  const [pickerFor, setPickerFor] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  const [justSent, setJustSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fatal, setFatal] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menu, setMenu] = useState<OpenMenu | null>(null);
   const [pendingDelete, setPendingDelete] = useState<ThreadMessage | null>(null);
+  const [removing, setRemoving] = useState<string[]>([]);
   const [deleting, setDeleting] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [emojiOpen, setEmojiOpen] = useState(false);
+  const [forwarding, setForwarding] = useState<ThreadMessage | null>(null);
+  const [forwardRows, setForwardRows] = useState<InboxRow[] | null>(null);
+  const [forwardError, setForwardError] = useState<string | null>(null);
+  const [forwardBusy, setForwardBusy] = useState<string | null>(null);
   const [atBottom, setAtBottom] = useState(true);
   const router = useRouter();
+  const toast = useToast();
   const lastSeq = useRef(0);
   const scrollRef = useRef<HTMLDivElement>(null);
   const draftRef = useRef<HTMLTextAreaElement>(null);
+  const pressTimer = useRef<number | null>(null);
+  const pressOrigin = useRef<{ x: number; y: number } | null>(null);
 
   const pull = useCallback(async () => {
     for (let guard = 0; guard < 10; guard += 1) {
@@ -254,10 +295,27 @@ export function ConversationThread({
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages.length, atBottom]);
 
+  // Menü açıkken Esc ile kapanır; dokunmatikte kaydırma menüyü bırakmaz.
+  useEffect(() => {
+    if (!menu) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setMenu(null);
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [menu]);
+
+  useEffect(() => {
+    if (!justSent) return;
+    const timer = window.setTimeout(() => setJustSent(false), 1200);
+    return () => window.clearTimeout(timer);
+  }, [justSent]);
+
   function handleScroll() {
     const el = scrollRef.current;
     if (!el) return;
     setAtBottom(el.scrollHeight - el.scrollTop - el.clientHeight < 96);
+    cancelPress();
   }
 
   function jumpToLatest() {
@@ -274,6 +332,7 @@ export function ConversationThread({
   }
 
   function startReply(message: ThreadMessage) {
+    setMenu(null);
     setEditing(null);
     setReplyTo(message);
     draftRef.current?.focus();
@@ -281,10 +340,123 @@ export function ConversationThread({
 
   function startEdit(message: ThreadMessage) {
     if (message.text === null) return;
+    setMenu(null);
     setReplyTo(null);
     setEditing(message);
     setDraft(message.text);
     draftRef.current?.focus();
+  }
+
+  /* ---- Uzun basma ------------------------------------------------------- */
+
+  function cancelPress() {
+    if (pressTimer.current !== null) {
+      window.clearTimeout(pressTimer.current);
+      pressTimer.current = null;
+    }
+    pressOrigin.current = null;
+  }
+
+  function onBubblePointerDown(event: ReactPointerEvent<HTMLDivElement>, message: ThreadMessage) {
+    if (event.pointerType === "mouse") return;
+    // Seçim tutamacı / bağlantı dokunuşu uzun basmayı başlatmasın.
+    const target = event.target as HTMLElement;
+    if (target.closest("a,button")) return;
+    cancelPress();
+    const { clientX, clientY } = event;
+    pressOrigin.current = { x: clientX, y: clientY };
+    pressTimer.current = window.setTimeout(() => {
+      pressTimer.current = null;
+      openMenu(message, clientX, clientY);
+    }, LONG_PRESS_MS);
+  }
+
+  function onBubblePointerMove(event: ReactPointerEvent<HTMLDivElement>) {
+    const origin = pressOrigin.current;
+    if (!origin || pressTimer.current === null) return;
+    if (Math.abs(event.clientX - origin.x) > 8 || Math.abs(event.clientY - origin.y) > 8) {
+      cancelPress();
+    }
+  }
+
+  function openMenu(message: ThreadMessage, x: number, y: number) {
+    cancelPress();
+    // Menü viewport dışına taşmasın: sağ/altta kalan boşluğa göre kırp.
+    const left = Math.max(12, Math.min(x, window.innerWidth - 236));
+    const top = Math.max(12, Math.min(y, window.innerHeight - 320));
+    setMenu({ message, left, top });
+  }
+
+  /* ---- Eylemler --------------------------------------------------------- */
+
+  async function copyMessage(message: ThreadMessage) {
+    if (message.text === null) return;
+    try {
+      await navigator.clipboard.writeText(message.text);
+    } catch {
+      // Güvenli olmayan bağlamda (http) pano API'si yok: seçim tabanlı yedek.
+      const area = document.createElement("textarea");
+      area.value = message.text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(area);
+      if (!ok) {
+        toast.show({ title: "Kopyalanamadı", tone: "danger" });
+        return;
+      }
+    }
+    setMenu(null);
+    toast.show({ title: "Mesaj kopyalandı", description: "Panoya alındı.", tone: "success" });
+  }
+
+  async function openForward(message: ThreadMessage) {
+    if (message.text === null) return;
+    setMenu(null);
+    setForwarding(message);
+    setForwardError(null);
+    setForwardRows(null);
+    try {
+      const response = await fetch("/api/conversations", { cache: "no-store" });
+      if (!response.ok) throw new Error();
+      const data = (await response.json()) as { conversations: InboxRow[] };
+      setForwardRows(data.conversations ?? []);
+    } catch {
+      setForwardError("Sohbetler yüklenemedi. Tekrar dene.");
+      setForwardRows([]);
+    }
+  }
+
+  async function forwardTo(conversation: InboxRow) {
+    if (!forwarding || forwarding.text === null) return;
+    setForwardBusy(conversation.id);
+    setForwardError(null);
+    try {
+      const response = await fetch(`/api/conversations/${conversation.id}/messages`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: forwarding.text }),
+      });
+      if (!response.ok) {
+        const data = (await response.json().catch(() => ({}))) as { error?: string };
+        setForwardError(SEND_ERRORS[data.error ?? ""] ?? "Mesaj iletilemedi. Tekrar dene.");
+        return;
+      }
+      setForwarding(null);
+      toast.show({
+        title: "Mesaj iletildi",
+        description: `@${conversation.peer.username ?? "kullanıcı"} kişisine gönderildi.`,
+        tone: "success",
+      });
+      if (conversation.id === conversationId) await pull();
+    } catch {
+      setForwardError("Bağlantı kurulamadı. Tekrar dene.");
+    } finally {
+      setForwardBusy(null);
+    }
   }
 
   async function submit(event?: FormEvent<HTMLFormElement>) {
@@ -316,6 +488,7 @@ export function ConversationThread({
           ),
         );
         clearComposer();
+        toast.show({ title: "Mesaj güncellendi", tone: "success" });
       } else {
         const response = await fetch(`/api/conversations/${conversationId}/messages`, {
           method: "POST",
@@ -329,6 +502,7 @@ export function ConversationThread({
         }
         clearComposer();
         setAtBottom(true);
+        setJustSent(true);
         await pull();
       }
       draftRef.current?.focus();
@@ -340,7 +514,7 @@ export function ConversationThread({
   }
 
   async function react(messageId: string, emoji: string) {
-    setPickerFor(null);
+    setMenu(null);
     setError(null);
     try {
       const response = await fetch(
@@ -379,19 +553,25 @@ export function ConversationThread({
 
   async function removeMessage() {
     if (!pendingDelete) return;
+    const target = pendingDelete;
     setDeleting(true);
+    setMenu(null);
     try {
       const response = await fetch(
-        `/api/conversations/${conversationId}/messages/${pendingDelete.id}`,
-        {
-          method: "DELETE",
-        },
+        `/api/conversations/${conversationId}/messages/${target.id}`,
+        { method: "DELETE" },
       );
       if (!response.ok) throw new Error();
-      setMessages((current) => current.filter((message) => message.id !== pendingDelete.id));
-      if (editing?.id === pendingDelete.id) clearComposer();
-      if (replyTo?.id === pendingDelete.id) setReplyTo(null);
+      // Hedef anında listeden düşmesin: kısa çıkış animasyonu tamamlansın.
+      setRemoving((current) => [...current, target.id]);
+      if (editing?.id === target.id) clearComposer();
+      if (replyTo?.id === target.id) setReplyTo(null);
       setPendingDelete(null);
+      window.setTimeout(() => {
+        setMessages((current) => current.filter((message) => message.id !== target.id));
+        setRemoving((current) => current.filter((id) => id !== target.id));
+      }, 180);
+      toast.show({ title: "Mesaj silindi", tone: "success" });
     } catch {
       setError("Mesaj silinemedi. Tekrar dene.");
     } finally {
@@ -426,9 +606,10 @@ export function ConversationThread({
   const peerName = detail?.peer.username ?? "kullanıcı";
   const composerTarget = editing ?? replyTo;
 
+
   return (
-    <div className="relative flex h-[calc(100dvh-var(--header-h)-var(--tabbar-h)-1.5rem)] flex-col overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/8 md:h-[calc(100dvh-var(--header-h)-3.5rem)]">
-      <header className="z-20 flex shrink-0 items-center gap-1.5 border-b border-border/70 bg-card/95 px-1.5 py-2 backdrop-blur-md">
+    <div className="relative flex h-[calc(100dvh-var(--header-h)-var(--tabbar-h)-1rem)] min-w-0 flex-col overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/8 md:h-[calc(100dvh-var(--header-h)-3rem)]">
+      <header className="z-20 flex shrink-0 items-center gap-1 border-b border-border/70 bg-card/95 px-1.5 py-1.5 backdrop-blur-md">
         <Link
           href="/mesajlar"
           aria-label="Mesajlara dön"
@@ -443,14 +624,14 @@ export function ConversationThread({
             className="press flex min-w-0 flex-1 items-center gap-2.5 rounded-full p-1 pr-2 hover:bg-muted/60"
           >
             <span
-              className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/15 text-sm font-bold uppercase text-primary"
+              className="grid size-9 shrink-0 place-items-center rounded-full bg-primary/15 text-sm font-bold uppercase text-primary"
               aria-hidden="true"
             >
               {peerName.slice(0, 1)}
             </span>
             <span className="min-w-0">
-              <span className="block truncate text-[0.95rem] font-semibold leading-tight">@{peerName}</span>
-              <span className="flex items-center gap-1 text-[0.68rem] font-medium text-muted-foreground">
+              <span className="block truncate text-[0.92rem] font-semibold leading-tight">@{peerName}</span>
+              <span className="flex items-center gap-1 text-[0.66rem] font-medium text-muted-foreground">
                 <Lock className="size-2.5" aria-hidden="true" />
                 gizli sohbet
                 {messages.length > 0 ? <span className="tabular-nums">· {messages.length} mesaj</span> : null}
@@ -459,7 +640,7 @@ export function ConversationThread({
           </Link>
         ) : (
           <div className="flex flex-1 items-center gap-2.5 p-1">
-            <Skeleton className="size-10 rounded-full" />
+            <Skeleton className="size-9 rounded-full" />
             <div className="flex flex-col gap-1.5">
               <Skeleton className="h-3 w-24" />
               <Skeleton className="h-2.5 w-16" />
@@ -484,10 +665,7 @@ export function ConversationThread({
                 onClick={() => setMenuOpen(false)}
                 className="fixed inset-0 z-20 cursor-default"
               />
-              <div
-                className="fade-scale absolute right-0 top-11 z-30 w-48 overflow-hidden rounded-xl bg-popover p-1 ring-1 ring-foreground/10"
-                data-state="open"
-              >
+              <div className="animate-menu-in absolute right-0 top-11 z-30 w-48 overflow-hidden rounded-xl bg-popover p-1 shadow-lg ring-1 ring-foreground/10">
                 <Link
                   href={`/u/${peerName}`}
                   className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-foreground hover:bg-muted"
@@ -521,7 +699,7 @@ export function ConversationThread({
       ) : null}
 
       {detail?.isRequest ? (
-        <div className="m-3 flex shrink-0 flex-col gap-2.5 rounded-xl bg-primary/10 px-3.5 py-3 text-sm ring-1 ring-primary/25">
+        <div className="mx-3 mt-3 flex shrink-0 flex-col gap-2.5 rounded-xl bg-primary/10 px-3.5 py-3 text-sm ring-1 ring-primary/25">
           <p>
             <strong className="font-semibold">@{peerName}</strong> sana mesaj isteği gönderdi. Kabul
             edersen konuşma açılır; reddedersen konuşma silinir.
@@ -530,14 +708,14 @@ export function ConversationThread({
             <button
               type="button"
               onClick={() => void respond(true)}
-              className="h-10 flex-1 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground sm:flex-none"
+              className="press h-10 flex-1 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground sm:flex-none"
             >
               Kabul et
             </button>
             <button
               type="button"
               onClick={() => void respond(false)}
-              className="h-10 flex-1 rounded-full bg-card px-4 text-sm font-medium ring-1 ring-foreground/10 sm:flex-none"
+              className="press h-10 flex-1 rounded-full bg-card px-4 text-sm font-medium ring-1 ring-foreground/10 sm:flex-none"
             >
               Reddet
             </button>
@@ -552,10 +730,10 @@ export function ConversationThread({
         role="log"
         aria-live="polite"
         aria-label={`${peerName} ile sohbet`}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4 sm:px-5"
+        className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-3 py-4 sm:px-5"
       >
         {detail && messages.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
+          <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
             <span
               className="grid size-16 place-items-center rounded-full bg-primary/12 text-primary"
               aria-hidden="true"
@@ -564,7 +742,7 @@ export function ConversationThread({
             </span>
             <div>
               <p className="text-base font-semibold">Sohbet burada başlıyor</p>
-              <p className="mt-1 max-w-xs text-sm leading-relaxed text-muted-foreground">
+              <p className="mt-1 max-w-xs text-sm leading-relaxed text-muted-foreground text-balance">
                 @{peerName} kişisine ilk mesajını yaz. Mesajların yalnızca ikinize görünür.
               </p>
             </div>
@@ -574,50 +752,63 @@ export function ConversationThread({
         <div className="flex flex-col gap-5">
           {groups.map((group) => (
             <section key={group.key} aria-label={group.label} className="flex flex-col gap-1.5">
-              <p className="sticky top-0 z-[1] mx-auto w-fit rounded-full bg-muted/85 px-2.5 py-1 text-[0.66rem] font-semibold tracking-wide text-muted-foreground backdrop-blur-sm">
+              <p className="sticky top-0 z-[1] mx-auto w-fit rounded-full bg-muted/90 px-2.5 py-1 text-[0.64rem] font-semibold tracking-wide text-muted-foreground backdrop-blur-sm">
                 {group.label}
               </p>
-              <ul className="flex flex-col gap-1">
+              <ul className="flex flex-col gap-0.5">
                 {group.items.map((message, index) => {
                   const quotedName = message.replyTo?.senderId === userId ? "Sen" : `@${peerName}`;
                   const previous = group.items[index - 1];
                   const sameSenderRun = previous !== undefined && previous.mine === message.mine;
+                  const state =
+                    message.seq <= receipts.peerLastReadSeq
+                      ? "read"
+                      : message.seq <= receipts.peerLastDeliveredSeq
+                        ? "delivered"
+                        : "sent";
+                  const isRemoving = removing.includes(message.id);
+
                   return (
                     <li
                       key={message.id}
                       className={cn(
-                        "group/msg flex items-end gap-1.5",
+                        "msg-row group/msg flex min-w-0 items-end gap-1",
                         message.mine ? "justify-end" : "justify-start",
-                        sameSenderRun ? "mt-0" : index === 0 ? "mt-0" : "mt-2",
+                        sameSenderRun ? "mt-0" : index === 0 ? "mt-0" : "mt-3",
+                        isRemoving && "msg-row-out",
                       )}
                     >
-                      {message.mine ? (
-                        <MessageActions
-                          message={message}
-                          pickerOpen={pickerFor === message.id}
-                          onTogglePicker={() =>
-                            setPickerFor((current) => (current === message.id ? null : message.id))
-                          }
+                      {!message.mine ? (
+                        <MessageTools
+                          align="start"
+                          onOpen={(x, y) => openMenu(message, x, y)}
                           onReply={() => startReply(message)}
-                          onEdit={() => startEdit(message)}
-                          onDelete={() => setPendingDelete(message)}
-                          onReact={(emoji) => void react(message.id, emoji)}
-                          align="end"
                         />
                       ) : null}
 
                       <div
                         className={cn(
-                          "flex max-w-[86%] flex-col gap-1 sm:max-w-[72%]",
+                          "flex min-w-0 max-w-[85%] flex-col gap-1 sm:max-w-[72%]",
                           message.mine ? "items-end" : "items-start",
                         )}
                       >
                         <div
+                          onPointerDown={(event) => onBubblePointerDown(event, message)}
+                          onPointerMove={onBubblePointerMove}
+                          onPointerUp={cancelPress}
+                          onPointerCancel={cancelPress}
+                          onPointerLeave={cancelPress}
+                          onContextMenu={(event) => {
+                            event.preventDefault();
+                            openMenu(message, event.clientX, event.clientY);
+                          }}
                           className={cn(
-                            "px-3.5 py-2 text-[0.95rem] leading-relaxed shadow-sm",
+                            "bubble max-w-full px-3.5 py-2 text-[0.94rem] leading-relaxed shadow-sm transition-shadow",
                             message.mine
                               ? "rounded-[1.25rem] rounded-br-[0.4rem] bg-primary text-primary-foreground"
                               : "rounded-[1.25rem] rounded-bl-[0.4rem] bg-muted text-foreground",
+                            editing?.id === message.id &&
+                              "ring-2 ring-primary/60 ring-offset-2 ring-offset-card",
                           )}
                         >
                           {message.replyTo ? (
@@ -637,30 +828,22 @@ export function ConversationThread({
                           ) : null}
 
                           {message.text !== null ? (
-                            <p className="whitespace-pre-wrap break-words">{message.text}</p>
+                            <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
+                              {message.text}
+                            </p>
                           ) : (
                             <p className="text-sm italic opacity-80">Bu mesaj görüntülenemiyor.</p>
                           )}
 
                           <p
                             className={cn(
-                              "mt-0.5 flex items-center justify-end gap-1 text-[0.64rem] tabular-nums",
+                              "mt-0.5 flex items-center justify-end gap-1 text-[0.62rem] tabular-nums",
                               message.mine ? "text-primary-foreground/75" : "text-muted-foreground",
                             )}
                           >
                             {message.editedAt ? <span>düzenlendi</span> : null}
                             <span>{clock(message.createdAt)}</span>
-                            {message.mine ? (
-                              <DeliveryTicks
-                                state={
-                                  message.seq <= receipts.peerLastReadSeq
-                                    ? "read"
-                                    : message.seq <= receipts.peerLastDeliveredSeq
-                                      ? "delivered"
-                                      : "sent"
-                                }
-                              />
-                            ) : null}
+                            {message.mine ? <DeliveryTicks state={state} /> : null}
                           </p>
                         </div>
 
@@ -674,7 +857,7 @@ export function ConversationThread({
                                 aria-pressed={reaction.mine}
                                 aria-label={`${reaction.emoji} tepkisi, ${reaction.count} kişi`}
                                 className={cn(
-                                  "flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.72rem] ring-1 transition-colors",
+                                  "press flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.72rem] ring-1 transition-colors",
                                   reaction.mine
                                     ? "bg-primary/15 text-primary ring-primary/30"
                                     : "bg-muted/70 text-muted-foreground ring-foreground/8 hover:bg-muted",
@@ -688,20 +871,13 @@ export function ConversationThread({
                         ) : null}
                       </div>
 
-                      {message.mine ? null : (
-                        <MessageActions
-                          message={message}
-                          pickerOpen={pickerFor === message.id}
-                          onTogglePicker={() =>
-                            setPickerFor((current) => (current === message.id ? null : message.id))
-                          }
+                      {message.mine ? (
+                        <MessageTools
+                          align="end"
+                          onOpen={(x, y) => openMenu(message, x, y)}
                           onReply={() => startReply(message)}
-                          onEdit={() => startEdit(message)}
-                          onDelete={() => setPendingDelete(message)}
-                          onReact={(emoji) => void react(message.id, emoji)}
-                          align="start"
                         />
-                      )}
+                      ) : null}
                     </li>
                   );
                 })}
@@ -717,7 +893,7 @@ export function ConversationThread({
           type="button"
           onClick={jumpToLatest}
           aria-label="En son mesaja git"
-          className="absolute bottom-24 right-4 z-20 grid size-10 place-items-center rounded-full bg-popover text-foreground shadow-lg ring-1 ring-foreground/10 hover:bg-muted"
+          className="press animate-pop-in absolute bottom-[5.5rem] right-3 z-20 grid size-10 place-items-center rounded-full bg-popover text-foreground shadow-lg ring-1 ring-foreground/10 hover:bg-muted"
         >
           <ArrowDown className="size-4" aria-hidden="true" />
         </button>
@@ -728,7 +904,7 @@ export function ConversationThread({
         className="shrink-0 border-t border-border/70 bg-card/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-md"
       >
         {composerTarget ? (
-          <div className="mb-1.5 flex items-start gap-2 rounded-xl border-l-2 border-primary bg-muted/70 px-2.5 py-1.5 text-xs">
+          <div className="animate-rise-in mb-1.5 flex items-start gap-2 rounded-xl border-l-2 border-primary bg-muted/70 px-2.5 py-1.5 text-xs">
             <div className="min-w-0 flex-1">
               <p className="font-semibold text-primary">
                 {editing ? "Mesajı düzenliyorsun" : "Yanıtlanıyor"}
@@ -749,7 +925,7 @@ export function ConversationThread({
         ) : null}
 
         {emojiOpen ? (
-          <div className="mb-1.5 flex flex-wrap gap-1 rounded-xl bg-muted/60 p-2">
+          <div className="animate-rise-in mb-1.5 flex flex-wrap gap-1 rounded-xl bg-muted/60 p-2">
             {QUICK_EMOJI.map((emoji) => (
               <button
                 key={emoji}
@@ -767,7 +943,7 @@ export function ConversationThread({
           </div>
         ) : null}
 
-        <div className="flex items-end gap-1.5 rounded-[1.5rem] bg-muted/55 p-1.5 ring-1 ring-foreground/8 focus-within:ring-2 focus-within:ring-ring/60">
+        <div className="flex items-end gap-1.5 rounded-[1.5rem] bg-muted/55 p-1.5 ring-1 ring-foreground/8 transition-shadow focus-within:ring-2 focus-within:ring-ring/60">
           <button
             type="button"
             onClick={() => setEmojiOpen((open) => !open)}
@@ -802,15 +978,25 @@ export function ConversationThread({
             rows={1}
             maxLength={MAX_LENGTH}
             placeholder={editing ? "Mesajı düzenle…" : "Mesaj yaz…"}
-            className="max-h-32 min-h-10 w-full resize-none bg-transparent px-1 py-2 text-base outline-none placeholder:text-muted-foreground"
+            className="max-h-32 min-h-10 w-full min-w-0 resize-none bg-transparent px-1 py-2 text-base outline-none placeholder:text-muted-foreground"
           />
           <button
             type="submit"
             disabled={sending || draft.trim() === ""}
             aria-label={editing ? "Düzenlemeyi kaydet" : sending ? "Gönderiliyor" : "Gönder"}
-            className="press grid size-10 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-transform disabled:scale-95 disabled:bg-muted disabled:text-muted-foreground"
+            className={cn(
+              "press grid size-10 shrink-0 place-items-center rounded-full transition-[background-color,transform,color]",
+              justSent
+                ? "bg-success text-foreground"
+                : "bg-primary text-primary-foreground disabled:bg-muted disabled:text-muted-foreground",
+              "disabled:scale-95",
+            )}
           >
-            {editing ? (
+            {sending ? (
+              <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+            ) : justSent ? (
+              <CheckCircle2 className="size-5" aria-hidden="true" />
+            ) : editing ? (
               <Check className="size-5" aria-hidden="true" />
             ) : (
               <Send className="size-[1.15rem]" aria-hidden="true" />
@@ -819,15 +1005,171 @@ export function ConversationThread({
         </div>
 
         {error ? (
-          <p role="alert" className="mt-1.5 px-2 text-sm text-destructive">
+          <p role="alert" className="animate-rise-in mt-1.5 px-2 text-sm text-destructive">
             {error}
           </p>
         ) : (
-          <p className="mt-1 px-2 text-[0.66rem] text-muted-foreground">
-            {draft.length > 1700 ? `${draft.length}/${MAX_LENGTH} · ` : ""}Enter gönderir · Shift+Enter yeni satır
+          <p className="mt-1 px-2 text-[0.64rem] text-muted-foreground">
+            {draft.length > 1600 ? `${draft.length}/${MAX_LENGTH} · ` : ""}
+            Enter gönderir · Shift+Enter yeni satır · Uzun bas: seçenekler
           </p>
         )}
       </form>
+
+      {/* Uzun basma menüsü — mobil eylem sayfası */}
+      {menu ? (
+        <div className="sm:hidden">
+          <button
+            type="button"
+            aria-label="Menüyü kapat"
+            onClick={() => setMenu(null)}
+            className="animate-fade-in fixed inset-0 z-[60] bg-black/55 backdrop-blur-[2px]"
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mesaj seçenekleri"
+            className="animate-sheet-in fixed inset-x-0 bottom-0 z-[61] rounded-t-3xl border border-border bg-popover p-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-18px_60px_-20px_rgba(0,0,0,0.8)]"
+          >
+            <span className="mx-auto mb-2 block h-1 w-10 rounded-full bg-border" aria-hidden="true" />
+            <div className="mx-1 mb-2 flex items-center gap-0.5 overflow-x-auto no-scrollbar">
+              {REACTION_CHOICES.map((emoji) => (
+                <button
+                  key={emoji}
+                  type="button"
+                  onClick={() => void react(menu.message.id, emoji)}
+                  aria-label={`${emoji} tepkisi bırak`}
+                  className="press grid size-11 shrink-0 place-items-center rounded-full text-xl hover:bg-muted"
+                >
+                  <span aria-hidden="true">{emoji}</span>
+                </button>
+              ))}
+            </div>
+            <MenuActions
+              message={menu.message}
+              variant="sheet"
+              onReply={() => startReply(menu.message)}
+              onCopy={() => void copyMessage(menu.message)}
+              onForward={() => void openForward(menu.message)}
+              onEdit={() => startEdit(menu.message)}
+              onDelete={() => {
+                setMenu(null);
+                setPendingDelete(menu.message);
+              }}
+            />
+          </div>
+        </div>
+      ) : null}
+
+      {/* Uzun basma menüsü — masaüstü açılır menüsü */}
+      {menu ? (
+        <div className="hidden sm:block">
+          <button
+            type="button"
+            aria-label="Menüyü kapat"
+            onClick={() => setMenu(null)}
+            className="animate-fade-in fixed inset-0 z-[60] cursor-default"
+          />
+          <div
+            role="menu"
+            aria-label="Mesaj seçenekleri"
+            style={{ left: menu.left, top: menu.top } as CSSProperties}
+            className="animate-menu-in fixed z-[61] w-56 overflow-hidden rounded-xl border border-border bg-popover p-1 shadow-2xl"
+          >
+            <div className="mb-1 flex items-center gap-0.5 border-b border-border/70 pb-1">
+              {REACTION_CHOICES.map((emoji) => (
+                <button
+                  key={emoji}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => void react(menu.message.id, emoji)}
+                  aria-label={`${emoji} tepkisi bırak`}
+                  className="press grid size-8 flex-1 place-items-center rounded-lg text-base hover:bg-muted"
+                >
+                  <span aria-hidden="true">{emoji}</span>
+                </button>
+              ))}
+            </div>
+            <MenuActions
+              message={menu.message}
+              variant="menu"
+              onReply={() => startReply(menu.message)}
+              onCopy={() => void copyMessage(menu.message)}
+              onForward={() => void openForward(menu.message)}
+              onEdit={() => startEdit(menu.message)}
+              onDelete={() => {
+                setMenu(null);
+                setPendingDelete(menu.message);
+              }}
+            />
+          </div>
+        </div>
+      ) : null}
+
+      <Sheet
+        open={forwarding !== null}
+        onOpenChange={(open) => {
+          if (!open) setForwarding(null);
+        }}
+        title="Mesajı ilet"
+        hideTitle
+        contentClassName="sheet-popover inset-x-0 bottom-0 mx-auto flex max-h-[80dvh] w-full max-w-md flex-col rounded-t-[var(--radius-sheet)] border border-border bg-card p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-float sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[26rem] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:pb-4"
+      >
+        <p className="text-base font-semibold">Mesajı ilet</p>
+        <p className="mt-0.5 line-clamp-2 rounded-lg bg-muted/60 px-2.5 py-1.5 text-xs text-muted-foreground">
+          {forwarding?.text ?? "Bu mesaj görüntülenemiyor."}
+        </p>
+        <div className="mt-3 min-h-0 flex-1 overflow-y-auto">
+          {forwardRows === null ? (
+            <div className="flex flex-col gap-2">
+              {[0, 1, 2].map((key) => (
+                <Skeleton key={key} className="h-12 rounded-xl" />
+              ))}
+            </div>
+          ) : forwardRows.length === 0 ? (
+            <p className="py-6 text-center text-sm text-muted-foreground">
+              İletilecek sohbet yok. Önce birine mesaj yaz.
+            </p>
+          ) : (
+            <ul className="flex flex-col gap-1">
+              {forwardRows.map((row) => (
+                <li key={row.id}>
+                  <button
+                    type="button"
+                    disabled={forwardBusy !== null}
+                    onClick={() => void forwardTo(row)}
+                    className="press flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left hover:bg-muted disabled:opacity-60"
+                  >
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary/15 text-sm font-bold uppercase text-primary">
+                      {(row.peer.username ?? "?").slice(0, 1)}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                      @{row.peer.username ?? "kullanıcı"}
+                    </span>
+                    {forwardBusy === row.id ? (
+                      <Loader2 className="size-4 animate-spin text-muted-foreground" aria-hidden="true" />
+                    ) : (
+                      <Forward className="size-4 text-muted-foreground" aria-hidden="true" />
+                    )}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        {forwardError ? (
+          <p role="alert" className="mt-2 text-sm text-destructive">
+            {forwardError}
+          </p>
+        ) : null}
+        <button
+          type="button"
+          onClick={() => setForwarding(null)}
+          className="press mt-3 h-11 w-full rounded-full bg-muted text-sm font-semibold text-foreground hover:bg-muted/80"
+        >
+          Vazgeç
+        </button>
+      </Sheet>
 
       <ConfirmDialog
         open={pendingDelete !== null}
@@ -854,87 +1196,97 @@ export function ConversationThread({
   );
 }
 
-/** Mesaj başına eylemler: tepki, yanıtla, (kendi mesajında) düzenle ve sil. */
-function MessageActions({
-  message,
-  pickerOpen,
-  onTogglePicker,
-  onReply,
-  onEdit,
-  onDelete,
-  onReact,
+/**
+ * Balonun yanındaki küçük araçlar: dokunmatikte uzun basmayı bilmeyenler ve
+ * klavye kullanıcıları için görünür bir kapı. Masaüstünde yalnızca hover/odakta
+ * belirir; dokunmatikte soluk durur, dokunma hedefi 36 px'in altına inmez.
+ */
+function MessageTools({
   align,
+  onOpen,
+  onReply,
 }: {
-  message: ThreadMessage;
-  pickerOpen: boolean;
-  onTogglePicker: () => void;
-  onReply: () => void;
-  onEdit: () => void;
-  onDelete: () => void;
-  onReact: (emoji: string) => void;
   align: "start" | "end";
+  onOpen: (x: number, y: number) => void;
+  onReply: () => void;
 }) {
   const button =
-    "press grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
+    "press grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
   return (
     <div
       className={cn(
-        "relative mb-1 flex shrink-0 items-center gap-0.5 opacity-100 transition-opacity md:opacity-0 md:group-hover/msg:opacity-100 md:group-focus-within/msg:opacity-100",
+        "mb-1 flex shrink-0 items-center gap-0.5 opacity-50 transition-opacity md:opacity-0 md:group-hover/msg:opacity-100 md:group-focus-within/msg:opacity-100",
         align === "end" ? "order-first" : "order-last",
       )}
     >
+      <button type="button" onClick={onReply} aria-label="Yanıtla" className={button}>
+        <CornerUpLeft className="size-3.5" aria-hidden="true" />
+      </button>
       <button
         type="button"
-        onClick={onTogglePicker}
-        aria-label="Tepki bırak"
-        aria-expanded={pickerOpen}
+        onClick={(event) => {
+          const rect = event.currentTarget.getBoundingClientRect();
+          onOpen(rect.left, rect.top);
+        }}
+        aria-label="Mesaj seçenekleri"
+        aria-haspopup="menu"
         className={button}
       >
-        <SmilePlus className="size-3.5" aria-hidden="true" />
+        <MoreVertical className="size-3.5" aria-hidden="true" />
       </button>
-      <button type="button" onClick={onReply} aria-label="Yanıtla" className={button}>
-        <Reply className="size-3.5" aria-hidden="true" />
-      </button>
+    </div>
+  );
+}
+
+/** Menü/eylem sayfası satırları: tek kaynak, iki sunum. */
+function MenuActions({
+  message,
+  variant,
+  onReply,
+  onCopy,
+  onForward,
+  onEdit,
+  onDelete,
+}: {
+  message: ThreadMessage;
+  variant: "sheet" | "menu";
+  onReply: () => void;
+  onCopy: () => void;
+  onForward: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  const base =
+    variant === "sheet"
+      ? "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[0.95rem] font-medium hover:bg-muted"
+      : "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[0.85rem] font-medium hover:bg-muted";
+  const iconClass = variant === "sheet" ? "size-[1.15rem]" : "size-4";
+  const actions = [
+    { key: "reply", label: "Yanıtla", icon: CornerUpLeft, onClick: onReply },
+    { key: "copy", label: "Kopyala", icon: Copy, onClick: onCopy },
+    { key: "forward", label: "İlet", icon: Forward, onClick: onForward },
+    ...(message.mine && message.text !== null
+      ? [{ key: "edit", label: "Düzenle", icon: Pencil, onClick: onEdit }]
+      : []),
+  ];
+  return (
+    <div role="group">
+      {actions.map(({ key, label, icon: Icon, onClick }) => (
+        <button key={key} type="button" role={variant === "menu" ? "menuitem" : undefined} onClick={onClick} className={base}>
+          <Icon className={cn(iconClass, "text-muted-foreground")} aria-hidden="true" />
+          {label}
+        </button>
+      ))}
       {message.mine ? (
-        <>
-          <button
-            type="button"
-            onClick={onEdit}
-            disabled={message.text === null}
-            aria-label="Mesajı düzenle"
-            className={cn(button, "disabled:opacity-40")}
-          >
-            <Pencil className="size-3.5" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            onClick={onDelete}
-            aria-label="Mesajı sil"
-            className={cn(button, "hover:text-destructive")}
-          >
-            <Trash2 className="size-3.5" aria-hidden="true" />
-          </button>
-        </>
-      ) : null}
-      {pickerOpen ? (
-        <div
-          className={cn(
-            "fade-scale absolute bottom-9 z-30 flex gap-0.5 rounded-full bg-popover p-1 ring-1 ring-foreground/10",
-            align === "end" ? "right-0" : "left-0",
-          )}
+        <button
+          type="button"
+          role={variant === "menu" ? "menuitem" : undefined}
+          onClick={onDelete}
+          className={cn(base, "text-destructive hover:bg-destructive/10")}
         >
-          {REACTION_CHOICES.map((emoji) => (
-            <button
-              key={emoji}
-              type="button"
-              onClick={() => onReact(emoji)}
-              aria-label={`${emoji} tepkisi bırak`}
-              className="grid size-8 place-items-center rounded-full text-base transition-colors hover:bg-muted"
-            >
-              <span aria-hidden="true">{emoji}</span>
-            </button>
-          ))}
-        </div>
+          <Trash2 className={iconClass} aria-hidden="true" />
+          Sil
+        </button>
       ) : null}
     </div>
   );

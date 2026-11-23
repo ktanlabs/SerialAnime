@@ -76,7 +76,20 @@
   /* Kabuk ölçüleri */
   --header-h: 3.25rem;
   --tabbar-h: 3.75rem;
+
+  /*
+   * Hareket ölçeği (motion design). Süreler işleve göre: dokunma geri bildirimi
+   * en kısa, giriş/çıkış orta, sayfa geçişi en uzun. Eğriler tek kaynaktan
+   * gelir ki her bileşen aynı "his" ile hareket etsin.
+   */
+  --dur-instant: 90ms;
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 320ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
 
   /* Eski sayfa sınıfları için köprüler */
   --bg: var(--background);
@@ -641,11 +654,75 @@
 
 .pop-in { animation: rise-in 160ms var(--ease-out) both; }
 
-.stagger > * { animation: rise-in 200ms var(--ease-out) both; }
-.stagger > *:nth-child(2) { animation-delay: 26ms; }
-.stagger > *:nth-child(3) { animation-delay: 52ms; }
-.stagger > *:nth-child(4) { animation-delay: 78ms; }
-.stagger > *:nth-child(n + 5) { animation-delay: 104ms; }
+/* ---------------------------------------------------------------------------
+   Hareket yardımcıları (v5)
+   --------------------------------------------------------------------------
+   Yalnızca opacity/transform. Her sınıf tek bir iş için: menü, sayfa (eylem
+   sayfası), balon girişi, silme çıkışı, geri bildirim. Sayfa seviyesinde
+   `prefers-reduced-motion` ve "sakin" tercihi bunları da kapatır.
+   -------------------------------------------------------------------------- */
+
+.animate-fade-in { animation: overlay-in var(--dur-fast) ease-out both; }
+.animate-sheet-in { animation: sheet-up-in var(--dur-base) var(--ease-out) both; }
+.animate-menu-in { animation: menu-pop-in var(--dur-fast) var(--ease-spring) both; transform-origin: top right; }
+.animate-rise-in { animation: rise-in var(--dur-fast) var(--ease-out) both; }
+.animate-pop-in { animation: pop-badge-in var(--dur-base) var(--ease-spring) both; }
+
+@keyframes menu-pop-in {
+  from { opacity: 0; transform: scale(0.94) translateY(-4px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes pop-badge-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.9); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Sohbet balonu: yeni mesaj listeye girerken bir kez oynar. */
+@keyframes msg-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes msg-out {
+  from { opacity: 1; transform: scale(1); max-height: 12rem; }
+  to { opacity: 0; transform: scale(0.96); max-height: 0; margin: 0; }
+}
+
+.msg-row { animation: msg-in 240ms var(--ease-out) both; }
+.msg-row-out {
+  animation: msg-out 180ms var(--ease-in) both;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/*
+ * Dokunmatikte balon seçilemez: uzun basma metin seçimiyle yarışıp menüyü
+ * açmıyordu. Masaüstünde seçim serbest kalır (kopyala menüsü zaten var).
+ */
+@media (hover: none) {
+  .bubble {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
+
+@layer base {
+  textarea,
+  input {
+    /* Mobil klavyede yazarken sayfa yatay kaymasın. */
+    min-width: 0;
+  }
+}
+
+.stagger > * { animation: rise-in 220ms var(--ease-out) both; }
+.stagger > *:nth-child(2) { animation-delay: 24ms; }
+.stagger > *:nth-child(3) { animation-delay: 48ms; }
+.stagger > *:nth-child(4) { animation-delay: 72ms; }
+.stagger > *:nth-child(5) { animation-delay: 96ms; }
+.stagger > *:nth-child(6) { animation-delay: 120ms; }
+.stagger > *:nth-child(7) { animation-delay: 144ms; }
+.stagger > *:nth-child(n + 8) { animation-delay: 160ms; }
 
 .ring-accent { box-shadow: 0 0 0 3px var(--accent); }
 

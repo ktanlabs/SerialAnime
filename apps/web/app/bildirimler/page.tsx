@@ -82,7 +82,7 @@ const FILTERS: readonly NotificationFilter[] = [
 ];
 
 const FILTER_BASE =
-  "press flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-sm font-medium ring-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "press flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[0.82rem] font-medium ring-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const FILTER_SELECTED = "bg-primary/10 text-primary ring-primary/25";
 const FILTER_IDLE = "bg-card text-muted-foreground ring-foreground/8 hover:bg-muted/60 hover:text-foreground";
 

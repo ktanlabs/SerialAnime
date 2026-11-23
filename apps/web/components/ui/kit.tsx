@@ -31,7 +31,7 @@ export function Page({ children, className, width = "default" }: PageProps) {
   return (
     <div
       className={cn(
-        "mx-auto flex w-full min-w-0 flex-col gap-6 py-5 sm:gap-9 sm:py-8",
+        "mx-auto flex w-full min-w-0 flex-col gap-5 py-4 sm:gap-8 sm:py-8",
         PAGE_WIDTHS[width],
         className,
       )}
@@ -61,25 +61,27 @@ export function PageHeader({ title, eyebrow, description, actions, className }: 
   return (
     <header
       className={cn(
-        "flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-8",
+        "flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-8",
         className,
       )}
     >
       <div className="min-w-0">
         {eyebrow ? (
-          <p className="flex items-center gap-2 text-[0.68rem] font-semibold uppercase tracking-[0.24em] text-muted-foreground">
+          <p className="flex items-center gap-2 text-[0.6rem] font-semibold uppercase tracking-[0.22em] text-muted-foreground sm:text-[0.68rem] sm:tracking-[0.24em]">
             <span className="h-3 w-[3px] shrink-0 rounded-full bg-sakura" aria-hidden="true" />
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="display-title mt-2 text-[2.1rem] sm:text-[2.75rem]">{title}</h1>
+        <h1 className="display-title mt-1.5 text-[1.75rem] leading-[1.04] sm:mt-2 sm:text-[2.55rem]">{title}</h1>
         {description ? (
-          <p className="mt-2.5 max-w-2xl text-[0.92rem] leading-relaxed text-muted-foreground text-pretty sm:text-[0.95rem]">
+          <p className="mt-2 max-w-2xl text-[0.86rem] leading-relaxed text-muted-foreground text-pretty sm:mt-2.5 sm:text-[0.95rem]">
             {description}
           </p>
         ) : null}
       </div>
-      {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
+      {actions ? (
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5 sm:gap-2">{actions}</div>
+      ) : null}
     </header>
   );
 }
@@ -106,13 +108,13 @@ export function Section({ title, eyebrow, action, children, className, id, revea
     <section
       id={id}
       aria-label={title}
-      className={cn("flex min-w-0 flex-col gap-3", reveal && "reveal", className)}
+      className={cn("flex min-w-0 flex-col gap-2.5 sm:gap-3", reveal && "reveal", className)}
     >
       {title || action ? (
         <div className="flex items-end justify-between gap-3">
           <div className="min-w-0">
             {eyebrow ? (
-              <p className="flex items-center gap-1.5 text-[0.66rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+              <p className="flex items-center gap-1.5 text-[0.6rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground sm:text-[0.66rem] sm:tracking-[0.2em]">
                 {tone ? (
                   <span
                     className="size-1.5 shrink-0 rounded-full"
@@ -123,7 +125,11 @@ export function Section({ title, eyebrow, action, children, className, id, revea
                 {eyebrow}
               </p>
             ) : null}
-            {title ? <h2 className="mt-1 text-[1.3rem] font-semibold tracking-[-0.03em] sm:text-[1.5rem]">{title}</h2> : null}
+            {title ? (
+              <h2 className="mt-1 text-[1.15rem] font-semibold tracking-[-0.03em] sm:text-[1.45rem]">
+                {title}
+              </h2>
+            ) : null}
           </div>
           {action}
         </div>
@@ -141,6 +147,8 @@ interface SectionBlockProps {
   id?: string;
   className?: string;
   children: ReactNode;
+  /** Kaydırmayla yumuşak açılış; raflar varsayılan olarak açılır. */
+  reveal?: boolean;
 }
 
 /**
@@ -150,13 +158,27 @@ interface SectionBlockProps {
  * İçerik bileşenleri kendi başlığını çizmez (`header={false}`): aynı başlık iki
  * kez yazılmaz.
  */
-export function SectionBlock({ title, hint, action, id, className, children }: SectionBlockProps) {
+export function SectionBlock({
+  title,
+  hint,
+  action,
+  id,
+  className,
+  children,
+  reveal = true,
+}: SectionBlockProps) {
   return (
-    <section id={id} aria-label={title} className={cn("flex min-w-0 flex-col gap-3", className)}>
+    <section
+      id={id}
+      aria-label={title}
+      className={cn("flex min-w-0 flex-col gap-2.5 sm:gap-3", reveal && "reveal", className)}
+    >
       <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-        <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
-          <h2 className="text-[1.35rem] font-semibold tracking-[-0.035em] sm:text-[1.6rem]">{title}</h2>
-          {hint ? <p className="text-xs text-muted-foreground sm:text-[0.8rem]">{hint}</p> : null}
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-0.5 sm:gap-x-3">
+          <h2 className="text-[1.2rem] font-semibold tracking-[-0.035em] sm:text-[1.55rem]">{title}</h2>
+          {hint ? (
+            <p className="text-[0.7rem] text-muted-foreground sm:text-[0.8rem]">{hint}</p>
+          ) : null}
         </div>
         {action}
       </header>
@@ -212,11 +234,11 @@ export function Panel({ className, tone = "default", padded = true, ...rest }: P
   return (
     <Card
       className={cn(
-        "gap-0 rounded-2xl py-0 ring-1 ring-foreground/10",
+        "gap-0 rounded-[1.1rem] py-0 ring-1 ring-foreground/10 sm:rounded-2xl",
         tone === "default" && "bg-card",
         tone === "sunken" && "bg-muted/40 ring-foreground/8",
         tone === "accent" && "bg-primary text-primary-foreground ring-primary/25",
-        padded && "p-4 sm:p-5",
+        padded && "p-3.5 sm:p-5",
         className,
       )}
       {...rest}
@@ -248,7 +270,7 @@ export function SectionHeader({ title, eyebrow, action, className, tone }: Secti
             {eyebrow}
           </p>
         ) : null}
-        <h2 className="mt-1 text-[1.15rem] font-semibold tracking-[-0.03em] sm:text-[1.3rem]">{title}</h2>
+        <h2 className="mt-1 text-[1.05rem] font-semibold tracking-[-0.03em] sm:text-[1.3rem]">{title}</h2>
       </div>
       {action}
     </div>
@@ -319,7 +341,7 @@ export function EmptyState({ icon: Icon, title, description, action, className }
   return (
     <div
       className={cn(
-        "flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border bg-card/50 px-5 py-14 text-center",
+        "flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border bg-card/50 px-4 py-10 text-center sm:px-5 sm:py-14",
         className,
       )}
     >
@@ -425,7 +447,7 @@ interface StatProps {
 export function Stat({ value, label, className }: StatProps) {
   return (
     <div className={cn("text-center", className)}>
-      <p className="text-2xl font-semibold tabular-nums sm:text-[1.6rem]">{value}</p>
+      <p className="text-xl font-semibold tabular-nums sm:text-[1.6rem]">{value}</p>
       <p className="mt-0.5 text-xs text-muted-foreground">{label}</p>
     </div>
   );
@@ -449,7 +471,7 @@ export function TabsNav({ items, label }: TabsNavProps) {
           href={item.href}
           aria-current={item.active ? "page" : undefined}
           className={cn(
-            "press relative flex h-11 shrink-0 items-center px-3 text-sm first:pl-0",
+            "press relative flex h-10 shrink-0 items-center px-3 text-[0.84rem] first:pl-0 sm:h-11 sm:text-sm",
             item.active ? "font-semibold text-foreground" : "font-medium text-muted-foreground hover:text-foreground",
           )}
         >

@@ -67,6 +67,9 @@ export const viewport: Viewport = {
   initialScale: 1,
   // NOT: maximumScale / userScalable KASITLI olarak yok — pinch-zoom erişilebilirlik için açık kalır.
   viewportFit: "cover",
+  // Mobil klavye açıldığında görünür alan küçülsün: sohbet kabuğu (100dvh) klavyeyle
+  // birlikte daralır, yazma alanı ekranın altında kalmaz.
+  interactiveWidget: "resizes-content",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#fbfbfb" },
     { media: "(prefers-color-scheme: dark)", color: "#0b0b0c" },

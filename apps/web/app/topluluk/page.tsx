@@ -38,7 +38,7 @@ export default async function CommunityPage() {
             {unreadNotifications > 0 ? (
               <Link
                 href="/bildirimler"
-                className="press inline-flex h-9 items-center gap-1.5 rounded-md bg-primary/10 px-3 text-sm font-semibold text-primary ring-1 ring-primary/25 transition-colors hover:bg-primary/15"
+                className="press inline-flex h-9 items-center gap-1.5 rounded-full bg-primary/10 px-3 text-[0.82rem] font-semibold text-primary ring-1 ring-primary/25 transition-colors hover:bg-primary/15"
               >
                 <Bell className="size-4" aria-hidden="true" />
                 <span className="tabular-nums">{unreadNotifications}</span>

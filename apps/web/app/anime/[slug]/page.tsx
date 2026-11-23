@@ -316,7 +316,7 @@ export default async function AnimePage({ params }: PageProps) {
                 </p>
               ) : null}
 
-              <h1 className="display-title mt-2 max-w-[38rem] text-[2.3rem] text-white sm:text-[3.1rem] lg:text-[3.6rem]">
+              <h1 className="display-title mt-1.5 max-w-[38rem] text-[1.95rem] text-white sm:mt-2 sm:text-[3rem] lg:text-[3.6rem]">
                 {anime.displayTitle}
               </h1>
               {anime.titleRomaji || anime.titleNative ? (
@@ -350,7 +350,7 @@ export default async function AnimePage({ params }: PageProps) {
               {/* Satır sınırı yalnızca `line-clamp` ile: `sm:block` sınıfı display'i ezince
                   kırpma kayboluyor ve künye tam İngilizce özetle doluyordu. */}
               {cleanSynopsis ? (
-                <p className="mt-3 line-clamp-2 max-w-[36rem] text-[0.88rem] leading-relaxed text-white/80 text-pretty sm:line-clamp-3 sm:text-[0.92rem]">
+                <p className="mt-2.5 line-clamp-2 max-w-[36rem] text-[0.84rem] leading-relaxed text-white/80 text-pretty sm:mt-3 sm:line-clamp-3 sm:text-[0.92rem]">
                   {cleanSynopsis}
                 </p>
               ) : null}

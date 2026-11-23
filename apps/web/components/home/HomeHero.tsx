@@ -79,10 +79,10 @@ export function HomeHero({ items, viewerName }: HeroSpotlightProps) {
               <span aria-hidden="true" className="h-3 w-[3px] rounded-full bg-sakura" />
               SerialAnime
             </p>
-            <h1 className="display-title mt-4 max-w-2xl text-[2.6rem] text-white sm:text-[3.6rem] lg:text-[4.25rem]">
+            <h1 className="display-title mt-3 max-w-2xl text-[2.1rem] text-white sm:mt-4 sm:text-[3.4rem] lg:text-[4.25rem]">
               İzlediğin her bölüm burada birikir
             </h1>
-            <p className="mt-4 max-w-md text-[0.95rem] leading-relaxed text-white/70 text-pretty">
+            <p className="mt-3 max-w-md text-[0.85rem] leading-relaxed text-white/70 text-pretty sm:mt-4 sm:text-[0.95rem]">
               Kaldığın yerden devam et, sezonun öne çıkanlarını keşfet, aynı akşamı toplulukla paylaş.
             </p>
 
@@ -234,7 +234,7 @@ export function HomeHero({ items, viewerName }: HeroSpotlightProps) {
             ) : null}
           </div>
 
-          <h1 className="display-title mt-3 max-w-[36rem] text-[2.55rem] text-white sm:text-[3.5rem] lg:text-[4.1rem]">
+          <h1 className="display-title mt-2 max-w-[36rem] text-[2.05rem] text-white sm:mt-3 sm:text-[3.4rem] lg:text-[4.1rem]">
             {active.title}
           </h1>
 
@@ -261,7 +261,7 @@ export function HomeHero({ items, viewerName }: HeroSpotlightProps) {
           </div>
 
           {active.synopsis ? (
-            <p className="mt-3 line-clamp-3 max-w-lg text-[0.9rem] leading-relaxed text-white/75 sm:text-[0.97rem]">
+            <p className="mt-2.5 line-clamp-3 max-w-lg text-[0.84rem] leading-relaxed text-white/75 sm:mt-3 sm:text-[0.97rem]">
               {active.synopsis.replace(/<[^>]*>/g, "").replace(/\s+/g, " ")}
             </p>
           ) : null}
