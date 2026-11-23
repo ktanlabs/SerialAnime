@@ -94,7 +94,10 @@ export function PairCodeForm({ username }: { username: string }) {
       </p>
 
       <label className="flex flex-col gap-1.5">
-        <span className="text-xs font-semibold text-muted-foreground">TV&apos;deki kod</span>
+        <span className="flex items-baseline justify-between gap-3 text-xs font-semibold text-muted-foreground">
+          <span>TV&apos;deki kod</span>
+          <span className="tabular-nums">{code.length}/6</span>
+        </span>
         <input
           value={code}
           onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
@@ -102,6 +105,7 @@ export function PairCodeForm({ username }: { username: string }) {
           autoComplete="one-time-code"
           placeholder="000000"
           aria-label="TV'deki 6 haneli kod"
+          autoFocus
           className="h-14 rounded-xl border border-border bg-background text-center font-mono text-2xl font-bold tracking-[0.4em] text-foreground placeholder:text-muted-foreground/40 focus:border-primary focus:outline-none"
         />
       </label>
@@ -119,7 +123,7 @@ export function PairCodeForm({ username }: { username: string }) {
       <div className="flex flex-col gap-2">
         <button
           type="submit"
-          disabled={state === "sending"}
+          disabled={state === "sending" || code.length !== 6}
           className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-bold text-primary-foreground disabled:opacity-60"
         >
           {state === "sending" ? (

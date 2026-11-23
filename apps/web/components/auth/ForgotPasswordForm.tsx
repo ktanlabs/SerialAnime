@@ -12,6 +12,7 @@ export function ForgotPasswordForm() {
   const [error, setError] = useState<string | undefined>();
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -27,6 +28,7 @@ export function ForgotPasswordForm() {
     setError(undefined);
     try {
       await authClient.requestPasswordReset({ email: parsed.value, redirectTo: "/sifre-sifirla" });
+      setSentTo(parsed.value);
     } catch {
       // Hesap var/yok bilgisini sızdırmamak için hata durumunda da aynı cevabı gösteriyoruz.
     } finally {
@@ -46,10 +48,26 @@ export function ForgotPasswordForm() {
       }
     >
       {done ? (
-        <p role="status" className="rounded-lg bg-muted/60 px-4 py-3 text-sm">
-          Bu e-posta adresiyle kayıtlı bir hesap varsa sıfırlama bağlantısını gönderdik. Gelen kutunu ve spam
-          klasörünü kontrol et.
-        </p>
+        <div role="status" className="flex flex-col gap-3">
+          <p className="rounded-lg bg-muted/60 px-4 py-3 text-sm leading-relaxed">
+            {sentTo ? <strong className="font-semibold">{sentTo}</strong> : "Bu e-posta adresiyle kayıtlı bir hesap varsa"}{" "}
+            için sıfırlama bağlantısı gönderdik. Gelen kutunu ve spam klasörünü kontrol et.
+          </p>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Bağlantı bir süre sonra geçersiz olur; gelmezse yeni bir bağlantı isteyebilirsin.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setDone(false);
+              setSentTo(null);
+              setEmail("");
+            }}
+            className="inline-flex h-11 items-center justify-center rounded-lg bg-muted px-5 text-sm font-semibold text-foreground hover:bg-secondary"
+          >
+            Farklı bir e-posta dene
+          </button>
+        </div>
       ) : (
         <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-2">
           <TextField

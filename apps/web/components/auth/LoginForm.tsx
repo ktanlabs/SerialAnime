@@ -34,7 +34,7 @@ export function LoginForm({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [needsVerification, setNeedsVerification] = useState(false);
-  const [resendState, setResendState] = useState<"idle" | "sent" | "error">("idle");
+  const [resendState, setResendState] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
   const isEmail = identifier.includes("@");
 
@@ -103,6 +103,8 @@ export function LoginForm({
   }
 
   async function resendVerification() {
+    if (resendState === "sending") return;
+    setResendState("sending");
     try {
       const { error: resendError } = await authClient.sendVerificationEmail({
         email: identifier.trim().toLowerCase(),
@@ -149,6 +151,13 @@ export function LoginForm({
           enterKeyHint="next"
           value={identifier}
           onChange={setIdentifier}
+          hint={
+            identifier.trim()
+              ? isEmail
+                ? "E-posta adresinle giriş yapıyorsun."
+                : "Kullanıcı adınla giriş yapıyorsun."
+              : undefined
+          }
           autoFocus
         />
         <PasswordField
@@ -170,7 +179,10 @@ export function LoginForm({
             />
             Beni hatırla
           </label>
-          <Link href="/sifremi-unuttum" className="text-sm font-semibold text-primary">
+          <Link
+            href="/sifremi-unuttum"
+            className="-my-2 inline-flex min-h-11 items-center text-sm font-semibold text-primary"
+          >
             Şifremi unuttum
           </Link>
         </div>
@@ -180,12 +192,17 @@ export function LoginForm({
             <p className="text-destructive">{error}</p>
             {needsVerification && isEmail ? (
               <div className="mt-2">
+                <p className="text-muted-foreground">
+                  Doğrulama bağlantısını <strong className="font-semibold text-foreground">{identifier.trim()}</strong>{" "}
+                  adresine gönderebiliriz.
+                </p>
                 <button
                   type="button"
                   onClick={resendVerification}
-                  className="font-semibold text-primary"
+                  disabled={resendState === "sending"}
+                  className="min-h-11 font-semibold text-primary disabled:opacity-60"
                 >
-                  Doğrulama bağlantısını tekrar gönder
+                  {resendState === "sending" ? "Gönderiliyor…" : "Doğrulama bağlantısını tekrar gönder"}
                 </button>
                 {resendState === "sent" ? (
                   <p className="mt-1 text-success">Bağlantıyı tekrar gönderdik.</p>

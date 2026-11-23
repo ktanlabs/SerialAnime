@@ -9,6 +9,7 @@ import { AuthCard } from "@/components/auth/AuthCard";
 import { ActionButton, TextField } from "@/components/auth/fields";
 import { Badge, ButtonLink } from "@/components/ui/kit";
 import { authClient } from "@/lib/auth/auth-client";
+import { useUsernameAvailability } from "@/lib/auth/auth-hooks";
 
 const SERVER_ERRORS: Record<string, string> = {
   invalid_birth_date: "Doğum tarihini kontrol et.",
@@ -26,6 +27,16 @@ export function CompleteAccountForm({ email }: { email: string }) {
   const [errors, setErrors] = useState<{ username?: string; birthDate?: string; form?: string }>({});
   const [submitting, setSubmitting] = useState(false);
   const [blocked, setBlocked] = useState(false);
+  const availability = useUsernameAvailability(username);
+
+  const usernameHint =
+    availability === "checking"
+      ? "Uygunluk kontrol ediliyor…"
+      : availability === "available"
+        ? "Bu kullanıcı adı müsait."
+        : availability === "taken"
+          ? "Bu kullanıcı adı alınmış. Başka bir tane dene."
+          : "Harf, rakam ve alt çizgi.";
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -34,6 +45,7 @@ export function CompleteAccountForm({ email }: { email: string }) {
     const next: typeof errors = {};
     const usernameResult = validateUsername(username);
     if (!usernameResult.ok) next.username = USERNAME_ERROR_MESSAGES[usernameResult.error];
+    else if (availability === "taken") next.username = "Bu kullanıcı adı alınmış. Başka bir tane dene.";
     const birth = validateBirthStep(birthDate);
     if (!birth.ok) next.birthDate = BIRTH_STEP_ERROR_MESSAGES[birth.error];
     if (!accepted) next.form = "Devam etmek için şartları kabul etmelisin.";
@@ -91,7 +103,7 @@ export function CompleteAccountForm({ email }: { email: string }) {
           </Badge>
         </div>
 
-        <TextField label="Kullanıcı adı" name="username" autoComplete="username" value={username} onChange={setUsername} error={errors.username} hint="Harf, rakam ve alt çizgi." />
+        <TextField label="Kullanıcı adı" name="username" autoComplete="username" value={username} onChange={setUsername} error={errors.username} hint={usernameHint} maxLength={20} autoFocus />
         <TextField label="Doğum tarihin" name="birthDate" type="date" value={birthDate} onChange={setBirthDate} error={errors.birthDate} hint="Yaş sınırı ve içerik uygunluğu için kullanılır; sonradan değiştirilemez." />
 
         <label className="mt-2 flex cursor-pointer items-start gap-3 rounded-lg bg-muted/50 p-3 text-sm transition-colors hover:bg-muted/70">

@@ -41,6 +41,7 @@ export function SignUpFlow({
   artwork?: readonly (string | null)[];
 }) {
   const searchParams = useSearchParams();
+  const inviteRef = searchParams.get("ref");
   const [step, setStep] = useState(0);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -58,15 +59,14 @@ export function SignUpFlow({
   // Bir davet bağlantısıyla geldiyse kodu sakla; e-posta doğrulanıp giriş yapılınca kullanılacak
   // (bkz. LoginForm — Better Auth doğrulama sonrası oturumu kendisi açıyor, biz yalnızca kodu taşıyoruz).
   useEffect(() => {
-    const ref = searchParams.get("ref");
-    if (ref) {
+    if (inviteRef) {
       try {
-        window.sessionStorage.setItem(INVITE_CODE_STORAGE_KEY, ref);
+        window.sessionStorage.setItem(INVITE_CODE_STORAGE_KEY, inviteRef);
       } catch {
         // Depolama kapalı olabilir; davet ödülü bu durumda verilmez, kayıt yine de çalışır.
       }
     }
-  }, [searchParams]);
+  }, [inviteRef]);
 
   const identity = { username, email };
   const passwordOk = checkPasswordPolicy(password, identity).ok;
@@ -82,6 +82,12 @@ export function SignUpFlow({
   function goBack() {
     setErrors({});
     setStep((current) => Math.max(0, current - 1));
+  }
+
+  /** Özet satırındaki "Değiştir" bağlantıları: hatayı temizleyip ilgili adıma döner. */
+  function jumpTo(target: number) {
+    setErrors({});
+    setStep(target);
   }
 
   function validateAccountStep(): boolean {
@@ -180,6 +186,13 @@ export function SignUpFlow({
         </>
       }
     >
+      {inviteRef ? (
+        <p className="mb-4 rounded-lg bg-accent-soft px-3 py-2.5 text-sm leading-relaxed">
+          <strong className="font-semibold">Davet bağlantısıyla geldin.</strong> E-postanı
+          doğruladığında davet otomatik olarak işlenir.
+        </p>
+      ) : null}
+
       <ol className="mb-6 flex gap-2" aria-label="Kayıt adımları">
         {STEPS.map((label, index) => (
           <li
@@ -245,6 +258,34 @@ export function SignUpFlow({
 
         {step === 2 ? (
           <>
+            <div className="mb-1 flex flex-col divide-y divide-border/60 rounded-lg bg-muted/40 px-3">
+              <div className="flex items-center justify-between gap-3 py-2 text-sm">
+                <span className="min-w-0">
+                  <span className="block text-xs text-muted-foreground">E-posta</span>
+                  <span className="block truncate font-medium">{email}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => jumpTo(0)}
+                  className="inline-flex min-h-11 shrink-0 items-center px-2 font-semibold text-primary"
+                >
+                  Değiştir
+                </button>
+              </div>
+              <div className="flex items-center justify-between gap-3 py-2 text-sm">
+                <span className="min-w-0">
+                  <span className="block text-xs text-muted-foreground">Kullanıcı adı</span>
+                  <span className="block truncate font-medium">@{username}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => jumpTo(1)}
+                  className="inline-flex min-h-11 shrink-0 items-center px-2 font-semibold text-primary"
+                >
+                  Değiştir
+                </button>
+              </div>
+            </div>
             <TextField
               label="Doğum tarihi"
               type="date"

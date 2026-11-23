@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Loader2, ShieldCheck, TriangleAlert, Tv } from "lucide-react";
 
 const ERRORS: Record<string, string> = {
@@ -16,9 +16,31 @@ const ERRORS: Record<string, string> = {
  * Telefon tarafı: QR'ı açan kullanıcı TV'ye giriş izni verir.
  * Onay, kullanıcının kendi oturum çerezini eşleştirmeye yazar; TV birkaç saniye içinde alır.
  */
-export function PairApprove({ secret, username }: { secret: string; username: string }) {
+export function PairApprove({
+  secret,
+  username,
+  expiresAt,
+}: {
+  secret: string;
+  username: string;
+  /** Sunucudan gelen bitiş zamanı: geri sayım uydurulmaz, gerçek kayıttan okunur. */
+  expiresAt: string;
+}) {
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [remainingMs, setRemainingMs] = useState(() =>
+    Math.max(0, new Date(expiresAt).getTime() - Date.now()),
+  );
+
+  useEffect(() => {
+    const tick = () => setRemainingMs(Math.max(0, new Date(expiresAt).getTime() - Date.now()));
+    tick();
+    const timer = window.setInterval(tick, 15_000);
+    return () => window.clearInterval(timer);
+  }, [expiresAt]);
+
+  const expired = remainingMs <= 0;
+  const remainingMinutes = Math.ceil(remainingMs / 60_000);
 
   async function approve() {
     setState("sending");
@@ -80,7 +102,12 @@ export function PairApprove({ secret, username }: { secret: string; username: st
       <ul className="flex flex-col gap-1.5 rounded-xl bg-muted/50 p-3 text-xs leading-relaxed text-muted-foreground">
         <li>• TV&apos;de izleme ilerlemen ve listelerin senin hesabına kaydedilir.</li>
         <li>• TV&apos;de &quot;çıkış yap&quot; dediğinde o cihazdaki oturum biter.</li>
-        <li>• Bu kod tek kullanımlıktır ve 10 dakika içinde geçersiz olur.</li>
+        <li>• Bu kod tek kullanımlıktır; yalnızca bir kez onaylanabilir.</li>
+        <li aria-live="polite">
+          {expired
+            ? "• Kodun süresi doldu. TV'de yeni bir kod oluştur."
+            : `• Kod yaklaşık ${remainingMinutes} dakika daha geçerli.`}
+        </li>
       </ul>
 
       {error ? (
@@ -94,11 +121,11 @@ export function PairApprove({ secret, username }: { secret: string; username: st
         <button
           type="button"
           onClick={() => void approve()}
-          disabled={state === "sending"}
+          disabled={state === "sending" || expired}
           className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-bold text-primary-foreground disabled:opacity-60"
         >
           {state === "sending" ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <ShieldCheck className="size-4" aria-hidden="true" />}
-          {state === "sending" ? "Onaylanıyor…" : "Onayla ve TV'de aç"}
+          {expired ? "Kodun süresi doldu" : state === "sending" ? "Onaylanıyor…" : "Onayla ve TV'de aç"}
         </button>
         <Link
           href="/"

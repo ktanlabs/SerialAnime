@@ -144,16 +144,24 @@ export function GenreOnboarding({
 
       <div className="border-t border-border/60 px-5 py-5 sm:px-8 sm:py-6">
         {step === 0 ? (
-          <div className="flex items-start gap-3 rounded-xl bg-muted/40 p-4">
-            <span
-              className="grid size-9 shrink-0 place-items-center rounded-full bg-background text-primary"
-              aria-hidden="true"
-            >
-              <Sparkles className="size-4" />
-            </span>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Zevkine uygun animeleri öne çıkarır, izlediklerini tekrar önermeyiz.
-            </p>
+          <div className="flex flex-col gap-3">
+            <div className="flex items-start gap-3 rounded-xl bg-muted/40 p-4">
+              <span
+                className="grid size-9 shrink-0 place-items-center rounded-full bg-background text-primary"
+                aria-hidden="true"
+              >
+                <Sparkles className="size-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  Zevkine uygun animeleri öne çıkarır, izlediklerini tekrar önermeyiz.
+                </p>
+                <p className="mt-2 text-xs tabular-nums text-muted-foreground">
+                  {GENRE_OPTIONS.length} tür arasından en fazla {MAX_PREFERRED_GENRES} tanesini
+                  seçeceksin. Yalnızca iki adım sürer.
+                </p>
+              </div>
+            </div>
           </div>
         ) : null}
 
@@ -206,9 +214,31 @@ export function GenreOnboarding({
                 );
               })}
             </div>
-            <p className="text-xs tabular-nums text-muted-foreground" aria-live="polite">
-              {selected.length}/{MAX_PREFERRED_GENRES} seçildi
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs tabular-nums text-muted-foreground" aria-live="polite">
+                {selected.length}/{MAX_PREFERRED_GENRES} seçildi
+              </p>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSelected(GENRE_OPTIONS.slice(0, MAX_PREFERRED_GENRES).map((option) => option.value))
+                  }
+                  disabled={selected.length >= MAX_PREFERRED_GENRES}
+                  className="press inline-flex h-11 items-center rounded-md px-2 text-xs font-semibold text-primary hover:underline disabled:opacity-40"
+                >
+                  Tümünü seç
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelected([])}
+                  disabled={selected.length === 0}
+                  className="press inline-flex h-11 items-center rounded-md px-2 text-xs font-semibold text-muted-foreground hover:text-foreground disabled:opacity-40"
+                >
+                  Temizle
+                </button>
+              </div>
+            </div>
           </fieldset>
         ) : null}
 
@@ -231,10 +261,13 @@ export function GenreOnboarding({
                 ))}
               </ul>
             )}
+            <p className="text-xs tabular-nums text-muted-foreground">
+              {selected.length}/{MAX_PREFERRED_GENRES} tür seçildi
+            </p>
             <button
               type="button"
               onClick={() => setStep(1)}
-              className="press self-start rounded-md text-sm font-semibold text-primary hover:underline"
+              className="press inline-flex min-h-11 items-center self-start rounded-md text-sm font-semibold text-primary hover:underline"
             >
               Türleri düzenle
             </button>

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 /** Render sırasında saat okumak yerine tek yardımcıda karar verilir. */
-function isPairingExpired(pairing: { expiresAt: Date } | null): boolean {
+function isPairingExpired(pairing: { expiresAt: Date } | null): pairing is null {
   return !pairing || pairing.expiresAt.getTime() <= Date.now();
 }
 
@@ -70,7 +70,11 @@ export default async function PairApprovePage({ params }: { params: Promise<{ se
 
   return (
     <main className="grid min-h-dvh place-items-center px-4 py-8">
-      <PairApprove secret={secret} username={user.username ?? user.name} />
+      <PairApprove
+        secret={secret}
+        username={user.username ?? user.name}
+        expiresAt={pairing.expiresAt.toISOString()}
+      />
     </main>
   );
 }

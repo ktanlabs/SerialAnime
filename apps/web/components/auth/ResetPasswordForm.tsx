@@ -16,6 +16,7 @@ interface ResetPasswordFormProps {
 
 export function ResetPasswordForm({ token, linkInvalid }: ResetPasswordFormProps) {
   const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
   const [error, setError] = useState<string | undefined>();
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
@@ -63,6 +64,10 @@ export function ResetPasswordForm({ token, linkInvalid }: ResetPasswordFormProps
       setError("Bu şifre veri sızıntılarında görülmüş. Başka bir şifre seç.");
       return;
     }
+    if (confirm !== password) {
+      setError("Şifreler eşleşmiyor. İki alanı da aynı yaz.");
+      return;
+    }
 
     setSubmitting(true);
     setError(undefined);
@@ -95,6 +100,15 @@ export function ResetPasswordForm({ token, linkInvalid }: ResetPasswordFormProps
           autoFocus
         />
         <PasswordStrength score={strength} pwned={pwned} visible={password.length > 0} />
+        <PasswordField
+          label="Yeni şifre (tekrar)"
+          name="confirm-password"
+          autoComplete="new-password"
+          enterKeyHint="go"
+          value={confirm}
+          onChange={setConfirm}
+          hint="Yazım hatasını yakalamak için aynı şifreyi ikinci kez gir."
+        />
         <div className="mt-2">
           <ActionButton disabled={submitting}>{submitting ? "Kaydediliyor…" : "Şifreyi güncelle"}</ActionButton>
         </div>
