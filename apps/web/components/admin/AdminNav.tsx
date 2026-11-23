@@ -47,7 +47,7 @@ export function AdminNav({ items }: { items: AdminNavItem[] }) {
             className={cn(
               "flex h-10 shrink-0 items-center gap-2 rounded-lg px-3.5 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring lg:h-11 lg:rounded-lg lg:px-3",
               active
-                ? "bg-primary text-primary-foreground"
+                ? "bg-primary/10 text-primary ring-1 ring-primary/25"
                 : "bg-muted/40 text-muted-foreground hover:bg-muted/70 hover:text-foreground lg:bg-transparent",
             )}
           >
@@ -57,7 +57,7 @@ export function AdminNav({ items }: { items: AdminNavItem[] }) {
               <span
                 className={cn(
                   "ml-auto rounded-full px-1.5 py-0.5 text-[0.65rem] font-bold tabular-nums",
-                  active ? "bg-primary-foreground/20 text-primary-foreground" : "bg-destructive/15 text-destructive",
+                  active ? "bg-primary/15 text-primary" : "bg-destructive/15 text-destructive",
                 )}
               >
                 {item.badge}

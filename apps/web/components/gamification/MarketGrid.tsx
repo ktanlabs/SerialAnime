@@ -25,7 +25,7 @@ import {
   type MarketItemKind,
   type MarketRarity,
 } from "@serialanime/shared";
-import { Badge, Callout } from "@/components/ui/kit";
+import { Badge, Callout, EmptyState } from "@/components/ui/kit";
 import { Sheet, SheetClose } from "@/components/ui/Sheet";
 import { cn } from "@/lib/core/cn";
 import { AvatarFrame, BadgeFlair, ProfilePlaque } from "@/components/profile/AvatarFrame";
@@ -434,7 +434,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
     <div className="flex flex-col gap-5">
       {/* Bakiye ve vitrin durumu */}
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
-        <div className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-4 shadow-sm sm:p-5">
+        <div className="flex flex-col justify-between gap-4 rounded-xl bg-card p-4 ring-1 ring-foreground/10 sm:p-5">
           <div className="flex items-center gap-3">
             <span className="grid size-11 shrink-0 place-items-center rounded-full bg-mikan/15 text-mikan" aria-hidden="true">
               <ShoppingBag className="size-5" />
@@ -454,17 +454,17 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
           </div>
         </div>
 
-        <div className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-[oklch(0.2_0.03_285)] p-4 text-white shadow-sm sm:p-5">
+        <div className="flex flex-col justify-between gap-3 rounded-xl bg-muted/30 p-4 ring-1 ring-foreground/8 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-white/55">Vitrin kuralı</p>
-            <span className="rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[0.6rem] font-bold uppercase tracking-wider text-white/80">
+            <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-muted-foreground">Vitrin kuralı</p>
+            <span className="rounded-full bg-background px-2 py-0.5 text-[0.6rem] font-bold uppercase tracking-wider text-muted-foreground ring-1 ring-foreground/10">
               {MARKET_SHELF_KINDS.length} kategori
             </span>
           </div>
-          <p className="text-[1.05rem] font-bold leading-snug">
+          <p className="text-[1.05rem] font-semibold leading-snug tracking-[-0.02em]">
             Her kategori için tek parça kuşanılır; profilin hepsini bir arada gösterir.
           </p>
-          <p className="text-xs leading-relaxed text-white/65">
+          <p className="text-xs leading-relaxed text-muted-foreground">
             Çerçeve, arka plan, efekt, isim stili ve plaket birbirinden bağımsızdır. Satın aldığın parça kalıcıdır,
             dilediğin zaman değiştirebilirsin.
           </p>
@@ -490,7 +490,9 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
             aria-pressed={kindFilter === "all"}
             className={cn(
               "flex h-10 shrink-0 items-center gap-1.5 rounded-lg px-4 text-sm font-semibold transition-colors",
-              kindFilter === "all" ? "bg-primary text-primary-foreground shadow-sm" : "border border-border bg-card text-muted-foreground hover:text-foreground",
+              kindFilter === "all"
+                ? "bg-primary/10 text-primary ring-1 ring-primary/25"
+                : "bg-muted/30 text-muted-foreground ring-1 ring-foreground/8 hover:bg-muted/50 hover:text-foreground",
             )}
           >
             Tümü
@@ -508,8 +510,8 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
                 className={cn(
                   "flex h-10 shrink-0 items-center gap-1.5 rounded-lg px-4 text-sm font-semibold transition-colors",
                   kindFilter === kind
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "border border-border bg-card text-muted-foreground hover:text-foreground",
+                    ? "bg-primary/10 text-primary ring-1 ring-primary/25"
+                    : "bg-muted/30 text-muted-foreground ring-1 ring-foreground/8 hover:bg-muted/50 hover:text-foreground",
                 )}
               >
                 <Icon className="size-3.5" aria-hidden="true" />
@@ -528,10 +530,10 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
               onClick={() => setRarityFilter(rarity)}
               aria-pressed={rarityFilter === rarity}
               className={cn(
-                "inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors",
+                "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors",
                 rarityFilter === rarity
-                  ? "border-fg/20 bg-fg/10 text-foreground"
-                  : "border-border bg-card text-muted-foreground hover:text-foreground",
+                  ? "bg-primary/10 text-primary ring-1 ring-primary/25"
+                  : "bg-muted/30 text-muted-foreground ring-1 ring-foreground/8 hover:text-foreground",
               )}
             >
               {rarity === "all" ? (
@@ -549,8 +551,10 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
             onClick={() => setOwnedOnly((value) => !value)}
             aria-pressed={ownedOnly}
             className={cn(
-              "ml-auto inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors",
-              ownedOnly ? "border-success/40 bg-success/10 text-success" : "border-border bg-card text-muted-foreground hover:text-foreground",
+              "ml-auto inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors",
+              ownedOnly
+                ? "bg-success/10 text-success ring-1 ring-success/30"
+                : "bg-muted/30 text-muted-foreground ring-1 ring-foreground/8 hover:text-foreground",
             )}
           >
             <Check className="size-3.5" aria-hidden="true" />
@@ -560,10 +564,24 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
       </div>
 
       {visible.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border bg-card/70 px-5 py-10 text-center">
-          <p className="font-semibold">Bu filtrede parça yok</p>
-          <p className="mt-1 text-sm text-muted-foreground">Başka bir kategori ya da nadirlik seç.</p>
-        </div>
+        <EmptyState
+          icon={Store}
+          title="Bu filtrede parça yok"
+          description="Başka bir kategori ya da nadirlik seç."
+          action={
+            <button
+              type="button"
+              onClick={() => {
+                setKindFilter("all");
+                setRarityFilter("all");
+                setOwnedOnly(false);
+              }}
+              className="inline-flex h-9 items-center rounded-lg bg-muted/50 px-3.5 text-sm font-semibold ring-1 ring-foreground/10 transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Süzgeçleri temizle
+            </button>
+          }
+        />
       ) : (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((item) => {
@@ -580,7 +598,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
                     item.owned ? (item.equipped ? "kuşanılmış" : "sende") : `${formatXp(item.priceCredits)} Sakura`
                   }`}
                   className={cn(
-                    "group flex h-full w-full flex-col gap-2.5 rounded-xl border bg-card p-2.5 text-left shadow-sm transition-[transform,border-color] duration-200 active:scale-[0.99] sm:p-3",
+                    "group flex h-full w-full flex-col gap-2.5 rounded-xl border bg-card p-2.5 text-left transition-[transform,border-color] duration-200 active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-ring sm:p-3",
                     item.equipped ? "border-primary/60" : cn("border-border", rarity.edge),
                     rarity.glow,
                   )}
@@ -703,7 +721,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
                       type="button"
                       onClick={() => void equip(pending, false)}
                       disabled={busyId === pending.id}
-                      className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-border bg-card text-sm font-semibold transition-colors hover:bg-muted disabled:opacity-60"
+                      className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-muted/50 text-sm font-semibold ring-1 ring-foreground/10 transition-colors hover:bg-muted disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {busyId === pending.id ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
                       Kuşanmayı kaldır
@@ -713,13 +731,13 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
                       type="button"
                       onClick={() => void equip(pending, true)}
                       disabled={busyId === pending.id}
-                      className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary text-sm font-semibold text-primary-foreground transition-opacity disabled:opacity-60"
+                      className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary text-sm font-semibold text-primary-foreground transition-opacity disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
                     >
                       {busyId === pending.id ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
                       Hemen kuşan
                     </button>
                   )}
-                  <SheetClose className="grid h-11 shrink-0 place-items-center rounded-lg border border-border px-4 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground">
+                  <SheetClose className="grid h-11 shrink-0 place-items-center rounded-lg bg-muted/50 px-4 text-sm font-semibold text-muted-foreground ring-1 ring-foreground/10 transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
                     Kapat
                   </SheetClose>
                 </div>
@@ -729,7 +747,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
                     type="button"
                     onClick={() => void buy(pending)}
                     disabled={busyId === pending.id || credits < pending.priceCredits}
-                    className="flex h-11 items-center justify-center gap-1.5 rounded-lg bg-primary text-sm font-semibold text-primary-foreground transition-opacity disabled:opacity-50"
+                    className="flex h-11 items-center justify-center gap-1.5 rounded-lg bg-primary text-sm font-semibold text-primary-foreground transition-opacity disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
                   >
                     {busyId === pending.id ? (
                       <Loader2 className="size-4 animate-spin" aria-hidden="true" />

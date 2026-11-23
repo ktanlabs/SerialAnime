@@ -1,7 +1,7 @@
-import { Radar } from "lucide-react";
+import { Radar, TriangleAlert } from "lucide-react";
 import { hasPermission, type Permission } from "@serialanime/shared";
 import { SourceFinder } from "@/components/admin/SourceFinder";
-import { EmptyState } from "@/components/ui/kit";
+import { Callout, EmptyState } from "@/components/ui/kit";
 import { getAdminAnime } from "@/lib/admin/anime-search";
 import { getPermissionsForUser } from "@/lib/auth/rbac";
 import { getSessionUser } from "@/lib/auth/viewer";
@@ -37,9 +37,9 @@ export default async function AdminSourcesPage({ searchParams }: PageProps) {
   return (
     <div className="flex flex-col gap-4">
       {!enabled ? (
-        <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-300">
+        <Callout icon={TriangleAlert} tone="info">
           Katalog bakım kapsamı kapalı: oynatıcı yeni kaynak istemeyebilir. Tarama yine de önbellek durumunu gösterir.
-        </p>
+        </Callout>
       ) : null}
       <SourceFinder initialAnime={preselected} />
     </div>

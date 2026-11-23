@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Newspaper } from "lucide-react";
 import { hasPermission, type Permission } from "@serialanime/shared";
 import { BlogManager } from "@/components/admin/BlogManager";
+import { ButtonLink, EmptyState, Page, PageHeader } from "@/components/ui/kit";
 import { getPermissionsForUser } from "@/lib/auth/rbac";
 import { getSessionUser } from "@/lib/auth/viewer";
 
@@ -13,25 +14,28 @@ export default async function BlogManagementPage() {
   const user = await getSessionUser();
   const permissions = user ? await getPermissionsForUser(user.id) : new Set<Permission>();
 
-  if (!user || !hasPermission(permissions, "blog.publish")) {
-    return (
-      <div className="flex flex-col gap-4 py-5">
-        <h1 className="text-3xl font-bold tracking-tight">Blog yönetimi</h1>
-        <p className="text-sm text-muted-foreground">
-          Bu sayfaya erişim yetkin yok.{" "}
-          <Link href="/blog" className="font-semibold text-primary">
-            Blog&apos;a dön
-          </Link>
-          .
-        </p>
-      </div>
-    );
-  }
-
   return (
-    <div className="flex flex-col gap-4 py-5">
-      <h1 className="text-3xl font-bold tracking-tight">Blog yönetimi</h1>
-      <BlogManager />
-    </div>
+    <Page width="narrow" className="gap-5">
+      <PageHeader
+        eyebrow="Yayın"
+        title="Blog yönetimi"
+        description="Taslak yaz, düzenle ve yayınla. Yayınlanan yazılar blog dizininde görünür."
+      />
+
+      {!user || !hasPermission(permissions, "blog.publish") ? (
+        <EmptyState
+          icon={Newspaper}
+          title="Bu sayfaya erişim yetkin yok"
+          description="Yazı yayınlamak için blog izni gerekiyor."
+          action={
+            <ButtonLink href="/blog" variant="secondary" size="sm">
+              Blog&apos;a dön
+            </ButtonLink>
+          }
+        />
+      ) : (
+        <BlogManager />
+      )}
+    </Page>
   );
 }

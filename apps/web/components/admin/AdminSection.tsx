@@ -18,15 +18,15 @@ interface AdminSectionProps {
 export function AdminSection({ title, description, icon: Icon, action, children, padded = true, className }: AdminSectionProps) {
   return (
     <Panel padded={false} className={cn("overflow-hidden", className)}>
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-3">
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border/60 px-4 py-3">
         {Icon ? (
-          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-soft text-primary">
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
             <Icon className="size-4" aria-hidden="true" />
           </span>
         ) : null}
         <div className="min-w-0 flex-1">
-          <h2 className="text-base font-bold leading-tight tracking-tight">{title}</h2>
-          {description ? <p className="mt-0.5 text-xs text-muted-foreground">{description}</p> : null}
+          <h2 className="text-[0.95rem] font-semibold leading-tight tracking-[-0.02em]">{title}</h2>
+          {description ? <p className="mt-0.5 text-[0.78rem] leading-relaxed text-muted-foreground">{description}</p> : null}
         </div>
         {action ? <div className="ml-auto flex shrink-0 items-center gap-2">{action}</div> : null}
       </header>

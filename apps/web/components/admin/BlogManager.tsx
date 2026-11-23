@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { Badge, Callout, Panel } from "@/components/ui/kit";
+import { cn } from "@/lib/core/cn";
 
 interface PostRow {
   id: string;
@@ -20,7 +22,15 @@ const ERRORS: Record<string, string> = {
   not_found: "Yazı bulunamadı.",
 };
 const GENERIC_ERROR = "İşlem yapılamadı. Tekrar dene.";
-const field = "h-11 w-full rounded-card border border-border bg-muted px-3 text-base";
+
+const FIELD =
+  "h-12 w-full rounded-lg bg-muted/50 px-3.5 text-base text-foreground outline-none ring-1 ring-foreground/10 transition-shadow placeholder:text-muted-foreground/70 focus-visible:ring-2 focus-visible:ring-ring";
+const BUTTON_PRIMARY =
+  "inline-flex h-11 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
+const BUTTON_SECONDARY =
+  "inline-flex h-11 items-center justify-center rounded-lg bg-muted/50 px-4 text-sm font-semibold ring-1 ring-foreground/10 transition-colors hover:bg-muted disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-ring";
+const BUTTON_SMALL =
+  "inline-flex h-9 items-center justify-center rounded-lg bg-muted/50 px-3 text-sm font-semibold ring-1 ring-foreground/10 transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring";
 
 /** Blog yazısı yazma/düzenleme/yayınlama. Gövde: ## başlık, - liste, > alıntı, **kalın**, *italik*, [metin](https://adres). */
 export function BlogManager() {
@@ -122,64 +132,98 @@ export function BlogManager() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2 rounded-card border border-border bg-card p-4">
-        <p className="text-sm font-semibold">{editingId ? "Yazıyı düzenle" : "Yeni yazı"}</p>
-        <input className={field} placeholder="Başlık" value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Başlık" />
-        <input className={field} placeholder="Kısa özet (isteğe bağlı)" value={excerpt} onChange={(e) => setExcerpt(e.target.value)} aria-label="Özet" />
+      <Panel className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-sm font-semibold tracking-[-0.01em]">{editingId ? "Yazıyı düzenle" : "Yeni yazı"}</p>
+          {editingId ? <Badge tone="accent">Düzenleniyor</Badge> : <Badge>Yeni</Badge>}
+        </div>
+
+        <input
+          className={FIELD}
+          placeholder="Başlık"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          aria-label="Başlık"
+        />
+        <input
+          className={FIELD}
+          placeholder="Kısa özet (isteğe bağlı)"
+          value={excerpt}
+          onChange={(e) => setExcerpt(e.target.value)}
+          aria-label="Özet"
+        />
         <textarea
-          className="min-h-48 w-full rounded-card border border-border bg-muted px-3 py-2 text-base"
+          className={cn(FIELD, "h-auto min-h-48 resize-y py-3 leading-relaxed")}
           placeholder={"## Alt başlık\n\nMetin… **kalın**, *italik*, [bağlantı](https://ornek.com)\n\n- liste öğesi"}
           value={body}
           onChange={(e) => setBody(e.target.value)}
           aria-label="Metin"
         />
+
         <div className="flex flex-wrap gap-2">
-          <button type="button" disabled={busy} onClick={() => void save()} className="h-11 rounded-lg bg-muted px-5 text-sm font-semibold disabled:opacity-50">
+          <button type="button" disabled={busy} onClick={() => void save()} className={BUTTON_SECONDARY}>
             {editingId ? "Kaydet" : "Taslak kaydet"}
           </button>
-          <button type="button" disabled={busy} onClick={() => void save("published")} className="h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-50">
+          <button type="button" disabled={busy} onClick={() => void save("published")} className={BUTTON_PRIMARY}>
             Yayınla
           </button>
           {editingId ? (
-            <button type="button" onClick={reset} className="h-11 rounded-lg bg-muted px-5 text-sm font-semibold">
+            <button type="button" onClick={reset} className={BUTTON_SECONDARY}>
               Vazgeç
             </button>
           ) : null}
         </div>
-        {message ? (
-          <p role={message.tone === "danger" ? "alert" : "status"} className={`text-sm ${message.tone === "danger" ? "text-destructive" : "text-success"}`}>
-            {message.text}
-          </p>
-        ) : null}
-      </div>
 
-      <ul className="flex flex-col gap-2">
-        {(posts ?? []).map((post) => (
-          <li key={post.id} className="flex flex-col gap-1 rounded-card bg-muted p-3 text-sm">
-            <p className="font-semibold">
-              {post.title} <span className="font-normal text-muted-foreground">· {post.status === "published" ? "yayında" : "taslak"}</span>
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => edit(post)} className="h-10 rounded-lg bg-card px-4 text-sm font-semibold">
-                Düzenle
-              </button>
-              <button
-                type="button"
-                onClick={() => void setStatus(post, post.status === "published" ? "draft" : "published")}
-                className="h-10 rounded-lg bg-card px-4 text-sm font-semibold"
-              >
-                {post.status === "published" ? "Yayından kaldır" : "Yayınla"}
-              </button>
-              {post.status === "published" ? (
-                <a href={`/blog/${post.slug}`} className="flex h-10 items-center rounded-lg bg-card px-4 text-sm font-semibold">
-                  Görüntüle
-                </a>
-              ) : null}
-            </div>
-          </li>
-        ))}
-        {posts !== null && posts.length === 0 ? <li className="text-sm text-muted-foreground">Henüz yazı yok.</li> : null}
-      </ul>
+        {message ? (
+          <Callout tone={message.tone} className="text-sm">
+            {message.text}
+          </Callout>
+        ) : null}
+      </Panel>
+
+      <section aria-label="Yazılar" className="flex flex-col gap-2">
+        <div className="flex items-baseline justify-between gap-2 px-0.5">
+          <h2 className="text-sm font-semibold">Yazılar</h2>
+          <p className="text-xs text-muted-foreground">{posts ? `${posts.length} yazı` : "Yükleniyor…"}</p>
+        </div>
+
+        {posts !== null && posts.length === 0 ? (
+          <p className="rounded-xl bg-muted/25 px-4 py-5 text-sm text-muted-foreground ring-1 ring-foreground/8">
+            Henüz yazı yok. Yukarıdaki formdan ilk taslağı oluştur.
+          </p>
+        ) : (
+          <ul className="divide-y divide-border/60 overflow-hidden rounded-xl bg-muted/20 ring-1 ring-foreground/8">
+            {(posts ?? []).map((post) => (
+              <li key={post.id} className="flex flex-col gap-2 p-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold">{post.title}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {post.status === "published" ? "Yayında" : "Taslak"}
+                    {post.excerpt ? ` · ${post.excerpt}` : ""}
+                  </p>
+                </div>
+                <div className="flex shrink-0 flex-wrap gap-1.5">
+                  <button type="button" onClick={() => edit(post)} className={BUTTON_SMALL}>
+                    Düzenle
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void setStatus(post, post.status === "published" ? "draft" : "published")}
+                    className={BUTTON_SMALL}
+                  >
+                    {post.status === "published" ? "Yayından kaldır" : "Yayınla"}
+                  </button>
+                  {post.status === "published" ? (
+                    <a href={`/blog/${post.slug}`} className={BUTTON_SMALL}>
+                      Görüntüle
+                    </a>
+                  ) : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

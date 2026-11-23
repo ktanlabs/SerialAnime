@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { readingMinutes } from "@serialanime/shared";
 import { BlogBody } from "@/components/blog/BlogBody";
-import { Badge, Panel } from "@/components/ui/kit";
+import { Badge, Page, Panel } from "@/components/ui/kit";
 import { getPublishedPost } from "@/lib/content/blog";
 
 export const revalidate = 300;
@@ -32,42 +32,50 @@ export default async function BlogPostPage({ params }: Props) {
   if (!post) notFound();
 
   return (
-    <article className="mx-auto flex w-full max-w-2xl flex-col gap-4 py-5">
+    <Page width="narrow" className="gap-5 py-5">
       <Link
         href="/blog"
-        className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-primary"
+        className="inline-flex w-fit items-center gap-1.5 rounded-md text-sm font-semibold text-muted-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
         Blog
       </Link>
 
-      <header className="flex flex-col gap-2.5">
-        <p className="eyebrow">
-          <span className="h-px w-5 shrink-0 bg-primary" aria-hidden="true" />
-          Yazı
-        </p>
-        <h1 className="text-3xl font-bold leading-[1.1] tracking-[-0.02em] sm:text-4xl">{post.title}</h1>
-        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <Badge>{dateFormat.format(new Date(post.publishedAt))}</Badge>
-          {post.authorName ? <Badge tone="accent">@{post.authorName}</Badge> : null}
-          <Badge>{readingMinutes(post.body)} dk okuma</Badge>
-        </div>
-        {post.excerpt ? <p className="mt-1 text-[1.05rem] leading-relaxed text-muted-foreground">{post.excerpt}</p> : null}
-      </header>
+      <article className="flex flex-col gap-5">
+        <header className="flex flex-col gap-2.5">
+          <p className="eyebrow">
+            <span className="h-px w-5 shrink-0 bg-primary" aria-hidden="true" />
+            Yazı
+          </p>
+          <h1 className="text-3xl font-semibold leading-[1.1] tracking-[-0.03em] text-balance sm:text-4xl">{post.title}</h1>
+          <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+            <Badge>{dateFormat.format(new Date(post.publishedAt))}</Badge>
+            {post.authorName ? <Badge tone="accent">@{post.authorName}</Badge> : null}
+            <Badge>{readingMinutes(post.body)} dk okuma</Badge>
+          </div>
+          {post.excerpt ? <p className="mt-1 text-[1.05rem] leading-relaxed text-muted-foreground">{post.excerpt}</p> : null}
+        </header>
 
-      <Panel padded={false} className="prose-block p-5 sm:p-7">
-        <BlogBody source={post.body} />
-      </Panel>
+        <Panel padded={false} className="prose-block p-5 ring-foreground/10 sm:p-7">
+          <BlogBody source={post.body} />
+        </Panel>
+      </article>
 
-      <footer className="flex items-center justify-between gap-3 border-t border-border pt-4">
-        <Link href="/blog" className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+      <footer className="flex items-center justify-between gap-3 border-t border-border/60 pt-4">
+        <Link
+          href="/blog"
+          className="inline-flex items-center gap-1.5 rounded-md text-sm font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring"
+        >
           <ArrowLeft className="size-4" aria-hidden="true" />
           Tüm yazılar
         </Link>
-        <Link href="/surum-notlari" className="text-sm font-semibold text-muted-foreground transition-colors hover:text-primary">
+        <Link
+          href="/surum-notlari"
+          className="rounded-md text-sm font-semibold text-muted-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
+        >
           Sürüm notları
         </Link>
       </footer>
-    </article>
+    </Page>
   );
 }

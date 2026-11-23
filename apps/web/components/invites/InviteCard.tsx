@@ -18,8 +18,8 @@ type LoadState =
 /**
  * Davet kartı — mobil önce.
  *
- * Tek renk blok: başlık, katılım sayısı, kopyalanabilir bağlantı ve iki eylem.
- * Altında iki kazanç kutusu. Taşan içerik yok; uzun bağlantı kısaltılarak gösterilir.
+ * Tek yüzey: başlık, katılım sayısı, kopyalanabilir bağlantı ve iki eylem. Altında
+ * iki kazanç bloğu aynı yüzeyde ayrılır. Uzun bağlantı kısaltılarak gösterilir.
  */
 export function InviteCard() {
   const [state, setState] = useState<LoadState>({ status: "loading" });
@@ -66,7 +66,7 @@ export function InviteCard() {
   if (state.status === "loading") {
     return (
       <div
-        className="h-56 animate-pulse rounded-2xl bg-muted"
+        className="h-56 animate-pulse rounded-2xl bg-muted/40"
         role="status"
         aria-label="Davet bağlantın hazırlanıyor"
       />
@@ -82,31 +82,31 @@ export function InviteCard() {
 
   return (
     <div className="flex flex-col gap-2.5">
-      <section className="overflow-hidden rounded-2xl bg-primary p-4 text-primary-foreground sm:p-5">
+      <section className="overflow-hidden rounded-2xl bg-card p-4 ring-1 ring-foreground/10 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="inline-flex items-center gap-1.5 rounded-md bg-primary-foreground/15 px-2 py-1 text-[0.65rem] font-semibold">
-              <Gift className="size-3" aria-hidden="true" />
+            <p className="eyebrow flex items-center gap-1.5">
+              <Gift className="size-3.5 text-primary" aria-hidden="true" />
               Davet programı
             </p>
-            <h2 className="mt-2 text-[1.45rem] leading-[1.12] font-semibold tracking-[-0.03em] text-balance sm:text-[1.7rem]">
+            <h2 className="mt-1.5 text-[1.45rem] leading-[1.12] font-semibold tracking-[-0.03em] text-balance sm:text-[1.7rem]">
               Arkadaşını getir, ikiniz de kazanın
             </h2>
           </div>
-          <div className="shrink-0 rounded-xl bg-primary-foreground/15 px-2.5 py-2 text-center">
+          <div className="shrink-0 rounded-xl bg-primary/10 px-2.5 py-2 text-center text-primary ring-1 ring-primary/20">
             <p className="text-lg font-semibold leading-none tabular-nums">{data.invitedCount}</p>
-            <p className="mt-1 text-[0.6rem] font-medium text-primary-foreground/80">katılım</p>
+            <p className="mt-1 text-[0.6rem] font-medium text-muted-foreground">katılım</p>
           </div>
         </div>
 
-        <p className="mt-2 text-[0.83rem] leading-relaxed text-primary-foreground/85">
+        <p className="mt-2.5 text-[0.85rem] leading-relaxed text-muted-foreground">
           Bağlantınla katılan her arkadaş için XP ve Sakura anında hesabına işlenir.
         </p>
 
-        <div className="mt-3.5 flex items-center gap-2 rounded-xl bg-primary-foreground/12 px-3 py-2.5">
-          <Link2 className="size-4 shrink-0 opacity-80" aria-hidden="true" />
-          <span className="min-w-0 flex-1 truncate font-mono text-[0.72rem]">{data.link}</span>
-          <span className="shrink-0 rounded-md bg-primary-foreground/15 px-1.5 py-0.5 font-mono text-[0.62rem] font-semibold">
+        <div className="mt-4 flex items-center gap-2 rounded-xl bg-muted/50 px-3 py-2.5 ring-1 ring-foreground/10">
+          <Link2 className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <span className="min-w-0 flex-1 truncate font-mono text-[0.72rem] text-foreground/90">{data.link}</span>
+          <span className="shrink-0 rounded-md bg-background px-1.5 py-0.5 font-mono text-[0.62rem] font-semibold text-muted-foreground ring-1 ring-foreground/10">
             {data.code}
           </span>
         </div>
@@ -115,7 +115,7 @@ export function InviteCard() {
           <button
             type="button"
             onClick={() => void copyLink(data.link)}
-            className="press inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary-foreground text-sm font-semibold text-primary"
+            className="press inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
           >
             {copied ? (
               <Check className="size-4" aria-hidden="true" />
@@ -127,7 +127,7 @@ export function InviteCard() {
           <button
             type="button"
             onClick={() => void share(data.link)}
-            className="press inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary-foreground/15 text-sm font-semibold text-primary-foreground ring-1 ring-primary-foreground/25"
+            className="press inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-muted/50 text-sm font-semibold text-foreground ring-1 ring-foreground/10 transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Share2 className="size-4" aria-hidden="true" />
             Paylaş
@@ -135,10 +135,10 @@ export function InviteCard() {
         </div>
       </section>
 
-      <div className="grid grid-cols-2 gap-2">
-        <div className="flex flex-col gap-1.5 rounded-xl bg-card p-3.5 ring-1 ring-foreground/10">
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-border/60 ring-1 ring-foreground/8">
+        <div className="flex flex-col gap-1.5 bg-card p-3.5">
           <span
-            className="grid size-8 place-items-center rounded-lg bg-muted text-muted-foreground"
+            className="grid size-8 place-items-center rounded-lg bg-primary/10 text-primary"
             aria-hidden="true"
           >
             <Gift className="size-4" />
@@ -151,7 +151,7 @@ export function InviteCard() {
             </span>
           </p>
         </div>
-        <div className="flex flex-col gap-1.5 rounded-xl bg-card p-3.5 ring-1 ring-foreground/10">
+        <div className="flex flex-col gap-1.5 bg-card p-3.5">
           <span
             className="grid size-8 place-items-center rounded-lg bg-muted text-muted-foreground"
             aria-hidden="true"

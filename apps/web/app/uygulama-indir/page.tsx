@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { InstallAppButton } from "@/components/pwa/InstallAppButton";
-import { ButtonLink, PageHeader, Panel } from "@/components/ui/kit";
+import { ButtonLink, Page, PageHeader, Panel } from "@/components/ui/kit";
 import {
   ANDROID_RELEASE,
   IOS_RELEASE,
@@ -74,7 +74,7 @@ const PLATFORM_NOTES = [
 
 export default function DownloadAppPage() {
   return (
-    <div className="flex flex-col gap-4 py-5 sm:gap-6 sm:py-7">
+    <Page className="gap-4 sm:gap-6">
       <PageHeader
         eyebrow="Uygulama"
         title="SerialAnime'ı indir"
@@ -157,7 +157,7 @@ export default function DownloadAppPage() {
             <InstallAppButton />
             <Link
               href="/"
-              className="press inline-flex h-10 items-center justify-center gap-1.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground"
+              className="press inline-flex h-10 items-center justify-center gap-1.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
             >
               Siteye dön <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
@@ -167,17 +167,17 @@ export default function DownloadAppPage() {
 
       <section aria-label="Kurulum notları" className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold tracking-[-0.02em]">Cihazına göre kurulum</h2>
-        <div className="grid gap-2 sm:grid-cols-2">
+        <ul className="hairline-grid sm:grid-cols-2">
           {PLATFORM_NOTES.map((note) => (
-            <div key={note.title} className="flex items-start gap-2.5 rounded-xl bg-card p-3.5 ring-1 ring-foreground/10">
+            <li key={note.title} className="flex items-start gap-2.5 p-4">
               <note.icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
               <div className="min-w-0">
                 <p className="text-sm font-semibold">{note.title}</p>
                 <p className="mt-0.5 text-[0.82rem] leading-relaxed text-muted-foreground">{note.text}</p>
               </div>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
       <Panel tone="sunken" className="flex items-start gap-2.5">
@@ -191,13 +191,13 @@ export default function DownloadAppPage() {
           <p className="mt-1.5">
             Mağaza dışı kurulumda Play Protect uyarısı çıkabilir; “Yine de kur” ile devam edebilirsin.
             Uygulama internet bağlantısı ister. Sorun yaşarsan{" "}
-            <Link href="/hata-bildir" className="font-medium text-primary hover:underline">
+            <Link href="/hata-bildir" className="rounded-sm font-medium text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring">
               hata bildir
             </Link>
             .
           </p>
         </div>
       </Panel>
-    </div>
+    </Page>
   );
 }

@@ -69,7 +69,10 @@ export default async function AdminContentPage() {
 
       {can("blog.publish") ? (
         <AdminSection icon={Newspaper} title="Blog" description="Yazı taslakları, yayın ve zamanlama." padded={false}>
-          <Link href="/blog/yonetim" className="flex items-center gap-3 px-4 py-3 text-sm font-semibold text-primary hover:bg-muted/60">
+          <Link
+            href="/blog/yonetim"
+            className="flex items-center gap-3 px-4 py-3 text-sm font-semibold text-primary transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+          >
             Blog yönetimine git
             <ArrowUpRight className="size-4" aria-hidden="true" />
           </Link>

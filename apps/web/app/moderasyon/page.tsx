@@ -41,7 +41,7 @@ function QueueRow({
   tone?: "neutral" | "warn";
 }) {
   return (
-    <Link href={href} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50">
+    <Link href={href} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
       <span
         className={cn(
           "grid size-8 shrink-0 place-items-center rounded-full",
@@ -90,7 +90,7 @@ export default async function AdminOverviewPage() {
 
       {canReports || canDmca || canBugs ? (
         <AdminSection title="Bekleyen işler" description="Sıraya giren talepler — bölüm sayfasında işlenir." padded={false} icon={ShieldAlert}>
-          <div className="divide-y divide-border">
+          <div className="divide-y divide-border/60">
             {canReports ? (
               <QueueRow href="/moderasyon/raporlar" icon={ShieldAlert} label="Topluluk raporları" count={counters.openReports} tone="warn" />
             ) : null}

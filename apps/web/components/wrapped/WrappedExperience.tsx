@@ -74,7 +74,7 @@ export function WrappedExperience() {
           </div>
           <WrappedCountdown periodKey={data.periodKey} opensAt={data.opensAt} onReached={() => void load()} />
           {!data.signedIn ? (
-            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-border px-3.5 py-3">
+            <div className="flex flex-wrap items-center gap-2 rounded-xl bg-muted/40 px-3.5 py-3 ring-1 ring-foreground/8">
               <p className="min-w-0 flex-1 text-sm text-muted-foreground">
                 Açıldığında özetini görmek için giriş yapman gerekiyor.
               </p>
@@ -92,7 +92,7 @@ export function WrappedExperience() {
             <li>Bir bölümü %80&apos;ine kadar izlemek özete eklenir.</li>
             <li>Bittiğinde tüm istatistikleri PNG olarak indirebilirsin.</li>
           </ul>
-          <Link href="/anime" className="mt-1 text-sm font-semibold text-primary hover:underline">
+          <Link href="/anime" className="mt-1 w-fit rounded-sm text-sm font-semibold text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring">
             Anime kataloğuna git →
           </Link>
         </Panel>
@@ -134,7 +134,7 @@ export function WrappedExperience() {
           <button
             type="button"
             onClick={() => void load()}
-            className="inline-flex h-9 items-center rounded-lg border border-border bg-card px-3.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
+            className="inline-flex h-9 items-center rounded-lg bg-muted/50 px-3.5 text-sm font-semibold text-muted-foreground ring-1 ring-foreground/10 transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
             Yenile
           </button>
@@ -148,23 +148,22 @@ export function WrappedExperience() {
 
   return (
     <>
-      <div className="overflow-hidden rounded-[28px] border border-border bg-[#0b0d14] text-white shadow-sm">
+      <div className="overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10">
         <div className="relative flex flex-col gap-6 p-6 sm:p-8">
           <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-            <div className="absolute -left-24 -top-24 size-72 rounded-full bg-primary/40 blur-3xl" />
-            <div className="absolute -bottom-28 -right-16 size-80 rounded-full bg-[oklch(0.7_0.18_330)]/30 blur-3xl" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgb(255_255_255/0.12),transparent_55%)]" />
+            <div className="absolute -left-24 -top-24 size-72 rounded-full bg-primary/12 blur-3xl" />
+            <div className="absolute -bottom-28 -right-16 size-80 rounded-full bg-mikan/10 blur-3xl" />
           </div>
 
           <div className="relative">
-            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-white/55">
+            <p className="eyebrow flex items-center gap-2">
               <Sparkles className="size-3.5" aria-hidden="true" />
               SerialAnime
             </p>
-            <h2 className="mt-2 text-3xl font-bold leading-tight tracking-[-0.03em] sm:text-4xl">
+            <h2 className="mt-2 text-3xl font-semibold leading-tight tracking-[-0.03em] text-balance sm:text-4xl">
               {month} Wrapped
             </h2>
-            <p className="mt-2 max-w-md text-sm leading-relaxed text-white/65">
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
               Bu ayın özeti hazır. Tam ekran sunumda {SLIDES_HINT}
             </p>
           </div>
@@ -179,7 +178,7 @@ export function WrappedExperience() {
             <button
               type="button"
               onClick={() => setStoryOpen(true)}
-              className="inline-flex h-11 items-center gap-2 rounded-lg bg-white px-5 text-sm font-bold text-[#0b0d14] transition-opacity hover:opacity-90"
+              className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
             >
               <Play className="size-4" aria-hidden="true" />
               Wrapped&apos;ı aç
@@ -187,12 +186,12 @@ export function WrappedExperience() {
             <a
               href={`/api/wrapped/${data.periodKey}/card?indir=1`}
               download={`serialanime-wrapped-${data.periodKey}.png`}
-              className="inline-flex h-11 items-center gap-2 rounded-lg border border-white/20 px-4 text-sm font-semibold text-white/85 transition-colors hover:bg-white/10"
+              className="inline-flex h-11 items-center gap-2 rounded-lg bg-muted/50 px-4 text-sm font-semibold text-foreground ring-1 ring-foreground/10 transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Download className="size-4" aria-hidden="true" />
               PNG indir
             </a>
-            <span className="ml-auto text-xs font-semibold text-white/50">Ay bitmesine {daysLeft} gün</span>
+            <span className="ml-auto text-xs font-semibold text-muted-foreground">Ay bitmesine {daysLeft} gün</span>
           </div>
         </div>
       </div>
@@ -212,9 +211,9 @@ export function WrappedExperience() {
 
 function HeroStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-white/12 bg-white/5 px-3 py-2.5 backdrop-blur-sm">
-      <dt className="text-[0.65rem] font-semibold uppercase tracking-wider text-white/50">{label}</dt>
-      <dd className="text-xl font-bold leading-tight tabular-nums text-white">{value}</dd>
+    <div className="rounded-xl bg-muted/40 px-3 py-2.5 ring-1 ring-foreground/8">
+      <dt className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">{label}</dt>
+      <dd className="text-xl font-semibold leading-tight tabular-nums">{value}</dd>
     </div>
   );
 }

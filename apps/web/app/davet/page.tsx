@@ -50,38 +50,37 @@ export default async function InvitePage() {
           next="/davet"
         />
       ) : (
-        <div className="flex flex-col gap-3 sm:gap-4">
+        <div className="flex flex-col gap-4">
           <InviteCard />
 
           <section aria-labelledby="nasil-calisir" className="flex flex-col gap-2">
             <h2 id="nasil-calisir" className="px-0.5 text-sm font-semibold">
               Nasıl çalışır
             </h2>
-            <ol className="grid gap-2 sm:grid-cols-3">
+            <ol className="divide-y divide-border/60 overflow-hidden rounded-xl bg-muted/20 ring-1 ring-foreground/8">
               {STEPS.map((step, index) => (
-                <li
-                  key={step.title}
-                  className="flex flex-col gap-2 rounded-xl bg-card p-3.5 ring-1 ring-foreground/10"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className="grid size-8 place-items-center rounded-lg bg-muted text-muted-foreground"
-                      aria-hidden="true"
-                    >
-                      <step.icon className="size-4" />
-                    </span>
-                    <span className="text-[0.68rem] font-semibold tabular-nums text-muted-foreground">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
+                <li key={step.title} className="flex items-start gap-3 p-4">
+                  <span
+                    className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"
+                    aria-hidden="true"
+                  >
+                    <step.icon className="size-4" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline gap-2">
+                      <p className="text-sm font-semibold">{step.title}</p>
+                      <span className="text-[0.68rem] font-semibold tabular-nums text-muted-foreground">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-[0.82rem] leading-relaxed text-muted-foreground">{step.text}</p>
                   </div>
-                  <p className="text-[0.85rem] font-semibold leading-snug">{step.title}</p>
-                  <p className="text-[0.78rem] leading-relaxed text-muted-foreground">{step.text}</p>
                 </li>
               ))}
             </ol>
           </section>
 
-          <p className="px-0.5 text-[0.7rem] leading-relaxed text-muted-foreground">
+          <p className="px-0.5 text-[0.72rem] leading-relaxed text-muted-foreground">
             Davet sayısında üst sınır yok. Kötüye kullanım tespit edilirse ödüller geri alınabilir.
           </p>
         </div>
