@@ -14,6 +14,9 @@ import { and, desc, eq, lt, schema, db } from "@serialanime/db";
 /** Eşleştirme anahtarının ömrü: QR'ı okutup onaylamak için fazlasıyla yeterli. */
 const PAIRING_TTL_MS = 10 * 60_000;
 
+/** Aynı ömrün dakika karşılığı: arayüzde "10 dakika" metni sabit yazılmaz, buradan okunur. */
+export const PAIRING_TTL_MINUTES = Math.round(PAIRING_TTL_MS / 60_000);
+
 export interface StartedPairing {
   id: string;
   secret: string;
@@ -81,6 +84,8 @@ export interface PairingRecord {
   id: string;
   status: string;
   expiresAt: Date;
+  /** TV'nin kendini tanıttığı etiket ("Chrome · Android TV" gibi); yoksa null. */
+  deviceLabel: string | null;
   userId: string | null;
   sessionCookieName: string | null;
   sessionCookieValue: string | null;
@@ -94,6 +99,7 @@ export async function getPairing(secret: string): Promise<PairingRecord | null> 
       id: schema.devicePairing.id,
       status: schema.devicePairing.status,
       expiresAt: schema.devicePairing.expiresAt,
+      deviceLabel: schema.devicePairing.deviceLabel,
       userId: schema.devicePairing.userId,
       sessionCookieName: schema.devicePairing.sessionCookieName,
       sessionCookieValue: schema.devicePairing.sessionCookieValue,

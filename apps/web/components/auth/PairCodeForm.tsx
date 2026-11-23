@@ -18,8 +18,9 @@ const ERRORS: Record<string, string> = {
  *
  * QR okutamayan kullanıcı, TV ekranındaki 6 haneli kodu buraya yazar. Onay, kullanıcının kendi
  * oturum çerezini eşleştirmeye yazar; TV birkaç saniye içinde aynı oturumla açılır.
+ * Kodun ömrü arayüzde sabit yazılmaz: sunucudaki eşleştirme kaydından gelen dakika sayısıdır.
  */
-export function PairCodeForm({ username }: { username: string }) {
+export function PairCodeForm({ username, ttlMinutes }: { username: string; ttlMinutes: number }) {
   const [code, setCode] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
@@ -55,15 +56,19 @@ export function PairCodeForm({ username }: { username: string }) {
 
   if (state === "done") {
     return (
-      <div className="mx-auto flex w-full max-w-md flex-col items-center gap-3 rounded-2xl border border-border bg-card px-6 py-10 text-center">
-        <span className="grid size-12 place-items-center rounded-full bg-success/15 text-success">
+      <div className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-card px-5 py-9 text-center sm:px-6">
+        <span className="grid size-12 place-items-center rounded-xl bg-success/15 text-success">
           <Check className="size-6" aria-hidden="true" />
         </span>
-        <h1 className="text-xl font-bold">TV&apos;ye giriş izni verildi</h1>
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          TV birkaç saniye içinde hesabınla açılacak. Bu pencereyi kapatabilirsin.
+        <h1 className="text-lg font-semibold tracking-[-0.02em]">TV&apos;ye giriş izni verildi</h1>
+        <p className="text-sm leading-relaxed text-muted-foreground text-pretty">
+          TV birkaç saniye içinde <strong className="font-semibold text-foreground">@{username}</strong>{" "}
+          hesabıyla açılacak. Bu pencereyi kapatabilirsin.
         </p>
-        <Link href="/" className="mt-1 text-sm font-semibold text-primary hover:underline">
+        <Link
+          href="/"
+          className="mt-1 inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-primary hover:underline"
+        >
           Ana sayfaya dön
         </Link>
       </div>
@@ -73,21 +78,23 @@ export function PairCodeForm({ username }: { username: string }) {
   return (
     <form
       onSubmit={approve}
-      className="mx-auto flex w-full max-w-md flex-col gap-5 rounded-2xl border border-border bg-card p-6"
+      className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 sm:p-6"
     >
       <div className="flex items-center gap-3">
         <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-primary">
           <Tv className="size-5" aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <p className="text-[0.68rem] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
             Cihaz eşleştirme
           </p>
-          <h1 className="text-lg font-bold leading-tight">TV&apos;yi hesabına bağla</h1>
+          <h1 className="mt-0.5 text-lg leading-tight font-semibold tracking-[-0.02em]">
+            TV&apos;yi hesabına bağla
+          </h1>
         </div>
       </div>
 
-      <p className="text-sm leading-relaxed text-muted-foreground">
+      <p className="text-sm leading-relaxed text-muted-foreground text-pretty">
         TV uygulamasında görünen 6 haneli kodu yaz. Onayladığında TV,{" "}
         <strong className="font-semibold text-foreground">@{username}</strong> hesabınla giriş
         yapar.
@@ -110,6 +117,17 @@ export function PairCodeForm({ username }: { username: string }) {
         />
       </label>
 
+      <details className="rounded-lg bg-muted/50 px-3 py-2 text-xs leading-relaxed">
+        <summary className="flex min-h-8 cursor-pointer list-none items-center gap-1.5 font-semibold text-foreground [&::-webkit-details-marker]:hidden">
+          Kodu TV&apos;de nerede bulurum?
+        </summary>
+        <ol className="mt-1.5 flex flex-col gap-1 pl-4 text-muted-foreground">
+          <li className="list-decimal">TV&apos;de SerialAnime uygulamasını aç.</li>
+          <li className="list-decimal">Giriş ekranında &quot;Kodla eşleştir&quot;i seç.</li>
+          <li className="list-decimal">Ekranda çıkan 6 haneli kodu buraya yaz.</li>
+        </ol>
+      </details>
+
       {error ? (
         <p
           role="alert"
@@ -124,26 +142,30 @@ export function PairCodeForm({ username }: { username: string }) {
         <button
           type="submit"
           disabled={state === "sending" || code.length !== 6}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-bold text-primary-foreground disabled:opacity-60"
+          className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
         >
           {state === "sending" ? (
             <Loader2 className="size-4 animate-spin" aria-hidden="true" />
           ) : (
             <ShieldCheck className="size-4" aria-hidden="true" />
           )}
-          {state === "sending" ? "Onaylanıyor…" : "Onayla ve TV'de aç"}
+          {state === "sending"
+            ? "Onaylanıyor…"
+            : state === "error"
+              ? "Tekrar dene"
+              : "Onayla ve TV'de aç"}
         </button>
         <Link
           href="/"
-          className="inline-flex h-10 items-center justify-center rounded-lg text-sm font-semibold text-muted-foreground hover:text-foreground"
+          className="inline-flex min-h-11 items-center justify-center rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground"
         >
           Vazgeç
         </Link>
       </div>
 
       <p className="text-xs leading-relaxed text-muted-foreground">
-        Kod tek kullanımlıktır ve 10 dakika içinde geçersiz olur. TV&apos;de &quot;çıkış yap&quot;
-        dediğinde o cihazdaki oturum biter.
+        Kod tek kullanımlıktır ve yaklaşık {ttlMinutes} dakika içinde geçersiz olur. TV&apos;de
+        &quot;çıkış yap&quot; dediğinde o cihazdaki oturum biter.
       </p>
     </form>
   );
