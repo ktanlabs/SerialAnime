@@ -1,7 +1,13 @@
 import "server-only";
 
-import { and, db, desc, eq, isNull, notInArray, schema, sql } from "@serialanime/db";
-import { groupNotifications, type NotificationRow, type NotificationType } from "@serialanime/shared";
+import { and, count, db, desc, eq, inArray, isNull, notInArray, schema, sql } from "@serialanime/db";
+import {
+  groupNotifications,
+  type NotificationItem,
+  type NotificationRow,
+  type NotificationTarget,
+  type NotificationType,
+} from "@serialanime/shared";
 import { mutedNotificationTypes } from "@/lib/core/notification-prefs";
 import { getNotificationPreferences } from "@/lib/core/settings";
 
@@ -46,6 +52,61 @@ export async function listNotifications(userId: string, limit = 60) {
     }));
 
   return groupNotifications(flat);
+}
+
+/**
+ * Bildirimlerin işaret ettiği gönderiler: gövde, yazar ve yanıt sayısı.
+ * Tek sorguda toplanır; silinmiş gönderiler haritada yer almaz, satır bağlamsız kalır.
+ */
+async function notificationTargets(ids: string[]): Promise<Map<string, NotificationTarget>> {
+  if (ids.length === 0) return new Map();
+  const [rows, replyRows] = await Promise.all([
+    db
+      .select({ id: schema.post.id, body: schema.post.body, username: schema.user.username })
+      .from(schema.post)
+      .innerJoin(schema.user, eq(schema.post.authorId, schema.user.id))
+      .where(and(inArray(schema.post.id, ids), isNull(schema.post.deletedAt))),
+    db
+      .select({ parentId: schema.post.parentId, n: count() })
+      .from(schema.post)
+      .where(and(inArray(schema.post.parentId, ids), isNull(schema.post.deletedAt)))
+      .groupBy(schema.post.parentId),
+  ]);
+
+  const replies = new Map<string, number>();
+  for (const row of replyRows) if (row.parentId) replies.set(row.parentId, row.n);
+
+  return new Map(
+    rows.map((row) => [
+      row.id,
+      {
+        id: row.id,
+        body: row.body.replace(/\s+/g, " ").trim(),
+        authorUsername: row.username,
+        replyCount: replies.get(row.id) ?? 0,
+      },
+    ]),
+  );
+}
+
+/**
+ * Akış ve sayfa için bildirimler: her satır, hedef gönderinin kısa bağlamıyla birlikte gelir.
+ * Bağlam okunamazsa bildirim listesi yine döner (satırlar bağlamsız çizilir).
+ */
+export async function listNotificationItems(userId: string, limit = 60): Promise<NotificationItem[]> {
+  const groups = await listNotifications(userId, limit);
+  const ids = [
+    ...new Set(
+      groups
+        .filter((group) => group.targetType === "post" && group.targetId)
+        .map((group) => group.targetId as string),
+    ),
+  ];
+  const targets = await notificationTargets(ids).catch(() => new Map<string, NotificationTarget>());
+  return groups.map((group) => ({
+    ...group,
+    target: group.targetId ? (targets.get(group.targetId) ?? null) : null,
+  }));
 }
 
 export async function countUnreadNotifications(userId: string): Promise<number> {

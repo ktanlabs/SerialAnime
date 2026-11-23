@@ -3,7 +3,12 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Bell, CheckCheck, Sparkles, X } from "lucide-react";
-import { relativeTimeTr, summarizeActors, type NotificationGroup } from "@serialanime/shared";
+import {
+  relativeTimeTr,
+  summarizeActors,
+  type NotificationGroup,
+  type NotificationItem,
+} from "@serialanime/shared";
 import { IconButton } from "@/components/ui/IconButton";
 import { Sheet, SheetClose } from "@/components/ui/Sheet";
 import { notificationText } from "@/lib/community/notification-text";
@@ -16,7 +21,11 @@ interface NotificationSheetProps {
   onMarkedRead: () => void;
 }
 
-type LoadState = { status: "loading" } | { status: "error" } | { status: "ready"; groups: NotificationGroup[] };
+type LoadState =
+  | { status: "loading" }
+  | { status: "error" }
+  /** `unreadCount` uçtan gelir: 24 satırlık pencere dışındaki okunmamışlar da sayıya dahildir. */
+  | { status: "ready"; groups: NotificationItem[]; unreadCount: number };
 
 function AvatarStack({ group }: { group: NotificationGroup }) {
   const actors = group.actors.slice(0, 3);
@@ -65,15 +74,26 @@ export function NotificationSheet({ open, onOpenChange, onMarkedRead }: Notifica
     fetch("/api/notifications", { cache: "no-store" })
       .then((response) => {
         if (!response.ok) throw new Error();
-        return response.json() as Promise<{ groups: NotificationGroup[] }>;
+        return response.json() as Promise<{ groups: NotificationItem[]; unreadCount?: number }>;
       })
-      .then((data) => setState({ status: "ready", groups: data.groups.slice(0, 24) }))
+      .then((data) => {
+        const groups = data.groups.slice(0, 24);
+        setState({
+          status: "ready",
+          groups,
+          unreadCount: data.unreadCount ?? groups.filter((group) => !group.read).length,
+        });
+      })
       .catch(() => setState({ status: "error" }));
   }, [open]);
 
   async function markAllRead() {
     if (state.status !== "ready") return;
-    setState({ status: "ready", groups: state.groups.map((group) => ({ ...group, read: true })) });
+    setState({
+      status: "ready",
+      groups: state.groups.map((group) => ({ ...group, read: true })),
+      unreadCount: 0,
+    });
     onMarkedRead();
     try {
       await fetch("/api/notifications/read", { method: "POST" });
@@ -83,7 +103,7 @@ export function NotificationSheet({ open, onOpenChange, onMarkedRead }: Notifica
   }
 
   const hasUnread = state.status === "ready" && state.groups.some((group) => !group.read);
-  const unreadCount = state.status === "ready" ? state.groups.filter((group) => !group.read).length : 0;
+  const unreadCount = state.status === "ready" ? state.unreadCount : 0;
   const fresh = state.status === "ready" ? state.groups.filter((group) => groupDay(group) === "new") : [];
   const earlier = state.status === "ready" ? state.groups.filter((group) => groupDay(group) === "earlier") : [];
 
@@ -187,7 +207,7 @@ function NotificationGroupList({
   isClient,
 }: {
   title: string;
-  groups: NotificationGroup[];
+  groups: NotificationItem[];
   onNavigate: () => void;
   isClient: boolean;
 }) {
@@ -215,6 +235,24 @@ function NotificationGroupList({
                   {isClient ? relativeTimeTr(group.createdAt) : ""}
                   {!group.read ? <span className="size-1.5 rounded-full bg-primary" aria-label="Okunmadı" /> : null}
                 </span>
+
+                {/* Bildirimin konusu olan gönderi: satırın kendisi link, bu blok bağlam verir. */}
+                {group.target ? (
+                  <span className="mt-1.5 flex flex-col gap-0.5 rounded-lg bg-background/70 px-2 py-1.5 text-[0.72rem] leading-relaxed ring-1 ring-foreground/6">
+                    {group.target.body ? (
+                      <span className="line-clamp-2 text-foreground/80">{group.target.body}</span>
+                    ) : null}
+                    <span className="flex flex-wrap items-center gap-x-2 text-muted-foreground">
+                      {group.target.authorUsername ? <span>@{group.target.authorUsername}</span> : null}
+                      {group.target.replyCount > 0 ? (
+                        <span className="tabular-nums">{group.target.replyCount} yanıt</span>
+                      ) : null}
+                      <span className="ml-auto font-semibold text-primary">
+                        {group.type === "reply" ? "Yanıtı aç" : "Gönderiyi aç"}
+                      </span>
+                    </span>
+                  </span>
+                ) : null}
               </span>
             </Link>
           </li>

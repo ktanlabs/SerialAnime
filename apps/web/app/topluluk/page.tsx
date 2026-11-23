@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bookmark, Users } from "lucide-react";
+import { Bell, Bookmark, Users } from "lucide-react";
 import { CommunitySidebar } from "@/components/community/CommunitySidebar";
 import { Timeline, type TimelineViewer } from "@/components/community/Timeline";
 import { EmptyState, Page, PageHeader } from "@/components/ui/kit";
 import { listTimeline, listTrends, type TimelineSort } from "@/lib/community/posts";
+import { countUnreadNotifications } from "@/lib/community/notifications";
 import { getSessionUser } from "@/lib/auth/viewer";
 
 export const metadata: Metadata = { title: "Topluluk" };
@@ -15,9 +16,11 @@ export default async function CommunityPage() {
   // Açılış sekmesi izleyiciye bağlı: girişliye kişisel akış, misafire trend.
   const initialSort: TimelineSort = user ? "for-you" : "trending";
   // Akış okunamazsa sayfayı düşürmek yerine açıklayıcı bir durum göster.
-  const [timeline, trends] = await Promise.all([
+  const [timeline, trends, unreadNotifications] = await Promise.all([
     listTimeline({ viewerId: user?.id ?? null, sort: initialSort }).catch(() => null),
     listTrends().catch(() => []),
+    // Okunmamış sayısı akışın kendi başlığında görünür: bildirim için üst çubuğa gitmek gerekmez.
+    user ? countUnreadNotifications(user.id).catch(() => 0) : Promise.resolve(0),
   ]);
 
   const viewer: TimelineViewer | null = user
@@ -31,13 +34,25 @@ export default async function CommunityPage() {
         title="Akış"
         description="Herkese açık: gündem, yorumlar ve alıntılar. Gönderi paylaşmak için giriş yeterli."
         actions={
-          <Link
-            href="/topluluk/kaydedilenler"
-            className="press inline-flex h-9 items-center gap-1.5 rounded-md bg-card px-3 text-sm font-medium text-muted-foreground ring-1 ring-foreground/8 transition-colors hover:text-foreground"
-          >
-            <Bookmark className="size-4" aria-hidden="true" />
-            Kaydedilenler
-          </Link>
+          <div className="flex items-center gap-1.5">
+            {unreadNotifications > 0 ? (
+              <Link
+                href="/bildirimler"
+                className="press inline-flex h-9 items-center gap-1.5 rounded-md bg-primary/10 px-3 text-sm font-semibold text-primary ring-1 ring-primary/25 transition-colors hover:bg-primary/15"
+              >
+                <Bell className="size-4" aria-hidden="true" />
+                <span className="tabular-nums">{unreadNotifications}</span>
+                yeni bildirim
+              </Link>
+            ) : null}
+            <Link
+              href="/topluluk/kaydedilenler"
+              className="press inline-flex h-9 items-center gap-1.5 rounded-md bg-card px-3 text-sm font-medium text-muted-foreground ring-1 ring-foreground/8 transition-colors hover:text-foreground"
+            >
+              <Bookmark className="size-4" aria-hidden="true" />
+              Kaydedilenler
+            </Link>
+          </div>
         }
       />
 

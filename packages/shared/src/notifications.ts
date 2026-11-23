@@ -40,6 +40,24 @@ export interface NotificationGroup {
   read: boolean;
 }
 
+/**
+ * Bildirimin işaret ettiği gönderinin kısa bağlamı.
+ *
+ * Bildirim satırı tek başına "ne oldu"yu söyler; hangi gönderi olduğunu hatırlatmak için
+ * hedefin kendi gövdesi ve yanıt sayısı satıra eşlik eder. Silinmiş gönderide null olur.
+ */
+export interface NotificationTarget {
+  id: string;
+  /** Tek satıra indirilmiş gövde (boşsa saf yeniden paylaşım). */
+  body: string;
+  authorUsername: string | null;
+  replyCount: number;
+}
+
+export interface NotificationItem extends NotificationGroup {
+  target: NotificationTarget | null;
+}
+
 const AGGREGATABLE: ReadonlySet<NotificationType> = new Set(["like", "follow", "repost"]);
 /** Aynı hedef için art arda gelen aynı türden bildirimler tek satıra toplanır (ör. "A ve 5 kişi beğendi"). */
 const GROUP_WINDOW_MS = 24 * 3600 * 1000;

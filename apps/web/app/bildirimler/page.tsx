@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  ArrowUpRight,
   AtSign,
   Bell,
   BellOff,
@@ -15,7 +16,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
-import { summarizeActors } from "@serialanime/shared";
+import { summarizeActors, type NotificationItem, type NotificationTarget } from "@serialanime/shared";
 import { LocalTime } from "@/components/calendar/LocalTime";
 import {
   ButtonLink,
@@ -27,7 +28,7 @@ import {
   SectionHeader,
 } from "@/components/ui/kit";
 import { SignedOutCard } from "@/components/ui/SignedOutCard";
-import { listNotifications, markAllNotificationsRead } from "@/lib/community/notifications";
+import { listNotificationItems, markAllNotificationsRead } from "@/lib/community/notifications";
 import { notificationText } from "@/lib/community/notification-text";
 import { getSessionUser } from "@/lib/auth/viewer";
 import { cn } from "@/lib/core/cn";
@@ -39,7 +40,7 @@ interface PageProps {
   searchParams: Promise<{ tur?: string }>;
 }
 
-type Group = Awaited<ReturnType<typeof listNotifications>>[number];
+type Group = NotificationItem;
 
 const TYPES: Record<string, { icon: LucideIcon; tone: "accent" | "success" | "danger" }> = {
   like: { icon: Heart, tone: "danger" },
@@ -93,6 +94,32 @@ function hrefFor(group: Group): string {
   return "#";
 }
 
+/**
+ * Bildirimin konusu olan gönderi: gövdesi, yazarı ve yanıt sayısı.
+ * Satır tek başına "ne oldu"yu söylüyor; bu blok "hangi gönderi" sorusunu yanıtlar.
+ */
+function TargetPreview({ target, isReply }: { target: NotificationTarget; isReply: boolean }) {
+  return (
+    <span className="mt-1.5 block rounded-lg bg-muted/50 px-2.5 py-2">
+      {target.body ? (
+        <span className="line-clamp-2 block text-xs leading-relaxed text-foreground/80">
+          {target.body}
+        </span>
+      ) : null}
+      <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[0.7rem] text-muted-foreground">
+        {target.authorUsername ? <span>@{target.authorUsername}</span> : null}
+        {target.replyCount > 0 ? (
+          <span className="tabular-nums">{target.replyCount} yanıt</span>
+        ) : null}
+        <span className="ml-auto inline-flex items-center gap-0.5 font-semibold text-primary">
+          {isReply ? "Yanıtı aç" : "Gönderiyi aç"}
+          <ArrowUpRight className="size-3" aria-hidden="true" />
+        </span>
+      </span>
+    </span>
+  );
+}
+
 /** Bugün / dün / tarih başlıkları: liste günlere bölünür. */
 function dayLabel(iso: string): string {
   const date = new Date(iso);
@@ -138,7 +165,7 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
     );
   }
 
-  const groups = await listNotifications(user.id);
+  const groups = await listNotificationItems(user.id);
   await markAllNotificationsRead(user.id); // sayfayı açmak, tümünü okundu sayar
   const unread = groups.filter((group) => !group.read).length;
 
@@ -269,6 +296,9 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
                               <span className="mt-1 block text-xs text-muted-foreground">
                                 <LocalTime iso={group.createdAt} mode="datetime" />
                               </span>
+                              {group.target ? (
+                                <TargetPreview target={group.target} isReply={group.type === "reply"} />
+                              ) : null}
                             </span>
 
                             {!group.read ? (
