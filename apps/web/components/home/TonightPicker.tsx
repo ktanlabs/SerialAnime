@@ -27,16 +27,7 @@ export function TonightPicker({ items }: { items: AnimeCardData[] }) {
   }
 
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/8">
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage:
-            "radial-gradient(80% 120% at 88% -10%, oklch(var(--accent-l) var(--accent-c) var(--accent-h) / 0.18), transparent 60%)",
-        }}
-      />
-
+    <div className="relative overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10">
       <div className="relative flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-5 sm:p-5">
         {pick ? (
           <Link
@@ -53,13 +44,13 @@ export function TonightPicker({ items }: { items: AnimeCardData[] }) {
               ) : null}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="text-[0.66rem] font-semibold uppercase tracking-[0.2em] text-primary">
+              <span className="text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-primary">
                 Bu akşam için
               </span>
               <span className="mt-1 block line-clamp-2 text-lg font-semibold leading-snug tracking-[-0.02em]">
                 {pick.title}
               </span>
-              <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
+              <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[0.8125rem] text-muted-foreground">
                 {pick.averageScore ? (
                   <span className="inline-flex items-center gap-1 font-semibold text-foreground">
                     <Star className="size-3 fill-current text-mikan" aria-hidden="true" />
@@ -79,7 +70,7 @@ export function TonightPicker({ items }: { items: AnimeCardData[] }) {
           </Link>
         ) : (
           <div className="min-w-0 flex-1">
-            <p className="text-[0.66rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+            <p className="text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-muted-foreground">
               Kararsız mısın?
             </p>
             <p className="mt-1 text-lg font-semibold leading-snug tracking-[-0.02em]">

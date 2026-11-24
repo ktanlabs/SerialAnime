@@ -104,7 +104,7 @@ export function EpisodeGrid({
         <header className="flex flex-wrap items-center gap-x-3 gap-y-2 pb-3">
           <h2 className="text-[1.3rem] font-black tracking-[-0.04em] sm:text-[1.6rem]">Bölümler</h2>
           {episodes.length > 0 ? (
-            <p className="inline-flex items-center gap-1.5 text-[0.72rem] font-semibold text-muted-foreground">
+            <p className="inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-muted-foreground">
               <ListVideo className="size-3.5" aria-hidden="true" />
               {episodes.length} bölüm · {groups.length} sezon
             </p>
@@ -140,7 +140,7 @@ export function EpisodeGrid({
                   className="chip"
                 >
                   {group.label}
-                  <span className="text-[0.7rem] tabular-nums opacity-70">{group.episodes.length}</span>
+                  <span className="text-[0.8125rem] tabular-nums opacity-70">{group.episodes.length}</span>
                 </button>
               ))}
             </div>
@@ -165,7 +165,7 @@ export function EpisodeGrid({
               <span />
             )}
             {watchedInSeason > 0 ? (
-              <p className="text-[0.7rem] font-semibold tabular-nums text-muted-foreground">
+              <p className="text-[0.8125rem] font-semibold tabular-nums text-muted-foreground">
                 <span className="text-primary">{watchedInSeason}</span> / {currentSeason?.episodes.length} bölüm izlendi
               </p>
             ) : null}
@@ -304,15 +304,15 @@ export function EpisodeGrid({
 
                     <span className="flex min-w-0 flex-1 flex-col gap-1">
                       <span className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[0.62rem] font-extrabold uppercase tracking-[0.16em] text-muted-foreground">
+                        <span className="text-[0.75rem] font-extrabold uppercase tracking-[0.16em] text-muted-foreground">
                           Bölüm {episode}
                         </span>
                         {isCurrent ? (
-                          <span className="rounded-full bg-primary px-2 py-0.5 text-[0.58rem] font-extrabold uppercase tracking-wide text-primary-foreground">
+                          <span className="rounded-full bg-primary px-2 py-0.5 text-[0.75rem] font-extrabold uppercase tracking-wide text-primary-foreground">
                             Kaldığın yer
                           </span>
                         ) : completed ? (
-                          <span className="rounded-full bg-foreground/10 px-2 py-0.5 text-[0.58rem] font-extrabold uppercase tracking-wide text-muted-foreground">
+                          <span className="rounded-full bg-foreground/10 px-2 py-0.5 text-[0.75rem] font-extrabold uppercase tracking-wide text-muted-foreground">
                             İzlendi
                           </span>
                         ) : null}
@@ -323,12 +323,12 @@ export function EpisodeGrid({
                       </span>
 
                       {mediaOverview ? (
-                        <span className="line-clamp-2 text-[0.78rem] leading-relaxed text-muted-foreground">
+                        <span className="line-clamp-2 text-[0.875rem] leading-relaxed text-muted-foreground">
                           {mediaOverview}
                         </span>
                       ) : null}
 
-                      <span className="flex flex-wrap items-center gap-x-2 text-[0.7rem] font-medium text-muted-foreground">
+                      <span className="flex flex-wrap items-center gap-x-2 text-[0.8125rem] font-medium text-muted-foreground">
                         {percent > 0 && !completed ? (
                           <span className="font-bold text-primary">%{percent} izlendi</span>
                         ) : null}
@@ -347,7 +347,7 @@ export function EpisodeGrid({
           </ol>
 
           {episodes.length > EPISODES_PER_SEASON ? (
-            <p className="mt-2.5 text-[0.7rem] text-muted-foreground">
+            <p className="mt-2.5 text-[0.8125rem] text-muted-foreground">
               Sezonlar 13 bölümlük yayın bloklarına göre ayrılır; her görünümde en fazla {EPISODES_PER_PAGE} bölüm listelenir.
             </p>
           ) : null}

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { FORMAT_LABELS, labelOf } from "@serialanime/shared";
+import { PreviewLink } from "@/components/anime/PreviewLink";
 import type { AnimeCardData } from "@/lib/catalog/catalog";
 
 /**
@@ -18,10 +19,7 @@ export function TopTenRail({ items }: { items: AnimeCardData[] }) {
   return (
     <section aria-label="Bugünün ilk onu" className="flex flex-col gap-3.5">
       <header className="flex items-end justify-between gap-4">
-        <div className="min-w-0">
-          <p className="kicker mb-1.5">Bugün zirvede</p>
-          <h2 className="text-[1.3rem] font-black tracking-[-0.045em] sm:text-[1.7rem]">İlk 10</h2>
-        </div>
+        <h2 className="text-[1.2rem] font-black tracking-[-0.035em] sm:text-[1.45rem]">Bugünün ilk onu</h2>
         <Link href="/anime?sirala=score" className="pill-link">
           Tümü
           <ArrowUpRight className="size-3.5" aria-hidden="true" />
@@ -34,8 +32,8 @@ export function TopTenRail({ items }: { items: AnimeCardData[] }) {
           const rank = String(index + 1).padStart(2, "0");
           return (
             <li key={anime.id} className="shrink-0">
-              <Link
-                href={`/anime/${anime.slug}`}
+              <PreviewLink
+                anime={anime}
                 className="group flex items-end gap-1.5 sm:gap-2.5"
                 aria-label={`${index + 1}. sırada: ${anime.title}`}
               >
@@ -67,10 +65,6 @@ export function TopTenRail({ items }: { items: AnimeCardData[] }) {
                         className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
                       />
                     ) : null}
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/60 to-transparent"
-                    />
                   </span>
                   <span className="min-w-0 px-0.5">
                     <span className="line-clamp-2 min-h-[2.5em] text-[0.78rem] font-semibold leading-snug tracking-[-0.01em] sm:text-[0.84rem]">
@@ -83,7 +77,7 @@ export function TopTenRail({ items }: { items: AnimeCardData[] }) {
                     ) : null}
                   </span>
                 </span>
-              </Link>
+              </PreviewLink>
             </li>
           );
         })}

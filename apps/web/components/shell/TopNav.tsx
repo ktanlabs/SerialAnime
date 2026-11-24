@@ -78,16 +78,14 @@ export function TopNav({
         "safe-top fixed inset-x-0 top-0 z-40 lg:left-60",
         "transition-[transform,background-color,backdrop-filter] duration-300 ease-out will-change-transform",
         hidden && "-translate-y-[130%]",
-        overHero
-          ? "bg-gradient-to-b from-black/70 via-black/25 to-transparent"
-          : "glass-bar border-b border-white/5",
+        overHero ? "bg-background/70 backdrop-blur-xl" : "glass-bar border-b border-white/5",
       )}
     >
       <div
         className={cn(
           "flex h-[var(--header-h)] w-full items-center gap-2 px-4 sm:px-6 lg:px-8",
-          // Vitrinin üstünde gezinme her temada beyaz okunur; cam yüzeyde temanın metni geçerlidir.
-          overHero ? "text-white" : "text-foreground/85",
+          // Vitrin artık metni görselin üstüne bindirmez: üst çubuk her temada okunur kalır.
+          overHero ? "text-foreground" : "text-foreground/85",
         )}
       >
         <Link

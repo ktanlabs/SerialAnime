@@ -91,14 +91,8 @@ export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] 
                 className="-z-20 object-cover object-[center_26%] transition-transform duration-[800ms] ease-out group-hover:scale-[1.03]"
               />
             ) : null}
-            <span
-              aria-hidden="true"
-              className="absolute inset-0 -z-10"
-              style={{
-                backgroundImage:
-                  "linear-gradient(to top, oklch(0.05 0.01 300 / 0.94) 0%, oklch(0.05 0.01 300 / 0.55) 38%, transparent 72%)",
-              }}
-            />
+            {/* Düz perde: degrade yok, metin görselin parlaklığından bağımsız okunur. */}
+            <span aria-hidden="true" className="absolute inset-0 -z-10 bg-black/60" />
 
             <span className="absolute left-3 top-3 inline-flex h-7 items-center gap-1.5 rounded-full bg-white/10 px-2.5 text-[0.63rem] font-bold uppercase tracking-[0.14em] text-white ring-1 ring-white/20 backdrop-blur-md sm:left-4 sm:top-4">
               <span className="aurora-bg size-1.5 rounded-full dot-pulse" aria-hidden="true" />
@@ -184,14 +178,7 @@ export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] 
                       className="-z-20 object-cover object-[center_28%] transition-transform duration-500 group-hover:scale-[1.05]"
                     />
                   ) : null}
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-0 -z-10"
-                    style={{
-                      backgroundImage:
-                        "linear-gradient(to top, oklch(0.05 0.01 300 / 0.94) 0%, oklch(0.05 0.01 300 / 0.4) 46%, transparent 78%)",
-                    }}
-                  />
+                  <span aria-hidden="true" className="absolute inset-0 -z-10 bg-black/55" />
                   <span className="absolute inset-0 grid place-items-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                     <span className="grid size-10 place-items-center rounded-full bg-white/95 text-black shadow-lg">
                       <Play className="size-4 translate-x-px fill-current" aria-hidden="true" />

@@ -24,15 +24,18 @@
   --accent-l: 0.6;
   --accent-c: 0.2;
   /*
-   * Yuvarlak dil (v6): afiş ve yüzeyler geniş yarıçaplı, eylemler kapsül.
+   * Yuvarlak dil (v7): afiş ve yüzeyler geniş yarıçaplı, eylemler kapsül.
    * Düğme, çip ve etiketler `rounded-full`; kartlar `--radius-card`.
    */
   --radius: 0.875rem;
-  /* İmza gradyanı: kehribar → mercan → fuşya. Yalnızca vurgu anlarında kullanılır. */
-  --aurora-1: oklch(0.84 0.15 78);
-  --aurora-2: oklch(0.72 0.2 22);
-  --aurora-3: oklch(0.6 0.24 330);
-  --aurora: linear-gradient(100deg, var(--aurora-1) 0%, var(--aurora-2) 46%, var(--aurora-3) 100%);
+  /*
+   * Tek imza rengi. Tasarımda degrade yok: vurgu her yerde düz renk olarak
+   * kullanılır (nokta, ilerleme çubuğu, etiket çizgisi, seçili durum).
+   */
+  --signal: var(--primary);
+  --signal-ink: oklch(0.14 0.02 300);
+  /* Perde: sayfa üstünde açılan katmanların arkasındaki düz karartma. */
+  --overlay: oklch(0 0 0 / 0.66);
 
   /* Yüzeyler ve metin */
   --background: oklch(0.987 0.004 80);
@@ -235,25 +238,11 @@
 }
 
 /*
- * Arka plan parıltısı (Görünüm > Arka plan parıltısı). Vurgu tonundan türeyen iki
- * çok yumuşak ışık: yalnızca `body`nin arka plan görüntüsüdür, düzen kutusu
- * yaratmaz ve kaydırmaz. Renk, vurgu tonunun ham kanallarından gelir; `color-mix`
- * yok, dolayısıyla desteklenmeyen tarayıcıda dolu renkli lekeye düşen yedek de yok.
+ * Arka plan tonu (Görünüm > Arka plan parıltısı). Degrade yok: vurgu rengi
+ * zeminle çok hafif karıştırılır, sayfa tek renk kalır. Düzen kutusu yaratmaz.
  */
 :root[data-glow="on"] body {
-  background-image:
-    radial-gradient(
-      52rem 28rem at 78% -10%,
-      oklch(var(--accent-l) var(--accent-c) var(--accent-h) / 0.1),
-      transparent 72%
-    ),
-    radial-gradient(
-      40rem 24rem at 4% -6%,
-      oklch(var(--accent-l) var(--accent-c) var(--accent-h) / 0.06),
-      transparent 70%
-    );
-  background-repeat: no-repeat;
-  background-attachment: fixed;
+  background-color: color-mix(in oklab, var(--primary) 5%, var(--background));
 }
 
 /* Sakin hareket: animasyonları fiilen kapat (erişilebilirlik tercihi) */
@@ -455,7 +444,7 @@
 }
 
 @utility gradient-veil {
-  background: linear-gradient(to top, oklch(0.12 0.005 265 / 0.92) 0%, oklch(0.12 0.005 265 / 0.5) 46%, transparent 100%);
+  background-color: oklch(0 0 0 / 0.62);
 }
 
 /*
@@ -467,10 +456,7 @@
  * karartma temadan bağımsız olarak siyahtan kurulur.
  */
 @utility hero-scrim {
-  background-image:
-    linear-gradient(to top, var(--background) 0%, oklch(0.155 0.006 265 / 0.72) 22%, transparent 68%),
-    linear-gradient(to right, oklch(0 0 0 / 0.72) 0%, oklch(0 0 0 / 0.34) 42%, transparent 74%),
-    linear-gradient(to bottom, oklch(0 0 0 / 0.55) 0%, transparent 26%);
+  background-color: oklch(0 0 0 / 0.6);
 }
 
 /*
@@ -534,9 +520,9 @@
   text-wrap: balance;
 }
 
-/* Rafın iki ucundaki yumuşak kesme: kartlar ekranın kenarından "çıkar". */
+/* Rafın iki ucundaki kesme yok: kartlar ekranın kenarından düz çıkar. */
 @utility rail-fade {
-  mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+  mask-image: none;
 }
 
 /* ---------------------------------------------------------------------------
@@ -824,12 +810,12 @@
   content: "";
   position: absolute;
   inset: 0;
-  transform: translateX(-100%);
-  background-image: linear-gradient(90deg, transparent, var(--surface-3), transparent);
-  animation: skeleton-sweep 1.6s var(--ease-out) infinite;
+  background-color: var(--surface-3);
+  animation: skeleton-pulse 1.8s var(--ease-in-out) infinite;
 }
-@keyframes skeleton-sweep {
-  to { transform: translateX(100%); }
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.55; }
 }
 
 /* Oynatıcı yükleme çubuğu: belirsiz süreli, ince ve sakin. Tek metinle birlikte kullanılır. */
@@ -849,7 +835,7 @@
   left: 0;
   width: 45%;
   border-radius: inherit;
-  background-image: linear-gradient(90deg, transparent, var(--primary), transparent);
+  background-color: var(--primary);
   animation: player-loading-sweep 1.5s var(--ease-out) infinite;
 }
 @keyframes player-loading-sweep {
@@ -1684,22 +1670,20 @@
 }
 
 /* ==========================================================================
-   v6 — "LUMEN" sinema dili
+   v7 — "PROGRAM" sinema dili
    --------------------------------------------------------------------------
-   Tek bir imza gradyanı (kehribar → mercan → fuşya), kapsül eylemler ve geniş
-   yarıçaplı yüzeyler. Yardımcılar yalnızca görünüm taşır; hiçbiri düzen
-   hesaplamaz, hiçbiri veri uydurmaz.
+   Degrade yok. Tek imza rengi, düz mürekkep yüzeyler, ince çizgi ve geniş
+   yarıçaplı afiş çerçeveleri. Yardımcılar yalnızca görünüm taşır; hiçbiri
+   düzen hesaplamaz, hiçbiri veri uydurmaz.
    ========================================================================== */
 
+/* Eski ad korunur, davranışı düz renk: metin ve zemin degrade taşımaz. */
 @utility aurora-text {
-  background-image: var(--aurora);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--primary);
 }
 
 @utility aurora-bg {
-  background-image: var(--aurora);
+  background-color: var(--primary);
 }
 
 /* Cam yüzey: koyu sahnelerde okunur, açık temada ince kalır. */
@@ -1739,7 +1723,7 @@
     height: 2px;
     flex: none;
     border-radius: 999px;
-    background-image: var(--aurora);
+    background-color: var(--primary);
   }
   .kicker-plain {
     display: inline-flex;
@@ -1837,6 +1821,61 @@
     transform: translateY(0) scale(0.98);
   }
 
+  /*
+   * Yüzey üstündeki ikincil eylem: temaya duyarlıdır (açık/koyu).
+   * Görsel üstünde kullanılmaz; orada `.cta-ghost` vardır.
+   */
+  .cta-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    height: 3.25rem;
+    padding-inline: 1.25rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in oklab, var(--foreground) 18%, transparent);
+    background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+    color: var(--foreground);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    white-space: nowrap;
+    transition:
+      transform 200ms var(--ease-out),
+      background-color 180ms var(--ease-out),
+      border-color 180ms var(--ease-out);
+  }
+  .cta-secondary:hover {
+    background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+    border-color: color-mix(in oklab, var(--foreground) 30%, transparent);
+  }
+  .cta-secondary:active {
+    transform: scale(0.98);
+  }
+
+  /* Yüzey üstündeki yuvarlak ikon eylemi (44 px hedef). */
+  .icon-button {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: none;
+    border-radius: 999px;
+    border: 1px solid color-mix(in oklab, var(--foreground) 16%, transparent);
+    background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+    color: var(--foreground);
+    transition:
+      transform 200ms var(--ease-out),
+      background-color 160ms var(--ease-out),
+      border-color 160ms var(--ease-out);
+  }
+  .icon-button:hover {
+    background-color: color-mix(in oklab, var(--foreground) 11%, transparent);
+    border-color: color-mix(in oklab, var(--foreground) 26%, transparent);
+  }
+  .icon-button:active {
+    transform: scale(0.94);
+  }
+
   /* Yuvarlak ikon eylemi (liste, paylaş, kapat). */
   .icon-pill {
     display: inline-grid;
@@ -1861,29 +1900,20 @@
     transform: scale(0.94);
   }
 
-  /* Kart hover'ında geçen ışık: yalnızca transform. */
+  /* Afiş çerçevesi: üzerine gelince iç ışık kalınlaşır (degrade yok). */
   .poster-shine::after {
     content: "";
     position: absolute;
-    inset: -30% -60%;
-    background-image: linear-gradient(
-      105deg,
-      transparent 38%,
-      oklch(1 0 0 / 0.22) 48%,
-      oklch(1 0 0 / 0.05) 54%,
-      transparent 62%
-    );
-    transform: translateX(-60%);
-    opacity: 0;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.12);
     pointer-events: none;
-    transition:
-      transform 700ms var(--ease-out),
-      opacity 200ms linear;
+    transition: box-shadow 200ms var(--ease-out);
   }
   @media (hover: hover) {
-    .group:hover .poster-shine::after {
-      transform: translateX(60%);
-      opacity: 1;
+    .group:hover .poster-shine::after,
+    .group:focus-visible .poster-shine::after {
+      box-shadow: inset 0 0 0 2px oklch(1 0 0 / 0.28);
     }
   }
 }

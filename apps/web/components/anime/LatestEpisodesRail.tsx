@@ -42,11 +42,8 @@ export function LatestEpisodesRail({ items }: { items: RecentEpisodeData[] }) {
                   className="object-cover object-[center_24%] transition-transform duration-[650ms] ease-out group-hover:scale-[1.06]"
                 />
               ) : null}
-              <span
-                className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent"
-                aria-hidden="true"
-              />
-              <span className="absolute left-2.5 top-2.5 inline-flex h-6 items-center rounded-full bg-black/55 px-2 text-[0.66rem] font-bold tabular-nums text-white ring-1 ring-white/15 backdrop-blur-md">
+              <span className="absolute inset-0 bg-black/35" aria-hidden="true" />
+              <span className="absolute left-2.5 top-2.5 inline-flex h-7 items-center rounded-full bg-black/70 px-2 text-[0.75rem] font-bold tabular-nums text-white ring-1 ring-white/20">
                 {item.episode}. bölüm
               </span>
               <span
@@ -60,10 +57,10 @@ export function LatestEpisodesRail({ items }: { items: RecentEpisodeData[] }) {
             </span>
 
             <span className="min-w-0 px-0.5">
-              <span className="line-clamp-1 text-[0.86rem] font-semibold tracking-[-0.015em]">
+              <span className="line-clamp-1 text-[0.9375rem] font-semibold tracking-[-0.015em]">
                 {item.title}
               </span>
-              <span className="mt-1 block text-[0.7rem] font-medium text-muted-foreground">
+              <span className="mt-1 block text-[0.8125rem] font-medium text-muted-foreground">
                 <time dateTime={item.airedAt}>{formatAired(item.airedAt)}</time> yayınlandı
               </span>
             </span>
