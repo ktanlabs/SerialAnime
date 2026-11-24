@@ -64,7 +64,7 @@ export function ConfirmDialog({
           type="button"
           autoFocus
           onClick={() => onOpenChange(false)}
-          className="h-11 flex-1 rounded-lg border border-border bg-card font-semibold text-foreground transition-colors hover:bg-muted"
+          className="h-11 flex-1 rounded-full border border-border bg-card font-semibold text-foreground transition-[transform,background-color] active:scale-[0.98] hover:bg-muted"
         >
           {cancelLabel}
         </button>
@@ -73,7 +73,7 @@ export function ConfirmDialog({
           disabled={pending}
           onClick={onConfirm}
           className={cn(
-            "h-11 flex-1 rounded-lg font-semibold text-primary-foreground transition-[opacity,transform] active:scale-[0.99] disabled:opacity-60",
+            "h-11 flex-1 rounded-full font-semibold text-primary-foreground transition-[opacity,transform] active:scale-[0.98] disabled:opacity-60",
             tone === "danger" ? "bg-destructive" : "accent-gradient",
           )}
         >

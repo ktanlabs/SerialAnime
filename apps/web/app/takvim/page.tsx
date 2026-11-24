@@ -7,7 +7,6 @@ import { ButtonLink, Callout, Page, PageHeader } from "@/components/ui/kit";
 import { listAiringBetween } from "@/lib/catalog/catalog";
 import { getSessionUser } from "@/lib/auth/viewer";
 import { listLibraryAnimeIds } from "@/lib/library/library";
-import { cn } from "@/lib/core/cn";
 
 export const metadata: Metadata = {
   title: "Yayın Takvimi",
@@ -77,12 +76,7 @@ export default async function CalendarPage({ searchParams }: PageProps) {
               key={item.href}
               href={item.href}
               aria-current={item.active ? "page" : undefined}
-              className={cn(
-                "press flex h-9 shrink-0 items-center rounded-lg px-3.5 text-sm font-medium",
-                item.active
-                  ? "bg-primary text-primary-foreground"
-                  : "border border-border bg-card text-muted-foreground hover:border-input hover:text-foreground",
-              )}
+              className="chip"
             >
               {item.label}
             </Link>

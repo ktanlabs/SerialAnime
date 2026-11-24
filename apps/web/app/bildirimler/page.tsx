@@ -81,11 +81,6 @@ const FILTERS: readonly NotificationFilter[] = [
   { id: "sistem", label: "Sistem", icon: BellRing, types: ["system"] },
 ];
 
-const FILTER_BASE =
-  "press flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[0.82rem] font-medium ring-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-const FILTER_SELECTED = "bg-primary/10 text-primary ring-primary/25";
-const FILTER_IDLE = "bg-card text-muted-foreground ring-foreground/8 hover:bg-muted/60 hover:text-foreground";
-
 function hrefFor(group: Group): string {
   if (group.targetType === "post" && group.targetId) return `/topluluk/gonderi/${group.targetId}`;
   if ((group.type === "follow" || group.type === "follow_accept") && group.actors[0]?.username) {
@@ -222,7 +217,7 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
                     key={item.id}
                     href={item.id === "all" ? "/bildirimler" : `/bildirimler?tur=${item.id}`}
                     aria-current={selected ? "page" : undefined}
-                    className={cn(FILTER_BASE, selected ? FILTER_SELECTED : FILTER_IDLE)}
+                    className="chip"
                   >
                     <Icon className="size-3.5" aria-hidden="true" />
                     {item.label}

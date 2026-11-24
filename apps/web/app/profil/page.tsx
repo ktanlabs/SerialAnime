@@ -204,9 +204,10 @@ export default async function ProfilePage() {
       {user ? (
         <section aria-label="Kısayollar" className="flex flex-col gap-2.5">
           <h2 className="text-sm font-semibold">Kısayollar</h2>
-          <ul className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+          {/* Mobilde yatay kaydırılan kısayol şeridi: dikey listeyi kısaltır. */}
+          <ul className="no-scrollbar -mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0 lg:pb-0">
             {SHORTCUTS.map((item) => (
-              <li key={item.href}>
+              <li key={item.href} className="w-[8.5rem] shrink-0 snap-start lg:w-auto">
                 <Link
                   href={item.href}
                   className="press flex h-full items-center gap-2.5 rounded-xl bg-muted/40 p-3 hover:bg-muted/70"

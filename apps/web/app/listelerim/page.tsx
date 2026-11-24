@@ -18,7 +18,6 @@ import {
   type LibrarySort,
 } from "@/lib/library/library";
 import { getSessionUser } from "@/lib/auth/viewer";
-import { cn } from "@/lib/core/cn";
 
 export const metadata: Metadata = { title: "Listelerim", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -174,7 +173,9 @@ export default async function LibraryPage({ searchParams }: PageProps) {
         }))}
       />
 
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      {/* Arama ve sıralama mobilde üst çubuğun altına sabitlenir: uzun ızgarada
+          kullanıcı yukarı dönmeden süzgeci değiştirebilir. */}
+      <div className="sticky top-[calc(var(--header-h)+0.25rem)] z-20 -mx-2 flex flex-col gap-2 rounded-xl bg-bg/92 px-2 py-2 backdrop-blur-md sm:static sm:z-auto sm:mx-0 sm:flex-row sm:items-center sm:justify-between sm:bg-transparent sm:px-0 sm:py-0 sm:backdrop-blur-none">
         <form
           method="get"
           action="/listelerim"
@@ -210,10 +211,7 @@ export default async function LibraryPage({ searchParams }: PageProps) {
                 key={option}
                 href={libraryHref({ filter, query, sort: option })}
                 aria-current={active ? "page" : undefined}
-                className={cn(
-                  "press flex h-9 shrink-0 items-center rounded-lg px-3 text-xs font-semibold",
-                  active ? "bg-accent-soft text-primary" : "border border-border text-muted-foreground hover:border-input hover:text-foreground",
-                )}
+                className="chip"
               >
                 {LIBRARY_SORT_LABELS[option]}
               </Link>

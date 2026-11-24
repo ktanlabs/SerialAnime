@@ -34,11 +34,6 @@ const FILTERS: { id: QuestKind | "all"; label: string }[] = [
   ...KIND_ORDER.map((kind) => ({ id: kind, label: KIND_META[kind].label })),
 ];
 
-const FILTER_BASE =
-  "press flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-sm font-medium ring-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-const FILTER_SELECTED = "bg-primary/10 text-primary ring-primary/25";
-const FILTER_IDLE = "bg-card text-muted-foreground ring-foreground/8 hover:bg-muted/60 hover:text-foreground";
-
 export function QuestList() {
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [filter, setFilter] = useState<QuestKind | "all">("all");
@@ -218,7 +213,7 @@ export function QuestList() {
               type="button"
               aria-selected={selected}
               onClick={() => setFilter(item.id)}
-              className={cn(FILTER_BASE, selected ? FILTER_SELECTED : FILTER_IDLE)}
+              className="chip"
             >
               {item.label}
               <span className="tabular-nums opacity-70">{count}</span>

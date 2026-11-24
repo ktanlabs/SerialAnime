@@ -500,12 +500,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
             type="button"
             onClick={() => setKindFilter("all")}
             aria-pressed={kindFilter === "all"}
-            className={cn(
-              "flex h-10 shrink-0 items-center gap-1.5 rounded-lg px-4 text-sm font-semibold transition-colors",
-              kindFilter === "all"
-                ? "bg-primary/10 text-primary ring-1 ring-primary/25"
-                : "bg-muted/30 text-muted-foreground ring-1 ring-foreground/8 hover:bg-muted/50 hover:text-foreground",
-            )}
+            className="chip"
           >
             Tümü
             <span className="tabular-nums opacity-70">{items.length}</span>
@@ -519,12 +514,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
                 type="button"
                 onClick={() => setKindFilter(kind)}
                 aria-pressed={kindFilter === kind}
-                className={cn(
-                  "flex h-10 shrink-0 items-center gap-1.5 rounded-lg px-4 text-sm font-semibold transition-colors",
-                  kindFilter === kind
-                    ? "bg-primary/10 text-primary ring-1 ring-primary/25"
-                    : "bg-muted/30 text-muted-foreground ring-1 ring-foreground/8 hover:bg-muted/50 hover:text-foreground",
-                )}
+                className="chip"
               >
                 <Icon className="size-3.5" aria-hidden="true" />
                 {MARKET_ITEM_KIND_LABELS[kind]}
@@ -541,12 +531,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
               type="button"
               onClick={() => setRarityFilter(rarity)}
               aria-pressed={rarityFilter === rarity}
-              className={cn(
-                "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors",
-                rarityFilter === rarity
-                  ? "bg-primary/10 text-primary ring-1 ring-primary/25"
-                  : "bg-muted/30 text-muted-foreground ring-1 ring-foreground/8 hover:text-foreground",
-              )}
+              className="chip"
             >
               {rarity === "all" ? (
                 "Tüm nadirlikler"
@@ -562,12 +547,8 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
             type="button"
             onClick={() => setOwnedOnly((value) => !value)}
             aria-pressed={ownedOnly}
-            className={cn(
-              "ml-auto inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors",
-              ownedOnly
-                ? "bg-success/10 text-success ring-1 ring-success/30"
-                : "bg-muted/30 text-muted-foreground ring-1 ring-foreground/8 hover:text-foreground",
-            )}
+            className="chip ml-auto"
+            data-tone="success"
           >
             <Check className="size-3.5" aria-hidden="true" />
             Yalnızca bende olanlar
@@ -590,12 +571,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
               type="button"
               onClick={() => setPriceSort(option.id)}
               aria-pressed={priceSort === option.id}
-              className={cn(
-                "inline-flex h-8 items-center rounded-lg px-3 text-xs font-semibold transition-colors",
-                priceSort === option.id
-                  ? "bg-primary/10 text-primary ring-1 ring-primary/25"
-                  : "bg-muted/30 text-muted-foreground ring-1 ring-foreground/8 hover:text-foreground",
-              )}
+              className="chip"
             >
               {option.label}
             </button>
@@ -608,12 +584,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
               type="button"
               onClick={() => setCollectionFilter("all")}
               aria-pressed={collectionFilter === "all"}
-              className={cn(
-                "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors",
-                collectionFilter === "all"
-                  ? "bg-primary/10 text-primary ring-1 ring-primary/25"
-                  : "bg-muted/30 text-muted-foreground ring-1 ring-foreground/8 hover:text-foreground",
-              )}
+              className="chip"
             >
               Tüm koleksiyonlar
               <span className="tabular-nums opacity-70">{items.length}</span>
@@ -624,12 +595,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
                 type="button"
                 onClick={() => setCollectionFilter(collection)}
                 aria-pressed={collectionFilter === collection}
-                className={cn(
-                  "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors",
-                  collectionFilter === collection
-                    ? "bg-primary/10 text-primary ring-1 ring-primary/25"
-                    : "bg-muted/30 text-muted-foreground ring-1 ring-foreground/8 hover:text-foreground",
-                )}
+                className="chip"
               >
                 {collection}
                 <span className="tabular-nums opacity-70">{count}</span>

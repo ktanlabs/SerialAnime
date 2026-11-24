@@ -7,7 +7,6 @@ import { Clock, Search, X } from "lucide-react";
 import { FORMAT_LABELS, labelOf, relativeTimeTr } from "@serialanime/shared";
 import { Sheet, SheetClose } from "@/components/ui/Sheet";
 import type { AnimeCardData } from "@/lib/catalog/catalog";
-import { cn } from "@/lib/core/cn";
 
 const RECENT_KEY = "serialanime:recent-searches";
 const NO_RECENT: string[] = [];
@@ -167,12 +166,7 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
             type="button"
             aria-selected={tab === name}
             onClick={() => setTab(name)}
-            className={cn(
-              "press flex h-9 shrink-0 items-center rounded-lg px-3.5 text-sm font-medium ring-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              tab === name
-                ? "bg-primary/10 text-primary ring-primary/25"
-                : "text-muted-foreground ring-transparent hover:bg-muted/60 hover:text-foreground",
-            )}
+            className="chip"
           >
             {name}
           </button>
