@@ -79,7 +79,7 @@ export function AvatarPicker({ initialImage }: AvatarPickerProps) {
             type="button"
             onClick={() => void save("reset")}
             disabled={pending !== null}
-            className="ml-auto inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-background/60 px-3 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
+            className="chip ml-auto"
           >
             <RotateCcw className="size-3.5" aria-hidden="true" />
             Kaldır

@@ -207,16 +207,11 @@ export function MessagesInbox({ userId }: { userId: string }) {
                 type="button"
                 onClick={() => setFilter(option.id)}
                 aria-pressed={active}
-                className={cn(
-                  "press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium ring-1 transition-colors",
-                  active
-                    ? "bg-primary text-primary-foreground ring-primary"
-                    : "bg-card text-muted-foreground ring-foreground/10 hover:text-foreground",
-                )}
+                className="chip"
               >
                 {option.label}
                 {option.count > 0 ? (
-                  <span className={cn("tabular-nums", active ? "opacity-80" : "opacity-60")}>{option.count}</span>
+                  <span className="tabular-nums opacity-70">{option.count}</span>
                 ) : null}
               </button>
             );

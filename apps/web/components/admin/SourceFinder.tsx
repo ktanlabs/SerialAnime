@@ -682,10 +682,7 @@ export function SourceFinder({ initialAnime = null }: { initialAnime?: AdminAnim
                 type="button"
                 aria-pressed={filter === tab.key}
                 onClick={() => setFilter(tab.key)}
-                className={cn(
-                  "h-7 rounded-full px-2.5 text-[0.7rem] font-semibold transition-colors",
-                  filter === tab.key ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground",
-                )}
+                className="chip"
               >
                 {tab.label}
               </button>
@@ -694,7 +691,7 @@ export function SourceFinder({ initialAnime = null }: { initialAnime?: AdminAnim
               <button
                 type="button"
                 onClick={() => void copyMissing()}
-                className="ml-auto inline-flex h-7 items-center gap-1 rounded-full border border-border px-2.5 text-[0.7rem] font-semibold text-muted-foreground hover:text-foreground"
+                className="chip ml-auto"
               >
                 {copied ? <Check className="size-3" aria-hidden="true" /> : <Copy className="size-3" aria-hidden="true" />}
                 {copied ? "Kopyalandı" : "Eksikleri kopyala"}

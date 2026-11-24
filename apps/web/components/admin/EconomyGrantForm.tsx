@@ -80,9 +80,7 @@ export function EconomyGrantForm() {
               setMode(tab.id);
               setMessage(null);
             }}
-            className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-sm font-semibold transition-colors ${
-              mode === tab.id ? "bg-primary text-primary-foreground" : "border border-border bg-card text-muted-foreground hover:text-foreground"
-            }`}
+            className="chip"
           >
             <tab.icon className="size-4" aria-hidden="true" />
             {tab.label}

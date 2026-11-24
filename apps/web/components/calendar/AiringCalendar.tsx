@@ -50,7 +50,7 @@ export function AiringCalendar({ entries, nowIso }: AiringCalendarProps) {
     <div className="flex flex-col gap-5">
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs text-muted-foreground">Saatler bulunduğun dilime göre.</p>
-        <div className="flex items-center gap-0.5 rounded-lg bg-muted/50 p-0.5 ring-1 ring-foreground/8" role="group" aria-label="Takvim görünümü">
+        <div className="rail gap-1.5" role="group" aria-label="Takvim görünümü">
           {[
             { id: false, label: "Gün gün" },
             { id: true, label: "Tüm hafta" },
@@ -60,12 +60,7 @@ export function AiringCalendar({ entries, nowIso }: AiringCalendarProps) {
               type="button"
               aria-pressed={showAll === option.id}
               onClick={() => setShowAll(option.id)}
-              className={cn(
-                "press rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
-                showAll === option.id
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
+              className="chip"
             >
               {option.label}
             </button>

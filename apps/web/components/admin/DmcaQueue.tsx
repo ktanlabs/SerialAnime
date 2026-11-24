@@ -130,11 +130,7 @@ export function DmcaQueue() {
           type="button"
           aria-pressed={status === tab.status}
           onClick={() => changeTab(tab.status)}
-          className={
-            status === tab.status
-              ? "h-8 rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground"
-              : "h-8 rounded-full border border-border bg-card px-3 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted"
-          }
+          className="chip"
         >
           {tab.label}
         </button>

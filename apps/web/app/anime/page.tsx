@@ -263,10 +263,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
               key={sort}
               href={`/anime${browseQueryString({ ...filters, sort }, 1)}`}
               aria-current={filters.sort === sort ? "page" : undefined}
-              className={cn(
-                "press flex h-8 shrink-0 items-center rounded-lg px-3 text-xs font-semibold",
-                filters.sort === sort ? "bg-accent-soft text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground",
-              )}
+              className="chip"
             >
               {BROWSE_SORT_LABELS[sort]}
             </Link>

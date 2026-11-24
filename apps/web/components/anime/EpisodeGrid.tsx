@@ -142,15 +142,10 @@ export function EpisodeGrid({
                     setSeasonIndex(index);
                     setPageIndex(0);
                   }}
-                  className={cn(
-                    "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md px-3.5 text-sm font-semibold transition-colors",
-                    index === seasonIndex
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                  )}
+                  className="chip"
                 >
                   {group.label}
-                  <span className={cn("text-[0.7rem] tabular-nums", index === seasonIndex ? "opacity-80" : "opacity-60")}>
+                  <span className="text-[0.7rem] tabular-nums opacity-70">
                     {group.episodes.length}
                   </span>
                 </button>
@@ -167,12 +162,7 @@ export function EpisodeGrid({
                     type="button"
                     aria-pressed={index === pageIndex}
                     onClick={() => setPageIndex(index)}
-                    className={cn(
-                      "h-8 rounded-md px-3 text-xs font-bold tabular-nums transition-colors",
-                      index === pageIndex
-                        ? "bg-secondary text-foreground"
-                        : "text-muted-foreground hover:bg-muted",
-                    )}
+                    className="chip"
                   >
                     {range.label}
                   </button>
@@ -218,12 +208,7 @@ export function EpisodeGrid({
               type="button"
               onClick={() => setUnwatchedOnly((current) => !current)}
               aria-pressed={unwatchedOnly}
-              className={cn(
-                "press inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium ring-1 transition-colors",
-                unwatchedOnly
-                  ? "bg-primary/10 text-primary ring-primary/25"
-                  : "bg-card text-muted-foreground ring-foreground/10 hover:text-foreground",
-              )}
+              className="chip"
             >
               İzlenmeyenler
             </button>
@@ -232,12 +217,7 @@ export function EpisodeGrid({
               type="button"
               onClick={() => setNewestFirst((current) => !current)}
               aria-pressed={newestFirst}
-              className={cn(
-                "press inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium ring-1 transition-colors",
-                newestFirst
-                  ? "bg-primary/10 text-primary ring-primary/25"
-                  : "bg-card text-muted-foreground ring-foreground/10 hover:text-foreground",
-              )}
+              className="chip"
             >
               <ArrowDownWideNarrow className="size-4" aria-hidden="true" />
               {newestFirst ? "Yeni → eski" : "Eski → yeni"}
