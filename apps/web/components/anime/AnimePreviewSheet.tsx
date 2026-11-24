@@ -4,15 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import {
-  motion,
-  useDragControls,
-  useMotionValue,
-  useReducedMotion,
-  useTransform,
-  type PanInfo,
-} from "motion/react";
-import { ArrowUpRight, ChevronUp, X } from "lucide-react";
+import { motion, useDragControls, useMotionValue, useReducedMotion, type PanInfo } from "motion/react";
+import { ArrowUpRight, ChevronUp, Star, X } from "lucide-react";
 import { FORMAT_LABELS, labelOf } from "@serialanime/shared";
 import { Sheet } from "@/components/ui/Sheet";
 import type { AnimeCardData } from "@/lib/catalog/catalog";
@@ -31,16 +24,16 @@ interface AnimePreviewSheetProps {
 /**
  * Afiş önizlemesi — alttan açılan küçük künye kartı.
  *
- * Buton yığını yok: afiş, başlık, künye satırları ve tek sessiz bağlantı.
- * Dokunmatikte yukarı çekmek detay sayfasını açar, aşağı çekmek kapatır.
- * Klavye için "Bölümler ve künye" bağlantısı ve kapat düğmesi yeterlidir.
+ * Tek künye düzeni: afiş, başlık ve bir satırda puan / biçim / sezon / bölüm.
+ * Her bilgi yalnızca bir kez yazılır. Buton yok; yukarı çekmek detay sayfasını
+ * açar, aşağı çekmek kapatır. Klavye için "Bölümler ve künye" bağlantısı ve
+ * kapat düğmesi yeterlidir.
  */
 export function AnimePreviewSheet({ anime, open, onOpenChange }: AnimePreviewSheetProps) {
   const router = useRouter();
   const reduceMotion = useReducedMotion();
   const dragControls = useDragControls();
   const y = useMotionValue(0);
-  const hintOpacity = useTransform(y, [OPEN_AT, -16], [1, 0.4]);
 
   useEffect(() => {
     if (open) y.set(0);
@@ -49,6 +42,10 @@ export function AnimePreviewSheet({ anime, open, onOpenChange }: AnimePreviewShe
   if (!anime) return null;
 
   const format = labelOf(FORMAT_LABELS, anime.format);
+  const score = anime.averageScore ? (anime.averageScore / 20).toFixed(1) : null;
+  const detail = [format, anime.seasonYear, anime.episodes ? `${anime.episodes} bölüm` : null].filter(
+    (part): part is string => Boolean(part),
+  );
 
   function handleDragEnd(_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) {
     if (!anime) return;
@@ -80,25 +77,26 @@ export function AnimePreviewSheet({ anime, open, onOpenChange }: AnimePreviewShe
         transition={{ duration: reduceMotion ? 0 : 0.2 }}
         className="overflow-hidden rounded-3xl bg-popover text-popover-foreground shadow-[0_-20px_60px_-30px_oklch(0_0_0_/_0.9)] ring-1 ring-foreground/10"
       >
+        {/* Tutamak: jestin başladığı yer. Keşfedilebilirlik için ipucu hep görünür. */}
         <div
           role="presentation"
           onPointerDown={(event) => dragControls.start(event)}
-          className="flex cursor-grab touch-none select-none flex-col items-center gap-1 pb-1 pt-2.5 active:cursor-grabbing"
+          className="flex cursor-grab touch-none select-none flex-col items-center gap-0.5 pb-1.5 pt-2.5 active:cursor-grabbing"
         >
-          <span aria-hidden="true" className="h-1 w-9 rounded-full bg-foreground/20" />
-          <motion.span
-            style={{ opacity: hintOpacity }}
-            className="flex items-center gap-1 text-[0.625rem] font-medium text-muted-foreground"
-          >
-            <ChevronUp className="size-3" aria-hidden="true" />
-            Yukarı kaydır
-          </motion.span>
+          <span aria-hidden="true" className="h-1 w-10 rounded-full bg-foreground/20" />
+          <span className="flex items-center gap-1 text-[0.6875rem] font-medium tracking-[0.01em] text-muted-foreground">
+            <motion.span
+              aria-hidden="true"
+              animate={reduceMotion ? undefined : { y: [0, -2, 0] }}
+              transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+            >
+              <ChevronUp className="size-3.5" />
+            </motion.span>
+            Detay için yukarı kaydır
+          </span>
         </div>
 
-        <div
-          className="touch-none px-4 pb-4"
-          onPointerDown={(event) => dragControls.start(event)}
-        >
+        <div className="touch-none px-4 pb-3" onPointerDown={(event) => dragControls.start(event)}>
           <div className="flex items-start gap-3">
             <div
               className="relative aspect-[2/3] w-[4.75rem] shrink-0 overflow-hidden rounded-lg bg-muted"
@@ -121,9 +119,6 @@ export function AnimePreviewSheet({ anime, open, onOpenChange }: AnimePreviewShe
               <h2 className="line-clamp-2 text-[1.05rem] font-bold leading-snug tracking-[-0.02em]">
                 {anime.title}
               </h2>
-              <p className="mt-1 truncate text-[0.75rem] text-muted-foreground">
-                {[format, anime.seasonYear].filter(Boolean).join(" · ")}
-              </p>
             </div>
 
             <button
@@ -136,26 +131,25 @@ export function AnimePreviewSheet({ anime, open, onOpenChange }: AnimePreviewShe
             </button>
           </div>
 
-          <dl className="mt-3 grid grid-cols-3 divide-x divide-foreground/10 border-t border-foreground/10 pt-3">
-            <div className="px-2 first:pl-0">
-              <dt className="text-[0.625rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground">Bölüm</dt>
-              <dd className="mt-0.5 text-[0.875rem] font-semibold tabular-nums">{anime.episodes ?? "—"}</dd>
-            </div>
-            <div className="px-2">
-              <dt className="text-[0.625rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground">Sezon</dt>
-              <dd className="mt-0.5 text-[0.875rem] font-semibold tabular-nums">{anime.seasonYear ?? "—"}</dd>
-            </div>
-            <div className="px-2">
-              <dt className="text-[0.625rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground">Puan</dt>
-              <dd className="mt-0.5 text-[0.875rem] font-semibold tabular-nums">
-                {anime.averageScore ? (anime.averageScore / 20).toFixed(1) : "—"}
-              </dd>
-            </div>
-          </dl>
+          <p className="mt-2.5 flex items-center gap-2 border-t border-foreground/10 pt-2.5 text-[0.8125rem] leading-normal">
+            {score ? (
+              <span className="inline-flex shrink-0 items-center gap-1 font-semibold tabular-nums text-foreground">
+                <Star className="size-3 fill-current text-mikan" aria-hidden="true" />
+                <span className="sr-only">AniList puanı: </span>
+                {score}
+              </span>
+            ) : null}
+            {detail.length > 0 ? (
+              <span className="truncate text-muted-foreground">
+                {score ? <span aria-hidden="true"> · </span> : null}
+                {detail.join(" · ")}
+              </span>
+            ) : null}
+          </p>
 
           <Link
             href={`/anime/${anime.slug}`}
-            className="mt-2 flex min-h-11 items-center justify-between text-[0.8125rem] font-semibold text-foreground"
+            className="mt-1.5 flex min-h-11 items-center justify-between text-[0.8125rem] font-semibold text-foreground"
           >
             Bölümler ve künye
             <ArrowUpRight className="size-3.5 text-muted-foreground" aria-hidden="true" />
