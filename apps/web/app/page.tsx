@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import { currentSeason, GENRE_LABELS, SEASON_LABELS } from "@serialanime/shared";
 import type { ContentViewer } from "@serialanime/shared";
 import {
@@ -63,16 +63,17 @@ const FEATURED_GENRES = [
 const HERO_TIMEOUT_MS = 4_000;
 
 /**
- * Ana Sayfa — mobil önce.
+ * Ana Sayfa — üç perde.
  *
- * Tek kolon akış: vitrin → (girişliyse) kaldığın yer → sezon → trend → yeni →
- * topluluk → türler. Raflar ekranın kenarına kadar kayıyor, masaüstünde geniş
- * kolona yayılıyor; sıra numarası ve renkli kural yok.
+ * 1. Gün: vitrin → gün şeridi (tarih, sezon, dört hedef) → kişisel blok.
+ *    Girişliyse izlemeye devam + seri/görev şeridi + "sonra izleyeceklerim";
+ *    misafirse üç adımlık giriş.
+ * 2. Seçim: "Bu akşam" seçicisi ve topluluğun ilk onu. İkisi de tek karar verir.
+ * 3. Katalog: eşleştirilmiş raflar (sezon/senin için, izleyenler/puanlı) ve
+ *    tam genişlikteki bölüm akışı; kapanışta keşif ve topluluk.
  *
- * Tasarım kararı (yayın platformu düzeni): sayfa açıldığında kullanıcı bir afişe
- * bakar, bir menüye değil. Vitrin kabuğun kenar boşluklarını yer ve tam genişlik
- * çalışır; altındaki rafları taşıyan şey editoryal süs değil, büyük başlık ve afiş
- * tipografisidir. Renk yalnızca seçili durum ve vurgu için kullanılır.
+ * Kompozisyon kuralı: aynı başlık iki kez yazılmaz (raflar `header={false}`),
+ * raflar masaüstünde iki sütuna yayılır, mobilde tek kolon akar.
  */
 export default async function HomePage() {
   const viewer = await getViewer();
@@ -80,131 +81,133 @@ export default async function HomePage() {
   const season = currentSeason(new Date());
 
   return (
-    <div className="flex min-w-0 flex-col gap-7 py-3.5 sm:gap-11 sm:py-6">
+    <div className="flex min-w-0 flex-col">
       <Suspense fallback={<HeroSkeleton />}>
-        <HeroSection
-          viewer={viewer}
-          viewerName={sessionUser?.username ?? null}
-        />
+        <HeroSection viewer={viewer} viewerName={sessionUser?.username ?? null} />
       </Suspense>
 
-      <QuickLinks />
+      <DayLedger season={season} />
 
-      {sessionUser ? (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
-          <Suspense fallback={<RailSkeleton />}>
-            <ContinueWatchingSection viewer={viewer} userId={sessionUser.id} />
+      <div className="mt-6 flex min-w-0 flex-col gap-8 sm:mt-9 sm:gap-12">
+        {/* Perde 1 — bugün ve sen. */}
+        {sessionUser ? (
+          <>
+            <Suspense fallback={<RailSkeleton />}>
+              <ContinueWatchingSection viewer={viewer} userId={sessionUser.id} />
+            </Suspense>
+            <div className="grid gap-2.5 sm:grid-cols-2 sm:gap-3">
+              <Suspense fallback={<Skeleton className="h-40 w-full rounded-xl" />}>
+                <StreakCard userId={sessionUser.id} />
+              </Suspense>
+              <Suspense fallback={<Skeleton className="h-40 w-full rounded-xl" />}>
+                <DailyQuestCard userId={sessionUser.id} />
+              </Suspense>
+            </div>
+            <Suspense fallback={null}>
+              <SavedForLaterSection viewer={viewer} userId={sessionUser.id} />
+            </Suspense>
+          </>
+        ) : (
+          <StartHere />
+        )}
+
+        {/* Perde 2 — tek karar. */}
+        <SectionBlock title="Bu akşam" hint="Kararsızsan tek dokunuş">
+          <Suspense fallback={<Skeleton className="h-40 w-full rounded-2xl" />}>
+            <TonightSection viewer={viewer} />
           </Suspense>
-          <div className="flex flex-col gap-3">
-            <Suspense fallback={<Skeleton className="h-36 w-full rounded-xl" />}>
-              <StreakCard userId={sessionUser.id} />
-            </Suspense>
-            <Suspense fallback={<Skeleton className="h-36 w-full rounded-xl" />}>
-              <DailyQuestCard userId={sessionUser.id} />
-            </Suspense>
-          </div>
-        </div>
-      ) : (
-        <StartHere />
-      )}
+        </SectionBlock>
 
-      <SectionBlock
-        title="Bugünün ilk 10'u"
-        hint="Bu hafta topluluğun en çok izledikleri"
-        action={<RailLink href="/anime?sirala=score" label="Tümü" />}
-      >
         <Suspense fallback={<RailSkeleton count={5} />}>
           <TopTenSection viewer={viewer} />
         </Suspense>
-      </SectionBlock>
 
-      <SectionBlock title="Bu akşam" hint="Kararsızsan tek dokunuş">
-        <Suspense fallback={<Skeleton className="h-40 w-full rounded-2xl" />}>
-          <TonightSection viewer={viewer} />
-        </Suspense>
-      </SectionBlock>
+        {/* Perde 3 — katalog. */}
+        <RailSpread>
+          <SectionBlock
+            title="Bu sezon"
+            hint={`${SEASON_LABELS[season.season] ?? ""} ${season.year}`}
+            action={
+              <RailLink href={`/anime?sezon=${season.season}&yil=${season.year}`} label="Tümünü gör" />
+            }
+          >
+            <Suspense fallback={<RailSkeleton />}>
+              <SeasonSection viewer={viewer} season={season} />
+            </Suspense>
+          </SectionBlock>
 
-      <SectionBlock
-        title="Senin için"
-        hint={sessionUser ? "İzlediklerine göre seçildi" : "Topluluğun favorileri"}
-        action={<RailLink href="/anime?sirala=score" label="Tümünü gör" />}
-      >
-        <Suspense fallback={<RailSkeleton />}>
-          <ForYouSection viewer={viewer} userId={sessionUser?.id ?? null} />
-        </Suspense>
-      </SectionBlock>
+          <SectionBlock
+            title="Senin için"
+            hint={sessionUser ? "İzlediklerine göre seçildi" : "Topluluğun favorileri"}
+            action={<RailLink href="/anime?sirala=score" label="Tümünü gör" />}
+          >
+            <Suspense fallback={<RailSkeleton />}>
+              <ForYouSection viewer={viewer} userId={sessionUser?.id ?? null} />
+            </Suspense>
+          </SectionBlock>
+        </RailSpread>
 
-      {sessionUser ? (
-        <Suspense fallback={null}>
-          <SavedForLaterSection viewer={viewer} userId={sessionUser.id} />
-        </Suspense>
-      ) : null}
+        <RailSpread>
+          <SectionBlock
+            title="En çok izleyenler"
+            hint="Topluluğun kütüphanesinden"
+            action={<RailLink href="/anime" label="Tümü" />}
+          >
+            <Suspense fallback={<RailSkeleton count={6} />}>
+              <MostWatchedSection viewer={viewer} />
+            </Suspense>
+          </SectionBlock>
 
-      <SectionBlock
-        title="Bu sezon"
-        hint={`${SEASON_LABELS[season.season] ?? ""} ${season.year}`}
-        action={
-          <RailLink href={`/anime?sezon=${season.season}&yil=${season.year}`} label="Tümünü gör" />
-        }
-      >
-        <Suspense fallback={<RailSkeleton />}>
-          <SeasonSection viewer={viewer} season={season} />
-        </Suspense>
-      </SectionBlock>
+          <SectionBlock
+            title="En yüksek puanlı"
+            hint="Puanı 7.0 ve üzeri"
+            action={<RailLink href="/anime?sirala=score" label="Tümü" />}
+          >
+            <Suspense fallback={<RailSkeleton count={6} />}>
+              <TopRatedSection viewer={viewer} />
+            </Suspense>
+          </SectionBlock>
+        </RailSpread>
 
-      <SectionBlock
-        title="En çok izleyenler"
-        hint="Topluluğun kütüphanesinden"
-        action={<RailLink href="/anime" label="Tümü" />}
-      >
-        <Suspense fallback={<RailSkeleton count={6} />}>
-          <MostWatchedSection viewer={viewer} />
-        </Suspense>
-      </SectionBlock>
+        <SectionBlock title="Son eklenen bölümler" hint="Yayın takviminden">
+          <Suspense fallback={<RailSkeleton count={4} />}>
+            <RecentEpisodesSection viewer={viewer} />
+          </Suspense>
+        </SectionBlock>
 
-      <SectionBlock
-        title="En yüksek puanlı"
-        hint="Puanı 7.0 ve üzeri"
-        action={<RailLink href="/anime?sirala=score" label="Tümü" />}
-      >
-        <Suspense fallback={<RailSkeleton count={6} />}>
-          <TopRatedSection viewer={viewer} />
-        </Suspense>
-      </SectionBlock>
+        <SectionBlock
+          title="Yeni eklenenler"
+          hint="Katalogdaki son kayıtlar"
+          action={<RailLink href="/anime?sirala=newest" label="Tümü" />}
+        >
+          <Suspense fallback={<RailSkeleton />}>
+            <NewestSection viewer={viewer} />
+          </Suspense>
+        </SectionBlock>
 
-      <SectionBlock title="Son eklenen bölümler" hint="Yayın takviminden">
-        <Suspense fallback={<RailSkeleton count={4} />}>
-          <RecentEpisodesSection viewer={viewer} />
-        </Suspense>
-      </SectionBlock>
+        {/* Kapanış — keşif ve topluluk. */}
+        <SectionBlock title="Keşfet" hint="Ruh haline ya da türe göre">
+          <div className="flex flex-col gap-5">
+            <MoodCollections />
+            <div className="flex flex-col gap-2.5">
+              <p className="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                Türden başla
+              </p>
+              <GenreStrip />
+            </div>
+          </div>
+        </SectionBlock>
 
-      <SectionBlock
-        title="Yeni eklenenler"
-        hint="Katalogdaki son kayıtlar"
-        action={<RailLink href="/anime?sirala=newest" label="Tümü" />}
-      >
-        <Suspense fallback={<RailSkeleton />}>
-          <NewestSection viewer={viewer} />
-        </Suspense>
-      </SectionBlock>
-
-      <SectionBlock
-        title="Topluluk"
-        hint="Son gönderiler"
-        action={<RailLink href="/topluluk" label="Akışa git" />}
-      >
-        <Suspense fallback={<RailSkeleton count={3} />}>
-          <CommunitySection viewerId={sessionUser?.id ?? null} />
-        </Suspense>
-      </SectionBlock>
-
-      <SectionBlock title="Ruh haline göre" hint="Ne izleyeceğine duygun karar versin">
-        <MoodCollections />
-      </SectionBlock>
-
-      <SectionBlock title="Türe göre gez" hint="Tek dokunuşla süz">
-        <GenreStrip />
-      </SectionBlock>
+        <SectionBlock
+          title="Topluluk"
+          hint="Son gönderiler"
+          action={<RailLink href="/topluluk" label="Akışa git" />}
+        >
+          <Suspense fallback={<RailSkeleton count={3} />}>
+            <CommunitySection viewerId={sessionUser?.id ?? null} />
+          </Suspense>
+        </SectionBlock>
+      </div>
     </div>
   );
 }
@@ -215,6 +218,11 @@ const QUICK_LINKS = [
   { href: "/topluluk", label: "Topluluk", icon: MessagesSquare },
   { href: "/listelerim", label: "Listelerim", icon: ListVideo },
 ] as const;
+
+/** Masaüstünde iki raf yan yana; mobilde tek kolon. */
+function RailSpread({ children }: { children: ReactNode }) {
+  return <div className="grid min-w-0 gap-8 lg:grid-cols-2 lg:gap-x-8">{children}</div>;
+}
 
 /** Bölüm başlığındaki tek satırlık bağlantı: raflar kendi başlığını çizmediği için
  * "tümünü gör" burada durur. */
@@ -230,28 +238,54 @@ function RailLink({ href, label }: { href: string; label: string }) {
   );
 }
 
+const LEDGER_DATE = new Intl.DateTimeFormat("tr-TR", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  timeZone: "Europe/Istanbul",
+});
+
 /**
- * Dört sabit hedef: ana sayfadan çıkmadan en sık gidilen yerlere tek dokunuş.
- * Tek bir bölünmüş şerit — dört ayrı kart, sayfanın ilk ekranında gereksiz kutu
- * kalabalığı yaratıyordu. Hücreler 44 px dokunma hedefini korur.
+ * Gün şeridi — vitrinin hemen altında ince bir kayıt satırı.
+ *
+ * Solda bugünün tarihi ve sezon; sağda en sık gidilen dört yer. Eskiden ilk ekranda
+ * dört kutuluk bir menü ızgarası vardı; kutu kalabalığı vitrinin altında ikinci bir
+ * "başlık" gibi duruyordu. Şerit hem yer kazandırır hem sayfayı böler.
  */
-function QuickLinks() {
+function DayLedger({ season }: { season: ReturnType<typeof currentSeason> }) {
   return (
-    <nav
-      aria-label="Hızlı erişim"
-      className="grid grid-cols-4 divide-x divide-border overflow-hidden rounded-xl border border-border bg-card"
+    <section
+      aria-label="Gün şeridi"
+      className="flex flex-col gap-1.5 border-b border-border/70 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
     >
-      {QUICK_LINKS.map((link) => (
-        <Link
-          key={link.href}
-          href={link.href}
-          className="press flex min-h-11 flex-col items-center justify-center gap-1 px-1 py-2.5 text-[0.72rem] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:flex-row sm:gap-2 sm:text-sm"
-        >
-          <link.icon className="size-4 shrink-0" aria-hidden="true" />
-          <span className="truncate">{link.label}</span>
-        </Link>
-      ))}
-    </nav>
+      <p className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[0.72rem]">
+        <time className="font-semibold uppercase tracking-[0.14em] text-muted-foreground" dateTime={new Date().toISOString()}>
+          {LEDGER_DATE.format(new Date())}
+        </time>
+        <span aria-hidden="true" className="text-muted-foreground/50">
+          ·
+        </span>
+        <span className="font-medium text-foreground">
+          {SEASON_LABELS[season.season] ?? ""} {season.year} sezonu
+        </span>
+      </p>
+
+      <nav
+        aria-label="Hızlı erişim"
+        className="rail -mx-4 gap-1 px-4 sm:mx-0 sm:gap-2 sm:px-0"
+      >
+        {QUICK_LINKS.map((link) => (
+          <Link
+            key={link.href}
+            href={link.href}
+            className="press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md px-2 text-[0.8rem] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:h-10 sm:px-2.5"
+          >
+            <link.icon className="size-3.5 shrink-0" aria-hidden="true" />
+            {link.label}
+          </Link>
+        ))}
+      </nav>
+    </section>
   );
 }
 
@@ -259,7 +293,7 @@ function HeroSkeleton() {
   return (
     <div role="status" aria-busy="true">
       <span className="sr-only">Vitrin yükleniyor…</span>
-      <Skeleton className="h-[34rem] w-full sm:h-[36rem] lg:h-[40rem]" />
+      <Skeleton className="h-[26rem] w-full sm:h-[30rem]" />
     </div>
   );
 }
@@ -453,16 +487,14 @@ const START_STEPS: { title: string; text: string; href: string; cta: string }[] 
 ];
 
 /**
- * Misafir için üç adım: tek panel, ince ayraçlar ve büyük sıra numaraları.
- * Her adımın kendi kartı + renkli ikon kutusu vardı; üç satırlık bir akışta bu, panelin
- * kendi başlığını bastıran bir kutu yığınıydı. Adımlar gerçek bir sıra olduğu için
- * numara kalıyor — süs olarak değil, sıranın kendisi olarak.
+ * Misafir için üç adım. Mobilde alt alta ince satırlar; masaüstünde tek yüzeyde üç
+ * sütun, aralarında dikey ayraç — üç ayrı karta bölünmüş bir yığın yok.
  */
 function StartHere() {
   return (
     <section aria-label="Yeni misin?" className="flex flex-col gap-3">
       <header className="flex items-baseline justify-between gap-3">
-        <h2 className="text-[1.05rem] font-semibold tracking-[-0.02em]">Üç adımda başla</h2>
+        <h2 className="text-[1.05rem] font-semibold tracking-[-0.02em] sm:text-[1.15rem]">Üç adımda başla</h2>
         <Link
           href="/kayit"
           className="press inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
@@ -471,10 +503,13 @@ function StartHere() {
         </Link>
       </header>
 
-      <ol className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+      <ol className="grid divide-y divide-border overflow-hidden rounded-[var(--radius-xl)] border border-border bg-card lg:grid-cols-3 lg:divide-x lg:divide-y-0">
         {START_STEPS.map((step, index) => (
-          <li key={step.title}>
-            <Link href={step.href} className="press flex items-start gap-3 p-4 transition-colors hover:bg-muted/60">
+          <li key={step.title} className="min-w-0">
+            <Link
+              href={step.href}
+              className="press flex h-full items-start gap-3 p-4 transition-colors hover:bg-muted/60"
+            >
               <span
                 className="w-7 shrink-0 pt-px text-[1.05rem] font-semibold tabular-nums leading-6 text-muted-foreground"
                 aria-hidden="true"
@@ -496,19 +531,19 @@ function StartHere() {
   );
 }
 
-/** Tür kısayolları: mobilde iki kolon, masaüstünde dört. */
+/** Tür kısayolları: kutulu ızgara yerine tek saran çip satırı. */
 function GenreStrip() {
   return (
     <div className="flex flex-col gap-3">
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+      <ul className="flex flex-wrap gap-1.5">
         {FEATURED_GENRES.map((genre) => (
           <li key={genre}>
             <Link
               href={`/anime?tur=${encodeURIComponent(genre)}`}
-              className="press flex h-11 items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 text-sm font-medium hover:border-input"
+              className="press inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-field)] border border-border bg-card px-3 text-[0.82rem] font-medium text-foreground transition-colors hover:border-input hover:bg-muted"
             >
               {GENRE_LABELS[genre] ?? genre}
-              <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <ArrowRight className="size-3 text-muted-foreground" aria-hidden="true" />
             </Link>
           </li>
         ))}
