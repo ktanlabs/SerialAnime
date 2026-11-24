@@ -358,7 +358,7 @@ export default async function AnimePage({ params }: PageProps) {
               <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
                 <Link
                   href={`/anime/${anime.slug}/bolum/${watchTarget.episodeNumber}`}
-                  className="inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-white px-7 text-[0.95rem] font-bold text-black transition-colors hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:w-auto"
+                  className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-white px-7 text-[0.95rem] font-bold text-black transition-colors hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:w-auto"
                 >
                   <Play className="size-4 fill-current" aria-hidden="true" />
                   {isResume ? `${resumeAt.episodeNumber}. bölümden devam et` : `${watchTarget.episodeNumber}. bölümü izle`}
@@ -366,14 +366,14 @@ export default async function AnimePage({ params }: PageProps) {
                 {trailerId ? (
                   <a
                     href="#fragman"
-                    className="inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 text-[0.9rem] font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:w-auto"
+                    className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/10 px-5 text-[0.9rem] font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:w-auto"
                   >
                     Fragman
                     <ChevronRight className="size-4" aria-hidden="true" />
                   </a>
                 ) : null}
                 {/* Kullanıcı listeleri: simge ve metin renkleri koyu vitrin için zorlanır. */}
-                <div className="flex h-12 items-center justify-center rounded-full border border-white/25 bg-white/10 px-1 backdrop-blur-sm [&_button]:text-white [&_button:hover]:bg-white/15">
+                <div className="flex h-12 items-center justify-center rounded-lg border border-white/25 bg-white/10 px-1 backdrop-blur-sm [&_button]:text-white [&_button:hover]:bg-white/15">
                   <AddToListButton animeId={anime.id} signedIn={sessionUser !== null} />
                 </div>
                 <ShareButton

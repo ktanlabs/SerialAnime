@@ -23,7 +23,11 @@
   /* Vurgu paleti ve renk seçici önizlemeleri bu iki değerle çizilir (oklch L/C). */
   --accent-l: 0.6;
   --accent-c: 0.18;
-  --radius: 0.75rem;
+  /*
+   * Yarıçap ölçeği: "az yuvarlak" dil. Köşeler 2–12 px aralığında kalır; kapsül
+   * biçim yalnızca avatar ve durum noktalarına ayrıldı.
+   */
+  --radius: 0.375rem;
 
   /* Yüzeyler ve metin */
   --background: oklch(0.994 0.001 265);
@@ -106,10 +110,10 @@
   --r-card: var(--radius-card);
   --r-field: var(--radius-field);
   --r-sheet: var(--radius-sheet);
-  --radius-card: var(--radius);
-  /* Keskin köşede negatif yarıçap olmaması için alt sınır 0. */
-  --radius-field: max(0rem, calc(var(--radius) - 0.25rem));
-  --radius-sheet: calc(var(--radius) + 0.375rem);
+  /* Yüzey ölçeği doğrudan yazılır: türetme zinciri "çok yuvarlak" varsayılana dönmesin. */
+  --radius-card: 0.5rem;
+  --radius-field: 0.375rem;
+  --radius-sheet: 0.75rem;
 }
 
 /*
@@ -207,13 +211,22 @@
  * türetilen değerler `max(0rem, …)` ile sıfırın altına inmez.
  */
 :root[data-radius="soft"] {
-  --radius: 0.75rem;
+  --radius: 0.375rem;
+  --radius-card: 0.5rem;
+  --radius-field: 0.375rem;
+  --radius-sheet: 0.75rem;
 }
 :root[data-radius="sharp"] {
-  --radius: 0.3rem;
+  --radius: 0.125rem;
+  --radius-card: 0.25rem;
+  --radius-field: 0.125rem;
+  --radius-sheet: 0.375rem;
 }
 :root[data-radius="round"] {
-  --radius: 1rem;
+  --radius: 0.625rem;
+  --radius-card: 0.75rem;
+  --radius-field: 0.5rem;
+  --radius-sheet: 1rem;
 }
 
 /*
@@ -290,10 +303,13 @@
   --color-success: var(--success);
   --color-danger: var(--danger);
 
-  --radius-sm: max(0rem, calc(var(--radius) - 0.375rem));
-  --radius-md: max(0rem, calc(var(--radius) - 0.25rem));
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 0.25rem);
+  /* Tailwind `rounded-*` ölçeği: 3 / 5 / 7 / 9 / 12 / 16 px. */
+  --radius-sm: 0.1875rem;
+  --radius-md: 0.3125rem;
+  --radius-lg: 0.4375rem;
+  --radius-xl: 0.5625rem;
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 1rem;
   --radius-card: var(--radius-card);
   --radius-field: var(--radius-field);
   --radius-sheet: var(--radius-sheet);
@@ -457,7 +473,7 @@
  * dokunmatik cihazda kart sabit kalır, düzen kaymaz.
  */
 @utility poster {
-  border-radius: calc(var(--radius) * 0.7);
+  border-radius: var(--radius);
   transition:
     transform 220ms var(--ease-out),
     box-shadow 220ms var(--ease-out);
@@ -606,8 +622,8 @@
    Süzgeç çipleri — tek dil
    --------------------------------------------------------------------------
    Katalog, görev, market, takvim, arama ve bildirim süzgeçleri aynı çipi kullanır:
-   kapsül biçim, seçili durumda yumuşak vurgu. Mobilde 44 px dokunma hedefi,
-   geniş ekranda 36 px. Durumu `aria-selected`, `aria-pressed`, `aria-current`
+   az yuvarlak dikdörtgen (6 px), seçili durumda yumuşak vurgu. Mobilde 44 px
+   dokunma hedefi, geniş ekranda 36 px. Durumu `aria-selected`, `aria-pressed`, `aria-current`
    ya da `data-on` söyler; bileşen ayrıca renk sınıfı taşımaz.
    -------------------------------------------------------------------------- */
 @layer components {
@@ -618,8 +634,8 @@
     justify-content: center;
     gap: 0.375rem;
     height: 2.75rem;
-    padding-inline: 0.9rem;
-    border-radius: 999px;
+    padding-inline: 0.85rem;
+    border-radius: var(--radius-field);
     font-size: 0.84rem;
     font-weight: 600;
     line-height: 1;
@@ -1562,7 +1578,7 @@
   max-width: 21rem;
   max-height: calc(100dvh - 2rem);
   overflow-y: auto;
-  border-radius: 1.5rem;
+  border-radius: var(--radius-sheet);
   border: 1px solid var(--border);
   background-color: var(--card);
   background-image: radial-gradient(

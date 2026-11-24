@@ -31,7 +31,7 @@ export function Page({ children, className, width = "default" }: PageProps) {
   return (
     <div
       className={cn(
-        "mx-auto flex w-full min-w-0 flex-col gap-5 py-4 sm:gap-8 sm:py-8",
+        "mx-auto flex w-full min-w-0 flex-col gap-4 py-3.5 sm:gap-7 sm:py-8",
         PAGE_WIDTHS[width],
         className,
       )}
@@ -72,7 +72,7 @@ export function PageHeader({ title, eyebrow, description, actions, className }: 
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="display-title mt-1.5 text-[1.75rem] leading-[1.04] sm:mt-2 sm:text-[2.55rem]">{title}</h1>
+        <h1 className="display-title mt-1.5 text-[1.6rem] leading-[1.05] sm:mt-2 sm:text-[2.35rem]">{title}</h1>
         {description ? (
           <p className="mt-2 max-w-2xl text-[0.86rem] leading-relaxed text-muted-foreground text-pretty sm:mt-2.5 sm:text-[0.95rem]">
             {description}
@@ -126,7 +126,7 @@ export function Section({ title, eyebrow, action, children, className, id, revea
               </p>
             ) : null}
             {title ? (
-              <h2 className="mt-1 text-[1.15rem] font-semibold tracking-[-0.03em] sm:text-[1.45rem]">
+              <h2 className="mt-1 text-[1.05rem] font-semibold tracking-[-0.03em] sm:text-[1.35rem]">
                 {title}
               </h2>
             ) : null}
@@ -175,7 +175,7 @@ export function SectionBlock({
     >
       <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-0.5 sm:gap-x-3">
-          <h2 className="text-[1.2rem] font-semibold tracking-[-0.035em] sm:text-[1.55rem]">{title}</h2>
+          <h2 className="text-[1.1rem] font-semibold tracking-[-0.035em] sm:text-[1.45rem]">{title}</h2>
           {hint ? (
             <p className="text-[0.7rem] text-muted-foreground sm:text-[0.8rem]">{hint}</p>
           ) : null}
@@ -234,7 +234,7 @@ export function Panel({ className, tone = "default", padded = true, ...rest }: P
   return (
     <Card
       className={cn(
-        "gap-0 rounded-[1.1rem] py-0 ring-1 ring-foreground/10 sm:rounded-2xl",
+        "gap-0 rounded-[var(--radius-card)] py-0 ring-1 ring-foreground/10",
         tone === "default" && "bg-card",
         tone === "sunken" && "bg-muted/40 ring-foreground/8",
         tone === "accent" && "bg-primary text-primary-foreground ring-primary/25",
@@ -308,7 +308,7 @@ export function ButtonLink({
 }: ButtonLinkProps) {
   const classes = cn(
     buttonVariants({ variant: BUTTON_STYLES[variant], size: BUTTON_SIZES[size] }),
-    "rounded-full font-semibold",
+    "font-semibold",
     className,
   );
 
@@ -341,7 +341,7 @@ export function EmptyState({ icon: Icon, title, description, action, className }
   return (
     <div
       className={cn(
-        "flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border bg-card/50 px-4 py-10 text-center sm:px-5 sm:py-14",
+        "flex flex-col items-center gap-2 rounded-[var(--radius-card)] border border-dashed border-border bg-card/50 px-4 py-8 text-center sm:px-5 sm:py-14",
         className,
       )}
     >
@@ -376,7 +376,7 @@ export function Callout({ children, icon: Icon, tone = "info", className }: Call
     <div
       role={tone === "danger" ? "alert" : "status"}
       className={cn(
-        "flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm leading-relaxed",
+        "flex items-start gap-2.5 rounded-[var(--radius-field)] border px-3.5 py-2.5 text-sm leading-relaxed",
         CALLOUT_TONES[tone],
         className,
       )}
@@ -398,7 +398,7 @@ export function Badge({ children, tone = "neutral", className }: BadgeProps) {
     <UiBadge
       variant={tone === "accent" ? "default" : tone === "danger" ? "destructive" : "secondary"}
       className={cn(
-        "h-auto shrink-0 gap-1 rounded-full px-2 py-0.5 text-[0.68rem] font-medium",
+        "h-auto shrink-0 gap-1 rounded-[var(--radius-sm)] px-1.5 py-0.5 text-[0.68rem] font-medium",
         tone === "success" && "text-success",
         className,
       )}

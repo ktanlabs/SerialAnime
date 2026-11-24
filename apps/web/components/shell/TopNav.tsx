@@ -101,7 +101,7 @@ export function TopNav({
             className={cn(
               "press flex size-10 items-center justify-center rounded-full text-foreground/85",
               "hover:bg-white/10 hover:text-foreground",
-              "lg:h-9 lg:w-72 lg:justify-start lg:gap-2 lg:rounded-full lg:bg-white/8 lg:px-4 lg:ring-1 lg:ring-white/10 lg:backdrop-blur-sm",
+              "lg:h-9 lg:w-72 lg:justify-start lg:gap-2 lg:rounded-lg lg:bg-white/8 lg:px-4 lg:ring-1 lg:ring-white/10 lg:backdrop-blur-sm",
             )}
           >
             <Search className="size-[1.1rem] shrink-0" aria-hidden="true" />

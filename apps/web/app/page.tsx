@@ -80,7 +80,7 @@ export default async function HomePage() {
   const season = currentSeason(new Date());
 
   return (
-    <div className="flex min-w-0 flex-col gap-8 py-4 sm:gap-12 sm:py-6">
+    <div className="flex min-w-0 flex-col gap-7 py-3.5 sm:gap-11 sm:py-6">
       <Suspense fallback={<HeroSkeleton />}>
         <HeroSection
           viewer={viewer}

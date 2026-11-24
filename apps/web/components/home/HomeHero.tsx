@@ -73,30 +73,30 @@ export function HomeHero({ items, viewerName }: HeroSpotlightProps) {
           style={{ backgroundImage: "linear-gradient(to top, var(--background), transparent)" }}
         />
 
-        <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 pb-14 pt-24 sm:px-6 sm:pb-20 sm:pt-28 lg:px-8 lg:pb-24 lg:pt-32">
+        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 pb-12 pt-20 sm:px-6 sm:pb-20 sm:pt-28 lg:px-8 lg:pb-24 lg:pt-32">
           <div>
             <p className="flex items-center gap-2 text-[0.66rem] font-semibold uppercase tracking-[0.3em] text-white/65">
               <span aria-hidden="true" className="h-3 w-[3px] rounded-full bg-sakura" />
               SerialAnime
             </p>
-            <h1 className="display-title mt-3 max-w-2xl text-[2.1rem] text-white sm:mt-4 sm:text-[3.4rem] lg:text-[4.25rem]">
+            <h1 className="display-title mt-3 max-w-2xl text-[1.85rem] text-white sm:mt-4 sm:text-[3.4rem] lg:text-[4.25rem]">
               İzlediğin her bölüm burada birikir
             </h1>
-            <p className="mt-3 max-w-md text-[0.85rem] leading-relaxed text-white/70 text-pretty sm:mt-4 sm:text-[0.95rem]">
+            <p className="mt-2.5 max-w-md text-[0.82rem] leading-relaxed text-white/70 text-pretty sm:mt-4 sm:text-[0.95rem]">
               Kaldığın yerden devam et, sezonun öne çıkanlarını keşfet, aynı akşamı toplulukla paylaş.
             </p>
 
-            <div className="mt-7 flex flex-col gap-2 sm:flex-row">
+            <div className="mt-6 flex flex-col gap-2 sm:flex-row">
               <Link
                 href="/kayit"
-                className="inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-white px-6 text-[0.95rem] font-bold text-black transition-colors hover:bg-white/85 sm:w-auto"
+                className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-white px-6 text-[0.95rem] font-bold text-black transition-colors hover:bg-white/85 sm:w-auto"
               >
                 <Play className="size-4 fill-current" aria-hidden="true" />
                 Ücretsiz katıl
               </Link>
               <Link
                 href="/anime"
-                className="inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 text-[0.95rem] font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20 sm:w-auto"
+                className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/10 px-6 text-[0.95rem] font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20 sm:w-auto"
               >
                 <Info className="size-4" aria-hidden="true" />
                 Kataloğa göz at
@@ -111,7 +111,7 @@ export function HomeHero({ items, viewerName }: HeroSpotlightProps) {
                 <li key={genre}>
                   <Link
                     href={`/anime?tur=${encodeURIComponent(genre)}`}
-                    className="press inline-flex h-11 items-center rounded-full border border-white/20 bg-white/5 px-3.5 text-[0.8rem] font-medium text-white/90 transition-colors hover:border-white/45 hover:bg-white/15 hover:text-white"
+                    className="press inline-flex h-11 items-center rounded-lg border border-white/20 bg-white/5 px-3.5 text-[0.8rem] font-medium text-white/90 transition-colors hover:border-white/45 hover:bg-white/15 hover:text-white"
                   >
                     {labelOf(GENRE_LABELS, genre) ?? genre}
                   </Link>
@@ -266,17 +266,17 @@ export function HomeHero({ items, viewerName }: HeroSpotlightProps) {
             </p>
           ) : null}
 
-          <div className="mt-7 flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:items-center">
             <Link
               href={`/anime/${active.slug}/bolum/1`}
-              className="inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-white px-7 text-[0.95rem] font-bold text-black transition-colors hover:bg-white/85 sm:w-auto"
+              className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-white px-7 text-[0.95rem] font-bold text-black transition-colors hover:bg-white/85 sm:w-auto"
             >
               <Play className="size-4 fill-current" aria-hidden="true" />
               Oynat
             </Link>
             <Link
               href={`/anime/${active.slug}`}
-              className="inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 text-[0.92rem] font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20 sm:w-auto"
+              className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/10 px-6 text-[0.92rem] font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20 sm:w-auto"
             >
               <Info className="size-4" aria-hidden="true" />
               Ayrıntılar
@@ -356,7 +356,7 @@ export function HomeHero({ items, viewerName }: HeroSpotlightProps) {
             </ol>
             <Link
               href="/anime"
-              className="press mt-1 inline-flex h-9 items-center gap-1 self-start rounded-full px-2 text-xs font-medium text-white/60 hover:text-white"
+              className="press mt-1 inline-flex h-9 items-center gap-1 self-start rounded-lg px-2 text-xs font-medium text-white/60 hover:text-white"
             >
               Tüm katalog
               <ChevronRight className="size-3.5" aria-hidden="true" />

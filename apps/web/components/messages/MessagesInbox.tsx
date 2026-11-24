@@ -142,7 +142,7 @@ export function MessagesInbox({ userId }: { userId: string }) {
         </div>
         <Link
           href="/mesajlar/yeni"
-          className="press inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+          className="press inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
         >
           <Plus className="size-4" aria-hidden="true" />
           Yeni
@@ -269,7 +269,7 @@ export function MessagesInbox({ userId }: { userId: string }) {
             action={
               <Link
                 href="/topluluk"
-                className="press inline-flex h-10 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground"
+                className="press inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"
               >
                 Topluluğa git
               </Link>

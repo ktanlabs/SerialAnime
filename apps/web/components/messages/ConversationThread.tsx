@@ -708,14 +708,14 @@ export function ConversationThread({
             <button
               type="button"
               onClick={() => void respond(true)}
-              className="press h-10 flex-1 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground sm:flex-none"
+              className="press h-10 flex-1 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground sm:flex-none"
             >
               Kabul et
             </button>
             <button
               type="button"
               onClick={() => void respond(false)}
-              className="press h-10 flex-1 rounded-full bg-card px-4 text-sm font-medium ring-1 ring-foreground/10 sm:flex-none"
+              className="press h-10 flex-1 rounded-lg bg-card px-4 text-sm font-medium ring-1 ring-foreground/10 sm:flex-none"
             >
               Reddet
             </button>

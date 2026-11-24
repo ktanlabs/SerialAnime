@@ -70,7 +70,7 @@ export function MaintenanceScreen({ title = "Kısa bir ara", message, pageScoped
             type="button"
             onClick={refresh}
             disabled={refreshing}
-            className="press inline-flex h-11 items-center justify-center gap-2 rounded-full bg-sky-700 px-5 text-sm font-semibold text-white shadow-sm hover:bg-sky-800 disabled:opacity-70"
+            className="press inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-sky-700 px-5 text-sm font-semibold text-white shadow-sm hover:bg-sky-800 disabled:opacity-70"
           >
             <RefreshCw className={refreshing ? "size-4 animate-spin" : "size-4"} aria-hidden="true" />
             {refreshing ? "Yenileniyor…" : "Sayfayı yenile"}
@@ -79,7 +79,7 @@ export function MaintenanceScreen({ title = "Kısa bir ara", message, pageScoped
           {pageScoped ? (
             <Link
               href="/"
-              className="press inline-flex h-11 items-center justify-center gap-2 rounded-full border border-sky-300/80 bg-white/70 px-5 text-sm font-semibold text-sky-900 backdrop-blur hover:bg-white dark:border-sky-800/60 dark:bg-sky-950/30 dark:text-sky-100 dark:hover:bg-sky-950/50"
+              className="press inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-sky-300/80 bg-white/70 px-5 text-sm font-semibold text-sky-900 backdrop-blur hover:bg-white dark:border-sky-800/60 dark:bg-sky-950/30 dark:text-sky-100 dark:hover:bg-sky-950/50"
             >
               <Home className="size-4" aria-hidden="true" />
               Ana sayfaya dön

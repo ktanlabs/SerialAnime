@@ -199,7 +199,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
           href={`/anime${browseQueryString({ ...filters, genre: null }, 1)}`}
           aria-current={!filters.genre ? "page" : undefined}
           className={cn(
-            "press flex h-10 shrink-0 items-center rounded-full px-3.5 text-sm font-medium",
+            "press flex h-10 shrink-0 items-center rounded-lg px-3.5 text-sm font-medium",
             !filters.genre
               ? "bg-primary text-primary-foreground"
               : "bg-card text-muted-foreground ring-1 ring-foreground/10 hover:text-foreground",
@@ -215,7 +215,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
               href={`/anime${browseQueryString({ ...filters, genre: active ? null : value }, 1)}`}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "press flex h-10 shrink-0 items-center rounded-full px-3.5 text-sm font-medium",
+                "press flex h-10 shrink-0 items-center rounded-lg px-3.5 text-sm font-medium",
                 active
                   ? "bg-primary text-primary-foreground"
                   : "bg-card text-muted-foreground ring-1 ring-foreground/10 hover:text-foreground",
