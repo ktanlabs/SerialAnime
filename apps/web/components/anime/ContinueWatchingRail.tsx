@@ -100,10 +100,10 @@ export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] 
             </span>
 
             <span className="absolute inset-x-4 bottom-4 flex flex-col gap-2.5 sm:inset-x-6 sm:bottom-6 sm:max-w-[32rem]">
-              <span className="line-clamp-2 text-[1.35rem] font-black leading-[1.05] tracking-[-0.035em] text-white sm:text-[2rem]">
+              <span className="line-clamp-2 text-[1.15rem] font-bold leading-[1.1] tracking-[-0.025em] text-white sm:text-[1.6rem]">
                 {resume.title}
               </span>
-              <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.76rem] font-medium text-white/75 sm:text-[0.84rem]">
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.75rem] font-medium text-white/80 sm:text-[0.8125rem]">
                 <span className="inline-flex h-6 items-center rounded-full bg-white/10 px-2 font-bold text-white ring-1 ring-white/15 backdrop-blur-sm">
                   {resume.episodeNumber}. bölüm
                 </span>

@@ -41,7 +41,7 @@ export function AnimeCard({ anime, priority = false, fluid = false, rank, hideQu
 
   return (
     <motion.div
-      className={cn("group relative", fluid ? "w-full min-w-0" : "w-[9.25rem] shrink-0 sm:w-44 lg:w-48")}
+      className={cn("group relative", fluid ? "w-full min-w-0" : "w-[8rem] shrink-0 sm:w-[9.5rem] lg:w-[10.5rem]")}
       whileHover={reduceMotion ? undefined : { y: -6 }}
       transition={{ type: "spring", stiffness: 320, damping: 26 }}
     >
@@ -105,11 +105,11 @@ export function AnimeCard({ anime, priority = false, fluid = false, rank, hideQu
           ) : null}
         </div>
 
-        <div className="min-w-0 px-1 pt-2.5">
-          <p className="line-clamp-2 min-h-[2.6em] text-[0.875rem] font-semibold leading-snug tracking-[-0.015em] text-foreground/95 sm:text-[0.9375rem]">
+        <div className="min-w-0 px-0.5 pt-2">
+          <p className="line-clamp-2 min-h-[2.6em] text-[0.8125rem] font-medium leading-snug tracking-[-0.01em] text-foreground/95 sm:text-[0.875rem] sm:font-semibold">
             {anime.title}
           </p>
-          <p className="mt-1 min-h-[1.1em] truncate text-[0.8125rem] font-medium leading-[1.25] text-muted-foreground">
+          <p className="mt-0.5 min-h-[1.1em] truncate text-[0.6875rem] font-medium leading-[1.25] text-muted-foreground">
             {meta}
           </p>
         </div>

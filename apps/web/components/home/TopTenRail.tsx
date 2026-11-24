@@ -39,7 +39,7 @@ export function TopTenRail({ items }: { items: AnimeCardData[] }) {
               >
                 <span
                   aria-hidden="true"
-                  className="relative block select-none pb-1 text-[4.6rem] font-black leading-[0.7] tracking-[-0.14em] tabular-nums sm:text-[6.4rem] lg:text-[7.4rem]"
+                  className="relative block select-none pb-1 text-[3.4rem] font-black leading-[0.7] tracking-[-0.14em] tabular-nums sm:text-[4.8rem] lg:text-[5.6rem]"
                 >
                   <span className="invisible">{rank}</span>
                   <span className="absolute inset-0 text-transparent [-webkit-text-stroke:1.5px_oklch(1_0_0/0.28)] transition-opacity duration-300 group-hover:opacity-0">
@@ -50,7 +50,7 @@ export function TopTenRail({ items }: { items: AnimeCardData[] }) {
                   </span>
                 </span>
 
-                <span className="flex w-[7.6rem] flex-col gap-2 sm:w-[9.5rem]">
+                <span className="flex w-[6.25rem] flex-col gap-1.5 sm:w-[8rem]">
                   <span
                     className="poster-frame relative aspect-[2/3] overflow-hidden rounded-xl bg-muted"
                     style={anime.coverColor ? { backgroundColor: anime.coverColor } : undefined}
@@ -67,11 +67,11 @@ export function TopTenRail({ items }: { items: AnimeCardData[] }) {
                     ) : null}
                   </span>
                   <span className="min-w-0 px-0.5">
-                    <span className="line-clamp-2 min-h-[2.5em] text-[0.78rem] font-semibold leading-snug tracking-[-0.01em] sm:text-[0.84rem]">
+                    <span className="line-clamp-2 min-h-[2.5em] text-[0.75rem] font-medium leading-snug tracking-[-0.01em] sm:text-[0.8125rem]">
                       {anime.title}
                     </span>
                     {meta ? (
-                      <span className="mt-1 block truncate text-[0.68rem] font-medium text-muted-foreground">
+                      <span className="mt-0.5 block truncate text-[0.6875rem] font-medium text-muted-foreground">
                         {meta}
                       </span>
                     ) : null}

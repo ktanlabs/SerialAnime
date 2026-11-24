@@ -10,21 +10,12 @@ import { LatestEpisodesRail } from "@/components/anime/LatestEpisodesRail";
 import { CommunityHighlights } from "@/components/community/CommunityHighlights";
 import { DailyQuestCard } from "@/components/home/DailyQuestCard";
 import { HomeHero } from "@/components/home/HomeHero";
-import { MoodCollections } from "@/components/home/MoodCollections";
 import { StreakCard } from "@/components/home/StreakCard";
 import { TonightPicker } from "@/components/home/TonightPicker";
 import { TopTenRail } from "@/components/home/TopTenRail";
 import { Reveal } from "@/components/motion/Reveal";
 import { RailSkeleton, Skeleton } from "@/components/ui/skeleton";
-import {
-  listMostWatched,
-  listNewest,
-  listRecentEpisodes,
-  listSeason,
-  listSpotlight,
-  listTopRated,
-  listTrending,
-} from "@/lib/catalog/catalog";
+import { listRecentEpisodes, listSeason, listSpotlight, listTopRated, listTrending } from "@/lib/catalog/catalog";
 import { recommendForUser } from "@/lib/catalog/recommend";
 import { getSessionUser, getViewer } from "@/lib/auth/viewer";
 import { withTimeout } from "@/lib/core/with-timeout";
@@ -42,20 +33,7 @@ const HERO_TIMEOUT_MS = 4_000;
 /** Raflar kabuğun iç boşluğundan taşar: kartlar ekranın kenarından çıkar. */
 const RAIL_BLEED = "-mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8";
 
-const GENRE_STRIP = [
-  "Action",
-  "Adventure",
-  "Comedy",
-  "Drama",
-  "Fantasy",
-  "Romance",
-  "Sci-Fi",
-  "Slice of Life",
-  "Supernatural",
-  "Mystery",
-  "Sports",
-  "Mecha",
-] as const;
+const GENRE_STRIP = ["Action", "Adventure", "Comedy", "Drama", "Fantasy", "Romance", "Sci-Fi", "Mystery"] as const;
 
 /**
  * Ana Sayfa — akış servisi vitrini.
@@ -91,7 +69,7 @@ export default async function HomePage() {
 
         <GenreStrip />
 
-        <div className="mt-8 flex min-w-0 flex-col gap-9 sm:mt-10 sm:gap-13">
+        <div className="mt-6 flex min-w-0 flex-col gap-8 sm:mt-8 sm:gap-11">
           {sessionUser ? (
             <Suspense fallback={<RailSkeleton count={2} />}>
               <ContinueWatchingSection viewer={viewer} userId={sessionUser.id} />
@@ -143,35 +121,13 @@ export default async function HomePage() {
             </>
           ) : null}
 
-          <Row title="En çok izleyenler" href="/anime">
-            <Suspense fallback={<RailSkeleton count={6} />}>
-              <MostWatchedSection viewer={viewer} />
-            </Suspense>
-          </Row>
-
-          <Row title="En yüksek puanlı" href="/anime?sirala=score">
-            <Suspense fallback={<RailSkeleton count={6} />}>
-              <TopRatedSection viewer={viewer} />
-            </Suspense>
-          </Row>
-
           <Row title="Son eklenen bölümler">
             <Suspense fallback={<RailSkeleton count={4} />}>
               <RecentEpisodesSection viewer={viewer} />
             </Suspense>
           </Row>
 
-          <Row title="Kataloğa yeni" href="/anime?sirala=newest">
-            <Suspense fallback={<RailSkeleton />}>
-              <NewestSection viewer={viewer} />
-            </Suspense>
-          </Row>
-
-          <Row title="Moduna göre">
-            <MoodCollections />
-          </Row>
-
-          <Row title="Topluluk" href="/topluluk" actionLabel="Akışa git">
+          <Row title="Topluluk" href="/topluluk" actionLabel="Akış">
             <Suspense fallback={<RailSkeleton count={3} />}>
               <CommunitySection viewerId={sessionUser?.id ?? null} />
             </Suspense>
@@ -196,13 +152,16 @@ function Row({
 }) {
   return (
     <Reveal>
-      <section aria-label={title} className="flex min-w-0 flex-col gap-3">
+      <section aria-label={title} className="flex min-w-0 flex-col gap-2.5">
         <header className="flex items-center justify-between gap-4">
-          <h2 className="text-[1.2rem] font-black tracking-[-0.035em] sm:text-[1.45rem]">{title}</h2>
+          <h2 className="text-[1.0625rem] font-bold tracking-[-0.025em] sm:text-[1.25rem] sm:font-black">{title}</h2>
           {href ? (
-            <Link href={href} className="pill-link">
+            <Link
+              href={href}
+              className="press -mr-2 flex min-h-11 shrink-0 items-center gap-0.5 px-2 text-[0.8125rem] font-medium text-muted-foreground hover:text-foreground"
+            >
               {actionLabel}
-              <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              <ArrowUpRight className="size-3" aria-hidden="true" />
             </Link>
           ) : null}
         </header>
@@ -215,7 +174,7 @@ function Row({
 /** Vitrinin altındaki tür şeridi: tek satır, yatay kayar, 44 px hedef. */
 function GenreStrip() {
   return (
-    <nav aria-label="Türler" className={`rail mt-5 gap-2 pb-1 sm:mt-7 ${RAIL_BLEED}`}>
+    <nav aria-label="Türler" className={`rail mt-4 gap-1.5 pb-1 sm:mt-6 ${RAIL_BLEED}`}>
       {GENRE_STRIP.map((genre) => (
         <Link key={genre} href={`/anime?tur=${encodeURIComponent(genre)}`} className="chip">
           {GENRE_LABELS[genre] ?? genre}
@@ -393,48 +352,9 @@ async function SeasonSection({
   );
 }
 
-async function MostWatchedSection({ viewer }: { viewer: ContentViewer | null }) {
-  const items = await safeList(listMostWatched(viewer, 12));
-  return (
-    <AnimeRail
-      title="En çok izleyenler"
-      header={false}
-      items={items}
-      emptyText="İzleme listeleri doldukça bu raf kendiliğinden oluşur."
-      railClassName={RAIL_BLEED}
-    />
-  );
-}
-
-async function TopRatedSection({ viewer }: { viewer: ContentViewer | null }) {
-  const items = await safeList(listTopRated(viewer, 12));
-  return (
-    <AnimeRail
-      title="En yüksek puanlı"
-      header={false}
-      items={items}
-      emptyText="Henüz yeterli puan toplanan yapım yok."
-      railClassName={RAIL_BLEED}
-    />
-  );
-}
-
 async function RecentEpisodesSection({ viewer }: { viewer: ContentViewer | null }) {
   const items = await safeList(listRecentEpisodes(viewer, 12));
   return <LatestEpisodesRail items={items} />;
-}
-
-async function NewestSection({ viewer }: { viewer: ContentViewer | null }) {
-  const items = await safeList(listNewest(viewer, 10));
-  return (
-    <AnimeRail
-      title="Yeni gelenler"
-      header={false}
-      items={items}
-      emptyText="Kataloğa henüz yeni kayıt eklenmedi."
-      railClassName={RAIL_BLEED}
-    />
-  );
 }
 
 async function CommunitySection({ viewerId }: { viewerId: string | null }) {
