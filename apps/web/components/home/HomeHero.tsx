@@ -196,7 +196,7 @@ export function HomeHero({ items, viewerName }: HeroSpotlightProps) {
                     onClick={() => setPausedByUser((current) => !current)}
                     aria-label={pausedByUser ? "Vitrini sürdür" : "Vitrini duraklat"}
                     aria-pressed={pausedByUser}
-                    className="icon-button size-10 shrink-0"
+                    className="icon-button size-11 shrink-0"
                   >
                     {pausedByUser ? (
                       <Play className="size-4 fill-current" aria-hidden="true" />

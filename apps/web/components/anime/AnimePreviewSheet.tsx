@@ -149,7 +149,7 @@ export function AnimePreviewSheet({ anime, open, onOpenChange }: AnimePreviewShe
             type="button"
             onClick={() => onOpenChange(false)}
             aria-label="Önizlemeyi kapat"
-            className="icon-button size-10 shrink-0"
+            className="icon-button size-11 shrink-0"
           >
             <X className="size-4" aria-hidden="true" />
           </button>
