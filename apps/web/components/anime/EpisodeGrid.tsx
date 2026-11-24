@@ -40,13 +40,12 @@ function formatAirDate(iso: string): string | null {
 }
 
 /**
- * Bölüm listesi: sezon sekmeleri → alt alta bölüm kartları.
+ * Bölüm akışı — akış servisi bölüm listesi.
  *
- * Her kartta kapak görseli, bölüm numarası, izlenme durumu ve yarım kalan bölümlerde
- * ilerleme çubuğu bulunur. Katalogda bölüm başına ad/açıklama tutulmadığı için ikincil
- * satırda uydurma metin yerine gerçek veri (yayın tarihi, kaldığın yer) gösterilir.
- * Tek ekranda en fazla 30 bölüm listelenir; sezon bilgisi olmadığı için 13'lük yayın
- * blokları kullanılır.
+ * Her satır yatay bir sahne: solda 16:9 kapak ve alt kenarında izleme çubuğu,
+ * sağda bölüm numarası, gerçek bölüm adı (varsa) ve yayın bilgisi. Kart yok,
+ * ayırıcı çizgi var; bu yüzden uzun sezonlar tek nefeste okunur. Arama, sezon
+ * sekmeleri ve süzgeçler korunur; hepsi istemci tarafında çalışır.
  */
 export function EpisodeGrid({
   slug,
@@ -78,20 +77,16 @@ export function EpisodeGrid({
     ? currentSeason.episodes.filter((episode) => progress[episode]?.completed ?? watched.has(episode)).length
     : 0;
 
-  //
-  // Bölüm tarayıcısı: uzun sezonlarda "hangi bölümde kalmıştım?" sorusunu aramak
-  // yerine yazarak yanıtlamak için. Sıralama ve "izlenmeyenler" süzgeci aynı
-  // çubukta durur; hepsi istemci tarafında, sayfa yenilenmeden çalışır.
-  //
+  // Uzun sezonlarda "hangi bölümde kalmıştım?" sorusunu yazarak yanıtlamak için:
+  // arama, izlenmeyenler ve sıralama aynı çubukta, sayfa yenilenmeden çalışır.
   const [query, setQuery] = useState("");
   const [unwatchedOnly, setUnwatchedOnly] = useState(false);
   const [newestFirst, setNewestFirst] = useState(false);
   const isFiltering = query.trim().length > 0 || unwatchedOnly || newestFirst;
 
   const filteredEpisodes = useMemo(() => {
-    const episodes = currentSeason?.episodes ?? [];
     const needle = query.trim().toLocaleLowerCase("tr");
-    const rows = episodes.filter((episode) => {
+    const rows = (currentSeason?.episodes ?? []).filter((episode) => {
       const done = progress[episode]?.completed ?? watched.has(episode);
       if (unwatchedOnly && done) return false;
       if (!needle) return true;
@@ -104,12 +99,12 @@ export function EpisodeGrid({
   const listedEpisodes = isFiltering ? filteredEpisodes : (page?.episodes ?? []);
 
   return (
-    <section aria-label={header ? "Bölümler" : undefined} className="overflow-hidden rounded-xl bg-card">
+    <section aria-label={header ? "Bölümler" : undefined} className="mt-2">
       {header ? (
-        <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border px-4 py-3 sm:px-5">
-          <h2 className="text-lg font-bold tracking-tight">Bölümler</h2>
+        <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border pb-2.5">
+          <h2 className="text-[1.2rem] font-bold tracking-[-0.03em]">Bölümler</h2>
           {episodes.length > 0 ? (
-            <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+            <p className="inline-flex items-center gap-1.5 text-[0.72rem] font-semibold text-muted-foreground">
               <ListVideo className="size-3.5" aria-hidden="true" />
               {episodes.length} bölüm · {groups.length} sezon
             </p>
@@ -117,7 +112,7 @@ export function EpisodeGrid({
           {resumeEpisode !== null ? (
             <Link
               href={`/anime/${slug}/bolum/${resumeEpisode}`}
-              className="press ml-auto inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-bold text-primary"
+              className="press ml-auto inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-field)] bg-accent px-3 text-xs font-bold text-primary"
             >
               <Play className="size-3 fill-current" aria-hidden="true" />
               {resumeEpisode}. bölümden devam et
@@ -127,11 +122,11 @@ export function EpisodeGrid({
       ) : null}
 
       {episodes.length === 0 ? (
-        <p className="px-4 py-4 text-sm text-muted-foreground sm:px-5">Bölüm bilgisi henüz eklenmedi.</p>
+        <p className="py-4 text-sm text-muted-foreground">Bölüm bilgisi henüz eklenmedi.</p>
       ) : (
-        <div className="p-3 sm:p-4">
+        <>
           {groups.length > 1 ? (
-            <div role="tablist" aria-label="Sezonlar" className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">
+            <div role="tablist" aria-label="Sezonlar" className="rail mt-3 gap-1.5 pb-0.5">
               {groups.map((group, index) => (
                 <button
                   key={group.label}
@@ -145,9 +140,7 @@ export function EpisodeGrid({
                   className="chip"
                 >
                   {group.label}
-                  <span className="text-[0.7rem] tabular-nums opacity-70">
-                    {group.episodes.length}
-                  </span>
+                  <span className="text-[0.7rem] tabular-nums opacity-70">{group.episodes.length}</span>
                 </button>
               ))}
             </div>
@@ -155,7 +148,7 @@ export function EpisodeGrid({
 
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
             {season && season.pages.length > 1 ? (
-              <div className="flex flex-wrap items-center gap-1.5" aria-label="Bölüm aralığı">
+              <div className="rail gap-1.5" aria-label="Bölüm aralığı">
                 {season.pages.map((range, index) => (
                   <button
                     key={range.label}
@@ -172,13 +165,13 @@ export function EpisodeGrid({
               <span />
             )}
             {watchedInSeason > 0 ? (
-              <p className="text-[0.7rem] font-semibold text-muted-foreground">
+              <p className="text-[0.7rem] font-semibold tabular-nums text-muted-foreground">
                 <span className="text-primary">{watchedInSeason}</span> / {currentSeason?.episodes.length} bölüm izlendi
               </p>
             ) : null}
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center gap-2">
+          <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-center">
             <label className="relative min-w-0 flex-1 sm:max-w-xs">
               <span className="sr-only">Bölüm ara</span>
               <Search
@@ -190,61 +183,63 @@ export function EpisodeGrid({
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Bölüm no veya adı"
-                className="h-10 w-full rounded-lg bg-muted/50 pl-9 pr-9 text-base ring-1 ring-foreground/10 outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                className="h-11 w-full rounded-[var(--radius-field)] bg-muted/50 pl-9 pr-9 text-base ring-1 ring-foreground/10 outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
               />
               {query ? (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
                   aria-label="Bölüm aramasını temizle"
-                  className="press absolute right-1 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                  className="press absolute right-1 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
                 >
                   <X className="size-3.5" aria-hidden="true" />
                 </button>
               ) : null}
             </label>
 
-            <button
-              type="button"
-              onClick={() => setUnwatchedOnly((current) => !current)}
-              aria-pressed={unwatchedOnly}
-              className="chip"
-            >
-              İzlenmeyenler
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setNewestFirst((current) => !current)}
-              aria-pressed={newestFirst}
-              className="chip"
-            >
-              <ArrowDownWideNarrow className="size-4" aria-hidden="true" />
-              {newestFirst ? "Yeni → eski" : "Eski → yeni"}
-            </button>
-
-            {isFiltering ? (
+            <div className="rail -mx-4 gap-1.5 px-4 sm:mx-0 sm:px-0">
               <button
                 type="button"
-                onClick={() => {
-                  setQuery("");
-                  setUnwatchedOnly(false);
-                  setNewestFirst(false);
-                }}
-                className="press inline-flex h-10 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-muted-foreground hover:text-foreground"
+                onClick={() => setUnwatchedOnly((current) => !current)}
+                aria-pressed={unwatchedOnly}
+                className="chip"
               >
-                Sıfırla
+                İzlenmeyenler
               </button>
-            ) : null}
+
+              <button
+                type="button"
+                onClick={() => setNewestFirst((current) => !current)}
+                aria-pressed={newestFirst}
+                className="chip"
+              >
+                <ArrowDownWideNarrow className="size-4" aria-hidden="true" />
+                {newestFirst ? "Yeni → eski" : "Eski → yeni"}
+              </button>
+
+              {isFiltering ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    setUnwatchedOnly(false);
+                    setNewestFirst(false);
+                  }}
+                  className="press inline-flex h-11 shrink-0 items-center rounded-[var(--radius-field)] px-2 text-xs font-semibold text-muted-foreground hover:text-foreground"
+                >
+                  Sıfırla
+                </button>
+              ) : null}
+            </div>
           </div>
 
           {listedEpisodes.length === 0 ? (
-            <p className="mt-3 rounded-lg bg-muted/40 px-3 py-6 text-center text-sm text-muted-foreground">
+            <p className="mt-3 rounded-lg bg-muted/40 px-3 py-8 text-center text-sm text-muted-foreground">
               Bu süzgeçle eşleşen bölüm yok. Arama terimini kısalt ya da sıfırla.
             </p>
           ) : null}
 
-          <ol className="mt-2 flex flex-col gap-1.5">
+          <ol className="mt-1 divide-y divide-border/70">
             {listedEpisodes.map((episode) => {
               const isCurrent = episode === resumeEpisode;
               const state = progress[episode];
@@ -264,12 +259,12 @@ export function EpisodeGrid({
                     title={mediaOverview ?? undefined}
                     aria-current={isCurrent ? "true" : undefined}
                     className={cn(
-                      "press group flex items-center gap-3 rounded-lg p-2 transition-colors",
-                      isCurrent ? "bg-accent-soft/50" : "hover:bg-muted/40",
+                      "press group flex items-start gap-3 py-3 sm:items-center sm:gap-4",
+                      isCurrent && "-mx-2 rounded-lg bg-accent px-2",
                     )}
                   >
                     <span
-                      className="relative block aspect-video w-24 shrink-0 overflow-hidden rounded-md bg-muted sm:w-32 lg:w-36"
+                      className="relative block aspect-video w-[42%] max-w-[11rem] shrink-0 overflow-hidden rounded-[var(--radius-field)] bg-muted sm:w-40"
                       style={posterColor && !stillUrl ? { backgroundColor: posterColor } : undefined}
                     >
                       {(stillUrl ?? posterUrl) ? (
@@ -278,74 +273,71 @@ export function EpisodeGrid({
                           alt=""
                           fill
                           unoptimized
-                          sizes="112px"
-                          className="object-cover object-center transition-transform duration-300 group-hover:scale-[1.04]"
+                          sizes="(min-width: 640px) 160px, 42vw"
+                          className="object-cover object-[center_30%]"
                         />
                       ) : null}
                       <span
-                        className="absolute inset-0 grid place-items-center bg-black/25 opacity-0 transition-opacity group-hover:opacity-100"
                         aria-hidden="true"
+                        className="absolute inset-0 grid place-items-center bg-black/25 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
                       >
-                        <span className="grid size-8 place-items-center rounded-full bg-white/95 text-black shadow">
+                        <span className="grid size-9 place-items-center rounded-full bg-white/95 text-black shadow">
                           <Play className="size-3.5 translate-x-px fill-current" />
                         </span>
                       </span>
                       {completed ? (
                         <span
-                          className="absolute right-1 top-1 grid size-5 place-items-center rounded-full bg-primary text-primary-foreground shadow"
+                          className="absolute right-1.5 top-1.5 grid size-5 place-items-center rounded-full bg-primary text-primary-foreground shadow"
                           aria-hidden="true"
                         >
                           <Check className="size-3" strokeWidth={3} />
                         </span>
                       ) : null}
+                      {percent > 0 && !completed ? (
+                        <span className="absolute inset-x-0 bottom-0 block h-[3px] bg-white/30" aria-hidden="true">
+                          <span className="block h-full bg-primary" style={{ width: `${percent}%` }} />
+                        </span>
+                      ) : null}
                     </span>
 
                     <span className="flex min-w-0 flex-1 flex-col gap-1">
-                      <span className="flex items-center gap-2">
-                        <span className="truncate text-[0.9rem] font-semibold tabular-nums">
+                      <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <span className="text-[0.92rem] font-bold tabular-nums">
                           {episode}. Bölüm
-                          {mediaTitle ? <span className="ml-1.5 font-medium text-muted-foreground">· {mediaTitle}</span> : null}
                         </span>
+                        {mediaTitle ? (
+                          <span className="min-w-0 truncate text-[0.84rem] font-medium text-muted-foreground">
+                            {mediaTitle}
+                          </span>
+                        ) : null}
                         {isCurrent ? (
-                          <span className="shrink-0 rounded-full bg-primary/15 px-2 py-0.5 text-[0.62rem] font-bold uppercase tracking-wide text-primary">
+                          <span className="shrink-0 rounded-[var(--radius-sm)] bg-primary/15 px-1.5 py-0.5 text-[0.6rem] font-bold uppercase tracking-wide text-primary">
                             Kaldığın yer
                           </span>
                         ) : completed ? (
-                          <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[0.62rem] font-bold uppercase tracking-wide text-muted-foreground">
+                          <span className="shrink-0 rounded-[var(--radius-sm)] bg-muted px-1.5 py-0.5 text-[0.6rem] font-bold uppercase tracking-wide text-muted-foreground">
                             İzlendi
                           </span>
                         ) : null}
                       </span>
 
-                      {/* Bölüm açıklaması: varsa iki satıra kadar, yoksa satır hiç çizilmez. */}
                       {mediaOverview ? (
-                        <span className="line-clamp-1 text-[0.78rem] leading-relaxed text-muted-foreground sm:line-clamp-2">
+                        <span className="line-clamp-2 text-[0.78rem] leading-relaxed text-muted-foreground">
                           {mediaOverview}
                         </span>
                       ) : null}
 
                       <span className="flex flex-wrap items-center gap-x-2 text-[0.7rem] text-muted-foreground">
-                        {isCurrent && percent > 0 && !completed ? (
-                          <span className="font-semibold text-primary">%{percent} izlendi · kaldığın yer</span>
-                        ) : percent > 0 && !completed ? (
+                        {percent > 0 && !completed ? (
                           <span className="font-semibold text-primary">%{percent} izlendi</span>
                         ) : null}
                         {airDate ? <span>Yayın: {airDate}</span> : null}
                         {!airDate && percent <= 0 && !completed ? <span>Henüz izlenmedi</span> : null}
                       </span>
-
-                      {percent > 0 && !completed ? (
-                        <span
-                          className="mt-0.5 block h-1 w-full max-w-56 overflow-hidden rounded-full bg-secondary"
-                          aria-hidden="true"
-                        >
-                          <span className="block h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
-                        </span>
-                      ) : null}
                     </span>
 
                     <ChevronRight
-                      className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                      className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary sm:mt-0"
                       aria-hidden="true"
                     />
                   </Link>
@@ -355,11 +347,11 @@ export function EpisodeGrid({
           </ol>
 
           {episodes.length > EPISODES_PER_SEASON ? (
-            <p className="mt-3 text-xs text-muted-foreground">
+            <p className="mt-2 text-[0.7rem] text-muted-foreground">
               Sezonlar 13 bölümlük yayın bloklarına göre ayrılır; her görünümde en fazla {EPISODES_PER_PAGE} bölüm listelenir.
             </p>
           ) : null}
-        </div>
+        </>
       )}
     </section>
   );

@@ -29,6 +29,8 @@ interface AnimeRailProps {
    * bloğun kendisinde durur; raf aynı başlığı ikinci kez yazmaz (`false`).
    */
   header?: boolean;
+  /** Yatay listenin sınıfları: ana sayfada raf ekran kenarından taşar. */
+  railClassName?: string;
 }
 
 /**
@@ -47,6 +49,7 @@ export function AnimeRail({
   ranked = false,
   tone,
   header = true,
+  railClassName,
 }: AnimeRailProps) {
   return (
     <section aria-label={title} className="flex flex-col gap-3">
@@ -75,7 +78,7 @@ export function AnimeRail({
           {emptyText}
         </p>
       ) : (
-        <RailScroller label={title}>
+        <RailScroller label={title} className={railClassName}>
           {items.map((anime, index) => (
             <li key={anime.id} className="shrink-0">
               <AnimeCard anime={anime} priority={prioritizeFirst && index < 3} rank={ranked ? index + 1 : undefined} />

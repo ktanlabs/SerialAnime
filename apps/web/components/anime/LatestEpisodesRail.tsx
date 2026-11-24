@@ -21,9 +21,12 @@ export function LatestEpisodesRail({ items }: { items: RecentEpisodeData[] }) {
   }
 
   return (
-    <RailScroller label="Son eklenen bölümler">
+    <RailScroller
+      label="Son eklenen bölümler"
+      className="-mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
+    >
       {items.map((item) => (
-        <li key={`${item.animeId}-${item.episode}`} className="w-[15rem] shrink-0 sm:w-[16.5rem]">
+        <li key={`${item.animeId}-${item.episode}`} className="w-[16rem] shrink-0 sm:w-[17.5rem]">
           <Link
             href={`/anime/${item.slug}/bolum/${item.episode}`}
             className="press group flex flex-col gap-2"

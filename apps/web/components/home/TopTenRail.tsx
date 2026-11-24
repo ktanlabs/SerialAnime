@@ -17,24 +17,21 @@ export function TopTenRail({ items }: { items: AnimeCardData[] }) {
   const top = items.slice(0, 10);
 
   return (
-    <section aria-label="Bugünün ilk onu" className="flex flex-col gap-3">
-      <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-        <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
-          <h2 className="text-[1.2rem] font-semibold tracking-[-0.03em] sm:text-[1.35rem]">
-            Bugünün ilk 10&apos;u
-          </h2>
-          <p className="text-xs text-muted-foreground sm:text-[0.8rem]">Topluluğun izleme verisinden</p>
-        </div>
+    <section aria-label="Bugünün ilk onu" className="flex flex-col gap-2.5">
+      <header className="flex items-baseline justify-between gap-3">
+        <h2 className="text-[1.05rem] font-bold tracking-[-0.03em] sm:text-[1.35rem]">
+          Bugünün ilk 10&apos;u
+        </h2>
         <Link
           href="/anime?sirala=score"
-          className="press -mr-1 inline-flex shrink-0 items-center gap-0.5 rounded-md px-2 py-1.5 text-[0.8rem] font-medium text-muted-foreground transition-colors hover:text-foreground sm:text-[0.85rem]"
+          className="press -mr-1 inline-flex shrink-0 items-center gap-0.5 rounded-md px-2 py-1 text-[0.78rem] font-semibold text-muted-foreground transition-colors hover:text-foreground sm:text-[0.85rem]"
         >
           Tümü
           <ChevronRight className="size-3.5" aria-hidden="true" />
         </Link>
       </header>
 
-      <ol className="rail gap-3 pb-1 sm:gap-4">
+      <ol className="rail -mx-4 gap-3 px-4 pb-1 sm:-mx-6 sm:gap-4 sm:px-6 lg:-mx-8 lg:px-8">
         {top.map((anime, index) => {
           const meta = [labelOf(FORMAT_LABELS, anime.format), anime.seasonYear].filter(Boolean).join(" · ");
           return (
@@ -47,14 +44,14 @@ export function TopTenRail({ items }: { items: AnimeCardData[] }) {
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "select-none text-[4.75rem] leading-[0.72] font-black tracking-[-0.08em] tabular-nums [-webkit-text-stroke:2px_var(--line-strong)] text-transparent transition-colors sm:text-[6.5rem] lg:text-[7.5rem]",
+                    "select-none text-[4.9rem] leading-[0.68] font-black tracking-[-0.09em] tabular-nums [-webkit-text-stroke:2px_var(--line-strong)] text-transparent transition-colors sm:text-[6.8rem] lg:text-[7.8rem]",
                     "group-hover:text-foreground group-hover:[-webkit-text-stroke:0]",
                   )}
                 >
                   {index + 1}
                 </span>
 
-                <span className="flex w-[7.5rem] flex-col gap-1.5 sm:w-[9rem]">
+                <span className="flex w-[7.75rem] flex-col gap-1.5 sm:w-[9rem]">
                   <span
                     className="poster relative aspect-[2/3] overflow-hidden bg-muted"
                     style={anime.coverColor ? { backgroundColor: anime.coverColor } : undefined}
