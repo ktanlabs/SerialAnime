@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Play, X } from "lucide-react";
 import type { ContinueWatchingItem } from "@/lib/library/continue-watching";
 
@@ -18,13 +19,15 @@ function formatWatchTime(totalSeconds: number) {
 /**
  * "İzlemeye devam et" — akış servisi dilinde yatay sahneler.
  *
- * En son bırakılan bölüm mobilde ekran genişliğinde 16:9 bir sahne olur; başlık ve
- * kalan süre görselin üstünde, ilerleme çubuğu sahnenin alt kenarındadır. Diğerleri
- * yatay rafa dizilir. Kaldırma iyimser çalışır, istek düşerse kart geri gelir.
+ * En son bırakılan bölüm geniş bir sahne olur: kapak, üzerine inen perde, bölüm
+ * etiketi ve tek bir beyaz "Devam et" kapsülü. Kalan süre ilerleme çubuğunun
+ * yanında yazılıdır. Diğerleri yatay rafa dizilir. Kaldırma iyimser çalışır;
+ * istek düşerse kart geri gelir.
  */
 export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] }) {
   const [visible, setVisible] = useState(items);
   const [removing, setRemoving] = useState<number | null>(null);
+  const reduceMotion = useReducedMotion();
 
   if (visible.length === 0) return null;
 
@@ -50,147 +53,180 @@ export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] 
   }
 
   return (
-    <section aria-label="İzlemeye devam et" className="flex flex-col gap-2.5">
-      <header className="flex items-baseline justify-between gap-3">
-        <h2 className="text-[1.05rem] font-bold tracking-[-0.03em] sm:text-[1.35rem]">
-          İzlemeye devam et
-        </h2>
+    <section aria-label="İzlemeye devam et" className="flex flex-col gap-4">
+      <header className="flex items-end justify-between gap-4">
+        <div className="min-w-0">
+          <p className="kicker mb-1.5">Kaldığın yer</p>
+          <h2 className="text-[1.3rem] font-black tracking-[-0.045em] sm:text-[1.7rem]">
+            İzlemeye devam et
+          </h2>
+        </div>
+        <p className="pb-1 text-[0.74rem] font-semibold tabular-nums text-muted-foreground">
+          {visible.length} yapım
+        </p>
       </header>
 
-      <div className="relative -mx-4 sm:mx-0">
-        <Link
-          href={`/anime/${resume.slug}/bolum/${resume.episodeNumber}`}
-          className="press group relative isolate block aspect-video overflow-hidden bg-muted sm:rounded-lg"
-          style={resume.coverColor ? { backgroundColor: resume.coverColor } : undefined}
+      <AnimatePresence initial={false}>
+        <motion.div
+          key={resume.id}
+          layout={!reduceMotion}
+          initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.98 }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          className="relative"
         >
-          {resume.coverUrl ? (
-            <Image
-              src={resume.coverUrl}
-              alt=""
-              fill
-              unoptimized
-              sizes="(min-width: 640px) 768px, 100vw"
-              className="-z-20 object-cover object-[center_28%]"
-            />
-          ) : null}
-          <span
-            aria-hidden="true"
-            className="absolute inset-0 -z-10"
-            style={{
-              backgroundImage:
-                "linear-gradient(to top, oklch(0 0 0 / 0.88) 0%, oklch(0 0 0 / 0.4) 38%, transparent 72%)",
-            }}
-          />
-
-          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-[var(--radius-sm)] bg-black/60 px-2 py-1 text-[0.64rem] font-bold uppercase tracking-[0.12em] text-white backdrop-blur-sm">
-            <Play className="size-3 fill-current" aria-hidden="true" />
-            Kaldığın yer
-          </span>
-
-          <span
-            aria-hidden="true"
-            className="absolute inset-0 grid place-items-center"
+          <Link
+            href={`/anime/${resume.slug}/bolum/${resume.episodeNumber}`}
+            className="press group relative isolate block aspect-[16/11] overflow-hidden rounded-3xl bg-muted sm:aspect-[21/9]"
+            style={resume.coverColor ? { backgroundColor: resume.coverColor } : undefined}
           >
-            <span className="grid size-14 place-items-center rounded-full bg-white/95 text-black shadow-lg transition-transform duration-200 group-hover:scale-105 sm:size-16">
-              <Play className="size-5 translate-x-px fill-current" />
-            </span>
-          </span>
-
-          <span className="absolute inset-x-3 bottom-4 flex flex-col gap-0.5 sm:inset-x-4">
-            <span className="line-clamp-2 text-[1.05rem] font-bold leading-snug tracking-[-0.02em] text-white sm:text-[1.2rem]">
-              {resume.title}
-            </span>
-            <span className="text-[0.74rem] font-medium text-white/70 sm:text-[0.8rem]">
-              {resume.episodeNumber}. bölüm · {formatWatchTime(resume.positionSec)} kaldı
-              {resume.latestAiredEpisode !== null && resume.latestAiredEpisode > resume.episodeNumber
-                ? ` · ${resume.latestAiredEpisode}. bölüm yayında`
-                : ""}
-            </span>
-          </span>
-
-          <span
-            className="absolute inset-x-0 bottom-0 block h-1 bg-white/25"
-            role="progressbar"
-            aria-label={`${resume.title} ${resume.episodeNumber}. bölüm izleme durumu`}
-            aria-valuenow={Math.max(resume.percent, 2)}
-            aria-valuemin={0}
-            aria-valuemax={100}
-          >
+            {resume.coverUrl ? (
+              <Image
+                src={resume.coverUrl}
+                alt=""
+                fill
+                unoptimized
+                sizes="(min-width: 1024px) 1200px, 100vw"
+                className="-z-20 object-cover object-[center_26%] transition-transform duration-[800ms] ease-out group-hover:scale-[1.03]"
+              />
+            ) : null}
             <span
-              className="block h-full bg-primary"
-              style={{ width: `${Math.max(resume.percent, 2)}%` }}
+              aria-hidden="true"
+              className="absolute inset-0 -z-10"
+              style={{
+                backgroundImage:
+                  "linear-gradient(to top, oklch(0.05 0.01 300 / 0.94) 0%, oklch(0.05 0.01 300 / 0.55) 38%, transparent 72%)",
+              }}
             />
-          </span>
-        </Link>
 
-        <button
-          type="button"
-          onClick={() => void remove(resume)}
-          disabled={removing === resume.id}
-          aria-label={`${resume.title} ${resume.episodeNumber}. bölümü raftan kaldır`}
-          className="press absolute right-2 top-2 grid size-10 place-items-center rounded-full bg-black/55 text-white backdrop-blur-sm hover:bg-black/75 disabled:opacity-50"
-        >
-          <X className="size-4" aria-hidden="true" />
-        </button>
-      </div>
+            <span className="absolute left-3 top-3 inline-flex h-7 items-center gap-1.5 rounded-full bg-white/10 px-2.5 text-[0.63rem] font-bold uppercase tracking-[0.14em] text-white ring-1 ring-white/20 backdrop-blur-md sm:left-4 sm:top-4">
+              <span className="aurora-bg size-1.5 rounded-full dot-pulse" aria-hidden="true" />
+              Kaldığın yer
+            </span>
 
-      {rest.length > 0 ? (
-        <ul className="rail -mx-4 mt-1 gap-2.5 px-4 pb-1 sm:mx-0 sm:px-0">
-          {rest.map((item) => (
-            <li key={item.id} className="relative w-[15.5rem] shrink-0 sm:w-[17rem]">
-              <Link
-                href={`/anime/${item.slug}/bolum/${item.episodeNumber}`}
-                className="press group relative isolate block aspect-video overflow-hidden rounded-lg bg-muted"
-                style={item.coverColor ? { backgroundColor: item.coverColor } : undefined}
-              >
-                {item.coverUrl ? (
-                  <Image
-                    src={item.coverUrl}
-                    alt=""
-                    fill
-                    unoptimized
-                    sizes="248px"
-                    className="-z-20 object-cover object-[center_28%]"
-                  />
-                ) : null}
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-0 -z-10"
-                  style={{
-                    backgroundImage:
-                      "linear-gradient(to top, oklch(0 0 0 / 0.9) 0%, oklch(0 0 0 / 0.35) 46%, transparent 78%)",
-                  }}
-                />
-                <span className="absolute inset-x-2.5 bottom-3 flex flex-col gap-0.5 pr-6">
-                  <span className="line-clamp-1 text-[0.86rem] font-bold text-white">{item.title}</span>
-                  <span className="text-[0.68rem] font-medium text-white/70">
-                    {item.episodeNumber}. bölüm
-                    {item.latestAiredEpisode !== null && item.latestAiredEpisode > item.episodeNumber
-                      ? " · yeni bölüm"
-                      : ""}
+            <span className="absolute inset-x-4 bottom-4 flex flex-col gap-2.5 sm:inset-x-6 sm:bottom-6 sm:max-w-[32rem]">
+              <span className="line-clamp-2 text-[1.35rem] font-black leading-[1.05] tracking-[-0.035em] text-white sm:text-[2rem]">
+                {resume.title}
+              </span>
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.76rem] font-medium text-white/75 sm:text-[0.84rem]">
+                <span className="inline-flex h-6 items-center rounded-full bg-white/10 px-2 font-bold text-white ring-1 ring-white/15 backdrop-blur-sm">
+                  {resume.episodeNumber}. bölüm
+                </span>
+                <span>{formatWatchTime(resume.positionSec)} kaldı</span>
+                {resume.latestAiredEpisode !== null && resume.latestAiredEpisode > resume.episodeNumber ? (
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="size-1 rounded-full bg-white/40" aria-hidden="true" />
+                    {resume.latestAiredEpisode}. bölüm yayında
                   </span>
+                ) : null}
+              </span>
+
+              <span className="mt-1 flex items-center gap-3">
+                <span className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[0.88rem] font-extrabold text-black shadow-[0_16px_36px_-16px_rgba(0,0,0,0.9)] transition-transform duration-200 group-hover:scale-[1.03]">
+                  <Play className="size-4 fill-current" aria-hidden="true" />
+                  Devam et
                 </span>
                 <span
-                  className="absolute inset-x-0 bottom-0 block h-[3px] bg-white/25"
-                  aria-hidden="true"
+                  className="relative h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-white/25"
+                  role="progressbar"
+                  aria-label={`${resume.title} ${resume.episodeNumber}. bölüm izleme durumu`}
+                  aria-valuenow={Math.max(resume.percent, 2)}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
                 >
                   <span
-                    className="block h-full bg-primary"
-                    style={{ width: `${Math.max(item.percent, 2)}%` }}
+                    className="aurora-bg absolute inset-y-0 left-0 rounded-full"
+                    style={{ width: `${Math.max(resume.percent, 2)}%` }}
                   />
                 </span>
-              </Link>
-              <button
-                type="button"
-                onClick={() => void remove(item)}
-                disabled={removing === item.id}
-                aria-label={`${item.title} ${item.episodeNumber}. bölümü raftan kaldır`}
-                className="press absolute right-1.5 top-1.5 grid size-8 place-items-center rounded-full bg-black/55 text-white backdrop-blur-sm hover:bg-black/75 disabled:opacity-50"
+                <span className="shrink-0 text-[0.72rem] font-bold tabular-nums text-white/80">
+                  %{Math.round(Math.max(resume.percent, 2))}
+                </span>
+              </span>
+            </span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => void remove(resume)}
+            disabled={removing === resume.id}
+            aria-label={`${resume.title} ${resume.episodeNumber}. bölümü raftan kaldır`}
+            className="icon-pill absolute right-3 top-3 size-9 sm:right-4 sm:top-4 sm:size-10"
+          >
+            <X className="size-4" aria-hidden="true" />
+          </button>
+        </motion.div>
+      </AnimatePresence>
+
+      {rest.length > 0 ? (
+        <ul className="rail -mx-4 mt-1 gap-2.5 px-4 pb-2 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+          <AnimatePresence initial={false}>
+            {rest.map((item) => (
+              <motion.li
+                key={item.id}
+                layout={!reduceMotion}
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="relative w-[16rem] shrink-0 sm:w-[18rem]"
               >
-                <X className="size-3.5" aria-hidden="true" />
-              </button>
-            </li>
-          ))}
+                <Link
+                  href={`/anime/${item.slug}/bolum/${item.episodeNumber}`}
+                  className="press group relative isolate block aspect-video overflow-hidden rounded-2xl bg-muted"
+                  style={item.coverColor ? { backgroundColor: item.coverColor } : undefined}
+                >
+                  {item.coverUrl ? (
+                    <Image
+                      src={item.coverUrl}
+                      alt=""
+                      fill
+                      unoptimized
+                      sizes="288px"
+                      className="-z-20 object-cover object-[center_28%] transition-transform duration-500 group-hover:scale-[1.05]"
+                    />
+                  ) : null}
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 -z-10"
+                    style={{
+                      backgroundImage:
+                        "linear-gradient(to top, oklch(0.05 0.01 300 / 0.94) 0%, oklch(0.05 0.01 300 / 0.4) 46%, transparent 78%)",
+                    }}
+                  />
+                  <span className="absolute inset-0 grid place-items-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                    <span className="grid size-10 place-items-center rounded-full bg-white/95 text-black shadow-lg">
+                      <Play className="size-4 translate-x-px fill-current" aria-hidden="true" />
+                    </span>
+                  </span>
+                  <span className="absolute inset-x-3 bottom-3 flex flex-col gap-0.5 pr-8">
+                    <span className="line-clamp-1 text-[0.9rem] font-bold tracking-[-0.02em] text-white">
+                      {item.title}
+                    </span>
+                    <span className="text-[0.68rem] font-medium text-white/70">
+                      {item.episodeNumber}. bölüm
+                      {item.latestAiredEpisode !== null && item.latestAiredEpisode > item.episodeNumber
+                        ? " · yeni bölüm"
+                        : ""}
+                    </span>
+                  </span>
+                  <span className="absolute inset-x-0 bottom-0 block h-[3px] bg-white/25" aria-hidden="true">
+                    <span
+                      className="aurora-bg block h-full"
+                      style={{ width: `${Math.max(item.percent, 2)}%` }}
+                    />
+                  </span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => void remove(item)}
+                  disabled={removing === item.id}
+                  aria-label={`${item.title} ${item.episodeNumber}. bölümü raftan kaldır`}
+                  className="press absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-black/55 text-white backdrop-blur-md hover:bg-black/75 disabled:opacity-50"
+                >
+                  <X className="size-3.5" aria-hidden="true" />
+                </button>
+              </motion.li>
+            ))}
+          </AnimatePresence>
         </ul>
       ) : null}
     </section>

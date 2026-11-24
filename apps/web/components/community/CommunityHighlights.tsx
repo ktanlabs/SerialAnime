@@ -7,6 +7,9 @@ import type { PostDto } from "@/lib/community/posts";
 /**
  * Ana sayfa: topluluğun son gönderileri (tam kart yerine kısa özet).
  * `header=false`: bölüm başlığı ve "akışa git" bağlantısı dış blokta durur.
+ *
+ * Masaüstünde üç sütunlu yüzey ızgarası, mobilde tek sütun. Kartlar birbirinden
+ * çizgiyle değil yüzey farkıyla ayrılır.
  */
 export function CommunityHighlights({ posts, header = true }: { posts: PostDto[]; header?: boolean }) {
   return (
@@ -16,10 +19,7 @@ export function CommunityHighlights({ posts, header = true }: { posts: PostDto[]
           eyebrow="Topluluk"
           title="Topluluktan"
           action={
-            <Link
-              href="/topluluk"
-              className="press -mr-1 inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
-            >
+            <Link href="/topluluk" className="pill-link">
               Akışa git
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
@@ -28,7 +28,7 @@ export function CommunityHighlights({ posts, header = true }: { posts: PostDto[]
       ) : null}
 
       {posts.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border bg-card/60 p-4 text-sm text-muted-foreground">
+        <p className="rounded-2xl border border-dashed border-border bg-card/50 p-4 text-sm text-muted-foreground">
           Topluluk henüz sessiz.{" "}
           <Link href="/topluluk" className="font-semibold text-primary hover:underline">
             İlk gönderiyi sen paylaş
@@ -36,29 +36,28 @@ export function CommunityHighlights({ posts, header = true }: { posts: PostDto[]
           .
         </p>
       ) : (
-        <ul className="divide-y divide-border border-y border-border">
+        <ul className="grid gap-2.5 sm:grid-cols-3">
           {posts.map((post) => {
             const display = post.repostOf ?? post;
             const author = display.author;
             return (
-              <li key={post.id}>
+              <li key={post.id} className="min-w-0">
                 <Link
                   href={`/topluluk/gonderi/${display.id}`}
-                  className="press block py-3.5 transition-colors hover:bg-muted/25"
+                  className="press flex h-full flex-col gap-2 rounded-2xl bg-card p-3.5 ring-1 ring-foreground/10 transition-colors hover:bg-card/70 hover:ring-foreground/20"
                 >
                   <span className="flex items-center gap-2 text-sm">
                     <Avatar name={author.name || author.username || "?"} src={author.image} size="sm" className="size-7" />
                     <span className="min-w-0 truncate font-semibold">{author.name}</span>
-                    <span className="hidden truncate text-muted-foreground sm:inline">@{author.username ?? "kullanici"}</span>
                     {post.repostOf ? (
                       <Repeat2 className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                     ) : null}
-                    <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                    <span className="ml-auto shrink-0 text-[0.68rem] text-muted-foreground">
                       {relativeTimeTr(display.createdAt)}
                     </span>
                   </span>
-                  <span className="mt-1.5 line-clamp-2 block text-[0.9375rem] leading-relaxed">{display.body}</span>
-                  <span className="mt-2 flex items-center gap-4 text-xs text-muted-foreground">
+                  <span className="line-clamp-3 text-[0.875rem] leading-relaxed text-foreground/85">{display.body}</span>
+                  <span className="mt-auto flex items-center gap-4 pt-1 text-[0.7rem] text-muted-foreground">
                     <span className="inline-flex items-center gap-1">
                       <MessageCircle className="size-3.5" aria-hidden="true" />
                       {display.replyCount}

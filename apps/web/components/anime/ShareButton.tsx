@@ -53,7 +53,7 @@ export function ShareButton({ title, path, className }: ShareButtonProps) {
       type="button"
       onClick={() => void share()}
       className={cn(
-        "press inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-md border border-white/25 bg-white/10 px-4 text-[0.9rem] font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20",
+        "press inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 text-[0.9rem] font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
         className,
       )}

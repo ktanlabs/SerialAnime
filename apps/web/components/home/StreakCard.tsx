@@ -35,7 +35,7 @@ function StreakCardView({ summary }: { summary: StreakSummary }) {
           : "Yeni seri: bugün bir bölüm izle.";
 
   return (
-    <section aria-label="Anime serin" className="flex flex-col gap-3.5 rounded-xl bg-muted/40 p-4">
+    <section aria-label="Anime serin" className="flex flex-col gap-3.5 rounded-2xl bg-card p-4 ring-1 ring-foreground/10">
       <header className="flex items-center gap-3">
         <span
           className={cn(

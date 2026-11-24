@@ -90,13 +90,13 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
         <div className="mt-4 flex flex-col gap-2 sm:flex-row">
           <Link
             href="/giris"
-            className="inline-flex h-12 flex-1 items-center justify-center rounded-lg bg-primary px-6 font-semibold text-primary-foreground"
+            className="inline-flex h-12 flex-1 items-center justify-center rounded-full bg-foreground px-6 font-bold text-background"
           >
             Giriş yap
           </Link>
           <Link
             href="/kayit"
-            className="inline-flex h-12 flex-1 items-center justify-center rounded-lg bg-muted px-6 font-semibold"
+            className="inline-flex h-12 flex-1 items-center justify-center rounded-full border border-foreground/12 bg-foreground/5 px-6 font-bold"
           >
             Kayıt ol
           </Link>
@@ -112,7 +112,7 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
   const maxEpisodes = totalEpisodes && totalEpisodes > 0 ? totalEpisodes : 10_000;
 
   return (
-    <section aria-label="Puan ve liste" className="mt-3 flex flex-col gap-3 border-y border-border py-3.5 sm:py-4">
+    <section aria-label="Puan ve liste" className="mt-4 flex flex-col gap-3 rounded-2xl bg-card p-4 ring-1 ring-foreground/10 sm:p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <button
@@ -120,10 +120,10 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
             onClick={() => setSheetOpen(true)}
             aria-haspopup="dialog"
             className={cn(
-              "inline-flex h-11 w-full items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold transition-colors sm:w-auto",
+              "inline-flex h-11 w-full items-center justify-center gap-2 rounded-full px-5 text-sm font-bold transition-colors sm:w-auto",
               entry.status
                 ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                : "bg-muted text-foreground hover:bg-secondary",
+                : "bg-foreground/5 text-foreground ring-1 ring-foreground/10 hover:bg-foreground/10",
             )}
           >
             {entry.status ? <Check className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
@@ -137,10 +137,10 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
             aria-label={entry.liked ? "Beğeniyi kaldır" : "Beğen"}
             onClick={() => save({ liked: !entry.liked })}
             className={cn(
-              "inline-flex h-11 items-center gap-1.5 rounded-md px-3 text-sm font-semibold tabular-nums transition-colors",
+              "inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-sm font-bold tabular-nums transition-colors",
               entry.liked
-                ? "bg-sakura/15 text-sakura"
-                : "bg-muted text-muted-foreground hover:bg-secondary hover:text-foreground",
+                ? "bg-sakura/15 text-sakura ring-1 ring-sakura/25"
+                : "bg-foreground/5 text-muted-foreground ring-1 ring-foreground/10 hover:bg-foreground/10 hover:text-foreground",
             )}
           >
             <Heart className={cn("size-4", entry.liked && "fill-current")} aria-hidden="true" />
@@ -154,10 +154,10 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
             aria-label={entry.saved ? "Kaydedilenlerden çıkar" : "Kaydet"}
             onClick={() => save({ saved: !entry.saved })}
             className={cn(
-              "inline-flex h-11 items-center gap-1.5 rounded-md px-3 text-sm font-semibold tabular-nums transition-colors",
+              "inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-sm font-bold tabular-nums transition-colors",
               entry.saved
-                ? "bg-primary/15 text-primary"
-                : "bg-muted text-muted-foreground hover:bg-secondary hover:text-foreground",
+                ? "bg-primary/15 text-primary ring-1 ring-primary/25"
+                : "bg-foreground/5 text-muted-foreground ring-1 ring-foreground/10 hover:bg-foreground/10 hover:text-foreground",
             )}
           >
             <Bookmark className={cn("size-4", entry.saved && "fill-current")} aria-hidden="true" />
@@ -216,7 +216,7 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
                 aria-checked={entry.status === status}
                 onClick={() => save({ status })}
                 className={cn(
-                  "flex h-12 items-center justify-between rounded-xl border px-4 text-left font-medium",
+                  "flex h-12 items-center justify-between rounded-full border px-5 text-left font-semibold",
                   entry.status === status ? "border-primary bg-accent-soft text-primary" : "border-border bg-card",
                 )}
               >
@@ -258,7 +258,7 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
             <button
               type="button"
               onClick={() => save({ status: null, episodesWatched: 0 })}
-              className="mt-5 h-12 w-full rounded-lg bg-muted px-6 font-semibold text-destructive"
+              className="mt-5 h-12 w-full rounded-full bg-muted px-6 font-semibold text-destructive"
             >
               Listeden kaldır
             </button>

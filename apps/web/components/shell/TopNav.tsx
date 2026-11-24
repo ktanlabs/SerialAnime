@@ -70,7 +70,7 @@ export function TopNav({
   }, []);
 
   // Yalnızca vitrinli sayfaların tepesinde tamamen şeffaf başlar.
-  const overHero = pathname === "/" && !scrolled;
+  const overHero = (pathname === "/" || /^\/anime\/[^/]+$/.test(pathname)) && !scrolled;
 
   return (
     <header
@@ -83,7 +83,13 @@ export function TopNav({
           : "glass-bar border-b border-white/5",
       )}
     >
-      <div className="flex h-[var(--header-h)] w-full items-center gap-2 px-4 sm:px-6 lg:px-8">
+      <div
+        className={cn(
+          "flex h-[var(--header-h)] w-full items-center gap-2 px-4 sm:px-6 lg:px-8",
+          // Vitrinin üstünde gezinme her temada beyaz okunur; cam yüzeyde temanın metni geçerlidir.
+          overHero ? "text-white" : "text-foreground/85",
+        )}
+      >
         <Link
           href="/"
           aria-label="SerialAnime ana sayfa"
@@ -99,14 +105,14 @@ export function TopNav({
             aria-label="Ara"
             data-tour="search"
             className={cn(
-              "press flex size-10 items-center justify-center rounded-full text-foreground/85",
-              "hover:bg-white/10 hover:text-foreground",
-              "lg:h-9 lg:w-72 lg:justify-start lg:gap-2 lg:rounded-lg lg:bg-white/8 lg:px-4 lg:ring-1 lg:ring-white/10 lg:backdrop-blur-sm",
+              "press flex size-10 items-center justify-center rounded-full text-current",
+              "hover:bg-white/10 hover:text-white",
+              "lg:h-9 lg:w-72 lg:justify-start lg:gap-2 lg:rounded-full lg:bg-white/10 lg:px-4 lg:ring-1 lg:ring-white/10 lg:backdrop-blur-sm",
             )}
           >
             <Search className="size-[1.1rem] shrink-0" aria-hidden="true" />
             <span className="hidden text-sm text-muted-foreground lg:block">Anime, kişi veya gönderi ara</span>
-            <kbd className="ml-auto hidden shrink-0 rounded border border-white/15 bg-white/5 px-1.5 py-0.5 font-sans text-[0.62rem] font-medium text-muted-foreground lg:block">
+            <kbd className="ml-auto hidden shrink-0 rounded-full border border-white/15 bg-white/5 px-1.5 py-0.5 font-sans text-[0.62rem] font-medium text-muted-foreground lg:block">
               /
             </kbd>
           </button>
@@ -115,7 +121,7 @@ export function TopNav({
             <Link
               href="/mesajlar"
               aria-label={withCount("Mesajlar", unreadMessages)}
-              className="press relative grid size-10 place-items-center rounded-full text-foreground/85 hover:bg-white/10 hover:text-foreground"
+              className="press relative grid size-10 place-items-center rounded-full text-current hover:bg-white/10 hover:text-white"
             >
               <MessageCircle className="size-[1.1rem]" aria-hidden="true" />
               <CountBadge count={unreadMessages} />
@@ -129,7 +135,7 @@ export function TopNav({
               aria-haspopup="dialog"
               data-tour="notifications"
               onClick={onOpenNotifications}
-              className="press relative grid size-10 place-items-center rounded-full text-foreground/85 hover:bg-white/10 hover:text-foreground"
+              className="press relative grid size-10 place-items-center rounded-full text-current hover:bg-white/10 hover:text-white"
             >
               <Bell className="size-[1.1rem]" aria-hidden="true" />
               <CountBadge count={unreadNotifications} />
@@ -142,7 +148,7 @@ export function TopNav({
             aria-haspopup="dialog"
             data-tour="menu"
             onClick={onOpenMenu}
-            className="press grid size-10 place-items-center rounded-full text-foreground/85 hover:bg-white/10 hover:text-foreground lg:hidden"
+            className="press grid size-10 place-items-center rounded-full text-current hover:bg-white/10 hover:text-white lg:hidden"
           >
             <Menu className="size-[1.2rem]" aria-hidden="true" />
           </button>

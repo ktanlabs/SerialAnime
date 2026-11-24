@@ -45,7 +45,7 @@ export function TonightPicker({ items }: { items: AnimeCardData[] }) {
             aria-label={`${pick.title} sayfasını aç`}
           >
             <span
-              className="relative block h-[7.5rem] w-[5.2rem] shrink-0 overflow-hidden rounded-lg bg-muted"
+              className="relative block h-[7.5rem] w-[5.2rem] shrink-0 overflow-hidden rounded-xl bg-muted"
               style={pick.coverColor ? { backgroundColor: pick.coverColor } : undefined}
             >
               {pick.coverUrl ? (
@@ -94,7 +94,7 @@ export function TonightPicker({ items }: { items: AnimeCardData[] }) {
         <button
           type="button"
           onClick={roll}
-          className="press inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+          className="press inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
         >
           <Dices className="size-4" aria-hidden="true" />
           {pick ? "Başka öner" : "Benim için seç"}

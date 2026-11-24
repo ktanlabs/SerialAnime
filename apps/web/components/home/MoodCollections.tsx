@@ -76,7 +76,7 @@ export function MoodCollections({ className }: { className?: string }) {
           <li key={mood.genre} className={cn(mood.wide && "col-span-2 sm:col-span-1")}>
             <Link
               href={`/anime?tur=${encodeURIComponent(mood.genre)}`}
-              className="group relative flex h-full min-h-[7.5rem] flex-col justify-between overflow-hidden rounded-xl p-3.5 text-white ring-1 ring-white/10 transition-transform duration-200 active:scale-[0.99] sm:min-h-[9rem] sm:p-4"
+              className="group relative flex h-full min-h-[7.5rem] flex-col justify-between overflow-hidden rounded-2xl p-3.5 text-white ring-1 ring-white/10 transition-transform duration-200 active:scale-[0.99] sm:min-h-[9rem] sm:p-4"
               style={{ backgroundImage: mood.gradient }}
             >
               <span
@@ -84,7 +84,7 @@ export function MoodCollections({ className }: { className?: string }) {
                 className="pointer-events-none absolute -right-6 -top-6 size-24 rounded-full bg-white/10 blur-xl transition-transform duration-300 group-hover:scale-125"
               />
               <span className="relative flex items-start justify-between gap-2">
-                <span className="grid size-9 place-items-center rounded-lg bg-black/25 ring-1 ring-white/15 backdrop-blur-sm">
+                <span className="grid size-9 place-items-center rounded-full bg-black/25 ring-1 ring-white/15 backdrop-blur-sm">
                   <Icon className="size-4" aria-hidden="true" />
                 </span>
                 <ArrowUpRight

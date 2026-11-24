@@ -13,14 +13,12 @@ interface AnimeStickyActionsProps {
  * Mobilde ekranın altına yapışan eylem çubuğu.
  *
  * Detay sayfası uzun: kullanıcı yorumlara ya da bölüm listesine indiğinde izleme
- * eylemine geri dönmek için başa kaydırmak zorunda kalmasın. Çubuk alt gezinmenin
- * ÜSTÜNDE durur (alt çubuğu kapatmaz) ve yalnızca mobilde görünür; masaüstünde
- * künyedeki eylemler zaten ekranda kalıyor.
+ * eylemine geri dönmek için başa kaydırmak zorunda kalmasın. Cam kapsül alt
+ * gezinmenin ÜSTÜNDE durur ve yalnızca mobilde görünür.
  *
  * NOT: Konum `position: fixed` ile viewport'a göre hesaplanır. Bir üst öğede kalan
- * `transform`, fixed çocuklar için kapsayıcı blok yaratır ve çubuk sayfanın en altına
- * yapışır. Bu yüzden sayfa geçiş animasyonu yalnızca opacity kullanır
- * (`globals.css` → `.page-enter`).
+ * `transform`, fixed çocuklar için kapsayıcı blok yaratır; bu yüzden bu çubuk
+ * animasyonlu bir kapsayıcının içine alınmaz.
  */
 export function AnimeStickyActions({ slug, episodeNumber, isResume }: AnimeStickyActionsProps) {
   return (
@@ -28,19 +26,19 @@ export function AnimeStickyActions({ slug, episodeNumber, isResume }: AnimeStick
       data-testid="anime-sticky-actions"
       // Alt çubuk yüksekliği + güvenli alan kadar yukarıda: iki çubuk üst üste binmez.
       style={{ bottom: "calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px))" }}
-      className="scroll-reveal-bar fixed inset-x-0 z-30 border-t border-border bg-background/95 px-3 py-2 shadow-[0_-1px_0_oklch(0_0_0/0.04)] backdrop-blur-md sm:hidden"
+      className="scroll-reveal-bar fixed inset-x-0 z-30 px-3 pb-2 sm:hidden"
     >
-      <div className="mx-auto flex max-w-lg items-center gap-2">
+      <div className="mx-auto flex max-w-lg items-center gap-2 rounded-full border border-foreground/10 bg-[color-mix(in_oklab,var(--background)_86%,transparent)] p-1.5 shadow-[0_18px_44px_-18px_rgba(0,0,0,0.9)] backdrop-blur-2xl">
         <Link
           href="#bolumler"
-          className="press inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-sm font-semibold text-foreground"
+          className="press inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-foreground/10 px-3.5 text-sm font-bold text-foreground"
         >
           <ListVideo className="size-4" aria-hidden="true" />
           Bölümler
         </Link>
         <Link
           href={`/anime/${slug}/bolum/${episodeNumber}`}
-          className="press inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+          className="press inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-foreground px-4 text-sm font-extrabold text-background"
         >
           <Play className="size-4 shrink-0 fill-current" aria-hidden="true" />
           <span className="truncate">{isResume ? `${episodeNumber}. bölümden devam et` : `${episodeNumber}. bölümü izle`}</span>
@@ -48,7 +46,7 @@ export function AnimeStickyActions({ slug, episodeNumber, isResume }: AnimeStick
         <Link
           href="#liste"
           aria-label="Puan ver, listene ekle"
-          className="press grid size-11 shrink-0 place-items-center rounded-lg border border-border bg-card text-foreground"
+          className="press grid size-11 shrink-0 place-items-center rounded-full bg-foreground/10 text-foreground"
         >
           <Bookmark className="size-4" aria-hidden="true" />
         </Link>
