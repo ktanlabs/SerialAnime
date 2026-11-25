@@ -16,6 +16,7 @@ import { TopTenRail } from "@/components/home/TopTenRail";
 import { Reveal } from "@/components/motion/Reveal";
 import { RailSkeleton, Skeleton } from "@/components/ui/skeleton";
 import { listRecentEpisodes, listSeason, listSpotlight, listTopRated, listTrending } from "@/lib/catalog/catalog";
+import { getTitleArtwork } from "@/lib/tmdb/artwork";
 import { recommendForUser } from "@/lib/catalog/recommend";
 import { getSessionUser, getViewer } from "@/lib/auth/viewer";
 import { withTimeout } from "@/lib/core/with-timeout";
@@ -154,7 +155,7 @@ function Row({
     <Reveal>
       <section aria-label={title} className="flex min-w-0 flex-col gap-2.5">
         <header className="flex items-center justify-between gap-4">
-          <h2 className="text-[1.0625rem] font-bold tracking-[-0.025em] sm:text-[1.25rem] sm:font-black">{title}</h2>
+          <h2 className="text-[0.9375rem] font-bold tracking-[-0.02em] sm:text-[1.0625rem]">{title}</h2>
           {href ? (
             <Link
               href={href}
@@ -264,7 +265,19 @@ async function HeroSection({
             durationMin: null,
           }))
         : [];
-  return <HomeHero items={items} viewerName={viewerName} />;
+  // Vitrinde başlık yazıyla değil yapımın logosuyla gösterilir (TMDB).
+  const logos: Record<number, string | null> = {};
+  await Promise.all(
+    items.slice(0, 3).map(async (item) => {
+      const artwork = await getTitleArtwork({
+        title: item.title,
+        year: item.seasonYear,
+      }).catch(() => null);
+      logos[item.id] = artwork?.logoUrl ?? null;
+    }),
+  );
+
+  return <HomeHero items={items} logos={logos} viewerName={viewerName} />;
 }
 
 async function ForYouSection({

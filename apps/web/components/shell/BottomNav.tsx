@@ -10,7 +10,6 @@ import {
   Search,
   Settings,
   User,
-  UserPlus,
   type LucideIcon,
 } from "lucide-react";
 import { TAB_ITEMS, type TabIcon } from "@/lib/core/routes";
@@ -24,13 +23,15 @@ const ICONS: Record<TabIcon, LucideIcon> = {
   settings: Settings,
 };
 
-/** Girişsiz ziyaretçi için alt çubuk: profil/ayarlar yerine giriş ve kayıt. */
+/**
+ * Girişsiz ziyaretçi için alt çubuk. Kayıt düğmesi çubukta yer kaplamıyor:
+ * giriş ekranının kendi birincil eylemi var.
+ */
 const GUEST_ITEMS = [
   { href: "/", label: "Ana Sayfa", icon: Home },
   { href: "/anime", label: "Keşfet", icon: Search },
   { href: "/topluluk", label: "Topluluk", icon: MessagesSquare },
   { href: "/giris", label: "Giriş", icon: LogIn },
-  { href: "/kayit", label: "Kayıt", icon: UserPlus },
 ] as const;
 
 function isActive(pathname: string, href: string): boolean {
@@ -39,11 +40,11 @@ function isActive(pathname: string, href: string): boolean {
 }
 
 /**
- * Alt çubuk (yalnızca mobil) — yüzen kapsül.
+ * Alt çubuk (yalnızca mobil) — yüzen cam kapsül.
  *
- * Ekranın altından bir miktar yukarıda duran cam kapsül; etkin sekme dolu bir
- * daire içinde vurgu rengiyle işaretlenir. Etiket her zaman görünür, dokunma
- * hedefi sekmenin tamamıdır (≥ 44 px). İçerik çubuğun altına girmez.
+ * Sade dil: beş eşit sekme, ince simge ve 9 px etiket. Etkin sekme dolu bir
+ * vurgu kapsülüne oturur; ikon ve etiket aynı renkle işaretlenir. Dokunma
+ * hedefi sekmenin tamamıdır (44 px). İçerik çubuğun altına girmez.
  */
 export function BottomNav({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname();
@@ -55,36 +56,27 @@ export function BottomNav({ signedIn }: { signedIn: boolean }) {
       data-tour="bottom-nav"
       className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] lg:hidden"
     >
-      <div className="mx-auto max-w-md rounded-[1.75rem] border border-foreground/10 bg-[color-mix(in_oklab,var(--background)_82%,transparent)] px-1.5 shadow-[0_18px_48px_-18px_rgba(0,0,0,0.85)] backdrop-blur-2xl">
-        <ul className="flex items-stretch">
-          {items.map((item) => {
-            const Icon = item.icon;
-            const active = isActive(pathname, item.href);
-            return (
-              <li key={item.href} className="min-w-0 flex-1">
-                <Link
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "press relative flex h-16 flex-col items-center justify-center gap-1 rounded-[1.25rem] text-[0.6rem] font-semibold",
-                    active ? "text-foreground" : "text-muted-foreground",
-                  )}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "grid size-8 place-items-center rounded-full transition-colors duration-200",
-                      active ? "aurora-bg text-[#0b0b12] shadow-[0_8px_20px_-8px_rgba(0,0,0,0.9)]" : "bg-transparent",
-                    )}
-                  >
-                    <Icon className="size-[1.15rem]" strokeWidth={active ? 2.4 : 1.8} aria-hidden="true" />
-                  </span>
-                  <span className="max-w-full truncate px-1">{item.label}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+      <div className="mx-auto flex max-w-sm items-center gap-0.5 rounded-full border border-foreground/10 bg-[color-mix(in_oklab,var(--background)_86%,transparent)] p-1.5 shadow-[0_18px_44px_-20px_rgba(0,0,0,0.9)] backdrop-blur-2xl">
+        {items.map((item) => {
+          const Icon = item.icon;
+          const active = isActive(pathname, item.href);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "press relative flex h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full",
+                active ? "bg-foreground/[0.09] text-foreground" : "text-muted-foreground",
+              )}
+            >
+              <Icon className="size-[1.05rem]" strokeWidth={active ? 2.3 : 1.8} aria-hidden="true" />
+              <span className="max-w-full truncate px-1 text-[0.5625rem] font-semibold tracking-[0.01em]">
+                {item.label}
+              </span>
+            </Link>
+          );
+        })}
       </div>
     </nav>
   );

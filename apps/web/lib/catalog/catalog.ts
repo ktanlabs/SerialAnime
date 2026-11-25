@@ -43,6 +43,9 @@ export interface AnimeCardData {
   episodes: number | null;
   seasonYear: number | null;
   averageScore: number | null;
+  /** Önizleme kartı özet gösterir; Türkçe metin varsa o tercih edilir. */
+  synopsis?: string | null;
+  synopsisTr?: string | null;
 }
 
 const cardColumns = {
@@ -55,6 +58,8 @@ const cardColumns = {
   episodes: schema.anime.episodes,
   seasonYear: schema.anime.seasonYear,
   averageScore: schema.anime.averageScore,
+  synopsis: schema.anime.synopsis,
+  synopsisTr: schema.anime.synopsisTr,
 };
 
 function adultCondition(viewer: ContentViewer | null) {

@@ -33,6 +33,7 @@ import { RailScroller } from "@/components/ui/RailScroller";
 import { findAnimeByAnilistId, listSimilar } from "@/lib/catalog/catalog";
 import { getCommunityStats, getLibraryEntry } from "@/lib/library/library";
 import { getEpisodeMediaQuick } from "@/lib/tmdb/episode-media";
+import { getTitleArtwork } from "@/lib/tmdb/artwork";
 import { SITE_NAME } from "@/lib/core/site";
 import { getSessionUser } from "@/lib/auth/viewer";
 
@@ -226,11 +227,18 @@ export default async function AnimePage({ params }: PageProps) {
   const backdrop = anime.bannerUrl ?? anime.coverUrl;
   const startDate = formatDate(anime.startDate);
   const endDate = formatDate(anime.endDate);
-  // Türkçe özet varsa o gösterilir; yoksa AniList'in İngilizce özeti (etiketlenerek) kullanılır.
+  // Türkçe özet sırası: veritabanındaki çeviri → TMDB Türkçe özeti → AniList İngilizcesi.
   const turkishSynopsis = anime.synopsisTr?.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim() || null;
   const originalSynopsis = anime.synopsis?.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim() ?? null;
-  const cleanSynopsis = turkishSynopsis ?? originalSynopsis;
-  const synopsisIsTurkish = turkishSynopsis !== null;
+  // Ekran başlığı yazı yerine yapımın logosudur; TMDB anahtarı yoksa başlığa düşer.
+  const artwork = await getTitleArtwork({
+    title: anime.titleEnglish ?? anime.displayTitle,
+    year: anime.seasonYear ?? (anime.startDate ? Number(anime.startDate.slice(0, 4)) : null),
+    kind: anime.format === "MOVIE" ? "movie" : "tv",
+  }).catch(() => null);
+  const tmdbSynopsis = artwork?.overviewTr ?? null;
+  const cleanSynopsis = turkishSynopsis ?? tmdbSynopsis ?? originalSynopsis;
+  const synopsisIsTurkish = turkishSynopsis !== null || tmdbSynopsis !== null;
 
   const genreLabels = anime.genres.map((genre) => labelOf(GENRE_LABELS, genre));
   const year = anime.seasonYear ?? (anime.startDate ? Number(anime.startDate.slice(0, 4)) : null);
@@ -361,8 +369,21 @@ export default async function AnimePage({ params }: PageProps) {
             </div>
           </div>
 
-          {/* 2. Kelime markası + tek satır künye: ekranın ortası. */}
-          <h1 className="wordmark mt-5 text-center text-[clamp(1.75rem,8.4vw,2.9rem)] text-foreground">{anime.displayTitle}</h1>
+          {/* 2. Yapımın logosu + tek satır künye: ekranın ortası. */}
+          <h1 className="sr-only">{anime.displayTitle}</h1>
+          {artwork?.logoUrl ? (
+            <div className="mt-4 flex justify-center">
+              {/* eslint-disable-next-line @next/next/no-img-element -- TMDB logosu saydam PNG; boyutu sınıf belirler */}
+              <img src={artwork.logoUrl} alt="" className="screen-logo" />
+            </div>
+          ) : (
+            <p
+              aria-hidden="true"
+              className="wordmark mt-4 text-center text-[clamp(1.1rem,5.2vw,1.55rem)] text-foreground"
+            >
+              {anime.displayTitle}
+            </p>
+          )}
           {heroMeta.length > 0 ? (
             <p className="mt-2.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-[0.875rem] font-medium text-foreground/70">
               {heroMeta.map((part, index) => (
@@ -375,10 +396,10 @@ export default async function AnimePage({ params }: PageProps) {
           ) : null}
 
           {/* 3. Eylemler: beyaz oynat kapsülü + cam kapsüller. */}
-          <div className="mt-4 flex items-stretch gap-2.5">
+          <div className="mt-3.5 flex items-stretch gap-2">
             <Link
               href={`/anime/${anime.slug}/bolum/${watchTarget.episodeNumber}`}
-              className="btn-play h-12 min-w-0 flex-1 px-4"
+              className="btn-play min-w-0 flex-1 px-4"
             >
               <Play className="size-[1.05rem] shrink-0 fill-current" aria-hidden="true" />
               <span className="truncate">
@@ -390,11 +411,11 @@ export default async function AnimePage({ params }: PageProps) {
           </div>
 
           {/* 4. Bilgi kartı — afişin ışığını taşıyan cam panel. */}
-          <section aria-labelledby="bilgi-baslik" className="glass-card mt-5 p-4 sm:p-5">
-            <h2 id="bilgi-baslik" className="text-[1.0625rem] font-bold tracking-[-0.02em]">
-              {anime.displayTitle}
+          <section aria-labelledby="bilgi-baslik" className="glass-card mt-4 p-4 sm:p-5">
+            <h2 id="bilgi-baslik" className="text-[0.75rem] font-bold uppercase tracking-[0.08em] text-foreground/50">
+              Hakkında
             </h2>
-            {infoMeta ? <p className="mt-1 text-[0.8125rem] leading-relaxed text-foreground/65">{infoMeta}</p> : null}
+            {infoMeta ? <p className="mt-1.5 text-[0.75rem] leading-relaxed text-foreground/65">{infoMeta}</p> : null}
 
             {anilistScore || communityPercent !== null ? (
               <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-2.5">
@@ -422,13 +443,13 @@ export default async function AnimePage({ params }: PageProps) {
             ) : null}
 
             {cleanSynopsis ? (
-              <p className="mt-3.5 line-clamp-4 text-[0.875rem] leading-[1.65] text-foreground/80 text-pretty">
+              <p className="mt-3 line-clamp-4 text-[0.8125rem] leading-[1.65] text-foreground/80 text-pretty">
                 {cleanSynopsis}
               </p>
             ) : null}
 
             {studioNames.length > 0 ? (
-              <p className="mt-3 text-[0.8125rem] leading-relaxed text-foreground/65">
+              <p className="mt-2.5 text-[0.75rem] leading-relaxed text-foreground/65">
                 <span className="font-bold text-foreground">Stüdyo:</span> {studioNames.join(", ")}
               </p>
             ) : null}
@@ -515,10 +536,10 @@ export default async function AnimePage({ params }: PageProps) {
           {/* 8. Özet + künye panelleri. */}
           <section id="ozet" className="mt-7 grid scroll-mt-[calc(var(--header-h)+3.5rem)] gap-4 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-6">
             <div className="min-w-0">
-              <h2 className="text-[1.25rem] font-bold tracking-[-0.03em]">Özet</h2>
+              <h2 className="text-[1.0625rem] font-bold tracking-[-0.02em]">Özet</h2>
               {cleanSynopsis ? (
                 <>
-                  <p className="mt-2 max-w-[68ch] text-[0.875rem] leading-[1.7] text-foreground/75 text-pretty">
+                  <p className="mt-2 max-w-[68ch] text-[0.8125rem] leading-[1.7] text-foreground/75 text-pretty">
                     {cleanSynopsis}
                   </p>
                   <p className="mt-2 text-[0.75rem] text-foreground/50">
@@ -541,7 +562,7 @@ export default async function AnimePage({ params }: PageProps) {
             </div>
 
             <aside id="kunye" aria-labelledby="kunye-baslik" className="min-w-0 scroll-mt-[calc(var(--header-h)+3.5rem)]">
-              <h2 id="kunye-baslik" className="text-[1.25rem] font-bold tracking-[-0.03em]">
+              <h2 id="kunye-baslik" className="text-[1.0625rem] font-bold tracking-[-0.02em]">
                 Detaylar
               </h2>
               <div className="mt-2.5 flex flex-col gap-2.5">
@@ -556,7 +577,7 @@ export default async function AnimePage({ params }: PageProps) {
 
           {trailerId ? (
             <section id="fragman" aria-labelledby="fragman-baslik" className="mt-7 scroll-mt-[calc(var(--header-h)+3.5rem)]">
-              <h2 id="fragman-baslik" className="text-[1.25rem] font-bold tracking-[-0.03em]">
+              <h2 id="fragman-baslik" className="text-[1.0625rem] font-bold tracking-[-0.02em]">
                 Fragman
               </h2>
               <div className="mt-2.5 overflow-hidden rounded-[1.35rem] ring-1 ring-foreground/10">
@@ -568,7 +589,7 @@ export default async function AnimePage({ params }: PageProps) {
           {similar.length > 0 ? (
             <section aria-label="Benzer animeler" className="mt-7 flex flex-col gap-2.5">
               <header className="flex items-center justify-between gap-4">
-                <h2 className="text-[1.25rem] font-bold tracking-[-0.03em]">Benzer animeler</h2>
+                <h2 className="text-[1.0625rem] font-bold tracking-[-0.02em]">Benzer animeler</h2>
                 {anime.genres[0] ? (
                   <Link href={`/anime?tur=${encodeURIComponent(anime.genres[0])}`} className="pill-link">
                     Tümü
