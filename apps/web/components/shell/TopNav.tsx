@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Bell, Menu, MessageCircle, Search } from "lucide-react";
 import { BrandLockup } from "@/components/brand/BrandMark";
+import { ProfileMenu } from "@/components/shell/ProfileMenu";
 import { cn } from "@/lib/core/cn";
 
 export interface TopNavUser {
@@ -149,27 +150,9 @@ export function TopNav({
             </button>
           ) : null}
 
-          {/* Profil: sağ uçta, ekran görüntüsündeki avatar yuvası. */}
+          {/* Hesap: sağ uçta avatar; menü profil, liste, ayarlar ve çıkışı taşır. */}
           {user ? (
-            <Link
-              href="/profil"
-              aria-label="Profilim"
-              className="press grid size-10 place-items-center rounded-full text-current hover:bg-white/10"
-            >
-              {user.image ? (
-                // eslint-disable-next-line @next/next/no-img-element -- 40 px avatar; dış kaynak, boyutu sınıf belirler
-                <img
-                  src={user.image}
-                  alt=""
-                  loading="lazy"
-                  className="size-8 rounded-full object-cover ring-1 ring-white/25"
-                />
-              ) : (
-                <span className="grid size-8 place-items-center rounded-full bg-white/15 text-[0.75rem] font-bold uppercase ring-1 ring-white/25">
-                  {user.name.slice(0, 1)}
-                </span>
-              )}
-            </Link>
+            <ProfileMenu user={user} />
           ) : (
             <Link
               href="/giris"

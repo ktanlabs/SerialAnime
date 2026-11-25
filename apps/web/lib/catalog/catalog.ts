@@ -43,6 +43,10 @@ export interface AnimeCardData {
   episodes: number | null;
   seasonYear: number | null;
   averageScore: number | null;
+  /** Yayın durumu (RELEASING, FINISHED…). Kart durum rozetini bundan kurar. */
+  status?: string | null;
+  /** İlk türler; kartın hover künyesinde gösterilir. Dar seçimlerde boş kalabilir. */
+  genres?: string[];
   /** Önizleme kartı özet gösterir; Türkçe metin varsa o tercih edilir. */
   synopsis?: string | null;
   synopsisTr?: string | null;
@@ -58,6 +62,8 @@ const cardColumns = {
   episodes: schema.anime.episodes,
   seasonYear: schema.anime.seasonYear,
   averageScore: schema.anime.averageScore,
+  status: schema.anime.status,
+  genres: schema.anime.genres,
   synopsis: schema.anime.synopsis,
   synopsisTr: schema.anime.synopsisTr,
 };
@@ -75,6 +81,53 @@ function safeModeCondition(viewer: ContentViewer | null) {
 
 function visibilityCondition(viewer: ContentViewer | null) {
   return and(adultCondition(viewer), safeModeCondition(viewer));
+}
+
+/**
+ * "Türlere göre keşfet" rafı için tek satırda gerçek sayı ve temsilci kapak.
+ *
+ * Sayı, katalogdaki kayıt sayısıdır — uydurma bir "popülerlik" değil. Kapak, o türdeki
+ * en popüler yapımdan gelir; böylece kutu boş bir renk bloğu değil, gerçek bir afiş olur.
+ * 18+ ve Safe Mode koşulları bütün katalog sorgularıyla aynı yerden uygulanır.
+ */
+export interface GenreShelfData {
+  genre: string;
+  count: number;
+  coverUrl: string | null;
+  coverColor: string | null;
+}
+
+export async function listGenreShelves(
+  viewer: ContentViewer | null,
+  limit = 10,
+): Promise<GenreShelfData[]> {
+  const filter = contentFilterFor(viewer);
+  const result = await db.execute<{
+    genre: string;
+    count: number | string;
+    cover_url: string | null;
+    cover_color: string | null;
+  }>(sql`
+    select genre,
+           count(*)::int as count,
+           (array_agg(a.cover_url order by a.popularity desc nulls last))[1] as cover_url,
+           (array_agg(a.cover_color order by a.popularity desc nulls last))[1] as cover_color
+    from anime a
+    cross join lateral unnest(a.genres) as genre
+    where genre <> 'Hentai'
+      ${filter.includeAdult ? sql`` : sql`and a.is_adult = false`}
+      ${filter.excludeEcchi ? sql`and genre <> 'Ecchi'` : sql``}
+    group by genre
+    order by count(*) desc, genre asc
+    limit ${limit}
+  `);
+
+  return result.rows.map((row) => ({
+    genre: row.genre,
+    count: Number(row.count),
+    coverUrl: row.cover_url,
+    coverColor: row.cover_color,
+  }));
 }
 
 /** Ana sayfa vitrini için kart verisinin yanında özet, banner ve türleri de taşır. */

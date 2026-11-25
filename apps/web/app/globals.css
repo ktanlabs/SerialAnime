@@ -2102,15 +2102,21 @@
 }
 
 @layer components {
-  /* Ekran bölüm başlığı: "Bölümler", "Özet", "Detaylar". */
+  /*
+   * Ekran bölüm başlığı: "Bölümler", "Özet", "Detaylar".
+   * v11: rafta başlık hiyerarşisi güçlendi — mobil 1rem, masaüstü 1.1875rem.
+   * Ölçek tek yerden büyür; hiçbir sayfa başlığı elle büyütmez.
+   */
   .screen-head {
-    font-size: 0.9375rem;
+    font-size: 1rem;
     font-weight: 700;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.022em;
+    line-height: 1.2;
   }
   @media (min-width: 640px) {
     .screen-head {
-      font-size: 1.0625rem;
+      font-size: 1.1875rem;
+      letter-spacing: -0.028em;
     }
   }
 

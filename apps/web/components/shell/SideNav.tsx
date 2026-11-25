@@ -47,7 +47,7 @@ interface NavItem {
 
 const PRIMARY: readonly NavItem[] = [
   { href: "/", label: "Ana Sayfa", icon: Home },
-  { href: "/anime", label: "Animeler", icon: Compass },
+  { href: "/anime", label: "Keşfet", icon: Compass },
   { href: "/takvim", label: "Takvim", icon: CalendarDays },
   { href: "/topluluk", label: "Topluluk", icon: MessagesSquare },
 ];

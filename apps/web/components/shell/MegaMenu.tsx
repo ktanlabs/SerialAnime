@@ -26,6 +26,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { GENRE_LABELS, labelOf } from "@serialanime/shared";
 import { IconButton } from "@/components/ui/IconButton";
 import { Sheet, SheetClose } from "@/components/ui/Sheet";
 import { MEGA_MENU_GROUPS } from "@/lib/core/routes";
@@ -57,6 +58,22 @@ const ICONS: Record<string, LucideIcon> = {
   "/topluluk-kurallari": Users,
   "/cerezler": Cookie,
 };
+
+/** Menüdeki tür kısayolları: her biri katalogda gerçek bir süzgece gider. */
+const MENU_GENRES = [
+  "Action",
+  "Adventure",
+  "Comedy",
+  "Drama",
+  "Fantasy",
+  "Romance",
+  "Sci-Fi",
+  "Mystery",
+  "Slice of Life",
+  "Sports",
+  "Supernatural",
+  "Thriller",
+] as const;
 
 /** Menünün en üstündeki dört kısayol: en sık gidilen yerlere tek dokunuş. */
 const SHORTCUTS: readonly { href: string; label: string; icon: LucideIcon }[] = [
@@ -116,6 +133,26 @@ export function MegaMenu({ open, onOpenChange, onOpenSearch, canModerate }: Mega
             </li>
           ))}
         </ul>
+
+        <section aria-labelledby="menu-turler" className="mt-5">
+          <h3 id="menu-turler" className="px-1 text-xs font-semibold text-muted-foreground">
+            Türler
+          </h3>
+          <ul className="mt-2 flex flex-wrap gap-1.5">
+            {MENU_GENRES.map((genre) => (
+              <li key={genre}>
+                <SheetClose asChild>
+                  <Link
+                    href={`/anime?tur=${encodeURIComponent(genre)}`}
+                    className="chip"
+                  >
+                    {labelOf(GENRE_LABELS, genre) ?? genre}
+                  </Link>
+                </SheetClose>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         {MEGA_MENU_GROUPS.map((group) => (
           <section key={group.title} className="mt-6">

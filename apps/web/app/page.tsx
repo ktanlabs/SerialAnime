@@ -9,13 +9,24 @@ import { ContinueWatchingRail } from "@/components/anime/ContinueWatchingRail";
 import { LatestEpisodesRail } from "@/components/anime/LatestEpisodesRail";
 import { CommunityHighlights } from "@/components/community/CommunityHighlights";
 import { DailyQuestCard } from "@/components/home/DailyQuestCard";
+import { GenreShelf } from "@/components/home/GenreShelf";
 import { HomeHero } from "@/components/home/HomeHero";
 import { StreakCard } from "@/components/home/StreakCard";
 import { TonightPicker } from "@/components/home/TonightPicker";
 import { TopTenRail } from "@/components/home/TopTenRail";
 import { Reveal } from "@/components/motion/Reveal";
+import { SectionBlock } from "@/components/ui/kit";
 import { RailSkeleton, Skeleton } from "@/components/ui/skeleton";
-import { listRecentEpisodes, listSeason, listSpotlight, listTopRated, listTrending } from "@/lib/catalog/catalog";
+import {
+  listGenreShelves,
+  listMostWatched,
+  listNewest,
+  listRecentEpisodes,
+  listSeason,
+  listSpotlight,
+  listTopRated,
+  listTrending,
+} from "@/lib/catalog/catalog";
 import { getTitleArtwork } from "@/lib/tmdb/artwork";
 import { recommendForUser } from "@/lib/catalog/recommend";
 import { getSessionUser, getViewer } from "@/lib/auth/viewer";
@@ -34,7 +45,20 @@ const HERO_TIMEOUT_MS = 4_000;
 /** Raflar kabuğun iç boşluğundan taşar: kartlar ekranın kenarından çıkar. */
 const RAIL_BLEED = "-mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8";
 
-const GENRE_STRIP = ["Action", "Adventure", "Comedy", "Drama", "Fantasy", "Romance", "Sci-Fi", "Mystery"] as const;
+const GENRE_STRIP = [
+  "Action",
+  "Adventure",
+  "Comedy",
+  "Drama",
+  "Fantasy",
+  "Romance",
+  "Sci-Fi",
+  "Mystery",
+  "Slice of Life",
+  "Sports",
+  "Supernatural",
+  "Thriller",
+] as const;
 
 /**
  * Ana Sayfa — akış servisi vitrini.
@@ -80,10 +104,14 @@ export default async function HomePage() {
           )}
 
           <Suspense fallback={<RailSkeleton count={5} />}>
-            <Reveal>
-              <TopTenSection viewer={viewer} />
-            </Reveal>
+            <TopTenSection viewer={viewer} />
           </Suspense>
+
+          <Row title="Şu anda popüler" hint="Trend sıralaması" href="/anime">
+            <Suspense fallback={<RailSkeleton />}>
+              <TrendingSection viewer={viewer} />
+            </Suspense>
+          </Row>
 
           <Row title="Bu sezon" href={`/anime?sezon=${season.season}&yil=${season.year}`}>
             <Suspense fallback={<RailSkeleton />}>
@@ -122,9 +150,27 @@ export default async function HomePage() {
             </>
           ) : null}
 
+          <Row title="Yeni eklenenler" hint="Kataloğa son girenler" href="/anime?sirala=newest" actionLabel="Tümü">
+            <Suspense fallback={<RailSkeleton />}>
+              <NewestSection viewer={viewer} />
+            </Suspense>
+          </Row>
+
+          <Row title="En yüksek puanlı" hint="AniList puanı" href="/anime?sirala=score">
+            <Suspense fallback={<RailSkeleton />}>
+              <TopRatedSection viewer={viewer} />
+            </Suspense>
+          </Row>
+
           <Row title="Son eklenen bölümler">
             <Suspense fallback={<RailSkeleton count={4} />}>
               <RecentEpisodesSection viewer={viewer} />
+            </Suspense>
+          </Row>
+
+          <Row title="Türlere göre keşfet" hint="Katalogdaki dağılım" href="/anime">
+            <Suspense fallback={<GenreShelfSkeleton />}>
+              <GenresSection viewer={viewer} />
             </Suspense>
           </Row>
 
@@ -139,36 +185,51 @@ export default async function HomePage() {
   );
 }
 
-/** Raf başlığı: kısa başlık, sağda isteğe bağlı kapsül bağlantı. */
+/**
+ * Raf başlığı — tek kaynak: `SectionBlock`.
+ *
+ * Ana sayfada yalnızca başlık, isteğe bağlı açıklama ve "tümü" bağlantısı kurulur;
+ * ritim, tipografi ve kaydırmayla açılış davranışı diğer sayfalarla aynıdır.
+ */
 function Row({
   title,
+  hint,
   href,
   actionLabel = "Tümü",
   children,
 }: {
   title: string;
+  hint?: string;
   href?: string;
   actionLabel?: string;
   children: ReactNode;
 }) {
   return (
-    <Reveal>
-      <section aria-label={title} className="flex min-w-0 flex-col gap-2.5">
-        <header className="flex items-center justify-between gap-4">
-          <h2 className="text-[0.9375rem] font-bold tracking-[-0.02em] sm:text-[1.0625rem]">{title}</h2>
-          {href ? (
-            <Link
-              href={href}
-              className="press -mr-2 flex min-h-11 shrink-0 items-center gap-0.5 px-2 text-[0.8125rem] font-medium text-muted-foreground hover:text-foreground"
-            >
-              {actionLabel}
-              <ArrowUpRight className="size-3" aria-hidden="true" />
-            </Link>
-          ) : null}
-        </header>
-        <div className="min-w-0">{children}</div>
-      </section>
-    </Reveal>
+    <SectionBlock
+      title={title}
+      hint={hint}
+      action={
+        href ? (
+          <Link href={href} className="pill-link">
+            {actionLabel}
+            <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          </Link>
+        ) : null
+      }
+    >
+      {children}
+    </SectionBlock>
+  );
+}
+
+/** Tür kutularının iskeleti: gerçek kutularla aynı ızgara, böylece kayma olmaz. */
+function GenreShelfSkeleton() {
+  return (
+    <div aria-hidden="true" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
+      {Array.from({ length: 10 }, (_, index) => (
+        <Skeleton key={index} className="h-[6.75rem] w-full rounded-[1.15rem] sm:h-[7.75rem]" />
+      ))}
+    </div>
   );
 }
 
@@ -317,8 +378,53 @@ async function TonightSection({ viewer }: { viewer: ContentViewer | null }) {
 }
 
 async function TopTenSection({ viewer }: { viewer: ContentViewer | null }) {
-  const items = await safeList(listTrending(viewer, 10));
+  // Sıra gerçek izleyici sayısından gelir: "ilk on" popülerlik tahmini değil, kayıt sayısıdır.
+  const items = await safeList(listMostWatched(viewer, 10));
   return <TopTenRail items={items} />;
+}
+
+async function TrendingSection({ viewer }: { viewer: ContentViewer | null }) {
+  const items = await safeList(listTrending(viewer, 14));
+  return (
+    <AnimeRail
+      title="Şu anda popüler"
+      header={false}
+      items={items}
+      emptyText="Trend listesi henüz oluşmadı; katalog doldukça burada görünür."
+      railClassName={RAIL_BLEED}
+    />
+  );
+}
+
+async function NewestSection({ viewer }: { viewer: ContentViewer | null }) {
+  const items = await safeList(listNewest(viewer, 14));
+  return (
+    <AnimeRail
+      title="Yeni eklenenler"
+      header={false}
+      items={items}
+      emptyText="Kataloğa henüz yapım eklenmedi."
+      railClassName={RAIL_BLEED}
+    />
+  );
+}
+
+async function TopRatedSection({ viewer }: { viewer: ContentViewer | null }) {
+  const items = await safeList(listTopRated(viewer, 14));
+  return (
+    <AnimeRail
+      title="En yüksek puanlı"
+      header={false}
+      items={items}
+      emptyText="Puanlanmış yapım yok; oylar geldikçe bu raf dolar."
+      railClassName={RAIL_BLEED}
+    />
+  );
+}
+
+async function GenresSection({ viewer }: { viewer: ContentViewer | null }) {
+  const items = await safeList(listGenreShelves(viewer, 10));
+  return <GenreShelf items={items} />;
 }
 
 /** "Sonra izleyeceğim" rafı: yalnızca doluysa çizilir, boşken sayfayı şişirmez. */

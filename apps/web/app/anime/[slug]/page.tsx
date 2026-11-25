@@ -24,6 +24,7 @@ import { AnimeCard } from "@/components/anime/AnimeCard";
 import { AnimeStickyActions } from "@/components/anime/AnimeStickyActions";
 import { BackButton } from "@/components/anime/BackButton";
 import { CommentsSection } from "@/components/anime/CommentsSection";
+import { DetailSectionNav } from "@/components/anime/DetailSectionNav";
 import { Reveal } from "@/components/motion/Reveal";
 import { EpisodeGrid } from "@/components/anime/EpisodeGrid";
 import { ShareButton } from "@/components/anime/ShareButton";
@@ -241,6 +242,19 @@ export default async function AnimePage({ params }: PageProps) {
   const synopsisIsTurkish = turkishSynopsis !== null || tmdbSynopsis !== null;
 
   const genreLabels = anime.genres.map((genre) => labelOf(GENRE_LABELS, genre));
+
+  // Sayfa içi gezinme: yalnızca gerçekten çizilen bölümler listelenir.
+  const sectionNav = [
+    { id: "bolumler", label: "Bölümler" },
+    ...(episodeNumbers.length > 0 || (anime.nextEpisode && anime.nextAiringAt)
+      ? [{ id: "izleme", label: "Kaldığın yer" }]
+      : []),
+    { id: "liste", label: "Puanla" },
+    { id: "ozet", label: "Özet" },
+    { id: "kunye", label: "Detaylar" },
+    ...(trailerId ? [{ id: "fragman", label: "Fragman" }] : []),
+    { id: "yorumlar", label: "Yorumlar" },
+  ];
   const year = anime.seasonYear ?? (anime.startDate ? Number(anime.startDate.slice(0, 4)) : null);
 
   // Afiş altındaki tek satır künye: "Aksiyon & Macera · 1999 · 23 bölüm".
@@ -410,7 +424,10 @@ export default async function AnimePage({ params }: PageProps) {
             <ShareButton title={anime.displayTitle} path={`/anime/${anime.slug}`} compact />
           </div>
 
-          {/* 4. Bilgi kartı — afişin ışığını taşıyan cam panel. */}
+          {/* 4. Sayfa içi gezinme — uzun künyede yön kaybını önler. */}
+          <DetailSectionNav items={sectionNav} />
+
+          {/* 5. Bilgi kartı — afişin ışığını taşıyan cam panel. */}
           <section aria-labelledby="bilgi-baslik" className="glass-card mt-4 p-4 sm:p-5">
             <h2 id="bilgi-baslik" className="text-[0.75rem] font-bold uppercase tracking-[0.08em] text-foreground/50">
               Hakkında

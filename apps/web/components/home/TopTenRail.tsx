@@ -20,7 +20,7 @@ export function TopTenRail({ items }: { items: AnimeCardData[] }) {
     <section aria-label="Bugünün ilk onu" className="flex flex-col gap-3.5">
       <header className="flex items-end justify-between gap-4">
         <h2 className="text-[1.2rem] font-black tracking-[-0.035em] sm:text-[1.45rem]">Bugünün ilk onu</h2>
-        <Link href="/anime?sirala=score" className="pill-link">
+        <Link href="/anime" className="pill-link">
           Tümü
           <ArrowUpRight className="size-3.5" aria-hidden="true" />
         </Link>
