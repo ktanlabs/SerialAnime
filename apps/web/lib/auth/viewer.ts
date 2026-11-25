@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { ageBracketFromBirthDate, type ContentViewer } from "@serialanime/shared";
 import { auth } from "@/lib/auth/auth";
@@ -80,9 +81,16 @@ export async function sessionUserFromHeaders(requestHeaders: Headers): Promise<S
   };
 }
 
-/** Sunucu bileşenleri için (istek başlıklarını Next'ten alır). */
+/**
+ * Sunucu bileşenleri için (istek başlıklarını Next'ten alır).
+ *
+ * İstek başına tekilleştirilir: sayfa hem kendi hem `getViewer` üzerinden oturumu sorar;
+ * önbellek olmadan aynı oturum ve yaptırım sorgusu iki kez çalışıyordu.
+ */
+const cachedSessionUser = cache(async (): Promise<SessionUser | null> => sessionUserFromHeaders(await headers()));
+
 export async function getSessionUser(): Promise<SessionUser | null> {
-  return sessionUserFromHeaders(await headers());
+  return cachedSessionUser();
 }
 
 /**

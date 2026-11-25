@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useMemo, useState } from "react";
 import { ArrowDownWideNarrow, Check, ChevronDown, Play, Search, X } from "lucide-react";
-import { EPISODES_PER_SEASON, EPISODES_PER_PAGE, groupEpisodesBySeason } from "@/lib/anime/episodes";
+import { EPISODES_PER_BLOCK, EPISODES_PER_PAGE, groupEpisodesBySeason } from "@/lib/anime/episodes";
 import { cn } from "@/lib/core/cn";
 
 export interface EpisodeProgress {
@@ -116,7 +116,7 @@ export function EpisodeGrid({
 
           {groups.length > 0 ? (
             <label className="relative shrink-0">
-              <span className="sr-only">Sezon seç</span>
+              <span className="sr-only">Bölüm aralığı seç</span>
               <select
                 value={seasonIndex}
                 onChange={(event) => {
@@ -337,9 +337,10 @@ export function EpisodeGrid({
             })}
           </ol>
 
-          {episodes.length > EPISODES_PER_SEASON ? (
+          {episodes.length > EPISODES_PER_BLOCK ? (
             <p className="mt-2.5 text-[0.75rem] leading-relaxed text-foreground/45">
-              Sezonlar 13 bölümlük yayın bloklarına göre ayrılır; her görünümde en fazla {EPISODES_PER_PAGE} bölüm listelenir.
+              Bölümler {EPISODES_PER_BLOCK}&apos;lük yayın bloklarına göre gruplanır; her görünümde en fazla{" "}
+              {EPISODES_PER_PAGE} bölüm listelenir.
             </p>
           ) : null}
         </>

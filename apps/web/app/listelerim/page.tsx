@@ -272,7 +272,7 @@ export default async function LibraryPage({ searchParams }: PageProps) {
         <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
           {items.map((item) => (
             <li key={item.id} className="min-w-0">
-              <AnimeCard anime={item} fluid />
+              <AnimeCard anime={item} fluid progress={item.progress} />
               {item.status === "watching" ? (
                 <p className="mt-1.5 inline-flex items-center gap-1 rounded-[0.375rem] bg-accent-soft px-1.5 py-0.5 text-[0.7rem] font-medium tabular-nums text-primary">
                   {item.episodesWatched}

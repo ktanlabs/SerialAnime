@@ -2,19 +2,21 @@
  * Bölümleri görüntüleme gruplarına ayırır.
  *
  * Katalogda bölüm başına sezon bilgisi tutulmuyor; AniList yalnızca toplam bölüm sayısını veriyor.
- * Bu yüzden yayın blokları (cour) temel alınır: 13 bölümlük bloklar "1. sezon, 2. sezon…" olarak
- * etiketlenir. Blok içindeki bölüm sayısı `EPISODES_PER_PAGE` ile sınırlanır; uzun sezonlarda
- * sayfa numaraları (`1–30`, `31–60`) çıkar. Bölüm bilgisi olmayan kayıtlarda boş dizi döner.
+ * Bu yüzden gruplar sezon değil **yayın bloğu**dur (cour): 13 bölümlük bloklar `Bölüm 1–13`,
+ * `Bölüm 14–26` diye etiketlenir. Etiketin "sezon" dememesi bilinçli: 24 bölümlük tek sezonluk
+ * bir yapımda "2. sezon" yazmak yanlış bilgi olurdu. Blok içindeki bölüm sayısı
+ * `EPISODES_PER_PAGE` ile sınırlanır; uzun bloklarda sayfa numaraları (`1–30`, `31–60`) çıkar.
+ * Bölüm bilgisi olmayan kayıtlarda boş dizi döner.
  */
 
-/** Bir sezonun (cour) bölüm sayısı. */
-export const EPISODES_PER_SEASON = 13;
+/** Bir yayın bloğunun (cour) bölüm sayısı. */
+export const EPISODES_PER_BLOCK = 13;
 
 /** Tek ekranda gösterilecek en fazla bölüm düğmesi. */
 export const EPISODES_PER_PAGE = 30;
 
 export interface EpisodeGroup {
-  /** Sekmede görünen ad: "1. sezon". */
+  /** Seçicide görünen ad: "Bölüm 1–13". */
   label: string;
   /** Bu sezonun tüm bölüm numaraları (sıralı). */
   episodes: number[];
@@ -45,11 +47,11 @@ function rangeLabel(episodes: number[]): string {
 export function groupEpisodesBySeason(episodes: number[]): EpisodeGroup[] {
   if (episodes.length === 0) return [];
 
-  const seasons = chunk(episodes, EPISODES_PER_SEASON);
-  return seasons.map((seasonEpisodes, index) => ({
-    label: `${index + 1}. sezon`,
-    episodes: seasonEpisodes,
-    pages: chunk(seasonEpisodes, EPISODES_PER_PAGE).map((pageEpisodes) => ({
+  const blocks = chunk(episodes, EPISODES_PER_BLOCK);
+  return blocks.map((blockEpisodes) => ({
+    label: `Bölüm ${rangeLabel(blockEpisodes)}`,
+    episodes: blockEpisodes,
+    pages: chunk(blockEpisodes, EPISODES_PER_PAGE).map((pageEpisodes) => ({
       label: rangeLabel(pageEpisodes),
       episodes: pageEpisodes,
     })),

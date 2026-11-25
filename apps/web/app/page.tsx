@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Suspense, type ReactNode } from "react";
+import { Suspense, cache, type ReactNode } from "react";
 import { currentSeason, GENRE_LABELS } from "@serialanime/shared";
 import type { ContentViewer } from "@serialanime/shared";
 import { ArrowUpRight } from "lucide-react";
@@ -41,6 +41,14 @@ export const dynamic = "force-dynamic";
 
 /** Vitrin verisini en fazla bu kadar bekleriz; sonrasında ilk ziyaret görünümü açılır. */
 const HERO_TIMEOUT_MS = 4_000;
+
+/**
+ * Sezon listesi istek başına tekilleştirilir: vitrin ile "Bu sezon" rafı aynı 12 kaydı okur,
+ * ikinci sorgu çalışmaz. Anahtar izleyici ve sezon nesnesi; ikisi de sayfa boyunca aynı referans.
+ */
+const homeSeasonItems = cache((viewer: ContentViewer | null, season: ReturnType<typeof currentSeason>) =>
+  listSeason(viewer, season, 12),
+);
 
 /** Raflar kabuğun iç boşluğundan taşar: kartlar ekranın kenarından çıkar. */
 const RAIL_BLEED = "-mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8";
@@ -89,7 +97,7 @@ export default async function HomePage() {
     <AnimePreviewProvider>
       <div className="flex min-w-0 flex-col">
         <Suspense fallback={<HeroSkeleton />}>
-          <HeroSection viewer={viewer} viewerName={sessionUser?.username ?? null} />
+          <HeroSection viewer={viewer} viewerName={sessionUser?.username ?? null} season={season} />
         </Suspense>
 
         <GenreStrip />
@@ -303,16 +311,20 @@ function HeroSkeleton() {
 async function HeroSection({
   viewer,
   viewerName,
+  season,
 }: {
   viewer: ContentViewer | null;
   viewerName: string | null;
+  season: ReturnType<typeof currentSeason>;
 }) {
   // Vitrin, sayfanın ilk izlenimi: sorgu askıda kalırsa sonsuz iskelet yerine tasarlanmış
-  // ilk ziyaret vitrini gösterilir (4 sn).
-  const [spotlightItems, seasonalItems] = await Promise.all([
+  // ilk ziyaret vitrini gösterilir (4 sn). Yedek sezon listesi, aşağıdaki rafla aynı
+  // önbellekli okumadan gelir; vitrin için ilk üç kayıt yeter.
+  const [spotlightItems, seasonalPool] = await Promise.all([
     withTimeout(listSpotlight(viewer, 3), HERO_TIMEOUT_MS),
-    withTimeout(listSeason(viewer, currentSeason(new Date()), 3), HERO_TIMEOUT_MS),
+    withTimeout(homeSeasonItems(viewer, season), HERO_TIMEOUT_MS),
   ]);
+  const seasonalItems = seasonalPool?.slice(0, 3) ?? null;
   const items =
     spotlightItems && spotlightItems.length > 0
       ? spotlightItems
@@ -459,7 +471,7 @@ async function SeasonSection({
   season: ReturnType<typeof currentSeason>;
   seasonLabel: string;
 }) {
-  const items = await safeList(listSeason(viewer, season, 12));
+  const items = await safeList(homeSeasonItems(viewer, season));
   return (
     <AnimeRail
       title={`${seasonLabel} sezonu`}

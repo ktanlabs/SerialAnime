@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, animeTitleSearchCondition, asc, db, desc, eq, schema, sql } from "@serialanime/db";
+import { and, animeTitleSearchCondition, asc, db, desc, eq, gte, inArray, schema, sql } from "@serialanime/db";
 import {
   EMPTY_LIBRARY_ENTRY,
   contentFilterFor,
@@ -93,6 +93,8 @@ export interface LibraryListItem extends AnimeCardData {
   status: LibraryStatus | null;
   episodesWatched: number;
   rating: number | null;
+  /** Yarım bırakılan bölümün konumu (0-100). Kartın ilerleme çubuğunu besler; yoksa null. */
+  progress: number | null;
 }
 
 interface ListLibraryOptions {
@@ -164,11 +166,54 @@ export async function listLibrary(
     .orderBy(...orderBy)
     .limit(limit);
 
+  // İlerleme çubuğu yarım kalan bölümün gerçek konumundan gelir; tek ek sorgu, N+1 yok.
+  const progress = await readUnfinishedProgress(
+    userId,
+    rows.map((row) => row.id),
+  );
+
   return rows.map(({ ratingHalfSteps, status, ...rest }) => ({
     ...rest,
     status: isLibraryStatus(status) ? status : null,
     rating: ratingHalfSteps === null ? null : halfStepsToStars(ratingHalfSteps),
+    progress: progress.get(rest.id) ?? null,
   }));
+}
+
+/**
+ * Anime başına en son yarım bırakılan bölümün yüzdesi.
+ *
+ * Yalnızca gerçekten başlanmış (5 sn'den fazla) ve bitmemiş kayıtlar sayılır; böylece
+ * "izlemeye başlamadım" ile "yarıda kaldım" karışmaz. Süre bilinmiyorsa yüzde üretilmez.
+ */
+async function readUnfinishedProgress(userId: string, animeIds: number[]): Promise<Map<number, number>> {
+  const percentByAnime = new Map<number, number>();
+  if (animeIds.length === 0) return percentByAnime;
+
+  const rows = await db
+    .select({
+      animeId: schema.watchProgress.animeId,
+      positionSec: schema.watchProgress.positionSec,
+      durationSec: schema.watchProgress.durationSec,
+    })
+    .from(schema.watchProgress)
+    .where(
+      and(
+        eq(schema.watchProgress.userId, userId),
+        inArray(schema.watchProgress.animeId, animeIds),
+        eq(schema.watchProgress.completed, false),
+        // Saniye tam sayıdır: "5 sn'den fazla" demek 6 ve üzeri demektir.
+        gte(schema.watchProgress.positionSec, 6),
+      ),
+    )
+    .orderBy(desc(schema.watchProgress.updatedAt))
+    .catch(() => []);
+
+  for (const row of rows) {
+    if (percentByAnime.has(row.animeId) || row.durationSec <= 1) continue;
+    percentByAnime.set(row.animeId, Math.min(100, Math.round((row.positionSec / row.durationSec) * 100)));
+  }
+  return percentByAnime;
 }
 
 /** "Yalnızca kütüphanemdekiler" süzgeci için kimlik kümesi (takvim gibi yüzeyler). */
