@@ -17,7 +17,7 @@ export function TrendingBoard({ items, header = true }: { items: AnimeCardData[]
     return (
       <section aria-label="Trend olanlar">
         {header ? <SectionHeader title="Trend" eyebrow="Bu hafta" /> : null}
-        <p className="mt-3 rounded-xl border border-dashed border-border bg-card/60 px-5 py-8 text-center text-sm text-muted-foreground">
+        <p className="mt-3 rounded-xl border border-dashed border-border bg-foreground/[0.03] px-5 py-8 text-center text-sm text-muted-foreground">
           Katalog hazırlanıyor. Animeler kısa süre içinde burada olacak.
         </p>
       </section>

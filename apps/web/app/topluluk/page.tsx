@@ -59,7 +59,7 @@ export default async function CommunityPage() {
       {/* Mobil: gündem etiketleri akışın üstünde kayar. Masaüstünde aynı liste yan panelde. */}
       {trends.length > 0 ? (
         <div className="lg:hidden">
-          <p className="eyebrow mb-2">Gündem · son 3 gün</p>
+          <p className="kicker mb-2">Gündem · son 3 gün</p>
           <div className="rail gap-2" aria-label="Gündem etiketleri">
             {trends.map((trend) => (
               <Link

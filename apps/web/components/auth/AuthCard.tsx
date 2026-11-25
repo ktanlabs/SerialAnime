@@ -75,10 +75,7 @@ export function AuthCard({ title, subtitle, children, footer, artwork = [] }: Au
         </div>
 
         <div className="relative mt-auto pt-10">
-          <p className="flex items-center gap-2 text-[0.64rem] font-semibold uppercase tracking-[0.3em] text-white/65">
-            <span className="h-3 w-[3px] shrink-0 rounded-full bg-sakura" aria-hidden="true" />
-            SerialAnime
-          </p>
+          <p className="kicker normal-case text-white/65">SerialAnime</p>
           <h1 className="display-title mt-2.5 text-[2.3rem] text-white">{title}</h1>
           {subtitle ? (
             <p className="mt-1.5 text-[0.92rem] leading-relaxed text-white/70 text-pretty">{subtitle}</p>
@@ -114,10 +111,7 @@ export function AuthCard({ title, subtitle, children, footer, artwork = [] }: Au
           </Link>
 
           <div className="relative flex max-w-xl flex-col gap-6 pb-6">
-            <p className="flex items-center gap-2 text-[0.64rem] font-semibold uppercase tracking-[0.3em] text-white/60">
-              <span className="h-3 w-[3px] shrink-0 rounded-full bg-sakura" aria-hidden="true" />
-              İzleme günlüğü ve topluluk
-            </p>
+            <p className="kicker text-white/60">İzleme günlüğü ve topluluk</p>
             <h2 className="display-title text-[2.9rem] text-white xl:text-[3.4rem]">
               Anime günlüğün, listen ve topluluğun tek yerde.
             </h2>

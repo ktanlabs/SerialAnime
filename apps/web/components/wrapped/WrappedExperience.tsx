@@ -67,7 +67,7 @@ export function WrappedExperience() {
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <Panel className="flex flex-col gap-5">
           <div>
-            <p className="eyebrow flex items-center gap-2">
+            <p className="kicker flex items-center gap-2">
               <LockKeyhole className="size-3.5" aria-hidden="true" />
               Kilitli
             </p>
@@ -161,7 +161,7 @@ export function WrappedExperience() {
           </div>
 
           <div className="relative">
-            <p className="eyebrow flex items-center gap-2">
+            <p className="kicker flex items-center gap-2">
               <Sparkles className="size-3.5" aria-hidden="true" />
               SerialAnime
             </p>

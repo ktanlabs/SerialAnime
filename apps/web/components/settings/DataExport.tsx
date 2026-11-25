@@ -15,7 +15,7 @@ export function DataExport() {
       <a
         href="/api/account/export"
         download
-        className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+        className="btn-play gap-1.5 text-sm transition-opacity"
       >
         <Download className="size-4" aria-hidden="true" />
         JSON olarak indir

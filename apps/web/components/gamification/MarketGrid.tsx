@@ -446,13 +446,13 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
     <div className="flex flex-col gap-5">
       {/* Bakiye ve vitrin durumu */}
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
-        <div className="flex flex-col justify-between gap-4 rounded-xl bg-card p-4 ring-1 ring-foreground/10 sm:p-5">
+        <div className="glass-card flex flex-col justify-between gap-4 p-4 sm:p-5">
           <div className="flex items-center gap-3">
             <span className="grid size-11 shrink-0 place-items-center rounded-full bg-mikan/15 text-mikan" aria-hidden="true">
               <ShoppingBag className="size-5" />
             </span>
             <div className="min-w-0">
-              <p className="eyebrow">Sakura bakiyen</p>
+              <p className="kicker">Sakura bakiyen</p>
               <p className="text-[1.7rem] font-bold leading-tight tabular-nums">{formatXp(credits)}</p>
             </div>
           </div>
@@ -466,7 +466,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
           </div>
         </div>
 
-        <div className="flex flex-col justify-between gap-3 rounded-xl bg-muted/30 p-4 ring-1 ring-foreground/8 sm:p-5">
+        <div className="glass-card flex flex-col justify-between gap-3 p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-muted-foreground">Vitrin kuralı</p>
             <span className="rounded-full bg-background px-2 py-0.5 text-[0.6rem] font-bold uppercase tracking-wider text-muted-foreground ring-1 ring-foreground/10">
@@ -620,7 +620,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
                 setPriceSort("default");
                 setOwnedOnly(false);
               }}
-              className="inline-flex h-9 items-center rounded-lg bg-muted/50 px-3.5 text-sm font-semibold ring-1 ring-foreground/10 transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+              className="btn-glass h-10 px-3.5 text-sm"
             >
               Süzgeçleri temizle
             </button>
@@ -642,7 +642,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
                     item.owned ? (item.equipped ? "kuşanılmış" : "sende") : `${formatXp(item.priceCredits)} Sakura`
                   }`}
                   className={cn(
-                    "group flex h-full w-full flex-col gap-2.5 rounded-xl border bg-card p-2.5 text-left transition-[transform,border-color] duration-200 active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-ring sm:p-3",
+                    "group flex h-full w-full flex-col gap-2.5 glass-card p-2.5 text-left transition-[transform,border-color] duration-200 active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-ring sm:p-3",
                     item.equipped ? "border-primary/60" : cn("border-border", rarity.edge),
                     rarity.glow,
                   )}
@@ -775,7 +775,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
                       type="button"
                       onClick={() => void equip(pending, true)}
                       disabled={busyId === pending.id}
-                      className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary text-sm font-semibold text-primary-foreground transition-opacity disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                      className="btn-play flex-1 gap-1.5 text-sm transition-opacity disabled:opacity-60"
                     >
                       {busyId === pending.id ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
                       Hemen kuşan
@@ -791,7 +791,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
                     type="button"
                     onClick={() => void buy(pending)}
                     disabled={busyId === pending.id || credits < pending.priceCredits}
-                    className="flex h-11 items-center justify-center gap-1.5 rounded-lg bg-primary text-sm font-semibold text-primary-foreground transition-opacity disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                    className="btn-play w-full gap-1.5 text-sm transition-opacity disabled:opacity-50"
                   >
                     {busyId === pending.id ? (
                       <Loader2 className="size-4 animate-spin" aria-hidden="true" />

@@ -87,7 +87,7 @@ export function HomeHero({ items, logos }: HeroSpotlightProps) {
         className="relative -mx-4 -mt-[calc(var(--header-h)+env(safe-area-inset-top,0px))] sm:-mx-6 lg:-mx-8"
       >
         <div className="mx-auto w-full max-w-3xl px-4 pb-8 pt-[calc(var(--header-h)+env(safe-area-inset-top,0px)+2rem)] sm:px-6 lg:px-8">
-          <p className="kicker">SerialAnime</p>
+          <p className="kicker normal-case">SerialAnime</p>
           <h1 className="display-title mt-3 max-w-[16ch] text-[clamp(1.5rem,6vw,2.4rem)]">Her bölüm, kaldığın yerden.</h1>
           <p className="mt-2.5 max-w-[46ch] text-[0.8125rem] leading-relaxed text-muted-foreground">
             Sezonun öne çıkanlarını keşfet, izleme geçmişini tek yerde tut.

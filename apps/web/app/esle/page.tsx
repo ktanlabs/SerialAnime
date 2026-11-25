@@ -25,12 +25,12 @@ export default async function PairCodePage() {
   if (!user) {
     return (
       <PairShell>
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-card px-5 py-8 text-center sm:px-6">
-          <span className="grid size-12 place-items-center rounded-xl bg-accent-soft text-primary">
+        <div className="glass-card flex flex-col items-center gap-3 px-5 py-8 text-center sm:px-6">
+          <span className="grid size-12 place-items-center rounded-full border border-foreground/15 bg-foreground/5 text-foreground">
             <Tv className="size-6" aria-hidden="true" />
           </span>
-          <h1 className="text-lg font-semibold tracking-[-0.02em]">TV&apos;yi hesabına bağla</h1>
-          <p className="text-sm leading-relaxed text-muted-foreground text-pretty">
+          <h1 className="screen-head text-[1.0625rem]">TV&apos;yi hesabına bağla</h1>
+          <p className="text-[0.8125rem] leading-relaxed text-muted-foreground text-pretty">
             Onaylamak için giriş yapmalısın. Giriş yaptıktan sonra bu sayfaya dönüp TV&apos;deki
             kodu yaz.
           </p>

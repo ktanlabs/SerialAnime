@@ -85,7 +85,7 @@ export function E2eeDevices({ userId }: { userId: string }) {
               </p>
               <p className="text-xs text-muted-foreground">Eklendi: {new Date(device.createdAt).toLocaleDateString("tr-TR")}</p>
             </div>
-            <button type="button" disabled={busy !== null} onClick={() => void remove(device.deviceId)} className="h-11 shrink-0 rounded-lg bg-card px-4 text-sm font-semibold disabled:opacity-50">
+            <button type="button" disabled={busy !== null} onClick={() => void remove(device.deviceId)} className="h-11 shrink-0 rounded-full border border-foreground/12 bg-foreground/5 px-4 text-sm font-semibold disabled:opacity-50">
               {busy === device.deviceId ? "…" : "Kaldır"}
             </button>
           </li>

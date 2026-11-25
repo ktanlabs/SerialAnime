@@ -182,7 +182,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
         <section aria-label="Koleksiyonlar" className="flex flex-col gap-3">
           <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
             <div>
-              <p className="eyebrow">Koleksiyonlar</p>
+              <p className="kicker">Koleksiyonlar</p>
               <h2 className="mt-0.5 text-[1.2rem] font-semibold tracking-[-0.03em] sm:text-[1.35rem]">
                 Ne izleyeceğine karar ver
               </h2>

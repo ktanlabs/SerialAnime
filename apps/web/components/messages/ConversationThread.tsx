@@ -708,7 +708,7 @@ export function ConversationThread({
             <button
               type="button"
               onClick={() => void respond(true)}
-              className="press h-10 flex-1 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground sm:flex-none"
+              className="press h-10 flex-1 rounded-full bg-foreground px-4 text-sm font-semibold text-background sm:flex-none"
             >
               Kabul et
             </button>

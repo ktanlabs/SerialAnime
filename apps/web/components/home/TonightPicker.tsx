@@ -27,7 +27,7 @@ export function TonightPicker({ items }: { items: AnimeCardData[] }) {
   }
 
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10">
+    <div className="glass-card relative overflow-hidden">
       <div className="relative flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-5 sm:p-5">
         {pick ? (
           <Link
@@ -85,7 +85,7 @@ export function TonightPicker({ items }: { items: AnimeCardData[] }) {
         <button
           type="button"
           onClick={roll}
-          className="press inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+          className="btn-play press shrink-0"
         >
           <Dices className="size-4" aria-hidden="true" />
           {pick ? "Başka öner" : "Benim için seç"}

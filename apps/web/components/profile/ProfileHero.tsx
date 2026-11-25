@@ -233,7 +233,7 @@ export function ProfileHero({
             <>
               <Link
                 href="/ayarlar?bolum=profil"
-                className="press inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90 sm:flex-none"
+                className="btn-play flex-1 sm:flex-none"
               >
                 <PenLine className="size-4" aria-hidden="true" />
                 Profili düzenle

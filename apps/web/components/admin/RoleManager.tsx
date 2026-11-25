@@ -125,7 +125,7 @@ export function RoleManager() {
 
       <ul className="flex flex-col gap-2">
         {roles.map((role) => (
-          <li key={role.id} className="rounded-card border border-border bg-card p-3 text-sm">
+          <li key={role.id} className="glass-card p-3 text-sm">
             <div className="flex items-center justify-between">
               <span className="font-semibold">
                 {role.name}
@@ -138,7 +138,7 @@ export function RoleManager() {
         ))}
       </ul>
 
-      <form onSubmit={createRole} className="flex flex-col gap-3 rounded-card border border-border bg-card p-4">
+      <form onSubmit={createRole} className="flex flex-col gap-3 glass-card p-4">
         <h3 className="text-sm font-semibold">Yeni rol</h3>
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Rol adı" className={field} />
         <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
@@ -149,12 +149,12 @@ export function RoleManager() {
             </label>
           ))}
         </div>
-        <button type="submit" disabled={!name.trim() || selected.size === 0} className="h-11 rounded-lg bg-primary text-sm font-semibold text-primary-foreground disabled:opacity-50">
+        <button type="submit" disabled={!name.trim() || selected.size === 0} className="btn-play w-full text-sm disabled:opacity-50">
           Rolü oluştur
         </button>
       </form>
 
-      <div className="flex flex-col gap-3 rounded-card border border-border bg-card p-4">
+      <div className="flex flex-col gap-3 glass-card p-4">
         <h3 className="text-sm font-semibold">Kullanıcıya rol ata / geri al</h3>
         <input value={assignUsername} onChange={(e) => setAssignUsername(e.target.value)} placeholder="Kullanıcı adı" autoCapitalize="none" spellCheck={false} className={field} />
         <select value={assignRoleId} onChange={(e) => setAssignRoleId(e.target.value)} className={field}>
@@ -165,7 +165,7 @@ export function RoleManager() {
           ))}
         </select>
         <div className="flex gap-2">
-          <button type="button" onClick={() => void assign(false)} disabled={!assignUsername.trim()} className="h-11 flex-1 rounded-lg bg-primary text-sm font-semibold text-primary-foreground disabled:opacity-50">
+          <button type="button" onClick={() => void assign(false)} disabled={!assignUsername.trim()} className="btn-play flex-1 text-sm disabled:opacity-50">
             Ata
           </button>
           <button type="button" onClick={() => void assign(true)} disabled={!assignUsername.trim()} className="h-11 flex-1 rounded-lg bg-muted text-sm font-semibold disabled:opacity-50">

@@ -33,7 +33,7 @@ export function AuditLogList() {
   return (
     <ul className="flex flex-col gap-1">
       {entries.map((entry) => (
-        <li key={entry.id} className="rounded-xl border border-border bg-card px-3 py-2 text-xs">
+        <li key={entry.id} className="glass-card px-3 py-2 text-xs">
           <div className="flex items-center justify-between gap-2">
             <span className="font-semibold">
               @{entry.actorUsername ?? "?"} · {entry.action}

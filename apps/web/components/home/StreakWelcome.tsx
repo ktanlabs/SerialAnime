@@ -180,7 +180,7 @@ export function StreakWelcome() {
           <button
             type="button"
             onClick={close}
-            className="press inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
+            className="btn-play press w-full"
           >
             <Sparkles className="size-4" aria-hidden="true" />
             Devam et

@@ -38,7 +38,7 @@ export function Thread({ post, ancestors, replies: initialReplies, viewer }: Thr
           <ArrowLeft className="size-4" aria-hidden="true" />
         </Link>
         <div className="min-w-0 flex-1">
-          <p className="eyebrow">Topluluk · Gönderi</p>
+          <p className="kicker">Topluluk · Gönderi</p>
           <h1 className="mt-1 text-[1.35rem] font-semibold leading-tight tracking-[-0.03em] sm:text-2xl">
             Konuşma
           </h1>

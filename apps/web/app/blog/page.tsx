@@ -13,7 +13,7 @@ export default async function BlogIndexPage() {
   return (
     <Page className="gap-5 sm:gap-6">
       <PageHeader
-        eyebrow="SerialAnime"
+        eyebrow="Yazılar"
         title="Blog"
         description="Duyurular, rehberler ve sezon değerlendirmeleri."
       />

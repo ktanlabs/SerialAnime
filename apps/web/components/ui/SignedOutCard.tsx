@@ -20,19 +20,15 @@ export function SignedOutCard({ icon: Icon, title, description, bullets, next }:
   const suffix = next ? `?next=${encodeURIComponent(next)}` : "";
 
   return (
-    <section
-      aria-label={title}
-      className="overflow-hidden rounded-xl border border-border bg-card shadow-sm"
-    >
-      <div className="accent-gradient h-1.5 w-full" aria-hidden="true" />
+    <section aria-label={title} className="glass-card overflow-hidden">
       <div className="flex flex-col gap-5 p-5 sm:p-7">
         <div className="flex items-start gap-3">
-          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-accent-soft text-primary" aria-hidden="true">
+          <span className="grid size-11 shrink-0 place-items-center rounded-full border border-foreground/15 bg-foreground/5 text-foreground" aria-hidden="true">
             <Icon className="size-5" />
           </span>
           <div className="min-w-0">
-            <h2 className="text-xl font-bold tracking-tight sm:text-2xl">{title}</h2>
-            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{description}</p>
+            <h2 className="display-title text-[1.25rem] sm:text-[1.6rem]">{title}</h2>
+            <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-muted-foreground sm:text-sm">{description}</p>
           </div>
         </div>
 
@@ -40,7 +36,7 @@ export function SignedOutCard({ icon: Icon, title, description, bullets, next }:
           <ul className="flex flex-col gap-2">
             {bullets.map((bullet) => (
               <li key={bullet} className="flex items-start gap-2 text-sm">
-                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-success/15 text-success" aria-hidden="true">
+                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border border-success/30 bg-success/12 text-success" aria-hidden="true">
                   <Check className="size-3" />
                 </span>
                 <span className="text-foreground/90">{bullet}</span>

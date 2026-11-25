@@ -192,7 +192,7 @@ export function ShowcaseEditor({
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <h3 className="eyebrow">Sabitlenen animeler</h3>
+        <h3 className="kicker">Sabitlenen animeler</h3>
         <p className="mt-0.5 text-xs text-muted-foreground">
           Kütüphanenden en fazla {SHOWCASE_ANIME_LIMIT} anime seç. Sıra, seçtiğin sıradır.
         </p>
@@ -249,7 +249,7 @@ export function ShowcaseEditor({
           </ul>
         )}
 
-        <label className="mt-5 block eyebrow">Sabitlenen rozetler</label>
+        <p className="mt-5 block kicker">Sabitlenen rozetler</p>
         <p className="mt-0.5 text-xs text-muted-foreground">
           Kazandığın rozetlerden en fazla {BADGE_SHOWCASE_LIMIT} tanesini sergile.
         </p>
@@ -293,7 +293,7 @@ export function ShowcaseEditor({
           </ul>
         )}
 
-        <label className="mt-5 block eyebrow">Sabitlenen liste</label>
+        <p className="mt-5 block kicker">Sabitlenen liste</p>
         <p className="mt-0.5 text-xs text-muted-foreground">
           Yalnızca herkese açık listeler sabitlenebilir.
         </p>
@@ -324,7 +324,7 @@ export function ShowcaseEditor({
 
         {animeIds.length + badgeIds.length > 1 ? (
           <div className="mt-4 rounded-lg bg-muted/40 p-3">
-            <p className="eyebrow">Seçilen sıra</p>
+            <p className="kicker">Seçilen sıra</p>
             <p className="mt-0.5 text-xs text-muted-foreground">
               Vitrinde bu sırayla görünür: animeler soldan sağa, rozetler yan yana.
             </p>
@@ -382,7 +382,7 @@ export function ShowcaseEditor({
             type="button"
             onClick={() => void savePins()}
             disabled={!pinsDirty || savingPins}
-            className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity disabled:opacity-40"
+            className="btn-play gap-1.5 text-sm transition-opacity disabled:opacity-40"
           >
             {savingPins ? (
               <Loader2 className="size-4 animate-spin" aria-hidden="true" />
@@ -424,7 +424,7 @@ export function ShowcaseEditor({
       </div>
 
       <div className="border-t border-border pt-6">
-        <h3 className="eyebrow">Sosyal bağlantılar</h3>
+        <h3 className="kicker">Sosyal bağlantılar</h3>
         <p className="mt-0.5 text-xs text-muted-foreground">
           En fazla {SOCIAL_LINKS_LIMIT} bağlantı. Yalnızca https adresleri kabul edilir.
         </p>
@@ -479,7 +479,7 @@ export function ShowcaseEditor({
             <button
               type="button"
               onClick={addLink}
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-muted/40 px-3 text-sm font-semibold text-foreground hover:bg-muted"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-foreground/12 bg-foreground/5 px-3.5 text-sm font-semibold text-foreground hover:bg-foreground/10"
             >
               <Plus className="size-4" aria-hidden="true" />
               Bağlantı ekle
@@ -489,7 +489,7 @@ export function ShowcaseEditor({
             type="button"
             onClick={() => void saveLinks()}
             disabled={!linksDirty || savingLinks}
-            className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity disabled:opacity-40"
+            className="btn-play gap-1.5 text-sm transition-opacity disabled:opacity-40"
           >
             {savingLinks ? (
               <Loader2 className="size-4 animate-spin" aria-hidden="true" />

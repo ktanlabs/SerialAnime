@@ -8,29 +8,18 @@ interface AgeRestrictedProps {
 export function AgeRestricted({ signedIn }: AgeRestrictedProps) {
   return (
     <div className="flex flex-col items-start gap-3 py-16">
-      <h1 className="text-3xl font-bold tracking-tight">Bu içerik yaş kısıtlı</h1>
-      <p className="text-muted-foreground">
+      <p className="kicker">Yaş kısıtı</p>
+      <h1 className="display-title text-[1.375rem] sm:text-[2.35rem]">Bu içerik yaş kısıtlı</h1>
+      <p className="max-w-[52ch] text-[0.875rem] leading-relaxed text-muted-foreground">
         {signedIn
           ? "Bu sayfa yalnızca 18 yaşını doldurmuş ve 18+ içerik tercihini açmış kullanıcılara gösterilir."
           : "Bu sayfa yalnızca 18 yaşını doldurmuş ve giriş yapmış kullanıcılara gösterilir."}
       </p>
       <div className="mt-2 flex w-full flex-col gap-2 sm:flex-row">
-        {signedIn ? (
-          <Link
-            href="/ayarlar"
-            className="inline-flex h-12 items-center justify-center rounded-lg bg-primary px-6 font-semibold text-primary-foreground"
-          >
-            Ayarlara git
-          </Link>
-        ) : (
-          <Link
-            href="/giris"
-            className="inline-flex h-12 items-center justify-center rounded-lg bg-primary px-6 font-semibold text-primary-foreground"
-          >
-            Giriş yap
-          </Link>
-        )}
-        <Link href="/" className="inline-flex h-12 items-center justify-center rounded-lg bg-muted px-6 font-semibold">
+        <Link href={signedIn ? "/ayarlar" : "/giris"} className="btn-play">
+          {signedIn ? "Ayarlara git" : "Giriş yap"}
+        </Link>
+        <Link href="/" className="btn-glass">
           Ana sayfaya dön
         </Link>
       </div>

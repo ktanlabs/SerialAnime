@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Hash } from "lucide-react";
 import { Timeline, type TimelineViewer } from "@/components/community/Timeline";
+import { Page } from "@/components/ui/kit";
 import { getHashtagStats, listTimeline, normalizeHashtag } from "@/lib/community/posts";
 import { getSessionUser } from "@/lib/auth/viewer";
 
@@ -32,7 +33,7 @@ export default async function HashtagPage({ params }: PageProps) {
     : null;
 
   return (
-    <div className="flex flex-col gap-4 py-4 sm:py-5">
+    <Page className="gap-4 sm:gap-5">
       <Timeline
         initial={timeline}
         viewer={viewer}
@@ -41,7 +42,7 @@ export default async function HashtagPage({ params }: PageProps) {
         leading={
           <Link
             href="/topluluk"
-            className="grid size-11 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:text-foreground"
+            className="press grid size-11 shrink-0 place-items-center rounded-full border border-foreground/15 bg-foreground/5 text-muted-foreground backdrop-blur-md transition-colors hover:text-foreground"
             aria-label="Akışa dön"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
@@ -58,16 +59,13 @@ export default async function HashtagPage({ params }: PageProps) {
 
       {/* İlgili etiketler: aynı gönderilerde birlikte geçen etiketler, gerçek gönderi metninden. */}
       {stats.related.length > 0 ? (
-        <section aria-label="İlgili etiketler" className="flex flex-col gap-2">
-          <h2 className="eyebrow">Birlikte kullanılan etiketler</h2>
-          <ul className="flex flex-wrap gap-1.5">
+        <section aria-label="İlgili etiketler" className="flex flex-col gap-2.5">
+          <h2 className="screen-head">Birlikte kullanılan etiketler</h2>
+          <ul className="rail gap-1.5">
             {stats.related.map((related) => (
               <li key={related.tag}>
-                <Link
-                  href={`/topluluk/etiket/${encodeURIComponent(related.tag)}`}
-                  className="press inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border px-2.5 text-xs font-medium text-foreground transition-colors hover:border-input hover:bg-muted"
-                >
-                  <Hash className="size-3 text-muted-foreground" aria-hidden="true" />
+                <Link href={`/topluluk/etiket/${encodeURIComponent(related.tag)}`} className="chip">
+                  <Hash className="size-3" aria-hidden="true" />
                   {related.tag}
                   <span className="tabular-nums text-muted-foreground">{related.count}</span>
                 </Link>
@@ -76,6 +74,6 @@ export default async function HashtagPage({ params }: PageProps) {
           </ul>
         </section>
       ) : null}
-    </div>
+    </Page>
   );
 }

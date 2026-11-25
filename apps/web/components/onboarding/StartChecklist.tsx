@@ -29,7 +29,7 @@ export function StartChecklist({ steps }: { steps: StartStep[] }) {
     >
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/60 px-4 py-4 sm:px-5">
         <div className="min-w-0">
-          <p className="eyebrow flex items-center gap-2">
+          <p className="kicker flex items-center gap-2">
             <Sparkles className="size-3.5" aria-hidden="true" />
             Başlangıç
           </p>

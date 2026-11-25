@@ -107,7 +107,7 @@ export function LegalDocument({
       <div className="grid gap-6 lg:grid-cols-[16rem_1fr] lg:gap-10">
         <aside className="lg:sticky lg:top-24 lg:self-start">
           {/* Mobil: yer kaplamayan katlanır içindekiler */}
-          <details className="group rounded-xl bg-muted/25 p-4 ring-1 ring-foreground/8 lg:hidden">
+          <details className="glass-card group p-4 lg:hidden">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-bold">
               <span className="inline-flex items-center gap-2">
                 <ListTree className="size-4 text-primary" aria-hidden="true" />
@@ -122,7 +122,7 @@ export function LegalDocument({
             </div>
           </details>
 
-          <div className="hidden rounded-xl bg-muted/25 p-4 ring-1 ring-foreground/8 lg:block">
+          <div className="glass-card hidden p-4 lg:block">
             <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
               <Scale className="size-3.5" aria-hidden="true" />
               İçindekiler
@@ -134,7 +134,7 @@ export function LegalDocument({
         </aside>
 
         <article className="flex max-w-[68ch] flex-col gap-6 text-[0.95rem] leading-7">
-          <div className="flex flex-col gap-3 rounded-xl bg-muted/25 p-4 leading-relaxed text-muted-foreground ring-1 ring-foreground/8 sm:p-5">
+          <div className="glass-card flex flex-col gap-3 p-4 leading-relaxed text-muted-foreground sm:p-5">
             {doc.intro.map((text, index) => (
               <p key={index}>{text}</p>
             ))}
@@ -170,13 +170,13 @@ export function LegalDocument({
           ))}
 
           <nav aria-label="Diğer yasal metinler" className="mt-2 border-t border-border/60 pt-5">
-            <p className="eyebrow">Diğer yasal metinler</p>
-            <ul className="mt-2.5 divide-y divide-border/60 overflow-hidden rounded-xl bg-muted/25 ring-1 ring-foreground/8">
+            <p className="kicker">Diğer yasal metinler</p>
+            <ul className="glass-card mt-2.5 divide-y divide-foreground/10 overflow-hidden">
               {LEGAL_LINKS.filter((link) => link.href !== currentHref).map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="group flex items-center justify-between gap-3 px-4 py-3 text-sm font-semibold outline-none transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring"
+                    className="group flex items-center justify-between gap-3 px-4 py-3 text-sm font-semibold outline-none transition-colors hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <span className="line-clamp-2">{link.label}</span>
                     <ArrowRight

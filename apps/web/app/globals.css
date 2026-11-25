@@ -2010,8 +2010,9 @@
     height: 3rem;
     padding-inline: 1.15rem;
     border-radius: 999px;
-    background-color: oklch(0.995 0 0);
-    color: oklch(0.16 0.012 300);
+    /* Kapsül her temada "ekranın" ters rengidir: koyu temada beyaz, açıkta mürekkep. */
+    background-color: var(--foreground);
+    color: var(--background);
     font-size: 0.9375rem;
     font-weight: 800;
     letter-spacing: -0.015em;
@@ -2021,7 +2022,7 @@
       background-color 160ms var(--ease-out);
   }
   .btn-play:hover {
-    background-color: oklch(0.94 0 0);
+    background-color: color-mix(in oklab, var(--foreground) 86%, var(--background));
   }
   .btn-play:active {
     transform: scale(0.98);
@@ -2123,7 +2124,10 @@
 
   .kicker {
     font-size: 0.6rem;
+    font-weight: 700;
     letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--foreground) 55%, transparent);
   }
 }
 
@@ -2139,4 +2143,36 @@
   h3 {
     font-size: 0.9375rem;
   }
+}
+
+/* ==========================================================================
+   Ekran dili v10 — tüm sayfalar
+   --------------------------------------------------------------------------
+   Ana sayfa ve detaydaki dil sayfa kabuğuna taşındı: ekranın tepesinde afişin
+   yerini alan yumuşak vurgu ışığı, cam paneller, kapsül eylemler ve tek ölçekli
+   bölüm başlıkları. Yeni sayfa bileşeni eklemez; Page, Panel ve sekmeler bu
+   katmandaki yardımcıları kullanır.
+   ========================================================================== */
+
+:root {
+  /* Afişsiz sayfalarda ekranın tepesinde duran parıltı. */
+  --wash-primary: color-mix(in oklab, var(--primary) 14%, transparent);
+  --wash-sakura: color-mix(in oklab, var(--sakura) 7%, transparent);
+}
+[data-theme="dark"],
+[data-theme="amoled"] {
+  --wash-primary: color-mix(in oklab, var(--primary) 24%, transparent);
+  --wash-sakura: color-mix(in oklab, var(--sakura) 12%, transparent);
+}
+
+/* Sayfa ışığı: düzen kutusu yaratmayan, kenarları yumuşak vurgu katmanı. */
+@utility screen-wash {
+  background-image:
+    radial-gradient(58% 56% at 50% 0%, var(--wash-primary) 0%, transparent 68%),
+    radial-gradient(40% 40% at 86% 4%, var(--wash-sakura) 0%, transparent 72%);
+}
+
+/* Cam panel içindeki ayırıcı: panelin kendi kutusu yeniden çizilmez. */
+@utility screen-line {
+  border-top: 1px solid var(--glass-card-line);
 }

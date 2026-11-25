@@ -114,7 +114,7 @@ export function StreamBlockList() {
       ) : (
         <ul className="flex flex-col gap-2">
           {items.map((item) => (
-            <li key={item.blockId} className="rounded-card border border-border bg-card p-3 text-sm">
+            <li key={item.blockId} className="glass-card p-3 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <a href={`/anime/${item.animeSlug}`} className="min-w-0 font-semibold underline-offset-2 hover:underline">
                   {item.animeTitle}
@@ -137,7 +137,7 @@ export function StreamBlockList() {
                 type="button"
                 disabled={busyId === item.blockId}
                 onClick={() => void unblock(item)}
-                className="mt-2.5 h-9 w-full rounded-lg border border-border bg-card text-xs font-semibold transition-colors hover:bg-muted disabled:opacity-50 sm:w-auto sm:px-4"
+                className="mt-2.5 h-9 w-full rounded-full border border-foreground/12 bg-foreground/5 text-xs font-semibold transition-colors hover:bg-muted disabled:opacity-50 sm:w-auto sm:px-4"
               >
                 Engeli kaldır
               </button>

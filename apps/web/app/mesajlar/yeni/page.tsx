@@ -34,16 +34,17 @@ export default async function NewMessagePage({ searchParams }: { searchParams: P
       <header className="flex flex-col gap-3">
         <Link
           href="/mesajlar"
-          className="press inline-flex h-10 w-fit items-center gap-1.5 rounded-full pr-3 text-sm font-medium text-muted-foreground hover:text-foreground"
+          className="press inline-flex h-11 w-fit items-center gap-1.5 rounded-full pr-3 text-[0.8125rem] font-semibold text-muted-foreground hover:text-foreground"
         >
-          <span className="grid size-8 place-items-center rounded-full bg-card ring-1 ring-foreground/8">
+          <span className="grid size-9 place-items-center rounded-full border border-foreground/15 bg-foreground/5 backdrop-blur-md">
             <ArrowLeft className="size-4" aria-hidden="true" />
           </span>
           Mesajlar
         </Link>
         <div>
-          <h1 className="display-title text-[2rem] sm:text-[2.4rem]">Yeni sohbet</h1>
-          <p className="mt-1.5 max-w-lg text-sm leading-relaxed text-muted-foreground">
+          <p className="kicker">Mesajlar</p>
+          <h1 className="display-title mt-2 text-[1.375rem] sm:text-[2.4rem]">Yeni sohbet</h1>
+          <p className="mt-2 max-w-lg text-[0.8125rem] leading-relaxed text-muted-foreground sm:text-sm">
             Kişiyi bul, sohbeti aç. Mesajların yalnızca ikinize görünür.
           </p>
         </div>

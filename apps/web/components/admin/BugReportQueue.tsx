@@ -64,7 +64,7 @@ export function BugReportQueue() {
       ) : null}
       <ul className="flex flex-col gap-2">
         {items.map((item) => (
-          <li key={item.id} className="rounded-card border border-border bg-card p-4 text-sm">
+          <li key={item.id} className="glass-card p-4 text-sm">
             <div className="flex items-center justify-between gap-2">
               <span className="font-semibold">{item.title}</span>
               <span className="text-xs text-muted-foreground">{isClient ? relativeTimeTr(item.createdAt) : ""}</span>

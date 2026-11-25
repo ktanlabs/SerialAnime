@@ -239,7 +239,7 @@ export function CatalogManager() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         {/* 1 · Arşiv künyesi */}
-        <section className="rounded-xl border border-border bg-card p-4">
+        <section className="glass-card p-4">
           <div className="flex items-center gap-2">
             <span className="grid size-8 place-items-center rounded-full bg-accent-soft text-primary">
               <Database className="size-4" aria-hidden="true" />
@@ -264,7 +264,7 @@ export function CatalogManager() {
               type="button"
               onClick={() => void runArchiveImport()}
               disabled={busy !== "idle"}
-              className={cn(buttonBase, "bg-primary text-primary-foreground hover:bg-primary/90")}
+              className="btn-play"
             >
               {busy === "import" ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <DownloadCloud className="size-4" aria-hidden="true" />}
               {busy === "import" ? "Aktarılıyor…" : importOffset > 0 && !importDone ? "Devam et" : "İçe aktarmayı başlat"}
@@ -280,7 +280,7 @@ export function CatalogManager() {
         </section>
 
         {/* 2 · AniList hidrasyonu */}
-        <section className="rounded-xl border border-border bg-card p-4">
+        <section className="glass-card p-4">
           <div className="flex items-center gap-2">
             <span className="grid size-8 place-items-center rounded-full bg-accent-soft text-primary">
               <ImageDown className="size-4" aria-hidden="true" />
@@ -306,7 +306,7 @@ export function CatalogManager() {
               type="button"
               onClick={() => void runHydrate()}
               disabled={busy !== "idle" || hydrateDone}
-              className={cn(buttonBase, "bg-primary text-primary-foreground hover:bg-primary/90")}
+              className="btn-play"
             >
               {busy === "hydrate" ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Sparkles className="size-4" aria-hidden="true" />}
               {busy === "hydrate" ? "Dolduruluyor…" : "Doldurmayı başlat"}
@@ -315,7 +315,7 @@ export function CatalogManager() {
               type="button"
               onClick={() => void resetCursor()}
               disabled={busy !== "idle"}
-              className={cn(buttonBase, "border border-border bg-card text-muted-foreground hover:text-foreground")}
+              className={"btn-glass text-muted-foreground"}
             >
               {busy === "reset" ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <RotateCcw className="size-4" aria-hidden="true" />}
               İmleci sıfırla
@@ -331,7 +331,7 @@ export function CatalogManager() {
       </div>
 
       {/* 3 · Tek kayıt */}
-      <section className="rounded-xl border border-border bg-card p-4">
+      <section className="glass-card p-4">
         <div className="flex items-center gap-2">
           <span className="grid size-8 place-items-center rounded-full bg-accent-soft text-primary">
             <Search className="size-4" aria-hidden="true" />
@@ -347,7 +347,7 @@ export function CatalogManager() {
             aria-label="AniList'te ara"
             className="h-10 min-w-0 flex-1 rounded-lg border border-border bg-muted px-4 text-sm outline-none focus:border-primary"
           />
-          <button type="submit" disabled={busy !== "idle" || query.trim().length < 2} className={cn(buttonBase, "bg-primary text-primary-foreground hover:bg-primary/90")}>
+          <button type="submit" disabled={busy !== "idle" || query.trim().length < 2} className="btn-play">
             {busy === "search" ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Search className="size-4" aria-hidden="true" />}
             Ara
           </button>

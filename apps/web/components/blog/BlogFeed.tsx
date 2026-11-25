@@ -159,7 +159,7 @@ export function BlogFeed({ posts }: { posts: BlogListItem[] }) {
               href={`/blog/${featured.slug}`}
               className="group flex flex-col gap-2.5 rounded-xl bg-muted/25 p-5 ring-1 ring-foreground/8 transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring sm:p-6"
             >
-              <p className="eyebrow">{isFiltered ? "İlk sonuç" : "Öne çıkan yazı"}</p>
+              <p className="kicker">{isFiltered ? "İlk sonuç" : "Öne çıkan yazı"}</p>
               <h2 className="max-w-2xl text-2xl font-semibold leading-tight tracking-[-0.03em] text-balance group-hover:text-primary sm:text-3xl">
                 {featured.title}
               </h2>

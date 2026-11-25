@@ -163,7 +163,7 @@ export function DevicePairing() {
           type="button"
           onClick={() => void startScan()}
           disabled={scanning || busy}
-          className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+          className="btn-play gap-1.5 text-sm disabled:opacity-50"
         >
           <QrCode className="size-4" aria-hidden="true" />
           QR kod okut
@@ -212,7 +212,7 @@ export function DevicePairing() {
               type="button"
               onClick={() => void approve({ secret: pendingSecret })}
               disabled={busy}
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+              className="btn-play gap-1.5 text-sm disabled:opacity-50"
             >
               {busy ? (
                 <Loader2 className="size-4 animate-spin" aria-hidden="true" />
@@ -262,7 +262,7 @@ export function DevicePairing() {
             <button
               type="submit"
               disabled={!typedCode || busy}
-              className="h-11 shrink-0 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-40"
+              className="btn-play shrink-0 text-sm disabled:opacity-40"
             >
               {busy ? "Onaylanıyor…" : "Onayla"}
             </button>

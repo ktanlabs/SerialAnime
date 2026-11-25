@@ -4,7 +4,6 @@ import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/core/cn";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge as UiBadge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
 
 /* ---------------------------------------------------------------------------
    Sayfa yapı taşları — sinematik sürüm.
@@ -29,14 +28,21 @@ const PAGE_WIDTHS = {
 
 export function Page({ children, className, width = "default" }: PageProps) {
   return (
-    <div
-      className={cn(
-        "mx-auto flex w-full min-w-0 flex-col gap-4 py-3.5 sm:gap-7 sm:py-8",
-        PAGE_WIDTHS[width],
-        className,
-      )}
-    >
-      {children}
+    <div className="relative isolate">
+      {/* Sayfa ışığı: afişsiz sayfalarda da ekranın tepesinde aynı parıltı durur. */}
+      <div
+        aria-hidden="true"
+        className="screen-wash pointer-events-none absolute inset-x-0 -top-3 -z-10 h-[28rem] sm:-top-6"
+      />
+      <div
+        className={cn(
+          "relative mx-auto flex w-full min-w-0 flex-col gap-4 py-4 sm:gap-7 sm:py-8",
+          PAGE_WIDTHS[width],
+          className,
+        )}
+      >
+        {children}
+      </div>
     </div>
   );
 }
@@ -66,21 +72,16 @@ export function PageHeader({ title, eyebrow, description, actions, className }: 
       )}
     >
       <div className="min-w-0">
-        {eyebrow ? (
-          <p className="flex items-center gap-2 text-[0.6rem] font-semibold uppercase tracking-[0.22em] text-muted-foreground sm:text-[0.68rem] sm:tracking-[0.24em]">
-            <span className="h-3 w-[3px] shrink-0 rounded-full bg-sakura" aria-hidden="true" />
-            {eyebrow}
-          </p>
-        ) : null}
-        <h1 className="display-title mt-1.5 text-[1.6rem] leading-[1.05] sm:mt-2 sm:text-[2.35rem]">{title}</h1>
+        {eyebrow ? <p className="kicker">{eyebrow}</p> : null}
+        <h1 className="display-title mt-2 text-[1.375rem] leading-[1.05] sm:text-[2.35rem]">{title}</h1>
         {description ? (
-          <p className="mt-2 max-w-2xl text-[0.86rem] leading-relaxed text-muted-foreground text-pretty sm:mt-2.5 sm:text-[0.95rem]">
+          <p className="mt-2 max-w-[58ch] text-[0.8125rem] leading-relaxed text-muted-foreground text-pretty sm:mt-2.5 sm:text-[0.9375rem]">
             {description}
           </p>
         ) : null}
       </div>
       {actions ? (
-        <div className="flex shrink-0 flex-wrap items-center gap-1.5 sm:gap-2">{actions}</div>
+        <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>
       ) : null}
     </header>
   );
@@ -114,7 +115,7 @@ export function Section({ title, eyebrow, action, children, className, id, revea
         <div className="flex items-end justify-between gap-3">
           <div className="min-w-0">
             {eyebrow ? (
-              <p className="flex items-center gap-1.5 text-[0.6rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground sm:text-[0.66rem] sm:tracking-[0.2em]">
+              <p className="kicker flex items-center gap-1.5">
                 {tone ? (
                   <span
                     className="size-1.5 shrink-0 rounded-full"
@@ -125,11 +126,7 @@ export function Section({ title, eyebrow, action, children, className, id, revea
                 {eyebrow}
               </p>
             ) : null}
-            {title ? (
-              <h2 className="mt-1 text-[1.05rem] font-semibold tracking-[-0.03em] sm:text-[1.35rem]">
-                {title}
-              </h2>
-            ) : null}
+            {title ? <h2 className="screen-head mt-1">{title}</h2> : null}
           </div>
           {action}
         </div>
@@ -175,7 +172,7 @@ export function SectionBlock({
     >
       <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-0.5 sm:gap-x-3">
-          <h2 className="text-[1.1rem] font-semibold tracking-[-0.035em] sm:text-[1.45rem]">{title}</h2>
+          <h2 className="screen-head">{title}</h2>
           {hint ? (
             <p className="text-[0.7rem] text-muted-foreground sm:text-[0.8rem]">{hint}</p>
           ) : null}
@@ -232,13 +229,13 @@ interface PanelProps extends ComponentProps<"div"> {
 
 export function Panel({ className, tone = "default", padded = true, ...rest }: PanelProps) {
   return (
-    <Card
+    <div
       className={cn(
-        "gap-0 rounded-[var(--radius-card)] py-0 ring-1 ring-foreground/10",
-        tone === "default" && "bg-card",
-        tone === "sunken" && "bg-muted/40 ring-foreground/8",
-        tone === "accent" && "bg-primary text-primary-foreground ring-primary/25",
-        padded && "p-3.5 sm:p-5",
+        "rounded-[var(--radius-card)]",
+        tone === "default" && "glass-card",
+        tone === "sunken" && "border border-foreground/8 bg-foreground/4 backdrop-blur-md",
+        tone === "accent" && "bg-primary text-primary-foreground ring-1 ring-primary/25",
+        padded && "p-4 sm:p-5",
         className,
       )}
       {...rest}
@@ -259,7 +256,7 @@ export function SectionHeader({ title, eyebrow, action, className, tone }: Secti
     <div className={cn("flex items-end justify-between gap-3", className)}>
       <div className="min-w-0">
         {eyebrow ? (
-          <p className="flex items-center gap-1.5 text-[0.66rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+          <p className="kicker flex items-center gap-1.5">
             {tone ? (
               <span
                 className="size-1.5 shrink-0 rounded-full"
@@ -270,7 +267,7 @@ export function SectionHeader({ title, eyebrow, action, className, tone }: Secti
             {eyebrow}
           </p>
         ) : null}
-        <h2 className="mt-1 text-[1.05rem] font-semibold tracking-[-0.03em] sm:text-[1.3rem]">{title}</h2>
+        <h2 className="screen-head mt-1">{title}</h2>
       </div>
       {action}
     </div>
@@ -341,7 +338,7 @@ export function EmptyState({ icon: Icon, title, description, action, className }
   return (
     <div
       className={cn(
-        "flex flex-col items-center gap-2 rounded-[var(--radius-card)] border border-dashed border-border bg-card/50 px-4 py-8 text-center sm:px-5 sm:py-14",
+        "glass-card flex flex-col items-center gap-2 px-4 py-8 text-center sm:px-5 sm:py-12",
         className,
       )}
     >
@@ -358,9 +355,9 @@ export function EmptyState({ icon: Icon, title, description, action, className }
 }
 
 const CALLOUT_TONES = {
-  info: "border-border bg-card text-muted-foreground",
-  danger: "border-destructive/35 bg-destructive/10 text-destructive",
-  success: "border-success/35 bg-success/10 text-success",
+  info: "glass-card text-muted-foreground",
+  danger: "glass-card border-destructive/35 bg-destructive/10 text-destructive",
+  success: "glass-card border-success/35 bg-success/10 text-success",
 } as const;
 
 interface CalloutProps {
@@ -376,7 +373,7 @@ export function Callout({ children, icon: Icon, tone = "info", className }: Call
     <div
       role={tone === "danger" ? "alert" : "status"}
       className={cn(
-        "flex items-start gap-2.5 rounded-[var(--radius-field)] border px-3.5 py-2.5 text-sm leading-relaxed",
+        "flex items-start gap-2.5 rounded-[var(--radius-field)] px-3.5 py-2.5 text-sm leading-relaxed",
         CALLOUT_TONES[tone],
         className,
       )}
@@ -464,21 +461,15 @@ interface TabsNavProps {
  */
 export function TabsNav({ items, label }: TabsNavProps) {
   return (
-    <nav aria-label={label} className="rail gap-0 border-b border-border">
+    <nav aria-label={label} className="rail gap-1.5 pb-1">
       {items.map((item) => (
         <Link
           key={item.href}
           href={item.href}
           aria-current={item.active ? "page" : undefined}
-          className={cn(
-            "press relative flex h-10 shrink-0 items-center px-3 text-[0.84rem] first:pl-0 sm:h-11 sm:text-sm",
-            item.active ? "font-semibold text-foreground" : "font-medium text-muted-foreground hover:text-foreground",
-          )}
+          className="chip"
         >
           {item.label}
-          {item.active ? (
-            <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-primary" aria-hidden="true" />
-          ) : null}
         </Link>
       ))}
     </nav>

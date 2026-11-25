@@ -113,7 +113,7 @@ export default async function LeaderboardPage({ searchParams }: PageProps) {
           action={
             <Link
               href="/anime"
-              className="press inline-flex h-9 items-center rounded-lg bg-primary px-3.5 text-sm font-semibold text-primary-foreground"
+              className="btn-play"
             >
               Kataloğa göz at
             </Link>

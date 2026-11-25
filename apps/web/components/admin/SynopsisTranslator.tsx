@@ -108,12 +108,12 @@ export function SynopsisTranslator() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Anime başlığı yaz…"
-          className="h-10 min-w-0 flex-1 rounded-lg border border-input bg-card px-3 text-sm outline-none focus:ring-2 focus:ring-primary/40"
+          className="h-10 min-w-0 flex-1 rounded-lg border border-input bg-foreground/5 px-3 text-sm outline-none focus:ring-2 focus:ring-primary/40"
         />
         <button
           type="submit"
           disabled={busy !== null}
-          className="press inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+          className="btn-play press shrink-0 gap-1.5 text-sm disabled:opacity-60"
         >
           {busy === "search" ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Search className="size-4" aria-hidden="true" />}
           Ara
@@ -174,14 +174,14 @@ export function SynopsisTranslator() {
             rows={7}
             maxLength={5000}
             placeholder="Türkçe özeti buraya yaz… (boş bırakıp kaydedersen İngilizce özet gösterilir)"
-            className="w-full resize-y rounded-lg border border-input bg-card px-3 py-2 text-sm leading-relaxed outline-none focus:ring-2 focus:ring-primary/40"
+            className="w-full resize-y rounded-lg border border-input bg-foreground/5 px-3 py-2 text-sm leading-relaxed outline-none focus:ring-2 focus:ring-primary/40"
           />
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={save}
               disabled={busy !== null}
-              className="press inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+              className="btn-play press gap-1.5 text-sm disabled:opacity-60"
             >
               {busy === "save" ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Save className="size-4" aria-hidden="true" />}
               Kaydet

@@ -43,17 +43,18 @@ export default async function BlogPostPage({ params }: Props) {
 
       <article className="flex flex-col gap-5">
         <header className="flex flex-col gap-2.5">
-          <p className="eyebrow">
-            <span className="h-px w-5 shrink-0 bg-primary" aria-hidden="true" />
-            Yazı
-          </p>
-          <h1 className="text-3xl font-semibold leading-[1.1] tracking-[-0.03em] text-balance sm:text-4xl">{post.title}</h1>
+          <p className="kicker">Yazı</p>
+          <h1 className="display-title text-[1.5rem] sm:text-[2.35rem]">{post.title}</h1>
           <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
             <Badge>{dateFormat.format(new Date(post.publishedAt))}</Badge>
             {post.authorName ? <Badge tone="accent">@{post.authorName}</Badge> : null}
             <Badge>{readingMinutes(post.body)} dk okuma</Badge>
           </div>
-          {post.excerpt ? <p className="mt-1 text-[1.05rem] leading-relaxed text-muted-foreground">{post.excerpt}</p> : null}
+          {post.excerpt ? (
+            <p className="mt-1 max-w-[60ch] text-[0.875rem] leading-relaxed text-muted-foreground sm:text-[1rem]">
+              {post.excerpt}
+            </p>
+          ) : null}
         </header>
 
         <Panel padded={false} className="prose-block p-5 ring-foreground/10 sm:p-7">

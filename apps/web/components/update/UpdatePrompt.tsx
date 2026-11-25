@@ -192,7 +192,7 @@ export function UpdatePrompt() {
           {updating ? <Loader2 className="size-7 animate-spin" /> : <Download className="size-7" />}
         </span>
         <div>
-          <p className="eyebrow justify-center">SerialAnime</p>
+          <p className="kicker normal-case justify-center">SerialAnime</p>
           <h2 className="text-2xl font-bold tracking-tight">Güncelleme Geldi</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             {staleAssets

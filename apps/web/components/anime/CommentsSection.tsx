@@ -65,7 +65,7 @@ export function CommentsSection({ animeId, episode }: CommentsSectionProps) {
     <section aria-label="Yorumlar" className="flex flex-col gap-4">
       <header className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <p className="eyebrow flex items-center gap-2">
+          <p className="kicker flex items-center gap-2">
             <MessageSquare className="size-3.5 text-primary" aria-hidden="true" />
             {episode === null ? "Seri tartışması" : `${episode}. bölüm`}
           </p>
@@ -115,7 +115,7 @@ export function CommentsSection({ animeId, episode }: CommentsSectionProps) {
           )}
 
           {state.comments.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-border bg-card px-4 py-8 text-center">
+            <div className="glass-card px-4 py-8 text-center">
               <MessageSquare className="mx-auto size-5 text-muted-foreground" aria-hidden="true" />
               <p className="mt-2 text-sm font-semibold">Henüz yorum yok</p>
               <p className="mt-0.5 text-xs text-muted-foreground">İlk yorumu sen yaz, tartışmayı başlat.</p>
@@ -225,7 +225,7 @@ function Composer({ animeId, episode, parentId, placeholder, onPosted, onCancel 
           <button
             type="submit"
             disabled={!canSubmit}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity disabled:opacity-40"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-sm font-semibold text-background transition-opacity disabled:opacity-40"
           >
             {posting ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Send className="size-4" aria-hidden="true" />}
             {posting ? "Gönderiliyor" : parentId ? "Yanıtla" : "Gönder"}
@@ -334,7 +334,7 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
       {node.deleted ? (
         <p className="rounded-xl border border-dashed border-border px-3 py-2 text-sm italic text-muted-foreground">Bu yorum silindi.</p>
       ) : (
-        <article className="rounded-xl bg-card p-3.5 ring-1 ring-foreground/10 transition-colors hover:ring-foreground/20">
+        <article className="glass-card p-3.5 transition-colors hover:border-foreground/25">
           <div className="flex items-start gap-2.5">
             <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-muted text-xs font-semibold uppercase text-muted-foreground" aria-hidden="true">
               {node.author?.image ? (
@@ -391,7 +391,7 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
                       type="button"
                       disabled={saving || editText.trim().length === 0 || editText.length > COMMENT_MAX_LENGTH}
                       onClick={() => void saveEdit()}
-                      className="h-9 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+                      className="h-9 rounded-full bg-foreground px-4 text-sm font-semibold text-background disabled:opacity-50"
                     >
                       {saving ? "Kaydediliyor…" : "Kaydet"}
                     </button>

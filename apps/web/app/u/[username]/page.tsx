@@ -359,7 +359,7 @@ export default async function ProfilePage({ params, searchParams }: PageProps) {
           aria-label="Profil bilgileri"
         >
           <div>
-            <p className="eyebrow mb-2">Hakkında</p>
+            <p className="kicker mb-2">Hakkında</p>
             <p className="text-sm leading-relaxed text-muted-foreground text-pretty">
               {profile.bio?.trim() || `${profile.username} henüz bir tanıtım yazısı eklemedi.`}
             </p>

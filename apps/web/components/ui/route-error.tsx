@@ -53,7 +53,7 @@ export function RouteError({
       <span className="grid size-12 place-items-center rounded-xl bg-destructive/12 text-destructive">
         <TriangleAlert className="size-6" aria-hidden="true" />
       </span>
-      {eyebrow ? <p className="eyebrow mt-1">{eyebrow}</p> : null}
+      {eyebrow ? <p className="kicker mt-1">{eyebrow}</p> : null}
       <h1 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">{title}</h1>
       <p className="max-w-sm text-sm leading-relaxed text-muted-foreground text-pretty">{description}</p>
       <div className="mt-2 flex flex-wrap items-center justify-center gap-2">

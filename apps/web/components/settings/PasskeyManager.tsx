@@ -110,7 +110,7 @@ export function PasskeyManager() {
                 type="button"
                 disabled={busy !== null}
                 onClick={() => void remove(item.id)}
-                className="h-11 shrink-0 rounded-lg bg-card px-4 text-sm font-semibold disabled:opacity-50"
+                className="h-11 shrink-0 rounded-full border border-foreground/12 bg-foreground/5 px-4 text-sm font-semibold disabled:opacity-50"
               >
                 {busy === item.id ? "…" : "Sil"}
               </button>
@@ -130,7 +130,7 @@ export function PasskeyManager() {
           maxLength={40}
           className="h-11 min-w-0 flex-1 rounded-card border border-border bg-muted px-3 text-base"
         />
-        <button type="button" disabled={busy !== null} onClick={() => void add()} className="h-11 shrink-0 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-50">
+        <button type="button" disabled={busy !== null} onClick={() => void add()} className="btn-play shrink-0 text-sm disabled:opacity-50">
           {busy === "add" ? "…" : "Ekle"}
         </button>
       </div>

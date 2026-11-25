@@ -85,7 +85,7 @@ export function ReleasePublisher({ latestVersion: initialLatest }: ReleasePublis
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-card border border-border bg-card p-4">
+    <div className="flex flex-col gap-3 glass-card p-4">
       <p className="text-sm text-muted-foreground">
         Son yayın:{" "}
         <span className="font-semibold text-foreground">{latestVersion ?? "henüz yok"}</span>
@@ -158,7 +158,7 @@ export function ReleasePublisher({ latestVersion: initialLatest }: ReleasePublis
             type="button"
             onClick={() => void publish()}
             disabled={publishing || !notesCheck.ok}
-            className="h-11 flex-1 rounded-lg bg-primary text-sm font-semibold text-primary-foreground disabled:opacity-50"
+            className="btn-play flex-1 text-sm disabled:opacity-50"
           >
             {publishing ? "Yayınlanıyor…" : "Evet, herkese duyur"}
           </button>
@@ -175,7 +175,7 @@ export function ReleasePublisher({ latestVersion: initialLatest }: ReleasePublis
           type="button"
           onClick={() => setConfirming(true)}
           disabled={!notesCheck.ok}
-          className="h-11 rounded-lg bg-primary text-sm font-semibold text-primary-foreground disabled:opacity-50"
+          className="btn-play w-full text-sm disabled:opacity-50"
         >
           Yayınla
         </button>

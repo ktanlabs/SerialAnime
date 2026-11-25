@@ -92,7 +92,7 @@ export function InviteCard() {
       <section className="overflow-hidden rounded-2xl bg-card p-4 ring-1 ring-foreground/10 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="eyebrow flex items-center gap-1.5">
+            <p className="kicker flex items-center gap-1.5">
               <Gift className="size-3.5 text-primary" aria-hidden="true" />
               Davet programı
             </p>

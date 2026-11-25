@@ -142,7 +142,7 @@ export function PairCodeForm({ username, ttlMinutes }: { username: string; ttlMi
         <button
           type="submit"
           disabled={state === "sending" || code.length !== 6}
-          className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
+          className="btn-play h-12 disabled:opacity-60"
         >
           {state === "sending" ? (
             <Loader2 className="size-4 animate-spin" aria-hidden="true" />

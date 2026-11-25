@@ -20,14 +20,14 @@ export default function NotFound() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-7 py-10 sm:py-14">
       <header className="flex flex-col gap-2">
-        <p className="eyebrow flex items-center gap-2">
+        <p className="kicker flex items-center gap-2">
           <Compass className="size-3.5" aria-hidden="true" />
           404 · Bulunamadı
         </p>
-        <h1 className="text-[2rem] leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-[2.6rem]">
+        <h1 className="display-title text-[1.375rem] sm:text-[2.6rem]">
           Bu adres açılmıyor
         </h1>
-        <p className="max-w-lg text-[0.92rem] leading-relaxed text-muted-foreground text-pretty">
+        <p className="max-w-lg text-[0.8125rem] leading-relaxed text-muted-foreground text-pretty sm:text-[0.92rem]">
           Sayfa taşınmış, adı değişmiş ya da hiç var olmamış olabilir. Aşağıdan arayabilir veya en sık
           kullanılan bölümlerden devam edebilirsin.
         </p>
@@ -58,17 +58,14 @@ export default function NotFound() {
             className="h-11 w-full rounded-lg bg-muted pl-9 pr-3 text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
           />
         </div>
-        <button
-          type="submit"
-          className="press inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
-        >
+        <button type="submit" className="btn-play shrink-0">
           Ara
           <ArrowRight className="size-4" aria-hidden="true" />
         </button>
       </form>
 
       <section aria-labelledby="not-found-links" className="flex flex-col gap-2">
-        <h2 id="not-found-links" className="px-0.5 text-sm font-semibold">
+        <h2 id="not-found-links" className="screen-head px-0.5">
           Bunun yerine
         </h2>
         <ul className="grid gap-2 sm:grid-cols-2">
@@ -78,9 +75,9 @@ export default function NotFound() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="group flex items-center gap-3 rounded-xl bg-muted/40 p-3.5 ring-1 ring-foreground/8 transition-colors hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring"
+                  className="glass-card press group flex items-center gap-3 p-3.5 transition-colors hover:border-foreground/25 focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-background text-primary">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full border border-foreground/12 bg-foreground/5 text-foreground">
                     <Icon className="size-4" aria-hidden="true" />
                   </span>
                   <span className="min-w-0 flex-1">

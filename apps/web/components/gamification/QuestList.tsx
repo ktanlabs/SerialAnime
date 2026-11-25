@@ -83,11 +83,11 @@ export function QuestList() {
   return (
     <div className="flex flex-col gap-5">
       {/* Genel ilerleme: tek yüzey, ince ayraçlar. */}
-      <div className="rounded-xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6">
+      <div className="glass-card p-5 sm:p-6">
         <div className="flex flex-col gap-5">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="min-w-0">
-              <p className="eyebrow flex items-center gap-2">
+              <p className="kicker flex items-center gap-2">
                 <Target className="size-3.5" aria-hidden="true" />
                 Genel ilerleme
               </p>
@@ -259,7 +259,7 @@ export function QuestList() {
               <p className="text-xs text-muted-foreground">{KIND_META[kind].hint}</p>
             </header>
 
-            <ul className="overflow-hidden divide-y divide-border/60 rounded-xl bg-card ring-1 ring-foreground/10">
+            <ul className="glass-card divide-y divide-foreground/10 overflow-hidden">
               {items.map((quest) => {
                 const percent = Math.min(Math.round((quest.progress / quest.target) * 100), 100);
                 return (

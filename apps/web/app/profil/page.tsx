@@ -290,7 +290,7 @@ export default async function ProfilePage() {
         <aside className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]" aria-label="Hesap">
           {user ? (
             <div className="rounded-xl bg-muted/40 p-4">
-              <p className="eyebrow mb-2.5">Oturum</p>
+              <p className="kicker mb-2.5">Oturum</p>
               <AccountCard email={profileRows[0]?.email ?? ""} />
             </div>
           ) : null}

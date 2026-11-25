@@ -73,7 +73,7 @@ export default async function ListPage({ params }: PageProps) {
         </p>
       ) : null}
 
-      <dl className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl bg-muted/25 px-3.5 py-3 text-sm ring-1 ring-foreground/8">
+      <dl className="glass-card flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 text-sm">
         <div className="flex items-baseline gap-1.5">
           <dt className="text-muted-foreground">Anime</dt>
           <dd className="font-semibold tabular-nums">{items.length}</dd>

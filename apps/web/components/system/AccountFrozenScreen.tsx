@@ -51,7 +51,7 @@ export function AccountFrozenScreen() {
             <Snowflake className="size-8" />
           </span>
           <div>
-            <p className="eyebrow justify-center">Hesap</p>
+            <p className="kicker justify-center">Hesap</p>
             <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
               Hesabın donduruldu
             </h1>

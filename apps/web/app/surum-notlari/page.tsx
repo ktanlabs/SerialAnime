@@ -22,7 +22,7 @@ export default async function ReleaseNotesPage() {
   return (
     <Page className="gap-5 sm:gap-6">
       <PageHeader
-        eyebrow="SerialAnime"
+        eyebrow="Güncellemeler"
         title="Sürüm Notları"
         description="Neyin değiştiğini buradan takip et."
       />

@@ -156,7 +156,7 @@ export function PopupManager() {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-2 rounded-card border border-border bg-card p-4">
+      <div className="flex flex-col gap-2 glass-card p-4">
         <p className="text-sm font-semibold">{editingId ? "Popup'ı düzenle" : "Yeni popup"}</p>
         <input
           className={field}
@@ -225,7 +225,7 @@ export function PopupManager() {
             type="button"
             disabled={busy}
             onClick={() => void submit()}
-            className="h-11 flex-1 rounded-lg bg-primary text-sm font-semibold text-primary-foreground disabled:opacity-50"
+            className="btn-play flex-1 text-sm disabled:opacity-50"
           >
             {busy ? "Kaydediliyor…" : editingId ? "Değişiklikleri kaydet" : "Popup'ı yayınla"}
           </button>
@@ -255,20 +255,20 @@ export function PopupManager() {
                 {row.endsAt ? ` · bitiş ${new Date(row.endsAt).toLocaleString("tr-TR")}` : ""}
               </span>
             </span>
-            <button type="button" onClick={() => edit(row)} className="h-10 shrink-0 rounded-lg bg-card px-4 text-sm font-semibold">
+            <button type="button" onClick={() => edit(row)} className="h-10 shrink-0 rounded-full border border-foreground/12 bg-foreground/5 px-4 text-sm font-semibold">
               Düzenle
             </button>
             <button
               type="button"
               onClick={() => void setActive(row, !row.active)}
-              className="h-10 shrink-0 rounded-lg bg-card px-4 text-sm font-semibold"
+              className="h-10 shrink-0 rounded-full border border-foreground/12 bg-foreground/5 px-4 text-sm font-semibold"
             >
               {row.active ? "Kaldır" : "Yayınla"}
             </button>
             <button
               type="button"
               onClick={() => void remove(row)}
-              className="h-10 shrink-0 rounded-lg bg-card px-4 text-sm font-semibold text-destructive"
+              className="h-10 shrink-0 rounded-full border border-foreground/12 bg-foreground/5 px-4 text-sm font-semibold text-destructive"
             >
               Sil
             </button>

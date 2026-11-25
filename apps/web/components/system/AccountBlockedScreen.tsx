@@ -40,7 +40,7 @@ export function AccountBlockedScreen({ reason, expiresAt, email }: AccountBlocke
             <Ban className="size-8" />
           </span>
           <div>
-            <p className="eyebrow justify-center text-destructive">Hesap erişimi kapalı</p>
+            <p className="kicker justify-center text-destructive">Hesap erişimi kapalı</p>
             <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Banlandınız</h1>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               {email ? <span className="font-semibold text-foreground">{email}</span> : "Bu hesap"} için platform erişimi

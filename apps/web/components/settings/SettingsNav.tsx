@@ -151,34 +151,24 @@ export function SettingsNav({ sections, active }: SettingsNavProps) {
                       aria-current={selected ? "page" : undefined}
                       className={cn(
                         "group flex min-h-12 items-center gap-3 rounded-md px-3 py-2.5 transition-colors",
-                        selected ? "bg-primary/10" : "hover:bg-muted/60",
+                        selected ? "bg-foreground/[0.07]" : "hover:bg-muted/60",
                       )}
                     >
                       <Icon
                         className={cn(
                           "size-4 shrink-0",
                           selected
-                            ? "text-primary"
+                            ? "text-foreground"
                             : "text-muted-foreground group-hover:text-foreground",
                         )}
                         aria-hidden="true"
                       />
                       <span className="min-w-0 flex-1">
-                        <span
-                          className={cn(
-                            "block truncate text-sm font-semibold",
-                            selected ? "text-primary" : "text-foreground",
-                          )}
-                        >
+                        <span className="block truncate text-sm font-semibold">
                           {item.label}
                         </span>
                         {item.hint ? (
-                          <span
-                            className={cn(
-                              "mt-0.5 block truncate text-xs",
-                              selected ? "text-primary/70" : "text-muted-foreground",
-                            )}
-                          >
+                          <span className="mt-0.5 block truncate text-xs text-muted-foreground">
                             {item.hint}
                           </span>
                         ) : null}
@@ -186,7 +176,7 @@ export function SettingsNav({ sections, active }: SettingsNavProps) {
                       <ChevronRight
                         className={cn(
                           "size-4 shrink-0 lg:hidden",
-                          selected ? "text-primary" : "text-muted-foreground",
+                          selected ? "text-foreground" : "text-muted-foreground",
                         )}
                         aria-hidden="true"
                       />

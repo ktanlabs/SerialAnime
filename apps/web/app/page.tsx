@@ -194,7 +194,7 @@ function SignUpBand() {
         className="rounded-3xl bg-card px-5 py-6 ring-1 ring-foreground/10 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:px-7 sm:py-7"
       >
         <div className="min-w-0">
-          <p className="kicker">SerialAnime hesabı</p>
+          <p className="kicker normal-case">SerialAnime hesabı</p>
           <p className="mt-2.5 text-[1.3rem] font-black leading-tight tracking-[-0.035em] sm:text-[1.6rem]">
             Kaldığın yerden devam et.
           </p>

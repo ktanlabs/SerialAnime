@@ -71,7 +71,7 @@ export function ProfileBasics({ initialBio, bannerKey }: ProfileBasicsProps) {
             type="button"
             onClick={() => void saveBio()}
             disabled={!dirty || saving}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity disabled:opacity-40"
+            className="btn-play disabled:opacity-40"
           >
             {saving ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Save className="size-4" aria-hidden="true" />}
             Kaydet

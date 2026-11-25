@@ -53,7 +53,7 @@ export function SanctionForm() {
   const field = "h-11 rounded-xl border border-border bg-bg px-3 font-normal outline-none focus:border-primary";
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3 rounded-card border border-border bg-card p-4">
+    <form onSubmit={submit} className="flex flex-col gap-3 glass-card p-4">
       <label className="flex flex-col gap-1 text-sm font-semibold">
         Kullanıcı adı
         <input value={username} onChange={(e) => setUsername(e.target.value)} autoCapitalize="none" spellCheck={false} className={field} />

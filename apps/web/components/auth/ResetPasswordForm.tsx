@@ -30,7 +30,7 @@ export function ResetPasswordForm({ token, linkInvalid }: ResetPasswordFormProps
       <AuthCard title="Bağlantı geçersiz" subtitle="Bu şifre sıfırlama bağlantısı geçersiz ya da süresi dolmuş.">
         <Link
           href="/sifremi-unuttum"
-          className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-primary px-6 font-semibold text-primary-foreground"
+          className="btn-play h-12 w-full"
         >
           Yeni bağlantı iste
         </Link>
@@ -43,7 +43,7 @@ export function ResetPasswordForm({ token, linkInvalid }: ResetPasswordFormProps
       <AuthCard title="Şifren güncellendi" subtitle="Yeni şifrenle giriş yapabilirsin.">
         <Link
           href="/giris"
-          className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-primary px-6 font-semibold text-primary-foreground"
+          className="btn-play h-12 w-full"
         >
           Giriş yap
         </Link>

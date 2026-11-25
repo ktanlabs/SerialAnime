@@ -405,7 +405,7 @@ export function SourceFinder({ initialAnime = null }: { initialAnime?: AdminAnim
             aria-expanded={open}
             aria-controls="kaynak-anime-sonuclari"
             aria-autocomplete="list"
-            className="h-11 w-full rounded-xl border border-border bg-card pl-10 pr-10 text-sm font-medium text-foreground shadow-sm outline-none placeholder:text-muted-foreground focus:border-primary/50 focus:ring-2 focus:ring-primary/20"
+            className="h-11 w-full glass-card pl-10 pr-10 text-sm font-medium text-foreground shadow-sm outline-none placeholder:text-muted-foreground focus:border-primary/50 focus:ring-2 focus:ring-primary/20"
           />
           {searching ? (
             <Loader2 className="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground" aria-hidden="true" />
@@ -479,7 +479,7 @@ export function SourceFinder({ initialAnime = null }: { initialAnime?: AdminAnim
 
       {/* Seçili anime */}
       {selected ? (
-        <div className="rounded-xl border border-border bg-card p-3 shadow-sm">
+        <div className="glass-card p-3 shadow-sm">
           <div className="flex items-start gap-3">
             <span
               className="relative block h-20 w-14 shrink-0 overflow-hidden rounded-lg bg-muted ring-1 ring-foreground/10"
@@ -528,7 +528,7 @@ export function SourceFinder({ initialAnime = null }: { initialAnime?: AdminAnim
 
       {/* Aralık + eylemler */}
       {selected ? (
-        <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3">
+        <div className="flex flex-col gap-3 glass-card p-3">
           <div className="flex flex-wrap items-end gap-2">
             <label className="flex flex-col gap-1 text-[0.68rem] font-semibold text-muted-foreground">
               İlk bölüm
@@ -575,7 +575,7 @@ export function SourceFinder({ initialAnime = null }: { initialAnime?: AdminAnim
               type="button"
               disabled={busy !== null || rangeInvalid}
               onClick={() => void run(true)}
-              className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+              className="btn-play gap-2 text-sm disabled:opacity-60"
             >
               {busy === "scan" ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Radar className="size-4" aria-hidden="true" />}
               Taramayı başlat
@@ -634,7 +634,7 @@ export function SourceFinder({ initialAnime = null }: { initialAnime?: AdminAnim
 
       {/* Sonuç */}
       {result ? (
-        <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+        <div className="overflow-hidden glass-card shadow-sm">
           <header className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2.5">
             <Clapperboard className="size-4 text-muted-foreground" aria-hidden="true" />
             <p className="min-w-0 flex-1 truncate text-sm font-semibold">

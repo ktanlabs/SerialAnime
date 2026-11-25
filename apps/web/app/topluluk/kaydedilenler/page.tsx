@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Bookmark } from "lucide-react";
 import { Timeline, type TimelineViewer } from "@/components/community/Timeline";
+import { Page } from "@/components/ui/kit";
 import { SignedOutCard } from "@/components/ui/SignedOutCard";
 import { listBookmarkedPosts } from "@/lib/community/posts";
 import { getSessionUser } from "@/lib/auth/viewer";
@@ -13,7 +14,7 @@ export default async function BookmarksPage() {
   const user = await getSessionUser();
   if (!user) {
     return (
-      <div className="py-4 sm:py-6">
+      <Page>
         <SignedOutCard
           icon={Bookmark}
           title="Kaydedilenler için giriş yap"
@@ -25,7 +26,7 @@ export default async function BookmarksPage() {
           ]}
           next="/topluluk/kaydedilenler"
         />
-      </div>
+      </Page>
     );
   }
 
@@ -35,7 +36,7 @@ export default async function BookmarksPage() {
     posts.length > 0 ? `${posts.length} gönderi · yalnızca sen görürsün` : "Yalnızca sen görebilirsin";
 
   return (
-    <div className="py-4 sm:py-5">
+    <Page className="gap-4 sm:gap-5">
       <Timeline
         initial={{ posts, nextCursor: null }}
         viewer={viewer}
@@ -45,7 +46,7 @@ export default async function BookmarksPage() {
         leading={
           <Link
             href="/topluluk"
-            className="grid size-11 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:text-foreground"
+            className="press grid size-11 shrink-0 place-items-center rounded-full border border-foreground/15 bg-foreground/5 text-muted-foreground backdrop-blur-md transition-colors hover:text-foreground"
             aria-label="Akışa dön"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
@@ -55,6 +56,6 @@ export default async function BookmarksPage() {
         subtitle={countLabel}
         emptyText="Henüz kaydedilmiş gönderi yok. Gönderilerin altındaki yer imi simgesiyle buraya ekleyebilirsin."
       />
-    </div>
+    </Page>
   );
 }

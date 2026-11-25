@@ -12,7 +12,7 @@ export function CommunitySidebar({ trends }: { trends: Trend[] }) {
   return (
     <aside className="hidden min-w-0 lg:block">
       <div className="sticky top-[calc(var(--header-h)+1.25rem)] flex flex-col gap-4">
-        <section aria-label="Gündem" className="rounded-xl bg-card p-4">
+        <section aria-label="Gündem" className="glass-card p-4">
           <header className="flex items-baseline justify-between gap-2">
             <h2 className="text-sm font-semibold tracking-[-0.01em]">Gündem</h2>
             <span className="text-xs text-muted-foreground">son 3 gün</span>
@@ -43,7 +43,7 @@ export function CommunitySidebar({ trends }: { trends: Trend[] }) {
           )}
         </section>
 
-        <section aria-label="Topluluk kuralları" className="rounded-xl bg-card p-4">
+        <section aria-label="Topluluk kuralları" className="glass-card p-4">
           <h2 className="text-sm font-semibold tracking-[-0.01em]">Topluluk kuralları</h2>
           <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
             Spoiler verirken etiketle, tartışmayı kişiselleştirme. Kuralların tamamı kısa bir sayfada.

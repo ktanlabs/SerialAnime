@@ -159,8 +159,8 @@ export function Timeline({
         <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
           {leading}
           <div className="min-w-0 flex-1">
-            {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
-            {title ? <h2 className="text-[1.05rem] font-semibold tracking-[-0.02em]">{title}</h2> : null}
+            {eyebrow ? <p className="kicker">{eyebrow}</p> : null}
+            {title ? <h2 className="display-title mt-1 text-[1.375rem] sm:text-[2rem]">{title}</h2> : null}
             {subtitle ? <p className="truncate text-xs text-muted-foreground">{subtitle}</p> : null}
           </div>
           <div className="ml-auto flex items-center gap-1.5">
@@ -172,12 +172,12 @@ export function Timeline({
 
       {/* Akış tek yüzey: sekmeler, yazma satırı ve gönderiler aynı panelde;
           aralarında kutu değil ince çizgi var (X düzeni). Sekmeler alt çizgiyle işaretlenir. */}
-      <div className="min-w-0 overflow-hidden rounded-xl bg-card">
+      <div className="glass-card min-w-0 overflow-hidden">
       {live ? (
       <div
         role="group"
         aria-label="Akış sıralaması"
-        className="flex flex-wrap items-center gap-1 border-b border-border/70 px-3 sm:px-4"
+        className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-b border-foreground/10 px-3 py-2.5 sm:px-4"
       >
         {SORT_TABS.map((tab) => {
           const active = tab.id === sort;
@@ -188,17 +188,9 @@ export function Timeline({
               onClick={() => void changeSort(tab.id)}
               aria-pressed={active}
               title={tab.hint}
-              className={cn(
-                "press relative flex h-10 items-center px-3 text-sm first:pl-0",
-                active
-                  ? "font-semibold text-foreground"
-                  : "font-medium text-muted-foreground hover:text-foreground",
-              )}
+              className="chip"
             >
               {tab.label}
-              {active ? (
-                <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-primary" aria-hidden="true" />
-              ) : null}
             </button>
           );
         })}
@@ -220,16 +212,10 @@ export function Timeline({
             </p>
           </div>
           <div className="flex gap-2">
-            <Link
-              href="/giris"
-              className="press inline-flex h-9 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"
-            >
+            <Link href="/giris" className="btn-play">
               Giriş yap
             </Link>
-            <Link
-              href="/kayit"
-              className="press inline-flex h-9 items-center rounded-lg border border-border px-4 text-sm font-semibold hover:bg-muted"
-            >
+            <Link href="/kayit" className="btn-glass">
               Kayıt ol
             </Link>
           </div>

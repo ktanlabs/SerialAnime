@@ -131,8 +131,9 @@ export function MessagesInbox({ userId }: { userId: string }) {
     <div className="flex flex-col gap-4">
       <header className="flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="display-title text-[2.1rem] sm:text-[2.6rem]">Mesajlar</h1>
-          <p className="mt-1.5 truncate text-sm text-muted-foreground">
+          <p className="kicker">Gelen kutusu</p>
+          <h1 className="display-title mt-2 text-[1.375rem] sm:text-[2.4rem]">Mesajlar</h1>
+          <p className="mt-1.5 truncate text-[0.8125rem] text-muted-foreground sm:text-sm">
             {loading
               ? "Sohbetler yükleniyor…"
               : (items ?? []).length === 0
@@ -142,7 +143,7 @@ export function MessagesInbox({ userId }: { userId: string }) {
         </div>
         <Link
           href="/mesajlar/yeni"
-          className="press inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+          className="btn-play shrink-0"
         >
           <Plus className="size-4" aria-hidden="true" />
           Yeni
@@ -163,7 +164,7 @@ export function MessagesInbox({ userId }: { userId: string }) {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Kişi veya mesaj ara"
-              className="h-12 w-full rounded-full bg-card pl-11 pr-11 text-base ring-1 ring-foreground/10 outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              className="h-12 w-full rounded-full border border-foreground/12 bg-foreground/5 pl-11 pr-11 text-base backdrop-blur-md outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
             />
             {query ? (
               <button
@@ -185,7 +186,7 @@ export function MessagesInbox({ userId }: { userId: string }) {
               "press grid size-12 shrink-0 place-items-center rounded-full ring-1 transition-colors",
               sort === "unread"
                 ? "bg-primary/15 text-primary ring-primary/30"
-                : "bg-card text-muted-foreground ring-foreground/10 hover:text-foreground",
+                : "bg-foreground/5 text-muted-foreground ring-foreground/10 hover:text-foreground",
             )}
           >
             <ArrowDownUp className="size-4" aria-hidden="true" />
@@ -269,7 +270,7 @@ export function MessagesInbox({ userId }: { userId: string }) {
             action={
               <Link
                 href="/topluluk"
-                className="press inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"
+                className="btn-play"
               >
                 Topluluğa git
               </Link>
@@ -307,7 +308,7 @@ function ConversationList({
   onDelete: (item: Conversation) => void;
 }) {
   return (
-    <ul className="stagger overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/8">
+    <ul className="stagger glass-card overflow-hidden">
       {items.map((item, index) => {
         const name = item.peer.username ?? "kullanıcı";
         const unread = item.unread > 0;

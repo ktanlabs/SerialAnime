@@ -183,10 +183,8 @@ export function ActionButton({ children, disabled, type = "submit", onClick, var
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "h-12 w-full rounded-md px-6 font-semibold transition-colors duration-150 disabled:opacity-50",
-        variant === "primary"
-          ? "bg-primary text-primary-foreground hover:bg-primary/90"
-          : "bg-muted text-foreground hover:bg-secondary",
+        "w-full disabled:opacity-50",
+        variant === "primary" ? "btn-play h-12" : "btn-glass h-12",
       )}
     >
       {children}

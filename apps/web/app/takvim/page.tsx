@@ -134,7 +134,7 @@ export default async function CalendarPage({ searchParams }: PageProps) {
       <section aria-label="Gün gün yayınlar" className="flex flex-col gap-3">
         <div className="flex items-end justify-between gap-3">
           <div>
-            <p className="eyebrow">Hafta</p>
+            <p className="kicker">Hafta</p>
             <h2 className="mt-0.5 text-[1.05rem] font-semibold tracking-[-0.02em] sm:text-lg">Gün gün yayınlar</h2>
           </div>
           <p className="hidden text-xs text-muted-foreground sm:block">Bir güne dokun, o günün bölümlerini gör.</p>

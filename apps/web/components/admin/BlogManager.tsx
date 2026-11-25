@@ -26,7 +26,7 @@ const GENERIC_ERROR = "İşlem yapılamadı. Tekrar dene.";
 const FIELD =
   "h-12 w-full rounded-lg bg-muted/50 px-3.5 text-base text-foreground outline-none ring-1 ring-foreground/10 transition-shadow placeholder:text-muted-foreground/70 focus-visible:ring-2 focus-visible:ring-ring";
 const BUTTON_PRIMARY =
-  "inline-flex h-11 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
+  "btn-play px-4 text-sm transition-opacity disabled:opacity-50";
 const BUTTON_SECONDARY =
   "inline-flex h-11 items-center justify-center rounded-lg bg-muted/50 px-4 text-sm font-semibold ring-1 ring-foreground/10 transition-colors hover:bg-muted disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-ring";
 const BUTTON_SMALL =

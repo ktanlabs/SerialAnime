@@ -165,7 +165,7 @@ export function DmcaQueue() {
       ) : (
         <ul className="flex flex-col gap-2">
           {items.map((item) => (
-            <li key={item.id} className="rounded-card border border-border bg-card p-4 text-sm">
+            <li key={item.id} className="glass-card p-4 text-sm">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold">{item.complainantName}</span>
                 <span className="text-xs text-muted-foreground">{isClient ? relativeTimeTr(item.createdAt) : ""}</span>
@@ -195,7 +195,7 @@ export function DmcaQueue() {
                       <button
                         type="button"
                         onClick={() => setConfirmRemoveId(null)}
-                        className="h-9 flex-1 rounded-lg border border-border bg-card text-xs font-semibold"
+                        className="h-9 flex-1 rounded-full border border-foreground/12 bg-foreground/5 text-xs font-semibold"
                       >
                         Vazgeç
                       </button>
@@ -231,7 +231,7 @@ export function DmcaQueue() {
                     type="button"
                     disabled={busyId === item.id}
                     onClick={() => void resolve(item.id, "counter_noticed")}
-                    className="h-9 min-w-0 flex-1 basis-[9rem] rounded-lg bg-primary text-xs font-semibold text-primary-foreground disabled:opacity-50"
+                    className="btn-play min-w-0 flex-1 basis-[9rem] text-xs disabled:opacity-50"
                   >
                     Karşı bildirimi kabul et (engeli kaldır)
                   </button>

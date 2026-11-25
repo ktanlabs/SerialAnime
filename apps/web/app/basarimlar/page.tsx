@@ -194,7 +194,7 @@ export default async function AchievementsPage() {
           <section aria-label="Anime serisi" className="flex flex-col gap-4 rounded-xl bg-muted/40 p-4 sm:p-5">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="eyebrow flex items-center gap-1.5">
+                <p className="kicker flex items-center gap-1.5">
                   <Flame className="size-3.5 text-orange-500" aria-hidden="true" />
                   Anime serisi
                 </p>
@@ -264,7 +264,7 @@ export default async function AchievementsPage() {
         <section aria-label="Seviye" className="flex flex-col gap-4 rounded-xl bg-muted/40 p-4 sm:p-5">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="eyebrow flex items-center gap-1.5">
+              <p className="kicker flex items-center gap-1.5">
                 <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
                 Seviye
               </p>
@@ -407,7 +407,7 @@ export default async function AchievementsPage() {
               <div className="flex flex-col gap-3 rounded-xl bg-primary/[0.06] p-3.5 ring-1 ring-primary/20 sm:flex-row sm:items-center sm:gap-4 sm:p-4">
                 <BadgeArt symbol={nextBadge.symbol} rarity={nextBadge.rarity} earned={false} size={44} />
                 <div className="min-w-0 flex-1">
-                  <p className="eyebrow">Sıradaki rozet</p>
+                  <p className="kicker">Sıradaki rozet</p>
                   <p className="text-sm font-semibold leading-snug">{nextBadge.title}</p>
                   <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                     {nextBadge.threshold - nextBadge.progress > 0

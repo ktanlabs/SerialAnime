@@ -26,12 +26,12 @@ export function UpcomingTimeline({ entries }: { entries: readonly AiringEntry[] 
       </div>
 
       {entries.length === 0 ? (
-        <div className="mt-3 flex items-center gap-3 rounded-xl border border-dashed border-border bg-card/60 p-4 text-sm text-muted-foreground">
+        <div className="glass-card mt-3 flex items-center gap-3 border-dashed p-4 text-sm text-muted-foreground">
           <CalendarOff className="size-4 shrink-0" aria-hidden="true" />
           Bugün kayıtlı yayın yok. Katalogda yayın tarihi girildikçe burası dolar.
         </div>
       ) : (
-        <ol className="mt-3 overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+        <ol className="glass-card mt-3 overflow-hidden">
           {entries.map((entry, index) => (
             <li key={`${entry.animeId}-${entry.episode}`} className={index === 0 ? "" : "border-t border-border"}>
               <Link

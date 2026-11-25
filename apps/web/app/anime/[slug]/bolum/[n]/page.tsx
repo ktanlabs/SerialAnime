@@ -120,8 +120,8 @@ export default async function EpisodePage({ params }: PageProps) {
 
       <header className="flex flex-col gap-4">
         <div className="min-w-0">
-          <p className="eyebrow">Şimdi oynuyor</p>
-          <h1 className="mt-0.5 text-[1.7rem] leading-[1.08] font-semibold tracking-[-0.035em] text-balance sm:text-[2.1rem]">
+          <p className="kicker">Şimdi oynuyor</p>
+          <h1 className="display-title mt-2 text-[1.375rem] sm:text-[2.1rem]">
             {anime.displayTitle}
             <span className="text-muted-foreground"> · {episodeNumber}. bölüm</span>
           </h1>
@@ -148,13 +148,13 @@ export default async function EpisodePage({ params }: PageProps) {
           {prev ? (
             <Link
               href={`/anime/${anime.slug}/bolum/${prev}`}
-              className="press inline-flex h-10 items-center gap-1.5 rounded-md bg-card px-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="btn-glass"
             >
               <ArrowLeft className="size-4" aria-hidden="true" />
               {prev}. bölüm
             </Link>
           ) : (
-            <span className="inline-flex h-10 items-center gap-1.5 rounded-md px-3 text-sm font-medium text-muted-foreground/50">
+            <span className="btn-glass pointer-events-none opacity-45">
               <ArrowLeft className="size-4" aria-hidden="true" />
               İlk bölüm
             </span>
@@ -162,7 +162,7 @@ export default async function EpisodePage({ params }: PageProps) {
 
           <Link
             href={`/anime/${anime.slug}#bolumler`}
-            className="press inline-flex h-10 items-center gap-1.5 rounded-md bg-card px-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+            className="btn-glass"
           >
             <ListVideo className="size-4" aria-hidden="true" />
             Bölümler
@@ -171,15 +171,13 @@ export default async function EpisodePage({ params }: PageProps) {
           {next ? (
             <Link
               href={`/anime/${anime.slug}/bolum/${next}`}
-              className="press inline-flex h-10 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+              className="btn-play"
             >
               <Play className="size-3.5 fill-current" aria-hidden="true" />
               {next}. bölüm
             </Link>
           ) : (
-            <span className="inline-flex h-10 items-center gap-1.5 rounded-md px-3 text-sm font-medium text-muted-foreground/50">
-              Son bölüm
-            </span>
+            <span className="btn-play pointer-events-none opacity-45">Son bölüm</span>
           )}
 
           <Link
@@ -198,7 +196,7 @@ export default async function EpisodePage({ params }: PageProps) {
         </div>
 
         <aside className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]">
-          <div className="rounded-xl bg-card p-4">
+          <div className="glass-card p-4">
             <div className="flex items-start gap-3">
               <span className="relative aspect-[2/3] w-14 shrink-0 overflow-hidden rounded-[0.375rem] bg-muted">
                 {anime.coverUrl ? (

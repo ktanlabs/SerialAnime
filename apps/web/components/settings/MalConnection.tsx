@@ -83,7 +83,7 @@ export function MalConnection({ initialLink }: MalConnectionProps) {
             type="button"
             onClick={() => void importList()}
             disabled={importing}
-            className="h-11 self-start rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+            className="btn-play self-start text-sm disabled:opacity-60"
           >
             {importing ? "İçe aktarılıyor… (bir dakika sürebilir)" : "Listemi içe aktar"}
           </button>
