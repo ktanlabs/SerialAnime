@@ -17,12 +17,14 @@ interface ListRow {
 interface AddToListButtonProps {
   animeId: number;
   signedIn: boolean;
+  /** `pill`: künye eylem satırındaki geniş cam kapsül. `icon`: yalnızca yuvarlak düğme. */
+  variant?: "icon" | "pill";
 }
 
 const GENERIC_ERROR = "Bir şeyler ters gitti. Lütfen tekrar dene.";
 
 /** Anime sayfasında "Listeye ekle": açılan sheet'te mevcut listeler + yeni liste oluşturma. */
-export function AddToListButton({ animeId, signedIn }: AddToListButtonProps) {
+export function AddToListButton({ animeId, signedIn, variant = "icon" }: AddToListButtonProps) {
   const [open, setOpen] = useState(false);
   const [lists, setLists] = useState<ListRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -100,9 +102,21 @@ export function AddToListButton({ animeId, signedIn }: AddToListButtonProps) {
 
   return (
     <>
-      <IconButton label="Listeye ekle" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-        <ListPlus className="size-6" aria-hidden="true" />
-      </IconButton>
+      {variant === "pill" ? (
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => setOpen(true)}
+          className="btn-glass h-12 min-w-0 px-4"
+        >
+          <ListPlus className="size-[1.05rem] shrink-0" aria-hidden="true" />
+          <span className="truncate">Listem</span>
+        </button>
+      ) : (
+        <IconButton label="Listeye ekle" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+          <ListPlus className="size-6" aria-hidden="true" />
+        </IconButton>
+      )}
 
       <Sheet
         open={open}

@@ -11,6 +11,8 @@ interface ShareButtonProps {
   /** Site içi yol; tam adres tarayıcıda kurulur. */
   path: string;
   className?: string;
+  /** Yalnızca ikon: künye eylem satırında metinli kapsüllerin yanında. */
+  compact?: boolean;
 }
 
 /**
@@ -19,7 +21,7 @@ interface ShareButtonProps {
  * Kopyalama geri bildirimi düğmenin kendi metninde verilir (iki saniye); böylece
  * yayın platformu vitrininde ayrı bir bildirim katmanı açılmaz.
  */
-export function ShareButton({ title, path, className }: ShareButtonProps) {
+export function ShareButton({ title, path, className, compact = false }: ShareButtonProps) {
   const [copied, setCopied] = useState(false);
   const toast = useToast();
 
@@ -52,8 +54,10 @@ export function ShareButton({ title, path, className }: ShareButtonProps) {
     <button
       type="button"
       onClick={() => void share()}
+      aria-label={compact ? (copied ? "Bağlantı kopyalandı" : "Paylaş") : undefined}
       className={cn(
-        "press inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 text-[0.9rem] font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20",
+        "press inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 text-[0.9rem] font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20",
+        compact ? "w-12 px-0" : "px-4",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
         className,
       )}
@@ -63,7 +67,7 @@ export function ShareButton({ title, path, className }: ShareButtonProps) {
       ) : (
         <Share2 className="size-4" aria-hidden="true" />
       )}
-      {copied ? "Kopyalandı" : "Paylaş"}
+      {compact ? null : copied ? "Kopyalandı" : "Paylaş"}
     </button>
   );
 }

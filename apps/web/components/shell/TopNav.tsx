@@ -78,20 +78,29 @@ export function TopNav({
         "safe-top fixed inset-x-0 top-0 z-40 lg:left-60",
         "transition-[transform,background-color,backdrop-filter] duration-300 ease-out will-change-transform",
         hidden && "-translate-y-[130%]",
-        overHero ? "bg-background/70 backdrop-blur-xl" : "glass-bar border-b border-white/5",
+        // Vitrin ekranında çubuk saydamdır: afişin bulanık ışığı tepeden görünür.
+        overHero
+          ? "bg-[linear-gradient(to_bottom,oklch(0_0_0/0.55)_0%,oklch(0_0_0/0.18)_62%,transparent_100%)] text-white"
+          : "glass-bar border-b border-white/5 text-foreground/85",
       )}
     >
-      <div
-        className={cn(
-          "flex h-[var(--header-h)] w-full items-center gap-2 px-4 sm:px-6 lg:px-8",
-          // Vitrin artık metni görselin üstüne bindirmez: üst çubuk her temada okunur kalır.
-          overHero ? "text-foreground" : "text-foreground/85",
-        )}
-      >
+      <div className="flex h-[var(--header-h)] w-full items-center gap-1 px-3 sm:px-6 lg:px-8 lg:gap-2">
+        {/* Ekran düzeni: solda menü, yanında marka; eylemler sağda. */}
+        <button
+          type="button"
+          aria-label="Menüyü aç"
+          aria-haspopup="dialog"
+          data-tour="menu"
+          onClick={onOpenMenu}
+          className="press -ml-1 grid size-10 place-items-center rounded-full text-current hover:bg-white/10 hover:text-white lg:hidden"
+        >
+          <Menu className="size-[1.35rem]" aria-hidden="true" />
+        </button>
+
         <Link
           href="/"
           aria-label="SerialAnime ana sayfa"
-          className="press -ml-1 rounded-lg px-1 py-1 lg:hidden"
+          className="press rounded-lg py-1 lg:-ml-1 lg:px-1"
         >
           <BrandLockup compact />
         </Link>
@@ -140,16 +149,35 @@ export function TopNav({
             </button>
           ) : null}
 
-          <button
-            type="button"
-            aria-label="Menüyü aç"
-            aria-haspopup="dialog"
-            data-tour="menu"
-            onClick={onOpenMenu}
-            className="press grid size-10 place-items-center rounded-full text-current hover:bg-white/10 hover:text-white lg:hidden"
-          >
-            <Menu className="size-[1.2rem]" aria-hidden="true" />
-          </button>
+          {/* Profil: sağ uçta, ekran görüntüsündeki avatar yuvası. */}
+          {user ? (
+            <Link
+              href="/profil"
+              aria-label="Profilim"
+              className="press grid size-10 place-items-center rounded-full text-current hover:bg-white/10"
+            >
+              {user.image ? (
+                // eslint-disable-next-line @next/next/no-img-element -- 40 px avatar; dış kaynak, boyutu sınıf belirler
+                <img
+                  src={user.image}
+                  alt=""
+                  loading="lazy"
+                  className="size-8 rounded-full object-cover ring-1 ring-white/25"
+                />
+              ) : (
+                <span className="grid size-8 place-items-center rounded-full bg-white/15 text-[0.75rem] font-bold uppercase ring-1 ring-white/25">
+                  {user.name.slice(0, 1)}
+                </span>
+              )}
+            </Link>
+          ) : (
+            <Link
+              href="/giris"
+              className="press inline-flex h-10 items-center rounded-full border border-white/20 bg-white/10 px-3 text-[0.8125rem] font-semibold text-current backdrop-blur-md hover:bg-white/20"
+            >
+              Giriş
+            </Link>
+          )}
         </div>
       </div>
     </header>
