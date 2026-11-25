@@ -3,7 +3,7 @@ import Link from "next/link";
 import { BookOpen, ListPlus, Search, Star, X } from "lucide-react";
 import { LIBRARY_STATUS_LABELS } from "@serialanime/shared";
 import { AnimeCard } from "@/components/anime/AnimeCard";
-import { ButtonLink, Callout, EmptyState, Page, PageHeader, TabsNav } from "@/components/ui/kit";
+import { ButtonLink, Callout, EmptyState, Page, PageHeader } from "@/components/ui/kit";
 import { SignedOutCard } from "@/components/ui/SignedOutCard";
 import {
   LIBRARY_SORTS,
@@ -18,6 +18,7 @@ import {
   type LibrarySort,
 } from "@/lib/library/library";
 import { getSessionUser } from "@/lib/auth/viewer";
+import { cn } from "@/lib/core/cn";
 
 export const metadata: Metadata = { title: "Listelerim", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -31,6 +32,8 @@ const TAB_LABELS: Record<LibraryFilter, string> = {
 const TAB_ORDER: LibraryFilter[] = ["all", "watching", "completed", "planned", "on_hold", "dropped", "liked", "saved"];
 /** Tek istekte çizilen en fazla kart; sayaç bu sınıra dayanınca "+" ile gösterilir. */
 const LIST_LIMIT = 120;
+
+const RAIL = "no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-0.5 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8";
 
 interface PageProps {
   searchParams: Promise<{ durum?: string; q?: string; sirala?: string }>;
@@ -99,14 +102,14 @@ export default async function LibraryPage({ searchParams }: PageProps) {
         { id: "watching" as const, label: "İzleniyor", value: counts.watching, color: "var(--primary)" },
         { id: "completed" as const, label: "Bitirildi", value: counts.completed, color: "var(--success)" },
         { id: "planned" as const, label: "Planlandı", value: counts.planned, color: "var(--mikan)" },
-        { id: "on_hold" as const, label: "Beklemede", value: counts.on_hold, color: "var(--muted-foreground)" },
+        { id: "on_hold" as const, label: "Beklemede", value: counts.on_hold, color: "var(--line-strong)" },
         { id: "dropped" as const, label: "Bırakıldı", value: counts.dropped, color: "var(--destructive)" },
       ]
     : [];
   const overviewTotal = overview.reduce((sum, entry) => sum + entry.value, 0);
 
   return (
-    <Page width="wide" className="gap-5 sm:gap-6">
+    <Page width="wide" className="gap-5 sm:gap-7">
       <PageHeader
         eyebrow="Kütüphane"
         title="Listelerim"
@@ -118,92 +121,96 @@ export default async function LibraryPage({ searchParams }: PageProps) {
         }
       />
 
-      {/* Kütüphane özeti: sayaçlar sekme metnine gömülü kalmaz, tek bakışta dağılımı gösterir. */}
+      {/* Kütüphane özeti: toplam, dağılım çubuğu ve durum bağlantıları tek panelde. */}
       {counts && overviewTotal > 0 ? (
-        <section
-          aria-label="Kütüphane özeti"
-          className="grid gap-4 rounded-xl bg-muted/30 p-4 ring-1 ring-foreground/8 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-6 sm:p-5"
-        >
-          <div className="flex items-baseline gap-2 sm:flex-col sm:items-start sm:gap-0.5">
-            <p className="text-[1.9rem] leading-none font-semibold tracking-[-0.04em] tabular-nums">
-              {overviewTotal}
-            </p>
-            <p className="text-xs text-muted-foreground">kütüphanede anime</p>
-          </div>
-
-          <div className="min-w-0">
-            <div
-              className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full"
-              role="img"
-              aria-label={overview.map((entry) => `${entry.label}: ${entry.value}`).join(", ")}
-            >
-              {overview.map((entry) =>
-                entry.value > 0 ? (
-                  <span
-                    key={entry.id}
-                    style={{ width: `${(entry.value / overviewTotal) * 100}%`, backgroundColor: entry.color }}
-                  />
-                ) : null,
-              )}
+        <section aria-label="Kütüphane özeti" className="glass-card p-4 sm:p-5">
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+            <div className="min-w-0">
+              <p className="kicker">Durum dağılımı</p>
+              <p className="mt-1 flex items-baseline gap-1.5">
+                <span className="display-title text-[2.1rem] tabular-nums sm:text-[2.5rem]">
+                  {overviewTotal.toLocaleString("tr-TR")}
+                </span>
+                <span className="text-xs font-medium text-muted-foreground">anime</span>
+              </p>
             </div>
-            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
+
+            <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
               {overview.map((entry) => (
                 <li key={entry.id}>
                   <Link
                     href={libraryHref({ filter: entry.id, query: "", sort })}
-                    className="press inline-flex items-center gap-1.5 rounded-md text-xs text-muted-foreground hover:text-foreground"
+                    className="press inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
                   >
                     <span className="size-2 rounded-full" style={{ backgroundColor: entry.color }} aria-hidden="true" />
                     {entry.label}
-                    <span className="font-semibold tabular-nums text-foreground">{entry.value}</span>
+                    <span className="font-bold tabular-nums text-foreground">{entry.value}</span>
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
+
+          <div
+            className="mt-4 flex h-2 w-full gap-0.5 overflow-hidden rounded-full bg-foreground/8"
+            role="img"
+            aria-label={overview.map((entry) => `${entry.label}: ${entry.value}`).join(", ")}
+          >
+            {overview.map((entry) =>
+              entry.value > 0 ? (
+                <span
+                  key={entry.id}
+                  className="h-full first:rounded-l-full last:rounded-r-full"
+                  style={{ width: `${(entry.value / overviewTotal) * 100}%`, backgroundColor: entry.color }}
+                />
+              ) : null,
+            )}
+          </div>
         </section>
       ) : null}
 
-      <TabsNav
-        label="Liste filtresi"
-        items={TAB_ORDER.map((tab) => ({
-          href: libraryHref({ filter: tab, query, sort }),
-          label: counts ? `${TAB_LABELS[tab]} · ${counts[tab]}` : TAB_LABELS[tab],
-          active: tab === filter,
-        }))}
-      />
+      <nav aria-label="Liste filtresi" className={cn(RAIL, "items-center")}>
+        {TAB_ORDER.map((tab) => {
+          const active = tab === filter;
+          return (
+            <Link
+              key={tab}
+              href={libraryHref({ filter: tab, query, sort })}
+              aria-current={active ? "page" : undefined}
+              className="chip"
+            >
+              {TAB_LABELS[tab]}
+              {counts ? (
+                <span className="text-[0.6875rem] font-bold tabular-nums opacity-70">{counts[tab]}</span>
+              ) : null}
+            </Link>
+          );
+        })}
+      </nav>
 
       {/* Arama ve sıralama mobilde üst çubuğun altına sabitlenir: uzun ızgarada
           kullanıcı yukarı dönmeden süzgeci değiştirebilir. */}
-      <div className="sticky top-[calc(var(--header-h)+0.25rem)] z-20 -mx-2 flex flex-col gap-2 rounded-xl bg-bg/92 px-2 py-2 backdrop-blur-md sm:static sm:z-auto sm:mx-0 sm:flex-row sm:items-center sm:justify-between sm:bg-transparent sm:px-0 sm:py-0 sm:backdrop-blur-none">
-        <form
-          method="get"
-          action="/listelerim"
-          role="search"
-          className="flex min-w-0 gap-2 sm:max-w-md sm:flex-1"
-        >
+      <div className="sticky top-[calc(var(--header-h)+0.25rem)] z-20 -mx-4 flex flex-col gap-2 bg-background/85 px-4 py-2 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:static lg:z-auto lg:mx-0 lg:flex-row lg:items-center lg:justify-between lg:gap-4 lg:bg-transparent lg:px-0 lg:py-0 lg:backdrop-blur-none">
+        <form method="get" action="/listelerim" role="search" className="relative flex min-w-0 items-center lg:max-w-md lg:flex-1">
           {filter !== "all" ? <input type="hidden" name="durum" value={filter} /> : null}
           {sort !== "updated" ? <input type="hidden" name="sirala" value={sort} /> : null}
+          <Search className="pointer-events-none absolute left-4 size-4 text-muted-foreground" aria-hidden="true" />
           <input
             type="search"
             name="q"
             defaultValue={query}
-            inputMode="search"
             autoComplete="off"
+            enterKeyHint="search"
             aria-label="Kütüphanende ara"
-            placeholder="Kütüphanende ara…"
-            className="h-10 min-w-0 flex-1 rounded-card border border-border bg-muted px-3 text-base placeholder:text-muted-foreground"
+            placeholder="Kütüphanende ara"
+            className="h-11 w-full min-w-0 rounded-full border border-foreground/12 bg-foreground/5 pl-11 pr-4 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:border-foreground/25 focus:border-primary focus:bg-foreground/8"
           />
-          <button
-            type="submit"
-            className="press inline-flex h-10 shrink-0 items-center gap-1.5 rounded-card bg-primary px-3.5 text-sm font-semibold text-primary-foreground"
-          >
-            <Search className="size-4" aria-hidden="true" />
-            Ara
-          </button>
         </form>
 
-        <div className="no-scrollbar flex gap-1.5 overflow-x-auto" aria-label="Sıralama">
+        <nav aria-label="Sıralama" className={cn(RAIL, "items-center lg:mx-0 lg:px-0")}>
+          <span aria-hidden="true" className="shrink-0 pr-1 text-[0.6875rem] font-bold uppercase tracking-[0.09em] text-muted-foreground">
+            Sırala
+          </span>
           {LIBRARY_SORTS.map((option) => {
             const active = option === sort;
             return (
@@ -217,28 +224,28 @@ export default async function LibraryPage({ searchParams }: PageProps) {
               </Link>
             );
           })}
-        </div>
+        </nav>
       </div>
 
       {!failed ? (
-        <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-muted-foreground">
-          <span className="text-lg font-semibold tabular-nums text-foreground">
-            {items.length >= LIST_LIMIT ? `${LIST_LIMIT}+` : items.length}
-          </span>
-          <span>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-foreground/8 pb-2">
+          <p role="status" className="text-[0.8125rem] text-muted-foreground">
+            <span className="font-semibold tabular-nums text-foreground">
+              {items.length >= LIST_LIMIT ? `${LIST_LIMIT}+` : items.length}
+            </span>{" "}
             {query ? `sonuç: “${query}”` : `${TAB_LABELS[filter]} anime`}
-          </span>
-          {watching > 0 ? <span className="text-xs">· {watching} tanesi izleniyor</span> : null}
+            {watching > 0 ? <span className="text-muted-foreground/80"> · {watching} tanesi izleniyor</span> : null}
+          </p>
           {query ? (
             <Link
               href={libraryHref({ filter, query: "", sort })}
-              className="press inline-flex items-center gap-1 rounded-[0.375rem] border border-input px-2 py-0.5 text-xs font-medium text-foreground hover:bg-muted"
+              className="press inline-flex h-8 items-center gap-1 rounded-full bg-foreground/8 pl-3 pr-2 text-xs font-semibold text-foreground hover:bg-foreground/14"
             >
               Aramayı temizle
               <X className="size-3" aria-hidden="true" />
             </Link>
           ) : null}
-        </p>
+        </div>
       ) : null}
 
       {failed ? (
@@ -270,26 +277,39 @@ export default async function LibraryPage({ searchParams }: PageProps) {
         />
       ) : (
         <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
-          {items.map((item) => (
-            <li key={item.id} className="min-w-0">
-              <AnimeCard anime={item} fluid progress={item.progress} />
-              {item.status === "watching" ? (
-                <p className="mt-1.5 inline-flex items-center gap-1 rounded-[0.375rem] bg-accent-soft px-1.5 py-0.5 text-[0.7rem] font-medium tabular-nums text-primary">
-                  {item.episodesWatched}
-                  {item.episodes ? ` / ${item.episodes}` : ""} bölüm
-                </p>
-              ) : null}
-              {item.rating !== null ? (
-                <p
-                  className="mt-1.5 inline-flex items-center gap-0.5 text-[0.7rem] font-semibold tabular-nums text-muted-foreground"
-                  aria-label={`Puanım: ${item.rating.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} / 5`}
-                >
-                  <Star className="size-3 fill-current text-primary" aria-hidden="true" />
-                  {item.rating.toLocaleString("tr-TR", { maximumFractionDigits: 1 })}
-                </p>
-              ) : null}
-            </li>
-          ))}
+          {items.map((item) => {
+            const statusLabel = item.status ? LIBRARY_STATUS_LABELS[item.status] : null;
+            return (
+              <li key={item.id} className="min-w-0">
+                <AnimeCard anime={item} fluid progress={item.progress} />
+
+                {/* Kart altı künye: ilerleme ve kendi puanın; ikisi de yoksa satır çizilmez. */}
+                {item.status === "watching" || item.rating !== null || (filter === "all" && statusLabel) ? (
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.6875rem] font-semibold">
+                    {item.status === "watching" ? (
+                      <span className="inline-flex items-center rounded-full bg-foreground/8 px-2 py-0.5 tabular-nums text-foreground/85">
+                        {item.episodesWatched}
+                        {item.episodes ? ` / ${item.episodes}` : ""} bölüm
+                      </span>
+                    ) : filter === "all" && statusLabel ? (
+                      <span className="inline-flex items-center rounded-full bg-foreground/8 px-2 py-0.5 text-muted-foreground">
+                        {statusLabel}
+                      </span>
+                    ) : null}
+                    {item.rating !== null ? (
+                      <span
+                        className="inline-flex items-center gap-0.5 tabular-nums text-muted-foreground"
+                        aria-label={`Puanım: ${item.rating.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} / 5`}
+                      >
+                        <Star className="size-3 fill-current text-mikan" aria-hidden="true" />
+                        {item.rating.toLocaleString("tr-TR", { maximumFractionDigits: 1 })}
+                      </span>
+                    ) : null}
+                  </div>
+                ) : null}
+              </li>
+            );
+          })}
         </ul>
       )}
     </Page>
