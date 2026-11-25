@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, ListVideo, Lock } from "lucide-react";
+import { ArrowUpRight, Globe, ListVideo, Lock } from "lucide-react";
 import { LIST_VISIBILITY_LABELS, buildIdSlug } from "@serialanime/shared";
-import { Badge, ButtonLink, Callout, EmptyState, PageHeader, Panel } from "@/components/ui/kit";
+import { NewListDialog } from "@/components/lists/NewListDialog";
+import { ButtonLink, Callout, EmptyState, Page, PageHeader } from "@/components/ui/kit";
 import { SignedOutCard } from "@/components/ui/SignedOutCard";
 import { listMyLists } from "@/lib/library/lists";
 import { getSessionUser } from "@/lib/auth/viewer";
@@ -14,7 +15,7 @@ export default async function MyCustomListsPage() {
   const user = await getSessionUser();
   if (!user) {
     return (
-      <div className="flex flex-col gap-5 py-5">
+      <Page>
         <PageHeader eyebrow="Kütüphane" title="Özel listelerim" />
         <SignedOutCard
           icon={Lock}
@@ -27,7 +28,7 @@ export default async function MyCustomListsPage() {
           ]}
           next="/listelerim/listeler"
         />
-      </div>
+      </Page>
     );
   }
 
@@ -40,25 +41,39 @@ export default async function MyCustomListsPage() {
   }
 
   const publicCount = lists.filter((list) => list.visibility === "public").length;
+  const animeTotal = lists.reduce((sum, list) => sum + list.itemCount, 0);
 
   return (
-    <div className="flex flex-col gap-4 py-5">
+    <Page className="gap-5 sm:gap-6">
       <PageHeader
         eyebrow="Kütüphane"
         title="Özel listelerim"
         description="Kendi başlıkların altında anime topla; istersen herkese açık yap."
         actions={
-          <ButtonLink href="/listelerim" variant="secondary" size="sm">
-            İzleme durumuna dön
-          </ButtonLink>
+          <div className="flex flex-wrap items-center gap-2">
+            <ButtonLink href="/listelerim" variant="secondary" size="sm">
+              İzleme durumu
+            </ButtonLink>
+            <NewListDialog />
+          </div>
         }
       />
 
       {!failed && lists.length > 0 ? (
-        <p className="text-sm text-muted-foreground">
-          <span className="text-lg font-bold text-foreground">{lists.length}</span> liste · {publicCount} herkese
-          açık
-        </p>
+        <section aria-label="Liste özeti" className="glass-card flex flex-wrap items-end gap-x-6 gap-y-2 px-4 py-3.5">
+          <p className="flex items-baseline gap-1.5">
+            <span className="display-title text-[1.9rem] tabular-nums">{lists.length}</span>
+            <span className="text-xs font-medium text-muted-foreground">liste</span>
+          </p>
+          <p className="flex items-baseline gap-1.5">
+            <span className="text-base font-semibold tabular-nums">{publicCount}</span>
+            <span className="text-xs font-medium text-muted-foreground">herkese açık</span>
+          </p>
+          <p className="flex items-baseline gap-1.5">
+            <span className="text-base font-semibold tabular-nums">{animeTotal}</span>
+            <span className="text-xs font-medium text-muted-foreground">anime</span>
+          </p>
+        </section>
       ) : null}
 
       {failed ? (
@@ -67,38 +82,56 @@ export default async function MyCustomListsPage() {
         <EmptyState
           icon={ListVideo}
           title="Henüz özel listen yok"
-          description="Bir animenin sayfasındaki “Listeye ekle” düğmesiyle ilk listeni oluşturabilirsin."
-          action={<ButtonLink href="/anime">Animelere göz at</ButtonLink>}
+          description="Bir başlık vererek ilk listeni oluştur; animeleri listenin içinden ekleyebilirsin."
+          action={<NewListDialog />}
         />
       ) : (
-        <ul className="grid gap-2.5 sm:grid-cols-2">
-          {lists.map((list) => (
-            <li key={list.id}>
-              <Panel padded={false} className="h-full transition-colors hover:border-primary/40">
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {lists.map((list) => {
+            const isPrivate = list.visibility === "private";
+            return (
+              <li key={list.id} className="min-w-0">
                 <Link
                   href={`/liste/${buildIdSlug(list.name, list.id)}`}
-                  className="group flex h-full items-center gap-3 rounded-xl p-4"
+                  className="press glass-card group flex h-full min-h-[8rem] flex-col gap-2 p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-primary" aria-hidden="true">
-                    <ListVideo className="size-5" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold group-hover:text-primary">{list.name}</span>
-                    <span className="mt-1 flex flex-wrap items-center gap-1.5">
-                      <Badge>{list.itemCount} anime</Badge>
-                      <Badge tone={list.visibility === "private" ? "neutral" : "accent"}>
-                        {list.visibility === "private" ? <Lock className="size-3" aria-hidden="true" /> : null}
-                        {LIST_VISIBILITY_LABELS[list.visibility]}
-                      </Badge>
+                  <div className="flex items-start gap-3">
+                    <span
+                      className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/12 text-primary"
+                      aria-hidden="true"
+                    >
+                      <ListVideo className="size-5" />
                     </span>
-                  </span>
-                  <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:text-primary" aria-hidden="true" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[1.02rem] font-semibold leading-snug">{list.name}</p>
+                      <p className="mt-0.5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                        {isPrivate ? (
+                          <Lock className="size-3" aria-hidden="true" />
+                        ) : (
+                          <Globe className="size-3" aria-hidden="true" />
+                        )}
+                        {isPrivate ? "Yalnızca ben" : LIST_VISIBILITY_LABELS.public}
+                      </p>
+                    </div>
+                    <ArrowUpRight
+                      className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:text-primary"
+                      aria-hidden="true"
+                    />
+                  </div>
+
+                  {list.description ? (
+                    <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{list.description}</p>
+                  ) : null}
+
+                  <p className="mt-auto inline-flex w-fit items-center rounded-full bg-foreground/8 px-2.5 py-0.5 text-[0.6875rem] font-semibold tabular-nums text-foreground/85">
+                    {list.itemCount === 0 ? "Henüz anime yok" : `${list.itemCount} anime`}
+                  </p>
                 </Link>
-              </Panel>
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ul>
       )}
-    </div>
+    </Page>
   );
 }
