@@ -18,6 +18,11 @@ interface EpisodeGridProps {
   episodes: number[];
   /** Kaldığı bölüm: listede işaretlenir ve sezonu açılışta seçili gelir. */
   resumeEpisode?: number | null;
+  /**
+   * Açılışta gösterilecek bölüm (işaretlenmez). İzleme sayfası "şu an oynayan bölüm"ün
+   * bulunduğu aralığı açar; bu bir konum tercihidir, "kaldığın yer" iddiası değildir.
+   */
+  focusEpisode?: number | null;
   /** İzlenmiş (bitirilmiş) bölüm numaraları. */
   watchedEpisodes?: number[];
   /** Bölüm kartı görseli (afiş ya da geniş kapak). */
@@ -53,6 +58,7 @@ export function EpisodeGrid({
   slug,
   episodes,
   resumeEpisode = null,
+  focusEpisode = null,
   watchedEpisodes = [],
   posterUrl = null,
   posterColor = null,
@@ -65,12 +71,20 @@ export function EpisodeGrid({
   const groups = useMemo(() => groupEpisodesBySeason(episodes), [episodes]);
   const watched = useMemo(() => new Set(watchedEpisodes), [watchedEpisodes]);
 
+  // Açılış konumu: önce yarım kalan bölüm, yoksa odaklanılan bölüm. Geri kalanında ilk aralık.
+  const anchorEpisode = resumeEpisode ?? focusEpisode;
   const initialSeason = Math.max(
     0,
-    groups.findIndex((group) => resumeEpisode !== null && group.episodes.includes(resumeEpisode)),
+    groups.findIndex((group) => anchorEpisode !== null && group.episodes.includes(anchorEpisode)),
   );
+  const initialPage = (() => {
+    if (anchorEpisode === null) return 0;
+    const pages = groups[initialSeason]?.pages ?? [];
+    const index = pages.findIndex((range) => range.episodes.includes(anchorEpisode));
+    return index < 0 ? 0 : index;
+  })();
   const [seasonIndex, setSeasonIndex] = useState(initialSeason);
-  const [pageIndex, setPageIndex] = useState(0);
+  const [pageIndex, setPageIndex] = useState(initialPage);
 
   const season = groups[seasonIndex] ?? groups[0];
   const page = season?.pages[pageIndex] ?? season?.pages[0];
