@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import { ChevronDown, ChevronUp, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ChevronDown, ChevronUp, Trash2, X } from "lucide-react";
 import { IconButton } from "@/components/ui/IconButton";
 import { cn } from "@/lib/core/cn";
 
@@ -48,12 +48,22 @@ export function ListItemRow({
 }: ListItemRowProps) {
   const [removing, setRemoving] = useState(false);
 
+  // Onay bekleyen satır kendiliğinden eski hâline döner: yanlışlıkla açık kalan
+  // bir silme onayı, dakikalar sonra yanlış dokunuşla silmeye dönüşmesin.
+  useEffect(() => {
+    if (!removing) return;
+    const timer = setTimeout(() => setRemoving(false), 6000);
+    return () => clearTimeout(timer);
+  }, [removing]);
+
   return (
     <li
       draggable={editable}
       onDragStart={
         editable
           ? (event) => {
+              // Firefox sürüklemeyi yalnızca veri taşınırken başlatır.
+              event.dataTransfer.setData("text/plain", String(index));
               event.dataTransfer.effectAllowed = "move";
               onDragStart?.(index);
             }
@@ -65,6 +75,7 @@ export function ListItemRow({
         editable
           ? (event) => {
               event.preventDefault();
+              event.dataTransfer.dropEffect = "move";
               onDrop?.(index);
             }
           : undefined
@@ -95,21 +106,31 @@ export function ListItemRow({
       </Link>
 
       {editable ? (
-        <div className="flex shrink-0 items-center">
-          <IconButton label="Yukarı taşı" disabled={index === 0} onClick={() => onMove(index, -1)}>
-            <ChevronUp className="size-5" aria-hidden="true" />
-          </IconButton>
-          <IconButton label="Aşağı taşı" disabled={index === count - 1} onClick={() => onMove(index, 1)}>
-            <ChevronDown className="size-5" aria-hidden="true" />
-          </IconButton>
+        <div className="flex shrink-0 items-center gap-0.5">
           {removing ? (
-            <IconButton label="Kaldırmayı onayla" onClick={() => onRemove(item.id)} className="text-destructive">
-              <X className="size-5" aria-hidden="true" />
-            </IconButton>
+            <div className="flex items-center gap-1 rounded-full bg-destructive/10 p-0.5" role="group" aria-label={`${item.title} listeden kaldırılsın mı?`}>
+              <span className="pl-2 text-xs font-medium text-destructive" aria-hidden="true">
+                Kaldır?
+              </span>
+              <IconButton label="Kaldırmayı onayla" onClick={() => onRemove(item.id)} className="text-destructive hover:bg-destructive/15">
+                <Trash2 className="size-5" aria-hidden="true" />
+              </IconButton>
+              <IconButton label="Vazgeç" onClick={() => setRemoving(false)}>
+                <X className="size-5" aria-hidden="true" />
+              </IconButton>
+            </div>
           ) : (
-            <IconButton label="Listeden kaldır" onClick={() => setRemoving(true)}>
-              <X className="size-5" aria-hidden="true" />
-            </IconButton>
+            <>
+              <IconButton label="Yukarı taşı" disabled={index === 0} onClick={() => onMove(index, -1)}>
+                <ChevronUp className="size-5" aria-hidden="true" />
+              </IconButton>
+              <IconButton label="Aşağı taşı" disabled={index === count - 1} onClick={() => onMove(index, 1)}>
+                <ChevronDown className="size-5" aria-hidden="true" />
+              </IconButton>
+              <IconButton label="Listeden kaldır" onClick={() => setRemoving(true)}>
+                <X className="size-5" aria-hidden="true" />
+              </IconButton>
+            </>
           )}
         </div>
       ) : null}
