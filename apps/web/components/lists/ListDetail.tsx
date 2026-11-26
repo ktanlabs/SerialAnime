@@ -56,6 +56,10 @@ export function ListDetail({ listId, editable, initialItems }: ListDetailProps) 
     void persistOrder(next);
   }
 
+  function handleNoteChange(animeId: number, note: string | null) {
+    setItems((current) => current.map((item) => (item.id === animeId ? { ...item, note } : item)));
+  }
+
   async function handleRemove(animeId: number) {
     setError(null);
     const previous = items;
@@ -107,12 +111,14 @@ export function ListDetail({ listId, editable, initialItems }: ListDetailProps) 
           {items.map((item, index) => (
             <ListItemRow
               key={item.id}
+              listId={listId}
               item={item}
               index={index}
               count={items.length}
               editable={editable}
               onMove={handleMove}
               onRemove={(animeId) => void handleRemove(animeId)}
+              onNoteChange={handleNoteChange}
               dragging={dragIndex === index}
               dropTarget={dragIndex !== null && overIndex === index && dragIndex !== index}
               onDragStart={setDragIndex}

@@ -140,6 +140,19 @@ export async function addListItem(listId: number, animeId: number, note: string 
   return { ok: true };
 }
 
+/** Liste öğesinin notunu yazar; not `null`/boş ise not kaldırılır. Öğe listede yoksa `false`. */
+export async function updateListItemNote(listId: number, animeId: number, note: string | null): Promise<boolean> {
+  const updated = await db
+    .update(schema.customListItem)
+    .set({ note })
+    .where(and(eq(schema.customListItem.listId, listId), eq(schema.customListItem.animeId, animeId)))
+    .returning({ id: schema.customListItem.id });
+  if (updated.length === 0) return false;
+
+  await touchList(listId);
+  return true;
+}
+
 export async function removeListItem(listId: number, animeId: number): Promise<boolean> {
   const removed = await db
     .delete(schema.customListItem)

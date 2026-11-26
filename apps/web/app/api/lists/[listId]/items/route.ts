@@ -1,7 +1,7 @@
 import { LIST_NOTE_MAX, validateOptionalText } from "@serialanime/shared";
 import { findViewableAnime } from "@/lib/catalog/catalog";
 import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/core/http";
-import { addListItem, getListRow, removeListItem, reorderListItems } from "@/lib/library/lists";
+import { addListItem, getListRow, removeListItem, reorderListItems, updateListItemNote } from "@/lib/library/lists";
 import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
@@ -40,6 +40,21 @@ export async function POST(request: Request, context: Context) {
   const result = await addListItem(owned.listId, animeId, note.value);
   if (!result.ok) return jsonError(result.error, 409);
   return jsonOk({ ok: true }, 201);
+}
+
+/** Öğe notu: gövde `{ animeId, note }` — boş not, notu siler. */
+export async function PATCH(request: Request, context: Context) {
+  const owned = await ownedList(request, context);
+  if ("error" in owned) return owned.error;
+
+  const body = await readJsonObject(request);
+  const animeId = body ? parsePositiveInt(body.animeId) : null;
+  if (!body || animeId === null) return jsonError("invalid_body", 400);
+
+  const note = validateOptionalText(typeof body.note === "string" ? body.note : "", LIST_NOTE_MAX);
+  if (!note.ok) return jsonError("note_too_long", 400);
+
+  return (await updateListItemNote(owned.listId, animeId, note.value)) ? jsonOk({ ok: true }) : jsonError("not_found", 404);
 }
 
 export async function DELETE(request: Request, context: Context) {
