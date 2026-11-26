@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarClock, CalendarOff, Clock3 } from "lucide-react";
+import { CalendarClock, CalendarOff, ChevronLeft, ChevronRight, Clock3 } from "lucide-react";
 import { AiringCalendar } from "@/components/calendar/AiringCalendar";
 import { LocalTime } from "@/components/calendar/LocalTime";
 import { ButtonLink, Callout, Page, PageHeader } from "@/components/ui/kit";
@@ -15,24 +15,55 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-const HOUR = 3600 * 1000;
+const DAY_MS = 24 * 3600 * 1000;
+const WEEK_MS = 7 * DAY_MS;
+/** Gezinme sınırı: ±8 hafta. Sınır dışı bağlantı basılmaz, adresteki değer de kırpılır. */
+const MAX_WEEK_OFFSET = 8;
 
 interface PageProps {
-  searchParams: Promise<{ benim?: string }>;
+  searchParams: Promise<{ benim?: string; hafta?: string }>;
+}
+
+function parseWeekOffset(raw: string | undefined): number {
+  const parsed = raw ? Number.parseInt(raw, 10) : 0;
+  if (!Number.isFinite(parsed)) return 0;
+  return Math.max(-MAX_WEEK_OFFSET, Math.min(MAX_WEEK_OFFSET, parsed));
+}
+
+function weekLabel(offset: number): string {
+  if (offset === 0) return "Bu hafta";
+  if (offset === -1) return "Geçen hafta";
+  if (offset === 1) return "Gelecek hafta";
+  return offset < 0 ? `${-offset} hafta önce` : `${offset} hafta sonra`;
+}
+
+function weekHref(offset: number, onlyMine: boolean): string {
+  const params = new URLSearchParams();
+  if (onlyMine) params.set("benim", "1");
+  if (offset !== 0) params.set("hafta", String(offset));
+  const query = params.toString();
+  return query ? `/takvim?${query}` : "/takvim";
 }
 
 export default async function CalendarPage({ searchParams }: PageProps) {
-  const { benim } = await searchParams;
+  const { benim, hafta } = await searchParams;
   const user = await getSessionUser();
   const viewer = user?.viewer ?? null;
   const onlyMine = benim === "1" && Boolean(user);
+  const weekOffset = parseWeekOffset(hafta);
   const now = new Date();
+  const anchor = new Date(now.getTime() + weekOffset * WEEK_MS);
 
   let entries: Awaited<ReturnType<typeof listAiringBetween>> = [];
   let failed = false;
   try {
-    // Saat dilimi kaymalarını karşılamak için pencere iki yandan biraz geniş tutulur.
-    entries = await listAiringBetween(viewer, new Date(now.getTime() - 6 * HOUR), new Date(now.getTime() + 8 * 24 * HOUR));
+    // Saat dilimi kaymalarını karşılamak için pencere iki yandan geniş tutulur:
+    // çapa gününden bir gün önce başlar, yedi günlük haftanın sonunu fazlasıyla kapsar.
+    entries = await listAiringBetween(
+      viewer,
+      new Date(anchor.getTime() - DAY_MS),
+      new Date(anchor.getTime() + 8 * DAY_MS),
+    );
   } catch {
     failed = true;
   }
@@ -44,14 +75,22 @@ export default async function CalendarPage({ searchParams }: PageProps) {
   }
 
   const upcoming = entries
-    .filter((entry) => new Date(entry.airingAt).getTime() > now.getTime())
-    .sort((a, b) => new Date(a.airingAt).getTime() - new Date(b.airingAt).getTime());
+    .filter((entry) => Date.parse(entry.airingAt) > now.getTime())
+    .sort((a, b) => Date.parse(a.airingAt) - Date.parse(b.airingAt));
   const next = upcoming[0];
-  const todayEntries = entries.filter(
-    (entry) => new Date(entry.airingAt).toDateString() === now.toDateString(),
-  );
+  const weekAheadCount = upcoming.filter(
+    (entry) => Date.parse(entry.airingAt) <= now.getTime() + WEEK_MS,
+  ).length;
+  const todayEntries = entries.filter((entry) => new Date(entry.airingAt).toDateString() === now.toDateString());
   const todayCount = todayEntries.length;
   const todayMine = user ? todayEntries.filter((entry) => libraryIds.has(entry.animeId)).length : 0;
+  const emptyText = onlyMine
+    ? weekOffset === 0
+      ? "Kütüphanendeki animelerin önümüzdeki günlerde yayını yok. Tüm yayınlara geçebilirsin."
+      : "Kütüphanendeki animelerin bu hafta yayını yok."
+    : weekOffset === 0
+      ? "Bu pencerede kayıtlı yayın yok. Katalogda yayın tarihi girildikçe takvim dolar."
+      : "Bu hafta için kayıtlı yayın yok. Başka bir haftaya geçebilirsin.";
 
   return (
     <Page width="wide" className="gap-6 sm:gap-7">
@@ -84,14 +123,14 @@ export default async function CalendarPage({ searchParams }: PageProps) {
         </div>
       ) : null}
 
-      {!failed ? (
+      {weekOffset === 0 && !failed ? (
         <dl className="hairline-grid grid-cols-2 lg:grid-cols-4">
           <div className="flex flex-col gap-1 p-4">
             <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <CalendarClock className="size-3.5" aria-hidden="true" />
-              Bu hafta
+              Önümüzdeki 7 gün
             </dt>
-            <dd className="text-2xl font-semibold tabular-nums">{entries.length}</dd>
+            <dd className="text-2xl font-semibold tabular-nums">{weekAheadCount}</dd>
             <dd className="text-xs text-muted-foreground">kayıtlı yayın</dd>
           </div>
           <div className="flex flex-col gap-1 p-4">
@@ -140,18 +179,53 @@ export default async function CalendarPage({ searchParams }: PageProps) {
           <p className="hidden text-xs text-muted-foreground sm:block">Bir güne dokun, o günün bölümlerini gör.</p>
         </div>
 
+        <nav
+          aria-label="Hafta gezinme"
+          className="grid grid-cols-[1fr_auto_1fr] items-center gap-1 rounded-2xl border border-border bg-card p-1"
+        >
+          {weekOffset > -MAX_WEEK_OFFSET ? (
+            <Link
+              href={weekHref(weekOffset - 1, onlyMine)}
+              rel="prev"
+              className="press flex items-center gap-1 justify-self-start rounded-xl px-2.5 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              <ChevronLeft className="size-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Önceki hafta</span>
+              <span className="sr-only sm:hidden">Önceki hafta</span>
+            </Link>
+          ) : (
+            <span className="h-9" aria-hidden="true" />
+          )}
+          <p className="px-1 text-center text-xs font-semibold text-foreground">{weekLabel(weekOffset)}</p>
+          {weekOffset < MAX_WEEK_OFFSET ? (
+            <Link
+              href={weekHref(weekOffset + 1, onlyMine)}
+              rel="next"
+              className="press flex items-center gap-1 justify-self-end rounded-xl px-2.5 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              <span className="hidden sm:inline">Sonraki hafta</span>
+              <span className="sr-only sm:hidden">Sonraki hafta</span>
+              <ChevronRight className="size-4" aria-hidden="true" />
+            </Link>
+          ) : (
+            <span className="h-9" aria-hidden="true" />
+          )}
+        </nav>
+
+        {weekOffset !== 0 ? (
+          <Link href={weekHref(0, onlyMine)} className="chip self-start">
+            Bu haftaya dön
+          </Link>
+        ) : null}
+
         {failed ? (
           <Callout tone="danger" icon={CalendarOff}>
             Takvim şu an yüklenemiyor. Biraz sonra tekrar dene.
           </Callout>
         ) : entries.length === 0 ? (
-          <Callout icon={CalendarOff}>
-            {onlyMine
-              ? "Kütüphanendeki animelerin önümüzdeki günlerde yayını yok. Tüm yayınlara geçebilirsin."
-              : "Bu pencerede kayıtlı yayın yok. Katalogda yayın tarihi girildikçe takvim dolar."}
-          </Callout>
+          <Callout icon={CalendarOff}>{emptyText}</Callout>
         ) : (
-          <AiringCalendar entries={entries} nowIso={now.toISOString()} />
+          <AiringCalendar entries={entries} nowIso={now.toISOString()} anchorIso={anchor.toISOString()} />
         )}
       </section>
     </Page>
