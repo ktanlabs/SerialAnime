@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Globe, ListVideo, Lock, UserRound } from "lucide-react";
 import { LIST_VISIBILITY_LABELS, parseTrailingId, type ListVisibility } from "@serialanime/shared";
+import { EditListDialog } from "@/components/lists/EditListDialog";
 import { ListDetail } from "@/components/lists/ListDetail";
 import { Badge, Page, PageHeader } from "@/components/ui/kit";
 import { canViewList, getListItems, getListRow, getUsername } from "@/lib/library/lists";
@@ -60,10 +61,20 @@ export default async function ListPage({ params }: PageProps) {
             : "Serialanime kullanıcısı tarafından hazırlandı."
         }
         actions={
-          <Badge tone={mine ? "accent" : "neutral"}>
-            {mine ? <ListVideo className="size-3" aria-hidden="true" /> : <UserRound className="size-3" aria-hidden="true" />}
-            {mine ? "Senin listen" : "Topluluk listesi"}
-          </Badge>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone={mine ? "accent" : "neutral"}>
+              {mine ? <ListVideo className="size-3" aria-hidden="true" /> : <UserRound className="size-3" aria-hidden="true" />}
+              {mine ? "Senin listen" : "Topluluk listesi"}
+            </Badge>
+            {mine ? (
+              <EditListDialog
+                listId={list.id}
+                name={list.name}
+                description={list.description}
+                visibility={list.visibility as ListVisibility}
+              />
+            ) : null}
+          </div>
         }
       />
 
