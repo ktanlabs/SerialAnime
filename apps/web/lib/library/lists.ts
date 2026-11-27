@@ -13,6 +13,13 @@ import {
 import type { AnimeCardData } from "@/lib/catalog/catalog";
 import { recordQuestEvent } from "@/lib/engagement/gamification";
 
+export interface ListCover {
+  id: number;
+  slug: string;
+  coverUrl: string | null;
+  coverColor: string | null;
+}
+
 export interface ListSummary {
   id: number;
   name: string;
@@ -22,6 +29,13 @@ export interface ListSummary {
   updatedAt: string;
   /** `animeId` verildiyse: bu anime listede mi? */
   contains?: boolean;
+  /** Kart önizlemesi: listenin ilk birkaç afişi (yalnızca `covers` istendiğinde dolar). */
+  covers?: ListCover[];
+}
+
+export interface ListQueryOptions {
+  /** Kartlarda gösterilecek afiş sayısı (en fazla 4). Verilmezse ek sorgu çalışmaz. */
+  covers?: number;
 }
 
 type ListRow = typeof schema.customList.$inferSelect;
@@ -31,7 +45,11 @@ function toVisibility(value: string): ListVisibility {
 }
 
 /** Kullanıcının listeleri (öğe sayısıyla). `animeId` verilirse her listede o anime var mı işaretlenir. */
-export async function listMyLists(userId: string, animeId?: number): Promise<ListSummary[]> {
+export async function listMyLists(
+  userId: string,
+  animeId?: number,
+  options: ListQueryOptions = {},
+): Promise<ListSummary[]> {
   const rows = await db
     .select({
       id: schema.customList.id,
@@ -50,7 +68,7 @@ export async function listMyLists(userId: string, animeId?: number): Promise<Lis
     .orderBy(desc(schema.customList.updatedAt))
     .limit(LISTS_PER_USER_MAX);
 
-  return rows.map((row) => ({
+  const summaries: ListSummary[] = rows.map((row) => ({
     id: row.id,
     name: row.name,
     description: row.description,
@@ -59,6 +77,48 @@ export async function listMyLists(userId: string, animeId?: number): Promise<Lis
     updatedAt: row.updatedAt.toISOString(),
     ...(animeId === undefined ? {} : { contains: row.contains }),
   }));
+
+  const coverLimit = Math.min(Math.max(Math.trunc(options.covers ?? 0), 0), 4);
+  if (coverLimit === 0 || summaries.length === 0) return summaries;
+
+  // Tek sorguda her listenin ilk N afişi: listeler başına ayrı sorgu atmak yerine
+  // pencere fonksiyonuyla bölümlenir. 18+ afişler önizlemeye hiç girmez.
+  const coverRows = await db.execute<{
+    list_id: number;
+    id: number;
+    slug: string;
+    cover_url: string | null;
+    cover_color: string | null;
+  }>(sql`
+    select t.list_id, t.id, t.slug, t.cover_url, t.cover_color
+    from (
+      select i.list_id,
+             a.id,
+             a.slug,
+             a.cover_url,
+             a.cover_color,
+             row_number() over (partition by i.list_id order by i.position, i.id) as rn
+      from custom_list_items i
+      join anime a on a.id = i.anime_id
+      where i.list_id in (${sql.join(summaries.map((summary) => sql`${summary.id}`), sql`, `)})
+        and a.is_adult = false
+    ) t
+    where t.rn <= ${coverLimit}
+    order by t.list_id, t.rn
+  `);
+
+  const coversByList = new Map<number, ListCover[]>();
+  for (const row of coverRows.rows) {
+    const bucket = coversByList.get(row.list_id) ?? [];
+    bucket.push({ id: row.id, slug: row.slug, coverUrl: row.cover_url, coverColor: row.cover_color });
+    coversByList.set(row.list_id, bucket);
+  }
+  for (const summary of summaries) {
+    const covers = coversByList.get(summary.id);
+    if (covers) summary.covers = covers;
+  }
+
+  return summaries;
 }
 
 export async function countMyLists(userId: string): Promise<number> {

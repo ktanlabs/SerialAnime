@@ -3,7 +3,8 @@ import Link from "next/link";
 import { BookOpen, ListPlus, Search, Star, X } from "lucide-react";
 import { LIBRARY_STATUS_LABELS } from "@serialanime/shared";
 import { AnimeCard } from "@/components/anime/AnimeCard";
-import { ButtonLink, Callout, EmptyState, Page, PageHeader } from "@/components/ui/kit";
+import { ButtonLink, EmptyState, Page, PageHeader } from "@/components/ui/kit";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { SignedOutCard } from "@/components/ui/SignedOutCard";
 import {
   LIBRARY_SORTS,
@@ -249,10 +250,18 @@ export default async function LibraryPage({ searchParams }: PageProps) {
       ) : null}
 
       {failed ? (
-        <Callout tone="danger">Listen şu an yüklenemiyor. Biraz sonra tekrar dene.</Callout>
+        <ErrorState
+          title="Kütüphanen okunamadı"
+          description="Sunucuya ulaşılamadı ya da sorgu yarıda kaldı. Tekrar denemek bu adresi yeniden yükler; süzgeç ve arama korunur."
+          action={
+            <ButtonLink href="/anime" variant="secondary" size="sm">
+              Animelere göz at
+            </ButtonLink>
+          }
+        />
       ) : items.length === 0 ? (
         <EmptyState
-          icon={query ? Search : BookOpen}
+          icon={query ? Search : filter === "all" ? BookOpen : ListPlus}
           title={
             query
               ? `“${query}” kütüphanende yok`
@@ -262,17 +271,22 @@ export default async function LibraryPage({ searchParams }: PageProps) {
           }
           description={
             query
-              ? "Başlığın bir bölümünü yazmayı dene ya da aramayı temizle."
-              : "Bir animenin sayfasından izleme durumunu seçerek listene ekleyebilirsin."
+              ? "Başlığın tamamını yazmak zorunda değilsin: birkaç harf yeter. Başka bir durum sekmesinde de arayabilirsin."
+              : filter === "all"
+                ? "Bir animenin sayfasında “Listeme ekle”yi seç; durum seçtiğin anime burada, ilerlemesiyle birlikte görünür."
+                : `Bu sekme yalnızca “${TAB_LABELS[filter]}” olarak işaretlediklerini gösterir. Animeleri durum seçerek buraya taşıyabilirsin.`
           }
           action={
-            query ? (
-              <ButtonLink href={libraryHref({ filter, query: "", sort })} variant="secondary">
-                Aramayı temizle
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {query || filter !== "all" ? (
+                <ButtonLink href={libraryHref({ filter: "all", query: "", sort })} variant="secondary" size="sm">
+                  {query ? "Aramayı temizle" : "Tümüne dön"}
+                </ButtonLink>
+              ) : null}
+              <ButtonLink href="/anime" size="sm">
+                Animelere göz at
               </ButtonLink>
-            ) : (
-              <ButtonLink href="/anime">Animelere göz at</ButtonLink>
-            )
+            </div>
           }
         />
       ) : (
