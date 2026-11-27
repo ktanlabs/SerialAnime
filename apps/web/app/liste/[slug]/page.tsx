@@ -4,6 +4,7 @@ import { Globe, ListVideo, Lock, UserRound } from "lucide-react";
 import { LIST_VISIBILITY_LABELS, parseTrailingId, type ListVisibility } from "@serialanime/shared";
 import { EditListDialog } from "@/components/lists/EditListDialog";
 import { ListDetail } from "@/components/lists/ListDetail";
+import { ListShareButton } from "@/components/lists/ListShareButton";
 import { Badge, Page, PageHeader } from "@/components/ui/kit";
 import { canViewList, getListItems, getListRow, getUsername } from "@/lib/library/lists";
 import { getSessionUser } from "@/lib/auth/viewer";
@@ -66,6 +67,7 @@ export default async function ListPage({ params }: PageProps) {
               {mine ? <ListVideo className="size-3" aria-hidden="true" /> : <UserRound className="size-3" aria-hidden="true" />}
               {mine ? "Senin listen" : "Topluluk listesi"}
             </Badge>
+            <ListShareButton name={list.name} path={`/liste/${slug}`} private={isPrivate} />
             {mine ? (
               <EditListDialog
                 listId={list.id}
@@ -108,6 +110,9 @@ export default async function ListPage({ params }: PageProps) {
 
       <ListDetail
         listId={list.id}
+        name={list.name}
+        description={list.description}
+        path={`/liste/${slug}`}
         editable={mine}
         initialItems={items.map((item) => ({
           id: item.id,

@@ -5,11 +5,16 @@ import { useState } from "react";
 import { AlertCircle, ListVideo } from "lucide-react";
 import { moveItem } from "@serialanime/shared";
 import { ListAddAnime } from "@/components/lists/ListAddAnime";
+import { ListExportButton } from "@/components/lists/ListExportButton";
 import { EditableListItem, ListItemRow } from "@/components/lists/ListItemRow";
 import { Callout, EmptyState } from "@/components/ui/kit";
 
 interface ListDetailProps {
   listId: number;
+  name: string;
+  description: string | null;
+  /** Liste sayfasının yolu: dışa aktarılan dosyadaki kaynak bağlantısı. */
+  path: string;
   editable: boolean;
   initialItems: EditableListItem[];
 }
@@ -18,7 +23,7 @@ const CATALOG_LINK =
   "press inline-flex h-9 items-center rounded-lg bg-primary px-3.5 text-sm font-semibold text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
 
 /** Liste öğeleri: sahibiyse yeniden sıralanabilir ve kaldırılabilir (iyimser günceller, hata olursa geri alır). */
-export function ListDetail({ listId, editable, initialItems }: ListDetailProps) {
+export function ListDetail({ listId, name, description, path, editable, initialItems }: ListDetailProps) {
   const [items, setItems] = useState(initialItems);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [overIndex, setOverIndex] = useState<number | null>(null);
@@ -81,6 +86,19 @@ export function ListDetail({ listId, editable, initialItems }: ListDetailProps) 
           existingIds={items.map((item) => item.id)}
           onAdded={(item) => setItems((current) => [...current, item])}
         />
+      ) : null}
+
+      {items.length > 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {editable ? (
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Sıralamayı sürükleyerek ya da oklarla değiştir.
+            </p>
+          ) : (
+            <span />
+          )}
+          <ListExportButton name={name} description={description} path={path} items={items} />
+        </div>
       ) : null}
 
       {error ? (
