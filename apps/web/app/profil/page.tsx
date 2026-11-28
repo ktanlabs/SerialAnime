@@ -14,17 +14,19 @@ import {
   Trophy,
   UserPlus,
 } from "lucide-react";
-import { LIST_VISIBILITY_LABELS, buildIdSlug, monthLabelTr, wrappedWindow, type ListVisibility } from "@serialanime/shared";
+import { monthLabelTr, wrappedWindow } from "@serialanime/shared";
 import { AccountCard } from "@/components/profile/AccountCard";
 import { ProfileHero } from "@/components/profile/ProfileHero";
 import { ProfileShowcase } from "@/components/profile/ProfileShowcase";
 import { LevelBar } from "@/components/gamification/LevelBar";
 import { ButtonLink, EmptyState, Page, PageHeader, Section } from "@/components/ui/kit";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { SignedOutCard } from "@/components/ui/SignedOutCard";
-import { RowListSkeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ListSummaryCard } from "@/components/lists/ListSummaryCard";
 import { getSessionUser } from "@/lib/auth/viewer";
 import { getRoleLabel } from "@/lib/auth/rbac";
-import { listMyLists } from "@/lib/library/lists";
+import { listMyLists, type ListSummary } from "@/lib/library/lists";
 import { db, eq, schema } from "@serialanime/db";
 import { getBalance, getEquippedItems } from "@/lib/engagement/gamification";
 import { WrappedCountdown } from "@/components/wrapped/WrappedCountdown";
@@ -40,10 +42,27 @@ export const dynamic = "force-dynamic";
 
 /** Listeler ayrı akar: kullanıcı başlığı ve kartları beklemeden görür. */
 async function MyLists({ userId }: { userId: string }) {
-  const lists = await listMyLists(userId).catch(() => null);
+  let lists: ListSummary[] | null = null;
+  try {
+    // Kartlardaki afiş şeridi için ilk üç kapak; boş listelerde sorgu zaten boş döner.
+    lists = await listMyLists(userId, undefined, { covers: 3 });
+  } catch (error) {
+    console.error("[profil] listeler okunamadı", userId, error);
+  }
 
+  // Okuma hatası ile "hiç listesi yok" ayrı: biri yeniden denemeyi, diğeri oluşturmayı önerir.
   if (lists === null) {
-    return <p className="text-sm text-muted-foreground">Listeler şu an yüklenemiyor.</p>;
+    return (
+      <ErrorState
+        title="Listelerin okunamadı"
+        description="Liste sorgusu tamamlanamadı. Sayfayı yeniden yüklemek yazdığın hiçbir şeyi kaybettirmez."
+        action={
+          <ButtonLink href="/listelerim/listeler" variant="secondary" size="sm">
+            Listeler sayfasına git
+          </ButtonLink>
+        }
+      />
+    );
   }
 
   if (lists.length === 0) {
@@ -62,24 +81,10 @@ async function MyLists({ userId }: { userId: string }) {
   }
 
   return (
-    <ul className="hairline-grid sm:grid-cols-2">
+    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       {lists.slice(0, 4).map((list) => (
-        <li key={list.id}>
-          <Link href={`/liste/${buildIdSlug(list.name, list.id)}`} className="press group flex h-full items-center gap-3 p-3.5 hover:bg-muted/60">
-            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/12 text-primary" aria-hidden="true">
-              <ListVideo className="size-4" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium">{list.name}</span>
-              <span className="block text-xs text-muted-foreground">
-                {list.itemCount} anime · {LIST_VISIBILITY_LABELS[list.visibility as ListVisibility]}
-              </span>
-            </span>
-            <ChevronRight
-              className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-              aria-hidden="true"
-            />
-          </Link>
+        <li key={list.id} className="min-w-0">
+          <ListSummaryCard list={list} />
         </li>
       ))}
     </ul>
@@ -280,7 +285,15 @@ export default async function ProfilePage() {
                 </Link>
               }
             >
-              <Suspense fallback={<RowListSkeleton count={2} />}>
+              <Suspense
+                fallback={
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-hidden="true">
+                    {[0, 1].map((key) => (
+                      <Skeleton key={key} className="h-[13.5rem] rounded-xl" />
+                    ))}
+                  </div>
+                }
+              >
                 <MyLists userId={user.id} />
               </Suspense>
             </Section>

@@ -14,19 +14,15 @@ import {
   Users,
   UserRoundX,
 } from "lucide-react";
-import {
-  LIST_VISIBILITY_LABELS,
-  buildIdSlug,
-  canViewProfilePosts,
-  followStateFor,
-  type ListVisibility,
-} from "@serialanime/shared";
+import { canViewProfilePosts, followStateFor } from "@serialanime/shared";
 import { PostCard } from "@/components/community/PostCard";
 import { ProfileHero } from "@/components/profile/ProfileHero";
 import { ProfileShowcase } from "@/components/profile/ProfileShowcase";
 import { FollowButton } from "@/components/social/FollowButton";
 import { PresenceDot } from "@/components/social/PresenceDot";
 import { ButtonLink, Callout, EmptyState, Page, Section } from "@/components/ui/kit";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { ListSummaryCard } from "@/components/lists/ListSummaryCard";
 import { getPresence } from "@/lib/community/realtime/presence";
 import { monthLabelTr, wrappedWindow } from "@serialanime/shared";
 import { findProfileByUsername, getViewerRelation } from "@/lib/community/social";
@@ -37,7 +33,7 @@ import { getWatchStats } from "@/lib/profile/stats";
 import { WatchStatsCard } from "@/components/profile/WatchStatsCard";
 import { getPublicWrapped } from "@/lib/engagement/wrapped";
 import { listUserPosts } from "@/lib/community/posts";
-import { listMyLists } from "@/lib/library/lists";
+import { listMyLists, type ListSummary } from "@/lib/library/lists";
 import { getSessionUser } from "@/lib/auth/viewer";
 import { getRoleLabel } from "@/lib/auth/rbac";
 import { getEnforcementState, listSanctionsForUser } from "@/lib/moderation/sanctions";
@@ -99,12 +95,20 @@ export default async function ProfilePage({ params, searchParams }: PageProps) {
 
   const posts =
     canSeePosts && !banned ? await listUserPosts(profile.id, sessionUser?.id ?? null) : [];
-  const [equipped, roleLabel, showcase, profileLists] = await Promise.all([
+  const [equipped, roleLabel, showcase, listsResult] = await Promise.all([
     getEquippedItems(profile.id),
     getRoleLabel(profile.id).catch(() => null),
     getProfileShowcase(profile.id, sessionUser?.viewer ?? null).catch(() => EMPTY_SHOWCASE),
-    listMyLists(profile.id).catch(() => []),
+    // Okuma hatası "hiç paylaşılmış liste yok" gibi görünmesin: ayrı bayrakla taşınır.
+    listMyLists(profile.id, undefined, { covers: 3 })
+      .then((lists) => ({ lists, failed: false as const }))
+      .catch((error: unknown) => {
+        console.error("[profil] listeler okunamadı", profile.id, error);
+        return { lists: [] as ListSummary[], failed: true as const };
+      }),
   ]);
+  const profileLists = listsResult.lists;
+  const listsFailed = listsResult.failed;
   const isSelfProfile = sessionUser?.id === profile.id;
   // Gizli listeler sahibinden başkasına gösterilmez.
   const visibleLists = profileLists.filter((list) => isSelfProfile || list.visibility === "public");
@@ -263,7 +267,12 @@ export default async function ProfilePage({ params, searchParams }: PageProps) {
           ) : null}
 
           {tab === "listeler" ? (
-            visibleLists.length === 0 ? (
+            listsFailed ? (
+              <ErrorState
+                title="Listeler okunamadı"
+                description="Liste sorgusu tamamlanamadı. Sayfayı yeniden yüklemek profilini ve sekmelerini korur."
+              />
+            ) : visibleLists.length === 0 ? (
               <EmptyState
                 icon={ListVideo}
                 title="Herkese açık liste yok"
@@ -281,31 +290,10 @@ export default async function ProfilePage({ params, searchParams }: PageProps) {
                 }
               />
             ) : (
-              <ul className="grid gap-3 sm:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {visibleLists.map((list) => (
-                  <li key={list.id}>
-                    <Link
-                      href={`/liste/${buildIdSlug(list.name, list.id)}`}
-                      className="press group flex h-full flex-col gap-3 rounded-xl bg-card p-4 ring-1 ring-foreground/8 transition-colors hover:bg-muted/30"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-                          <ListVideo className="size-4" aria-hidden="true" />
-                        </span>
-                        <span className="rounded-md bg-muted px-1.5 py-0.5 text-[0.65rem] font-medium text-muted-foreground">
-                          {LIST_VISIBILITY_LABELS[list.visibility as ListVisibility]}
-                        </span>
-                      </div>
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold">{list.name}</p>
-                        <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-                          {list.description?.trim() || `${list.itemCount} anime · açıklama yok`}
-                        </p>
-                      </div>
-                      <span className="mt-auto text-xs font-medium text-muted-foreground">
-                        {list.itemCount} anime
-                      </span>
-                    </Link>
+                  <li key={list.id} className="min-w-0">
+                    <ListSummaryCard list={list} />
                   </li>
                 ))}
               </ul>
