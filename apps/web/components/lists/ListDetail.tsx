@@ -113,11 +113,19 @@ export function ListDetail({ listId, name, description, path, editable, initialI
           title="Bu liste henüz boş"
           description={
             editable
-              ? "Yukarıdaki arama alanından anime ekleyerek listene başla."
+              ? "Yukarıdaki arama alanına bir anime adı yaz; sonuçtan tek dokunuşla ekle."
               : "Liste sahibi bu listeye henüz anime eklemedi."
           }
           action={
-            editable ? undefined : (
+            editable ? (
+              <button
+                type="button"
+                onClick={() => document.getElementById("list-add-search")?.focus()}
+                className={CATALOG_LINK}
+              >
+                Anime ara
+              </button>
+            ) : (
               <Link href="/anime" className={CATALOG_LINK}>
                 Kataloğa göz at
               </Link>

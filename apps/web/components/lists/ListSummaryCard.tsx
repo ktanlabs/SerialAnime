@@ -9,7 +9,7 @@ const DAY_MS = 86_400_000;
  * Listenin son güncellenme zamanı — kartta tek satır yer kaplar.
  * Bir haftadan eskisi mutlak tarihe döner; "37 hafta önce" okunmaz.
  */
-function updatedLabel(iso: string): string {
+export function updatedLabel(iso: string): string {
   const time = new Date(iso).getTime();
   if (!Number.isFinite(time)) return "";
   const days = Math.floor((Date.now() - time) / DAY_MS);
