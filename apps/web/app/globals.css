@@ -2182,3 +2182,42 @@
 @utility screen-line {
   border-top: 1px solid var(--glass-card-line);
 }
+
+/* ---------------------------------------------------------------------------
+   Kapanış kartı (/iptal) — tek koreografi
+   --------------------------------------------------------------------------
+   Kâğıt perde yukarı çekilir, başlık satırları maskeden yükselir, künye çizgileri
+   soldan çizilir. Hepsi bir kez çalışır; döngü yok, süs yok. Azaltılmış harekette
+   perde hiç kurulmaz (aksi hâlde sayfayı örterdi) ve girişler anında görünür.
+   -------------------------------------------------------------------------- */
+@keyframes closed-lift {
+  from { transform: translateY(0); }
+  to { transform: translateY(-100.5%); }
+}
+@keyframes closed-wipe {
+  from { transform: translateY(102%); }
+  to { transform: translateY(0); }
+}
+@keyframes closed-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes closed-draw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.closed-lift { animation: closed-lift 700ms cubic-bezier(0.65, 0, 0.35, 1) 180ms both; }
+.closed-wipe { animation: closed-wipe 820ms var(--ease-out) both; }
+.closed-rise { animation: closed-rise 620ms var(--ease-out) both; }
+.closed-draw {
+  transform-origin: left center;
+  animation: closed-draw 760ms var(--ease-out) 560ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .closed-lift { display: none; }
+  .closed-wipe,
+  .closed-rise,
+  .closed-draw { animation: none; }
+}

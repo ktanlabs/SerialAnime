@@ -1,121 +1,80 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import { BookmarkCheck, CalendarDays, ListVideo, MessagesSquare } from "lucide-react";
 
 export const metadata: Metadata = {
-  // Kök şablon site adını ekler; burada tam başlık isteniyor.
   title: { absolute: "SerialAnime kapandı" },
-  description: "SerialAnime iptal edildi. Proje durduruldu; sitenin hiçbir bölümü açılmıyor.",
+  description: "SerialAnime kapatıldı. Site yayında değil; bu sayfa dışındaki hiçbir adres açılmıyor.",
   robots: { index: false, follow: false },
 };
 
-/** Geriye kalan tek şey hatırlananlar: projenin gerçekten sunduğu bölümler. */
-const REMEMBERED = [
-  { icon: BookmarkCheck, label: "İzleme günlüğü" },
-  { icon: ListVideo, label: "Özel listeler" },
-  { icon: MessagesSquare, label: "Topluluk" },
-  { icon: CalendarDays, label: "Yayın takvimi" },
-] as const;
-
 /**
- * Kapanış sayfası: sitenin tamamı kapalıyken ziyaretçinin gördüğü tek ekran.
+ * Kapanış kartı.
  *
- * Bilerek hiçbir düğme, form ya da bağlantı yok — çalışmayan hiçbir şey vaat etmiyor.
- * Sahne karanlık ve sinematik: izleyiciyi karşılayan son kare, bir jenerik sonu gibi.
- * Renkler tema tokenlarından bağımsız yazıldı; sayfa gece de gündüz de aynı görünür.
+ * Yön: projenin kendi vurgu rengi (sıcak kırmızı) tam alan, üstünde tek renk baskı gibi
+ * dizilmiş dev grotesk. Gradyan, ışıma, cam panel, rozet, ikon, çip yok — süsleme yerine
+ * hiyerarşi ve boşluk. Sahne, bir dağıtımcının son kartı: perde kalkar, üç satır düşer.
+ *
+ * Hareket tek koreografi: kâğıt perde yukarı çekilir, sonra başlık satırları maskeden
+ * yükselir, künye çizgileri soldan çizilir. `prefers-reduced-motion` hepsini kapatır.
  */
 export default function SiteClosedPage() {
   return (
-    <main className="relative isolate flex min-h-dvh flex-col overflow-hidden bg-[#08080a] text-[#f2eee6]">
-      {/* Atmosfer: sıcak bir tepe ışığı, soğuk bir köşe, ince ızgara ve üstte tek saç teli. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -top-[30rem] left-1/2 h-[56rem] w-[74rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,oklch(0.42_0.13_25/0.5),transparent)] blur-2xl" />
-        <div className="absolute -bottom-[26rem] -left-[20rem] h-[46rem] w-[46rem] rounded-full bg-[radial-gradient(closest-side,oklch(0.32_0.09_300/0.42),transparent)] blur-2xl" />
-        <div className="absolute inset-0 opacity-[0.05] [background-image:linear-gradient(to_right,#fff_1px,transparent_1px),linear-gradient(to_bottom,#fff_1px,transparent_1px)] [background-size:64px_64px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]" />
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
-      </div>
+    <main className="relative isolate flex min-h-dvh flex-col overflow-hidden bg-[#9e2d19] text-[#f6ece0]">
+      {/* Açılış perdesi: yalnızca ilk yüklemede, fare/klavye etkileşimini engellemeden. */}
+      <div
+        aria-hidden="true"
+        className="closed-lift pointer-events-none absolute inset-0 z-20 bg-[#f5e9d8]"
+      />
 
-      <header className="flex items-center justify-between gap-3 px-5 pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-8 sm:pt-7">
-        <div className="flex items-center gap-2.5">
-          <Image
-            src="/brand/logo.png"
-            alt=""
-            width={26}
-            height={26}
-            priority
-            className="rounded-md opacity-80"
-          />
+      <div className="mx-auto flex w-full max-w-[92rem] flex-1 flex-col px-5 sm:px-8 lg:px-12">
+        <header className="relative flex items-baseline justify-between gap-4 pb-3.5 pt-4 text-[0.6rem] uppercase leading-none tracking-[0.26em] text-[#f0d9c8] sm:text-[0.65rem]">
+          <span className="font-semibold text-[#f9f3e8]">SerialAnime</span>
+          <span className="tabular-nums">Duyuru · 28.11.2026</span>
           <span
-            style={{ fontFamily: "var(--font-bebas)" }}
-            className="text-[1.05rem] leading-none tracking-[0.2em] text-[#f2eee6]/70"
-          >
-            SERIALANIME
-          </span>
-        </div>
-        <p className="rounded-full border border-[#f2eee6]/12 px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.22em] text-[#f2eee6]/40">
-          Arşiv kapalı
-        </p>
-      </header>
+            aria-hidden="true"
+            className="closed-draw absolute inset-x-0 bottom-0 h-px bg-[#f6ece0]/25"
+          />
+        </header>
 
-      <div className="flex flex-1 items-center justify-center px-5 py-12 sm:px-8 sm:py-16">
-        <div className="w-full max-w-[38rem]">
-          <p className="rise-in flex items-center gap-3 text-[0.62rem] font-bold uppercase tracking-[0.3em] text-[#e4765c]">
-            <span aria-hidden="true" className="h-px w-8 shrink-0 bg-[#e4765c]/60" />
-            Proje iptal edildi
-          </p>
-
-          <h1
-            style={{ fontFamily: "var(--font-bebas)" }}
-            className="rise-in mt-5 text-[clamp(3.4rem,13vw,6.4rem)] font-normal uppercase leading-[0.85] tracking-[0.01em] text-[#fbf8f2] [animation-delay:80ms]"
-          >
-            Perde
-            <br />
-            <span className="text-[#fbf8f2]/40">kapandı.</span>
+        <div className="grid flex-1 content-center gap-10 py-14 sm:gap-12 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-end lg:gap-16 lg:py-16">
+          <h1 className="text-[clamp(3.4rem,14vw,10.5rem)] font-extrabold uppercase leading-[0.8] tracking-[-0.045em] text-[#f9f3e8]">
+            {["Proje", "iptal", "edildi."].map((line, index) => (
+              <span key={line} className="block overflow-hidden pb-[0.04em]">
+                <span
+                  className="closed-wipe block"
+                  style={{ animationDelay: `${640 + index * 90}ms` }}
+                >
+                  {line}
+                </span>
+              </span>
+            ))}
           </h1>
 
-          <p className="rise-in mt-7 max-w-[46ch] text-[1.02rem] leading-[1.75] text-[#e7e1d6] [animation-delay:160ms] sm:text-[1.08rem]">
-            <strong className="font-semibold text-[#fbf8f2]">SerialAnime iptal edildi.</strong>{" "}
-            Proje burada duruyor: site artık geliştirilmiyor, yeni bölüm gelmiyor ve hiçbir sayfası
-            açılmıyor.
-          </p>
-
-          <p className="rise-in mt-4 max-w-[46ch] text-[0.94rem] leading-[1.8] text-[#a8a29a] [animation-delay:220ms]">
-            Liste yapan, puan veren, tartışan, gece yarısı bir bölüm daha ekleyen herkese teşekkürler.
-            Bu sayfa, geriye kalan tek sayfa.
-          </p>
-
           <div
-            aria-hidden="true"
-            className="rise-in mt-9 flex items-center gap-3 [animation-delay:280ms]"
+            className="closed-rise max-w-[36ch] border-t border-[#f6ece0]/30 pt-5 lg:border-l lg:border-t-0 lg:pb-1 lg:pl-8 lg:pt-0"
+            style={{ animationDelay: "1040ms" }}
           >
-            <span className="h-px flex-1 bg-gradient-to-r from-[#f2eee6]/20 to-transparent" />
-            <span
-              style={{ fontFamily: "var(--font-bebas)" }}
-              className="text-[0.7rem] tracking-[0.4em] text-[#f2eee6]/35"
-            >
-              SON
-            </span>
-            <span className="h-px flex-1 bg-gradient-to-l from-[#f2eee6]/20 to-transparent" />
+            <p className="text-[1rem] leading-[1.65] text-[#f9f3e8]">
+              SerialAnime kapatıldı. Site artık yayında değil: bu sayfa dışındaki hiçbir adres
+              açılmıyor, yeni içerik yayınlanmıyor.
+            </p>
+            <p className="mt-4 text-[0.9rem] leading-[1.7] text-[#efdcca]">
+              İzleme günlüğü, özel listeler, yayın takvimi ve topluluk akışı bu projeyle birlikte
+              sona erdi. Buraya kadar eşlik eden herkese teşekkürler.
+            </p>
           </div>
-
-          <ul className="rise-in mt-8 flex flex-wrap gap-2 [animation-delay:340ms]">
-            {REMEMBERED.map((item) => (
-              <li
-                key={item.label}
-                className="inline-flex items-center gap-1.5 rounded-md border border-[#f2eee6]/12 bg-[#f2eee6]/[0.03] px-2.5 py-1.5 text-[0.72rem] font-medium text-[#f2eee6]/55"
-              >
-                <item.icon className="size-3.5 shrink-0" aria-hidden="true" />
-                {item.label}
-              </li>
-            ))}
-          </ul>
         </div>
-      </div>
 
-      <footer className="flex flex-col gap-1.5 border-t border-[#f2eee6]/10 px-5 py-5 text-[0.7rem] text-[#f2eee6]/35 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-        <p>SerialAnime — anime günlüğü ve topluluğu</p>
-        <p className="tabular-nums">Kapalı · 2026</p>
-      </footer>
+        <footer className="relative flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pb-4 pt-3.5 text-[0.6rem] uppercase tracking-[0.24em] text-[#f0d9c8] sm:text-[0.65rem]">
+          <span
+            aria-hidden="true"
+            className="closed-draw absolute inset-x-0 top-0 h-px bg-[#f6ece0]/25"
+            style={{ animationDelay: "1180ms" }}
+          />
+          <span>Durum · Kapalı</span>
+          <span>Tüm sayfalar devre dışı</span>
+          <span className="tabular-nums">2026</span>
+        </footer>
+      </div>
     </main>
   );
 }

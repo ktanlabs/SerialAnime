@@ -93,7 +93,7 @@ export const viewport: Viewport = {
   // birlikte daralır, yazma alanı ekranın altında kalmaz.
   interactiveWidget: "resizes-content",
   themeColor: SITE_CLOSED
-    ? "#08080a"
+    ? "#9e2d19"
     : [
         { media: "(prefers-color-scheme: light)", color: "#fbfbfb" },
         { media: "(prefers-color-scheme: dark)", color: "#0b0b0c" },
@@ -108,7 +108,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
    */
   if (SITE_CLOSED) {
     return (
-      <html lang="tr" className="bg-[#08080a]" suppressHydrationWarning>
+      <html lang="tr" className="bg-[#9e2d19]" suppressHydrationWarning>
         <body className={`${sans.variable} ${bebas.variable} font-sans antialiased`}>
           {children}
           <script dangerouslySetInnerHTML={{ __html: DROP_SERVICE_WORKER }} />
