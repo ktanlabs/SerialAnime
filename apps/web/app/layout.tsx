@@ -2,7 +2,13 @@ import type { Metadata, Viewport } from "next";
 import { Bebas_Neue, Caveat, Geist } from "next/font/google";
 import { AppShell } from "@/components/shell/AppShell";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
-import { IS_PRODUCTION_DEPLOY, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/core/site";
+import {
+  IS_PRODUCTION_DEPLOY,
+  SITE_CLOSED,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_URL,
+} from "@/lib/core/site";
 import { APPEARANCE_INIT_SCRIPT } from "@/lib/core/appearance";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { ToastProvider } from "@/components/ui/toast";
@@ -31,27 +37,43 @@ const caveat = Caveat({
   display: "swap",
 });
 
-const DEFAULT_TITLE = `${SITE_NAME} — anime günlüğün ve topluluğun`;
+const DEFAULT_TITLE = SITE_CLOSED ? `${SITE_NAME} kapandı` : `${SITE_NAME} — anime günlüğün ve topluluğun`;
+const DEFAULT_DESCRIPTION = SITE_CLOSED
+  ? "SerialAnime iptal edildi. Proje durduruldu; sitenin hiçbir bölümü açılmıyor."
+  : SITE_DESCRIPTION;
+
+/**
+ * Kapanış sayfası, önceden kurulmuş service worker'ın önbelleğinden açılmasın:
+ * kayıtlar bırakılır, tarayıcı bir sonraki isteği ağdan alır.
+ */
+const DROP_SERVICE_WORKER = `if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.getRegistrations().then(function (list) {
+    list.forEach(function (registration) { registration.unregister(); });
+  }).catch(function () {});
+}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: DEFAULT_TITLE, template: `%s · ${SITE_NAME}` },
-  description: SITE_DESCRIPTION,
+  description: DEFAULT_DESCRIPTION,
   applicationName: SITE_NAME,
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
     locale: "tr_TR",
     title: DEFAULT_TITLE,
-    description: SITE_DESCRIPTION,
+    description: DEFAULT_DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
     title: DEFAULT_TITLE,
-    description: SITE_DESCRIPTION,
+    description: DEFAULT_DESCRIPTION,
   },
-  // Yalnızca production indekslenir; preview ve yerel ortam `noindex`.
-  robots: IS_PRODUCTION_DEPLOY ? { index: true, follow: true } : { index: false, follow: false },
+  // Yalnızca production indekslenir; preview, yerel ortam ve kapanış sayfası `noindex`.
+  robots:
+    IS_PRODUCTION_DEPLOY && !SITE_CLOSED
+      ? { index: true, follow: true }
+      : { index: false, follow: false },
   appleWebApp: { capable: true, title: SITE_NAME, statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
   // Sekme simgesi, iOS ana ekran simgesi ve kısayol simgesi: tek marka dosyası.
@@ -70,13 +92,31 @@ export const viewport: Viewport = {
   // Mobil klavye açıldığında görünür alan küçülsün: sohbet kabuğu (100dvh) klavyeyle
   // birlikte daralır, yazma alanı ekranın altında kalmaz.
   interactiveWidget: "resizes-content",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbfbfb" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0b0c" },
-  ],
+  themeColor: SITE_CLOSED
+    ? "#08080a"
+    : [
+        { media: "(prefers-color-scheme: light)", color: "#fbfbfb" },
+        { media: "(prefers-color-scheme: dark)", color: "#0b0b0c" },
+      ],
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  /*
+   * Kapanış modu: uygulama kabuğu hiç kurulmaz. Üst/alt çubuk, arama katmanı, bildirim
+   * yoklaması ve tüm kapılar (onboarding, doğrulama) devre dışı; ziyaretçi yalnızca
+   * kapanış duyurusunu görür. Tema/sağlayıcı da gerekmez: sayfa kendi rengini taşır.
+   */
+  if (SITE_CLOSED) {
+    return (
+      <html lang="tr" className="bg-[#08080a]" suppressHydrationWarning>
+        <body className={`${sans.variable} ${bebas.variable} font-sans antialiased`}>
+          {children}
+          <script dangerouslySetInnerHTML={{ __html: DROP_SERVICE_WORKER }} />
+        </body>
+      </html>
+    );
+  }
+
   return (
     <html lang="tr" suppressHydrationWarning>
       <head>

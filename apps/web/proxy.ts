@@ -1,14 +1,28 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { FEATURES } from "@serialanime/shared";
+import { SITE_CLOSED } from "@/lib/core/site";
 
 /**
- * Kapalı sistemlerin adreslerini sayfa render edilmeden yönlendirir. Özellik anahtarı
- * açıldığında bu dosyadaki koşullar kendiliğinden devre dışı kalır.
+ * Süreç kapıları.
+ *
+ * 1. Proje kapalıyken (`SITE_CLOSED`) her adres `/iptal` kapanış sayfasına yazılır (rewrite):
+ *    ziyaretçi hangi bağlantıya tıklarsa tıklasın aynı duyuruyu görür, akış hiç render edilmez.
+ *    Varlık istekleri (JS, CSS, görsel, manifest) bu kuralın dışında kalır.
+ * 2. Kapalı sistemlerin adresleri sayfa render edilmeden yönlendirilir; özellik anahtarı
+ *    açıldığında bu koşullar kendiliğinden devre dışı kalır.
  */
 export function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  if (SITE_CLOSED) {
+    if (pathname === "/iptal") return NextResponse.next();
+    // Uzantılı istekler dosyadır (görsel, yazı tipi, manifest): sayfaya çevrilmez.
+    if (/\.[a-z0-9]+$/i.test(pathname)) return NextResponse.next();
+    return NextResponse.rewrite(new URL("/iptal", request.url));
+  }
+
   if (FEATURES.xpMarket) return NextResponse.next();
 
-  const { pathname } = request.nextUrl;
   if (pathname === "/market" || pathname.startsWith("/market/")) {
     return NextResponse.redirect(new URL("/profil", request.url));
   }
@@ -20,5 +34,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/market/:path*", "/moderasyon/ekonomi/:path*"],
+  matcher: [
+    "/((?!api|_next/static|_next/image|brand|favicon.ico|robots.txt|sitemap.xml|manifest.webmanifest|sw.js).*)",
+  ],
 };

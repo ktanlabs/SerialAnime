@@ -1,3 +1,11 @@
+/**
+ * Proje iptal bayrağı — TEK ANAHTAR.
+ * `true` iken proxy her adresi `/iptal` kapanış sayfasına yönlendirir, kök düzen uygulama
+ * kabuğunu (üst/alt çubuk, katmanlar, yoklamalar) hiç kurmaz. Proje yeniden açılacaksa
+ * yalnızca burası `false` yapılır; başka hiçbir dosya değişmez.
+ */
+export const SITE_CLOSED = true;
+
 export const SITE_NAME = "SerialAnime";
 export const SITE_DESCRIPTION =
   "Anime günlüğün ve topluluğun: izle, puanla, listele, tartış, arkadaşlarınla paylaş.";
