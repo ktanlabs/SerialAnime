@@ -4,7 +4,7 @@
  * kabuğunu (üst/alt çubuk, katmanlar, yoklamalar) hiç kurmaz. Proje yeniden açılacaksa
  * yalnızca burası `false` yapılır; başka hiçbir dosya değişmez.
  */
-export const SITE_CLOSED = true;
+export const SITE_CLOSED = false;
 
 export const SITE_NAME = "SerialAnime";
 export const SITE_DESCRIPTION =
