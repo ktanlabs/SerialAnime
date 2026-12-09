@@ -1,40 +1,60 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type CSSProperties } from "react";
+import { revealStyle } from "@/components/motion/reveal-style";
+import { cn } from "@/lib/core/cn";
 
-interface RevealProps {
-  children: ReactNode;
-  className?: string;
-  /** Gecikme (saniye): aynı ızgaradaki kartlar sırayla açılsın diye. */
+type RevealProps = ComponentProps<"div"> & {
+  /** Görünür olduktan sonra beklenecek saniye. */
   delay?: number;
-  /** Açılış yüksekliği (px). */
-  y?: number;
-  /** Açılış süresi (saniye). */
-  duration?: number;
-}
+};
+
+/** Kaydırmayla giren bölümün başlangıç karesi. */
+const HIDDEN: CSSProperties & Record<`--${string}`, string | number> = {
+  opacity: 0,
+  transform: "translateY(16px)",
+  filter: "blur(4px)",
+};
+
+/** Giriş için ekranda görünmesi gereken pay. */
+const VISIBLE_SHARE = 0.3;
 
 /**
- * Kaydırmayla açılan blok.
+ * Bölüm girişi — Unbound'ın Reveal'i.
  *
- * Hareket yalnızca opacity + transform: düzen kaymaz, `position: fixed` çocuklar
- * etkilenmez (animasyon biterken transform tamamen kalkar). Hareket azaltma
- * tercihinde hiç animasyon kurulmaz, içerik doğrudan çizilir.
+ * Görünüm alanına girince bir kez oynar; `animate-reveal` bittiğinde kendi
+ * stillerini bırakır, böylece içindeki cam/gölge katmanları bozulmaz.
  */
-export function Reveal({ children, className, delay = 0, y = 26, duration = 0.7 }: RevealProps) {
-  const reduce = useReducedMotion();
+export function Reveal({ delay = 0, className, style, ...props }: RevealProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(false);
 
-  if (reduce) return <div className={className}>{children}</div>;
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        setShown(true);
+        observer.disconnect();
+      },
+      { threshold: VISIBLE_SHARE },
+    );
+
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <motion.div
-      className={className}
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-      transition={{ duration, delay, ease: [0.16, 1, 0.3, 1] }}
-    >
-      {children}
-    </motion.div>
+    <div
+      ref={ref}
+      data-reveal
+      className={cn(shown && "animate-reveal", className)}
+      style={{ ...(shown ? revealStyle("scroll", delay * 1000) : HIDDEN), ...style }}
+      {...props}
+    />
   );
 }
+
+export default Reveal;

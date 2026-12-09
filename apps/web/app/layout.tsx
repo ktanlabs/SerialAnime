@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bebas_Neue, Caveat, Geist } from "next/font/google";
+import { Bebas_Neue, Caveat, Geist, Manrope } from "next/font/google";
 import { AppShell } from "@/components/shell/AppShell";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import {
@@ -9,10 +9,10 @@ import {
   SITE_NAME,
   SITE_URL,
 } from "@/lib/core/site";
-import { APPEARANCE_INIT_SCRIPT } from "@/lib/core/appearance";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { ToastProvider } from "@/components/ui/toast";
 import { RouteProgress } from "@/components/shell/RouteProgress";
+import { PressSprings } from "@/components/motion/PressSprings";
 import "./globals.css";
 
 // Türkçe karakterler (ğ ş ı İ ç ö ü) için latin-ext alt kümesi şart.
@@ -21,6 +21,13 @@ import "./globals.css";
 const sans = Geist({
   subsets: ["latin", "latin-ext"],
   variable: "--font-geist",
+  display: "swap",
+});
+
+// İkincil aile (Unbound'ın `font-secondary` ölçeği): vitrin başlıklarında kullanılır.
+const manrope = Manrope({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-manrope",
   display: "swap",
 });
 
@@ -119,12 +126,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
 
   return (
     <html lang="tr" suppressHydrationWarning>
-      <head>
-        {/* Tema özniteliğini next-themes ilk boyamadan önce yazar; görünüm tercihleri de aynı anda uygulanır. */}
-        <script dangerouslySetInnerHTML={{ __html: APPEARANCE_INIT_SCRIPT }} />
-      </head>
       <body
-        className={`${sans.variable} ${bebas.variable} ${caveat.variable} font-sans antialiased`}
+        className={`${sans.variable} ${manrope.variable} ${bebas.variable} ${caveat.variable} font-sans antialiased`}
       >
         <ThemeProvider>
           <ToastProvider>
@@ -132,6 +135,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <AppShell>{children}</AppShell>
           </ToastProvider>
         </ThemeProvider>
+        <PressSprings />
         <ServiceWorkerRegister />
       </body>
     </html>

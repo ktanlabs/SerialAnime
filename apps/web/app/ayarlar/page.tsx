@@ -181,7 +181,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
     {
       id: "gorunum",
       label: "Görünüm",
-      hint: "Tema, vurgu, yerleşim",
+      hint: "Tema",
       icon: "palette",
       group: "Deneyim",
     },
@@ -288,7 +288,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
           id="gorunum"
           icon={Palette}
           title="Görünüm"
-          description="Tema, vurgu rengi ve yerleşim tercihleri bu cihazda saklanır."
+          description="Tema seçimi bu cihazda saklanır."
         >
           <AppearanceSettings />
         </Section>

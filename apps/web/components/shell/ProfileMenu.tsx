@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ListVideo, LogOut, Settings, User } from "lucide-react";
+import { ChevronDown, ListVideo, LogOut, Settings, User } from "lucide-react";
 import { authClient } from "@/lib/auth/auth-client";
 import { cn } from "@/lib/core/cn";
 
@@ -22,10 +22,9 @@ const ITEMS = [
 /**
  * Hesap menüsü — üst çubuktaki avatar.
  *
- * Avatar artık yalnızca profile giden bir bağlantı değil, hesabın tamamını açan
- * bir menüdür: profil, izleme listesi, ayarlar ve çıkış tek yerde. Menü klavyeyle
- * açılır (Enter/Space), Escape ile kapanır ve odağı tetikleyiciye geri verir;
- * dışarı tıklama da kapatır.
+ * Unbound menü dili: kart yüzeyi, geniş yuvarlak köşe, yüzen gölge ve satır
+ * yarıçapları menüyle eş merkezli. Klavyeyle açılır, Escape ile kapanır ve odak
+ * tetikleyiciye döner.
  */
 export function ProfileMenu({ user }: { user: ProfileMenuUser }) {
   const router = useRouter();
@@ -67,21 +66,29 @@ export function ProfileMenu({ user }: { user: ProfileMenuUser }) {
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((current) => !current)}
-        className="press grid size-10 place-items-center rounded-full text-current hover:bg-white/10"
+        className="press-flat group/account flex h-11 items-center gap-2 rounded-control pl-1 pr-2 text-foreground transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-halo focus-visible:outline-none"
       >
         {user.image ? (
-          // eslint-disable-next-line @next/next/no-img-element -- 40 px avatar; dış kaynak, boyutu sınıf belirler
+          // eslint-disable-next-line @next/next/no-img-element -- 32 px avatar
           <img
             src={user.image}
             alt=""
             loading="lazy"
-            className="size-8 rounded-full object-cover ring-1 ring-white/25"
+            className="size-8 rounded-full object-cover ring-1 ring-border"
           />
         ) : (
-          <span className="grid size-8 place-items-center rounded-full bg-white/15 text-[0.75rem] font-bold uppercase ring-1 ring-white/25">
+          <span className="grid size-8 place-items-center rounded-full bg-accent text-xs font-bold uppercase text-foreground">
             {initial}
           </span>
         )}
+        <span className="hidden max-w-28 truncate text-sm font-semibold lg:block">{user.name}</span>
+        <ChevronDown
+          className={cn(
+            "hidden size-4 shrink-0 text-muted-foreground transition-transform lg:block",
+            open && "rotate-180",
+          )}
+          aria-hidden="true"
+        />
       </button>
 
       {open ? (
@@ -89,9 +96,9 @@ export function ProfileMenu({ user }: { user: ProfileMenuUser }) {
           id={menuId}
           role="menu"
           aria-label="Hesap"
-          className="animate-menu-in absolute right-0 top-[calc(100%+0.4rem)] z-50 w-60 overflow-hidden rounded-2xl border border-border bg-popover/95 text-popover-foreground shadow-lg backdrop-blur-xl"
+          className="animate-pop-in absolute right-0 top-[calc(100%+0.5rem)] z-50 w-64 overflow-hidden rounded-menu border bg-popover text-popover-foreground shadow-float"
         >
-          <div className="flex items-center gap-2.5 border-b border-border px-3 py-2.5">
+          <div className="flex items-center gap-2.5 border-b p-3">
             <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-muted text-sm font-bold uppercase text-muted-foreground ring-1 ring-border">
               {user.image ? (
                 // eslint-disable-next-line @next/next/no-img-element -- 36 px avatar
@@ -115,7 +122,7 @@ export function ProfileMenu({ user }: { user: ProfileMenuUser }) {
                   href={item.href}
                   role="menuitem"
                   onClick={() => setOpen(false)}
-                  className="flex h-10 items-center gap-2.5 rounded-xl px-2.5 text-sm font-medium text-foreground/85 transition-colors hover:bg-muted hover:text-foreground"
+                  className="flex h-9 items-center gap-2.5 rounded-menu-item px-2.5 text-sm font-medium text-foreground transition-colors hover:bg-accent"
                 >
                   <item.icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                   {item.label}
@@ -124,7 +131,7 @@ export function ProfileMenu({ user }: { user: ProfileMenuUser }) {
             ))}
           </ul>
 
-          <div className="border-t border-border p-1.5">
+          <div className="border-t p-1.5">
             <button
               type="button"
               role="menuitem"
@@ -142,10 +149,7 @@ export function ProfileMenu({ user }: { user: ProfileMenuUser }) {
                   },
                 });
               }}
-              className={cn(
-                "flex h-10 w-full items-center gap-2.5 rounded-xl px-2.5 text-sm font-medium text-muted-foreground transition-colors",
-                "hover:bg-destructive/10 hover:text-destructive disabled:opacity-60",
-              )}
+              className="flex h-9 w-full items-center gap-2.5 rounded-menu-item px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-60"
             >
               <LogOut className="size-4 shrink-0" aria-hidden="true" />
               {signingOut ? "Çıkılıyor…" : "Çıkış yap"}

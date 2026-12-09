@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 
 /* Karanlık varyantı proje temasından gelir (next-themes data-theme yazar). */
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, [data-theme="amoled"], [data-theme="amoled"] *));
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* ==========================================================================
    SerialAnime — tema v3 (shadcn tokenları)
@@ -14,61 +14,104 @@
    44 px'in altına inmez, gövde metni 16 px'in altına düşmez.
 
    Vurgu rengi tek bir OKLCH açısından (--accent-h) türetilir; Ayarlar > Görünüm
-   bu açıyı değiştirir. Palet: açık · koyu · amoled.
+   bu açıyı değiştirir. Palet: açık · koyu.
    Eski sayfalar için --bg/--surface/--fg gibi adlar yeni tokenlara bağlanır.
    ========================================================================== */
 
 :root {
-  --accent-h: 20;
-  /* Vurgu paleti ve renk seçici önizlemeleri bu iki değerle çizilir (oklch L/C). */
-  --accent-l: 0.6;
-  --accent-c: 0.2;
-  /*
-   * Yuvarlak dil (v7): afiş ve yüzeyler geniş yarıçaplı, eylemler kapsül.
-   * Düğme, çip ve etiketler `rounded-full`; kartlar `--radius-card`.
-   */
-  --radius: 0.875rem;
-  /*
-   * Tek imza rengi. Tasarımda degrade yok: vurgu her yerde düz renk olarak
-   * kullanılır (nokta, ilerleme çubuğu, etiket çizgisi, seçili durum).
-   */
-  --signal: var(--primary);
-  --signal-ink: oklch(0.14 0.02 300);
-  /* Perde: sayfa üstünde açılan katmanların arkasındaki düz karartma. */
-  --overlay: oklch(0 0 0 / 0.66);
+  color-scheme: light;
+  /* ======================================================================
+     Unbound tasarım sistemi — açık tema
+     ----------------------------------------------------------------------
+     Tek kaynak. Bileşenler yalnızca bu tokenları kullanır (bg-card, text-muted-foreground,
+     border, rounded-surface, shadow-surface, press, field…). Sabit renk yazılmaz.
+     Ölçek: yarıçap 1rem tabanlı ("plump"), kontrol 2.75rem, sahne kenarı 4px.
+     ====================================================================== */
+  --radius: 1rem;
+  --radius-item: calc(var(--radius) - 6px);
+  --radius-control: var(--radius);
+  --radius-inner: calc(var(--radius-control) - 4px);
+  --radius-surface: calc(var(--radius) + 8px);
+  --radius-menu: calc(var(--radius) + 4px);
+  --radius-menu-item: calc(var(--radius-menu) - 6px);
 
   /* Yüzeyler ve metin */
-  --background: oklch(0.987 0.004 80);
-  --foreground: oklch(0.185 0.014 300);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.18 0.004 265);
   --card: oklch(1 0 0);
   --card-foreground: var(--foreground);
   --popover: oklch(1 0 0);
   --popover-foreground: var(--foreground);
-  --muted: oklch(0.955 0.006 300);
-  --muted-foreground: oklch(0.5 0.018 300);
-  --secondary: oklch(0.96 0.006 300);
-  --secondary-foreground: oklch(0.28 0.014 300);
-
-  /* Eylem */
-  /* 0.52: accent-soft zemininde metin olarak 4.73, sayfa zemininde 5.1 (AA). */
-  --primary: oklch(0.52 0.19 var(--accent-h));
-  --primary-foreground: oklch(0.995 0 0);
-  --primary-hover: oklch(0.47 0.19 var(--accent-h));
-  --accent: oklch(0.955 0.014 var(--accent-h));
-  --accent-foreground: oklch(0.36 0.1 var(--accent-h));
-  --destructive: oklch(0.575 0.2 27);
+  --primary: #ab3745;
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.967 0.001 286.375);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.967 0.001 286.375);
+  --muted-foreground: oklch(0.552 0.016 285.938);
+  --accent: oklch(0.94 0.002 286);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.54 0.22 27.325);
   --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.92 0.004 286.32);
+  --input: oklch(0.92 0.004 286.32);
+  --ring: oklch(0.705 0.015 286.067);
 
-  /* Çizgiler */
-  --border: oklch(0.912 0.005 265);
-  --input: oklch(0.912 0.005 265);
-  --ring: oklch(0.62 0.15 var(--accent-h));
-  --line-strong: oklch(0.845 0.008 265);
+  /* Sahne ölçüleri */
+  --page-gutter: 1rem;
+  --control-h: 2.75rem;
+  --ledge-depth: 4px;
+  --control-body: calc(var(--control-h) - var(--ledge-depth));
+  --card-pad: 1.25rem;
+  --press-duration: 180ms;
+  --header-h: 4rem;
+  --tabbar-h: 4.5rem;
 
-  /* Sabit anlam renkleri.
-     Bu renkler metin olarak da kullanılır; değerler beyaz zeminde 4.5:1 üstünde kalacak
-     şekilde seçildi (sakura 5.16:1, mikan mürekkebi 4.79:1). Dolgu üstüne yazı için
-     `*-foreground` eşleri kullanılır; çipler ve rozetler bu yüzden ayrı token taşır. */
+  /* Kabartma (press) ve alan (field) ışıkları */
+  --highlight: oklch(1 0 0 / 0.6);
+  --ledge-primary: oklch(from var(--primary) calc(l - 0.13) calc(c - 0.025) h);
+  --ledge-secondary: oklch(0.87 0.004 286);
+  --ledge-outline: oklch(0.87 0.004 286);
+  --halo: oklch(0.2 0.005 286 / 0.22);
+  --halo-border: oklch(0.2 0.005 286 / 0.5);
+  --link: oklch(from var(--primary) calc(l - 0.03) c h);
+  --header: oklch(0.985 0.001 286);
+  --header-pill: oklch(0.94 0.002 286);
+  --glow: oklch(from var(--primary) l c h / 0.16);
+  --field: oklch(0.967 0.001 286);
+  --field-border: oklch(0 0 0 / 8%);
+  --field-shadow: inset 0 2px 3px oklch(0 0 0 / 0.07), inset 0 -1px 0 oklch(1 0 0 / 0.8);
+  --key-shadow: inset 0 1px 0 oklch(1 0 0 / 0.8), 0 1px 2px oklch(0 0 0 / 0.08);
+  --surface-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.7), 0 1px 2px oklch(0 0 0 / 0.06),
+    0 10px 28px -14px oklch(0 0 0 / 0.2);
+  --float-shadow:
+    0 2px 4px oklch(0 0 0 / 0.06), 0 14px 36px -10px oklch(0 0 0 / 0.22),
+    0 28px 60px -28px oklch(0 0 0 / 0.25);
+
+  /* Yarıçap köprüleri: eski sayfa sınıfları yeni ölçeğe bağlanır. */
+  --radius-card: var(--radius-surface);
+  --radius-field: var(--radius-control);
+  --radius-sheet: calc(var(--radius) + 12px);
+
+  /* Yüzey köprüleri (eski sınıflar) */
+  --bg: var(--background);
+  --bg-deep: oklch(0.985 0.001 286);
+  --surface: var(--card);
+  --surface-2: var(--secondary);
+  --surface-3: var(--accent);
+  --fg: var(--foreground);
+  --line: var(--border);
+  --line-strong: oklch(0.87 0.004 286);
+  --accent-soft: var(--accent);
+  --accent-hover: var(--primary);
+  --accent-fg: var(--primary-foreground);
+  --danger: var(--destructive);
+  --glass-bg: oklch(1 0 0 / 0.88);
+  --glass-line: var(--border);
+  --glass-card-bg: var(--card);
+  --glass-card-line: var(--border);
+
+  /* Sabit anlam renkleri (marka dışı vurgular) */
   --sakura: oklch(0.56 0.19 5);
   --sakura-foreground: oklch(0.995 0 0);
   --mikan: oklch(0.7 0.15 70);
@@ -76,103 +119,82 @@
   --mikan-foreground: oklch(0.22 0.04 70);
   --success: oklch(0.56 0.12 158);
 
-  /* Gölgeler: neredeyse yok, katmanları çizgi ayırır */
-  --shadow-sm: 0 1px 2px oklch(0.2 0.01 265 / 0.04);
-  --shadow-md: 0 1px 2px oklch(0.2 0.01 265 / 0.04), 0 6px 16px -10px oklch(0.2 0.01 265 / 0.16);
-  --shadow-lg: 0 10px 32px -18px oklch(0.2 0.01 265 / 0.28);
+  /* Vurgu köprüsü (eski oklch(… var(--accent-h)) kullanan bileşenler) */
+  --accent-h: 17;
+  --accent-l: 0.47;
+  --accent-c: 0.16;
 
-  /* Yüzen çubuklar */
-  --glass-bg: oklch(1 0 0 / 0.88);
-  --glass-line: oklch(0.912 0.005 265 / 0.9);
-  /* Ekran bilgi kartları: açık temada saydam beyaz, ince mürekkep çizgi. */
-  --glass-card-bg: oklch(1 0 0 / 0.62);
-  --glass-card-line: oklch(0.2 0.012 300 / 0.1);
+  --shadow-sm: var(--key-shadow);
+  --shadow-md: var(--surface-shadow);
+  --shadow-lg: var(--float-shadow);
 
-  /* Kabuk ölçüleri */
-  --header-h: 3.5rem;
-  --tabbar-h: 4.5rem;
-
-  /*
-   * Hareket ölçeği (motion design). Süreler işleve göre: dokunma geri bildirimi
-   * en kısa, giriş/çıkış orta, sayfa geçişi en uzun. Eğriler tek kaynaktan
-   * gelir ki her bileşen aynı "his" ile hareket etsin.
-   */
+  /* Hareket ölçeği — Unbound eğrileri */
   --dur-instant: 90ms;
   --dur-fast: 140ms;
   --dur-base: 220ms;
   --dur-slow: 320ms;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* Eski sayfa sınıfları için köprüler */
-  --bg: var(--background);
-  --bg-deep: oklch(0.972 0.003 265);
-  --surface: var(--card);
-  --surface-2: var(--muted);
-  --surface-3: oklch(0.928 0.006 265);
-  --fg: var(--foreground);
-  --line: var(--border);
-  --accent-fg: var(--primary-foreground);
-  --accent-soft: var(--accent);
-  --accent-hover: var(--primary-hover);
-  --danger: var(--destructive);
-  --r-card: var(--radius-card);
-  --r-field: var(--radius-field);
-  --r-sheet: var(--radius-sheet);
-  /* Yüzey ölçeği doğrudan yazılır: türetme zinciri "çok yuvarlak" varsayılana dönmesin. */
-  --radius-card: 1.25rem;
-  --radius-field: 0.875rem;
-  --radius-sheet: 1.75rem;
+  /* Sayfa ışığı (afişsiz sayfaların tepesindeki yumuşak vurgu) */
+  --wash-primary: oklch(from var(--primary) l c h / 0.1);
+  --wash-sakura: oklch(from var(--primary) l c h / 0.05);
+  --screen-deep: var(--background);
 }
 
-/*
- * AMOLED, koyu temanın üstüne yalnızca yüzeyleri (siyah zemin, daha koyu kart ve
- * çizgiler) yazar. Bu yüzden koyu tema bloğu amoled'i de kapsar: aksi hâlde
- * `--foreground` açık temanın koyu değerinde kalıyor ve AMOLED'de metin siyah
- * üstüne siyah oluyordu.
- */
-[data-theme="dark"],
-[data-theme="amoled"] {
-  /* Vurgu tonu koyu zeminde daha açık ve daha az doygun görünür. */
-  --accent-l: 0.72;
-  --accent-c: 0.145;
-  /*
-   * Sinema salonu zemini: yayın platformlarının kuralı, kullanıcının gözünü sayfadan
-   * alıp afişe vermek. Bu yüzden zemin neredeyse siyah, kartlar ondan bir ton açık;
-   * hiyerarşiyi ince çizgi değil yüzey farkı kurar.
-   */
-  /*
-   * Sinema salonu v4: zemin neredeyse siyah (Netflix/Prime kuralı), kartlar ondan
-   * iki ton açık. Göz sayfadan değil afişten başlar; hiyerarşiyi çizgi değil
-   * yüzey farkı ve poster ışığı kurar.
-   */
-  --background: oklch(0.118 0.012 300);
-  --foreground: oklch(0.985 0.003 300);
-  --card: oklch(0.172 0.014 300);
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: oklch(0.141 0.005 285.823);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.21 0.006 285.885);
   --card-foreground: var(--foreground);
-  --popover: oklch(0.198 0.015 300);
+  --popover: oklch(0.21 0.006 285.885);
   --popover-foreground: var(--foreground);
-  --muted: oklch(0.222 0.014 300);
-  --muted-foreground: oklch(0.79 0.012 300);
-  --secondary: oklch(0.222 0.014 300);
+  --primary: #ab3745;
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.274 0.006 286.033);
   --secondary-foreground: var(--foreground);
+  --muted: oklch(0.274 0.006 286.033);
+  --muted-foreground: oklch(0.705 0.015 286.067);
+  --accent: oklch(0.3 0.006 286);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.552 0.016 285.938);
 
-  --primary: oklch(0.76 0.17 var(--accent-h));
-  --primary-foreground: oklch(0.14 0.02 300);
-  --primary-hover: oklch(0.81 0.16 var(--accent-h));
-  --accent: oklch(0.28 0.045 var(--accent-h));
-  --accent-foreground: oklch(0.93 0.07 var(--accent-h));
-  --destructive: oklch(0.68 0.2 22);
-  --destructive-foreground: oklch(0.14 0.02 300);
+  --highlight: oklch(1 0 0 / 0.09);
+  --ledge-primary: oklch(from var(--primary) calc(l - 0.13) calc(c - 0.025) h);
+  --ledge-secondary: oklch(0.2 0.006 286);
+  --ledge-outline: oklch(0.2 0.006 286);
+  --halo: oklch(1 0 0 / 0.28);
+  --halo-border: oklch(1 0 0 / 0.55);
+  --link: oklch(from var(--primary) 0.74 calc(c - 0.05) h);
+  --header: oklch(0.185 0.005 286);
+  --header-pill: oklch(0.26 0.006 286);
+  --glow: oklch(from var(--primary) l c h / 0.32);
+  --field: oklch(0.12 0.005 286);
+  --field-border: oklch(1 0 0 / 7%);
+  --field-shadow: inset 0 2px 4px oklch(0 0 0 / 0.45), inset 0 -1px 0 oklch(1 0 0 / 0.05);
+  --key-shadow: inset 0 1px 0 var(--highlight), 0 1px 2px oklch(0 0 0 / 0.4);
+  --surface-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.06), 0 1px 2px oklch(0 0 0 / 0.3),
+    0 12px 32px -14px oklch(0 0 0 / 0.6);
+  --float-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.07), 0 2px 6px oklch(0 0 0 / 0.35),
+    0 18px 44px -10px oklch(0 0 0 / 0.6);
 
-  --border: oklch(0.262 0.014 300);
-  --input: oklch(0.315 0.014 300);
-  --ring: oklch(0.8 0.14 var(--accent-h));
-  --line-strong: oklch(0.37 0.016 300);
-  /* Vitrin zemini: hero'nun altına düşen en koyu katman. */
-  --screen-deep: oklch(0.082 0.01 300);
+  --bg-deep: oklch(0.12 0.005 286);
+  --surface-3: oklch(0.3 0.006 286);
+  --line-strong: oklch(0.32 0.006 286);
+  --glass-bg: oklch(0.21 0.006 286 / 0.88);
+  --glass-line: var(--border);
+  --glass-card-bg: var(--card);
+  --glass-card-line: var(--border);
 
   --sakura: oklch(0.72 0.17 5);
   --sakura-foreground: oklch(0.24 0.05 5);
@@ -181,88 +203,13 @@
   --mikan-foreground: oklch(0.22 0.04 70);
   --success: oklch(0.7 0.13 158);
 
-  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.45);
-  --shadow-md: 0 2px 6px oklch(0 0 0 / 0.45), 0 12px 28px -14px oklch(0 0 0 / 0.7);
-  /* Afiş kartının havaya kalkması için: geniş, yumuşak ve neredeyse opak gölge. */
-  --shadow-lg: 0 18px 44px -16px oklch(0 0 0 / 0.85), 0 4px 14px -8px oklch(0 0 0 / 0.6);
+  --accent-l: 0.62;
+  --accent-c: 0.17;
 
-  --glass-bg: oklch(0.155 0.006 265 / 0.74);
-  --glass-line: oklch(0.28 0.008 265 / 0.55);
-  /* Koyu temada cam kart, afiş ışığını taşıyan hafif bir örtüdür. */
-  --glass-card-bg: oklch(1 0 0 / 0.055);
-  --glass-card-line: oklch(1 0 0 / 0.13);
-
-  --bg: var(--background);
-  --bg-deep: var(--screen-deep);
-  --surface-3: oklch(0.262 0.008 265);
+  --wash-primary: oklch(from var(--primary) l c h / 0.22);
+  --wash-sakura: oklch(from var(--primary) l c h / 0.1);
+  --screen-deep: oklch(0.11 0.004 286);
 }
-
-[data-theme="amoled"] {
-  --background: oklch(0 0 0);
-  --card: oklch(0.108 0.003 265);
-  --popover: oklch(0.13 0.003 265);
-  --muted: oklch(0.18 0.004 265);
-  --secondary: oklch(0.18 0.004 265);
-  --border: oklch(0.235 0.005 265);
-  --input: oklch(0.26 0.005 265);
-  --surface-3: oklch(0.22 0.005 265);
-  --bg: var(--background);
-  --bg-deep: oklch(0 0 0);
-  --glass-bg: oklch(0.05 0.003 265 / 0.9);
-  --glass-card-bg: oklch(1 0 0 / 0.04);
-  --glass-card-line: oklch(1 0 0 / 0.11);
-}
-
-/* Yazı ölçeği */
-:root[data-font="small"] {
-  font-size: 93.75%;
-}
-:root[data-font="large"] {
-  font-size: 106.25%;
-}
-
-/*
- * Köşe yuvarlaklığı (Görünüm > Köşeler). Tek değişken bütün ölçeği taşır: kart,
- * alan, düğme ve çekmece yarıçapları `--radius`tan türetilir. Keskin seçenekte
- * türetilen değerler `max(0rem, …)` ile sıfırın altına inmez.
- */
-:root[data-radius="soft"] {
-  --radius: 0.875rem;
-  --radius-card: 1.25rem;
-  --radius-field: 0.875rem;
-  --radius-sheet: 1.75rem;
-}
-:root[data-radius="sharp"] {
-  --radius: 0.375rem;
-  --radius-card: 0.625rem;
-  --radius-field: 0.375rem;
-  --radius-sheet: 0.875rem;
-}
-:root[data-radius="round"] {
-  --radius: 1.25rem;
-  --radius-card: 1.75rem;
-  --radius-field: 1rem;
-  --radius-sheet: 2.25rem;
-}
-
-/*
- * Arka plan tonu (Görünüm > Arka plan parıltısı). Degrade yok: vurgu rengi
- * zeminle çok hafif karıştırılır, sayfa tek renk kalır. Düzen kutusu yaratmaz.
- */
-:root[data-glow="on"] body {
-  background-color: color-mix(in oklab, var(--primary) 5%, var(--background));
-}
-
-/* Sakin hareket: animasyonları fiilen kapat (erişilebilirlik tercihi) */
-:root[data-motion="calm"] *,
-:root[data-motion="calm"] *::before,
-:root[data-motion="calm"] *::after {
-  animation-duration: 0.01ms !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0.01ms !important;
-  scroll-behavior: auto !important;
-}
-
 @theme inline {
   /* shadcn tokenları */
   --color-background: var(--background);
@@ -1616,8 +1563,7 @@
     linear-gradient(180deg, #e7f4ff 0%, #d8ecfb 55%, #f2f9ff 100%);
 }
 
-[data-theme="dark"] .maintenance-sky,
-[data-theme="amoled"] .maintenance-sky {
+[data-theme="dark"] .maintenance-sky {
   background:
     radial-gradient(120% 90% at 50% -10%, oklch(0.34 0.03 240 / 0.55) 0%, transparent 55%),
     linear-gradient(180deg, oklch(0.24 0.02 250) 0%, oklch(0.19 0.015 255) 60%, oklch(0.16 0.01 260) 100%);
@@ -1636,8 +1582,7 @@
   pointer-events: none;
 }
 
-[data-theme="dark"] .maintenance-cloud,
-[data-theme="amoled"] .maintenance-cloud {
+[data-theme="dark"] .maintenance-cloud {
   background: oklch(0.55 0.03 250 / 0.22);
   box-shadow:
     2.6rem 0.55rem 0 -0.55rem oklch(0.55 0.03 250 / 0.18),
@@ -2160,16 +2105,7 @@
    katmandaki yardımcıları kullanır.
    ========================================================================== */
 
-:root {
-  /* Afişsiz sayfalarda ekranın tepesinde duran parıltı. */
-  --wash-primary: color-mix(in oklab, var(--primary) 14%, transparent);
-  --wash-sakura: color-mix(in oklab, var(--sakura) 7%, transparent);
-}
-[data-theme="dark"],
-[data-theme="amoled"] {
-  --wash-primary: color-mix(in oklab, var(--primary) 24%, transparent);
-  --wash-sakura: color-mix(in oklab, var(--sakura) 12%, transparent);
-}
+/* Parıltı tokenları ana tema bloğundadır. */
 
 /* Sayfa ışığı: düzen kutusu yaratmayan, kenarları yumuşak vurgu katmanı. */
 @utility screen-wash {
@@ -2220,4 +2156,388 @@
   .closed-wipe,
   .closed-rise,
   .closed-draw { animation: none; }
+}
+
+/* ==========================================================================
+   Unbound katmanı — biçim dili
+   --------------------------------------------------------------------------
+   Kaynak: github.com/marioparaschiv/unbound · apps/web/src/styles.css
+   Yarıçap ölçeği, kabartma (press/ledge), gömük alan (field), yüzey gölgesi,
+   giriş animasyonu ve nokta zemini buradan gelir. Yalnızca token okur.
+   ========================================================================== */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-item: var(--radius-item);
+  --radius-control: var(--radius-control);
+  --radius-inner: var(--radius-inner);
+  --radius-surface: var(--radius-surface);
+  --radius-menu: var(--radius-menu);
+  --radius-menu-item: var(--radius-menu-item);
+
+  --color-halo: var(--halo);
+  --color-link: var(--link);
+  --color-header: var(--header);
+  --color-field: var(--field);
+
+  --shadow-field: var(--field-shadow);
+  --shadow-surface: var(--surface-shadow);
+  --shadow-float: var(--float-shadow);
+  --shadow-key: var(--key-shadow);
+
+  --font-secondary: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-spring-unbound: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Sayfa kolonu: başlık, içerik ve altlık aynı genişlikte ve kenar boşluğunda durur. */
+@utility page-frame {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 80rem;
+  padding-inline: var(--page-gutter);
+}
+
+@media (width >= 48rem) {
+  :root {
+    --page-gutter: 1.5rem;
+    --card-pad: 1.5rem;
+  }
+}
+
+@media (width >= 64rem) {
+  :root {
+    --page-gutter: 2rem;
+  }
+}
+
+/* Apple'ın sürekli köşesi: eğri düz kenara kırıkla değil, akarak bağlanır. */
+@utility corner-continuous {
+  corner-shape: superellipse(1.5);
+}
+
+/*
+ * Gömük metin alanı — input, textarea ve select ortak.
+ * Odakta alan bir ton aydınlanır ve halkası vurguyu taşır.
+ */
+@utility field {
+  background-color: var(--field);
+  border: 1.5px solid var(--field-border);
+  border-radius: var(--radius-control);
+  box-shadow: var(--field-shadow);
+  transition-property: background-color, border-color, box-shadow, color;
+  transition-duration: var(--press-duration);
+  transition-timing-function: var(--ease-spring);
+}
+
+@utility field-focus {
+  border-color: var(--halo-border);
+  background-color: oklch(from var(--field) calc(l + 0.02) c h);
+}
+
+/*
+ * Yüzeyden yükselen kontrol: gövdenin altında 4 px dolu bir "sahne" durur, kontrol
+ * basılınca gövde sahneye iner. Yalnızca translate ve gölge değişir; düzen kaymaz.
+ * `--press-y` değerini PressSprings yazar.
+ */
+@utility press {
+  --tw-shadow:
+    inset 0 1px 0 var(--highlight),
+    0 calc(var(--ledge-depth) - var(--press-y, 0) * 1px) 0 var(--ledge, transparent),
+    var(--press-glow, 0 0 #0000);
+  box-shadow:
+    var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  margin-bottom: var(--ledge-depth);
+  translate: 0 calc(var(--press-y, 0) * 1px);
+  transition-property: color, background-color, border-color, opacity;
+  transition-duration: var(--press-duration);
+}
+
+/* Sahnesiz kontroller (ghost, link, satır) yalnızca hafifçe küçülür. */
+@utility press-flat {
+  scale: calc(1 - (1 - var(--press-scale, 1)) * var(--press-depth, 1));
+  transition-property: color, background-color, border-color, box-shadow, opacity;
+  transition-duration: var(--press-duration);
+}
+
+@utility hide-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Alt çıkıntılar kırpılmasın diye `leading-none` yerine tek satır kırpma. */
+@utility single-line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-block: 0.25rem;
+  line-height: 1;
+}
+
+/* Metin soldan sağa yumuşakça solar: maskeyle, `bg-clip-text` ile değil. */
+@utility text-fade {
+  color: var(--foreground);
+  mask-image: linear-gradient(to bottom right, #000, rgb(0 0 0 / 0.62));
+}
+
+/* Başlık girişi: CSS animasyonu ilk boyamadan oynar, hidrasyon beklenmez. */
+@keyframes reveal {
+  from {
+    opacity: var(--reveal-opacity, 0);
+    filter: blur(var(--reveal-blur, 0px));
+    transform: translateY(var(--reveal-offset, 12px)) scale(var(--reveal-scale, 1));
+  }
+}
+
+@utility animate-reveal {
+  animation: reveal var(--reveal-duration, 300ms) var(--ease-out) var(--reveal-delay, 0ms)
+    backwards;
+}
+
+/*
+ * Nokta zemini (Unbound): 35° döndürülmüş nokta ızgarası, bir ekran boyu yüksekliğinde
+ * ve aşağı doğru sayfa zeminine erir. Katman düzen kutusu yaratmaz.
+ */
+.dotted-bg {
+  position: relative;
+  clip-path: inset(0);
+}
+
+.dotted-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(100%, 100lvh);
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, oklch(0 0 0 / 0.16), transparent);
+  mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cpattern id='d' width='16' height='16' patternUnits='userSpaceOnUse' patternTransform='rotate(35)'%3E%3Ccircle cx='12' cy='12' r='1.6'/%3E%3C/pattern%3E%3Crect width='100%25' height='100%25' fill='url(%23d)'/%3E%3C/svg%3E");
+}
+
+.dotted-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(100%, 100lvh);
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--background) 62%);
+}
+
+[data-theme="dark"] .dotted-bg::before {
+  background: linear-gradient(to bottom, oklch(1 0 0 / 0.1), transparent);
+}
+
+/* İnce gren: koyu degradelerde bantlaşmayı kırar. Sabit katman, kaydırma pahası yok. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px;
+  opacity: 0.012;
+}
+
+[data-theme="dark"] body::before {
+  opacity: 0.022;
+}
+
+/* Vitrinin alt geçişi: yumuşak rampalı, bantlaşmayan perde. */
+@utility hero-fade {
+  background-image: linear-gradient(
+    to bottom in oklab,
+    color-mix(in oklab, var(--background) 0%, transparent) 0%,
+    color-mix(in oklab, var(--background) 20%, transparent) 14%,
+    color-mix(in oklab, var(--background) 60%, transparent) 26%,
+    color-mix(in oklab, var(--background) 94%, transparent) 38%,
+    color-mix(in oklab, var(--background) 100%, transparent) 44%
+  );
+}
+
+/* ==========================================================================
+   Bileşen katmanı — eski SerialAnime sınıfları Unbound diline bağlanır.
+   Aynı adlar korunur ki 100+ sayfa tek tek değişmeden yeni dili alsın.
+   ========================================================================== */
+
+@layer components {
+  /*
+   * Yüzey kartı (eski "cam kart"). Unbound'da cam yoktur: kart düz yüzeydir,
+   * derinliği gölge ve ince çizgi kurar.
+   */
+  .glass-card {
+    border-radius: var(--radius-surface);
+    border: 1px solid var(--border);
+    background-color: var(--card);
+    box-shadow: var(--surface-shadow);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  /* Bölüm etiketi: Unbound'da geniş harf aralığı ve çizgi yok — sakin küçük metin. */
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--muted-foreground);
+  }
+  .kicker::before {
+    content: none;
+  }
+  .kicker-plain {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  /* Bölüm başlığı: Unbound'un heading-md ölçeği. */
+  .screen-head {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+  }
+  @media (min-width: 640px) {
+    .screen-head {
+      font-size: 1.5rem;
+    }
+  }
+
+  /* Vitrin başlığı: Unbound'un heading-xl ölçeği, afiş sessizliğinde. */
+  .display-title {
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  /* Süzgeç çipi: yüksüz, ince halkalı kapsül; seçili durumda marka rengi. */
+  .chip {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    height: 2.25rem;
+    padding-inline: 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background-color: var(--card);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--muted-foreground);
+    box-shadow: var(--key-shadow);
+    transition-property: color, background-color, border-color, box-shadow, translate;
+    transition-duration: 160ms;
+    transition-timing-function: var(--ease-out);
+  }
+  .chip:active {
+    translate: 0 1px;
+  }
+  .chip:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--halo);
+  }
+  .chip[aria-selected="true"],
+  .chip[aria-pressed="true"],
+  .chip[aria-current="page"],
+  .chip[data-on="true"] {
+    background-color: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-foreground);
+    box-shadow: var(--key-shadow);
+  }
+  .chip[data-tone="success"][aria-pressed="true"] {
+    background-color: color-mix(in oklab, var(--success) 18%, var(--card));
+    border-color: color-mix(in oklab, var(--success) 45%, transparent);
+    color: var(--success);
+  }
+  @media (hover: hover) {
+    .chip:not([aria-selected="true"]):not([aria-pressed="true"]):not([aria-current="page"]):hover {
+      background-color: var(--accent);
+      color: var(--foreground);
+    }
+  }
+
+  /* Raf başlığındaki "tümü" bağlantısı. */
+  .pill-link {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 2.25rem;
+    padding-inline: 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background-color: var(--card);
+    box-shadow: var(--key-shadow);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--muted-foreground);
+    transition:
+      color 160ms var(--ease-out),
+      background-color 160ms var(--ease-out),
+      translate 160ms var(--ease-out);
+  }
+  .pill-link:hover {
+    color: var(--foreground);
+    background-color: var(--accent);
+  }
+  .pill-link:active {
+    translate: 0 1px;
+  }
+
+  /* Afiş çerçevesi: gölge + sürekli köşe, hover'da hafif yükselme. */
+  .poster-shine::after {
+    box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.06);
+  }
+
+  /* Künye satırı. */
+  .detail-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--foreground);
+  }
+  .detail-value {
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--muted-foreground);
+  }
+}
+
+/* Sahne ışığı: Unbound'da sayfa düz zemin ve nokta çizer; ağır parıltı kalkar. */
+@utility screen-wash {
+  background-image: radial-gradient(60% 46% at 50% 0%, var(--wash-primary) 0%, transparent 70%);
+}
+
+@utility screen-line {
+  border-top: 1px solid var(--border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+  .animate-reveal {
+    animation: none;
+  }
 }

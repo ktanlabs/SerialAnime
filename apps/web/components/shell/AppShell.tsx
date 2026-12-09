@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { BottomNav } from "@/components/shell/BottomNav";
-import { SideNav } from "@/components/shell/SideNav";
+import { Footer } from "@/components/shell/Footer";
 import { MegaMenu } from "@/components/shell/MegaMenu";
 import { NotificationSheet } from "@/components/shell/NotificationSheet";
 import { SearchOverlay } from "@/components/shell/SearchOverlay";
@@ -98,6 +98,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const visibleAccount = account && accountUserId === sessionUserId ? account : null;
   const visibleCanModerate = canModerate && canModerateUserId === sessionUserId;
   const chromeHidden = shouldHideChrome(pathname);
+  // Sayfa genişliği artık Page bileşeninde (page-frame); okunmaz ama yol sınıflandırması raporlar için kalır.
+  void isWidePage;
   const scope = maintenanceScopeForPath(pathname);
   const lockedScope = scope && maintenance.scopes[scope.flag] ? scope : null;
   // Bakım modu açıkken giriş/kayıt ekranları kapanmamalı: yönetici oturum açıp
@@ -253,47 +255,33 @@ export function AppShell({ children }: { children: ReactNode }) {
       <AppPopup />
 
       {chromeHidden ? null : (
-        <>
-          <SideNav
-            user={session?.user ?? null}
-            unreadNotifications={unreadNotifications}
-            unreadMessages={unreadMessages}
-            onOpenMenu={() => setMenuOpen(true)}
-          />
-          <TopNav
-            hidden={navHidden}
-            unreadNotifications={unreadNotifications}
-            unreadMessages={unreadMessages}
-            user={session?.user ?? null}
-            onOpenSearch={() => setSearchOpen(true)}
-            onOpenNotifications={() => setNotificationsOpen(true)}
-            onOpenMenu={() => setMenuOpen(true)}
-          />
-        </>
+        <TopNav
+          hidden={navHidden}
+          unreadNotifications={unreadNotifications}
+          unreadMessages={unreadMessages}
+          user={session?.user ?? null}
+          onOpenSearch={() => setSearchOpen(true)}
+          onOpenNotifications={() => setNotificationsOpen(true)}
+          onOpenMenu={() => setMenuOpen(true)}
+        />
       )}
 
-      <div className={cn("w-full", !chromeHidden && "lg:pl-60")}>
+      {/* Sayfa kolonu: Unbound'da başlık, içerik ve altlık aynı genişliği paylaşır. */}
+      <div className={cn("flex min-h-dvh w-full flex-col", !chromeHidden && "dotted-bg")}>
         <main
           id="icerik"
           tabIndex={-1}
           className={cn(
-            "w-full outline-none",
-            // Giriş/kayıt ve tam ekran akışları kendi tuvalini kurar: kabuk genişlik/padding dayatmaz.
+            "w-full flex-1 outline-none",
+            // Giriş/kayıt ve tam ekran akışları kendi tuvalini kurar.
             chromeHidden
               ? "min-h-dvh max-w-none px-0"
-              : cn(
-                  "mx-auto px-4 sm:px-6 lg:px-8",
-                  pathname === "/"
-                    ? "max-w-3xl lg:max-w-[86rem]"
-                    : isWidePage(pathname)
-                      ? "max-w-3xl lg:max-w-5xl"
-                      : "max-w-3xl",
-                  "min-h-dvh pt-[calc(var(--header-h)+env(safe-area-inset-top,0px))] pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px))] lg:pb-14",
-                ),
+              : "pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px))] md:pb-16",
           )}
         >
           {children}
         </main>
+        {chromeHidden ? null : <Footer />}
       </div>
 
       {chromeHidden ? null : <BottomNav signedIn={Boolean(session?.user)} />}

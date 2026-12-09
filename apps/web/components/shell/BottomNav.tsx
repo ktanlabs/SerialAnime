@@ -23,10 +23,7 @@ const ICONS: Record<TabIcon, LucideIcon> = {
   settings: Settings,
 };
 
-/**
- * Girişsiz ziyaretçi için alt çubuk. Kayıt düğmesi çubukta yer kaplamıyor:
- * giriş ekranının kendi birincil eylemi var.
- */
+/** Girişsiz ziyaretçi için alt çubuk. */
 const GUEST_ITEMS = [
   { href: "/", label: "Ana Sayfa", icon: Home },
   { href: "/anime", label: "Keşfet", icon: Search },
@@ -40,11 +37,10 @@ function isActive(pathname: string, href: string): boolean {
 }
 
 /**
- * Alt çubuk (yalnızca mobil) — yüzen cam kapsül.
+ * Alt çubuk (yalnızca mobil) — Unbound'ın kapsül kabuğu.
  *
- * Sade dil: beş eşit sekme, ince simge ve 9 px etiket. Etkin sekme dolu bir
- * vurgu kapsülüne oturur; ikon ve etiket aynı renkle işaretlenir. Dokunma
- * hedefi sekmenin tamamıdır (44 px). İçerik çubuğun altına girmez.
+ * Tek yüzey, tek kapsül: etkin sekme yükseltilmiş bir kapsüle oturur, kapsül
+ * dış kabuğun içinde 4 px iç boşlukla durur. Dokunma hedefi sekmenin tamamıdır.
  */
 export function BottomNav({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname();
@@ -54,9 +50,9 @@ export function BottomNav({ signedIn }: { signedIn: boolean }) {
     <nav
       aria-label="Ana gezinme"
       data-tour="bottom-nav"
-      className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] lg:hidden"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] md:hidden"
     >
-      <div className="mx-auto flex max-w-sm items-center gap-0.5 rounded-full border border-foreground/10 bg-[color-mix(in_oklab,var(--background)_86%,transparent)] p-1.5 shadow-[0_18px_44px_-20px_rgba(0,0,0,0.9)] backdrop-blur-2xl">
+      <div className="pointer-events-auto mx-auto flex max-w-sm items-center gap-0.5 rounded-control border bg-card p-1.5 shadow-float">
         {items.map((item) => {
           const Icon = item.icon;
           const active = isActive(pathname, item.href);
@@ -66,11 +62,13 @@ export function BottomNav({ signedIn }: { signedIn: boolean }) {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "press relative flex h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full",
-                active ? "bg-foreground/[0.09] text-foreground" : "text-muted-foreground",
+                "press-flat relative flex h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-inner transition-colors",
+                active
+                  ? "bg-accent text-foreground shadow-key"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
-              <Icon className="size-[1.05rem]" strokeWidth={active ? 2.3 : 1.8} aria-hidden="true" />
+              <Icon className="size-[1.05rem]" strokeWidth={active ? 2.3 : 1.9} aria-hidden="true" />
               <span className="max-w-full truncate px-1 text-[0.5625rem] font-semibold tracking-[0.01em]">
                 {item.label}
               </span>

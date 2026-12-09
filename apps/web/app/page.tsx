@@ -50,8 +50,8 @@ const homeSeasonItems = cache((viewer: ContentViewer | null, season: ReturnType<
   listSeason(viewer, season, 12),
 );
 
-/** Raflar kabuğun iç boşluğundan taşar: kartlar ekranın kenarından çıkar. */
-const RAIL_BLEED = "-mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8";
+/** Raflar sayfa kolonunun iç boşluğundan taşar: kartlar ekranın kenarından çıkar. */
+const RAIL_BLEED = "-mx-(--page-gutter) px-(--page-gutter)";
 
 const GENRE_STRIP = [
   "Action",
@@ -95,7 +95,7 @@ export default async function HomePage() {
 
   return (
     <AnimePreviewProvider>
-      <div className="flex min-w-0 flex-col">
+      <div className="page-frame flex min-w-0 flex-col">
         <Suspense fallback={<HeroSkeleton />}>
           <HeroSection viewer={viewer} viewerName={sessionUser?.username ?? null} season={season} />
         </Suspense>
@@ -289,10 +289,10 @@ function HeroSkeleton() {
     <div
       role="status"
       aria-busy="true"
-      className="-mx-4 -mt-[calc(var(--header-h)+env(safe-area-inset-top,0px))] sm:-mx-6 lg:-mx-8"
+      className="relative"
     >
       <span className="sr-only">Vitrin yükleniyor…</span>
-      <div className="mx-auto w-full max-w-[84rem] px-4 pb-7 pt-[calc(var(--header-h)+env(safe-area-inset-top,0px)+1.25rem)] sm:px-6 lg:px-8">
+      <div className="mx-auto w-full pb-7 pt-6">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.04fr)] lg:items-center lg:gap-12">
           <div className="order-2 flex flex-col gap-3 lg:order-1">
             <Skeleton className="h-4 w-28" />

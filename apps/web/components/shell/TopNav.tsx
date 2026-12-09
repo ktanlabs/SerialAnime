@@ -3,9 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Bell, Menu, MessageCircle, Search } from "lucide-react";
+import { ArrowUpRight, Bell, Menu, MessageCircle, Search } from "lucide-react";
 import { BrandLockup } from "@/components/brand/BrandMark";
 import { ProfileMenu } from "@/components/shell/ProfileMenu";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Segmented, SegmentedItem } from "@/components/ui/segmented";
 import { cn } from "@/lib/core/cn";
 
 export interface TopNavUser {
@@ -24,12 +27,24 @@ interface TopNavProps {
   onOpenMenu: () => void;
 }
 
+/**
+ * Gezinme yolları — Unbound'ın üst çubuğu gibi tek satır, kapsül içinde.
+ * Alt çubuk (mobil) ayrı kalır; burada masaüstü gezinmesi durur.
+ */
+const ROUTES = [
+  { href: "/", label: "Ana Sayfa" },
+  { href: "/anime", label: "Anime" },
+  { href: "/takvim", label: "Takvim" },
+  { href: "/topluluk", label: "Topluluk" },
+  { href: "/listelerim", label: "Listelerim" },
+] as const;
+
 function CountBadge({ count }: { count: number }) {
   if (count <= 0) return null;
   return (
     <span
       aria-hidden="true"
-      className="absolute -right-0.5 -top-0.5 grid min-w-4 place-items-center rounded-full bg-sakura px-1 text-[10px] font-semibold leading-4 text-sakura-foreground ring-2 ring-background"
+      className="absolute -right-0.5 -top-0.5 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-4 text-primary-foreground ring-2 ring-background"
     >
       {count > 99 ? "99+" : count}
     </span>
@@ -41,15 +56,11 @@ function withCount(label: string, count: number): string {
 }
 
 /**
- * Üst çubuk — yayın platformu kabuğu.
+ * Üst çubuk — Unbound düzeni.
  *
- * Sayfanın tepesinde şeffaftır: vitrin görselinin üstünde yalnızca ince bir
- * karartma durur, böylece afiş ekranın tamamını kaplar. Aşağı kaydırınca cam
- * yüzeye döner ve okunurluğu korur. Aşağı kaydırırken tamamen gizlenir, yukarı
- * kaydırınca geri gelir.
- *
- * Mobil: marka, arama, mesajlar, bildirim, menü. Masaüstü: arama kapsülü ve
- * bildirimler — gezinme yan menüde.
+ * Ortada marka, yanında tek bir kapsül gezinme; solda logo, sağda eylemler.
+ * Çubuk çevresinde kutu yoktur: sayfa zemininin üstünde durur, kaydırınca
+ * ince bir cam şeride döner ve okunurluğu korur.
  */
 export function TopNav({
   hidden,
@@ -64,103 +75,123 @@ export function TopNav({
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Yalnızca vitrinli sayfaların tepesinde tamamen şeffaf başlar.
-  const overHero = (pathname === "/" || /^\/anime\/[^/]+$/.test(pathname)) && !scrolled;
+  // Geçerli yol kapsülde işaretlenir; alt sayfalar üst yolun altında sayılır.
+  const active =
+    ROUTES.find(
+      (route) => route.href !== "/" && (pathname === route.href || pathname.startsWith(`${route.href}/`)),
+    )?.href ?? (pathname === "/" ? "/" : null);
 
   return (
-    <header
-      className={cn(
-        "safe-top fixed inset-x-0 top-0 z-40 lg:left-60",
-        "transition-[transform,background-color,backdrop-filter] duration-300 ease-out will-change-transform",
-        hidden && "-translate-y-[130%]",
-        // Vitrin ekranında çubuk saydamdır: afişin bulanık ışığı tepeden görünür.
-        overHero
-          ? "bg-[linear-gradient(to_bottom,oklch(0_0_0/0.55)_0%,oklch(0_0_0/0.18)_62%,transparent_100%)] text-white"
-          : "glass-bar border-b border-white/5 text-foreground/85",
-      )}
-    >
-      <div className="flex h-[var(--header-h)] w-full items-center gap-1 px-3 sm:px-6 lg:px-8 lg:gap-2">
-        {/* Ekran düzeni: solda menü, yanında marka; eylemler sağda. */}
-        <button
-          type="button"
-          aria-label="Menüyü aç"
-          aria-haspopup="dialog"
-          data-tour="menu"
-          onClick={onOpenMenu}
-          className="press -ml-1 grid size-10 place-items-center rounded-full text-current hover:bg-white/10 hover:text-white lg:hidden"
-        >
-          <Menu className="size-[1.35rem]" aria-hidden="true" />
-        </button>
-
-        <Link
-          href="/"
-          aria-label="SerialAnime ana sayfa"
-          className="press rounded-lg py-1 lg:-ml-1 lg:px-1"
-        >
-          <BrandLockup compact />
-        </Link>
-
-        <div className="ml-auto flex items-center gap-1">
-          <button
-            type="button"
-            onClick={onOpenSearch}
-            aria-label="Ara"
-            data-tour="search"
-            className={cn(
-              "press flex size-10 items-center justify-center rounded-full text-current",
-              "hover:bg-white/10 hover:text-white",
-              "lg:h-9 lg:w-72 lg:justify-start lg:gap-2 lg:rounded-full lg:bg-white/10 lg:px-4 lg:ring-1 lg:ring-white/10 lg:backdrop-blur-sm",
-            )}
+    <header className="flex flex-col items-center">
+      <div
+        id="header"
+        className={cn(
+          "page-frame sticky top-0 z-40",
+          "transition-[transform,background-color,box-shadow] duration-300 ease-out",
+          hidden && "-translate-y-[130%]",
+          scrolled
+            ? "bg-background/85 shadow-[inset_0_-1px_0_var(--border)] backdrop-blur-xl"
+            : "bg-transparent",
+        )}
+      >
+        <div className="grid h-16 grid-cols-[1fr_auto_1fr] items-center md:h-[4.5rem]">
+          <Link
+            href="/"
+            aria-label="SerialAnime ana sayfa"
+            className="press-flat flex h-11 items-center justify-self-start rounded-control pr-2.5 outline-none focus-visible:ring-[3px] focus-visible:ring-halo"
           >
-            <Search className="size-[1.1rem] shrink-0" aria-hidden="true" />
-            <span className="hidden text-sm text-muted-foreground lg:block">Anime, kişi veya gönderi ara</span>
-            <kbd className="ml-auto hidden shrink-0 rounded-full border border-white/15 bg-white/5 px-1.5 py-0.5 font-sans text-[0.62rem] font-medium text-muted-foreground lg:block">
-              /
-            </kbd>
-          </button>
+            <BrandLockup compact />
+          </Link>
 
-          {user ? (
-            <Link
-              href="/mesajlar"
-              aria-label={withCount("Mesajlar", unreadMessages)}
-              className="press relative grid size-10 place-items-center rounded-full text-current hover:bg-white/10 hover:text-white"
+          <Segmented value={active} tone="header" className="hidden md:flex">
+            {ROUTES.map((route) => (
+              <SegmentedItem key={route.href} value={route.href} href={route.href} className="text-base tracking-tight">
+                {route.label}
+              </SegmentedItem>
+            ))}
+          </Segmented>
+
+          <div className="col-start-3 flex items-center justify-self-end gap-2">
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={onOpenSearch}
+              aria-label="Ara"
+              data-tour="search"
+              className="md:hidden"
             >
-              <MessageCircle className="size-[1.1rem]" aria-hidden="true" />
-              <CountBadge count={unreadMessages} />
-            </Link>
-          ) : null}
+              <Search aria-hidden="true" />
+            </Button>
 
-          {user ? (
+            {/* Masaüstünde arama kapsülü: gömük alan görünümü, tıklayınca katman açılır. */}
             <button
               type="button"
-              aria-label={withCount("Bildirimler", unreadNotifications)}
-              aria-haspopup="dialog"
-              data-tour="notifications"
-              onClick={onOpenNotifications}
-              className="press relative grid size-10 place-items-center rounded-full text-current hover:bg-white/10 hover:text-white"
+              onClick={onOpenSearch}
+              aria-label="Ara"
+              data-tour="search"
+              className="field press-flat hidden h-11 items-center gap-2 px-3.5 text-sm text-muted-foreground md:flex md:w-56 lg:w-64"
             >
-              <Bell className="size-[1.1rem]" aria-hidden="true" />
-              <CountBadge count={unreadNotifications} />
+              <Search className="size-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">Anime, kişi veya gönderi ara</span>
+              <kbd className="ml-auto hidden shrink-0 rounded-item bg-accent px-1.5 py-0.5 font-sans text-[0.65rem] font-medium shadow-key lg:block">
+                /
+              </kbd>
             </button>
-          ) : null}
 
-          {/* Hesap: sağ uçta avatar; menü profil, liste, ayarlar ve çıkışı taşır. */}
-          {user ? (
-            <ProfileMenu user={user} />
-          ) : (
-            <Link
-              href="/giris"
-              className="press inline-flex h-10 items-center rounded-full border border-white/20 bg-white/10 px-3 text-[0.8125rem] font-semibold text-current backdrop-blur-md hover:bg-white/20"
+            {user ? (
+              <Link
+                href="/mesajlar"
+                aria-label={withCount("Mesajlar", unreadMessages)}
+                className="press-flat relative grid size-11 place-items-center rounded-control text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              >
+                <MessageCircle className="size-[1.15rem]" aria-hidden="true" />
+                <CountBadge count={unreadMessages} />
+              </Link>
+            ) : null}
+
+            {user ? (
+              <button
+                type="button"
+                aria-label={withCount("Bildirimler", unreadNotifications)}
+                aria-haspopup="dialog"
+                data-tour="notifications"
+                onClick={onOpenNotifications}
+                className="press-flat relative grid size-11 place-items-center rounded-control text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              >
+                <Bell className="size-[1.15rem]" aria-hidden="true" />
+                <CountBadge count={unreadNotifications} />
+              </button>
+            ) : null}
+
+            <ThemeToggle />
+
+            {user ? (
+              <ProfileMenu user={user} />
+            ) : (
+              <Link href="/giris" className={cn(buttonVariants({ size: "sm" }), "h-11 px-4")}>
+                Giriş
+                <ArrowUpRight className="size-4" aria-hidden="true" />
+              </Link>
+            )}
+
+            <Button
+              variant="outline"
+              size="icon"
+              className="md:hidden"
+              aria-label="Menüyü aç"
+              aria-haspopup="dialog"
+              data-tour="menu"
+              onClick={onOpenMenu}
             >
-              Giriş
-            </Link>
-          )}
+              <Menu aria-hidden="true" />
+            </Button>
+          </div>
         </div>
       </div>
     </header>

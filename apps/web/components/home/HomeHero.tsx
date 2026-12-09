@@ -84,9 +84,9 @@ export function HomeHero({ items, logos }: HeroSpotlightProps) {
     return (
       <section
         aria-label="SerialAnime"
-        className="relative -mx-4 -mt-[calc(var(--header-h)+env(safe-area-inset-top,0px))] sm:-mx-6 lg:-mx-8"
+        className="relative"
       >
-        <div className="mx-auto w-full max-w-3xl px-4 pb-8 pt-[calc(var(--header-h)+env(safe-area-inset-top,0px)+2rem)] sm:px-6 lg:px-8">
+        <div className="mx-auto w-full pb-8 pt-6">
           <p className="kicker normal-case">SerialAnime</p>
           <h1 className="display-title mt-3 max-w-[16ch] text-[clamp(1.5rem,6vw,2.4rem)]">Her bölüm, kaldığın yerden.</h1>
           <p className="mt-2.5 max-w-[46ch] text-[0.8125rem] leading-relaxed text-muted-foreground">
@@ -124,7 +124,7 @@ export function HomeHero({ items, logos }: HeroSpotlightProps) {
   return (
     <section
       aria-label="Öne çıkan anime"
-      className="relative -mx-4 -mt-[calc(var(--header-h)+env(safe-area-inset-top,0px))] touch-pan-y sm:-mx-6 lg:-mx-8"
+      className="relative touch-pan-y"
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerEnd}
       onPointerCancel={() => {
@@ -147,12 +147,12 @@ export function HomeHero({ items, logos }: HeroSpotlightProps) {
         <span className="absolute inset-0 bg-[linear-gradient(to_bottom,oklch(0.09_0.01_300/0.5)_0%,oklch(0.09_0.01_300/0.84)_34%,oklch(0.09_0.01_300/0.96)_56%,var(--background)_88%)]" />
       </div>
 
-      <div className="relative mx-auto w-full max-w-3xl px-4 pb-6 pt-[calc(var(--header-h)+env(safe-area-inset-top,0px)+0.5rem)] sm:px-6 sm:pb-8 lg:px-8">
+      <div className="relative mx-auto w-full pb-6 pt-4 sm:pb-8">
         {/* 1. Afiş kartı — ekranın odak noktası. */}
         <Link
           href={`/anime/${active.slug}`}
           aria-label={`${active.title} sayfasını aç`}
-          className="group block overflow-hidden rounded-[1.5rem] bg-[#0b0b12] ring-1 ring-white/12 shadow-[0_28px_70px_-40px_oklch(0_0_0_/_0.95)]"
+          className="group block overflow-hidden rounded-surface border bg-card shadow-float"
         >
           <div className="relative aspect-[16/10] sm:aspect-[16/9]">
             <AnimatePresence initial={false}>

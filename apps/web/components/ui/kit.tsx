@@ -3,14 +3,22 @@ import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/core/cn";
 import { buttonVariants } from "@/components/ui/button";
-import { Badge as UiBadge } from "@/components/ui/badge";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { BlurReveal } from "@/components/motion/BlurReveal";
 
 /* ---------------------------------------------------------------------------
-   Sayfa yapı taşları — sinematik sürüm.
+   Sayfa yapı taşları — Unbound dili.
 
-   Yayın platformu ritmi: sayfa (Page) → dev başlık (PageHeader) → raflar
-   (SectionBlock) → yüzeyler (Panel). Başlıklar afiş tipografisiyle, gövde metni
-   sakin; renk yalnızca vurgu ve durum için. Sunucu bileşenleridir, durum tutmazlar.
+   Ritim: sayfa kolonu (Page) → başlık (PageHeader) → bölüm (Section/SectionBlock)
+   → yüzey (Panel). Tipografi tek ölçekten gelir; derinliği gölge ve ince çizgi
+   kurar. Bileşenler sunucudur, durum tutmazlar.
    --------------------------------------------------------------------------- */
 
 interface PageProps {
@@ -28,21 +36,14 @@ const PAGE_WIDTHS = {
 
 export function Page({ children, className, width = "default" }: PageProps) {
   return (
-    <div className="relative isolate">
-      {/* Sayfa ışığı: afişsiz sayfalarda da ekranın tepesinde aynı parıltı durur. */}
-      <div
-        aria-hidden="true"
-        className="screen-wash pointer-events-none absolute inset-x-0 -top-3 -z-10 h-[28rem] sm:-top-6"
-      />
-      <div
-        className={cn(
-          "relative mx-auto flex w-full min-w-0 flex-col gap-4 py-4 sm:gap-7 sm:py-8",
-          PAGE_WIDTHS[width],
-          className,
-        )}
-      >
-        {children}
-      </div>
+    <div
+      className={cn(
+        "page-frame relative flex min-w-0 flex-col gap-6 py-8 sm:gap-8 sm:py-12",
+        PAGE_WIDTHS[width],
+        className,
+      )}
+    >
+      {children}
     </div>
   );
 }
@@ -57,27 +58,24 @@ interface PageHeaderProps {
 }
 
 /**
- * Sayfa başlığı — yayın platformu künyesi.
- *
- * Etiket ince bir vurgu çubuğuyla açılır, başlık ekranın en büyük tipografisidir,
- * açıklama tek sütun genişliğinde kalır. Eylemler mobilde başlığın altına iner;
- * hiçbir düğme başlığı sıkıştırmaz.
+ * Sayfa başlığı — Unbound'ın PageHeader'ı: başlık kelime kelime girer,
+ * açıklama tek sütun genişliğinde kalır, eylemler sağa yaslanır.
  */
 export function PageHeader({ title, eyebrow, description, actions, className }: PageHeaderProps) {
   return (
     <header
       className={cn(
-        "flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-8",
+        "mb-2 flex flex-wrap items-end justify-between gap-4",
         className,
       )}
     >
-      <div className="min-w-0">
+      <div className="flex min-w-0 flex-col gap-2">
         {eyebrow ? <p className="kicker">{eyebrow}</p> : null}
-        <h1 className="display-title mt-2 text-[1.375rem] leading-[1.05] sm:text-[2.35rem]">{title}</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-balance">
+          <BlurReveal text={title} />
+        </h1>
         {description ? (
-          <p className="mt-2 max-w-[58ch] text-[0.8125rem] leading-relaxed text-muted-foreground text-pretty sm:mt-2.5 sm:text-[0.9375rem]">
-            {description}
-          </p>
+          <p className="max-w-[58ch] text-base text-muted-foreground text-pretty">{description}</p>
         ) : null}
       </div>
       {actions ? (
@@ -87,7 +85,6 @@ export function PageHeader({ title, eyebrow, description, actions, className }: 
   );
 }
 
-/** Bölüm kimlik renkleri: her blok kendi rengiyle işaretlenir, tema değişmez. */
 type SectionTone = "accent" | "success" | "mikan" | "sakura";
 
 interface SectionProps {
@@ -97,9 +94,9 @@ interface SectionProps {
   children: ReactNode;
   className?: string;
   id?: string;
-  /** Kaydırınca yumuşak açılış (ana içerik blokları için). */
+  /** Kaydırınca yumuşak açılış. */
   reveal?: boolean;
-  /** Bölümün kimlik rengi: etikette nokta, üstte ince renkli çizgi. */
+  /** Bölümün kimlik rengi: etiketin önünde nokta. */
   tone?: SectionTone;
 }
 
@@ -109,16 +106,16 @@ export function Section({ title, eyebrow, action, children, className, id, revea
     <section
       id={id}
       aria-label={title}
-      className={cn("flex min-w-0 flex-col gap-2.5 sm:gap-3", reveal && "reveal", className)}
+      className={cn("flex min-w-0 flex-col gap-4", reveal && "reveal", className)}
     >
       {title || action ? (
-        <div className="flex items-end justify-between gap-3">
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
           <div className="min-w-0">
             {eyebrow ? (
-              <p className="kicker flex items-center gap-1.5">
+              <p className="kicker flex items-center gap-2">
                 {tone ? (
                   <span
-                    className="size-1.5 shrink-0 rounded-full"
+                    className="size-2 shrink-0 rounded-full"
                     style={{ backgroundColor: `var(--${tone})` }}
                     aria-hidden="true"
                   />
@@ -139,22 +136,14 @@ export function Section({ title, eyebrow, action, children, className, id, revea
 interface SectionBlockProps {
   title: string;
   hint?: string;
-  /** Sağ üstteki bağlantı ("tümünü gör", "akışa git"…). */
   action?: ReactNode;
   id?: string;
   className?: string;
   children: ReactNode;
-  /** Kaydırmayla yumuşak açılış; raflar varsayılan olarak açılır. */
   reveal?: boolean;
 }
 
-/**
- * Raf başlığı — yayın platformu düzeni.
- *
- * Büyük ve sıkı başlık, yanında sakin bir açıklama, aynı satırda "tümünü gör".
- * İçerik bileşenleri kendi başlığını çizmez (`header={false}`): aynı başlık iki
- * kez yazılmaz.
- */
+/** Raf başlığı: başlık, yanında sakin açıklama, aynı satırda "tümünü gör". */
 export function SectionBlock({
   title,
   hint,
@@ -168,14 +157,12 @@ export function SectionBlock({
     <section
       id={id}
       aria-label={title}
-      className={cn("flex min-w-0 flex-col gap-2.5 sm:gap-3", reveal && "reveal", className)}
+      className={cn("flex min-w-0 flex-col gap-4", reveal && "reveal", className)}
     >
       <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-        <div className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-0.5 sm:gap-x-3">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
           <h2 className="screen-head">{title}</h2>
-          {hint ? (
-            <p className="text-[0.7rem] text-muted-foreground sm:text-[0.8rem]">{hint}</p>
-          ) : null}
+          {hint ? <p className="text-sm text-muted-foreground">{hint}</p> : null}
         </div>
         {action}
       </header>
@@ -188,10 +175,8 @@ export function SectionBlock({
 interface SplitLayoutProps {
   children: ReactNode;
   aside: ReactNode;
-  /** Yan sütun genişliği (lg ve üstü). */
   asideWidth?: string;
   className?: string;
-  /** Mobilde yan sütun içerikten önce gelsin mi? */
   asideFirstOnMobile?: boolean;
 }
 
@@ -207,7 +192,9 @@ export function SplitLayout({
       className={cn("grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_var(--aside-w)] lg:gap-8", className)}
       style={{ "--aside-w": asideWidth } as CSSProperties}
     >
-      <div className={cn("flex min-w-0 flex-col gap-6", asideFirstOnMobile && "order-2 lg:order-1")}>{children}</div>
+      <div className={cn("flex min-w-0 flex-col gap-6", asideFirstOnMobile && "order-2 lg:order-1")}>
+        {children}
+      </div>
       <aside
         className={cn(
           "flex min-w-0 flex-col gap-4",
@@ -222,7 +209,7 @@ export function SplitLayout({
 }
 
 interface PanelProps extends ComponentProps<"div"> {
-  /** Vurgulu yüzey: sayfanın ana bloğu (ör. form). */
+  /** Yüzey tonu: varsayılan kart, `sunken` gömük, `accent` marka dolgusu. */
   tone?: "default" | "sunken" | "accent";
   padded?: boolean;
 }
@@ -231,11 +218,11 @@ export function Panel({ className, tone = "default", padded = true, ...rest }: P
   return (
     <div
       className={cn(
-        "rounded-[var(--radius-card)]",
-        tone === "default" && "glass-card",
-        tone === "sunken" && "border border-foreground/8 bg-foreground/4 backdrop-blur-md",
-        tone === "accent" && "bg-primary text-primary-foreground ring-1 ring-primary/25",
-        padded && "p-4 sm:p-5",
+        "rounded-surface",
+        tone === "default" && "border bg-card shadow-surface",
+        tone === "sunken" && "border border-border bg-secondary",
+        tone === "accent" && "bg-primary text-primary-foreground",
+        padded && "p-(--card-pad)",
         className,
       )}
       {...rest}
@@ -253,13 +240,13 @@ interface SectionHeaderProps {
 
 export function SectionHeader({ title, eyebrow, action, className, tone }: SectionHeaderProps) {
   return (
-    <div className={cn("flex items-end justify-between gap-3", className)}>
+    <div className={cn("flex flex-wrap items-end justify-between gap-3", className)}>
       <div className="min-w-0">
         {eyebrow ? (
-          <p className="kicker flex items-center gap-1.5">
+          <p className="kicker flex items-center gap-2">
             {tone ? (
               <span
-                className="size-1.5 shrink-0 rounded-full"
+                className="size-2 shrink-0 rounded-full"
                 style={{ backgroundColor: `var(--${tone})` }}
                 aria-hidden="true"
               />
@@ -275,7 +262,6 @@ export function SectionHeader({ title, eyebrow, action, className, tone }: Secti
 }
 
 type ButtonVariant = "primary" | "secondary" | "ghost";
-/* Sınıflar shadcn/ui button varyantlarından gelir: tek kaynak, aynı ölçek. */
 const BUTTON_STYLES: Record<ButtonVariant, "default" | "outline" | "ghost"> = {
   primary: "default",
   secondary: "outline",
@@ -290,7 +276,6 @@ interface ButtonLinkProps {
   size?: keyof typeof BUTTON_SIZES;
   className?: string;
   icon?: LucideIcon;
-  /** Dosya indirmesi: verilirse bağlantı `<a download>` olarak çizilir (istemci yönlendirmesi yok). */
   download?: string | boolean;
 }
 
@@ -305,7 +290,6 @@ export function ButtonLink({
 }: ButtonLinkProps) {
   const classes = cn(
     buttonVariants({ variant: BUTTON_STYLES[variant], size: BUTTON_SIZES[size] }),
-    "font-semibold",
     className,
   );
 
@@ -336,28 +320,23 @@ interface EmptyStateProps {
 
 export function EmptyState({ icon: Icon, title, description, action, className }: EmptyStateProps) {
   return (
-    <div
-      className={cn(
-        "glass-card flex flex-col items-center gap-2 px-4 py-8 text-center sm:px-5 sm:py-12",
-        className,
-      )}
-    >
-      <span className="grid size-14 place-items-center rounded-full bg-muted/70 text-muted-foreground ring-1 ring-foreground/8">
-        <Icon className="size-6" aria-hidden="true" />
-      </span>
-      <p className="mt-2 text-base font-semibold">{title}</p>
-      {description ? (
-        <p className="max-w-sm text-sm leading-relaxed text-muted-foreground text-pretty">{description}</p>
-      ) : null}
-      {action ? <div className="mt-2">{action}</div> : null}
-    </div>
+    <Empty className={cn("border-border bg-card/40", className)}>
+      <EmptyHeader>
+        <EmptyMedia>
+          <Icon aria-hidden="true" />
+        </EmptyMedia>
+        <EmptyTitle>{title}</EmptyTitle>
+        {description ? <EmptyDescription>{description}</EmptyDescription> : null}
+      </EmptyHeader>
+      {action ? <EmptyContent>{action}</EmptyContent> : null}
+    </Empty>
   );
 }
 
 const CALLOUT_TONES = {
-  info: "glass-card text-muted-foreground",
-  danger: "glass-card border-destructive/35 bg-destructive/10 text-destructive",
-  success: "glass-card border-success/35 bg-success/10 text-success",
+  info: "border-border bg-secondary text-muted-foreground",
+  danger: "border-destructive/35 bg-destructive/10 text-destructive",
+  success: "border-success/35 bg-success/10 text-success",
 } as const;
 
 interface CalloutProps {
@@ -373,7 +352,7 @@ export function Callout({ children, icon: Icon, tone = "info", className }: Call
     <div
       role={tone === "danger" ? "alert" : "status"}
       className={cn(
-        "flex items-start gap-2.5 rounded-[var(--radius-field)] px-3.5 py-2.5 text-sm leading-relaxed",
+        "flex items-start gap-2.5 rounded-control border px-3.5 py-2.5 text-sm leading-relaxed",
         CALLOUT_TONES[tone],
         className,
       )}
@@ -392,16 +371,18 @@ interface BadgeProps {
 
 export function Badge({ children, tone = "neutral", className }: BadgeProps) {
   return (
-    <UiBadge
-      variant={tone === "accent" ? "default" : tone === "danger" ? "destructive" : "secondary"}
+    <span
       className={cn(
-        "h-auto shrink-0 gap-1 rounded-[var(--radius-sm)] px-1.5 py-0.5 text-[0.68rem] font-medium",
-        tone === "success" && "text-success",
+        "inline-flex h-5.5 shrink-0 items-center gap-1 rounded-item px-1.5 text-[0.72rem] font-medium whitespace-nowrap",
+        tone === "neutral" && "bg-secondary text-secondary-foreground",
+        tone === "accent" && "bg-primary text-primary-foreground",
+        tone === "success" && "bg-success/15 text-success",
+        tone === "danger" && "bg-destructive/15 text-destructive",
         className,
       )}
     >
       {children}
-    </UiBadge>
+    </span>
   );
 }
 
@@ -414,19 +395,19 @@ interface AvatarProps {
 
 const AVATAR_SIZES = { sm: "size-8 text-xs", md: "size-11 text-sm", lg: "size-16 text-lg" } as const;
 
-/** Görsel yoksa baş harf; halka, avatarı yüzeyden ayırır. */
+/** Görsel yoksa baş harf; halka avatarı yüzeyden ayırır. */
 export function Avatar({ name, src, size = "md", className }: AvatarProps) {
   return (
     <span
       className={cn(
-        "relative grid shrink-0 place-items-center overflow-hidden rounded-full bg-muted font-semibold text-muted-foreground ring-1 ring-foreground/10",
+        "relative grid shrink-0 place-items-center overflow-hidden rounded-full bg-muted font-semibold text-muted-foreground ring-1 ring-border",
         AVATAR_SIZES[size],
         className,
       )}
       aria-hidden="true"
     >
       {src ? (
-        // eslint-disable-next-line @next/next/no-img-element -- profil görselleri 48px'e kadar; next/image yerine hafif img
+        // eslint-disable-next-line @next/next/no-img-element -- profil görselleri 64px'e kadar; next/image yerine hafif img
         <img src={src} alt="" className="h-full w-full object-cover" loading="lazy" />
       ) : (
         name.slice(0, 1).toUpperCase()
@@ -444,7 +425,7 @@ interface StatProps {
 export function Stat({ value, label, className }: StatProps) {
   return (
     <div className={cn("text-center", className)}>
-      <p className="text-xl font-semibold tabular-nums sm:text-[1.6rem]">{value}</p>
+      <p className="text-2xl font-semibold tracking-tight tabular-nums">{value}</p>
       <p className="mt-0.5 text-xs text-muted-foreground">{label}</p>
     </div>
   );
@@ -455,13 +436,10 @@ interface TabsNavProps {
   label: string;
 }
 
-/**
- * Bağlantı tabanlı sekmeler (JS yok; sunucu tarafı süzgeçlerle uyumlu).
- * Kapsül yerine alt çizgi: sekmeler birbirinden ayrışır, sayfa daha az "düğme" taşır.
- */
+/** Bağlantı tabanlı sekmeler (JS yok; sunucu tarafı süzgeçlerle uyumlu). */
 export function TabsNav({ items, label }: TabsNavProps) {
   return (
-    <nav aria-label={label} className="rail gap-1.5 pb-1">
+    <nav aria-label={label} className="rail hide-scrollbar gap-1.5 pb-1">
       {items.map((item) => (
         <Link
           key={item.href}
