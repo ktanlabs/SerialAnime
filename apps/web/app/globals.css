@@ -1803,18 +1803,17 @@
  * karışır, koyu temada afişin ışığını taşır; iki temada da ince bir çizgi taşır.
  */
 @utility glass-card {
-  border-radius: var(--radius-card);
-  border: 1px solid var(--glass-card-line);
-  background-color: var(--glass-card-bg);
-  backdrop-filter: blur(24px) saturate(150%);
-  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  border-radius: var(--radius-surface);
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  box-shadow: var(--surface-shadow);
 }
 
 /* Afişin arkasındaki ışık: aynı görsel, bulanık. Katman düzen kutusu yaratmaz. */
 @utility screen-ambient {
-  filter: blur(58px) saturate(170%);
-  transform: scale(1.4);
-  opacity: 0.55;
+  filter: blur(40px) saturate(120%);
+  transform: scale(1.2);
+  opacity: 0.35;
 }
 
 /*
@@ -1823,82 +1822,76 @@
  * "One Piece" ekranda "ONE PİECE" görünüyordu. Başlık kendi yazımıyla kalır.
  */
 @utility wordmark {
-  font-weight: 900;
-  letter-spacing: 0.12em;
+  font-family: var(--font-secondary);
+  font-weight: 700;
+  letter-spacing: 0.04em;
   line-height: 0.98;
   text-wrap: balance;
 }
 
 @layer components {
-  /* Beyaz kapsül: ekranın tek birincil eylemi. */
+  /* Unbound birincil eylem düğmesi (eskiden btn-play). */
   .btn-play {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    height: 3rem;
-    padding-inline: 1.15rem;
-    border-radius: 999px;
-    /* Kapsül her temada "ekranın" ters rengidir: koyu temada beyaz, açıkta mürekkep. */
-    background-color: var(--foreground);
-    color: var(--background);
-    font-size: 0.9375rem;
-    font-weight: 800;
-    letter-spacing: -0.015em;
-    box-shadow: 0 14px 30px -18px oklch(0 0 0 / 0.95);
+    height: var(--control-body);
+    padding-inline: 1.25rem;
+    border-radius: var(--radius-control);
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 0.875rem;
+    font-weight: 600;
+    box-shadow:
+      inset 0 1px 0 var(--highlight),
+      0 var(--ledge-depth) 0 var(--ledge-primary);
+    margin-bottom: var(--ledge-depth);
+    translate: 0 0;
     transition:
-      transform 200ms var(--ease-out),
-      background-color 160ms var(--ease-out);
+      transform var(--press-duration) var(--ease-out),
+      background-color var(--press-duration) var(--ease-out);
   }
-  .btn-play:hover {
-    background-color: color-mix(in oklab, var(--foreground) 86%, var(--background));
-  }
-  .btn-play:active {
-    transform: scale(0.98);
-  }
+  .btn-play:hover { background-color: color-mix(in oklab, var(--primary) 90%, transparent); }
+  .btn-play:active { translate: 0 var(--ledge-depth); box-shadow: inset 0 1px 0 var(--highlight); }
 
-  /* Yanındaki ikincil eylem: afiş ışığının üstünde duran saydam kapsül. */
+  /* Unbound ikincil eylem düğmesi (eskiden btn-glass). */
   .btn-glass {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.45rem;
-    height: 3rem;
-    padding-inline: 1.15rem;
-    border-radius: 999px;
-    border: 1px solid color-mix(in oklab, var(--foreground) 16%, transparent);
-    background-color: color-mix(in oklab, var(--foreground) 9%, transparent);
-    color: var(--foreground);
-    font-size: 0.9375rem;
-    font-weight: 700;
-    letter-spacing: -0.015em;
-    backdrop-filter: blur(18px) saturate(140%);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    gap: 0.5rem;
+    height: var(--control-body);
+    padding-inline: 1.25rem;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--border);
+    background-color: var(--secondary);
+    color: var(--secondary-foreground);
+    font-size: 0.875rem;
+    font-weight: 600;
+    box-shadow:
+      inset 0 1px 0 var(--highlight),
+      0 var(--ledge-depth) 0 var(--ledge-secondary);
+    margin-bottom: var(--ledge-depth);
     transition:
-      transform 200ms var(--ease-out),
-      background-color 160ms var(--ease-out),
-      border-color 160ms var(--ease-out);
+      transform var(--press-duration) var(--ease-out),
+      background-color var(--press-duration) var(--ease-out);
   }
-  .btn-glass:hover {
-    background-color: color-mix(in oklab, var(--foreground) 15%, transparent);
-    border-color: color-mix(in oklab, var(--foreground) 26%, transparent);
-  }
-  .btn-glass:active {
-    transform: scale(0.98);
-  }
+  .btn-glass:hover { background-color: var(--accent); }
+  .btn-glass:active { translate: 0 var(--ledge-depth); box-shadow: inset 0 1px 0 var(--highlight); }
 
   /* Kaynak etiketi: puan satırının solundaki küçük marka bloğu. */
   .score-source {
     display: inline-flex;
     align-items: center;
-    height: 1.4rem;
-    border-radius: 0.3rem;
-    padding-inline: 0.35rem;
-    font-size: 0.68rem;
-    font-weight: 900;
-    letter-spacing: 0.01em;
+    height: 1.5rem;
+    border-radius: var(--radius-item);
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
     line-height: 1;
-    color: oklch(0.16 0.01 300);
+    background-color: var(--secondary);
+    color: var(--secondary-foreground);
   }
 
   /* Künye satırı: etiket üstte kalın, değer altta sakin. */
