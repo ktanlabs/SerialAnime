@@ -6,6 +6,8 @@ import { useMemo, useState } from "react";
 import { Dices, Play, Star } from "lucide-react";
 import { FORMAT_LABELS, labelOf } from "@serialanime/shared";
 import type { AnimeCardData } from "@/lib/catalog/catalog";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/core/cn";
 
 /**
  * "Bu akşam ne izlesem?" — kararsızlık için tek dokunuş.
@@ -85,7 +87,7 @@ export function TonightPicker({ items }: { items: AnimeCardData[] }) {
         <button
           type="button"
           onClick={roll}
-          className="btn-play press shrink-0"
+          className={cn(buttonVariants({ size: "default" }), "press shrink-0")}
         >
           <Dices className="size-4" aria-hidden="true" />
           {pick ? "Başka öner" : "Benim için seç"}

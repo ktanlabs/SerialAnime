@@ -6,6 +6,7 @@ import { CalendarCheck, Flame, Sparkles, TrendingUp, X } from "lucide-react";
 import type { StreakState, StreakWelcomePayload, StreakWelcomeResponse } from "@serialanime/shared";
 import { StreakWeek } from "@/components/gamification/StreakWeek";
 import { cn } from "@/lib/core/cn";
+import { buttonVariants } from "@/components/ui/button";
 
 /**
  * Günün ilk girişinde gösterilen seri karşılaması.
@@ -180,7 +181,7 @@ export function StreakWelcome() {
           <button
             type="button"
             onClick={close}
-            className="btn-play press w-full"
+            className={cn(buttonVariants({ size: "default" }), "press w-full")}
           >
             <Sparkles className="size-4" aria-hidden="true" />
             Devam et

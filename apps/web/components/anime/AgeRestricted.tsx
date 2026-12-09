@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/core/cn";
 
 interface AgeRestrictedProps {
   signedIn: boolean;
@@ -16,10 +18,10 @@ export function AgeRestricted({ signedIn }: AgeRestrictedProps) {
           : "Bu sayfa yalnızca 18 yaşını doldurmuş ve giriş yapmış kullanıcılara gösterilir."}
       </p>
       <div className="mt-2 flex w-full flex-col gap-2 sm:flex-row">
-        <Link href={signedIn ? "/ayarlar" : "/giris"} className="btn-play">
+        <Link href={signedIn ? "/ayarlar" : "/giris"} className={buttonVariants({ size: "default" })}>
           {signedIn ? "Ayarlara git" : "Giriş yap"}
         </Link>
-        <Link href="/" className="btn-glass">
+        <Link href="/" className={buttonVariants({ variant: "secondary", size: "default" })}>
           Ana sayfaya dön
         </Link>
       </div>

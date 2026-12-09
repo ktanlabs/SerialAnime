@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/core/cn";
 import { useState } from "react";
 import { Check, Loader2, ShieldCheck, TriangleAlert, Tv } from "lucide-react";
 
@@ -142,7 +144,7 @@ export function PairCodeForm({ username, ttlMinutes }: { username: string; ttlMi
         <button
           type="submit"
           disabled={state === "sending" || code.length !== 6}
-          className="btn-play h-12 disabled:opacity-60"
+          className={cn(buttonVariants({ size: "default" }), "h-12 disabled:opacity-60")}
         >
           {state === "sending" ? (
             <Loader2 className="size-4 animate-spin" aria-hidden="true" />

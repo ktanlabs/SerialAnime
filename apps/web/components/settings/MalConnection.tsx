@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/core/cn";
 
 const IMPORT_ERRORS: Record<string, string> = {
   not_linked: "MyAnimeList hesabın bağlı değil.",
@@ -83,7 +85,7 @@ export function MalConnection({ initialLink }: MalConnectionProps) {
             type="button"
             onClick={() => void importList()}
             disabled={importing}
-            className="btn-play self-start text-sm disabled:opacity-60"
+            className={cn(buttonVariants({ size: "default" }), "self-start text-sm disabled:opacity-60")}
           >
             {importing ? "İçe aktarılıyor… (bir dakika sürebilir)" : "Listemi içe aktar"}
           </button>

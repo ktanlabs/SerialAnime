@@ -8,6 +8,8 @@ import { motion, useDragControls, useMotionValue, useReducedMotion, type PanInfo
 import { ChevronUp, Play, X } from "lucide-react";
 import { FORMAT_LABELS, labelOf } from "@serialanime/shared";
 import { Sheet } from "@/components/ui/Sheet";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/core/cn";
 import type { AnimeCardData } from "@/lib/catalog/catalog";
 
 /** Bu mesafeden yukarı çekilirse detay sayfası açılır. */
@@ -156,14 +158,14 @@ export function AnimePreviewSheet({ anime, open, onOpenChange }: AnimePreviewShe
           <div className="mt-3.5 flex items-stretch gap-2">
             <Link
               href={`/anime/${anime.slug}/bolum/1`}
-              className="btn-play h-11 min-w-0 flex-1 px-4 text-[0.8125rem]"
+              className={cn(buttonVariants({ size: "default" }), "h-11 min-w-0 flex-1 px-4 text-[0.8125rem]")}
             >
               <Play className="size-3.5 shrink-0 fill-current" aria-hidden="true" />
               İzle
             </Link>
             <Link
               href={`/anime/${anime.slug}`}
-              className="btn-glass h-11 min-w-0 flex-1 px-4 text-[0.8125rem]"
+              className={cn(buttonVariants({ variant: "secondary", size: "default" }), "h-11 min-w-0 flex-1 px-4 text-[0.8125rem]")}
             >
               Detaylar
             </Link>

@@ -37,6 +37,8 @@ import { getEpisodeMediaQuick } from "@/lib/tmdb/episode-media";
 import { getTitleArtwork } from "@/lib/tmdb/artwork";
 import { SITE_NAME } from "@/lib/core/site";
 import { getSessionUser } from "@/lib/auth/viewer";
+import { cn } from "@/lib/core/cn";
+import { buttonVariants } from "@/components/ui/button";
 
 export const dynamic = "force-dynamic";
 
@@ -413,7 +415,7 @@ export default async function AnimePage({ params }: PageProps) {
           <div className="mt-3.5 flex items-stretch gap-2">
             <Link
               href={`/anime/${anime.slug}/bolum/${watchTarget.episodeNumber}`}
-              className="btn-play min-w-0 flex-1 px-4"
+              className={cn(buttonVariants({ size: "default" }), "min-w-0 flex-1 px-4")}
             >
               <Play className="size-[1.05rem] shrink-0 fill-current" aria-hidden="true" />
               <span className="truncate">

@@ -6,6 +6,7 @@ import { Avatar, EmptyState, Page, PageHeader, TabsNav } from "@/components/ui/k
 import { getSessionUser } from "@/lib/auth/viewer";
 import { LEADERBOARD_PERIODS, listLeaderboard, parseLeaderboardPeriod, type LeaderboardEntry } from "@/lib/engagement/leaderboard";
 import { cn } from "@/lib/core/cn";
+import { buttonVariants } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "Liderlik tablosu",
@@ -113,7 +114,7 @@ export default async function LeaderboardPage({ searchParams }: PageProps) {
           action={
             <Link
               href="/anime"
-              className="btn-play"
+              className={buttonVariants({ size: "default" })}
             >
               Kataloğa göz at
             </Link>

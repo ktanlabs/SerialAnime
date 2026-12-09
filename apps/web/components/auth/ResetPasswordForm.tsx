@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { PASSWORD_ISSUE_MESSAGES, checkPasswordPolicy, estimatePasswordStrength } from "@serialanime/shared";
 import { ActionButton, PasswordField, PasswordStrength } from "@/components/auth/fields";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/core/cn";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { authClient } from "@/lib/auth/auth-client";
 import { describeAuthError } from "@/lib/auth/auth-errors";
@@ -30,7 +32,7 @@ export function ResetPasswordForm({ token, linkInvalid }: ResetPasswordFormProps
       <AuthCard title="Bağlantı geçersiz" subtitle="Bu şifre sıfırlama bağlantısı geçersiz ya da süresi dolmuş.">
         <Link
           href="/sifremi-unuttum"
-          className="btn-play h-12 w-full"
+          className={cn(buttonVariants({ size: "default" }), "h-12 w-full")}
         >
           Yeni bağlantı iste
         </Link>
@@ -43,7 +45,7 @@ export function ResetPasswordForm({ token, linkInvalid }: ResetPasswordFormProps
       <AuthCard title="Şifren güncellendi" subtitle="Yeni şifrenle giriş yapabilirsin.">
         <Link
           href="/giris"
-          className="btn-play h-12 w-full"
+          className={cn(buttonVariants({ size: "default" }), "h-12 w-full")}
         >
           Giriş yap
         </Link>

@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/core/cn";
 import { useEffect, useState } from "react";
 import { Check, Loader2, ShieldCheck, TriangleAlert, Tv } from "lucide-react";
 
@@ -179,7 +181,7 @@ export function PairApprove({
           type="button"
           onClick={() => void approve()}
           disabled={state === "sending" || expired}
-          className="btn-play h-12 disabled:opacity-60"
+          className={cn(buttonVariants({ size: "default" }), "h-12 disabled:opacity-60")}
         >
           {state === "sending" ? (
             <Loader2 className="size-4 animate-spin" aria-hidden="true" />

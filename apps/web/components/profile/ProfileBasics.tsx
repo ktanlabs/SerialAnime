@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Loader2, Save } from "lucide-react";
 import { BannerPicker } from "@/components/profile/BannerPicker";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/core/cn";
 
 interface ProfileBasicsProps {
   initialBio: string | null;
@@ -71,7 +73,7 @@ export function ProfileBasics({ initialBio, bannerKey }: ProfileBasicsProps) {
             type="button"
             onClick={() => void saveBio()}
             disabled={!dirty || saving}
-            className="btn-play disabled:opacity-40"
+            className={cn(buttonVariants({ size: "default" }), "disabled:opacity-40")}
           >
             {saving ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Save className="size-4" aria-hidden="true" />}
             Kaydet

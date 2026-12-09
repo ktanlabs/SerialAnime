@@ -17,6 +17,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { Switch } from "@/components/ui/Switch";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/core/cn";
+import { buttonVariants } from "@/components/ui/button";
 
 const API_ERRORS: Record<string, string> = {
   unauthorized: "Bu listeyi düzenlemek için giriş yapmalısın.",
@@ -141,7 +142,7 @@ export function EditListDialog({ listId, name, description, visibility }: EditLi
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="btn-glass h-9 px-3 text-sm"
+        className={cn(buttonVariants({ variant: "secondary", size: "sm" }), "h-9 px-3 text-sm")}
       >
         <Settings2 className="size-3.5" aria-hidden="true" />
         Liste ayarları

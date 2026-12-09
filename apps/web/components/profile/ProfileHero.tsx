@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BadgeCheck, Ban, CalendarDays, ExternalLink, Lock, PenLine } from "lucide-react";
 import { cn } from "@/lib/core/cn";
+import { buttonVariants } from "@/components/ui/button";
 import type { ProfileStyle } from "@/lib/profile/styles";
 import { AvatarFrame, ProfilePlaque } from "@/components/profile/AvatarFrame";
 
@@ -233,7 +234,7 @@ export function ProfileHero({
             <>
               <Link
                 href="/ayarlar?bolum=profil"
-                className="btn-play flex-1 sm:flex-none"
+                className={cn(buttonVariants({ size: "default" }), "flex-1 sm:flex-none")}
               >
                 <PenLine className="size-4" aria-hidden="true" />
                 Profili düzenle

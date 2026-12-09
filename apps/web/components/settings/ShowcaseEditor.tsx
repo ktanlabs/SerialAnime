@@ -18,6 +18,7 @@ import {
 } from "@serialanime/shared";
 import { BadgeArt } from "@/components/gamification/BadgeArt";
 import { cn } from "@/lib/core/cn";
+import { buttonVariants } from "@/components/ui/button";
 
 interface LibraryOption {
   id: number;
@@ -382,7 +383,7 @@ export function ShowcaseEditor({
             type="button"
             onClick={() => void savePins()}
             disabled={!pinsDirty || savingPins}
-            className="btn-play gap-1.5 text-sm transition-opacity disabled:opacity-40"
+            className={cn(buttonVariants({ size: "default" }), "gap-1.5 text-sm transition-opacity disabled:opacity-40")}
           >
             {savingPins ? (
               <Loader2 className="size-4 animate-spin" aria-hidden="true" />
@@ -489,7 +490,7 @@ export function ShowcaseEditor({
             type="button"
             onClick={() => void saveLinks()}
             disabled={!linksDirty || savingLinks}
-            className="btn-play gap-1.5 text-sm transition-opacity disabled:opacity-40"
+            className={cn(buttonVariants({ size: "default" }), "gap-1.5 text-sm transition-opacity disabled:opacity-40")}
           >
             {savingLinks ? (
               <Loader2 className="size-4 animate-spin" aria-hidden="true" />

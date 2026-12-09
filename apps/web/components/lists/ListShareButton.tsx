@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, Share2 } from "lucide-react";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/core/cn";
+import { buttonVariants } from "@/components/ui/button";
 
 interface ListShareButtonProps {
   /** Liste adı: sistem paylaşım sayfasının başlığı. */
@@ -60,7 +61,7 @@ export function ListShareButton({ name, path, private: isPrivate }: ListShareBut
     <button
       type="button"
       onClick={() => void share()}
-      className={cn("btn-glass h-9 px-3 text-sm")}
+      className={cn(buttonVariants({ variant: "secondary", size: "sm" }), "h-9 px-3 text-sm")}
     >
       {copied ? (
         <Check className="size-3.5" aria-hidden="true" />

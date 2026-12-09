@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, CalendarClock, Compass, MessagesSquare, Search, Trophy } from "lucide-react";
 import { ButtonLink } from "@/components/ui/kit";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/core/cn";
 
 const SHORTCUTS = [
   { href: "/anime", label: "Katalog", text: "Türe, sezona ve yıla göre süz", icon: Search },
@@ -58,7 +60,7 @@ export default function NotFound() {
             className="h-11 w-full rounded-lg bg-muted pl-9 pr-3 text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
           />
         </div>
-        <button type="submit" className="btn-play shrink-0">
+        <button type="submit" className={cn(buttonVariants({ size: "default" }), "shrink-0")}>
           Ara
           <ArrowRight className="size-4" aria-hidden="true" />
         </button>

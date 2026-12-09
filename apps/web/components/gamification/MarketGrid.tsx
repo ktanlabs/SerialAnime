@@ -28,6 +28,7 @@ import {
 import { Badge, Callout, EmptyState } from "@/components/ui/kit";
 import { Sheet, SheetClose } from "@/components/ui/Sheet";
 import { cn } from "@/lib/core/cn";
+import { buttonVariants } from "@/components/ui/button";
 import { AvatarFrame, BadgeFlair, ProfilePlaque } from "@/components/profile/AvatarFrame";
 import {
   backgroundClass,
@@ -620,7 +621,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
                 setPriceSort("default");
                 setOwnedOnly(false);
               }}
-              className="btn-glass h-10 px-3.5 text-sm"
+              className={cn(buttonVariants({ variant: "secondary", size: "sm" }), "h-10 px-3.5 text-sm")}
             >
               Süzgeçleri temizle
             </button>
@@ -775,7 +776,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
                       type="button"
                       onClick={() => void equip(pending, true)}
                       disabled={busyId === pending.id}
-                      className="btn-play flex-1 gap-1.5 text-sm transition-opacity disabled:opacity-60"
+                      className={cn(buttonVariants({ size: "default" }), "flex-1 gap-1.5 text-sm transition-opacity disabled:opacity-60")}
                     >
                       {busyId === pending.id ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
                       Hemen kuşan
@@ -791,7 +792,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
                     type="button"
                     onClick={() => void buy(pending)}
                     disabled={busyId === pending.id || credits < pending.priceCredits}
-                    className="btn-play w-full gap-1.5 text-sm transition-opacity disabled:opacity-50"
+                    className={cn(buttonVariants({ size: "default" }), "w-full gap-1.5 text-sm transition-opacity disabled:opacity-50")}
                   >
                     {busyId === pending.id ? (
                       <Loader2 className="size-4 animate-spin" aria-hidden="true" />

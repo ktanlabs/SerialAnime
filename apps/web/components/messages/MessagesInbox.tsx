@@ -18,6 +18,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/kit";
 import { RowListSkeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/core/cn";
+import { buttonVariants } from "@/components/ui/button";
 
 interface Conversation {
   id: string;
@@ -143,7 +144,7 @@ export function MessagesInbox({ userId }: { userId: string }) {
         </div>
         <Link
           href="/mesajlar/yeni"
-          className="btn-play shrink-0"
+          className={cn(buttonVariants({ size: "default" }), "shrink-0")}
         >
           <Plus className="size-4" aria-hidden="true" />
           Yeni
@@ -270,7 +271,7 @@ export function MessagesInbox({ userId }: { userId: string }) {
             action={
               <Link
                 href="/topluluk"
-                className="btn-play"
+                className={buttonVariants({ size: "default" })}
               >
                 Topluluğa git
               </Link>

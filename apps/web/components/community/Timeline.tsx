@@ -8,6 +8,7 @@ import { PostCard } from "@/components/community/PostCard";
 import { PostComposer } from "@/components/community/PostComposer";
 import { QuoteDialog } from "@/components/community/QuoteDialog";
 import { cn } from "@/lib/core/cn";
+import { buttonVariants } from "@/components/ui/button";
 
 export interface TimelineViewer {
   id: string;
@@ -212,10 +213,10 @@ export function Timeline({
             </p>
           </div>
           <div className="flex gap-2">
-            <Link href="/giris" className="btn-play">
+            <Link href="/giris" className={buttonVariants({ size: "default" })}>
               Giriş yap
             </Link>
-            <Link href="/kayit" className="btn-glass">
+            <Link href="/kayit" className={buttonVariants({ variant: "secondary", size: "default" })}>
               Kayıt ol
             </Link>
           </div>

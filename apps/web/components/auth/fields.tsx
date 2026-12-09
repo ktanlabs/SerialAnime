@@ -5,6 +5,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { STRENGTH_LABELS, type StrengthScore } from "@serialanime/shared";
 import type { PwnedState } from "@/lib/auth/auth-hooks";
 import { cn } from "@/lib/core/cn";
+import { buttonVariants } from "@/components/ui/button";
 
 interface FieldShellProps {
   id: string;
@@ -184,7 +185,7 @@ export function ActionButton({ children, disabled, type = "submit", onClick, var
       onClick={onClick}
       className={cn(
         "w-full disabled:opacity-50",
-        variant === "primary" ? "btn-play h-12" : "btn-glass h-12",
+        variant === "primary" ? buttonVariants({ size: "default" }) : buttonVariants({ variant: "secondary", size: "default" }),
       )}
     >
       {children}

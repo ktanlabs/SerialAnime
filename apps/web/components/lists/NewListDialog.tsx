@@ -15,6 +15,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { Switch } from "@/components/ui/Switch";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/core/cn";
+import { buttonVariants } from "@/components/ui/button";
 
 const API_ERRORS: Record<string, string> = {
   unauthorized: "Liste oluşturmak için giriş yapmalısın.",
@@ -99,7 +100,7 @@ export function NewListDialog() {
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="btn-play">
+      <button type="button" onClick={() => setOpen(true)} className={buttonVariants({ size: "default" })}>
         <ListPlus className="size-4" aria-hidden="true" />
         Yeni liste
       </button>

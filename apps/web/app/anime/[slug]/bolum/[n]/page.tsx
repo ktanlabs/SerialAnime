@@ -13,6 +13,8 @@ import { EpisodePlayer } from "@/components/player/EpisodePlayer";
 import { ButtonLink } from "@/components/ui/kit";
 import { findAnimeByAnilistId } from "@/lib/catalog/catalog";
 import { getSessionUser } from "@/lib/auth/viewer";
+import { cn } from "@/lib/core/cn";
+import { buttonVariants } from "@/components/ui/button";
 
 export const dynamic = "force-dynamic";
 
@@ -278,29 +280,29 @@ export default async function EpisodePage({ params }: PageProps) {
         {/* Bölüm gezinmesi: oynatıcıdaki düğmelerin sayfadaki karşılığı. */}
         <nav aria-label="Bölüm gezinmesi" className="flex flex-wrap items-center gap-2">
           {prev ? (
-            <Link href={`/anime/${anime.slug}/bolum/${prev}`} className="btn-glass">
+            <Link href={`/anime/${anime.slug}/bolum/${prev}`} className={cn(buttonVariants({ variant: "secondary", size: "default" }))}>
               <ArrowLeft className="size-4" aria-hidden="true" />
               {prev}. bölüm
             </Link>
           ) : (
-            <span className="btn-glass pointer-events-none opacity-45">
+            <span className={cn(buttonVariants({ variant: "secondary", size: "default" }), "pointer-events-none opacity-45")}>
               <ArrowLeft className="size-4" aria-hidden="true" />
               İlk bölüm
             </span>
           )}
 
-          <Link href="#bolumler" className="btn-glass">
+          <Link href="#bolumler" className={cn(buttonVariants({ variant: "secondary", size: "default" }))}>
             <ListVideo className="size-4" aria-hidden="true" />
             Bölümler
           </Link>
 
           {next ? (
-            <Link href={`/anime/${anime.slug}/bolum/${next}`} className="btn-play">
+            <Link href={`/anime/${anime.slug}/bolum/${next}`} className={cn(buttonVariants({ size: "default" }))}>
               <Play className="size-3.5 fill-current" aria-hidden="true" />
               {next}. bölüm
             </Link>
           ) : (
-            <span className="btn-play pointer-events-none opacity-45">Son bölüm</span>
+            <span className={cn(buttonVariants({ size: "default" }), "pointer-events-none opacity-45")}>Son bölüm</span>
           )}
 
           <Link

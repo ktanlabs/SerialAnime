@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { KeyRound } from "lucide-react";
 import { authClient } from "@/lib/auth/auth-client";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/core/cn";
 
 interface PasskeyRow {
   id: string;
@@ -130,7 +132,7 @@ export function PasskeyManager() {
           maxLength={40}
           className="h-11 min-w-0 flex-1 rounded-card border border-border bg-muted px-3 text-base"
         />
-        <button type="button" disabled={busy !== null} onClick={() => void add()} className="btn-play shrink-0 text-sm disabled:opacity-50">
+        <button type="button" disabled={busy !== null} onClick={() => void add()} className={cn(buttonVariants({ size: "default" }), "shrink-0 text-sm disabled:opacity-50")}>
           {busy === "add" ? "…" : "Ekle"}
         </button>
       </div>

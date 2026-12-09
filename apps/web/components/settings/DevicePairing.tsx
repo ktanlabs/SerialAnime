@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera, Check, Loader2, QrCode, Tv } from "lucide-react";
 import { PAIRING_CODE_LENGTH, normalizePairingCode, parsePairingTarget } from "@serialanime/shared";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/core/cn";
 
 /**
  * TV eşleştirme: QR okutma ya da TV'de görünen 6 haneli kod.
@@ -163,7 +165,7 @@ export function DevicePairing() {
           type="button"
           onClick={() => void startScan()}
           disabled={scanning || busy}
-          className="btn-play gap-1.5 text-sm disabled:opacity-50"
+          className={cn(buttonVariants({ size: "default" }), "gap-1.5 text-sm disabled:opacity-50")}
         >
           <QrCode className="size-4" aria-hidden="true" />
           QR kod okut
@@ -212,7 +214,7 @@ export function DevicePairing() {
               type="button"
               onClick={() => void approve({ secret: pendingSecret })}
               disabled={busy}
-              className="btn-play gap-1.5 text-sm disabled:opacity-50"
+              className={cn(buttonVariants({ size: "default" }), "gap-1.5 text-sm disabled:opacity-50")}
             >
               {busy ? (
                 <Loader2 className="size-4 animate-spin" aria-hidden="true" />
@@ -262,7 +264,7 @@ export function DevicePairing() {
             <button
               type="submit"
               disabled={!typedCode || busy}
-              className="btn-play shrink-0 text-sm disabled:opacity-40"
+              className={cn(buttonVariants({ size: "default" }), "shrink-0 text-sm disabled:opacity-40")}
             >
               {busy ? "Onaylanıyor…" : "Onayla"}
             </button>

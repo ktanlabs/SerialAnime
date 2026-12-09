@@ -1,4 +1,6 @@
 import { Download } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/core/cn";
 
 /**
  * Hesap verisi indirme. Bağlantı doğrudan uca gider: tarayıcı dosyayı kendisi indirir,
@@ -15,7 +17,7 @@ export function DataExport() {
       <a
         href="/api/account/export"
         download
-        className="btn-play gap-1.5 text-sm transition-opacity"
+        className={cn(buttonVariants({ size: "default" }), "gap-1.5 text-sm transition-opacity")}
       >
         <Download className="size-4" aria-hidden="true" />
         JSON olarak indir
