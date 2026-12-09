@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { ListPlus, Plus, X } from "lucide-react";
 import { LIST_NAME_MAX } from "@serialanime/shared";
@@ -107,7 +108,7 @@ export function AddToListButton({ animeId, signedIn, variant = "icon" }: AddToLi
           type="button"
           aria-haspopup="dialog"
           onClick={() => setOpen(true)}
-          className="btn-glass h-12 min-w-0 px-4"
+          className={buttonVariants({ variant: "secondary", size: "default", className: "h-12 min-w-0 px-4" })}
         >
           <ListPlus className="size-[1.05rem] shrink-0" aria-hidden="true" />
           <span className="truncate">Listem</span>
@@ -138,7 +139,7 @@ export function AddToListButton({ animeId, signedIn, variant = "icon" }: AddToLi
             <p className="text-sm text-muted-foreground">Liste oluşturmak için giriş yapmalısın.</p>
             <Link
               href="/giris"
-              className="mt-4 inline-flex h-12 items-center rounded-lg bg-primary px-6 font-semibold text-primary-foreground"
+              className={buttonVariants({ variant: "default", size: "lg", className: "mt-4" })}
             >
               Giriş yap
             </Link>

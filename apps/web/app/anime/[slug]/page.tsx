@@ -608,7 +608,7 @@ export default async function AnimePage({ params }: PageProps) {
               <header className="flex items-center justify-between gap-4">
                 <h2 className="text-[1.0625rem] font-bold tracking-[-0.02em]">Benzer animeler</h2>
                 {anime.genres[0] ? (
-                  <Link href={`/anime?tur=${encodeURIComponent(anime.genres[0])}`} className="pill-link">
+                  <Link href={`/anime?tur=${encodeURIComponent(anime.genres[0])}`} className="chip">
                     Tümü
                     <ChevronRight className="size-3.5" aria-hidden="true" />
                   </Link>

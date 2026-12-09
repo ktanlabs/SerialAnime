@@ -8,6 +8,7 @@ import { Play, Star } from "lucide-react";
 import { FORMAT_LABELS, GENRE_LABELS, labelOf } from "@serialanime/shared";
 import type { SpotlightData } from "@/lib/catalog/catalog";
 import { cn } from "@/lib/core/cn";
+import { buttonVariants } from "@/components/ui/button";
 
 interface HeroSpotlightProps {
   /** Trend sırasına göre vitrin kayıtları (en fazla 3). */
@@ -93,11 +94,11 @@ export function HomeHero({ items, logos }: HeroSpotlightProps) {
             Sezonun öne çıkanlarını keşfet, izleme geçmişini tek yerde tut.
           </p>
           <div className="mt-4 flex items-center gap-2">
-            <Link href="/kayit" className="btn-play">
+            <Link href="/kayit" className={buttonVariants({ variant: "default", size: "lg" })}>
               <Play className="size-4 fill-current" aria-hidden="true" />
               Ücretsiz başla
             </Link>
-            <Link href="/anime" className="btn-glass">
+            <Link href="/anime" className={buttonVariants({ variant: "secondary", size: "lg" })}>
               Katalog
             </Link>
           </div>
@@ -222,11 +223,11 @@ export function HomeHero({ items, logos }: HeroSpotlightProps) {
               ) : null}
 
               <div className="mt-3.5 flex items-stretch justify-center gap-2">
-                <Link href={`/anime/${active.slug}/bolum/1`} className="btn-play min-w-[7.5rem] flex-1">
+                <Link href={`/anime/${active.slug}/bolum/1`} className={buttonVariants({ variant: "default", size: "default", className: "min-w-[7.5rem] flex-1" })}>
                   <Play className="size-4 shrink-0 fill-current" aria-hidden="true" />
                   Oynat
                 </Link>
-                <Link href={`/anime/${active.slug}`} className="btn-glass min-w-[7.5rem] flex-1">
+                <Link href={`/anime/${active.slug}`} className={buttonVariants({ variant: "secondary", size: "default", className: "min-w-[7.5rem] flex-1" })}>
                   Detaylar
                 </Link>
               </div>

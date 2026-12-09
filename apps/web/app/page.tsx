@@ -16,6 +16,7 @@ import { TonightPicker } from "@/components/home/TonightPicker";
 import { TopTenRail } from "@/components/home/TopTenRail";
 import { Reveal } from "@/components/motion/Reveal";
 import { SectionBlock } from "@/components/ui/kit";
+import { buttonVariants } from "@/components/ui/button";
 import { RailSkeleton, Skeleton } from "@/components/ui/skeleton";
 import {
   listGenreShelves,
@@ -218,7 +219,7 @@ function Row({
       hint={hint}
       action={
         href ? (
-          <Link href={href} className="pill-link">
+          <Link href={href} className="chip">
             {actionLabel}
             <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </Link>
@@ -272,10 +273,10 @@ function SignUpBand() {
           </p>
         </div>
         <div className="mt-5 flex shrink-0 items-center gap-2 sm:mt-0">
-          <Link href="/kayit" className="cta-primary flex-1 sm:flex-none">
+          <Link href="/kayit" className={buttonVariants({ variant: "default", size: "lg", className: "flex-1 sm:flex-none" })}>
             Ücretsiz katıl
           </Link>
-          <Link href="/giris" className="cta-secondary flex-1 sm:flex-none">
+          <Link href="/giris" className={buttonVariants({ variant: "secondary", size: "lg", className: "flex-1 sm:flex-none" })}>
             Giriş yap
           </Link>
         </div>

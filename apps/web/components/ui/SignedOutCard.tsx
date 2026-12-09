@@ -20,10 +20,10 @@ export function SignedOutCard({ icon: Icon, title, description, bullets, next }:
   const suffix = next ? `?next=${encodeURIComponent(next)}` : "";
 
   return (
-    <section aria-label={title} className="glass-card overflow-hidden">
+    <section aria-label={title} className="overflow-hidden rounded-surface border bg-card shadow-surface">
       <div className="flex flex-col gap-5 p-5 sm:p-7">
         <div className="flex items-start gap-3">
-          <span className="grid size-11 shrink-0 place-items-center rounded-full border border-foreground/15 bg-foreground/5 text-foreground" aria-hidden="true">
+          <span className="grid size-11 shrink-0 place-items-center rounded-full border border-border bg-secondary text-foreground" aria-hidden="true">
             <Icon className="size-5" />
           </span>
           <div className="min-w-0">

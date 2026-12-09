@@ -14,6 +14,7 @@ import { StarRating } from "@/components/anime/StarRating";
 import { IconButton } from "@/components/ui/IconButton";
 import { Sheet, SheetClose } from "@/components/ui/Sheet";
 import { cn } from "@/lib/core/cn";
+import { buttonVariants } from "@/components/ui/button";
 
 interface AnimeActionsProps {
   animeId: number;
@@ -90,13 +91,13 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
         <div className="mt-4 flex flex-col gap-2 sm:flex-row">
           <Link
             href="/giris"
-            className="inline-flex h-12 flex-1 items-center justify-center rounded-full bg-foreground px-6 font-bold text-background"
+            className={buttonVariants({ variant: "default", size: "lg", className: "flex-1" })}
           >
             Giriş yap
           </Link>
           <Link
             href="/kayit"
-            className="inline-flex h-12 flex-1 items-center justify-center rounded-full border border-foreground/12 bg-foreground/5 px-6 font-bold"
+            className={buttonVariants({ variant: "secondary", size: "lg", className: "flex-1" })}
           >
             Kayıt ol
           </Link>
@@ -120,10 +121,7 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
             onClick={() => setSheetOpen(true)}
             aria-haspopup="dialog"
             className={cn(
-              "inline-flex h-11 w-full items-center justify-center gap-2 rounded-full px-5 text-sm font-bold transition-colors sm:w-auto",
-              entry.status
-                ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                : "bg-foreground/5 text-foreground ring-1 ring-foreground/10 hover:bg-foreground/10",
+              buttonVariants({ variant: entry.status ? "default" : "secondary", size: "default", className: "w-full sm:w-auto" }),
             )}
           >
             {entry.status ? <Check className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
@@ -140,7 +138,7 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
               "inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-sm font-bold tabular-nums transition-colors",
               entry.liked
                 ? "bg-sakura/15 text-sakura ring-1 ring-sakura/25"
-                : "bg-foreground/5 text-muted-foreground ring-1 ring-foreground/10 hover:bg-foreground/10 hover:text-foreground",
+                : buttonVariants({ variant: "secondary", size: "default", className: "text-muted-foreground hover:text-foreground" }),
             )}
           >
             <Heart className={cn("size-4", entry.liked && "fill-current")} aria-hidden="true" />
@@ -157,7 +155,7 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
               "inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-sm font-bold tabular-nums transition-colors",
               entry.saved
                 ? "bg-primary/15 text-primary ring-1 ring-primary/25"
-                : "bg-foreground/5 text-muted-foreground ring-1 ring-foreground/10 hover:bg-foreground/10 hover:text-foreground",
+                : buttonVariants({ variant: "secondary", size: "default", className: "text-muted-foreground hover:text-foreground" }),
             )}
           >
             <Bookmark className={cn("size-4", entry.saved && "fill-current")} aria-hidden="true" />
@@ -258,7 +256,7 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
             <button
               type="button"
               onClick={() => save({ status: null, episodesWatched: 0 })}
-              className="mt-5 h-12 w-full rounded-full bg-muted px-6 font-semibold text-destructive"
+              className={buttonVariants({ variant: "destructive", size: "lg", className: "mt-5 w-full" })}
             >
               Listeden kaldır
             </button>

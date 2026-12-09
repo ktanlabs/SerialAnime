@@ -19,7 +19,7 @@ export function CommunityHighlights({ posts, header = true }: { posts: PostDto[]
           eyebrow="Topluluk"
           title="Topluluktan"
           action={
-            <Link href="/topluluk" className="pill-link">
+            <Link href="/topluluk" className="chip">
               Akışa git
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
