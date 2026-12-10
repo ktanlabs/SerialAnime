@@ -34,3 +34,6 @@ apps/mobile/ios/
 apps/web/e2e/.auth/
 apps/web/test-results/
 apps/web/playwright-report/
+
+# Yerel PGlite veritabanı (scripts/dev-seed.mjs)
+.data/
