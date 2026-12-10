@@ -139,7 +139,7 @@ export function TopNav({
               <Link
                 href="/mesajlar"
                 aria-label={withCount("Mesajlar", unreadMessages)}
-                className={cn(buttonVariants({ variant: "outline", size: "icon" }), "relative hidden md:inline-flex")}
+                className={cn(buttonVariants({ variant: "outline", size: "icon" }), "relative")}
               >
                 <MessageCircle aria-hidden="true" />
                 <CountBadge count={unreadMessages} />

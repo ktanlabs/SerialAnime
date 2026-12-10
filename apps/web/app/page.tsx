@@ -3,7 +3,7 @@ import { Suspense, cache, type ReactNode } from "react";
 import { currentSeason, GENRE_LABELS } from "@serialanime/shared";
 import type { ContentViewer } from "@serialanime/shared";
 import { ArrowUpRight } from "lucide-react";
-import { AnimePreviewProvider } from "@/components/anime/AnimePreviewProvider";
+
 import { AnimeRail } from "@/components/anime/AnimeRail";
 import { ContinueWatchingRail } from "@/components/anime/ContinueWatchingRail";
 import { LatestEpisodesRail } from "@/components/anime/LatestEpisodesRail";
@@ -95,7 +95,6 @@ export default async function HomePage() {
   }`;
 
   return (
-    <AnimePreviewProvider>
       <div className="page-frame flex min-w-0 flex-col">
         <Suspense fallback={<HeroSkeleton />}>
           <HeroSection viewer={viewer} viewerName={sessionUser?.username ?? null} season={season} />
@@ -191,7 +190,6 @@ export default async function HomePage() {
           </Row>
         </div>
       </div>
-    </AnimePreviewProvider>
   );
 }
 

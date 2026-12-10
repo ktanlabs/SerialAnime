@@ -57,7 +57,7 @@
   --ring: oklch(0.705 0.015 286.067);
 
   /* Sahne ölçüleri */
-  --page-gutter: 1rem;
+  --page-gutter: 1.25rem;
   --control-h: 2.75rem;
   --ledge-depth: 4px;
   --control-body: calc(var(--control-h) - var(--ledge-depth));

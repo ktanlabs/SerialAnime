@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowUpRight, Play } from "lucide-react";
+import { Play } from "lucide-react";
 import { FORMAT_LABELS, GENRE_LABELS, labelOf } from "@serialanime/shared";
 import type { SpotlightData } from "@/lib/catalog/catalog";
 import { cn } from "@/lib/core/cn";
@@ -52,11 +52,11 @@ export function HomeHero({ items, logos }: HeroSpotlightProps) {
 
   if (!active) {
     return (
-      <section aria-label="SerialAnime" className="pb-8 pt-8 sm:pt-12">
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.04fr)] lg:items-center lg:gap-12">
+      <section aria-label="SerialAnime" className="pb-4 pt-3 sm:pt-6">
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.04fr)] lg:items-center lg:gap-8">
           <div className="min-w-0">
             <p className="kicker">Anime günlüğün ve topluluğun</p>
-            <h1 className="mt-3 font-secondary text-[1.9rem] font-bold leading-[1.05] tracking-[-0.04em] text-fade sm:text-6xl">
+                          <h1 className="mt-2 font-secondary text-[1.6rem] font-bold leading-[1.05] tracking-[-0.04em] text-fade sm:text-4xl">
               Her bölüm, kaldığın yerden.
             </h1>
             <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-muted-foreground text-pretty">
@@ -99,14 +99,14 @@ export function HomeHero({ items, logos }: HeroSpotlightProps) {
   return (
     <section
       aria-label="Öne çıkan anime"
-                    className="relative touch-pan-y pb-3 pt-5 sm:pb-8 sm:pt-12"
+                    className="relative touch-pan-y pb-2 pt-3 sm:pb-5 sm:pt-6"
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerEnd}
       onPointerCancel={() => {
         swipeStart.current = null;
       }}
     >
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.04fr)] lg:items-center lg:gap-12">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.04fr)] lg:items-center lg:gap-8">
         <div className="order-2 flex min-w-0 flex-col lg:order-1">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
@@ -124,7 +124,7 @@ export function HomeHero({ items, logos }: HeroSpotlightProps) {
                 </span>
               </p>
 
-              <h1 className="mt-2.5 font-secondary text-[1.9rem] font-bold leading-[1.05] tracking-[-0.04em] text-fade sm:mt-3 sm:text-5xl lg:text-[3.5rem]">
+              <h1 className="mt-2 font-secondary text-[1.6rem] font-bold leading-[1.05] tracking-[-0.04em] text-fade sm:mt-3 sm:text-4xl lg:text-[3rem]">
                 {active.title}
               </h1>
 
@@ -149,12 +149,12 @@ export function HomeHero({ items, logos }: HeroSpotlightProps) {
               ) : null}
 
               {cleanSynopsis ? (
-                <p className="mt-3 line-clamp-3 max-w-[52ch] text-[0.9375rem] leading-relaxed text-muted-foreground text-pretty sm:text-base">
+                <p className="mt-2 line-clamp-2 max-w-[52ch] text-[0.875rem] leading-relaxed text-muted-foreground text-pretty sm:text-base">
                   {cleanSynopsis}
                 </p>
               ) : null}
 
-              <div className="mt-5 grid grid-cols-2 items-stretch gap-2 sm:mt-6 sm:flex sm:flex-wrap">
+              <div className="mt-4 grid grid-cols-2 items-stretch gap-2 sm:mt-5 sm:flex sm:flex-wrap">
                 <Link
                   href={`/anime/${active.slug}/bolum/1`}
                   className={buttonVariants({ variant: "default", size: "lg" })}
@@ -254,19 +254,6 @@ export function HomeHero({ items, logos }: HeroSpotlightProps) {
         </Link>
       </div>
 
-      <Link
-        href={`/anime/${active.slug}`}
-        className="press mt-4 hidden min-h-11 items-center justify-between gap-3 rounded-surface border bg-card px-4 py-3 text-sm font-medium text-foreground shadow-surface transition-colors hover:bg-accent sm:mt-5 sm:flex sm:px-5"
-      >
-        <span className="min-w-0 truncate">
-          <span className="text-muted-foreground">Öne çıkan: </span>
-          {active.title}
-        </span>
-        <span className="inline-flex shrink-0 items-center gap-1.5 text-muted-foreground">
-          Tüm detaylar
-          <ArrowUpRight className="size-4" aria-hidden="true" />
-        </span>
-      </Link>
     </section>
   );
 }

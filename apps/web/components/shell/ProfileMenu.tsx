@@ -66,18 +66,20 @@ export function ProfileMenu({ user }: { user: ProfileMenuUser }) {
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((current) => !current)}
-        className="press-flat group/account flex h-11 items-center gap-2 rounded-control pl-1 pr-2 text-foreground transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-halo focus-visible:outline-none"
+        className="press-flat group/account flex h-11 items-center gap-2 rounded-full pl-1 pr-2 text-foreground transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-halo focus-visible:outline-none"
       >
         {user.image ? (
           // eslint-disable-next-line @next/next/no-img-element -- 32 px avatar
-          <img
-            src={user.image}
-            alt=""
-            loading="lazy"
-            className="size-8 rounded-full object-cover ring-1 ring-border"
-          />
+          <span className="block h-8 w-8 shrink-0 overflow-hidden rounded-full ring-1 ring-border">
+            <img
+              src={user.image}
+              alt=""
+              loading="lazy"
+              className="h-full w-full object-cover"
+            />
+          </span>
         ) : (
-          <span className="grid size-8 place-items-center rounded-full bg-accent text-xs font-bold uppercase text-foreground">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold uppercase text-foreground">
             {initial}
           </span>
         )}
@@ -99,7 +101,7 @@ export function ProfileMenu({ user }: { user: ProfileMenuUser }) {
           className="animate-pop-in absolute right-0 top-[calc(100%+0.5rem)] z-50 w-64 overflow-hidden rounded-menu border bg-popover text-popover-foreground shadow-float"
         >
           <div className="flex items-center gap-2.5 border-b p-3">
-            <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-muted text-sm font-bold uppercase text-muted-foreground ring-1 ring-border">
+            <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-muted text-sm font-bold uppercase text-muted-foreground ring-1 ring-border">
               {user.image ? (
                 // eslint-disable-next-line @next/next/no-img-element -- 36 px avatar
                 <img src={user.image} alt="" loading="lazy" className="h-full w-full object-cover" />
