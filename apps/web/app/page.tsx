@@ -103,7 +103,7 @@ export default async function HomePage() {
 
         <GenreStrip />
 
-        <div className="mt-6 flex min-w-0 flex-col gap-8 sm:mt-8 sm:gap-11">
+        <div className="mt-5 flex min-w-0 flex-col gap-7 sm:mt-8 sm:gap-11">
           {sessionUser ? (
             <Suspense fallback={<RailSkeleton count={2} />}>
               <ContinueWatchingSection viewer={viewer} userId={sessionUser.id} />
@@ -111,6 +111,13 @@ export default async function HomePage() {
           ) : (
             <SignUpBand />
           )}
+
+          {/* Mobil öncelik: karar yardımcısı, uzun raflardan önce gelir. */}
+          <Row title="Bu akşam ne izlesem?">
+            <Suspense fallback={<Skeleton className="h-40 w-full rounded-surface" />}>
+              <TonightSection viewer={viewer} />
+            </Suspense>
+          </Row>
 
           <Suspense fallback={<RailSkeleton count={5} />}>
             <TopTenSection viewer={viewer} />
@@ -125,12 +132,6 @@ export default async function HomePage() {
           <Row title="Bu sezon" href={`/anime?sezon=${season.season}&yil=${season.year}`}>
             <Suspense fallback={<RailSkeleton />}>
               <SeasonSection viewer={viewer} season={season} seasonLabel={seasonLabel} />
-            </Suspense>
-          </Row>
-
-          <Row title="Bu akşam ne izlesem?">
-            <Suspense fallback={<Skeleton className="h-40 w-full rounded-surface" />}>
-              <TonightSection viewer={viewer} />
             </Suspense>
           </Row>
 
@@ -245,7 +246,7 @@ function GenreShelfSkeleton() {
 /** Vitrinin altındaki tür şeridi: tek satır, yatay kayar, 44 px hedef. */
 function GenreStrip() {
   return (
-    <nav aria-label="Türler" className={`rail mt-4 gap-1.5 pb-1 sm:mt-6 ${RAIL_BLEED}`}>
+    <nav aria-label="Türler" className={`rail mt-3 gap-1.5 pb-1 sm:mt-6 ${RAIL_BLEED}`}>
       {GENRE_STRIP.map((genre) => (
         <Link key={genre} href={`/anime?tur=${encodeURIComponent(genre)}`} className="chip">
           {GENRE_LABELS[genre] ?? genre}
@@ -293,7 +294,7 @@ function HeroSkeleton() {
       className="relative"
     >
       <span className="sr-only">Vitrin yükleniyor…</span>
-      <div className="mx-auto w-full pb-7 pt-6">
+      <div className="mx-auto w-full pb-5 pt-5 sm:pb-7 sm:pt-6">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.04fr)] lg:items-center lg:gap-12">
           <div className="order-2 flex flex-col gap-3 lg:order-1">
             <Skeleton className="h-4 w-28" />

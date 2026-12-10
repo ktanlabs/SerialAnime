@@ -29,8 +29,8 @@ export function TonightPicker({ items }: { items: AnimeCardData[] }) {
   }
 
   return (
-    <div className="glass-card relative overflow-hidden">
-      <div className="relative flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-5 sm:p-5">
+    <div className="relative overflow-hidden rounded-surface border bg-card shadow-surface">
+      <div className="relative flex flex-col gap-4 p-(--card-pad) sm:flex-row sm:items-center sm:gap-5">
         {pick ? (
           <Link
             href={`/anime/${pick.slug}`}

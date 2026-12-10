@@ -159,12 +159,13 @@ export function SectionBlock({
       aria-label={title}
       className={cn("flex min-w-0 flex-col gap-4", reveal && "reveal", className)}
     >
-      <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+      <header className="flex flex-nowrap items-center justify-between gap-3 sm:items-end sm:gap-x-4">
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
-          <h2 className="screen-head">{title}</h2>
-          {hint ? <p className="text-sm text-muted-foreground">{hint}</p> : null}
+          <h2 className="screen-head min-w-0">{title}</h2>
+          {/* Mobilde açıklama başlıkla yarışmaz: tek satır başlık + eylem kalır. */}
+          {hint ? <p className="hidden text-sm text-muted-foreground sm:block">{hint}</p> : null}
         </div>
-        {action}
+        {action ? <div className="shrink-0">{action}</div> : null}
       </header>
 
       <div className="min-w-0">{children}</div>
@@ -240,7 +241,7 @@ interface SectionHeaderProps {
 
 export function SectionHeader({ title, eyebrow, action, className, tone }: SectionHeaderProps) {
   return (
-    <div className={cn("flex flex-wrap items-end justify-between gap-3", className)}>
+    <div className={cn("flex flex-nowrap items-center justify-between gap-3 sm:items-end", className)}>
       <div className="min-w-0">
         {eyebrow ? (
           <p className="kicker flex items-center gap-2">
@@ -256,7 +257,7 @@ export function SectionHeader({ title, eyebrow, action, className, tone }: Secti
         ) : null}
         <h2 className="screen-head mt-1">{title}</h2>
       </div>
-      {action}
+      {action ? <div className="shrink-0">{action}</div> : null}
     </div>
   );
 }

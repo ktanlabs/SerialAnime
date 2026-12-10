@@ -153,7 +153,7 @@ export default async function LibraryPage({ searchParams }: PageProps) {
           </div>
 
           <div
-            className="mt-4 flex h-2 w-full gap-0.5 overflow-hidden rounded-full bg-foreground/8"
+            className="mt-4 flex h-2 w-full gap-0.5 overflow-hidden rounded-full bg-secondary"
             role="img"
             aria-label={overview.map((entry) => `${entry.label}: ${entry.value}`).join(", ")}
           >
@@ -204,7 +204,7 @@ export default async function LibraryPage({ searchParams }: PageProps) {
             enterKeyHint="search"
             aria-label="Kütüphanende ara"
             placeholder="Kütüphanende ara"
-            className="h-11 w-full min-w-0 rounded-full border border-foreground/12 bg-foreground/5 pl-11 pr-4 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:border-foreground/25 focus:border-primary focus:bg-foreground/8"
+            className="field h-11 w-full min-w-0 pl-11 pr-4 text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring"
           />
         </form>
 
@@ -240,7 +240,7 @@ export default async function LibraryPage({ searchParams }: PageProps) {
           {query ? (
             <Link
               href={libraryHref({ filter, query: "", sort })}
-              className="press inline-flex h-8 items-center gap-1 rounded-full bg-foreground/8 pl-3 pr-2 text-xs font-semibold text-foreground hover:bg-foreground/14"
+              className="press inline-flex h-8 items-center gap-1 rounded-item bg-secondary pl-3 pr-2 text-xs font-semibold text-foreground hover:bg-accent"
             >
               Aramayı temizle
               <X className="size-3" aria-hidden="true" />
@@ -301,12 +301,12 @@ export default async function LibraryPage({ searchParams }: PageProps) {
                 {item.status === "watching" || item.rating !== null || (filter === "all" && statusLabel) ? (
                   <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.6875rem] font-semibold">
                     {item.status === "watching" ? (
-                      <span className="inline-flex items-center rounded-full bg-foreground/8 px-2 py-0.5 tabular-nums text-foreground/85">
+                      <span className="inline-flex items-center rounded-item bg-secondary px-2 py-0.5 tabular-nums text-foreground/85">
                         {item.episodesWatched}
                         {item.episodes ? ` / ${item.episodes}` : ""} bölüm
                       </span>
                     ) : filter === "all" && statusLabel ? (
-                      <span className="inline-flex items-center rounded-full bg-foreground/8 px-2 py-0.5 text-muted-foreground">
+                      <span className="inline-flex items-center rounded-item bg-secondary px-2 py-0.5 text-muted-foreground">
                         {statusLabel}
                       </span>
                     ) : null}

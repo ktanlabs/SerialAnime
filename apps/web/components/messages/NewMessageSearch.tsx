@@ -75,13 +75,13 @@ export function NewMessageSearch() {
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Kullanıcı adı ya da isim yaz"
           enterKeyHint="search"
-          className="h-12 w-full rounded-full border border-foreground/12 bg-foreground/5 pl-11 pr-4 text-base backdrop-blur-md outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          className="field h-12 w-full pl-11 pr-4 text-base outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
         />
       </label>
 
       <div aria-live="polite" className="min-h-[10rem]">
         {trimmed.length < 2 ? (
-          <div className="glass-card flex flex-col items-center gap-2 border-dashed px-5 py-10 text-center">
+          <div className="flex flex-col items-center gap-2 rounded-surface border border-dashed bg-card px-5 py-10 text-center">
             <span className="grid size-12 place-items-center rounded-full bg-muted text-muted-foreground">
               <UserRound className="size-5" aria-hidden="true" />
             </span>
@@ -104,7 +104,7 @@ export function NewMessageSearch() {
             “{trimmed}” ile eşleşen kullanıcı yok. Kullanıcı adını tam yazmayı dene.
           </p>
         ) : (
-          <ul className="glass-card overflow-hidden">
+          <ul className="overflow-hidden rounded-surface border bg-card shadow-surface">
             {result.hits.map((hit, index) => (
               <li key={hit.username} className={index > 0 ? "border-t border-border/60" : undefined}>
                 <Link

@@ -78,7 +78,7 @@ export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] 
         >
           <Link
             href={`/anime/${resume.slug}/bolum/${resume.episodeNumber}`}
-            className="press group relative isolate block aspect-[16/11] overflow-hidden rounded-3xl bg-muted sm:aspect-[21/9]"
+            className="press group relative isolate block aspect-[16/11] overflow-hidden rounded-surface border bg-muted sm:aspect-[21/9]"
             style={resume.coverColor ? { backgroundColor: resume.coverColor } : undefined}
           >
             {resume.coverUrl ? (
@@ -94,7 +94,7 @@ export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] 
             {/* Düz perde: degrade yok, metin görselin parlaklığından bağımsız okunur. */}
             <span aria-hidden="true" className="absolute inset-0 -z-10 bg-black/60" />
 
-            <span className="absolute left-3 top-3 inline-flex h-7 items-center gap-1.5 rounded-full bg-white/10 px-2.5 text-[0.63rem] font-bold uppercase tracking-[0.14em] text-white ring-1 ring-white/20 backdrop-blur-md sm:left-4 sm:top-4">
+            <span className="absolute left-3 top-3 inline-flex h-7 items-center gap-1.5 rounded-item bg-black/55 px-2.5 text-[0.63rem] font-bold text-white ring-1 ring-white/20 sm:left-4 sm:top-4">
               <span className="aurora-bg size-1.5 rounded-full dot-pulse" aria-hidden="true" />
               Kaldığın yer
             </span>
@@ -104,7 +104,7 @@ export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] 
                 {resume.title}
               </span>
               <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.75rem] font-medium text-white/80 sm:text-[0.8125rem]">
-                <span className="inline-flex h-6 items-center rounded-full bg-white/10 px-2 font-bold text-white ring-1 ring-white/15 backdrop-blur-sm">
+                <span className="inline-flex h-6 items-center rounded-item bg-black/55 px-2 font-bold text-white ring-1 ring-white/15">
                   {resume.episodeNumber}. bölüm
                 </span>
                 <span>{formatWatchTime(resume.positionSec)} kaldı</span>
@@ -117,7 +117,7 @@ export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] 
               </span>
 
               <span className="mt-1 flex items-center gap-3">
-                <span className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[0.88rem] font-extrabold text-black shadow-[0_16px_36px_-16px_rgba(0,0,0,0.9)] transition-transform duration-200 group-hover:scale-[1.03]">
+                <span className="inline-flex h-11 items-center gap-2 rounded-control bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-key transition-transform duration-200 group-hover:scale-[1.02]">
                   <Play className="size-4 fill-current" aria-hidden="true" />
                   Devam et
                 </span>
@@ -154,7 +154,7 @@ export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] 
       </AnimatePresence>
 
       {rest.length > 0 ? (
-        <ul className="rail -mx-4 mt-1 gap-2.5 px-4 pb-2 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <ul className="rail -mx-(--page-gutter) mt-1 gap-2.5 px-(--page-gutter) pb-2">
           <AnimatePresence initial={false}>
             {rest.map((item) => (
               <motion.li
@@ -207,7 +207,7 @@ export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] 
                   onClick={() => void remove(item)}
                   disabled={removing === item.id}
                   aria-label={`${item.title} ${item.episodeNumber}. bölümü raftan kaldır`}
-                  className="press absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-black/55 text-white backdrop-blur-md hover:bg-black/75 disabled:opacity-50"
+                  className="press absolute right-2 top-2 grid size-8 place-items-center rounded-item bg-black/55 text-white hover:bg-black/75 disabled:opacity-50"
                 >
                   <X className="size-3.5" aria-hidden="true" />
                 </button>

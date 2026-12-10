@@ -22,7 +22,7 @@ export async function DailyQuestCard({ userId }: { userId: string }) {
   return (
     <Link
       href="/gorevler"
-      className="press group flex items-center gap-3 glass-card p-4 transition-colors hover:border-foreground/25"
+      className="press group flex items-center gap-3 rounded-surface border bg-card p-(--card-pad) shadow-surface transition-colors hover:border-foreground/25"
     >
       <span
         className={allDone ? "grid size-10 shrink-0 place-items-center rounded-lg bg-success/15 text-success" : "grid size-10 shrink-0 place-items-center rounded-lg bg-primary/12 text-primary"}

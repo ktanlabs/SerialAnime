@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { Home, RefreshCw } from "lucide-react";
 import { BrandLockup } from "@/components/brand/BrandMark";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/core/cn";
 
 interface MaintenanceScreenProps {
   title?: string;
@@ -18,11 +20,9 @@ interface MaintenanceScreenProps {
 /**
  * Bakım modunda gösterilen tek ekran.
  *
- * Sade tutulur: açık mavi zemin, hafif degrade bulutlar, marka, başlık, kısa mesaj ve iki eylem
- * (yenile / ana sayfaya dön). Navbar, alt çubuk, duyurular ve tüm etkileşimli arayüz AppShell
- * tarafından gizlenir. Yönetici girişi bağlantısı bilinçli olarak yok: bakım ekranı yönetim
- * giriş kapısı değil, ziyaretçiye durumu anlatan sade bir duraktır. Yönetim oturumu `/giris`
- * adresinden açılır.
+ * Unbound dilinde: sayfa zemini, tek yüzeyli kart, kapsül eylemler. Mavi degrade,
+ * bulut ve cam yok — durum yazıyla ve marka rengiyle anlatılır. Navbar, alt çubuk,
+ * duyurular ve tüm etkileşimli arayüz AppShell tarafından gizlenir.
  */
 export function MaintenanceScreen({ title = "Kısa bir ara", message, pageScoped = false }: MaintenanceScreenProps) {
   const [refreshing, setRefreshing] = useState(false);
@@ -36,50 +36,38 @@ export function MaintenanceScreen({ title = "Kısa bir ara", message, pageScoped
   return (
     <section
       aria-label="Bakım modu"
-      className="maintenance-sky relative isolate w-full max-w-lg overflow-hidden rounded-[1.75rem] border border-sky-200/70 px-5 pb-6 pt-10 text-center shadow-[0_24px_70px_-40px_rgba(14,116,144,0.45)] sm:px-8 sm:pt-12 dark:border-sky-900/60"
+      className="w-full max-w-lg rounded-surface border bg-card p-6 text-center shadow-surface sm:p-10"
     >
-      {/* Yalnızca hafif degrade bulutlar: süs değil, sahnenin sakin nefesi. */}
-      <span aria-hidden="true" className="maintenance-cloud maintenance-cloud--far" />
-      <span aria-hidden="true" className="maintenance-cloud maintenance-cloud--mid" />
-      <span aria-hidden="true" className="maintenance-cloud maintenance-cloud--near" />
-
-      <div className="relative flex flex-col items-center gap-5">
+      <div className="flex flex-col items-center gap-6">
         <BrandLockup />
 
-        <div className="flex flex-col items-center gap-2">
-          <span className="inline-flex items-center gap-2 rounded-full border border-sky-300/70 bg-white/75 px-3 py-1 text-[0.68rem] font-bold uppercase tracking-[0.16em] text-sky-800 backdrop-blur dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-200">
-            <span className="relative flex size-1.5" aria-hidden="true">
-              <span className="absolute inset-0 animate-ping rounded-full bg-sky-500/70" />
-              <span className="relative size-1.5 rounded-full bg-sky-600" />
+        <div className="flex flex-col items-center gap-3">
+          <p className="kicker flex items-center gap-2">
+            <span className="relative flex size-2" aria-hidden="true">
+              <span className="absolute inset-0 animate-ping rounded-full bg-primary/50" />
+              <span className="relative size-2 rounded-full bg-primary" />
             </span>
             Bakım modu
-          </span>
+          </p>
 
-          <h1 className="text-balance text-2xl font-extrabold tracking-[-0.03em] text-slate-900 sm:text-[2rem] dark:text-slate-50">
-            {title}
-          </h1>
+          <h1 className="text-2xl font-bold tracking-tight text-balance sm:text-4xl">{title}</h1>
 
-          <p className="max-w-sm text-pretty text-sm leading-relaxed text-slate-700 sm:text-[0.95rem] dark:text-slate-300">
+          <p className="max-w-sm text-sm leading-relaxed text-muted-foreground text-pretty sm:text-base">
             {message?.trim() ||
               "Yayını bir süreliğine durdurduk. Kısa bir çalışmanın ardından kaldığımız yerden devam edeceğiz."}
           </p>
         </div>
 
         <div className="flex w-full flex-col gap-2 sm:max-w-xs">
-          <button
-            type="button"
-            onClick={refresh}
-            disabled={refreshing}
-            className="press inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-sky-700 px-5 text-sm font-semibold text-white shadow-sm hover:bg-sky-800 disabled:opacity-70"
-          >
-            <RefreshCw className={refreshing ? "size-4 animate-spin" : "size-4"} aria-hidden="true" />
+          <Button onClick={refresh} disabled={refreshing} size="lg" className="w-full">
+            <RefreshCw className={cn("size-4", refreshing && "animate-spin")} aria-hidden="true" />
             {refreshing ? "Yenileniyor…" : "Sayfayı yenile"}
-          </button>
+          </Button>
 
           {pageScoped ? (
             <Link
               href="/"
-              className="press inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-sky-300/80 bg-white/70 px-5 text-sm font-semibold text-sky-900 backdrop-blur hover:bg-white dark:border-sky-800/60 dark:bg-sky-950/30 dark:text-sky-100 dark:hover:bg-sky-950/50"
+              className={cn(buttonVariants({ variant: "secondary", size: "lg" }), "w-full")}
             >
               <Home className="size-4" aria-hidden="true" />
               Ana sayfaya dön
@@ -87,7 +75,7 @@ export function MaintenanceScreen({ title = "Kısa bir ara", message, pageScoped
           ) : null}
         </div>
 
-        <p className="max-w-xs text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+        <p className="max-w-xs text-xs leading-relaxed text-muted-foreground">
           Hesabın, listelerin ve izleme geçmişin olduğu gibi korunur.
         </p>
       </div>

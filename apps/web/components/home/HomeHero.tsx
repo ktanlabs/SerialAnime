@@ -56,7 +56,7 @@ export function HomeHero({ items, logos }: HeroSpotlightProps) {
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.04fr)] lg:items-center lg:gap-12">
           <div className="min-w-0">
             <p className="kicker">Anime günlüğün ve topluluğun</p>
-            <h1 className="mt-3 font-secondary text-[2.5rem] font-bold leading-[1.02] tracking-[-0.04em] text-fade sm:text-6xl">
+            <h1 className="mt-3 font-secondary text-[1.9rem] font-bold leading-[1.05] tracking-[-0.04em] text-fade sm:text-6xl">
               Her bölüm, kaldığın yerden.
             </h1>
             <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-muted-foreground text-pretty">
@@ -99,7 +99,7 @@ export function HomeHero({ items, logos }: HeroSpotlightProps) {
   return (
     <section
       aria-label="Öne çıkan anime"
-      className="relative touch-pan-y pb-4 pt-7 sm:pb-8 sm:pt-12"
+                    className="relative touch-pan-y pb-3 pt-5 sm:pb-8 sm:pt-12"
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerEnd}
       onPointerCancel={() => {
@@ -124,12 +124,12 @@ export function HomeHero({ items, logos }: HeroSpotlightProps) {
                 </span>
               </p>
 
-              <h1 className="mt-3 font-secondary text-[2.15rem] font-bold leading-[1.03] tracking-[-0.04em] text-fade sm:text-5xl lg:text-[3.5rem]">
+              <h1 className="mt-2.5 font-secondary text-[1.9rem] font-bold leading-[1.05] tracking-[-0.04em] text-fade sm:mt-3 sm:text-5xl lg:text-[3.5rem]">
                 {active.title}
               </h1>
 
               {meta.length > 0 ? (
-                <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-muted-foreground">
+                <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-muted-foreground">
                   {meta.map((part, partIndex) => (
                     <span key={part} className="inline-flex items-center gap-2">
                       {partIndex > 0 ? (
@@ -149,12 +149,12 @@ export function HomeHero({ items, logos }: HeroSpotlightProps) {
               ) : null}
 
               {cleanSynopsis ? (
-                <p className="mt-4 line-clamp-3 max-w-[52ch] text-base leading-relaxed text-muted-foreground text-pretty">
+                <p className="mt-3 line-clamp-3 max-w-[52ch] text-[0.9375rem] leading-relaxed text-muted-foreground text-pretty sm:text-base">
                   {cleanSynopsis}
                 </p>
               ) : null}
 
-              <div className="mt-6 flex flex-wrap items-stretch gap-2">
+              <div className="mt-5 grid grid-cols-2 items-stretch gap-2 sm:mt-6 sm:flex sm:flex-wrap">
                 <Link
                   href={`/anime/${active.slug}/bolum/1`}
                   className={buttonVariants({ variant: "default", size: "lg" })}
@@ -173,7 +173,7 @@ export function HomeHero({ items, logos }: HeroSpotlightProps) {
           </AnimatePresence>
 
           {lineup.length > 1 ? (
-            <div className="mt-6 flex items-center gap-1" role="group" aria-label="Vitrin seçimi">
+            <div className="mt-4 flex items-center gap-1 sm:mt-6" role="group" aria-label="Vitrin seçimi">
               {lineup.map((chapter, chapterIndex) => {
                 const isActive = chapterIndex === safeIndex;
                 return (
@@ -256,7 +256,7 @@ export function HomeHero({ items, logos }: HeroSpotlightProps) {
 
       <Link
         href={`/anime/${active.slug}`}
-        className="press mt-5 flex min-h-11 items-center justify-between gap-3 rounded-surface border bg-card px-4 py-3 text-sm font-medium text-foreground shadow-surface transition-colors hover:bg-accent sm:px-5"
+        className="press mt-4 hidden min-h-11 items-center justify-between gap-3 rounded-surface border bg-card px-4 py-3 text-sm font-medium text-foreground shadow-surface transition-colors hover:bg-accent sm:mt-5 sm:flex sm:px-5"
       >
         <span className="min-w-0 truncate">
           <span className="text-muted-foreground">Öne çıkan: </span>

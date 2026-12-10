@@ -61,7 +61,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
    ------------------------------------------------------------------------- */
 
 const CONTROL =
-  "h-11 min-w-0 appearance-none rounded-full border border-foreground/12 bg-foreground/5 px-4 text-[0.9375rem] font-medium text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:border-foreground/25 hover:bg-foreground/8 focus:border-primary focus:bg-foreground/8";
+  "field h-11 min-w-0 appearance-none px-4 text-[0.9375rem] font-medium text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring";
 
 const RAIL = "no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-0.5 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8";
 
@@ -325,7 +325,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
 
           {/* Mobil: biçim/sezon/yıl ikincil; arama her zaman açık kalır. */}
           <details className="group sm:hidden">
-            <summary className="press flex h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-full border border-foreground/12 bg-foreground/5 px-4 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+            <summary className="field press flex h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 text-sm font-semibold [&::-webkit-details-marker]:hidden">
               <span className="inline-flex items-center gap-2">
                 <SlidersHorizontal className="size-4 text-primary" aria-hidden="true" />
                 Biçim, sezon, yıl
@@ -348,7 +348,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
                 <li key={chip.label}>
                   <Link
                     href={chip.href}
-                    className="press inline-flex h-8 items-center gap-1 rounded-full bg-foreground/8 pl-3 pr-2 text-xs font-semibold text-foreground hover:bg-foreground/14"
+                    className="press inline-flex h-8 items-center gap-1 rounded-item bg-secondary pl-3 pr-2 text-xs font-semibold text-foreground hover:bg-accent"
                     aria-label={`${chip.label} süzgecini kaldır`}
                   >
                     {chip.label}
@@ -467,7 +467,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
                         ) : null}
                       </span>
                       {score ? (
-                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-foreground/8 px-2 py-1 text-[0.75rem] font-bold tabular-nums text-foreground">
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-item bg-secondary px-2 py-1 text-[0.75rem] font-bold tabular-nums text-foreground">
                           <Star className="size-3 fill-current text-mikan" aria-hidden="true" />
                           <span className="sr-only">Puan</span>
                           {score}

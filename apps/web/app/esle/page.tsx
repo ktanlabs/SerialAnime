@@ -26,7 +26,7 @@ export default async function PairCodePage() {
     return (
       <PairShell>
         <div className="glass-card flex flex-col items-center gap-3 px-5 py-8 text-center sm:px-6">
-          <span className="grid size-12 place-items-center rounded-full border border-foreground/15 bg-foreground/5 text-foreground">
+          <span className="grid size-12 place-items-center rounded-control border bg-secondary text-foreground">
             <Tv className="size-6" aria-hidden="true" />
           </span>
           <h1 className="screen-head text-[1.0625rem]">TV&apos;yi hesabına bağla</h1>

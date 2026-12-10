@@ -100,7 +100,7 @@ export function TopNav({
             : "bg-transparent",
         )}
       >
-        <div className="flex h-16 items-center justify-between gap-2 md:grid md:h-[4.5rem] md:grid-cols-[1fr_auto_1fr]">
+        <div className="grid h-14 grid-cols-[1fr_auto_1fr] items-center gap-2 md:h-[4.5rem]">
           <Link
             href="/"
             aria-label="SerialAnime ana sayfa"
@@ -118,16 +118,7 @@ export function TopNav({
           </Segmented>
 
           <div className="col-start-3 flex items-center justify-self-end gap-1.5 md:gap-2">
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={onOpenSearch}
-              aria-label="Ara"
-              data-tour="search"
-              className="md:hidden"
-            >
-              <Search aria-hidden="true" />
-            </Button>
+            {/* Mobilde arama menünün içinde durur: üst çubukta yalnızca üç eylem kalır. */}
 
             {/* Masaüstünde arama kapsülü: gömük alan görünümü, tıklayınca katman açılır. */}
             <button
@@ -148,28 +139,29 @@ export function TopNav({
               <Link
                 href="/mesajlar"
                 aria-label={withCount("Mesajlar", unreadMessages)}
-                className="press-flat relative grid size-11 place-items-center rounded-control text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                className={cn(buttonVariants({ variant: "outline", size: "icon" }), "relative hidden md:inline-flex")}
               >
-                <MessageCircle className="size-[1.15rem]" aria-hidden="true" />
+                <MessageCircle aria-hidden="true" />
                 <CountBadge count={unreadMessages} />
               </Link>
             ) : null}
 
             {user ? (
-              <button
-                type="button"
+              <Button
+                variant="outline"
+                size="icon"
                 aria-label={withCount("Bildirimler", unreadNotifications)}
                 aria-haspopup="dialog"
                 data-tour="notifications"
                 onClick={onOpenNotifications}
-                className="press-flat relative grid size-11 place-items-center rounded-control text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                className="relative"
               >
-                <Bell className="size-[1.15rem]" aria-hidden="true" />
+                <Bell aria-hidden="true" />
                 <CountBadge count={unreadNotifications} />
-              </button>
+              </Button>
             ) : null}
 
-            <ThemeToggle />
+            <ThemeToggle className="hidden md:inline-flex" />
 
             {user ? (
               <ProfileMenu user={user} />

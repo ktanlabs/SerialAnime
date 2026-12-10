@@ -240,10 +240,13 @@
   --color-fg: var(--fg);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
-  --color-accent: var(--primary);
+  /* `accent` shadcn anlamındadır: nötr vurgu yüzeyi. Marka rengi `primary`.
+     Eski `accent` (kırmızı) karışıklığı sekmeleri ve ipucu tuşlarını marka rengine
+     boyuyordu; bu eşleme tek kaynağa bağlandı. */
+  --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-fg: var(--accent-fg);
-  --color-accent-soft: var(--accent);
+  --color-accent-soft: color-mix(in oklab, var(--primary) 12%, transparent);
   --color-sakura: var(--sakura);
   --color-sakura-foreground: var(--sakura-foreground);
   --color-mikan: var(--mikan);
@@ -1527,17 +1530,12 @@
   max-width: 21rem;
   max-height: calc(100dvh - 2rem);
   overflow-y: auto;
-  border-radius: var(--radius-sheet);
+  border-radius: var(--radius-surface);
   border: 1px solid var(--border);
   background-color: var(--card);
-  background-image: radial-gradient(
-    120% 70% at 50% 0%,
-    color-mix(in oklab, var(--mikan) 16%, transparent),
-    transparent 70%
-  );
   padding: 1.5rem 1.25rem 1.25rem;
   text-align: center;
-  box-shadow: 0 30px 80px -40px oklch(0.2 0.02 265 / 0.6);
+  box-shadow: var(--float-shadow);
   animation: welcome-pop 260ms var(--ease-out) both;
   transition: opacity 140ms ease-out;
 }
@@ -1959,17 +1957,22 @@
   }
 }
 
-/* Mobil başlık ölçeği: tek tek sınıf yazmayan sayfalar da sakin kalır. */
-@media (max-width: 639px) {
-  h1 {
-    font-size: 1.375rem;
-    line-height: 1.2;
-  }
-  h2 {
-    font-size: 1.0625rem;
-  }
-  h3 {
-    font-size: 0.9375rem;
+/*
+ * Başlık ölçeği mobilde de hiyerarşiyi korur: sayfa başlığı vitrin başlığıyla
+ * aynı boyuta düşmez. Tek tek sınıf yazmayan sayfalar bu ölçeği miras alır.
+ */
+@layer base {
+  @media (max-width: 639px) {
+    h1 {
+      font-size: 1.75rem;
+      line-height: 1.15;
+    }
+    h2 {
+      font-size: 1.25rem;
+    }
+    h3 {
+      font-size: 1rem;
+    }
   }
 }
 
@@ -2160,6 +2163,9 @@
 /* Metin soldan sağa yumuşakça solar: maskeyle, `bg-clip-text` ile değil. */
 @utility text-fade {
   color: var(--foreground);
+  /* Alt uzantılar kırpılmasın: maske pedini metnin dışına taşar. */
+  padding: 0.5em;
+  margin: -0.5em;
   mask-image: linear-gradient(to bottom right, #000, rgb(0 0 0 / 0.62));
 }
 
@@ -2310,8 +2316,9 @@ body::before {
     align-items: center;
     justify-content: center;
     gap: 0.4rem;
-    height: 2.25rem;
-    padding-inline: 0.9rem;
+    /* Mobil önce: her çip 44 px dokunma hedefidir; masaüstünde kompaktlaşır. */
+    height: 2.75rem;
+    padding-inline: 1rem;
     border-radius: 999px;
     border: 1px solid var(--border);
     background-color: var(--card);
@@ -2350,6 +2357,13 @@ body::before {
     .chip:not([aria-selected="true"]):not([aria-pressed="true"]):not([aria-current="page"]):hover {
       background-color: var(--accent);
       color: var(--foreground);
+    }
+  }
+  @media (min-width: 640px) {
+    .chip {
+      height: 2.25rem;
+      padding-inline: 0.9rem;
+      font-size: 0.8125rem;
     }
   }
 

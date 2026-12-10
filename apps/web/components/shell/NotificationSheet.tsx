@@ -126,13 +126,12 @@ export function NotificationSheet({ open, onOpenChange, onMarkedRead }: Notifica
         "md:top-[calc(var(--header-h)+env(safe-area-inset-top,0px)+0.5rem)]",
       ].join(" ")}
     >
-      <div className="relative overflow-hidden border-b border-border">
-        <div className="accent-gradient absolute inset-x-0 top-0 h-24 opacity-20" aria-hidden="true" />
+      <div className="relative overflow-hidden border-b border-border bg-secondary">
         <div className="relative px-4 pb-3 pt-2 sm:px-5">
           <span className="mx-auto mb-2 block h-1 w-10 rounded-full bg-input md:hidden" aria-hidden="true" />
           <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2.5">
-              <span className="grid size-9 place-items-center rounded-full bg-accent-soft text-primary" aria-hidden="true">
+              <span className="grid size-9 place-items-center rounded-control bg-accent-soft text-primary" aria-hidden="true">
                 <Bell className="size-4" />
               </span>
               <div className="min-w-0">
@@ -147,7 +146,7 @@ export function NotificationSheet({ open, onOpenChange, onMarkedRead }: Notifica
                 type="button"
                 onClick={() => void markAllRead()}
                 disabled={!hasUnread}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-primary transition-colors hover:bg-accent-soft disabled:text-muted-foreground disabled:hover:bg-transparent"
+                className="inline-flex h-9 items-center gap-1.5 rounded-item px-2.5 text-xs font-semibold text-primary transition-colors hover:bg-accent-soft disabled:text-muted-foreground disabled:hover:bg-transparent"
               >
                 <CheckCheck className="size-3.5" aria-hidden="true" />
                 Okundu
@@ -166,7 +165,7 @@ export function NotificationSheet({ open, onOpenChange, onMarkedRead }: Notifica
         {state.status === "loading" ? (
           <div className="space-y-2 p-3" role="status" aria-label="Bildirimler yükleniyor">
             {Array.from({ length: 4 }).map((_, index) => (
-              <div key={index} className="h-16 animate-pulse rounded-2xl bg-muted" />
+              <div key={index} className="h-16 animate-pulse rounded-surface bg-muted" />
             ))}
           </div>
         ) : state.status === "error" ? (
@@ -195,7 +194,7 @@ export function NotificationSheet({ open, onOpenChange, onMarkedRead }: Notifica
         <SheetClose asChild>
           <Link
             href="/bildirimler"
-            className="flex h-11 items-center justify-center rounded-lg bg-muted text-sm font-semibold text-primary transition-colors hover:bg-accent-soft"
+            className="flex h-11 items-center justify-center rounded-control bg-secondary text-sm font-semibold text-foreground transition-colors hover:bg-accent"
           >
             Tüm bildirimleri gör
           </Link>
@@ -227,7 +226,7 @@ function NotificationGroupList({
               targetId={group.targetType === "post" ? group.targetId : null}
               onNavigate={onNavigate}
               className={cn(
-                "flex items-start gap-3 rounded-2xl px-2.5 py-2.5 transition-colors",
+                "flex items-start gap-3 rounded-control px-2.5 py-2.5 transition-colors",
                 group.read ? "hover:bg-muted/70" : "bg-accent-soft/50 hover:bg-accent-soft/70",
               )}
             >

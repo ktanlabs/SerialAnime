@@ -94,15 +94,15 @@ export function StreakWelcome() {
             aria-hidden="true"
             className={cn(
               "absolute inset-0 rounded-full",
-              gained ? "bg-orange-500/12" : "bg-muted/70",
+              gained ? "bg-mikan/15" : "bg-secondary",
             )}
           />
           <span
             className={cn(
-              "relative grid size-14 place-items-center rounded-2xl",
+              "relative grid size-14 place-items-center rounded-control",
               gained
-                ? "bg-orange-500/18 text-orange-500 shadow-[0_10px_30px_-16px_rgb(249_115_22/0.8)]"
-                : "bg-muted text-muted-foreground",
+                ? "bg-mikan/20 text-mikan-ink"
+                : "bg-secondary text-muted-foreground",
             )}
             aria-hidden="true"
           >
@@ -125,7 +125,7 @@ export function StreakWelcome() {
         </h2>
 
         {gained ? (
-          <p className="reward-pop mx-auto mt-2 inline-flex items-center gap-1.5 rounded-full bg-orange-500/12 px-2.5 py-1 text-[0.7rem] font-bold text-orange-600 dark:text-orange-400">
+          <p className="reward-pop mx-auto mt-2 inline-flex items-center gap-1.5 rounded-item bg-mikan/15 px-2.5 py-1 text-[0.7rem] font-bold text-mikan-ink">
             <Sparkles className="size-3" aria-hidden="true" />
             Bugünün günü serine eklendi
           </p>
@@ -173,7 +173,7 @@ export function StreakWelcome() {
             aria-valuemin={0}
             aria-valuemax={100}
           >
-            <div className="h-full rounded-full bg-orange-500" style={{ width: `${cyclePercent}%` }} />
+            <div className="h-full rounded-full bg-mikan" style={{ width: `${cyclePercent}%` }} />
           </div>
         </div>
 

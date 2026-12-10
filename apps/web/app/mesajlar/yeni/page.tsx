@@ -36,7 +36,7 @@ export default async function NewMessagePage({ searchParams }: { searchParams: P
           href="/mesajlar"
           className="press inline-flex h-11 w-fit items-center gap-1.5 rounded-full pr-3 text-[0.8125rem] font-semibold text-muted-foreground hover:text-foreground"
         >
-          <span className="grid size-9 place-items-center rounded-full border border-foreground/15 bg-foreground/5 backdrop-blur-md">
+          <span className="grid size-9 place-items-center rounded-control border bg-secondary">
             <ArrowLeft className="size-4" aria-hidden="true" />
           </span>
           Mesajlar

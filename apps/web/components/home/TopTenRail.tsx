@@ -26,7 +26,7 @@ export function TopTenRail({ items }: { items: AnimeCardData[] }) {
         </Link>
       </header>
 
-      <ol className="rail -mx-4 gap-1 px-4 pb-2 sm:-mx-6 sm:gap-2 sm:px-6 lg:-mx-8 lg:px-8">
+      <ol className="rail -mx-(--page-gutter) gap-1 px-(--page-gutter) pb-2 sm:gap-2">
         {top.map((anime, index) => {
           const meta = [labelOf(FORMAT_LABELS, anime.format), anime.seasonYear].filter(Boolean).join(" · ");
           const rank = String(index + 1).padStart(2, "0");
@@ -39,7 +39,7 @@ export function TopTenRail({ items }: { items: AnimeCardData[] }) {
               >
                 <span
                   aria-hidden="true"
-                  className="relative block select-none pb-1 text-[3.4rem] font-black leading-[0.7] tracking-[-0.14em] tabular-nums sm:text-[4.8rem] lg:text-[5.6rem]"
+                  className="relative block select-none pb-1 text-[3.1rem] font-black leading-[0.7] tracking-[-0.14em] tabular-nums sm:text-[4.8rem] lg:text-[5.6rem]"
                 >
                   <span className="invisible">{rank}</span>
                   <span className="absolute inset-0 text-transparent [-webkit-text-stroke:1.5px_oklch(1_0_0/0.28)] transition-opacity duration-300 group-hover:opacity-0">

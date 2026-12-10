@@ -35,12 +35,15 @@ function StreakCardView({ summary }: { summary: StreakSummary }) {
           : "Yeni seri: bugün bir bölüm izle.";
 
   return (
-    <section aria-label="Anime serin" className="flex flex-col gap-3.5 glass-card p-4">
+    <section
+      aria-label="Anime serin"
+      className="flex flex-col gap-3.5 rounded-surface border bg-card p-(--card-pad) shadow-surface"
+    >
       <header className="flex items-center gap-3">
         <span
           className={cn(
             "grid size-11 shrink-0 place-items-center rounded-xl",
-            todayActive ? "bg-orange-500/15 text-orange-500" : "bg-muted text-muted-foreground",
+            todayActive ? "bg-mikan/15 text-mikan-ink" : "bg-secondary text-muted-foreground",
           )}
           aria-hidden="true"
         >
@@ -79,7 +82,7 @@ function StreakCardView({ summary }: { summary: StreakSummary }) {
           aria-valuemax={100}
         >
           <div
-            className={cn("h-full rounded-full transition-[width]", todayActive ? "bg-orange-500" : "bg-orange-500/50")}
+            className={cn("h-full rounded-full transition-[width]", todayActive ? "bg-mikan" : "bg-mikan/50")}
             style={{ width: `${cyclePercent}%` }}
           />
         </div>
@@ -89,7 +92,7 @@ function StreakCardView({ summary }: { summary: StreakSummary }) {
         <p
           className={cn(
             "text-[0.72rem] leading-snug",
-            state === "at-risk" ? "font-medium text-orange-600 dark:text-orange-400" : "text-muted-foreground",
+            state === "at-risk" ? "font-medium text-mikan-ink" : "text-muted-foreground",
           )}
         >
           {message}

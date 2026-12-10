@@ -52,7 +52,7 @@ export function BottomNav({ signedIn }: { signedIn: boolean }) {
       data-tour="bottom-nav"
       className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] md:hidden"
     >
-      <div className="pointer-events-auto mx-auto flex max-w-sm items-center gap-0.5 rounded-control border bg-card p-1.5 shadow-float">
+      <div className="pointer-events-auto mx-auto flex max-w-md items-center gap-0.5 rounded-control border bg-card p-1.5 shadow-float">
         {items.map((item) => {
           const Icon = item.icon;
           const active = isActive(pathname, item.href);
@@ -62,14 +62,14 @@ export function BottomNav({ signedIn }: { signedIn: boolean }) {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "press-flat relative flex h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-inner transition-colors",
+                "press-flat relative flex h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-inner transition-colors",
                 active
                   ? "bg-accent text-foreground shadow-key"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              <Icon className="size-[1.05rem]" strokeWidth={active ? 2.3 : 1.9} aria-hidden="true" />
-              <span className="max-w-full truncate px-1 text-[0.5625rem] font-semibold tracking-[0.01em]">
+              <Icon className="size-5" strokeWidth={active ? 2.3 : 1.9} aria-hidden="true" />
+              <span className="max-w-full truncate px-1 text-[0.6875rem] font-semibold tracking-[0.01em]">
                 {item.label}
               </span>
             </Link>

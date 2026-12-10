@@ -129,12 +129,12 @@ export function MessagesInbox({ userId }: { userId: string }) {
   const emptyResult = items !== null && matches.length === 0 && items.length > 0;
 
   return (
-    <div className="flex flex-col gap-4">
-      <header className="flex items-end justify-between gap-3">
+    <div className="flex flex-col gap-5">
+      <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <p className="kicker">Gelen kutusu</p>
-          <h1 className="mt-2 font-secondary text-[1.6rem] font-bold tracking-[-0.035em] sm:text-4xl">Mesajlar</h1>
-          <p className="mt-1.5 truncate text-[0.8125rem] text-muted-foreground sm:text-sm">
+          <h1 className="mt-1 text-3xl font-bold tracking-tight">Mesajlar</h1>
+          <p className="mt-1.5 truncate text-sm text-muted-foreground">
             {loading
               ? "Sohbetler yükleniyor…"
               : (items ?? []).length === 0
@@ -165,7 +165,7 @@ export function MessagesInbox({ userId }: { userId: string }) {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Kişi veya mesaj ara"
-              className="h-12 w-full rounded-full border border-foreground/12 bg-foreground/5 pl-11 pr-11 text-base backdrop-blur-md outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              className="field h-12 w-full pl-11 pr-11 text-base placeholder:text-muted-foreground"
             />
             {query ? (
               <button
@@ -184,10 +184,8 @@ export function MessagesInbox({ userId }: { userId: string }) {
             aria-label={sort === "recent" ? "Okunmamışları öne al" : "Son mesaja göre sırala"}
             title={sort === "recent" ? "Son mesaja göre sıralı" : "Okunmamışlar önce"}
             className={cn(
-              "press grid size-12 shrink-0 place-items-center rounded-full ring-1 transition-colors",
-              sort === "unread"
-                ? "bg-primary/15 text-primary ring-primary/30"
-                : "bg-foreground/5 text-muted-foreground ring-foreground/10 hover:text-foreground",
+              buttonVariants({ variant: sort === "unread" ? "default" : "outline", size: "icon-lg" }),
+              "size-12",
             )}
           >
             <ArrowDownUp className="size-4" aria-hidden="true" />
@@ -309,7 +307,7 @@ function ConversationList({
   onDelete: (item: Conversation) => void;
 }) {
   return (
-    <ul className="stagger glass-card overflow-hidden">
+    <ul className="stagger overflow-hidden rounded-surface border bg-card shadow-surface">
       {items.map((item, index) => {
         const name = item.peer.username ?? "kullanıcı";
         const unread = item.unread > 0;
