@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, db, eq, gte, lt, schema, sql } from "@serialanime/db";
+import { and, db, eq, gte, inArray, lt, schema, sql } from "@serialanime/db";
 import { longestConsecutiveRun, monthRangeFor, type MonthRange } from "@serialanime/shared";
 import type { AnimeCardData } from "@/lib/catalog/catalog";
 import type { WrappedSummaryDto } from "@/lib/engagement/wrapped-shared";
@@ -35,7 +35,7 @@ async function hydrateTopAnime(ids: number[]): Promise<AnimeCardData[]> {
       averageScore: schema.anime.averageScore,
     })
     .from(schema.anime)
-    .where(sql`${schema.anime.id} = any(${ids})`);
+    .where(inArray(schema.anime.id, ids));
   const byId = new Map(rows.map((row) => [row.id, row]));
   return ids.flatMap((id) => (byId.has(id) ? [byId.get(id) as AnimeCardData] : []));
 }

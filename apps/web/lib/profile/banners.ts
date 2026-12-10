@@ -22,7 +22,15 @@ export const PROFILE_BANNERS: readonly ProfileBanner[] = [
   { key: "moss", name: "Yosun", className: "banner-preset-moss" },
 ] as const;
 
-export const DEFAULT_BANNER = PROFILE_BANNERS[0]!;
+/**
+ * Varsayılan kapak REKLAM RENGİ DEĞİL: Unbound'un nötr yüzeyi ve nokta deseni.
+ * Kullanıcı bir banner kuşanırsa renkli degrade geri gelir.
+ */
+export const DEFAULT_BANNER: ProfileBanner = {
+  key: "plain",
+  name: "Sade",
+  className: "bg-secondary dotted-bg",
+};
 
 export function bannerByKey(key: string | null | undefined): ProfileBanner | null {
   if (!key) return null;
