@@ -165,7 +165,7 @@ export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] 
               >
                 <Link
                   href={`/anime/${item.slug}/bolum/${item.episodeNumber}`}
-                  className="press group relative isolate block aspect-video overflow-hidden rounded-2xl bg-muted"
+                  className="press group relative isolate block aspect-video overflow-hidden rounded-surface border bg-muted"
                   style={item.coverColor ? { backgroundColor: item.coverColor } : undefined}
                 >
                   {item.coverUrl ? (

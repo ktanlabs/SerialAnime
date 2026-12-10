@@ -104,7 +104,7 @@ export function SettingsNav({ sections, active }: SettingsNavProps) {
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Bölüm ara: tema, şifre, veri…"
           autoComplete="off"
-          className="h-10 w-full rounded-lg bg-muted/40 pl-9 pr-9 text-base ring-1 ring-foreground/8 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
+          className="field h-10 w-full pl-9 pr-9 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-ring sm:text-sm"
         />
         {query ? (
           <button

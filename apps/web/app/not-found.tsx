@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, CalendarClock, Compass, MessagesSquare, Search, Trophy } from "lucide-react";
-import { ButtonLink } from "@/components/ui/kit";
+import { ButtonLink, Page, PageHeader } from "@/components/ui/kit";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/core/cn";
 
@@ -15,37 +15,23 @@ const SHORTCUTS = [
  * 404 — adres bulunamadı.
  *
  * Sayfa bir çıkmaz değil, yönlendirme yüzeyi: sık kullanılan dört giriş noktası
- * ve başlık araması burada durur. Kutu yerine yüzey farkı kullanılır; yalnızca
- * "nereye gideyim" sorusuna cevap veren öğeler öne çıkar.
+ * ve başlık araması burada durur. Unbound'un sayfa kolonu ve başlık ritmi kullanılır.
  */
 export default function NotFound() {
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-7 py-10 sm:py-14">
-      <header className="flex flex-col gap-2">
-        <p className="kicker flex items-center gap-2">
-          <Compass className="size-3.5" aria-hidden="true" />
-          404 · Bulunamadı
-        </p>
-        <h1 className="display-title text-[1.375rem] sm:text-[2.6rem]">
-          Bu adres açılmıyor
-        </h1>
-        <p className="max-w-lg text-[0.8125rem] leading-relaxed text-muted-foreground text-pretty sm:text-[0.92rem]">
-          Sayfa taşınmış, adı değişmiş ya da hiç var olmamış olabilir. Aşağıdan arayabilir veya en sık
-          kullanılan bölümlerden devam edebilirsin.
-        </p>
-      </header>
+    <Page width="narrow" className="gap-6 py-10 sm:py-14">
+      <PageHeader
+        eyebrow="404 · Bulunamadı"
+        title="Bu adres açılmıyor"
+        description="Sayfa taşınmış, adı değişmiş ya da hiç var olmamış olabilir. Aşağıdan arayabilir veya en sık kullanılan bölümlerden devam edebilirsin."
+      />
 
-      <form
-        method="get"
-        action="/anime"
-        role="search"
-        className="flex flex-col gap-2 sm:flex-row sm:items-center"
-      >
+      <form method="get" action="/anime" role="search" className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <label htmlFor="not-found-q" className="sr-only">
           Anime başlığında ara
         </label>
         <div className="relative min-w-0 flex-1">
-          <Search
+          <Compass
             className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
           />
@@ -57,7 +43,7 @@ export default function NotFound() {
             enterKeyHint="search"
             autoComplete="off"
             placeholder="Anime adı yaz…"
-            className="h-11 w-full rounded-lg bg-muted pl-9 pr-3 text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            className="field h-11 w-full pl-9 pr-3 text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring"
           />
         </div>
         <button type="submit" className={cn(buttonVariants({ size: "default" }), "shrink-0")}>
@@ -67,7 +53,7 @@ export default function NotFound() {
       </form>
 
       <section aria-labelledby="not-found-links" className="flex flex-col gap-2">
-        <h2 id="not-found-links" className="screen-head px-0.5">
+        <h2 id="not-found-links" className="screen-head">
           Bunun yerine
         </h2>
         <ul className="grid gap-2 sm:grid-cols-2">
@@ -77,9 +63,9 @@ export default function NotFound() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="glass-card press group flex items-center gap-3 p-3.5 transition-colors hover:border-foreground/25 focus-visible:ring-2 focus-visible:ring-ring"
+                  className="press group flex items-center gap-3 rounded-surface border bg-card p-3.5 shadow-surface transition-colors hover:border-line-strong hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full border border-foreground/12 bg-foreground/5 text-foreground">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-control border bg-secondary text-foreground">
                     <Icon className="size-4" aria-hidden="true" />
                   </span>
                   <span className="min-w-0 flex-1">
@@ -97,7 +83,7 @@ export default function NotFound() {
         </ul>
       </section>
 
-      <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-4">
+      <div className="flex flex-wrap items-center gap-2 border-t pt-4">
         <ButtonLink href="/" size="sm">
           Ana sayfaya dön
         </ButtonLink>
@@ -105,6 +91,6 @@ export default function NotFound() {
           Bağlantı kırık mı? Bildir
         </ButtonLink>
       </div>
-    </div>
+    </Page>
   );
 }

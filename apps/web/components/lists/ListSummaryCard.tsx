@@ -38,7 +38,7 @@ export function ListSummaryCard({ list }: { list: ListSummary }) {
       href={`/liste/${buildIdSlug(list.name, list.id)}`}
       className="press glass-card group relative flex h-full min-w-0 flex-col overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
-      <span aria-hidden="true" className="relative block h-24 overflow-hidden bg-foreground/6 sm:h-28">
+      <span aria-hidden="true" className="relative block h-24 overflow-hidden bg-secondary sm:h-28">
         {covers.length > 0 ? (
           <span className="flex h-full gap-px">
             {covers.map((cover) => (
@@ -67,7 +67,7 @@ export function ListSummaryCard({ list }: { list: ListSummary }) {
 
         <span className="absolute inset-0 bg-gradient-to-t from-card/90 via-card/20 to-transparent" />
 
-        <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-background/90 px-2 py-1 text-[0.65rem] font-semibold text-foreground shadow-sm ring-1 ring-foreground/10 backdrop-blur-sm">
+        <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-item border bg-background/90 px-2 py-1 text-[0.65rem] font-semibold text-foreground shadow-key backdrop-blur-sm">
           {isPrivate ? <Lock className="size-3" /> : <Globe className="size-3" />}
           {isPrivate ? "Yalnızca ben" : LIST_VISIBILITY_LABELS.public}
         </span>

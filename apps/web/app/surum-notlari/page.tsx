@@ -32,7 +32,7 @@ export default async function ReleaseNotesPage() {
       ) : releases.length === 0 ? (
         <EmptyState icon={Rocket} title="Henüz yayınlanmış bir sürüm yok" description="İlk güncelleme yayınlandığında burada görünecek." />
       ) : (
-        <ol className="divide-y divide-border/60 overflow-hidden rounded-xl bg-muted/20 ring-1 ring-foreground/8">
+        <ol className="divide-y divide-border overflow-hidden rounded-surface border bg-card shadow-surface">
           {releases.map((release, index) => (
             <li key={release.id} className="flex flex-col gap-3 p-4 sm:p-5">
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">

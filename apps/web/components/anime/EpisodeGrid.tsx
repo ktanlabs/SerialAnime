@@ -122,7 +122,7 @@ export function EpisodeGrid({
           <div className="flex min-w-0 items-baseline gap-2.5">
             <h2 className="text-[1.25rem] font-bold tracking-[-0.03em]">Bölümler</h2>
             {currentSeason ? (
-              <p className="truncate text-[0.75rem] font-medium tabular-nums text-foreground/55">
+              <p className="truncate text-xs font-medium tabular-nums text-muted-foreground">
                 {watchedInSeason}/{currentSeason.episodes.length} izlendi
               </p>
             ) : null}
@@ -137,7 +137,7 @@ export function EpisodeGrid({
                   setSeasonIndex(Number(event.target.value));
                   setPageIndex(0);
                 }}
-                className="h-10 appearance-none rounded-full border border-foreground/15 bg-foreground/[0.06] pl-4 pr-9 text-[0.8125rem] font-semibold text-foreground outline-none backdrop-blur-md focus-visible:border-ring"
+                className="field h-10 appearance-none bg-card pl-4 pr-9 text-sm font-semibold text-foreground outline-none focus-visible:border-ring"
               >
                 {groups.map((group, index) => (
                   <option key={group.label} value={index} className="bg-card text-foreground">
@@ -186,7 +186,7 @@ export function EpisodeGrid({
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Bölüm no veya adı"
-                className="h-11 w-full rounded-full border border-foreground/12 bg-foreground/5 pl-10 pr-10 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+                className="field h-11 w-full pl-10 pr-10 text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring"
               />
               {query ? (
                 <button
@@ -237,7 +237,7 @@ export function EpisodeGrid({
           </div>
 
           {listedEpisodes.length === 0 ? (
-            <p className="mt-3 glass-card px-3 py-8 text-center text-sm text-muted-foreground">
+            <p className="mt-3 rounded-surface border bg-card px-3 py-8 text-center text-sm text-muted-foreground shadow-surface">
               Bu süzgeçle eşleşen bölüm yok. Arama terimini kısalt ya da sıfırla.
             </p>
           ) : null}
@@ -262,14 +262,14 @@ export function EpisodeGrid({
                     title={mediaOverview ?? undefined}
                     aria-current={isCurrent ? "true" : undefined}
                     className={cn(
-                      "group block overflow-hidden rounded-[1.15rem] border p-2.5 transition-colors",
+                      "group block overflow-hidden rounded-surface border p-2.5 shadow-surface transition-colors",
                       isCurrent
-                        ? "border-foreground/25 bg-foreground/10"
-                        : "border-foreground/10 bg-foreground/[0.045] hover:border-foreground/20 hover:bg-foreground/[0.08]",
+                        ? "border-primary/35 bg-accent"
+                        : "border-border bg-card hover:border-line-strong hover:bg-accent/60",
                     )}
                   >
                     <span
-                      className="relative block aspect-video overflow-hidden rounded-[0.9rem] bg-muted"
+                      className="relative block aspect-video overflow-hidden rounded-inner bg-muted"
                       style={posterColor && !stillUrl ? { backgroundColor: posterColor } : undefined}
                     >
                       {(stillUrl ?? posterUrl) ? (
@@ -332,10 +332,10 @@ export function EpisodeGrid({
                       <span className="line-clamp-1 text-[0.9375rem] font-bold tracking-[-0.02em]">
                         {episode}. {mediaTitle ?? "Bölüm"}
                       </span>
-                      <span className="mt-1 line-clamp-2 min-h-[2.6em] text-[0.8125rem] leading-relaxed text-foreground/60">
+                      <span                       className="mt-1 line-clamp-2 min-h-[2.6em] text-[0.8125rem] leading-relaxed text-muted-foreground">
                         {mediaOverview ?? (airDate ? `${airDate} yayınlandı.` : "Bu bölüm için açıklama henüz eklenmedi.")}
                       </span>
-                      <span className="mt-1.5 flex items-center gap-2 text-[0.6875rem] font-medium text-foreground/45">
+                      <span className="mt-1.5 flex items-center gap-2 text-[0.6875rem] font-medium text-muted-foreground/80">
                         <span>{completed ? "İzlendi" : percent > 0 ? `%${percent} izlendi` : "İzlenmedi"}</span>
                         {airDate ? (
                           <>
@@ -352,7 +352,7 @@ export function EpisodeGrid({
           </ol>
 
           {episodes.length > EPISODES_PER_BLOCK ? (
-            <p className="mt-2.5 text-[0.75rem] leading-relaxed text-foreground/45">
+            <p className="mt-2.5 text-xs leading-relaxed text-muted-foreground">
               Bölümler {EPISODES_PER_BLOCK}&apos;lük yayın bloklarına göre gruplanır; her görünümde en fazla{" "}
               {EPISODES_PER_PAGE} bölüm listelenir.
             </p>

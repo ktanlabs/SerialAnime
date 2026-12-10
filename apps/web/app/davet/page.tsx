@@ -57,7 +57,7 @@ export default async function InvitePage() {
             <h2 id="nasil-calisir" className="px-0.5 text-sm font-semibold">
               Nasıl çalışır
             </h2>
-            <ol className="divide-y divide-border/60 overflow-hidden rounded-xl bg-muted/20 ring-1 ring-foreground/8">
+            <ol className="divide-y divide-border overflow-hidden rounded-surface border bg-card shadow-surface">
               {STEPS.map((step, index) => (
                 <li key={step.title} className="flex items-start gap-3 p-4">
                   <span

@@ -44,7 +44,7 @@ export default async function BlogPostPage({ params }: Props) {
       <article className="flex flex-col gap-5">
         <header className="flex flex-col gap-2.5">
           <p className="kicker">Yazı</p>
-          <h1 className="display-title text-[1.5rem] sm:text-[2.35rem]">{post.title}</h1>
+          <h1 className="font-secondary text-[1.6rem] font-bold tracking-[-0.035em] text-balance sm:text-4xl">{post.title}</h1>
           <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
             <Badge>{dateFormat.format(new Date(post.publishedAt))}</Badge>
             {post.authorName ? <Badge tone="accent">@{post.authorName}</Badge> : null}
@@ -57,7 +57,7 @@ export default async function BlogPostPage({ params }: Props) {
           ) : null}
         </header>
 
-        <Panel padded={false} className="prose-block p-5 ring-foreground/10 sm:p-7">
+        <Panel padded={false} className="prose-block p-5 sm:p-7">
           <BlogBody source={post.body} />
         </Panel>
       </article>

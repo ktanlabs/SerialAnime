@@ -3,27 +3,31 @@ import { RailSkeleton } from "@/components/ui/skeleton";
 /**
  * Ana sayfa iskeleti.
  *
- * Diğer rotaların hepsinde `loading.tsx` vardı; en ağır veri çeken sayfa (hero + raflar)
- * iskeletsizdi ve içerik gelene kadar boş ekran gösteriyordu. Blok yükseklikleri gerçek
- * düzenle aynı: hero + üç raf, böylece içerik geldiğinde kayma (CLS) olmuyor.
+ * Blok yükseklikleri gerçek düzenle aynı: iki kolonlu vitrin + üç raf.
+ * Böylece içerik geldiğinde kayma (CLS) olmuyor.
  */
 export default function HomeLoading() {
   return (
-    <div role="status" aria-busy="true" aria-live="polite" className="flex flex-col gap-8 py-4 sm:gap-10 sm:py-6">
+    <div
+      role="status"
+      aria-busy="true"
+      aria-live="polite"
+      className="page-frame flex flex-col gap-8 py-6 sm:gap-10 sm:py-10"
+    >
       <span className="sr-only">Ana sayfa yükleniyor…</span>
 
-      {/* Hero: büyük görsel + başlık + iki eylem */}
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-card">
-        <div className="skeleton aspect-[4/5] w-full sm:aspect-[16/9] lg:aspect-[21/9]" />
-        <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2.5 p-4 sm:gap-3 sm:p-7">
-          <div className="skeleton h-3 w-24 rounded-full" />
-          <div className="skeleton h-7 w-3/4 max-w-md rounded-lg sm:h-10" />
-          <div className="skeleton h-3 w-1/2 max-w-sm rounded-full" />
-          <div className="mt-1 flex gap-2">
-            <div className="skeleton h-10 w-32 rounded-lg" />
-            <div className="skeleton h-10 w-32 rounded-lg" />
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.04fr)] lg:items-center lg:gap-12">
+        <div className="order-2 flex flex-col gap-3 lg:order-1">
+          <div className="skeleton h-4 w-28" />
+          <div className="skeleton h-12 w-full max-w-md" />
+          <div className="skeleton h-4 w-56" />
+          <div className="skeleton h-16 w-full max-w-lg" />
+          <div className="mt-3 flex gap-2">
+            <div className="skeleton h-11 w-32 rounded-control" />
+            <div className="skeleton h-11 w-32 rounded-control" />
           </div>
         </div>
+        <div className="skeleton order-1 aspect-[16/10] w-full rounded-surface sm:aspect-[16/9] lg:order-2 lg:aspect-[4/3]" />
       </div>
 
       {Array.from({ length: 3 }, (_, index) => (

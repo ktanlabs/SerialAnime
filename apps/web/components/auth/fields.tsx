@@ -18,7 +18,7 @@ interface FieldShellProps {
 function FieldShell({ id, label, error, hint, children }: FieldShellProps) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-[0.8rem] font-semibold text-muted-foreground">
+      <label htmlFor={id} className="text-[0.8125rem] font-semibold text-foreground">
         {label}
       </label>
       {children}
@@ -34,7 +34,7 @@ function FieldShell({ id, label, error, hint, children }: FieldShellProps) {
  * halkası belirir. Yazı 16 px'in altına inmez — iOS alanı büyütüp sayfayı kaydırmasın.
  */
 const INPUT_CLASS =
-  "h-12 w-full rounded-md bg-muted/50 px-4 text-base text-foreground outline-none ring-1 ring-transparent transition-colors placeholder:text-muted-foreground hover:bg-muted/70 focus:bg-muted/70 focus:ring-primary aria-[invalid=true]:ring-destructive disabled:opacity-60";
+  "field h-12 w-full px-4 text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring disabled:opacity-60 aria-[invalid=true]:border-destructive";
 
 interface TextFieldProps {
   label: string;

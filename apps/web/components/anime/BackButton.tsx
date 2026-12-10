@@ -21,7 +21,7 @@ export function BackButton() {
     <button
       type="button"
       onClick={goBack}
-      className="press absolute left-3 top-3 inline-flex h-9 items-center gap-1.5 rounded-full border border-white/25 bg-black/45 pl-2.5 pr-3 text-[0.8125rem] font-semibold text-white backdrop-blur-md hover:bg-black/60"
+      className="press absolute left-2 top-2 inline-flex h-9 items-center gap-1.5 rounded-control border border-border bg-background/85 pl-2.5 pr-3 text-[0.8125rem] font-semibold text-foreground backdrop-blur-md hover:bg-accent"
     >
       <ArrowLeft className="size-4" aria-hidden="true" />
       Geri

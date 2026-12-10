@@ -41,7 +41,7 @@ export default function DmcaPage() {
         <Panel className="min-w-0">
           <div className="flex items-start gap-3 border-b border-border/60 pb-3.5">
             <span
-              className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted/60 text-primary ring-1 ring-foreground/8"
+              className="grid size-9 shrink-0 place-items-center rounded-control border bg-secondary text-primary"
               aria-hidden="true"
             >
               <FileText className="size-4" />
@@ -57,11 +57,11 @@ export default function DmcaPage() {
         </Panel>
 
         <aside className="flex min-w-0 flex-col gap-3" aria-label="Telif bilgileri">
-          <div className="divide-y divide-border/60 overflow-hidden rounded-xl bg-muted/20 ring-1 ring-foreground/8">
+          <div className="divide-y divide-border overflow-hidden rounded-surface border bg-card shadow-surface">
             {HELP_ITEMS.map((item) => (
               <div key={item.title} className="flex items-start gap-2.5 px-3.5 py-3">
                 <span
-                  className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg bg-muted/70 text-primary ring-1 ring-foreground/8"
+                  className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-item border bg-secondary text-primary"
                   aria-hidden="true"
                 >
                   <item.icon className="size-3.5" />

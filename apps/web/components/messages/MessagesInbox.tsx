@@ -133,7 +133,7 @@ export function MessagesInbox({ userId }: { userId: string }) {
       <header className="flex items-end justify-between gap-3">
         <div className="min-w-0">
           <p className="kicker">Gelen kutusu</p>
-          <h1 className="display-title mt-2 text-[1.375rem] sm:text-[2.4rem]">Mesajlar</h1>
+          <h1 className="mt-2 font-secondary text-[1.6rem] font-bold tracking-[-0.035em] sm:text-4xl">Mesajlar</h1>
           <p className="mt-1.5 truncate text-[0.8125rem] text-muted-foreground sm:text-sm">
             {loading
               ? "Sohbetler yükleniyor…"
@@ -393,7 +393,7 @@ function ConversationList({
               >
                 <MoreVertical className="size-4" aria-hidden="true" />
               </summary>
-              <div className="fade-scale absolute right-0 top-11 z-30 w-44 overflow-hidden rounded-xl bg-popover p-1 ring-1 ring-foreground/10">
+              <div className="fade-scale absolute right-0 top-11 z-30 w-44 overflow-hidden rounded-menu border bg-popover p-1 shadow-float">
                 <button
                   type="button"
                   onClick={() => onDelete(item)}

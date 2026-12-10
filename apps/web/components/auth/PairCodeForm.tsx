@@ -58,7 +58,7 @@ export function PairCodeForm({ username, ttlMinutes }: { username: string; ttlMi
 
   if (state === "done") {
     return (
-      <div className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-card px-5 py-9 text-center sm:px-6">
+      <div className="flex flex-col items-center gap-3 rounded-surface border bg-card px-5 py-9 text-center shadow-surface sm:px-6">
         <span className="grid size-12 place-items-center rounded-xl bg-success/15 text-success">
           <Check className="size-6" aria-hidden="true" />
         </span>
@@ -80,7 +80,7 @@ export function PairCodeForm({ username, ttlMinutes }: { username: string; ttlMi
   return (
     <form
       onSubmit={approve}
-      className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 sm:p-6"
+      className="flex flex-col gap-4 rounded-surface border bg-card p-5 shadow-surface sm:p-6"
     >
       <div className="flex items-center gap-3">
         <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-primary">

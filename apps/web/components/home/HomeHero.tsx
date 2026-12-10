@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Play, Star } from "lucide-react";
+import { ArrowUpRight, Play } from "lucide-react";
 import { FORMAT_LABELS, GENRE_LABELS, labelOf } from "@serialanime/shared";
 import type { SpotlightData } from "@/lib/catalog/catalog";
 import { cn } from "@/lib/core/cn";
@@ -19,43 +19,12 @@ interface HeroSpotlightProps {
   viewerName?: string | null;
 }
 
-/** Yapım adı: önce logo, yoksa kelime markası. */
-function TitleLockup({
-  title,
-  logoUrl,
-  className,
-}: {
-  title: string;
-  logoUrl?: string | null;
-  className?: string;
-}) {
-  return (
-    <>
-      <h1 className="sr-only">{title}</h1>
-      {logoUrl ? (
-        <span className={cn("flex justify-center", className)}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- TMDB logosu saydam PNG; boyutu sınıf belirler */}
-          <img src={logoUrl} alt="" className="screen-logo" />
-        </span>
-      ) : (
-        <p
-          aria-hidden="true"
-          className={cn("wordmark text-center text-[clamp(1.1rem,5.2vw,1.55rem)]", className)}
-        >
-          {title}
-        </p>
-      )}
-    </>
-  );
-}
-
 /**
- * Ana sayfa vitrini — yayın uygulaması açılış ekranı.
+ * Ana sayfa vitrini — Unbound'un açılış düzeni.
  *
- * Sıra sabit: ekranın ışığı (aynı afiş, bulanık) → yuvarlak afiş kartı →
- * yapımın logosu → tek satır künye → beyaz oynat kapsülü + cam kapsüller →
- * puan satırı → cam bilgi kartı. Otomatik dönüş yoktur; kullanıcı noktalardan,
- * kaydırarak ya da klavyeyle seçer.
+ * Solda başlık, künye, özet ve iki kabartmalı eylem; sağda afiş kartı.
+ * Zemin sayfanın kendisidir: bulanık ışık, siyah perde ve cam panel yok.
+ * Kullanıcı noktalardan, kaydırarak ya da klavyeyle vitrini değiştirir.
  */
 export function HomeHero({ items, logos }: HeroSpotlightProps) {
   const [index, setIndex] = useState(0);
@@ -83,24 +52,30 @@ export function HomeHero({ items, logos }: HeroSpotlightProps) {
 
   if (!active) {
     return (
-      <section
-        aria-label="SerialAnime"
-        className="relative"
-      >
-        <div className="mx-auto w-full pb-8 pt-6">
-          <p className="kicker normal-case">SerialAnime</p>
-          <h1 className="display-title mt-3 max-w-[16ch] text-[clamp(1.5rem,6vw,2.4rem)]">Her bölüm, kaldığın yerden.</h1>
-          <p className="mt-2.5 max-w-[46ch] text-[0.8125rem] leading-relaxed text-muted-foreground">
-            Sezonun öne çıkanlarını keşfet, izleme geçmişini tek yerde tut.
-          </p>
-          <div className="mt-4 flex items-center gap-2">
-            <Link href="/kayit" className={buttonVariants({ variant: "default", size: "lg" })}>
-              <Play className="size-4 fill-current" aria-hidden="true" />
-              Ücretsiz başla
-            </Link>
-            <Link href="/anime" className={buttonVariants({ variant: "secondary", size: "lg" })}>
-              Katalog
-            </Link>
+      <section aria-label="SerialAnime" className="pb-8 pt-8 sm:pt-12">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.04fr)] lg:items-center lg:gap-12">
+          <div className="min-w-0">
+            <p className="kicker">Anime günlüğün ve topluluğun</p>
+            <h1 className="mt-3 font-secondary text-[2.5rem] font-bold leading-[1.02] tracking-[-0.04em] text-fade sm:text-6xl">
+              Her bölüm, kaldığın yerden.
+            </h1>
+            <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-muted-foreground text-pretty">
+              Sezonun öne çıkanlarını keşfet, izleme geçmişini tek yerde tut.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-2">
+              <Link href="/kayit" className={buttonVariants({ variant: "default", size: "lg" })}>
+                <Play className="size-4 fill-current" aria-hidden="true" />
+                Ücretsiz başla
+              </Link>
+              <Link href="/anime" className={buttonVariants({ variant: "secondary", size: "lg" })}>
+                Kataloğa göz at
+              </Link>
+            </div>
+          </div>
+          <div className="relative aspect-[4/3] overflow-hidden rounded-surface border bg-secondary/60 shadow-surface">
+            <span className="absolute inset-0 grid place-items-center px-6 text-center text-sm text-muted-foreground">
+              Vitrin için henüz içerik yok. Katalogdan bir yapım seç.
+            </span>
           </div>
         </div>
       </section>
@@ -108,7 +83,6 @@ export function HomeHero({ items, logos }: HeroSpotlightProps) {
   }
 
   const image = active.bannerUrl ?? active.coverUrl;
-  const logoUrl = logos?.[active.id] ?? null;
   const meta = [
     active.genres
       .slice(0, 2)
@@ -125,37 +99,113 @@ export function HomeHero({ items, logos }: HeroSpotlightProps) {
   return (
     <section
       aria-label="Öne çıkan anime"
-      className="relative touch-pan-y"
+      className="relative touch-pan-y pb-4 pt-7 sm:pb-8 sm:pt-12"
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerEnd}
       onPointerCancel={() => {
         swipeStart.current = null;
       }}
     >
-      {/* Ekranın ışığı: aynı afiş, bulanık ve karartılmış. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[34rem] overflow-hidden">
-        {image ? (
-          <Image
-            src={image}
-            alt=""
-            fill
-            priority
-            unoptimized
-            sizes="100vw"
-            className="screen-ambient object-cover object-[center_20%]"
-          />
-        ) : null}
-        <span className="absolute inset-0 bg-[linear-gradient(to_bottom,oklch(0.09_0.01_300/0.5)_0%,oklch(0.09_0.01_300/0.84)_34%,oklch(0.09_0.01_300/0.96)_56%,var(--background)_88%)]" />
-      </div>
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.04fr)] lg:items-center lg:gap-12">
+        <div className="order-2 flex min-w-0 flex-col lg:order-1">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={active.id}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reduceMotion ? 0 : 0.25, ease: [0.16, 1, 0.3, 1] }}
+              className="min-w-0"
+            >
+              <p className="kicker">
+                Vitrin
+                <span aria-hidden="true" className="text-muted-foreground/60">
+                  {String(safeIndex + 1).padStart(2, "0")} / {String(lineup.length).padStart(2, "0")}
+                </span>
+              </p>
 
-      <div className="relative mx-auto w-full pb-6 pt-4 sm:pb-8">
-        {/* 1. Afiş kartı — ekranın odak noktası. */}
+              <h1 className="mt-3 font-secondary text-[2.15rem] font-bold leading-[1.03] tracking-[-0.04em] text-fade sm:text-5xl lg:text-[3.5rem]">
+                {active.title}
+              </h1>
+
+              {meta.length > 0 ? (
+                <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-muted-foreground">
+                  {meta.map((part, partIndex) => (
+                    <span key={part} className="inline-flex items-center gap-2">
+                      {partIndex > 0 ? (
+                        <span aria-hidden="true" className="size-1 rounded-full bg-border" />
+                      ) : null}
+                      {part}
+                    </span>
+                  ))}
+                  {score ? (
+                    <span className="inline-flex items-center gap-2">
+                      <span aria-hidden="true" className="size-1 rounded-full bg-border" />
+                      <span className="tabular-nums text-foreground">{score}</span>
+                      <span aria-hidden="true">/ 10</span>
+                    </span>
+                  ) : null}
+                </p>
+              ) : null}
+
+              {cleanSynopsis ? (
+                <p className="mt-4 line-clamp-3 max-w-[52ch] text-base leading-relaxed text-muted-foreground text-pretty">
+                  {cleanSynopsis}
+                </p>
+              ) : null}
+
+              <div className="mt-6 flex flex-wrap items-stretch gap-2">
+                <Link
+                  href={`/anime/${active.slug}/bolum/1`}
+                  className={buttonVariants({ variant: "default", size: "lg" })}
+                >
+                  <Play className="size-4 shrink-0 fill-current" aria-hidden="true" />
+                  İzle
+                </Link>
+                <Link
+                  href={`/anime/${active.slug}`}
+                  className={buttonVariants({ variant: "secondary", size: "lg" })}
+                >
+                  Detaylar
+                </Link>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+
+          {lineup.length > 1 ? (
+            <div className="mt-6 flex items-center gap-1" role="group" aria-label="Vitrin seçimi">
+              {lineup.map((chapter, chapterIndex) => {
+                const isActive = chapterIndex === safeIndex;
+                return (
+                  <button
+                    key={chapter.id}
+                    type="button"
+                    onClick={() => setIndex(chapterIndex)}
+                    aria-pressed={isActive}
+                    aria-label={`${chapterIndex + 1}. vitrin: ${chapter.title}`}
+                    className="group flex h-11 items-center px-1"
+                  >
+                    <span
+                      className={cn(
+                        "block h-1 rounded-full transition-[width,background-color] duration-300",
+                        isActive
+                          ? "w-8 bg-foreground"
+                          : "w-3 bg-border group-hover:bg-muted-foreground/60",
+                      )}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+        </div>
+
         <Link
           href={`/anime/${active.slug}`}
           aria-label={`${active.title} sayfasını aç`}
-          className="group block overflow-hidden rounded-surface border bg-card shadow-float"
+          className="group order-1 block overflow-hidden rounded-surface border bg-card shadow-surface lg:order-2"
         >
-          <div className="relative aspect-[16/10] sm:aspect-[16/9]">
+          <div className="relative aspect-[16/10] sm:aspect-[16/9] lg:aspect-[4/3]">
             <AnimatePresence initial={false}>
               <motion.div
                 key={active.id}
@@ -173,127 +223,50 @@ export function HomeHero({ items, logos }: HeroSpotlightProps) {
                     priority={safeIndex === 0}
                     unoptimized
                     draggable={false}
-                    sizes="(min-width: 768px) 768px, 100vw"
-                    className="object-cover object-[center_26%] transition-transform duration-500 group-hover:scale-[1.02]"
+                    sizes="(min-width: 1024px) 640px, 100vw"
+                    className="object-cover object-[center_24%] transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                   />
                 ) : null}
               </motion.div>
             </AnimatePresence>
             <span
               aria-hidden="true"
-              className="absolute inset-0 bg-[linear-gradient(to_top,oklch(0_0_0/0.45)_0%,transparent_52%)]"
+              className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,oklch(0_0_0/0.45)_0%,transparent_46%)]"
             />
-
-            <span className="absolute left-3 top-3 inline-flex h-6 items-center rounded-full bg-black/55 px-2 text-[0.625rem] font-semibold tabular-nums text-white backdrop-blur-sm">
-              <span className="sr-only">Vitrin </span>
-              {String(safeIndex + 1).padStart(2, "0")} / {String(lineup.length).padStart(2, "0")}
-            </span>
 
             <span
               aria-hidden="true"
-              className="absolute right-3 top-3 grid size-10 place-items-center rounded-full border border-white/25 bg-black/45 text-white backdrop-blur-md transition-colors group-hover:bg-black/65"
+              className="absolute bottom-3 left-3 inline-flex h-9 items-center gap-2 rounded-control bg-background/90 px-3 text-xs font-semibold text-foreground backdrop-blur"
             >
-              <Play className="size-[0.9rem] translate-x-px fill-current" />
+              <Play className="size-3.5 fill-current" />
+              {safeIndex === 0 ? "Hemen izle" : "Bu haftanın vitrini"}
             </span>
+
+            {logos?.[active.id] ? (
+              // eslint-disable-next-line @next/next/no-img-element -- TMDB logosu saydam PNG; boyutu sınıf belirler
+              <img
+                src={logos[active.id] as string}
+                alt=""
+                className="absolute right-3 top-3 max-h-8 w-auto max-w-[45%] object-contain drop-shadow-md"
+              />
+            ) : null}
           </div>
         </Link>
-
-        <div className="mt-4 text-center">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={active.id}
-              initial={{ opacity: 0, y: 5 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: reduceMotion ? 0 : 0.25, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <TitleLockup title={active.title} logoUrl={logoUrl} />
-
-              {meta.length > 0 ? (
-                <p className="mt-2 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-[0.75rem] font-medium text-foreground/65">
-                  {meta.map((part, partIndex) => (
-                    <span key={part} className="inline-flex items-center gap-1.5">
-                      {partIndex > 0 ? (
-                        <span aria-hidden="true" className="size-[3px] rounded-full bg-foreground/35" />
-                      ) : null}
-                      {part}
-                    </span>
-                  ))}
-                </p>
-              ) : null}
-
-              <div className="mt-3.5 flex items-stretch justify-center gap-2">
-                <Link href={`/anime/${active.slug}/bolum/1`} className={buttonVariants({ variant: "default", size: "default", className: "min-w-[7.5rem] flex-1" })}>
-                  <Play className="size-4 shrink-0 fill-current" aria-hidden="true" />
-                  Oynat
-                </Link>
-                <Link href={`/anime/${active.slug}`} className={buttonVariants({ variant: "secondary", size: "default", className: "min-w-[7.5rem] flex-1" })}>
-                  Detaylar
-                </Link>
-              </div>
-            </motion.div>
-          </AnimatePresence>
-
-          {/* 2. Puan satırı: kaynak etiketi + değer, ekranın ortasında. */}
-          {score ? (
-            <div className="mt-3 flex items-center justify-center gap-3">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="score-source bg-imdb">AniList</span>
-                <span className="text-[0.8125rem] font-bold tabular-nums">{score}</span>
-                <span className="text-[0.6875rem] font-medium text-foreground/50">/ 10</span>
-              </span>
-              <span aria-hidden="true" className="h-3 w-px bg-foreground/15" />
-              <span className="inline-flex items-center gap-1 text-[0.6875rem] font-medium text-foreground/55">
-                <Star className="size-3 fill-current text-mikan" aria-hidden="true" />
-                {meta[meta.length - 1]}
-              </span>
-            </div>
-          ) : null}
-
-          {lineup.length > 1 ? (
-            <div className="mt-2.5 flex items-center justify-center gap-1" role="group" aria-label="Vitrin seçimi">
-              {lineup.map((chapter, chapterIndex) => {
-                const isActive = chapterIndex === safeIndex;
-                return (
-                  <button
-                    key={chapter.id}
-                    type="button"
-                    onClick={() => setIndex(chapterIndex)}
-                    aria-pressed={isActive}
-                    aria-label={`${chapterIndex + 1}. vitrin: ${chapter.title}`}
-                    className="group flex h-11 items-center px-1"
-                  >
-                    <span
-                      className={cn(
-                        "block h-1 rounded-full transition-all duration-300",
-                        isActive ? "w-6 bg-foreground" : "w-2.5 bg-foreground/25 group-hover:bg-foreground/45",
-                      )}
-                    />
-                  </button>
-                );
-              })}
-            </div>
-          ) : null}
-        </div>
-
-        {/* 3. Cam bilgi kartı: özet, afişin ışığını taşır. */}
-        {cleanSynopsis ? (
-          <div className="glass-card mt-2 p-4">
-            <p className="line-clamp-3 text-[0.8125rem] leading-[1.6] text-foreground/80 text-pretty">
-              {cleanSynopsis}
-            </p>
-            <Link
-              href={`/anime/${active.slug}`}
-              className="mt-3 flex min-h-11 items-center justify-between border-t border-foreground/10 pt-2 text-[0.75rem] font-semibold text-foreground"
-            >
-              Tüm detaylar
-              <span aria-hidden="true" className="text-foreground/50">
-                ↗
-              </span>
-            </Link>
-          </div>
-        ) : null}
       </div>
+
+      <Link
+        href={`/anime/${active.slug}`}
+        className="press mt-5 flex min-h-11 items-center justify-between gap-3 rounded-surface border bg-card px-4 py-3 text-sm font-medium text-foreground shadow-surface transition-colors hover:bg-accent sm:px-5"
+      >
+        <span className="min-w-0 truncate">
+          <span className="text-muted-foreground">Öne çıkan: </span>
+          {active.title}
+        </span>
+        <span className="inline-flex shrink-0 items-center gap-1.5 text-muted-foreground">
+          Tüm detaylar
+          <ArrowUpRight className="size-4" aria-hidden="true" />
+        </span>
+      </Link>
     </section>
   );
 }

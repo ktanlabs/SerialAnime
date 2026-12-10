@@ -243,7 +243,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
           description="Avatarını ve bannerını seç, kısa bir durum cümlesi yaz, vitrinini düzenle."
         >
           <div className="flex flex-col gap-8">
-            <details className="group/avatar rounded-lg bg-muted/40">
+            <details className="group/avatar rounded-control border bg-secondary">
               <summary className="flex cursor-pointer list-none items-center gap-3 p-3.5 [&::-webkit-details-marker]:hidden">
                 <span className="relative size-12 shrink-0 overflow-hidden rounded-full bg-muted">
                   {user.image ? (

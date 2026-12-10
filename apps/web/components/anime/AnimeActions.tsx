@@ -113,7 +113,7 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
   const maxEpisodes = totalEpisodes && totalEpisodes > 0 ? totalEpisodes : 10_000;
 
   return (
-    <section aria-label="Puan ve liste" className="mt-4 flex flex-col gap-3 rounded-2xl bg-card p-4 ring-1 ring-foreground/10 sm:p-5">
+    <section aria-label="Puan ve liste" className="mt-4 flex flex-col gap-3 rounded-surface border bg-card p-4 shadow-surface sm:p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <button

@@ -12,7 +12,7 @@ export default function Loading() {
           <div className="skeleton h-3 w-40 rounded-full" />
         </div>
         <div className="skeleton h-[4.5rem] w-full rounded-[var(--radius-card)]" />
-        <div className="flex flex-col gap-px overflow-hidden rounded-2xl bg-foreground/6 ring-1 ring-foreground/8">
+        <div className="flex flex-col gap-px overflow-hidden rounded-surface border bg-secondary">
           {Array.from({ length: 5 }, (_, index) => (
             <div key={index} className="flex items-center gap-3 bg-background/40 p-2.5">
               <div className="skeleton h-16 w-11 shrink-0 rounded-lg" />

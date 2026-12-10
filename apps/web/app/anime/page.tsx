@@ -310,7 +310,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
           key={formKey}
           method="get"
           action="/anime"
-          className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center lg:sticky lg:top-[calc(var(--header-h)+0.5rem)] lg:z-20 lg:flex-nowrap lg:rounded-full lg:bg-background/90 lg:p-1.5 lg:ring-1 lg:ring-foreground/10 lg:backdrop-blur-xl"
+          className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center lg:sticky lg:top-[calc(var(--header-h)+0.5rem)] lg:z-20 lg:flex-nowrap lg:rounded-control lg:border lg:bg-background/90 lg:p-1.5 lg:shadow-surface lg:backdrop-blur-xl"
         >
           <SearchField filters={filters} />
           <FilterFields filters={filters} years={years} />
@@ -398,7 +398,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
               <p className="text-[0.6875rem] font-bold uppercase tracking-[0.09em] text-muted-foreground">
                 Sayfa <span className="tabular-nums text-foreground">{filters.page}</span>
               </p>
-              <div className="flex items-center gap-0.5 rounded-full bg-foreground/6 p-1 ring-1 ring-foreground/8" role="group" aria-label="Görünüm">
+              <div className="flex items-center gap-0.5 rounded-control border bg-secondary p-1" role="group" aria-label="Görünüm">
                 {[
                   { id: "izgara", label: "Izgara görünümü", icon: LayoutGrid, href: withView(`/anime${browseQueryString(filters, filters.page)}`) },
                   { id: "liste", label: "Liste görünümü", icon: List, href: withView(`/anime${browseQueryString(filters, filters.page)}`) },
@@ -427,7 +427,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
           </div>
 
           {view === "liste" ? (
-            <ul className="overflow-hidden rounded-[var(--radius-card)] bg-card/70 ring-1 ring-foreground/8 divide-y divide-foreground/8">
+            <ul className="overflow-hidden rounded-surface border bg-card shadow-surface divide-y divide-border">
               {result.items.map((anime) => {
                 const meta = [
                   labelOf(FORMAT_LABELS, anime.format),
@@ -438,9 +438,9 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
                 const genreLine = (anime.genres ?? []).slice(0, 2).map((genre) => labelOf(GENRE_LABELS, genre) ?? genre);
                 return (
                   <li key={anime.id} className="reveal">
-                    <Link href={`/anime/${anime.slug}`} className="press group flex items-center gap-3 p-2.5 hover:bg-foreground/4">
+                    <Link href={`/anime/${anime.slug}`} className="press group flex items-center gap-3 p-2.5 hover:bg-accent">
                       <span
-                        className="relative aspect-[2/3] w-11 shrink-0 overflow-hidden rounded-lg bg-muted ring-1 ring-foreground/10"
+                        className="relative aspect-[2/3] w-11 shrink-0 overflow-hidden rounded-control border bg-muted"
                         style={anime.coverColor ? { backgroundColor: anime.coverColor } : undefined}
                       >
                         {anime.coverUrl ? (

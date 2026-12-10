@@ -43,7 +43,7 @@ export default async function NewMessagePage({ searchParams }: { searchParams: P
         </Link>
         <div>
           <p className="kicker">Mesajlar</p>
-          <h1 className="display-title mt-2 text-[1.375rem] sm:text-[2.4rem]">Yeni sohbet</h1>
+          <h1 className="mt-2 font-secondary text-[1.6rem] font-bold tracking-[-0.035em] sm:text-4xl">Yeni sohbet</h1>
           <p className="mt-2 max-w-lg text-[0.8125rem] leading-relaxed text-muted-foreground sm:text-sm">
             Kişiyi bul, sohbeti aç. Mesajların yalnızca ikinize görünür.
           </p>

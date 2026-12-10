@@ -109,7 +109,7 @@ export function AppPopup() {
         if (event.target === event.currentTarget) close();
       }}
     >
-      <div className="rise-in relative w-full max-w-md overflow-hidden rounded-2xl border border-border bg-card shadow-xl">
+      <div className="rise-in relative w-full max-w-md overflow-hidden rounded-surface border bg-card shadow-float">
         <div className="relative">
           {item.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- yönetimden gelen dış görsel; boyut oranı korunur

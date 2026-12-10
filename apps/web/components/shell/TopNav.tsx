@@ -100,7 +100,7 @@ export function TopNav({
             : "bg-transparent",
         )}
       >
-        <div className="grid h-16 grid-cols-[1fr_auto_1fr] items-center md:h-[4.5rem]">
+        <div className="flex h-16 items-center justify-between gap-2 md:grid md:h-[4.5rem] md:grid-cols-[1fr_auto_1fr]">
           <Link
             href="/"
             aria-label="SerialAnime ana sayfa"
@@ -117,7 +117,7 @@ export function TopNav({
             ))}
           </Segmented>
 
-          <div className="col-start-3 flex items-center justify-self-end gap-2">
+          <div className="col-start-3 flex items-center justify-self-end gap-1.5 md:gap-2">
             <Button
               variant="outline"
               size="icon"

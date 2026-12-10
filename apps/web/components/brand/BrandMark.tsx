@@ -34,7 +34,7 @@ export function BrandLockup({
       <span
         className={cn(
           "min-w-0 flex-col leading-none",
-          compact ? "hidden min-[380px]:flex" : "flex",
+          compact ? "hidden min-[480px]:flex" : "flex",
         )}
       >
         <span className="text-[1.15rem] font-extrabold tracking-[-0.03em] text-foreground">

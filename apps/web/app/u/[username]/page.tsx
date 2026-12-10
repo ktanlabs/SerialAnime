@@ -203,10 +203,10 @@ export default async function ProfilePage({ params, searchParams }: PageProps) {
       {wrapped ? (
         <Link
           href="/wrapped"
-          className="press flex items-center gap-3 rounded-xl bg-muted/40 p-4 hover:bg-muted/60"
+          className="press flex items-center gap-3 rounded-surface border bg-card p-4 shadow-surface hover:bg-accent"
         >
           <span
-            className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/12 text-primary"
+            className="grid size-10 shrink-0 place-items-center rounded-control bg-primary/12 text-primary"
             aria-hidden="true"
           >
             <Sparkles className="size-5" />
@@ -227,7 +227,7 @@ export default async function ProfilePage({ params, searchParams }: PageProps) {
       {/* Profil sekmeleri: gönderiler, listeler ve künye aynı sayfada, adresle ayrılır. */}
       <nav
         aria-label="Profil bölümleri"
-        className="flex gap-1 overflow-hidden rounded-xl bg-muted/40 p-1 ring-1 ring-foreground/8"
+        className="flex gap-1 overflow-hidden rounded-control border bg-secondary p-1"
       >
         {[
           { id: "gonderiler" as const, label: "Gönderiler", count: posts.length, icon: LayoutGrid },
@@ -241,9 +241,9 @@ export default async function ProfilePage({ params, searchParams }: PageProps) {
               key={item.id}
               href={`/u/${profile.username}${item.id === "gonderiler" ? "" : `?sekme=${item.id}`}`}
               aria-current={active ? "page" : undefined}
-              className={`press flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg text-sm font-medium transition-colors ${
+              className={`press flex h-10 flex-1 items-center justify-center gap-1.5 rounded-inner text-sm font-medium transition-colors ${
                 active
-                  ? "bg-background text-foreground shadow-sm ring-1 ring-foreground/8"
+                  ? "bg-card text-foreground shadow-key"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >

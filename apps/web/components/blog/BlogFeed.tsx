@@ -25,7 +25,7 @@ const dateFormat = new Intl.DateTimeFormat("tr-TR", {
 const CHIP_BASE =
   "press flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-sm font-medium ring-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const CHIP_SELECTED = "bg-primary/10 text-primary ring-primary/25";
-const CHIP_IDLE = "bg-card text-muted-foreground ring-foreground/8 hover:bg-muted/60 hover:text-foreground";
+const CHIP_IDLE = "border bg-card text-muted-foreground hover:bg-accent hover:text-foreground";
 
 /**
  * Blog akışı: öne çıkan yazı + liste. Arama başlık, özet ve yazarda çalışır;
@@ -70,7 +70,7 @@ export function BlogFeed({ posts }: { posts: BlogListItem[] }) {
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Yazı ara: duyuru, rehber, sezon…"
             autoComplete="off"
-            className="h-10 w-full rounded-lg bg-card pl-9 pr-9 text-base ring-1 ring-foreground/10 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
+            className="field h-10 w-full bg-card pl-9 pr-9 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-ring sm:text-sm"
           />
           {query ? (
             <button
@@ -146,7 +146,7 @@ export function BlogFeed({ posts }: { posts: BlogListItem[] }) {
                 setQuery("");
                 setYear("all");
               }}
-              className="press inline-flex h-9 items-center rounded-lg bg-muted/50 px-3.5 text-sm font-semibold ring-1 ring-foreground/10 transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+              className="press inline-flex h-9 items-center rounded-control border bg-secondary px-3.5 text-sm font-semibold transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
             >
               Tüm yazılar
             </button>
@@ -157,7 +157,7 @@ export function BlogFeed({ posts }: { posts: BlogListItem[] }) {
           {featured ? (
             <Link
               href={`/blog/${featured.slug}`}
-              className="group flex flex-col gap-2.5 rounded-xl bg-muted/25 p-5 ring-1 ring-foreground/8 transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring sm:p-6"
+              className="group flex flex-col gap-2.5 rounded-surface border bg-card p-5 shadow-surface transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring sm:p-6"
             >
               <p className="kicker">{isFiltered ? "İlk sonuç" : "Öne çıkan yazı"}</p>
               <h2 className="max-w-2xl text-2xl font-semibold leading-tight tracking-[-0.03em] text-balance group-hover:text-primary sm:text-3xl">
@@ -182,12 +182,12 @@ export function BlogFeed({ posts }: { posts: BlogListItem[] }) {
           ) : null}
 
           {rest.length > 0 ? (
-            <ul className="divide-y divide-border/60 overflow-hidden rounded-xl bg-muted/20 ring-1 ring-foreground/8">
+            <ul className="divide-y divide-border overflow-hidden rounded-surface border bg-card shadow-surface">
               {rest.map((post) => (
                 <li key={post.slug}>
                   <Link
                     href={`/blog/${post.slug}`}
-                    className="group flex flex-col gap-1 p-4 transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:px-5"
+                    className="group flex flex-col gap-1 p-4 transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:px-5"
                   >
                     <span className="text-xs text-muted-foreground">
                       {dateFormat.format(new Date(post.publishedAt))}

@@ -100,7 +100,7 @@ export function NewMessageSearch() {
             Aranıyor…
           </p>
         ) : result.hits.length === 0 ? (
-          <p className="rounded-xl bg-muted/40 px-3.5 py-4 text-sm text-muted-foreground">
+          <p className="rounded-surface border bg-card px-3.5 py-4 text-sm text-muted-foreground">
             “{trimmed}” ile eşleşen kullanıcı yok. Kullanıcı adını tam yazmayı dene.
           </p>
         ) : (

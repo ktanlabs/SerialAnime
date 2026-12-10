@@ -14,7 +14,7 @@ import type { RecentEpisodeData } from "@/lib/catalog/catalog";
 export function LatestEpisodesRail({ items }: { items: RecentEpisodeData[] }) {
   if (items.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed border-border bg-card/50 p-4 text-sm text-muted-foreground">
+      <p className="rounded-surface border border-dashed bg-card/50 p-4 text-sm text-muted-foreground">
         Henüz yayınlanmış bölüm kaydı yok.
       </p>
     );
@@ -29,7 +29,7 @@ export function LatestEpisodesRail({ items }: { items: RecentEpisodeData[] }) {
         <li key={`${item.animeId}-${item.episode}`} className="w-[16.5rem] shrink-0 sm:w-[18.5rem]">
           <Link href={`/anime/${item.slug}/bolum/${item.episode}`} className="press group flex flex-col gap-2.5">
             <span
-              className="poster-shine relative block aspect-video overflow-hidden rounded-2xl bg-muted shadow-[0_20px_40px_-26px_rgba(0,0,0,0.85)]"
+              className="poster-shine relative block aspect-video overflow-hidden rounded-surface bg-muted shadow-surface"
               style={item.coverColor ? { backgroundColor: item.coverColor } : undefined}
             >
               {item.coverUrl ? (

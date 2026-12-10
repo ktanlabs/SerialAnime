@@ -182,7 +182,6 @@ export default async function EpisodePage({ params }: PageProps) {
   const httpsOrNull = (value: string | null | undefined) => (value && value.startsWith("https://") ? value : null);
   const episodeTitle = episodeMediaRow?.title?.trim() || null;
   const episodeOverview = episodeMediaRow?.overview?.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim() || null;
-  const episodeStill = httpsOrNull(episodeMediaRow?.stillUrl);
   const airDate = formatAirDate(currentAiring?.airingAt ?? null);
   const progressLabel = anime.episodes ? `${episodeNumber} / ${anime.episodes}` : String(episodeNumber);
   const formatLabel = labelOf(FORMAT_LABELS, anime.format);
@@ -191,23 +190,9 @@ export default async function EpisodePage({ params }: PageProps) {
     saved && saved.durationSec > 0 ? Math.min(100, Math.round((saved.positionSec / saved.durationSec) * 100)) : null;
 
   return (
-    <div className="flex w-full flex-col gap-5 pb-2 sm:gap-6">
-      {/* 1. Oynatıcı: sayfanın tek odağı. Arkasındaki ışık bölüm görselinden gelir. */}
+    <div className="page-frame flex w-full flex-col gap-5 py-4 pb-2 sm:gap-6 sm:py-6">
+      {/* 1. Oynatıcı: sayfanın tek odak noktası; zemin sade kalır. */}
       <section aria-label="Oynatıcı" className="relative isolate">
-        {episodeStill ? (
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-6 -z-10 h-72 overflow-hidden">
-            <Image
-              src={episodeStill}
-              alt=""
-              fill
-              unoptimized
-              sizes="100vw"
-              className="scale-110 object-cover opacity-40 blur-2xl saturate-150"
-            />
-            <span className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent_0%,var(--background)_78%)]" />
-          </div>
-        ) : null}
-
         <nav aria-label="Bölüm gezinmesi" className="mb-2.5 flex items-center justify-between gap-3">
           <Link
             href={`/anime/${anime.slug}`}
@@ -216,7 +201,7 @@ export default async function EpisodePage({ params }: PageProps) {
             <ArrowLeft className="size-4 shrink-0 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />
             <span className="line-clamp-1">{anime.displayTitle}</span>
           </Link>
-          <span className="shrink-0 rounded-full bg-foreground/[0.07] px-2.5 py-1 text-xs font-semibold tabular-nums text-muted-foreground ring-1 ring-foreground/10">
+          <span className="shrink-0 rounded-item border bg-secondary px-2.5 py-1 text-xs font-semibold tabular-nums text-muted-foreground">
             Bölüm {progressLabel}
           </span>
         </nav>
@@ -240,13 +225,13 @@ export default async function EpisodePage({ params }: PageProps) {
           <p className="kicker">
             {episodeNumber}. bölüm{formatLabel ? ` · ${formatLabel}` : ""}
           </p>
-          <h1 className="mt-1.5 text-[1.375rem] font-black leading-tight tracking-[-0.035em] text-balance sm:text-[1.85rem]">
+          <h1 className="mt-1.5 font-secondary text-[1.6rem] font-bold leading-tight tracking-[-0.035em] text-balance sm:text-4xl">
             <Link href={`/anime/${anime.slug}`} className="hover:text-primary">
               {anime.displayTitle}
             </Link>
           </h1>
           {episodeTitle ? (
-            <p className="mt-1 text-[1rem] font-semibold text-foreground/80 text-pretty sm:text-[1.125rem]">
+            <p className="mt-1 text-base font-semibold text-foreground text-pretty sm:text-lg">
               {episodeTitle}
             </p>
           ) : null}
@@ -267,8 +252,8 @@ export default async function EpisodePage({ params }: PageProps) {
               <span className="tabular-nums">{anime.episodes} bölümün {episodeNumber}.</span>
             ) : null}
             {savedPercent !== null && savedPercent > 0 && savedPercent < 100 ? (
-              <span className="inline-flex items-center gap-1.5 font-medium text-foreground/75">
-                <span aria-hidden="true" className="h-1.5 w-10 overflow-hidden rounded-full bg-foreground/15">
+              <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                <span aria-hidden="true" className="h-1.5 w-10 overflow-hidden rounded-full bg-border">
                   <span className="block h-full rounded-full bg-primary" style={{ width: `${savedPercent}%` }} />
                 </span>
                 %{savedPercent} izlendi
@@ -307,7 +292,7 @@ export default async function EpisodePage({ params }: PageProps) {
 
           <Link
             href={`/anime/${anime.slug}`}
-            className="press ml-auto inline-flex h-10 items-center gap-0.5 rounded-md px-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+            className="press ml-auto inline-flex h-10 items-center gap-0.5 rounded-control px-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
             Anime sayfası
             <ArrowRight className="size-4" aria-hidden="true" />
@@ -318,16 +303,16 @@ export default async function EpisodePage({ params }: PageProps) {
       {/* 3. İçerik + yan panel. */}
       <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start lg:gap-8">
         <div className="min-w-0 flex flex-col gap-7">
-          <section aria-labelledby="bolum-ozet" className="glass-card p-4 sm:p-5">
+          <section aria-labelledby="bolum-ozet" className="rounded-surface border bg-card p-4 shadow-surface sm:p-5">
             <h2 id="bolum-ozet" className="detail-label">
               Bu bölümde
             </h2>
             {episodeOverview ? (
-              <p className="mt-1.5 max-w-[68ch] text-[0.8125rem] leading-[1.7] text-foreground/75 text-pretty">
+              <p className="mt-1.5 max-w-[68ch] text-[0.95rem] leading-7 text-muted-foreground text-pretty">
                 {episodeOverview}
               </p>
             ) : (
-              <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-foreground/55">
+              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                 Bu bölüm için açıklama henüz eklenmedi. Özet, bölüm künyesi eklendiğinde burada görünür.
               </p>
             )}
@@ -339,16 +324,16 @@ export default async function EpisodePage({ params }: PageProps) {
         </div>
 
         <aside aria-label="Yapım ve sıradaki bölümler" className="flex min-w-0 flex-col gap-3">
-          <div className="glass-card p-3.5">
+          <div className="rounded-surface border bg-card p-3.5 shadow-surface">
             <div className="flex items-start gap-3">
-              <span className="relative aspect-[2/3] w-14 shrink-0 overflow-hidden rounded-[0.375rem] bg-muted">
+              <span className="relative aspect-[2/3] w-14 shrink-0 overflow-hidden rounded-control border bg-muted">
                 {anime.coverUrl ? (
                   <Image src={anime.coverUrl} alt="" fill unoptimized sizes="56px" className="object-cover" />
                 ) : null}
               </span>
               <div className="min-w-0">
                 <p className="line-clamp-2 text-sm font-bold leading-snug tracking-[-0.015em]">{anime.displayTitle}</p>
-                <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-foreground/60">
+                <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-muted-foreground">
                   {anime.synopsis?.replace(/<[^>]*>/g, "").replace(/\s+/g, " ") ?? "Künye bilgisi henüz eklenmedi."}
                 </p>
               </div>
@@ -359,18 +344,18 @@ export default async function EpisodePage({ params }: PageProps) {
           </div>
 
           {nextUp.length > 0 ? (
-            <section aria-labelledby="siradaki-bolumler" className="glass-card overflow-hidden">
+            <section aria-labelledby="siradaki-bolumler" className="overflow-hidden rounded-surface border bg-card shadow-surface">
               <h2 id="siradaki-bolumler" className="detail-label px-3.5 pt-3.5">
                 Sıradaki bölümler
               </h2>
-              <ol className="mt-1.5 divide-y divide-foreground/8">
+              <ol className="mt-1.5 divide-y divide-border">
                 {nextUp.map((item) => (
                   <li key={item.episode}>
                     <Link
                       href={`/anime/${anime.slug}/bolum/${item.episode}`}
-                      className="press group flex items-center gap-2.5 px-3 py-2.5 transition-colors hover:bg-foreground/[0.04]"
+                      className="press group flex items-center gap-2.5 px-3 py-2.5 transition-colors hover:bg-accent"
                     >
-                      <span className="relative aspect-video w-16 shrink-0 overflow-hidden rounded-md bg-muted">
+                      <span className="relative aspect-video w-16 shrink-0 overflow-hidden rounded-control border bg-muted">
                         {(item.stillUrl ?? httpsOrNull(anime.coverUrl)) ? (
                           <Image
                             src={(item.stillUrl ?? httpsOrNull(anime.coverUrl)) as string}

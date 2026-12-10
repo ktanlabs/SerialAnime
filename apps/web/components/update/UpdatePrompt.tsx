@@ -182,11 +182,11 @@ export function UpdatePrompt() {
       title="Güncelleme geldi"
       dismissible={false}
       overlayClassName="backdrop-blur-md"
-      contentClassName="inset-0 m-auto flex h-fit max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md flex-col overflow-y-auto rounded-2xl border border-border bg-card p-6 text-foreground shadow-float"
+      contentClassName="inset-0 m-auto flex h-fit max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md flex-col overflow-y-auto rounded-surface border bg-card p-6 text-foreground shadow-float"
     >
       <div className="flex flex-col items-center gap-3 text-center">
         <span
-          className="accent-gradient grid size-16 place-items-center rounded-2xl text-primary-foreground shadow-sm"
+          className="accent-gradient grid size-16 place-items-center rounded-surface text-primary-foreground shadow-key"
           aria-hidden="true"
         >
           {updating ? <Loader2 className="size-7 animate-spin" /> : <Download className="size-7" />}

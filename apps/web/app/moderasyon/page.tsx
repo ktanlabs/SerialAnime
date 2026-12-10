@@ -41,11 +41,11 @@ function QueueRow({
   tone?: "neutral" | "warn";
 }) {
   return (
-    <Link href={href} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
+    <Link href={href} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
       <span
         className={cn(
           "grid size-8 shrink-0 place-items-center rounded-full",
-          tone === "warn" ? "bg-destructive/10 text-destructive" : "bg-muted text-muted-foreground",
+          tone === "warn" ? "bg-destructive/10 text-destructive" : "bg-secondary text-muted-foreground",
         )}
       >
         <Icon className="size-4" aria-hidden="true" />
@@ -90,7 +90,7 @@ export default async function AdminOverviewPage() {
 
       {canReports || canDmca || canBugs ? (
         <AdminSection title="Bekleyen işler" description="Sıraya giren talepler — bölüm sayfasında işlenir." padded={false} icon={ShieldAlert}>
-          <div className="divide-y divide-border/60">
+          <div className="divide-y divide-border">
             {canReports ? (
               <QueueRow href="/moderasyon/raporlar" icon={ShieldAlert} label="Topluluk raporları" count={counters.openReports} tone="warn" />
             ) : null}
@@ -124,7 +124,7 @@ export default async function AdminOverviewPage() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="group flex items-start gap-3 rounded-xl bg-muted/40 p-3 ring-1 ring-foreground/8 transition-colors hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring"
+                className="group flex items-start gap-3 rounded-control border bg-card p-3 transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-bold">{item.label}</span>

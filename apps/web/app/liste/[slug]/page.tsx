@@ -113,7 +113,7 @@ export default async function ListPage({ params }: PageProps) {
       {coverStrip.length > 0 ? (
         <div
           aria-hidden="true"
-          className="relative h-24 overflow-hidden rounded-[var(--radius-card)] bg-foreground/6 ring-1 ring-foreground/8 sm:h-36"
+          className="relative h-24 overflow-hidden rounded-surface border bg-secondary sm:h-36"
         >
           <div className="flex h-full gap-px">
             {coverStrip.map((cover) => (

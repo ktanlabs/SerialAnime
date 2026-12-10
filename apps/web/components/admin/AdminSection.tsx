@@ -18,9 +18,9 @@ interface AdminSectionProps {
 export function AdminSection({ title, description, icon: Icon, action, children, padded = true, className }: AdminSectionProps) {
   return (
     <Panel padded={false} className={cn("overflow-hidden", className)}>
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-foreground/10 px-4 py-3">
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b bg-secondary/40 px-4 py-3">
         {Icon ? (
-          <span className="grid size-9 shrink-0 place-items-center rounded-full border border-foreground/12 bg-foreground/5 text-foreground">
+          <span className="grid size-9 shrink-0 place-items-center rounded-control border bg-card text-foreground shadow-key">
             <Icon className="size-4" aria-hidden="true" />
           </span>
         ) : null}

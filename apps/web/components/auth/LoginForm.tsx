@@ -175,7 +175,7 @@ export function LoginForm({
               type="checkbox"
               checked={remember}
               onChange={(event) => setRemember(event.target.checked)}
-              className="size-5 accent-[var(--accent)]"
+              className="size-5 rounded accent-[var(--primary)]"
             />
             Beni hatırla
           </label>

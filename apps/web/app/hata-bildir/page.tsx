@@ -44,7 +44,7 @@ export default async function BugReportPage({ searchParams }: PageProps) {
         <Panel className="min-w-0">
           <div className="flex items-start gap-3 border-b border-border/60 pb-3.5">
             <span
-              className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted/60 text-primary ring-1 ring-foreground/8"
+              className="grid size-9 shrink-0 place-items-center rounded-control border bg-secondary text-primary"
               aria-hidden="true"
             >
               <Bug className="size-4" />
@@ -62,7 +62,7 @@ export default async function BugReportPage({ searchParams }: PageProps) {
         </Panel>
 
         <aside className="flex min-w-0 flex-col gap-3" aria-label="Bildirim ipuçları">
-          <section className="rounded-xl bg-muted/25 py-3.5 ring-1 ring-foreground/8">
+          <section className="rounded-surface border bg-secondary py-3.5">
             <h2 className="flex items-center gap-2 px-3.5 text-sm font-semibold">
               <Lightbulb className="size-4 text-primary" aria-hidden="true" />
               İyi bir bildirim
@@ -79,7 +79,7 @@ export default async function BugReportPage({ searchParams }: PageProps) {
             </ol>
           </section>
 
-          <div className="divide-y divide-border/60 overflow-hidden rounded-xl bg-muted/20 ring-1 ring-foreground/8">
+          <div className="divide-y divide-border overflow-hidden rounded-surface border bg-card shadow-surface">
             {NOTES.map((note) => (
               <p key={note.text} className="flex items-start gap-2.5 px-3.5 py-3 text-sm text-muted-foreground">
                 <note.icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />

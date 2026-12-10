@@ -39,8 +39,8 @@ function BadgeCard({ badge }: { badge: BadgeEntry }) {
   return (
     <div
       className={cn(
-        "flex h-full flex-col gap-3 rounded-xl p-3.5",
-        badge.earned ? "bg-primary/[0.07]" : "bg-muted/40",
+        "flex h-full flex-col gap-3 rounded-surface border p-3.5",
+        badge.earned ? "border-primary/20 bg-primary/[0.07]" : "bg-card",
       )}
     >
       <div className="flex items-start gap-3">
@@ -67,7 +67,7 @@ function BadgeCard({ badge }: { badge: BadgeEntry }) {
       ) : (
         <div className="mt-auto flex flex-col gap-1.5">
           <div
-            className="h-1.5 overflow-hidden rounded-full bg-muted"
+            className="h-1.5 overflow-hidden rounded-full bg-border"
             role="progressbar"
             aria-label={`${badge.title} ilerlemesi`}
             aria-valuenow={percent}
@@ -174,8 +174,8 @@ export default async function AchievementsPage() {
 
       <section aria-label="Özet" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {summaryTiles.map((tile) => (
-          <div key={tile.label} className="flex items-center gap-2.5 rounded-xl bg-muted/40 px-3.5 py-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-background/60 text-primary" aria-hidden="true">
+          <div key={tile.label} className="flex items-center gap-2.5 rounded-control border bg-card px-3.5 py-3">
+            <span className="grid size-9 shrink-0 place-items-center rounded-item bg-secondary text-primary" aria-hidden="true">
               <tile.icon className="size-4" />
             </span>
             <div className="min-w-0">
@@ -191,7 +191,7 @@ export default async function AchievementsPage() {
 
       <div className="grid gap-3 lg:grid-cols-2">
         {streak ? (
-          <section aria-label="Anime serisi" className="flex flex-col gap-4 rounded-xl bg-muted/40 p-4 sm:p-5">
+          <section aria-label="Anime serisi" className="flex flex-col gap-4 rounded-surface border bg-card p-4 shadow-surface sm:p-5">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="kicker flex items-center gap-1.5">
@@ -208,7 +208,7 @@ export default async function AchievementsPage() {
               </div>
               <span
                 className={cn(
-                  "grid size-14 shrink-0 place-items-center rounded-2xl",
+                  "grid size-14 shrink-0 place-items-center rounded-control",
                   streak.todayActive
                     ? "bg-orange-500/15 text-orange-500 shadow-[0_12px_34px_-18px_rgb(249_115_22/0.9)]"
                     : "bg-muted text-muted-foreground",
@@ -221,7 +221,7 @@ export default async function AchievementsPage() {
 
             <StreakWeek week={streak.week} />
 
-            <dl className="flex items-stretch divide-x divide-border/60 text-center">
+            <dl className="flex items-stretch divide-x divide-border text-center">
               <div className="flex-1">
                 <dt className="text-[0.65rem] font-medium text-muted-foreground">Seri</dt>
                 <dd className="mt-0.5 text-base font-bold tabular-nums">{streak.current}</dd>
@@ -242,7 +242,7 @@ export default async function AchievementsPage() {
                 <span className="font-semibold tabular-nums text-foreground">{toMilestone} gün</span>
               </p>
               <div
-                className="h-1.5 overflow-hidden rounded-full bg-muted"
+                className="h-1.5 overflow-hidden rounded-full bg-border"
                 role="progressbar"
                 aria-label="Haftalık seri ödülü ilerlemesi"
                 aria-valuenow={cyclePercent}
@@ -261,7 +261,7 @@ export default async function AchievementsPage() {
           </section>
         ) : null}
 
-        <section aria-label="Seviye" className="flex flex-col gap-4 rounded-xl bg-muted/40 p-4 sm:p-5">
+        <section aria-label="Seviye" className="flex flex-col gap-4 rounded-surface border bg-card p-4 shadow-surface sm:p-5">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="kicker flex items-center gap-1.5">
@@ -277,7 +277,7 @@ export default async function AchievementsPage() {
               </p>
             </div>
             <span
-              className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary/12 text-lg font-bold tabular-nums text-primary"
+              className="grid size-14 shrink-0 place-items-center rounded-control bg-primary/12 text-lg font-bold tabular-nums text-primary"
               aria-hidden="true"
             >
               {level.level}
@@ -285,7 +285,7 @@ export default async function AchievementsPage() {
           </div>
 
           <div
-            className="h-2 overflow-hidden rounded-full bg-muted"
+            className="h-2 overflow-hidden rounded-full bg-border"
             role="progressbar"
             aria-label={`Seviye ${level.level} ilerlemesi`}
             aria-valuenow={levelPercent}
@@ -334,7 +334,7 @@ export default async function AchievementsPage() {
         }
       >
         {daily.length === 0 ? (
-          <p className="rounded-xl bg-muted/40 px-4 py-6 text-center text-sm text-muted-foreground">
+          <p className="rounded-surface border bg-card px-4 py-6 text-center text-sm text-muted-foreground">
             Bugün için tanımlı günlük hedef yok.
           </p>
         ) : (
@@ -345,8 +345,8 @@ export default async function AchievementsPage() {
                 <li
                   key={quest.id}
                   className={cn(
-                    "flex flex-col gap-2 rounded-xl px-3.5 py-3 sm:flex-row sm:items-center sm:gap-4",
-                    quest.completed ? "bg-success/[0.08]" : "bg-muted/40",
+                    "flex flex-col gap-2 rounded-surface border px-3.5 py-3 sm:flex-row sm:items-center sm:gap-4",
+                    quest.completed ? "border-success/25 bg-success/[0.08]" : "bg-card",
                   )}
                 >
                   <div className="min-w-0 flex-1">
@@ -398,13 +398,13 @@ export default async function AchievementsPage() {
         }
       >
         {sortedBadges.length === 0 ? (
-          <p className="rounded-xl bg-muted/40 px-4 py-6 text-center text-sm text-muted-foreground">
+          <p className="rounded-surface border bg-card px-4 py-6 text-center text-sm text-muted-foreground">
             Rozet tanımları yüklenemedi. Sayfayı yenileyip tekrar dene.
           </p>
         ) : (
           <div className="flex flex-col gap-5">
             {nextBadge ? (
-              <div className="flex flex-col gap-3 rounded-xl bg-primary/[0.06] p-3.5 ring-1 ring-primary/20 sm:flex-row sm:items-center sm:gap-4 sm:p-4">
+              <div className="flex flex-col gap-3 rounded-surface border border-primary/20 bg-primary/[0.06] p-3.5 sm:flex-row sm:items-center sm:gap-4 sm:p-4">
                 <BadgeArt symbol={nextBadge.symbol} rarity={nextBadge.rarity} earned={false} size={44} />
                 <div className="min-w-0 flex-1">
                   <p className="kicker">Sıradaki rozet</p>
@@ -417,7 +417,7 @@ export default async function AchievementsPage() {
                 </div>
                 <div className="sm:w-48">
                   <div
-                    className="h-1.5 overflow-hidden rounded-full bg-muted"
+                    className="h-1.5 overflow-hidden rounded-full bg-border"
                     role="progressbar"
                     aria-label={`${nextBadge.title} ilerlemesi`}
                     aria-valuenow={nextBadgePercent}

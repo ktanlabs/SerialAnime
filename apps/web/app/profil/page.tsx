@@ -215,7 +215,7 @@ export default async function ProfilePage() {
               <li key={item.href} className="w-[8.5rem] shrink-0 snap-start lg:w-auto">
                 <Link
                   href={item.href}
-                  className="press flex h-full items-center gap-2.5 rounded-xl bg-muted/40 p-3 hover:bg-muted/70"
+                  className="press flex h-full items-center gap-2.5 rounded-control border bg-card p-3 hover:bg-accent"
                 >
                   <span
                     className="grid size-8 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"
@@ -234,7 +234,7 @@ export default async function ProfilePage() {
 
       {user ? (
         <section aria-label="İlerleme" className="grid gap-2 sm:grid-cols-2">
-          <div className="flex flex-col gap-3 rounded-xl bg-muted/40 p-4">
+          <div className="flex flex-col gap-3 rounded-control border bg-card p-4">
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs text-muted-foreground">Seviye</p>
               <Link href="/gorevler" className="press text-xs font-semibold text-primary hover:underline">
@@ -244,7 +244,7 @@ export default async function ProfilePage() {
             <LevelBar />
           </div>
 
-          <div className="flex flex-col gap-3 rounded-xl bg-muted/40 p-4">
+          <div className="flex flex-col gap-3 rounded-control border bg-card p-4">
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs text-muted-foreground">
                 {wrapped.isOpen ? monthLabelTr(wrapped.periodKey) : "Aylık özet"}
@@ -302,7 +302,7 @@ export default async function ProfilePage() {
 
         <aside className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]" aria-label="Hesap">
           {user ? (
-            <div className="rounded-xl bg-muted/40 p-4">
+            <div className="rounded-control border bg-card p-4">
               <p className="kicker mb-2.5">Oturum</p>
               <AccountCard email={profileRows[0]?.email ?? ""} />
             </div>

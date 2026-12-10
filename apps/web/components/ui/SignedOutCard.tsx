@@ -27,7 +27,7 @@ export function SignedOutCard({ icon: Icon, title, description, bullets, next }:
             <Icon className="size-5" />
           </span>
           <div className="min-w-0">
-            <h2 className="display-title text-[1.25rem] sm:text-[1.6rem]">{title}</h2>
+            <h2 className="font-secondary text-xl font-bold tracking-[-0.03em] sm:text-2xl">{title}</h2>
             <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-muted-foreground sm:text-sm">{description}</p>
           </div>
         </div>

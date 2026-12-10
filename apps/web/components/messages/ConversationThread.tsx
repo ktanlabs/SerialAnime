@@ -608,7 +608,7 @@ export function ConversationThread({
 
 
   return (
-    <div className="relative flex h-[calc(100dvh-var(--header-h)-var(--tabbar-h)-1rem)] min-w-0 flex-col overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/8 md:h-[calc(100dvh-var(--header-h)-3rem)]">
+    <div className="relative flex h-[calc(100dvh-var(--header-h)-var(--tabbar-h)-1rem)] min-w-0 flex-col overflow-hidden rounded-surface border bg-card shadow-surface md:h-[calc(100dvh-var(--header-h)-3rem)]">
       <header className="z-20 flex shrink-0 items-center gap-1 border-b border-border/70 bg-card/95 px-1.5 py-1.5 backdrop-blur-md">
         <Link
           href="/mesajlar"
@@ -665,7 +665,7 @@ export function ConversationThread({
                 onClick={() => setMenuOpen(false)}
                 className="fixed inset-0 z-20 cursor-default"
               />
-              <div className="animate-menu-in absolute right-0 top-11 z-30 w-48 overflow-hidden rounded-xl bg-popover p-1 shadow-lg ring-1 ring-foreground/10">
+              <div className="animate-menu-in absolute right-0 top-11 z-30 w-48 overflow-hidden rounded-menu border bg-popover p-1 shadow-float">
                 <Link
                   href={`/u/${peerName}`}
                   className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-foreground hover:bg-muted"

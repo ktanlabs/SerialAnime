@@ -24,7 +24,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
 
   if (!canEnter) {
     return (
-      <div className="flex flex-col gap-5 py-5">
+      <div className="page-frame flex flex-col gap-5 py-6 sm:py-10">
         <PageHeader eyebrow="Yönetim" title="Yönetim paneli" />
         <EmptyState
           icon={ShieldAlert}
@@ -63,13 +63,13 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   ] as Array<AdminNavItem | null>).filter((item): item is AdminNavItem => item !== null);
 
   return (
-    <div className="flex flex-col gap-5 py-5">
+    <div className="page-frame flex flex-col gap-6 py-6 sm:py-10">
       <PageHeader
         eyebrow="Yönetim"
         title="Yönetim paneli"
         description="Topluluk, kullanıcılar ve katalog — her araç kendi iznine göre açılır."
         actions={
-          <span className="inline-flex items-center gap-1.5 rounded-lg bg-muted/40 px-3 py-1.5 text-xs font-semibold text-muted-foreground ring-1 ring-foreground/8">
+          <span className="inline-flex items-center gap-1.5 rounded-control border bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground shadow-surface">
             <BookOpenCheck className="size-3.5 text-primary" aria-hidden="true" />
             {user.username ?? user.name ?? "Yönetici"}
           </span>
@@ -78,7 +78,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
 
       {/* Mobil: bekleyen işler tek şeritte; geniş ekranda rozetler zaten menüde. */}
       <nav aria-label="Bekleyen işler" className="lg:hidden">
-        <ul className="grid grid-cols-3 divide-x divide-border/60 overflow-hidden rounded-xl bg-muted/20 ring-1 ring-foreground/8">
+        <ul className="grid grid-cols-3 divide-x divide-border overflow-hidden rounded-surface border bg-card shadow-surface">
           {([
             { label: "Rapor", value: counters.openReports },
             { label: "DMCA", value: counters.openDmca },
@@ -87,7 +87,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             <li key={item.label}>
               <Link
                 href="/moderasyon/raporlar"
-                className="flex flex-col gap-0.5 px-3 py-2.5 transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                className="flex flex-col gap-0.5 px-3 py-2.5 transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
               >
                 <span className="text-[0.65rem] font-medium text-muted-foreground">{item.label}</span>
                 <span

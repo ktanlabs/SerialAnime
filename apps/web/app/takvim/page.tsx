@@ -181,7 +181,7 @@ export default async function CalendarPage({ searchParams }: PageProps) {
 
         <nav
           aria-label="Hafta gezinme"
-          className="grid grid-cols-[1fr_auto_1fr] items-center gap-1 rounded-2xl border border-border bg-card p-1"
+          className="grid grid-cols-[1fr_auto_1fr] items-center gap-1 rounded-control border bg-card p-1"
         >
           {weekOffset > -MAX_WEEK_OFFSET ? (
             <Link

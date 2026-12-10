@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, CalendarClock, ListTree, Scale } from "lucide-react";
 import { LEGAL_LAST_UPDATED, LEGAL_LINKS } from "@/lib/legal/constants";
-import { Badge, PageHeader, TabsNav } from "@/components/ui/kit";
+import { Badge, Page, PageHeader, TabsNav } from "@/components/ui/kit";
 
 export interface LegalSection {
   heading: string;
@@ -80,7 +80,7 @@ export function LegalDocument({
   const readMinutes = Math.max(1, Math.round(wordCount / 200));
 
   return (
-    <div className={hideHeader ? "flex flex-col gap-5" : "flex flex-col gap-5 py-5"}>
+    <Page className="gap-5 py-6 sm:py-10" width="default">
       {hideHeader ? null : (
         <>
           <PageHeader
@@ -107,7 +107,7 @@ export function LegalDocument({
       <div className="grid gap-6 lg:grid-cols-[16rem_1fr] lg:gap-10">
         <aside className="lg:sticky lg:top-24 lg:self-start">
           {/* Mobil: yer kaplamayan katlanır içindekiler */}
-          <details className="glass-card group p-4 lg:hidden">
+          <details className="group rounded-surface border bg-card p-4 shadow-surface lg:hidden">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-bold">
               <span className="inline-flex items-center gap-2">
                 <ListTree className="size-4 text-primary" aria-hidden="true" />
@@ -122,8 +122,8 @@ export function LegalDocument({
             </div>
           </details>
 
-          <div className="glass-card hidden p-4 lg:block">
-            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+          <div className="hidden rounded-surface border bg-card p-4 shadow-surface lg:block">
+            <p className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
               <Scale className="size-3.5" aria-hidden="true" />
               İçindekiler
             </p>
@@ -134,7 +134,7 @@ export function LegalDocument({
         </aside>
 
         <article className="flex max-w-[68ch] flex-col gap-6 text-[0.95rem] leading-7">
-          <div className="glass-card flex flex-col gap-3 p-4 leading-relaxed text-muted-foreground sm:p-5">
+          <div className="flex flex-col gap-3 rounded-surface border bg-card p-4 leading-relaxed text-muted-foreground shadow-surface sm:p-5">
             {doc.intro.map((text, index) => (
               <p key={index}>{text}</p>
             ))}
@@ -146,7 +146,7 @@ export function LegalDocument({
               id={`bolum-${index + 1}`}
               className="flex scroll-mt-24 flex-col gap-2 border-t border-border/60 pt-5"
             >
-              <h2 className="text-xl font-bold tracking-tight sm:text-[1.35rem]">
+              <h2 className="font-secondary text-xl font-bold tracking-tight sm:text-[1.35rem]">
                 <span className="mr-2 tabular-nums text-primary">{String(index + 1).padStart(2, "0")}</span>
                 {section.heading}
               </h2>
@@ -171,7 +171,7 @@ export function LegalDocument({
 
           <nav aria-label="Diğer yasal metinler" className="mt-2 border-t border-border/60 pt-5">
             <p className="kicker">Diğer yasal metinler</p>
-            <ul className="glass-card mt-2.5 divide-y divide-foreground/10 overflow-hidden">
+            <ul className="mt-2.5 divide-y divide-border overflow-hidden rounded-surface border bg-card shadow-surface">
               {LEGAL_LINKS.filter((link) => link.href !== currentHref).map((link) => (
                 <li key={link.href}>
                   <Link
@@ -190,6 +190,6 @@ export function LegalDocument({
           </nav>
         </article>
       </div>
-    </div>
+    </Page>
   );
 }

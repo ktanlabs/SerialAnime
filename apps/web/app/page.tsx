@@ -129,7 +129,7 @@ export default async function HomePage() {
           </Row>
 
           <Row title="Bu akşam ne izlesem?">
-            <Suspense fallback={<Skeleton className="h-40 w-full rounded-2xl" />}>
+            <Suspense fallback={<Skeleton className="h-40 w-full rounded-surface" />}>
               <TonightSection viewer={viewer} />
             </Suspense>
           </Row>
@@ -148,10 +148,10 @@ export default async function HomePage() {
 
               <Reveal>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <Suspense fallback={<Skeleton className="h-40 w-full rounded-2xl" />}>
+                  <Suspense fallback={<Skeleton className="h-40 w-full rounded-surface" />}>
                     <StreakCard userId={sessionUser.id} />
                   </Suspense>
-                  <Suspense fallback={<Skeleton className="h-40 w-full rounded-2xl" />}>
+                  <Suspense fallback={<Skeleton className="h-40 w-full rounded-surface" />}>
                     <DailyQuestCard userId={sessionUser.id} />
                   </Suspense>
                 </div>
@@ -261,11 +261,11 @@ function SignUpBand() {
     <Reveal>
       <section
         aria-label="Ücretsiz hesap"
-        className="rounded-3xl bg-card px-5 py-6 ring-1 ring-foreground/10 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:px-7 sm:py-7"
+        className="rounded-surface border bg-card px-5 py-6 shadow-surface sm:flex sm:items-center sm:justify-between sm:gap-8 sm:px-7 sm:py-7"
       >
         <div className="min-w-0">
           <p className="kicker normal-case">SerialAnime hesabı</p>
-          <p className="mt-2.5 text-[1.3rem] font-black leading-tight tracking-[-0.035em] sm:text-[1.6rem]">
+                      <p className="mt-2.5 font-secondary text-2xl font-bold leading-tight tracking-[-0.035em] sm:text-[1.75rem]">
             Kaldığın yerden devam et.
           </p>
           <p className="mt-1.5 max-w-[48ch] text-[0.9375rem] leading-relaxed text-muted-foreground">

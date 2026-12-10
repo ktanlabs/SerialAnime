@@ -41,11 +41,11 @@ export function AccountFrozenScreen() {
 
   return (
     <main className="grid min-h-dvh place-items-center bg-bg px-4 py-10">
-      <section className="w-full max-w-lg overflow-hidden rounded-2xl border border-border bg-card shadow-float">
+      <section className="w-full max-w-lg overflow-hidden rounded-surface border bg-card shadow-float">
         <div className="h-1.5 w-full bg-primary/60" aria-hidden="true" />
         <div className="flex flex-col items-center gap-4 p-6 text-center sm:p-9">
           <span
-            className="grid size-16 place-items-center rounded-2xl bg-accent text-primary"
+            className="grid size-16 place-items-center rounded-surface bg-accent text-primary"
             aria-hidden="true"
           >
             <Snowflake className="size-8" />

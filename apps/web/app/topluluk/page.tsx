@@ -47,7 +47,7 @@ export default async function CommunityPage() {
             ) : null}
             <Link
               href="/topluluk/kaydedilenler"
-              className="press inline-flex h-9 items-center gap-1.5 rounded-md bg-card px-3 text-sm font-medium text-muted-foreground ring-1 ring-foreground/8 transition-colors hover:text-foreground"
+              className="press inline-flex h-9 items-center gap-1.5 rounded-control border bg-card px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               <Bookmark className="size-4" aria-hidden="true" />
               Kaydedilenler
@@ -65,7 +65,7 @@ export default async function CommunityPage() {
               <Link
                 key={trend.tag}
                 href={`/topluluk/etiket/${encodeURIComponent(trend.tag)}`}
-                className="press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-card px-3 text-sm font-medium ring-1 ring-foreground/8 hover:bg-muted/60"
+                className="press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-control border bg-card px-3 text-sm font-medium hover:bg-accent"
               >
                 #{trend.tag}
                 <span className="text-xs tabular-nums text-muted-foreground">{trend.count}</span>

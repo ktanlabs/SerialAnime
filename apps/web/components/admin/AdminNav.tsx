@@ -47,8 +47,8 @@ export function AdminNav({ items }: { items: AdminNavItem[] }) {
             className={cn(
               "flex h-10 shrink-0 items-center gap-2 rounded-lg px-3.5 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring lg:h-11 lg:rounded-lg lg:px-3",
               active
-                ? "bg-foreground/[0.07] text-foreground ring-1 ring-foreground/15"
-                : "bg-muted/40 text-muted-foreground hover:bg-muted/70 hover:text-foreground lg:bg-transparent",
+                ? "border bg-card text-foreground shadow-key"
+                : "text-muted-foreground hover:bg-accent hover:text-foreground lg:bg-transparent",
             )}
           >
             <Icon className="size-4 shrink-0" aria-hidden="true" />

@@ -53,17 +53,17 @@ function Podium({ entries }: { entries: LeaderboardEntry[] }) {
         );
 
         const className = cn(
-          "flex h-full flex-col items-center gap-2 rounded-2xl p-4 text-center ring-1",
+          "flex h-full flex-col items-center gap-2 rounded-surface border p-4 text-center",
           index === 0
-            ? "bg-primary/10 ring-primary/25 sm:py-5"
-            : "bg-muted/40 ring-foreground/8",
-          entry.isViewer && index !== 0 && "ring-primary/30",
+            ? "border-primary/25 bg-primary/10 sm:py-5"
+            : "bg-card",
+          entry.isViewer && index !== 0 && "border-primary/30",
         );
 
         return (
           <li key={entry.userId} className="min-w-0">
             {entry.username ? (
-              <Link href={`/u/${entry.username}`} className={cn(className, "press block transition-colors hover:bg-muted/60")}>
+              <Link href={`/u/${entry.username}`} className={cn(className, "press block transition-colors hover:bg-accent")}>
                 {inner}
               </Link>
             ) : (

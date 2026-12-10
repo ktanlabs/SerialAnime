@@ -60,7 +60,7 @@ export function ProfileHero({
   const avatar = style.avatar ?? image;
 
   return (
-    <section aria-label="Profil bilgileri" className="overflow-hidden rounded-2xl">
+    <section aria-label="Profil bilgileri" className="overflow-hidden rounded-surface border bg-card shadow-surface">
       <div
         className={cn(
           "relative h-36 overflow-hidden sm:h-52",
@@ -77,7 +77,6 @@ export function ProfileHero({
         {!style.bannerClass && !style.backgroundClass && !style.cover ? (
           <div className="absolute inset-0 bg-muted" aria-hidden="true" />
         ) : null}
-        <div className="absolute inset-0 hero-scrim" aria-hidden="true" />
         {style.effectClass ? (
           <span
             aria-hidden="true"

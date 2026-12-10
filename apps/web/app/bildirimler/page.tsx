@@ -281,7 +281,7 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
                             )}
                           >
                             <span className="relative shrink-0" aria-hidden="true">
-                              <span className="grid size-10 place-items-center rounded-lg bg-muted text-sm font-semibold text-foreground ring-1 ring-foreground/8">
+                              <span className="grid size-10 place-items-center rounded-control border bg-secondary text-sm font-semibold text-foreground">
                                 {initial}
                               </span>
                               <span

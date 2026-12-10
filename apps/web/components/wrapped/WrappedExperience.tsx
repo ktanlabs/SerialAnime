@@ -52,7 +52,12 @@ export function WrappedExperience() {
   }, [fetchState]);
 
   if (state.status === "loading") {
-    return <div className="h-64 animate-pulse rounded-xl bg-muted" role="status" aria-label="Wrapped hazırlanıyor" />;
+    return (
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]" role="status" aria-label="Wrapped hazırlanıyor">
+        <div className="skeleton h-64 rounded-surface" />
+        <div className="skeleton h-64 rounded-surface" />
+      </div>
+    );
   }
 
   if (state.status === "error") {
@@ -75,7 +80,7 @@ export function WrappedExperience() {
           </div>
           <WrappedCountdown periodKey={data.periodKey} opensAt={data.opensAt} onReached={() => void load()} />
           {!data.signedIn ? (
-            <div className="flex flex-wrap items-center gap-2 rounded-xl bg-muted/40 px-3.5 py-3 ring-1 ring-foreground/8">
+            <div className="flex flex-wrap items-center gap-2 rounded-control border bg-secondary px-3.5 py-3">
               <p className="min-w-0 flex-1 text-sm text-muted-foreground">
                 Açıldığında özetini görmek için giriş yapman gerekiyor.
               </p>
@@ -135,7 +140,7 @@ export function WrappedExperience() {
           <button
             type="button"
             onClick={() => void load()}
-            className="inline-flex h-9 items-center rounded-lg bg-muted/50 px-3.5 text-sm font-semibold text-muted-foreground ring-1 ring-foreground/10 transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex h-9 items-center rounded-control border bg-secondary px-3.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
             Yenile
           </button>
@@ -153,7 +158,7 @@ export function WrappedExperience() {
 
   return (
     <>
-      <div className="overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10">
+      <div className="overflow-hidden rounded-surface border bg-card shadow-surface">
         <div className="relative flex flex-col gap-6 p-6 sm:p-8">
           <div className="pointer-events-none absolute inset-0" aria-hidden="true">
             <div className="absolute -left-24 -top-24 size-72 rounded-full bg-primary/12 blur-3xl" />
@@ -181,18 +186,18 @@ export function WrappedExperience() {
 
           {/* Ay içi türetilmiş kırıntılar: özetin kendi alanlarından, ek veri istemeden. */}
           <ul className="relative flex flex-wrap gap-1.5 text-[0.72rem] font-medium">
-            <li className="inline-flex items-center gap-1.5 rounded-full bg-muted/50 px-2.5 py-1 text-muted-foreground ring-1 ring-foreground/8">
+            <li className="inline-flex items-center gap-1.5 rounded-item border bg-secondary px-2.5 py-1 text-muted-foreground">
               Günde ortalama
               <span className="font-bold tabular-nums text-foreground">{dailyAverage} bölüm</span>
             </li>
             {summary.topGenre ? (
-              <li className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-primary ring-1 ring-primary/20">
+              <li className="inline-flex items-center gap-1.5 rounded-item border border-primary/25 bg-primary/10 px-2.5 py-1 text-primary">
                 Favori tür
                 <span className="font-bold">{summary.topGenre}</span>
               </li>
             ) : null}
             {weekdayLabel ? (
-              <li className="inline-flex items-center gap-1.5 rounded-full bg-muted/50 px-2.5 py-1 text-muted-foreground ring-1 ring-foreground/8">
+              <li className="inline-flex items-center gap-1.5 rounded-item border bg-secondary px-2.5 py-1 text-muted-foreground">
                 En aktif gün
                 <span className="font-bold text-foreground">{weekdayLabel}</span>
               </li>
@@ -203,7 +208,7 @@ export function WrappedExperience() {
             <button
               type="button"
               onClick={() => setStoryOpen(true)}
-              className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+              className="inline-flex h-11 items-center gap-2 rounded-control bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               <Play className="size-4" aria-hidden="true" />
               Wrapped&apos;ı aç
@@ -211,7 +216,7 @@ export function WrappedExperience() {
             <a
               href={`/api/wrapped/${data.periodKey}/card?indir=1`}
               download={`serialanime-wrapped-${data.periodKey}.png`}
-              className="inline-flex h-11 items-center gap-2 rounded-lg bg-muted/50 px-4 text-sm font-semibold text-foreground ring-1 ring-foreground/10 transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex h-11 items-center gap-2 rounded-control border bg-secondary px-4 text-sm font-semibold text-foreground transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Download className="size-4" aria-hidden="true" />
               PNG indir
@@ -236,7 +241,7 @@ export function WrappedExperience() {
 
 function HeroStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-muted/40 px-3 py-2.5 ring-1 ring-foreground/8">
+    <div className="rounded-control border bg-secondary px-3 py-2.5">
       <dt className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">{label}</dt>
       <dd className="text-xl font-semibold leading-tight tabular-nums">{value}</dd>
     </div>
