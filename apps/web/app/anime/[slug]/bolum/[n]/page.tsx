@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound, permanentRedirect } from "next/navigation";
-import { ArrowLeft, ArrowRight, CalendarDays, Clock, ListVideo, MessageSquare, Play } from "lucide-react";
+import { ArrowRight, CalendarDays, Clock, ListVideo, MessageSquare, Play } from "lucide-react";
 import { canViewItem, FORMAT_LABELS, labelOf, listEpisodeNumbers, parseAnimeSlugId } from "@serialanime/shared";
 import { and, asc, db, eq, inArray, lte, schema, sql } from "@serialanime/db";
 import { AgeRestricted } from "@/components/anime/AgeRestricted";
@@ -190,20 +190,10 @@ export default async function EpisodePage({ params }: PageProps) {
     saved && saved.durationSec > 0 ? Math.min(100, Math.round((saved.positionSec / saved.durationSec) * 100)) : null;
 
   return (
-    <div className="page-frame flex w-full flex-col gap-5 py-4 pb-2 sm:gap-6 sm:py-6">
+    <div className="page-frame flex w-full flex-col gap-4 py-3 pb-2 sm:gap-5 sm:py-5">
       {/* 1. Oynatıcı: sayfanın tek odak noktası; zemin sade kalır. */}
       <section aria-label="Oynatıcı" className="relative isolate">
-        <nav aria-label="Bölüm gezinmesi" className="mb-2.5 flex items-center justify-between gap-3">
-          <Link
-            href={`/anime/${anime.slug}`}
-            className="press group inline-flex min-w-0 items-center gap-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <ArrowLeft className="size-4 shrink-0 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />
-            <span className="line-clamp-1">{anime.displayTitle}</span>
-          </Link>
-        </nav>
-
-        <div className="-mx-(--page-gutter) sm:mx-0">
+        <div>
           <EpisodePlayer
             key={`${anime.id}-${episodeNumber}`}
             animeId={anime.id}
@@ -221,22 +211,22 @@ export default async function EpisodePage({ params }: PageProps) {
       {/* 2. Bölüm künyesi: başlık, bölüm adı ve doğrulanabilir meta satırı. */}
       <header className="flex flex-col gap-3">
         <div className="min-w-0">
-          <h1 className="font-secondary text-[1.25rem] font-bold leading-tight tracking-[-0.02em] text-balance sm:text-2xl">
+          <h1 className="text-[1.0625rem] font-bold leading-tight tracking-[-0.015em] text-balance sm:text-xl">
             <Link href={`/anime/${anime.slug}`} className="hover:text-primary">
               {anime.displayTitle} {episodeNumber}. Bölüm
             </Link>
           </h1>
 
-          <div className="mt-2.5 flex items-center gap-2.5">
+          <div className="mt-2 flex items-center gap-2">
             <span
               aria-hidden="true"
-              className="grid size-10 shrink-0 place-items-center rounded-full bg-card text-[0.7rem] font-bold text-primary ring-1 ring-border"
+              className="grid size-9 shrink-0 place-items-center rounded-full bg-card text-[0.65rem] font-bold text-primary ring-1 ring-border"
             >
               SA
             </span>
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">SerialAnime</p>
-              <p className="text-xs text-muted-foreground">Tarafından eklendi</p>
+              <p className="truncate text-[0.8125rem] font-semibold">SerialAnime</p>
+              <p className="text-[0.6875rem] text-muted-foreground">Tarafından eklendi</p>
             </div>
           </div>
 
@@ -283,7 +273,7 @@ export default async function EpisodePage({ params }: PageProps) {
 
         <nav
           aria-label="Bölüm bölümleri"
-          className="-mx-(--page-gutter) flex items-center gap-6 overflow-x-auto border-b px-(--page-gutter) no-scrollbar"
+          className="flex items-center gap-5 overflow-x-auto border-b no-scrollbar"
         >
           <Link
             href="#yorumlar"
@@ -309,22 +299,25 @@ export default async function EpisodePage({ params }: PageProps) {
       {/* 3. İçerik + yan panel. */}
       <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start lg:gap-8">
         <div className="min-w-0 flex flex-col gap-4">
-          <section aria-label="Kaynak" className="rounded-xl border bg-card p-4">
+          <section aria-label="Kaynak" className="rounded-surface border bg-card px-3.5 py-3">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-sm font-semibold">SerialAnime</p>
-                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                <p className="text-[0.8125rem] font-semibold">SerialAnime</p>
+                <p className="mt-0.5 text-[0.6875rem] leading-relaxed text-muted-foreground">
                   Bölüm {episodeNumber}
                   {airDate ? ` · ${airDate}` : ""}
                   {anime.durationMin ? ` · ~${anime.durationMin} dk` : ""}
                 </p>
+                <Link
+                  href={`/anime/${anime.slug}`}
+                  className="mt-1 inline-block text-[0.6875rem] font-semibold text-primary hover:underline"
+                >
+                  anime sayfası
+                </Link>
               </div>
-              <Link
-                href={`/anime/${anime.slug}`}
-                className="shrink-0 text-xs font-semibold text-primary hover:underline"
-              >
-                Anime sayfası
-              </Link>
+              <span className="shrink-0 rounded-item bg-secondary px-2 py-1 text-[0.6875rem] font-semibold text-muted-foreground">
+                Otomatik kaynak
+              </span>
             </div>
           </section>
 

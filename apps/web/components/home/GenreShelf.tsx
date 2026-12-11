@@ -28,7 +28,7 @@ export function GenreShelf({ items }: { items: GenreShelfData[] }) {
           <li key={item.genre} className="min-w-0">
             <Link
               href={`/anime?tur=${encodeURIComponent(item.genre)}`}
-              className="group relative flex h-full min-h-[6.75rem] flex-col justify-end overflow-hidden rounded-surface border bg-[oklch(0.24_0.02_300)] p-3.5 text-white transition-transform duration-200 active:scale-[0.99] sm:min-h-[7.75rem]"
+              className="group relative flex h-full min-h-[6.75rem] flex-col justify-end overflow-hidden rounded-surface border bg-[oklch(0.24_0.02_300)] p-3.5 text-white transition-colors duration-200 sm:min-h-[7.75rem]"
               style={item.coverColor ? { backgroundColor: item.coverColor } : undefined}
             >
               {item.coverUrl ? (

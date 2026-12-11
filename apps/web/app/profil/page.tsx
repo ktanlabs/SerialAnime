@@ -311,7 +311,7 @@ export default async function ProfilePage() {
         >
           <span
             aria-hidden="true"
-            className="grid size-14 shrink-0 place-items-center rounded-lg bg-[linear-gradient(135deg,color-mix(in_oklab,var(--primary)_55%,var(--card)),color-mix(in_oklab,var(--sakura)_45%,var(--card)))] text-white"
+            className="grid size-11 shrink-0 place-items-center rounded-control bg-[linear-gradient(135deg,color-mix(in_oklab,var(--primary)_55%,var(--card)),color-mix(in_oklab,var(--sakura)_45%,var(--card)))] text-white"
           >
             <Sparkles className="size-5" />
           </span>
@@ -414,13 +414,15 @@ export default async function ProfilePage() {
               <AccountCard email={profileRows[0]?.email ?? ""} />
             </div>
           ) : null}
-          <Link
-            href="/ayarlar"
-            className="press flex items-center justify-between gap-2 rounded-xl bg-muted/50 px-4 py-3 text-sm font-medium hover:bg-muted"
-          >
-            Ayarlar
-            <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
-          </Link>
+          {user ? (
+            <Link
+              href="/ayarlar"
+              className="press flex items-center justify-between gap-2 rounded-control bg-muted/50 px-4 py-3 text-sm font-medium hover:bg-muted"
+            >
+              Ayarlar
+              <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
+            </Link>
+          ) : null}
         </aside>
       </div>
     </Page>

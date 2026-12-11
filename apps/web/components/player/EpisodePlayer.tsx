@@ -54,7 +54,7 @@ export function EpisodePlayer({
 
   return (
     <div className="flex flex-col">
-      <div className="overflow-hidden rounded-xl bg-black ring-1 ring-white/5">
+      <div className="overflow-hidden rounded-control bg-black ring-1 ring-white/5">
         <AnimePlayer
           key={`${animeId}-${episodeNumber}`}
           animeId={animeId}

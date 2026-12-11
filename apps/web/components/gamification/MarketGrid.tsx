@@ -643,7 +643,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
                     item.owned ? (item.equipped ? "kuşanılmış" : "sende") : `${formatXp(item.priceCredits)} Sakura`
                   }`}
                   className={cn(
-                    "group flex h-full w-full flex-col gap-2.5 glass-card p-2.5 text-left transition-[transform,border-color] duration-200 active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-ring sm:p-3",
+                    "group flex h-full w-full flex-col gap-2.5 glass-card p-2.5 text-left transition-[border-color] duration-200 focus-visible:ring-2 focus-visible:ring-ring sm:p-3",
                     item.equipped ? "border-primary/60" : cn("border-border", rarity.edge),
                     rarity.glow,
                   )}

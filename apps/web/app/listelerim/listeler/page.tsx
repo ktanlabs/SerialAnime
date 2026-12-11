@@ -23,7 +23,7 @@ const LIST_SORT_LABELS: Record<ListSort, string> = {
   anime: "En çok anime",
 };
 
-const RAIL = "no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-0.5 sm:-mx-6 sm:px-6";
+const RAIL = "no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5";
 
 function isListSort(value: string | undefined): value is ListSort {
   return value !== undefined && (LIST_SORTS as readonly string[]).includes(value);

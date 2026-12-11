@@ -7,8 +7,8 @@ import { useEffect } from "react";
  * Basma yayları — Unbound'ın PressSprings'i (apps/web/src/components/motion/press-springs.tsx).
  *
  * Her `.press` ve `.press-flat` öğesinin basma/hover hareketini tek bir olay dinleyici
- * kümesinden sürer. `press` düğmeleri piksel olarak sahneye iner (`--press-y`),
- * `press-flat` olanlar hafifçe küçülür (`--press-scale`). Değerler CSS'e yazılır;
+ * kümesinden sürer. `press` düğmeleri piksel olarak sahneye iner (`--press-y`);
+ * `press-flat` olanlar küçülmez, CSS'te içeri girer. Değerler CSS'e yazılır;
  * yeniden render yok, düzen kayması yok.
  */
 
@@ -16,8 +16,8 @@ type PressKind = "ledge" | "flat";
 type PressState = "rest" | "hover" | "pressed";
 
 const TARGETS: Record<PressKind, Record<PressState, number>> = {
-  ledge: { rest: 0, hover: -1, pressed: 4 },
-  flat: { rest: 1, hover: 1, pressed: 0.96 },
+  ledge: { rest: 0, hover: -1, pressed: 2 },
+  flat: { rest: 1, hover: 1, pressed: 1 },
 };
 
 const PROPERTY: Record<PressKind, string> = { ledge: "--press-y", flat: "--press-scale" };

@@ -64,9 +64,11 @@ export async function TodaySchedule({
           <span className="chip" aria-current="page">
             Hepsi
           </span>
-          <Link href="/takvim?benim=1" className="chip">
-            Kütüphanem
-          </Link>
+          {userId ? (
+            <Link href="/takvim?benim=1" className="chip">
+              Kütüphanem
+            </Link>
+          ) : null}
         </nav>
       </header>
 

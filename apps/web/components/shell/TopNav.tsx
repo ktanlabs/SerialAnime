@@ -36,7 +36,7 @@ const ROUTES = [
   { href: "/anime", label: "Anime" },
   { href: "/takvim", label: "Takvim" },
   { href: "/topluluk", label: "Topluluk" },
-  { href: "/listelerim", label: "Listelerim" },
+  { href: "/listelerim", label: "Listelerim", signedInOnly: true },
 ] as const;
 
 function CountBadge({ count }: { count: number }) {
@@ -81,9 +81,12 @@ export function TopNav({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Girişsiz ziyaretçiye yalnızca herkese açık yollar gösterilir.
+  const routes = ROUTES.filter((route) => user || !("signedInOnly" in route));
+
   // Geçerli yol kapsülde işaretlenir; alt sayfalar üst yolun altında sayılır.
   const active =
-    ROUTES.find(
+    routes.find(
       (route) => route.href !== "/" && (pathname === route.href || pathname.startsWith(`${route.href}/`)),
     )?.href ?? (pathname === "/" ? "/" : null);
 
@@ -110,8 +113,8 @@ export function TopNav({
           </Link>
 
           <Segmented value={active} tone="header" className="hidden md:flex">
-            {ROUTES.map((route) => (
-              <SegmentedItem key={route.href} value={route.href} href={route.href} className="text-base tracking-tight">
+            {routes.map((route) => (
+              <SegmentedItem key={route.href} value={route.href} href={route.href} className="text-sm tracking-tight">
                 {route.label}
               </SegmentedItem>
             ))}

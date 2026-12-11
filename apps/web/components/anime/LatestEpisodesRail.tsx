@@ -23,7 +23,7 @@ export function LatestEpisodesRail({ items }: { items: RecentEpisodeData[] }) {
   return (
     <RailScroller
       label="Son eklenen bölümler"
-      className="-mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
+      className=""
     >
       {items.map((item) => (
         <li key={`${item.animeId}-${item.episode}`} className="w-[16.5rem] shrink-0 sm:w-[18.5rem]">

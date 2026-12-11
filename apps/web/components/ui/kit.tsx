@@ -38,7 +38,7 @@ export function Page({ children, className, width = "default" }: PageProps) {
   return (
     <div
       className={cn(
-        "page-frame relative flex min-w-0 flex-col gap-6 py-8 sm:gap-8 sm:py-12",
+        "page-frame relative flex min-w-0 flex-col gap-5 py-6 sm:gap-7 sm:py-10",
         PAGE_WIDTHS[width],
         className,
       )}
@@ -71,11 +71,11 @@ export function PageHeader({ title, eyebrow, description, actions, className }: 
     >
       <div className="flex min-w-0 flex-col gap-2">
         {eyebrow ? <p className="kicker">{eyebrow}</p> : null}
-        <h1 className="text-3xl font-bold tracking-tight text-balance">
+        <h1 className="text-2xl font-bold tracking-tight text-balance sm:text-[1.75rem]">
           <BlurReveal text={title} />
         </h1>
         {description ? (
-          <p className="max-w-[58ch] text-base text-muted-foreground text-pretty">{description}</p>
+          <p className="max-w-[58ch] text-[0.9375rem] text-muted-foreground text-pretty">{description}</p>
         ) : null}
       </div>
       {actions ? (

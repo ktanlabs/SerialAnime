@@ -41,8 +41,8 @@ const homeSeasonItems = cache((viewer: ContentViewer | null, season: ReturnType<
   listSeason(viewer, season, 12),
 );
 
-/** Raflar sayfa kolonunun iç boşluğundan taşar: kartlar ekranın kenarından çıkar. */
-const RAIL_BLEED = "-mx-(--page-gutter) px-(--page-gutter)";
+/** Raflar sayfa kolonunun içinde kalır: kartlar ekran kenarına değmez. */
+const RAIL_BLEED = "";
 
 /**
  * Ana Sayfa — akış servisi vitrini.
@@ -71,7 +71,7 @@ export default async function HomePage() {
         <HeroSection viewer={viewer} />
       </Suspense>
 
-      <div className="mt-6 flex min-w-0 flex-col gap-8 sm:mt-9 sm:gap-11">
+      <div className="mt-5 flex min-w-0 flex-col gap-7 sm:mt-8 sm:gap-9">
         <Suspense fallback={<Skeleton className="h-64 w-full rounded-surface" />}>
           <TodaySchedule viewer={viewer} userId={sessionUser?.id ?? null} />
         </Suspense>
@@ -177,9 +177,9 @@ function SignUpBand() {
 
 function HeroSkeleton() {
   return (
-    <div role="status" aria-busy="true" className="relative -mx-(--page-gutter) sm:mx-0">
+    <div role="status" aria-busy="true" className="relative">
       <span className="sr-only">Vitrin yükleniyor…</span>
-      <Skeleton className="h-[26rem] w-full rounded-none sm:h-[24rem] sm:rounded-surface lg:h-[27rem]" />
+      <Skeleton className="h-[22rem] w-full rounded-surface sm:h-[23rem] lg:h-[26rem]" />
     </div>
   );
 }

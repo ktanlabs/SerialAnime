@@ -15,15 +15,17 @@ interface EpisodeActionsProps {
   nextHref: string | null;
 }
 
-const PILL =
-  "press inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-border bg-card px-4 text-[0.9375rem] font-semibold text-foreground transition-colors hover:bg-accent";
-
 /**
  * Bölüm eylem satırı — fotoğraftaki kapsül düzeni.
  *
  * Odayı paylaş, yorumlara atla, bağlantıyı kopyala, listeye ekle ve komşu
- * bölümlere geç. Hepsi tek satırda; taşarsa yatay kayar.
+ * bölümlere geç. Tek satır; dar ekranda yatay kayar, ekrandan taşmaz.
  */
+const PILL =
+  "press inline-flex h-9 items-center justify-center gap-1.5 rounded-control bg-secondary px-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-accent";
+
+const ICON_PILL = cn(PILL, "w-9 px-0");
+
 export function EpisodeActions({ animeId, title, path, prevHref, nextHref }: EpisodeActionsProps) {
   const router = useRouter();
   const [copied, setCopied] = useState(false);
@@ -78,22 +80,22 @@ export function EpisodeActions({ animeId, title, path, prevHref, nextHref }: Epi
   }
 
   return (
-    <div className="rail -mx-(--page-gutter) gap-2 px-(--page-gutter) pb-1">
-      <button type="button" onClick={() => void share()} className={PILL}>
-        <Share2 className="size-4" aria-hidden="true" />
-        Odayı Paylaş
+    <div className="flex items-stretch gap-1.5 pb-1">
+      <button type="button" onClick={() => void share()} className={cn(PILL, "min-w-0 flex-1")}>
+        <Share2 className="size-3.5 shrink-0" aria-hidden="true" />
+        <span className="truncate">Odayı Paylaş</span>
       </button>
 
-      <Link href="#yorumlar" className={PILL}>
-        <MessageSquare className="size-4" aria-hidden="true" />
-        Yorumlar
+      <Link href="#yorumlar" className={cn(PILL, "min-w-0 flex-1")}>
+        <MessageSquare className="size-3.5 shrink-0" aria-hidden="true" />
+        <span className="truncate">Yorumlar</span>
       </Link>
 
       <button
         type="button"
         onClick={() => void copy()}
         aria-label={copied ? "Bağlantı kopyalandı" : "Bağlantıyı kopyala"}
-        className={cn(PILL, "w-12 px-0")}
+        className={cn(ICON_PILL, "max-sm:hidden")}
       >
         {copied ? <Check className="size-4" aria-hidden="true" /> : <Share2 className="size-4" aria-hidden="true" />}
       </button>
@@ -103,23 +105,21 @@ export function EpisodeActions({ animeId, title, path, prevHref, nextHref }: Epi
         onClick={() => void toggleSaved()}
         aria-pressed={saved}
         aria-label={saved ? "Listeden çıkar" : "Listeye ekle"}
-        className="press grid size-12 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/90"
+        className="press grid size-9 shrink-0 place-items-center rounded-control bg-primary text-primary-foreground transition-colors hover:bg-primary/90"
       >
-        {saved ? <Check className="size-5" aria-hidden="true" /> : <Plus className="size-5" aria-hidden="true" />}
+        {saved ? <Check className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
       </button>
 
-      <div className="ml-auto flex shrink-0 items-center gap-2">
-        {prevHref ? (
-          <Link href={prevHref} aria-label="Önceki bölüm" className={cn(PILL, "w-12 px-0")}>
-            <ChevronLeft className="size-4" aria-hidden="true" />
-          </Link>
-        ) : null}
-        {nextHref ? (
-          <Link href={nextHref} aria-label="Sonraki bölüm" className={cn(PILL, "w-12 px-0")}>
-            <ChevronRight className="size-4" aria-hidden="true" />
-          </Link>
-        ) : null}
-      </div>
+      {prevHref ? (
+        <Link href={prevHref} aria-label="Önceki bölüm" className={ICON_PILL}>
+          <ChevronLeft className="size-4" aria-hidden="true" />
+        </Link>
+      ) : null}
+      {nextHref ? (
+        <Link href={nextHref} aria-label="Sonraki bölüm" className={ICON_PILL}>
+          <ChevronRight className="size-4" aria-hidden="true" />
+        </Link>
+      ) : null}
     </div>
   );
 }

@@ -365,7 +365,7 @@ export default async function AnimePage({ params }: PageProps) {
                 ) : null}
               </p>
 
-              <h1 className="mt-2.5 font-secondary text-[2rem] font-bold leading-[1.04] tracking-[-0.04em] text-balance sm:text-4xl lg:text-[3rem]">
+              <h1 className="mt-2 font-secondary text-[1.6rem] font-bold leading-[1.08] tracking-[-0.035em] text-balance sm:text-3xl lg:text-[2.5rem]">
                 {anime.displayTitle}
               </h1>
 
@@ -381,7 +381,7 @@ export default async function AnimePage({ params }: PageProps) {
                 ))}
               </div>
 
-              <div className="mt-5 flex flex-wrap items-stretch gap-2">
+              <div className="mt-4 flex flex-wrap items-stretch gap-2">
                 <Link
                   href={`/anime/${anime.slug}/bolum/${watchTarget.episodeNumber}`}
                   className={cn(buttonVariants({ size: "lg" }), "min-w-0")}
@@ -417,7 +417,7 @@ export default async function AnimePage({ params }: PageProps) {
               </div>
 
               {cleanSynopsis ? (
-                <p className="mt-4 line-clamp-3 max-w-[70ch] text-base leading-relaxed text-muted-foreground text-pretty">
+                <p className="mt-3 line-clamp-3 max-w-[70ch] text-[0.9375rem] leading-relaxed text-muted-foreground text-pretty">
                   {cleanSynopsis}
                 </p>
               ) : null}
@@ -569,7 +569,7 @@ export default async function AnimePage({ params }: PageProps) {
                   </Link>
                 ) : null}
               </header>
-              <RailScroller label="Benzer animeler" className="-mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+              <RailScroller label="Benzer animeler" className="">
                 {similar.map((item) => (
                   <li key={item.id} className="shrink-0">
                     <AnimeCard anime={item} />

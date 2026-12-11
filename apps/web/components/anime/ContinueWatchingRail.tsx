@@ -154,7 +154,7 @@ export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] 
       </AnimatePresence>
 
       {rest.length > 0 ? (
-        <ul className="rail -mx-(--page-gutter) mt-1 gap-2.5 px-(--page-gutter) pb-2">
+        <ul className="rail mt-1 gap-2.5 pb-2">
           <AnimatePresence initial={false}>
             {rest.map((item) => (
               <motion.li

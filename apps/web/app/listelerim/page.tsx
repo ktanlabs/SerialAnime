@@ -34,7 +34,7 @@ const TAB_ORDER: LibraryFilter[] = ["all", "watching", "completed", "planned", "
 /** Tek istekte çizilen en fazla kart; sayaç bu sınıra dayanınca "+" ile gösterilir. */
 const LIST_LIMIT = 120;
 
-const RAIL = "no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-0.5 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8";
+const RAIL = "no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5";
 
 interface PageProps {
   searchParams: Promise<{ durum?: string; q?: string; sirala?: string }>;
@@ -191,7 +191,7 @@ export default async function LibraryPage({ searchParams }: PageProps) {
 
       {/* Arama ve sıralama mobilde üst çubuğun altına sabitlenir: uzun ızgarada
           kullanıcı yukarı dönmeden süzgeci değiştirebilir. */}
-      <div className="sticky top-[calc(var(--header-h)+0.25rem)] z-20 -mx-4 flex flex-col gap-2 bg-background/85 px-4 py-2 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:static lg:z-auto lg:mx-0 lg:flex-row lg:items-center lg:justify-between lg:gap-4 lg:bg-transparent lg:px-0 lg:py-0 lg:backdrop-blur-none">
+      <div className="sticky top-[calc(var(--header-h)+0.25rem)] z-20 flex flex-col gap-2 bg-background/85 py-2 backdrop-blur-xl lg:static lg:z-auto lg:flex-row lg:items-center lg:justify-between lg:gap-4 lg:bg-transparent lg:py-0 lg:backdrop-blur-none">
         <form method="get" action="/listelerim" role="search" className="relative flex min-w-0 items-center lg:max-w-md lg:flex-1">
           {filter !== "all" ? <input type="hidden" name="durum" value={filter} /> : null}
           {sort !== "updated" ? <input type="hidden" name="sirala" value={sort} /> : null}

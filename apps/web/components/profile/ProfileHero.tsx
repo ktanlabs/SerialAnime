@@ -63,7 +63,7 @@ export function ProfileHero({
     <section aria-label="Profil bilgileri" className="flex min-w-0 flex-col">
       <div
         className={cn(
-          "relative -mx-(--page-gutter) h-44 overflow-hidden sm:mx-0 sm:h-52 sm:rounded-surface",
+          "relative h-36 overflow-hidden rounded-surface border sm:h-48",
           style.bannerClass || style.backgroundClass,
         )}
         style={
@@ -92,12 +92,12 @@ export function ProfileHero({
         />
       </div>
 
-      <div className="-mt-12 flex items-end justify-between gap-3 px-1">
+      <div className="-mt-10 flex items-end justify-between gap-3 px-1">
         <span className="relative shrink-0">
           <AvatarFrame value={style.frameValue ?? ""} />
           <span
             className={cn(
-              "relative grid size-22 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-background bg-muted text-2xl font-semibold text-muted-foreground",
+              "relative grid size-18 shrink-0 place-items-center overflow-hidden rounded-full border-[3px] border-background bg-muted text-xl font-semibold text-muted-foreground",
               style.frameClass,
             )}
           >
@@ -145,7 +145,7 @@ export function ProfileHero({
       <div className="mt-3 min-w-0 px-1">
         <h1
           className={cn(
-            "min-w-0 max-w-full break-words font-secondary text-[1.75rem] font-bold leading-[1.08] tracking-[-0.035em] sm:text-[2.1rem]",
+            "min-w-0 max-w-full break-words font-secondary text-[1.5rem] font-bold leading-[1.1] tracking-[-0.03em] sm:text-[1.9rem]",
             style.nameClass,
             style.nameFontClass,
           )}
@@ -153,27 +153,27 @@ export function ProfileHero({
           {name}
         </h1>
 
-        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
           {roleLabel ? (
-            <span className="inline-flex h-7 items-center gap-1 rounded-full border bg-secondary px-2.5 text-[0.72rem] font-semibold">
+            <span className="inline-flex h-6 items-center gap-1 rounded-item border bg-secondary px-2 text-[0.68rem] font-semibold">
               <BadgeCheck className="size-3.5 text-primary" aria-hidden="true" />
               {roleLabel}
             </span>
           ) : null}
           {!roleLabel && !banned ? (
-            <span className="inline-flex h-7 items-center gap-1 rounded-full border bg-secondary px-2.5 text-[0.72rem] font-semibold">
-              <BadgeCheck className="size-3.5 text-primary" aria-hidden="true" />
+            <span className="inline-flex h-6 items-center gap-1 rounded-item border bg-secondary px-2 text-[0.68rem] font-semibold">
+              <BadgeCheck className="size-3 text-primary" aria-hidden="true" />
               Aktif üye
             </span>
           ) : null}
           {banned ? (
-            <span className="inline-flex h-7 items-center gap-1 rounded-full bg-destructive/12 px-2.5 text-[0.72rem] font-semibold text-destructive">
+            <span className="inline-flex h-6 items-center gap-1 rounded-item bg-destructive/12 px-2 text-[0.68rem] font-semibold text-destructive">
               <Ban className="size-3.5" aria-hidden="true" />
               Yasaklı
             </span>
           ) : null}
           {isPrivate ? (
-            <span className="inline-flex h-7 items-center gap-1 rounded-full border bg-secondary px-2.5 text-[0.72rem] font-semibold text-muted-foreground">
+            <span className="inline-flex h-6 items-center gap-1 rounded-item border bg-secondary px-2 text-[0.68rem] font-semibold text-muted-foreground">
               <Lock className="size-3.5" aria-hidden="true" />
               Gizli
             </span>
@@ -200,7 +200,7 @@ export function ProfileHero({
         </div>
 
         {bio ? (
-          <p className="mt-3 max-w-2xl break-words text-[0.92rem] leading-relaxed text-foreground/85 text-pretty">
+          <p className="mt-2.5 max-w-2xl break-words text-[0.875rem] leading-relaxed text-foreground/85 text-pretty">
             {bio}
           </p>
         ) : isSelf ? (
@@ -213,7 +213,7 @@ export function ProfileHero({
         ) : null}
 
         {stats.length > 0 ? (
-          <ul className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.9rem]">
+          <ul className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.85rem]">
             {stats.map((stat, index) => {
               const content = (
                 <span className="inline-flex items-baseline gap-1">

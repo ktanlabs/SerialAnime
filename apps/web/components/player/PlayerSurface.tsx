@@ -197,7 +197,7 @@ export function PlayerSurface({ engine, title, episodeNumber, posterUrl, nextEpi
           aria-label="Oynat"
         >
           <span className="flex flex-col items-center gap-3">
-            <span className="grid size-16 place-items-center rounded-full bg-primary text-primary-foreground shadow-sm transition-transform duration-150 group-hover/player:scale-105">
+            <span className="grid size-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-sm">
               <Play className="size-7 translate-x-0.5 fill-current" aria-hidden="true" />
             </span>
             <span className="rounded-full bg-black/50 px-3 py-1 text-xs font-medium text-white/80">
@@ -228,7 +228,7 @@ export function PlayerSurface({ engine, title, episodeNumber, posterUrl, nextEpi
               showControls();
             }}
             aria-label={`${prefs.seekStep} saniye geri sar`}
-            className="pointer-events-auto flex flex-col items-center gap-1 rounded-full text-white/95 outline-none transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-white/80"
+            className="pointer-events-auto flex flex-col items-center gap-1 rounded-full text-white/95 outline-none active:translate-y-px focus-visible:ring-2 focus-visible:ring-white/80"
           >
             <span className="grid size-12 place-items-center rounded-full bg-black/45 backdrop-blur-sm transition-colors hover:bg-black/65">
               <RotateCcw className="size-6" aria-hidden="true" />
@@ -245,7 +245,7 @@ export function PlayerSurface({ engine, title, episodeNumber, posterUrl, nextEpi
               showControls();
             }}
             aria-label={playing ? "Duraklat" : "Oynat"}
-            className="pointer-events-auto grid size-[4.25rem] place-items-center rounded-full bg-white/90 text-black shadow-lg outline-none transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-white/80"
+            className="pointer-events-auto grid size-[3.75rem] place-items-center rounded-full bg-white/90 text-black shadow-lg outline-none active:translate-y-px focus-visible:ring-2 focus-visible:ring-white/80"
           >
             {playing ? (
               <Pause className="size-8 fill-current" aria-hidden="true" />
@@ -261,7 +261,7 @@ export function PlayerSurface({ engine, title, episodeNumber, posterUrl, nextEpi
               showControls();
             }}
             aria-label={`${prefs.seekStep} saniye ileri sar`}
-            className="pointer-events-auto flex flex-col items-center gap-1 rounded-full text-white/95 outline-none transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-white/80"
+            className="pointer-events-auto flex flex-col items-center gap-1 rounded-full text-white/95 outline-none active:translate-y-px focus-visible:ring-2 focus-visible:ring-white/80"
           >
             <span className="grid size-12 place-items-center rounded-full bg-black/45 backdrop-blur-sm transition-colors hover:bg-black/65">
               <RotateCw className="size-6" aria-hidden="true" />
@@ -313,7 +313,7 @@ export function PlayerSurface({ engine, title, episodeNumber, posterUrl, nextEpi
           aria-label="Oynat"
           className="absolute inset-0 z-20 grid place-items-center bg-black/25"
         >
-          <span className="grid size-16 place-items-center rounded-full bg-white/95 text-black shadow-[0_12px_32px_rgba(0,0,0,.55)] transition-transform duration-150 hover:scale-105">
+          <span className="grid size-14 place-items-center rounded-full bg-white/95 text-black shadow-[0_12px_32px_rgba(0,0,0,.55)]">
             <Play className="size-7 translate-x-0.5 fill-current" aria-hidden="true" />
           </span>
         </button>

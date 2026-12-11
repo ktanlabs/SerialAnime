@@ -242,7 +242,7 @@ export function EpisodeGrid({
             </p>
           ) : null}
 
-          <ol className="rail -mx-4 mt-3 gap-3 px-4 pb-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
+          <ol className="rail mt-3 gap-3 pb-1">
             {listedEpisodes.map((episode) => {
               const isCurrent = episode === resumeEpisode;
               const state = progress[episode];

@@ -63,7 +63,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 const CONTROL =
   "field h-11 min-w-0 appearance-none px-4 text-[0.9375rem] font-medium text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring";
 
-const RAIL = "no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-0.5 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8";
+const RAIL = "no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5";
 
 interface SelectFieldProps {
   name: string;

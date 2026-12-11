@@ -93,14 +93,14 @@ export function HomeHero({ items }: HeroSpotlightProps) {
   return (
     <section
       aria-label="Öne çıkan anime"
-      className="relative -mx-(--page-gutter) touch-pan-y overflow-hidden bg-card sm:mx-0 sm:rounded-surface sm:border"
+      className="relative touch-pan-y overflow-hidden rounded-surface border bg-card"
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerEnd}
       onPointerCancel={() => {
         swipeStart.current = null;
       }}
     >
-      <div className="relative h-[21rem] w-full sm:h-[22rem] lg:h-[24rem]">
+      <div className="relative h-[16.5rem] w-full sm:h-[19rem] lg:h-[21rem]">
         <AnimatePresence initial={false}>
           <motion.div
             key={active.id}
@@ -130,25 +130,25 @@ export function HomeHero({ items }: HeroSpotlightProps) {
           className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,oklch(0.12_0.01_286/0.96)_0%,oklch(0.12_0.01_286/0.62)_38%,oklch(0_0_0/0.06)_72%)]"
         />
 
-        <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-4 pb-11 sm:p-6 sm:pb-12">
-          <span className="inline-flex h-7 w-fit items-center rounded-full bg-background/25 px-3 text-[0.7rem] font-semibold text-white ring-1 ring-white/25 backdrop-blur">
+        <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1.5 p-3.5 pb-10 sm:p-5 sm:pb-11">
+          <span className="inline-flex h-6 w-fit items-center rounded-item bg-background/25 px-2.5 text-[0.65rem] font-semibold text-white ring-1 ring-white/25 backdrop-blur">
             {eyebrow}
           </span>
 
-          <h1 className="font-secondary text-[1.75rem] font-bold leading-[1.05] tracking-[-0.04em] text-white text-balance sm:text-[2.1rem]">
+          <h1 className="font-secondary text-[1.3rem] font-bold leading-[1.1] tracking-[-0.03em] text-white text-balance sm:text-[1.6rem]">
             <Link href={`/anime/${active.slug}`} className="outline-none focus-visible:underline">
               {active.title}
             </Link>
           </h1>
 
           {cleanSynopsis ? (
-            <p className="line-clamp-2 max-w-[46ch] text-[0.875rem] leading-relaxed text-white/85 text-pretty sm:text-base">
+            <p className="line-clamp-2 max-w-[46ch] text-[0.8125rem] leading-relaxed text-white/85 text-pretty sm:text-sm">
               {cleanSynopsis}
             </p>
           ) : null}
 
           {genres.length > 0 ? (
-            <p className="line-clamp-1 text-[0.8125rem] font-semibold text-white/80 sm:text-sm">
+            <p className="line-clamp-1 text-[0.75rem] font-semibold text-white/80 sm:text-[0.8125rem]">
               {genres.join(" • ")}
             </p>
           ) : null}

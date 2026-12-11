@@ -26,9 +26,9 @@ import type { PlayerPrefs } from "@/lib/player/prefs";
 import { cn } from "@/lib/core/cn";
 import type { PlayerMenuKind } from "@/components/player/PlayerMenus";
 
-/** Kontrol düğmeleri: mobilde 40px, masaüstünde 36px dokunma alanı. */
+/** Kontrol düğmeleri: mobilde 32px, masaüstünde 36px dokunma alanı. */
 const BTN =
-  "grid size-9 shrink-0 place-items-center rounded-full text-white transition-colors duration-150 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:bg-white/25";
+  "grid size-8 shrink-0 place-items-center rounded-full text-white transition-colors duration-150 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:bg-white/25 sm:size-9";
 
 interface PlayerControlsProps {
   /** Oynatılan bölümün kimliği (üst şeritte durur). */
@@ -117,7 +117,7 @@ export function PlayerControls({
         video hiçbir zaman kalıcı yazıyla kaplanmaz.
       */}
       <div
-        className={`absolute inset-x-0 top-0 z-30 bg-gradient-to-b from-black/85 via-black/45 to-transparent px-3 pb-10 pt-[max(0.7rem,env(safe-area-inset-top))] transition-opacity duration-200 sm:px-4 ${
+        className={`absolute inset-x-0 top-0 z-30 hidden bg-gradient-to-b from-black/85 via-black/45 to-transparent px-3 pb-10 pt-[max(0.7rem,env(safe-area-inset-top))] transition-opacity duration-200 sm:block sm:px-4 ${
           controlled ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
         onPointerEnter={onControlsEnter}
@@ -139,13 +139,13 @@ export function PlayerControls({
       </div>
 
       <div
-        className={`absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/95 via-black/65 to-transparent px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-12 transition-opacity duration-200 sm:px-4 sm:pb-3 ${
+        className={`absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/95 via-black/65 to-transparent px-2 pb-[max(0.4rem,env(safe-area-inset-bottom))] pt-10 transition-opacity duration-200 sm:px-4 sm:pb-3 sm:pt-12 ${
         controlled ? "opacity-100" : "pointer-events-none opacity-0"
       }`}
       onPointerEnter={onControlsEnter}
       onPointerLeave={onControlsLeave}
     >
-      <div className="group/bar relative mb-2 h-1.5 w-full rounded-full bg-white/20 transition-[height] duration-150 hover:h-2 sm:mb-2 sm:h-1">
+      <div className="group/bar relative mb-1.5 h-1 w-full rounded-full bg-white/20 transition-[height] duration-150 hover:h-1.5 sm:mb-2">
         <div
           className="absolute inset-y-0 left-0 rounded-full bg-white/35"
           style={{ width: `${bufferedPercent}%` }}
@@ -204,8 +204,11 @@ export function PlayerControls({
           <RotateCw className="size-4.5" aria-hidden="true" />
         </button>
 
-        <span className="ml-0.5 shrink-0 text-[0.65rem] font-semibold tabular-nums text-white/85 sm:ml-1.5 sm:text-xs">
+        <span className="ml-0.5 shrink-0 text-[0.62rem] font-semibold tabular-nums text-white/85 sm:ml-1.5 sm:text-xs">
           {formatTime(currentTime)} / {formatTime(duration)}
+        </span>
+        <span className="ml-1.5 hidden min-w-0 flex-1 truncate text-[0.62rem] font-medium text-white/60 sm:inline sm:text-xs">
+          · {title} {episodeNumber}. bölüm
         </span>
 
         <div className="ml-auto flex min-w-0 items-center gap-0 sm:gap-1">
@@ -225,14 +228,10 @@ export function PlayerControls({
           )}
 
           {nextEpisode ? (
-            <Link href={nextEpisode.href} aria-label={`${nextEpisode.number}. bölüme geç`} className={BTN}>
+            <Link href={nextEpisode.href} aria-label={`${nextEpisode.number}. bölüme geç`} className={cn(BTN, "hidden sm:grid")}>
               <SkipForward className="size-4.5" aria-hidden="true" />
             </Link>
-          ) : (
-            <span className={cn(BTN, "cursor-default opacity-30")} aria-hidden="true">
-              <SkipForward className="size-4.5" />
-            </span>
-          )}
+          ) : null}
 
           {provider ? (
             <span className="mr-1 hidden rounded-full bg-white/10 px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wide text-white/70 sm:inline">
