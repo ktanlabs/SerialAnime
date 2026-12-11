@@ -5,7 +5,7 @@ import { FEATURES } from "@serialanime/shared";
  * Not: "Keşfet" sayfası/bölümü YOK. Trend içerik Ana Sayfa'dadır; arama üst çubuktadır.
  */
 
-export type TabIcon = "home" | "community" | "messages" | "profile" | "settings";
+export type TabIcon = "home" | "explore" | "calendar" | "community" | "profile";
 
 export interface TabItem {
   href: string;
@@ -15,10 +15,10 @@ export interface TabItem {
 
 export const TAB_ITEMS: readonly TabItem[] = [
   { href: "/", label: "Ana Sayfa", icon: "home" },
+  { href: "/anime", label: "Keşfet", icon: "explore" },
+  { href: "/takvim", label: "Takvim", icon: "calendar" },
   { href: "/topluluk", label: "Topluluk", icon: "community" },
-  { href: "/mesajlar", label: "Mesajlar", icon: "messages" },
   { href: "/profil", label: "Profil", icon: "profile" },
-  { href: "/ayarlar", label: "Ayarlar", icon: "settings" },
 ];
 
 /** Bu yolların ALTINDA üst ve alt çubuk gizlenir (sohbet ekranı, oynatıcı). */

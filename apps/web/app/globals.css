@@ -27,13 +27,13 @@
      border, rounded-surface, shadow-surface, press, field…). Sabit renk yazılmaz.
      Ölçek: yarıçap 1rem tabanlı ("plump"), kontrol 2.75rem, sahne kenarı 4px.
      ====================================================================== */
-  --radius: 1rem;
-  --radius-item: calc(var(--radius) - 6px);
+  --radius: 0.625rem;
+  --radius-item: calc(var(--radius) - 2px);
   --radius-control: var(--radius);
-  --radius-inner: calc(var(--radius-control) - 4px);
-  --radius-surface: calc(var(--radius) + 8px);
-  --radius-menu: calc(var(--radius) + 4px);
-  --radius-menu-item: calc(var(--radius-menu) - 6px);
+  --radius-inner: calc(var(--radius-control) - 2px);
+  --radius-surface: calc(var(--radius) + 2px);
+  --radius-menu: calc(var(--radius) + 2px);
+  --radius-menu-item: calc(var(--radius-menu) - 2px);
 
   /* Yüzeyler ve metin */
   --background: oklch(1 0 0);
@@ -42,7 +42,7 @@
   --card-foreground: var(--foreground);
   --popover: oklch(1 0 0);
   --popover-foreground: var(--foreground);
-  --primary: #ab3745;
+  --primary: #1f7ae0;
   --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.967 0.001 286.375);
   --secondary-foreground: var(--foreground);
@@ -57,9 +57,9 @@
   --ring: oklch(0.705 0.015 286.067);
 
   /* Sahne ölçüleri */
-  --page-gutter: 1.25rem;
+  --page-gutter: 1rem;
   --control-h: 2.75rem;
-  --ledge-depth: 4px;
+  --ledge-depth: 2px;
   --control-body: calc(var(--control-h) - var(--ledge-depth));
   --card-pad: 1.25rem;
   --press-duration: 180ms;
@@ -120,8 +120,8 @@
   --success: oklch(0.56 0.12 158);
 
   /* Vurgu köprüsü (eski oklch(… var(--accent-h)) kullanan bileşenler) */
-  --accent-h: 17;
-  --accent-l: 0.47;
+  --accent-h: 250;
+  --accent-l: 0.55;
   --accent-c: 0.16;
 
   --shadow-sm: var(--key-shadow);
@@ -147,19 +147,19 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --background: oklch(0.141 0.005 285.823);
+  --background: oklch(0.125 0.004 285.823);
   --foreground: oklch(0.985 0 0);
-  --card: oklch(0.21 0.006 285.885);
+  --card: oklch(0.175 0.005 285.885);
   --card-foreground: var(--foreground);
-  --popover: oklch(0.21 0.006 285.885);
+  --popover: oklch(0.19 0.005 285.885);
   --popover-foreground: var(--foreground);
-  --primary: #ab3745;
+  --primary: #1f7ae0;
   --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.274 0.006 286.033);
+  --secondary: oklch(0.225 0.006 286.033);
   --secondary-foreground: var(--foreground);
-  --muted: oklch(0.274 0.006 286.033);
+  --muted: oklch(0.225 0.006 286.033);
   --muted-foreground: oklch(0.705 0.015 286.067);
-  --accent: oklch(0.3 0.006 286);
+  --accent: oklch(0.25 0.006 286);
   --accent-foreground: var(--foreground);
   --destructive: oklch(0.704 0.191 22.216);
   --destructive-foreground: oklch(0.985 0 0);
@@ -182,8 +182,7 @@
   --field-shadow: inset 0 2px 4px oklch(0 0 0 / 0.45), inset 0 -1px 0 oklch(1 0 0 / 0.05);
   --key-shadow: inset 0 1px 0 var(--highlight), 0 1px 2px oklch(0 0 0 / 0.4);
   --surface-shadow:
-    inset 0 1px 0 oklch(1 0 0 / 0.06), 0 1px 2px oklch(0 0 0 / 0.3),
-    0 12px 32px -14px oklch(0 0 0 / 0.6);
+    inset 0 1px 0 oklch(1 0 0 / 0.04), 0 1px 2px oklch(0 0 0 / 0.25);
   --float-shadow:
     inset 0 1px 0 oklch(1 0 0 / 0.07), 0 2px 6px oklch(0 0 0 / 0.35),
     0 18px 44px -10px oklch(0 0 0 / 0.6);
@@ -2317,8 +2316,8 @@ body::before {
     justify-content: center;
     gap: 0.4rem;
     /* Mobil önce: her çip 44 px dokunma hedefidir; masaüstünde kompaktlaşır. */
-    height: 2.75rem;
-    padding-inline: 1rem;
+    height: 2.25rem;
+    padding-inline: 0.875rem;
     border-radius: 999px;
     border: 1px solid var(--border);
     background-color: var(--card);
@@ -2361,8 +2360,8 @@ body::before {
   }
   @media (min-width: 640px) {
     .chip {
-      height: 2.25rem;
-      padding-inline: 0.9rem;
+      height: 2rem;
+      padding-inline: 0.8rem;
       font-size: 0.8125rem;
     }
   }

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BadgeCheck, Ban, CalendarDays, ExternalLink, Lock, PenLine } from "lucide-react";
+import { BadgeCheck, Ban, CalendarDays, Lock, Palette, PenLine, Star } from "lucide-react";
 import { cn } from "@/lib/core/cn";
 import { buttonVariants } from "@/components/ui/button";
 import type { ProfileStyle } from "@/lib/profile/styles";
@@ -35,11 +35,11 @@ interface ProfileHeroProps {
 }
 
 /**
- * Profil başlığı — yayın platformu afişi gibi.
+ * Profil başlığı — fotoğraftaki afiş düzeni.
  *
- * Kapak tam genişlikte akar ve alt kenarı sayfa zeminine karışır; avatar bu geçişin
- * üstüne biner. Ad büyük ve sıkı, künye tek satır, sayılar kutu değil düz bir şerit.
- * Kart çerçevesi yok: hiyerarşiyi kapak, tipografi ve boşluk kurar.
+ * Kapak ekranın kenarına kadar akar, avatar kapaktan taşar. Sağ üstte düzenle
+ * ve özelleştir düğmeleri durur. Ad büyük ve sıkıdır; altında tek satır durum
+ * rozeti, ardından noktalarla ayrılmış sayı satırı gelir. Kart çerçevesi yoktur.
  */
 export function ProfileHero({
   name,
@@ -60,10 +60,10 @@ export function ProfileHero({
   const avatar = style.avatar ?? image;
 
   return (
-    <section aria-label="Profil bilgileri" className="overflow-hidden rounded-surface border bg-card shadow-surface">
+    <section aria-label="Profil bilgileri" className="flex min-w-0 flex-col">
       <div
         className={cn(
-          "relative h-36 overflow-hidden sm:h-52",
+          "relative -mx-(--page-gutter) h-44 overflow-hidden sm:mx-0 sm:h-52 sm:rounded-surface",
           style.bannerClass || style.backgroundClass,
         )}
         style={
@@ -75,148 +75,169 @@ export function ProfileHero({
         }
       >
         {!style.bannerClass && !style.backgroundClass && !style.cover ? (
-          <div className="absolute inset-0 bg-muted" aria-hidden="true" />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[linear-gradient(135deg,color-mix(in_oklab,var(--primary)_28%,var(--card)),var(--card))]"
+          />
         ) : null}
         {style.effectClass ? (
           <span
             aria-hidden="true"
-            className={cn(
-              "pointer-events-none absolute inset-0 overflow-hidden",
-              style.effectClass,
-            )}
+            className={cn("pointer-events-none absolute inset-0 overflow-hidden", style.effectClass)}
           />
         ) : null}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-[linear-gradient(to_top,var(--background),transparent)]"
+        />
       </div>
 
-      <div className="relative px-4 pb-5 sm:px-6">
-        <div className="flex items-end justify-between gap-3">
-          <span className="relative -mt-14 shrink-0 sm:-mt-16">
-            <AvatarFrame value={style.frameValue ?? ""} />
-            <span
-              className={cn(
-                "relative grid size-24 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-background bg-muted text-2xl font-semibold text-muted-foreground sm:size-28",
-                style.frameClass,
-              )}
-            >
-              {avatar ? (
-                // eslint-disable-next-line @next/next/no-img-element -- avatar boyutu sabit
-                <img src={avatar} alt="" className="size-full object-cover" />
-              ) : (
-                initial
-              )}
-            </span>
+      <div className="-mt-12 flex items-end justify-between gap-3 px-1">
+        <span className="relative shrink-0">
+          <AvatarFrame value={style.frameValue ?? ""} />
+          <span
+            className={cn(
+              "relative grid size-22 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-background bg-muted text-2xl font-semibold text-muted-foreground",
+              style.frameClass,
+            )}
+          >
+            {avatar ? (
+              // eslint-disable-next-line @next/next/no-img-element -- avatar boyutu sabit
+              <img src={avatar} alt="" className="size-full object-cover" />
+            ) : (
+              initial
+            )}
           </span>
+        </span>
 
-          <div className="flex shrink-0 items-center gap-2 pb-1">
-            {presence}
-            {isSelf ? (
+        <div className="flex min-w-0 items-center gap-2 pb-1">
+          {presence}
+          {actions}
+          {isSelf && !actions ? (
+            <>
               <Link
                 href="/ayarlar?bolum=profil"
-                className="press grid size-10 place-items-center rounded-lg bg-background/70 text-foreground backdrop-blur hover:bg-muted sm:hidden"
                 aria-label="Profili düzenle"
-              >
-                <PenLine className="size-4" aria-hidden="true" />
-              </Link>
-            ) : null}
-          </div>
-        </div>
-
-        <div className="mt-3 min-w-0">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <h1
-              className={cn(
-                "min-w-0 max-w-full break-words text-[1.75rem] leading-[1.08] font-semibold tracking-[-0.04em] sm:text-[2.15rem]",
-                style.nameClass,
-                style.nameFontClass,
-              )}
-            >
-              {name}
-            </h1>
-            {roleLabel ? (
-              <span
                 className={cn(
-                  "inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[0.68rem] font-medium",
-                  roleLabel === "Kurucu"
-                    ? "bg-mikan/15 text-mikan-ink"
-                    : "bg-muted text-muted-foreground",
+                  buttonVariants({ variant: "secondary", size: "default" }),
+                  "h-9 gap-1 px-2.5 text-[0.75rem]",
                 )}
               >
-                <BadgeCheck className="size-3" aria-hidden="true" />
-                {roleLabel}
-              </span>
-            ) : null}
-            {banned ? (
-              <span className="inline-flex items-center gap-1 rounded-md bg-destructive/12 px-1.5 py-0.5 text-[0.68rem] font-semibold text-destructive">
-                <Ban className="size-3" aria-hidden="true" />
-                Yasaklı
-              </span>
-            ) : null}
-            {isPrivate ? (
-              <span className="inline-flex items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 text-[0.68rem] font-medium text-muted-foreground">
-                <Lock className="size-3" aria-hidden="true" />
-                Gizli
-              </span>
-            ) : null}
-          </div>
-
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.82rem] text-muted-foreground">
-            <span className="truncate">@{handle}</span>
-            {style.plaque ? (
-              <>
-                <span className="size-1 rounded-full bg-input" aria-hidden="true" />
-                <ProfilePlaque value={style.plaque.value} title={style.plaque.title} />
-              </>
-            ) : null}
-            {joinedLabel ? (
-              <>
-                <span className="size-1 rounded-full bg-input" aria-hidden="true" />
-                <span className="inline-flex items-center gap-1">
-                  <CalendarDays className="size-3.5" aria-hidden="true" />
-                  {joinedLabel}
-                </span>
-              </>
-            ) : null}
-          </div>
-
-          {bio ? (
-            <p className="mt-3 max-w-2xl break-words text-[0.92rem] leading-relaxed text-foreground/85 text-pretty">
-              {bio}
-            </p>
-          ) : isSelf ? (
-            <p className="mt-3 text-[0.92rem] text-muted-foreground">
-              Henüz durum cümlesi yok.{" "}
-              <Link
-                href="/ayarlar?bolum=profil"
-                className="font-medium text-primary hover:underline"
-              >
-                Bir şeyler yaz
+                <PenLine className="size-3.5" aria-hidden="true" />
+                Düzenle
               </Link>
-            </p>
+              <Link
+                href="/market"
+                aria-label="Profili özelleştir"
+                className={cn(
+                  buttonVariants({ variant: "secondary", size: "default" }),
+                  "h-9 gap-1 px-2.5 text-[0.75rem]",
+                )}
+              >
+                <Palette className="size-3.5" aria-hidden="true" />
+                Özelleştir
+              </Link>
+            </>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="mt-3 min-w-0 px-1">
+        <h1
+          className={cn(
+            "min-w-0 max-w-full break-words font-secondary text-[1.75rem] font-bold leading-[1.08] tracking-[-0.035em] sm:text-[2.1rem]",
+            style.nameClass,
+            style.nameFontClass,
+          )}
+        >
+          {name}
+        </h1>
+
+        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+          {roleLabel ? (
+            <span className="inline-flex h-7 items-center gap-1 rounded-full border bg-secondary px-2.5 text-[0.72rem] font-semibold">
+              <BadgeCheck className="size-3.5 text-primary" aria-hidden="true" />
+              {roleLabel}
+            </span>
+          ) : null}
+          {!roleLabel && !banned ? (
+            <span className="inline-flex h-7 items-center gap-1 rounded-full border bg-secondary px-2.5 text-[0.72rem] font-semibold">
+              <BadgeCheck className="size-3.5 text-primary" aria-hidden="true" />
+              Aktif üye
+            </span>
+          ) : null}
+          {banned ? (
+            <span className="inline-flex h-7 items-center gap-1 rounded-full bg-destructive/12 px-2.5 text-[0.72rem] font-semibold text-destructive">
+              <Ban className="size-3.5" aria-hidden="true" />
+              Yasaklı
+            </span>
+          ) : null}
+          {isPrivate ? (
+            <span className="inline-flex h-7 items-center gap-1 rounded-full border bg-secondary px-2.5 text-[0.72rem] font-semibold text-muted-foreground">
+              <Lock className="size-3.5" aria-hidden="true" />
+              Gizli
+            </span>
           ) : null}
         </div>
 
+        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted-foreground">
+          <span className="truncate">@{handle}</span>
+          {style.plaque ? (
+            <>
+              <span className="size-1 rounded-full bg-input" aria-hidden="true" />
+              <ProfilePlaque value={style.plaque.value} title={style.plaque.title} />
+            </>
+          ) : null}
+          {joinedLabel ? (
+            <>
+              <span className="size-1 rounded-full bg-input" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1">
+                <CalendarDays className="size-3.5" aria-hidden="true" />
+                {joinedLabel}
+              </span>
+            </>
+          ) : null}
+        </div>
+
+        {bio ? (
+          <p className="mt-3 max-w-2xl break-words text-[0.92rem] leading-relaxed text-foreground/85 text-pretty">
+            {bio}
+          </p>
+        ) : isSelf ? (
+          <p className="mt-3 text-[0.92rem] text-muted-foreground">
+            Henüz durum cümlesi yok.{" "}
+            <Link href="/ayarlar?bolum=profil" className="font-medium text-primary hover:underline">
+              Bir şeyler yaz
+            </Link>
+          </p>
+        ) : null}
+
         {stats.length > 0 ? (
-          <ul className="mt-5 flex flex-wrap items-baseline gap-x-7 gap-y-2">
-            {stats.map((stat) => {
+          <ul className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.9rem]">
+            {stats.map((stat, index) => {
               const content = (
-                <>
-                  <span className="text-[1.15rem] leading-none font-semibold tabular-nums">
-                    {stat.value}
-                  </span>
-                  <span className="text-[0.8rem] text-muted-foreground">{stat.label}</span>
-                </>
+                <span className="inline-flex items-baseline gap-1">
+                  {stat.label === "puan" ? (
+                    <Star className="size-3.5 self-center fill-current text-mikan" aria-hidden="true" />
+                  ) : null}
+                  <span className="font-semibold tabular-nums text-foreground">{stat.value}</span>
+                  <span className="text-muted-foreground">{stat.label}</span>
+                </span>
               );
               return (
-                <li key={stat.label}>
+                <li key={stat.label} className="inline-flex items-center gap-2">
+                  {index > 0 ? (
+                    <span className="size-1 rounded-full bg-input" aria-hidden="true" />
+                  ) : null}
                   {stat.href ? (
                     <Link
                       href={stat.href}
-                      className="press inline-flex items-baseline gap-1.5 rounded-md hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="press rounded-md hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {content}
                     </Link>
                   ) : (
-                    <div className="flex items-baseline gap-1.5">{content}</div>
+                    content
                   )}
                 </li>
               );
@@ -224,30 +245,7 @@ export function ProfileHero({
           </ul>
         ) : null}
 
-        <div className="mt-5 flex flex-wrap items-center gap-2">
-          {actions ? (
-            <div className="flex w-full flex-wrap items-center gap-2 [&>*]:flex-1 sm:[&>*]:flex-none">
-              {actions}
-            </div>
-          ) : isSelf ? (
-            <>
-              <Link
-                href="/ayarlar?bolum=profil"
-                className={cn(buttonVariants({ size: "default" }), "flex-1 sm:flex-none")}
-              >
-                <PenLine className="size-4" aria-hidden="true" />
-                Profili düzenle
-              </Link>
-              <Link
-                href={`/u/${handle}`}
-                className="press inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-muted/60 px-4 text-sm font-medium text-foreground hover:bg-muted sm:flex-none"
-              >
-                <ExternalLink className="size-4" aria-hidden="true" />
-                Herkese açık
-              </Link>
-            </>
-          ) : null}
-        </div>
+
       </div>
     </section>
   );

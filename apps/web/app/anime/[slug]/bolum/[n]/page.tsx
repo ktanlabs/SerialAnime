@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound, permanentRedirect } from "next/navigation";
-import { ArrowLeft, ArrowRight, CalendarDays, Clock, ListVideo, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Clock, ListVideo, MessageSquare, Play } from "lucide-react";
 import { canViewItem, FORMAT_LABELS, labelOf, listEpisodeNumbers, parseAnimeSlugId } from "@serialanime/shared";
 import { and, asc, db, eq, inArray, lte, schema, sql } from "@serialanime/db";
 import { AgeRestricted } from "@/components/anime/AgeRestricted";
 import { CommentsSection } from "@/components/anime/CommentsSection";
+import { EpisodeActions } from "@/components/anime/EpisodeActions";
 import { EpisodeGrid } from "@/components/anime/EpisodeGrid";
 import { LocalTime } from "@/components/calendar/LocalTime";
 import { EpisodePlayer } from "@/components/player/EpisodePlayer";
@@ -14,7 +15,6 @@ import { ButtonLink } from "@/components/ui/kit";
 import { findAnimeByAnilistId } from "@/lib/catalog/catalog";
 import { getSessionUser } from "@/lib/auth/viewer";
 import { cn } from "@/lib/core/cn";
-import { buttonVariants } from "@/components/ui/button";
 
 export const dynamic = "force-dynamic";
 
@@ -201,40 +201,51 @@ export default async function EpisodePage({ params }: PageProps) {
             <ArrowLeft className="size-4 shrink-0 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />
             <span className="line-clamp-1">{anime.displayTitle}</span>
           </Link>
-          <span className="shrink-0 rounded-item border bg-secondary px-2.5 py-1 text-xs font-semibold tabular-nums text-muted-foreground">
-            Bölüm {progressLabel}
-          </span>
         </nav>
 
-        <EpisodePlayer
-          key={`${anime.id}-${episodeNumber}`}
-          animeId={anime.id}
-          episodeNumber={episodeNumber}
-          title={anime.displayTitle}
-          posterUrl={httpsOrNull(anime.bannerUrl) ?? httpsOrNull(anime.coverUrl)}
-          signedIn={sessionUser !== null}
-          initialPositionSec={savedPosition}
-          nextEpisode={next ? { number: next, href: `/anime/${anime.slug}/bolum/${next}` } : null}
-          prevEpisode={prev ? { number: prev, href: `/anime/${anime.slug}/bolum/${prev}` } : null}
-        />
+        <div className="-mx-(--page-gutter) sm:mx-0">
+          <EpisodePlayer
+            key={`${anime.id}-${episodeNumber}`}
+            animeId={anime.id}
+            episodeNumber={episodeNumber}
+            title={anime.displayTitle}
+            posterUrl={httpsOrNull(anime.bannerUrl) ?? httpsOrNull(anime.coverUrl)}
+            signedIn={sessionUser !== null}
+            initialPositionSec={savedPosition}
+            nextEpisode={next ? { number: next, href: `/anime/${anime.slug}/bolum/${next}` } : null}
+            prevEpisode={prev ? { number: prev, href: `/anime/${anime.slug}/bolum/${prev}` } : null}
+          />
+        </div>
       </section>
 
       {/* 2. Bölüm künyesi: başlık, bölüm adı ve doğrulanabilir meta satırı. */}
       <header className="flex flex-col gap-3">
         <div className="min-w-0">
-          <p className="kicker">
-            {episodeNumber}. bölüm{formatLabel ? ` · ${formatLabel}` : ""}
-          </p>
-          <h1 className="mt-1.5 font-secondary text-[1.6rem] font-bold leading-tight tracking-[-0.035em] text-balance sm:text-4xl">
+          <h1 className="font-secondary text-[1.25rem] font-bold leading-tight tracking-[-0.02em] text-balance sm:text-2xl">
             <Link href={`/anime/${anime.slug}`} className="hover:text-primary">
-              {anime.displayTitle}
+              {anime.displayTitle} {episodeNumber}. Bölüm
             </Link>
           </h1>
+
+          <div className="mt-2.5 flex items-center gap-2.5">
+            <span
+              aria-hidden="true"
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-card text-[0.7rem] font-bold text-primary ring-1 ring-border"
+            >
+              SA
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold">SerialAnime</p>
+              <p className="text-xs text-muted-foreground">Tarafından eklendi</p>
+            </div>
+          </div>
+
           {episodeTitle ? (
-            <p className="mt-1 text-base font-semibold text-foreground text-pretty sm:text-lg">
+            <p className="mt-2 text-[0.9375rem] font-semibold text-foreground text-pretty">
               {episodeTitle}
             </p>
           ) : null}
+          {formatLabel ? <p className="mt-1 text-xs text-muted-foreground">{formatLabel}</p> : null}
 
           <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[0.8125rem] text-muted-foreground">
             {airDate ? (
@@ -262,48 +273,66 @@ export default async function EpisodePage({ params }: PageProps) {
           </p>
         </div>
 
-        {/* Bölüm gezinmesi: oynatıcıdaki düğmelerin sayfadaki karşılığı. */}
-        <nav aria-label="Bölüm gezinmesi" className="flex flex-wrap items-center gap-2">
-          {prev ? (
-            <Link href={`/anime/${anime.slug}/bolum/${prev}`} className={cn(buttonVariants({ variant: "secondary", size: "default" }))}>
-              <ArrowLeft className="size-4" aria-hidden="true" />
-              {prev}. bölüm
-            </Link>
-          ) : (
-            <span className={cn(buttonVariants({ variant: "secondary", size: "default" }), "pointer-events-none opacity-45")}>
-              <ArrowLeft className="size-4" aria-hidden="true" />
-              İlk bölüm
-            </span>
-          )}
+        <EpisodeActions
+          animeId={anime.id}
+          title={`${anime.displayTitle} ${episodeNumber}. Bölüm`}
+          path={`/anime/${anime.slug}/bolum/${episodeNumber}`}
+          prevHref={prev ? `/anime/${anime.slug}/bolum/${prev}` : null}
+          nextHref={next ? `/anime/${anime.slug}/bolum/${next}` : null}
+        />
 
-          <Link href="#bolumler" className={cn(buttonVariants({ variant: "secondary", size: "default" }))}>
-            <ListVideo className="size-4" aria-hidden="true" />
-            Bölümler
-          </Link>
-
-          {next ? (
-            <Link href={`/anime/${anime.slug}/bolum/${next}`} className={cn(buttonVariants({ size: "default" }))}>
-              <Play className="size-3.5 fill-current" aria-hidden="true" />
-              {next}. bölüm
-            </Link>
-          ) : (
-            <span className={cn(buttonVariants({ size: "default" }), "pointer-events-none opacity-45")}>Son bölüm</span>
-          )}
-
+        <nav
+          aria-label="Bölüm bölümleri"
+          className="-mx-(--page-gutter) flex items-center gap-6 overflow-x-auto border-b px-(--page-gutter) no-scrollbar"
+        >
           <Link
-            href={`/anime/${anime.slug}`}
-            className="press ml-auto inline-flex h-10 items-center gap-0.5 rounded-control px-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+            href="#yorumlar"
+            className="shrink-0 border-b-2 border-primary pb-2.5 text-[0.9375rem] font-semibold text-foreground"
           >
-            Anime sayfası
-            <ArrowRight className="size-4" aria-hidden="true" />
+            Yorumlar
+          </Link>
+          <Link
+            href="#bolumler"
+            className="shrink-0 border-b-2 border-transparent pb-2.5 text-[0.9375rem] font-medium text-muted-foreground hover:text-foreground"
+          >
+            Bölümler {anime.episodes ? <span className="text-muted-foreground">{anime.episodes}</span> : null}
+          </Link>
+          <Link
+            href="#detaylar"
+            className="shrink-0 border-b-2 border-transparent pb-2.5 text-[0.9375rem] font-medium text-muted-foreground hover:text-foreground"
+          >
+            Detaylar
           </Link>
         </nav>
       </header>
 
       {/* 3. İçerik + yan panel. */}
       <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start lg:gap-8">
-        <div className="min-w-0 flex flex-col gap-7">
-          <section aria-labelledby="bolum-ozet" className="rounded-surface border bg-card p-4 shadow-surface sm:p-5">
+        <div className="min-w-0 flex flex-col gap-4">
+          <section aria-label="Kaynak" className="rounded-xl border bg-card p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold">SerialAnime</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                  Bölüm {episodeNumber}
+                  {airDate ? ` · ${airDate}` : ""}
+                  {anime.durationMin ? ` · ~${anime.durationMin} dk` : ""}
+                </p>
+              </div>
+              <Link
+                href={`/anime/${anime.slug}`}
+                className="shrink-0 text-xs font-semibold text-primary hover:underline"
+              >
+                Anime sayfası
+              </Link>
+            </div>
+          </section>
+
+          <section
+            id="detaylar"
+            aria-labelledby="bolum-ozet"
+            className="scroll-mt-24 rounded-xl border bg-card p-4"
+          >
             <h2 id="bolum-ozet" className="detail-label">
               Bu bölümde
             </h2>
@@ -319,7 +348,7 @@ export default async function EpisodePage({ params }: PageProps) {
           </section>
 
           <div id="yorumlar" className="min-w-0 scroll-mt-24">
-            <CommentsSection animeId={anime.id} episode={episodeNumber} />
+            <CommentsSection animeId={anime.id} episode={episodeNumber} viewerImage={sessionUser?.image ?? null} />
           </div>
         </div>
 

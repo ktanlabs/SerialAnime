@@ -95,6 +95,48 @@ export async function getWatchStats(
   };
 }
 
+export interface GenreShare {
+  genre: string;
+  count: number;
+  /** Tamamlanan bölümlerin yüzdesi (0–100). */
+  percent: number;
+}
+
+/**
+ * En çok izlenen türler ve yüzdeleri. Yüzde, tamamlanan bölüm sayısına göredir;
+ * aynı bölüm birden çok türe yazılabildiği için toplam %100'ü aşabilir.
+ */
+export async function getGenreShares(
+  userId: string,
+  viewer: ContentViewer | null,
+  limit = 5,
+): Promise<GenreShare[]> {
+  const filter = contentFilterFor(viewer);
+  const result = await db.execute<{ genre: string; count: number; total: number }>(sql`
+    select genre, count(*)::int as count, sum(count(*)) over ()::int as total
+    from watch_progress wp
+    join anime a on a.id = wp.anime_id
+    cross join lateral unnest(a.genres) as genre
+    where wp.user_id = ${userId}
+      and wp.completed = true
+      ${filter.includeAdult ? sql`` : sql`and a.is_adult = false`}
+      ${filter.excludeEcchi ? sql`and genre <> 'Ecchi'` : sql``}
+    group by genre
+    order by count desc, genre asc
+    limit ${limit}
+  `);
+
+  return result.rows.map((row) => {
+    const count = Number(row.count);
+    const total = Number(row.total) || 0;
+    return {
+      genre: row.genre,
+      count,
+      percent: total > 0 ? Math.round((count / total) * 100) : 0,
+    };
+  });
+}
+
 async function fetchGenreRows(
   userId: string,
   includeAdult: boolean,

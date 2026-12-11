@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  CalendarDays,
+  Compass,
   Home,
   LogIn,
-  MessageCircle,
   MessagesSquare,
   Search,
-  Settings,
   User,
   type LucideIcon,
 } from "lucide-react";
@@ -17,10 +17,10 @@ import { cn } from "@/lib/core/cn";
 
 const ICONS: Record<TabIcon, LucideIcon> = {
   home: Home,
+  explore: Compass,
+  calendar: CalendarDays,
   community: MessagesSquare,
-  messages: MessageCircle,
   profile: User,
-  settings: Settings,
 };
 
 /** Girişsiz ziyaretçi için alt çubuk. */
@@ -37,10 +37,10 @@ function isActive(pathname: string, href: string): boolean {
 }
 
 /**
- * Alt çubuk (yalnızca mobil) — Unbound'ın kapsül kabuğu.
+ * Alt çubuk (yalnızca mobil) — fotoğraftaki tam genişlik çubuk.
  *
- * Tek yüzey, tek kapsül: etkin sekme yükseltilmiş bir kapsüle oturur, kapsül
- * dış kabuğun içinde 4 px iç boşlukla durur. Dokunma hedefi sekmenin tamamıdır.
+ * Çubuk ekranın kenarına oturur, üstünde ince bir çizgi vardır. Etkin sekme
+ * yumuşak vurgu kapsülü ve vurgu rengiyle işaretlenir; diğerleri sakin kalır.
  */
 export function BottomNav({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname();
@@ -50,9 +50,9 @@ export function BottomNav({ signedIn }: { signedIn: boolean }) {
     <nav
       aria-label="Ana gezinme"
       data-tour="bottom-nav"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-xl md:hidden"
     >
-      <div className="pointer-events-auto mx-auto flex max-w-md items-center gap-0.5 rounded-control border bg-card p-1.5 shadow-float">
+      <div className="mx-auto flex max-w-lg items-stretch px-1.5">
         {items.map((item) => {
           const Icon = item.icon;
           const active = isActive(pathname, item.href);
@@ -62,10 +62,8 @@ export function BottomNav({ signedIn }: { signedIn: boolean }) {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "press-flat relative flex h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-inner transition-colors",
-                active
-                  ? "bg-accent text-foreground shadow-key"
-                  : "text-muted-foreground hover:text-foreground",
+                "press-flat relative flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl transition-colors",
+                active ? "bg-primary/12 text-primary" : "text-muted-foreground hover:text-foreground",
               )}
             >
               <Icon className="size-5" strokeWidth={active ? 2.3 : 1.9} aria-hidden="true" />

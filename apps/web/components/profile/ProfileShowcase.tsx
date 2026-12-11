@@ -55,7 +55,7 @@ export function ProfileShowcase({ showcase, isSelf = false }: ProfileShowcasePro
         <ul className="grid grid-cols-3 gap-2 sm:gap-3">
           {showcase.anime.map((anime) => (
             <li key={anime.id} className="min-w-0">
-              <AnimeCard anime={anime} fluid />
+              <AnimeCard anime={anime} fluid hideQuickAction />
             </li>
           ))}
         </ul>

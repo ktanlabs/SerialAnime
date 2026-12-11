@@ -46,7 +46,7 @@ async function toggle(url: string, active: boolean): Promise<boolean> {
 }
 
 const ACTION =
-  "group/act inline-flex items-center gap-0.5 rounded-full text-muted-foreground transition-colors disabled:opacity-50";
+  "group/act inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-border px-2.5 text-xs font-semibold text-muted-foreground transition-colors disabled:opacity-50";
 
 /** Beğeni · yeniden paylaşım · alıntı · kaydet · paylaş satırı (X düzeni). */
 export function PostActionsStrip({
@@ -58,6 +58,7 @@ export function PostActionsStrip({
   onRepost,
   reposted,
   children,
+  wide = false,
 }: {
   post: Pick<PostDto, "id" | "author" | "body" | "likeCount" | "replyCount" | "repostCount" | "liked" | "bookmarked">;
   onLike: () => void;
@@ -67,6 +68,8 @@ export function PostActionsStrip({
   onRepost: (next: boolean) => void;
   reposted: boolean;
   children?: React.ReactNode;
+  /** Odak gönderide eylem satırı avatarın altına taşar; tam genişlik kullanır. */
+  wide?: boolean;
 }) {
   const [repostOpen, setRepostOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -109,19 +112,17 @@ export function PostActionsStrip({
   }
 
   return (
-    <div className="mt-2 flex items-center justify-between gap-2 text-xs">
-      {/* Eylemler satıra yayılır (X düzeni): her düğme kendi dokunma alanında kalır. */}
-      <div className="flex min-w-0 flex-1 items-center justify-between gap-1 sm:gap-3 -ml-1 max-w-[22rem]">
+    <div className={cn("mt-3 flex items-center justify-between gap-2 text-xs", wide && "-ml-[3.25rem]")}>
+      {/* Eylemler tek satır kapsüllerde; taşarsa yatay kayar. */}
+      <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto">
         <button
           type="button"
           onClick={onReply}
           className={cn(ACTION, "hover:text-primary")}
           aria-label={`Yanıtla (${post.replyCount})`}
         >
-          <span className="grid size-8 place-items-center rounded-full transition-colors group-hover/act:bg-primary/10">
-            <MessageCircle className="size-[17px]" aria-hidden="true" />
-          </span>
-          <span className="min-w-4 tabular-nums">{post.replyCount || ""}</span>
+                      <MessageCircle className="size-[17px]" aria-hidden="true" />
+          <span className="tabular-nums">{post.replyCount}</span>
         </button>
 
         <div className="relative" ref={menuRef}>
@@ -133,10 +134,8 @@ export function PostActionsStrip({
             aria-expanded={repostOpen}
             aria-label={`Yeniden paylaş (${post.repostCount})`}
           >
-            <span className="grid size-8 place-items-center rounded-full transition-colors group-hover/act:bg-success/10">
-              <Repeat2 className="size-[17px]" aria-hidden="true" />
-            </span>
-            <span className="min-w-4 tabular-nums">{post.repostCount || ""}</span>
+            <Repeat2 className="size-[17px]" aria-hidden="true" />
+            <span className="tabular-nums">{post.repostCount}</span>
           </button>
 
           {repostOpen ? (
@@ -179,10 +178,8 @@ export function PostActionsStrip({
           aria-pressed={post.liked}
           aria-label={`Beğen (${post.likeCount})`}
         >
-          <span className="grid size-8 place-items-center rounded-full transition-colors group-hover/act:bg-sakura/10">
-            <Heart key={String(post.liked)} className={cn("size-[17px]", post.liked && "fill-current pop-in")} aria-hidden="true" />
-          </span>
-          <span className="min-w-4 tabular-nums">{post.likeCount || ""}</span>
+          <Heart key={String(post.liked)} className={cn("size-[17px]", post.liked && "fill-current pop-in")} aria-hidden="true" />
+          <span className="tabular-nums">{post.likeCount}</span>
         </button>
 
         <button
@@ -192,15 +189,12 @@ export function PostActionsStrip({
           aria-pressed={post.bookmarked}
           aria-label={post.bookmarked ? "Kaydı kaldır" : "Kaydet"}
         >
-          <span className="grid size-8 place-items-center rounded-full transition-colors group-hover/act:bg-primary/10">
-            <Bookmark className={cn("size-[17px]", post.bookmarked && "fill-current")} aria-hidden="true" />
-          </span>
+          <Bookmark className={cn("size-[17px]", post.bookmarked && "fill-current")} aria-hidden="true" />
         </button>
 
         <button type="button" onClick={() => void share()} className={cn(ACTION, "hover:text-primary")} aria-label="Bağlantıyı paylaş">
-          <span className="grid size-8 place-items-center rounded-full transition-colors group-hover/act:bg-primary/10">
-            {copied ? <Check className="size-[17px] text-success" aria-hidden="true" /> : <Share className="size-[17px]" aria-hidden="true" />}
-          </span>
+          {copied ? <Check className="size-[17px] text-success" aria-hidden="true" /> : <Share className="size-[17px]" aria-hidden="true" />}
+          <span>{copied ? "Kopyalandı" : "Paylaş"}</span>
         </button>
       </div>
 
@@ -329,11 +323,13 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
   return (
     <>
       <article
-        className={cn(
-          // X düzeni: kart yok, tek yüzeyin içinde ince ayraçlı satır.
-          "group relative flex gap-3 border-b border-border/60 px-3 py-3 transition-colors sm:px-4 sm:py-3.5",
-          !editing && "hover:bg-muted/25",
-        )}
+                  className={cn(
+            "group relative flex gap-3 transition-colors",
+            focus
+              ? "px-0 py-1"
+              : "border-b border-border/60 px-3 py-3 hover:bg-muted/25 sm:px-4 sm:py-3.5",
+            !editing && !focus && "hover:bg-muted/25",
+          )}
       >
         {/* Avatar, hemen yanındaki ad bağlantısıyla aynı yere gider; klavye sırasını
             ikiye katlamamak için odak dışı ama erişilebilir bir adı var. */}
@@ -343,7 +339,7 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
           tabIndex={-1}
           aria-label={`${display.author.name} profili`}
         >
-          <Avatar name={display.author.name || display.author.username || "?"} src={display.author.image} size={focus ? "lg" : "md"} />
+          <Avatar name={display.author.name || display.author.username || "?"} src={display.author.image} size="md" />
         </Link>
 
         <div className="min-w-0 flex-1">
@@ -439,6 +435,7 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
                   bookmarked: state.bookmarked,
                 }}
                 reposted={state.reposted}
+                wide={focus}
                 onLike={() => void like()}
                 onBookmark={() => void bookmark()}
                 onRepost={(next) => void repost(next)}

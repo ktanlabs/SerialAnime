@@ -82,7 +82,7 @@ export function AnimeCardQuickAction({ animeId, title }: AnimeCardQuickActionPro
       title={failed ? ERROR_TEXT : saved === true ? "Kaydedildi" : "Kaydet"}
       className={cn(
         // Mobilde 44 px dokunma hedefi; masaüstünde fare ile küçük ve zarif kalır.
-        "pointer-events-auto absolute bottom-1.5 right-1.5 z-10 grid size-11 place-items-center rounded-full sm:size-9",
+        "pointer-events-auto absolute right-1.5 top-1.5 z-10 grid size-9 place-items-center rounded-full sm:size-8",
         "bg-background/85 text-foreground shadow-sm backdrop-blur-sm",
         "transition-[opacity,background-color,color] duration-200",
         "hover:bg-background focus-visible:bg-background",
@@ -92,11 +92,11 @@ export function AnimeCardQuickAction({ animeId, title }: AnimeCardQuickActionPro
       )}
     >
       {pending ? (
-        <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+        <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
       ) : saved === true ? (
-        <Check className="size-4" aria-hidden="true" />
+        <Check className="size-3.5" aria-hidden="true" />
       ) : (
-        <Bookmark className="size-4" aria-hidden="true" />
+        <Bookmark className="size-3.5" aria-hidden="true" />
       )}
       <span className="sr-only" role="status">
         {failed ? ERROR_TEXT : ""}

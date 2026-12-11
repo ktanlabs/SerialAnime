@@ -3,8 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import { Star } from "lucide-react";
-import { FORMAT_LABELS, GENRE_LABELS, labelOf } from "@serialanime/shared";
 import { AnimeCardQuickAction } from "@/components/anime/AnimeCardQuickAction";
 import { cn } from "@/lib/core/cn";
 import type { AnimeCardData } from "@/lib/catalog/catalog";
@@ -23,18 +21,12 @@ interface AnimeCardProps {
   progress?: number | null;
 }
 
-/** Durum rozeti yalnızca izleyicinin kararını değiştiren iki durumda çizilir. */
-const STATUS_ACCENTS: Record<string, { label: string; live: boolean }> = {
-  RELEASING: { label: "Yayında", live: true },
-  NOT_YET_RELEASED: { label: "Yakında", live: false },
-};
-
 /**
- * 2:3 afiş kartı — Unbound dili.
+ * 2:3 afiş kartı — fotoğraftaki sade kart.
  *
- * Sade: afiş + puan + durum + başlık + künye. Hover'da hafif yükselme ve
- * afişte ince zoom; dokunmatikte hareket yok. Türler ve önizleme kapsülü
- * kaldırıldı; kart tıklaması doğrudan detay sayfasına gider.
+ * Tek yüzey: afiş, altına inen ince perde ve afişin üstüne binen başlık.
+ * Kartın altında ikinci bir metin satırı yoktur. Sıra numarası ve izleme
+ * ilerlemesi afişin üzerinde durur; kaydet düğmesi köşede kalır.
  */
 export function AnimeCard({
   anime,
@@ -45,24 +37,21 @@ export function AnimeCard({
   progress = null,
 }: AnimeCardProps) {
   const reduceMotion = useReducedMotion();
-  const meta = [labelOf(FORMAT_LABELS, anime.format), anime.seasonYear].filter(Boolean).join(" · ");
-  const score = anime.averageScore ? (anime.averageScore / 20).toFixed(1) : null;
-  const accent = anime.status ? STATUS_ACCENTS[anime.status] : undefined;
   const watched = typeof progress === "number" ? Math.min(100, Math.max(0, Math.round(progress))) : null;
 
   return (
     <motion.div
       className={cn("group relative", fluid ? "w-full min-w-0" : "w-[7.5rem] shrink-0 sm:w-[9rem] lg:w-[10rem]")}
-      whileHover={reduceMotion ? undefined : { y: -4 }}
+      whileHover={reduceMotion ? undefined : { y: -3 }}
       transition={{ type: "spring", stiffness: 320, damping: 26 }}
     >
       <Link
         href={`/anime/${anime.slug}`}
-        aria-label={`${anime.title}${accent ? ` — ${accent.label}` : ""}`}
-        className="block rounded-surface outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        aria-label={anime.title}
+        className="block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         <div
-          className="poster-frame relative aspect-[2/3] overflow-hidden rounded-surface border bg-muted shadow-surface"
+          className="relative aspect-[2/3] overflow-hidden rounded-xl border bg-muted shadow-surface"
           style={anime.coverColor ? { backgroundColor: anime.coverColor } : undefined}
         >
           {anime.coverUrl ? (
@@ -77,53 +66,36 @@ export function AnimeCard({
             />
           ) : null}
 
-          {score ? (
-            <span className="absolute left-2 top-2 inline-flex h-6 items-center gap-1 rounded-full bg-background/85 px-2 text-[0.7rem] font-bold tabular-nums text-foreground ring-1 ring-border backdrop-blur">
-              <Star className="size-3 fill-current text-mikan" aria-hidden="true" />
-              {score}
-            </span>
-          ) : null}
-
-          {accent ? (
-            <span className="absolute right-2 top-2 inline-flex h-5 items-center gap-1 rounded-full bg-background/85 px-2 text-[0.6rem] font-bold text-foreground ring-1 ring-border backdrop-blur">
-              <span
-                aria-hidden="true"
-                className={cn("size-1.5 rounded-full", accent.live ? "bg-success" : "bg-mikan")}
-              />
-              {accent.label}
-            </span>
-          ) : null}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,oklch(0_0_0/0.88)_0%,oklch(0_0_0/0.2)_42%,transparent_64%)]"
+          />
 
           {rank ? (
             <span
-              className="absolute bottom-2 left-2 grid size-6 place-items-center rounded-full bg-background/85 text-[0.65rem] font-black tabular-nums text-foreground ring-1 ring-border backdrop-blur"
+              className="absolute left-1.5 top-0 text-[2rem] font-black leading-none tracking-[-0.08em] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]"
               aria-label={`${rank}. sırada`}
             >
               {rank}
             </span>
           ) : null}
 
+          <span className="absolute inset-x-0 bottom-0 px-2 pb-2.5 text-[0.8125rem] font-semibold leading-[1.2] text-white [text-shadow:0_1px_3px_oklch(0_0_0/0.8)]">
+            <span className="block max-h-[2.4em] overflow-hidden">{anime.title}</span>
+          </span>
+
           {watched !== null && watched > 0 ? (
             <span
-              className="absolute inset-x-0 bottom-0 block h-[3px] bg-foreground/15"
+              className="absolute inset-x-0 bottom-0 block h-[3px] bg-white/20"
               role="progressbar"
               aria-label={`${anime.title} izleme durumu`}
               aria-valuenow={watched}
               aria-valuemin={0}
               aria-valuemax={100}
             >
-              <span className="block h-full rounded-r-full bg-primary" style={{ width: `${watched}%` }} />
+              <span className="block h-full bg-primary" style={{ width: `${watched}%` }} />
             </span>
           ) : null}
-        </div>
-
-        <div className="min-w-0 pt-2">
-          <p className="line-clamp-2 min-h-[2.5em] text-[0.8125rem] font-medium leading-snug tracking-[-0.01em] text-foreground sm:text-[0.875rem]">
-            {anime.title}
-          </p>
-          <p className="mt-0.5 truncate text-[0.6875rem] font-medium leading-[1.25] text-muted-foreground">
-            {meta}
-          </p>
         </div>
       </Link>
 

@@ -10,11 +10,12 @@ import {
   ListVideo,
   MessageSquare,
   MessagesSquare,
+  Play,
   Sparkles,
   Trophy,
   UserPlus,
 } from "lucide-react";
-import { monthLabelTr, wrappedWindow } from "@serialanime/shared";
+import { GENRE_LABELS, wrappedWindow } from "@serialanime/shared";
 import { AccountCard } from "@/components/profile/AccountCard";
 import { ProfileHero } from "@/components/profile/ProfileHero";
 import { ProfileShowcase } from "@/components/profile/ProfileShowcase";
@@ -33,7 +34,7 @@ import { WrappedCountdown } from "@/components/wrapped/WrappedCountdown";
 import { StartChecklist, type StartStep } from "@/components/onboarding/StartChecklist";
 import { styleFromEquipped } from "@/lib/profile/styles";
 import { EMPTY_SHOWCASE, getProfileShowcase } from "@/lib/profile/showcase";
-import { getWatchStats } from "@/lib/profile/stats";
+import { getGenreShares, getWatchStats } from "@/lib/profile/stats";
 import { getGenrePreferences } from "@/lib/profile/preferences";
 import { WatchStatsCard } from "@/components/profile/WatchStatsCard";
 
@@ -91,6 +92,8 @@ async function MyLists({ userId }: { userId: string }) {
   );
 }
 
+const GENRE_COLORS = ["#1f7ae0", "#8b5cf6", "#22c55e", "#f59e0b", "#ec4899"] as const;
+
 const SHORTCUTS = [
   { href: "/bildirimler", label: "Bildirimler", icon: Bell, requiresAuth: true },
   { href: "/mesajlar", label: "Mesajlar", icon: MessageSquare, requiresAuth: true },
@@ -108,7 +111,7 @@ export default async function ProfilePage() {
   const handle = user?.username ?? user?.id;
   const wrapped = wrappedWindow();
 
-  const [equipped, profileRows, myLists, balance, roleLabel, showcase, watchStats] = user
+  const [equipped, profileRows, myLists, balance, roleLabel, showcase, watchStats, genreShares] = user
     ? await Promise.all([
         getEquippedItems(user.id).catch(() => ({})),
         db
@@ -122,8 +125,9 @@ export default async function ProfilePage() {
         getRoleLabel(user.id).catch(() => null),
         getProfileShowcase(user.id, user.viewer).catch(() => EMPTY_SHOWCASE),
         getWatchStats(user.id, user.viewer).catch(() => null),
+        getGenreShares(user.id, user.viewer).catch(() => []),
       ])
-    : [{}, [], [], { credits: 0, totalXp: 0 }, null, EMPTY_SHOWCASE, null];
+    : [{}, [], [], { credits: 0, totalXp: 0 }, null, EMPTY_SHOWCASE, null, []];
 
   const bio = profileRows[0]?.bio ?? null;
   const genrePreferences = user
@@ -176,7 +180,7 @@ export default async function ProfilePage() {
           isPrivate={user.isPrivate}
           stats={[
             { value: myLists.length, label: "liste" },
-            { value: balance.totalXp.toLocaleString("tr-TR"), label: "XP" },
+            { value: balance.totalXp.toLocaleString("tr-TR"), label: "puan" },
             { value: balance.credits.toLocaleString("tr-TR"), label: "Sakura" },
           ]}
         />
@@ -202,9 +206,135 @@ export default async function ProfilePage() {
         </>
       )}
 
-      {user ? <ProfileShowcase showcase={showcase} isSelf /> : null}
+      {user && watchStats ? (
+        <dl className="grid grid-cols-3 divide-x divide-border border-y py-4">
+          {[
+            { value: watchStats.animeStarted, label: "anime" },
+            { value: watchStats.episodesWatched, label: "bölüm" },
+            { value: watchStats.hoursWatched, label: "saat" },
+          ].map((cell) => (
+            <div key={cell.label} className="flex flex-col-reverse items-center gap-0.5 px-2 text-center">
+              <dt className="text-[0.8rem] text-muted-foreground">{cell.label}</dt>
+              <dd className="text-[1.6rem] font-bold leading-none tabular-nums tracking-[-0.03em]">
+                {cell.value.toLocaleString("tr-TR", { maximumFractionDigits: 1 })}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
 
-      {watchStats ? <WatchStatsCard stats={watchStats} isSelf /> : null}
+      {user && (genreShares.length > 0 || genrePreferences.genres.length > 0) ? (
+        <div className="flex min-w-0 flex-col gap-2">
+          <div className="flex min-w-0 items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+            <span className="shrink-0 text-[0.78rem] text-muted-foreground">En çok izlediği</span>
+            {genreShares.length > 0
+              ? genreShares.map((share, index) => (
+                  <Link
+                    key={share.genre}
+                    href={`/anime?tur=${encodeURIComponent(share.genre)}`}
+                    className="chip"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="size-1.5 rounded-full"
+                      style={{ backgroundColor: GENRE_COLORS[index % GENRE_COLORS.length] }}
+                    />
+                    {GENRE_LABELS[share.genre as keyof typeof GENRE_LABELS] ?? share.genre}
+                    <span className="text-muted-foreground">%{share.percent}</span>
+                  </Link>
+                ))
+              : genrePreferences.genres.slice(0, 5).map((genre) => (
+                  <Link key={genre} href={`/anime?tur=${encodeURIComponent(genre)}`} className="chip">
+                    <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
+                    {GENRE_LABELS[genre as keyof typeof GENRE_LABELS] ?? genre}
+                  </Link>
+                ))}
+          </div>
+          {genreShares.length > 0 ? (
+            <div className="mt-2 flex h-1.5 gap-1" aria-hidden="true">
+              {genreShares.map((share, index) => (
+                <span
+                  key={share.genre}
+                  className="h-full rounded-full"
+                  style={{
+                    width: `${Math.max(share.percent, 4)}%`,
+                    backgroundColor: GENRE_COLORS[index % GENRE_COLORS.length],
+                  }}
+                />
+              ))}
+              <span className="h-full flex-1 rounded-full bg-border" />
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      {user ? (
+        <nav aria-label="Profil bölümleri" className="-mb-1 flex items-center gap-5 overflow-x-auto border-b no-scrollbar">
+          <a
+            href="#detaylar"
+            aria-current="page"
+            className="shrink-0 border-b-2 border-primary pb-3 text-[0.9375rem] font-semibold text-foreground"
+          >
+            Detaylar
+          </a>
+          <a
+            href="#listelerim"
+            className="shrink-0 border-b-2 border-transparent pb-3 text-[0.9375rem] font-medium text-muted-foreground hover:text-foreground"
+          >
+            Listeler
+          </a>
+          <Link
+            href="/listelerim?durum=completed"
+            className="shrink-0 border-b-2 border-transparent pb-3 text-[0.9375rem] font-medium text-muted-foreground hover:text-foreground"
+          >
+            Puanlamalar
+          </Link>
+          <Link
+            href="/topluluk"
+            className="shrink-0 border-b-2 border-transparent pb-3 text-[0.9375rem] font-medium text-muted-foreground hover:text-foreground"
+          >
+            İncelemeler
+          </Link>
+          <Link
+            href="/topluluk"
+            className="shrink-0 border-b-2 border-transparent pb-3 text-[0.9375rem] font-medium text-muted-foreground hover:text-foreground"
+          >
+            Yorumlar
+          </Link>
+        </nav>
+      ) : null}
+
+      {user ? (
+        <Link
+          href="/wrapped"
+          className="press flex items-center gap-3 rounded-xl border bg-card p-3 transition-colors hover:bg-accent"
+        >
+          <span
+            aria-hidden="true"
+            className="grid size-14 shrink-0 place-items-center rounded-lg bg-[linear-gradient(135deg,color-mix(in_oklab,var(--primary)_55%,var(--card)),color-mix(in_oklab,var(--sakura)_45%,var(--card)))] text-white"
+          >
+            <Sparkles className="size-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block whitespace-nowrap text-[0.8125rem] font-bold leading-snug">
+              {new Date().getFullYear()} Yıl Özetin hazır
+            </span>
+            <span className="mt-0.5 block text-[0.78rem] leading-snug text-muted-foreground">
+              En çok izlediklerin, serin ve izleyici tipin kartlarda.
+            </span>
+          </span>
+          <span className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-primary px-2.5 text-xs font-semibold text-primary-foreground">
+            <Play className="size-3.5 fill-current" aria-hidden="true" />
+            Göz at
+          </span>
+        </Link>
+      ) : null}
+
+      <div id="detaylar" className="scroll-mt-20">
+        {user ? <ProfileShowcase showcase={showcase} isSelf /> : null}
+
+        {watchStats ? <WatchStatsCard stats={watchStats} isSelf /> : null}
+      </div>
 
       {user ? (
         <section aria-label="Kısayollar" className="flex flex-col gap-2.5">
@@ -233,41 +363,17 @@ export default async function ProfilePage() {
       ) : null}
 
       {user ? (
-        <section aria-label="İlerleme" className="grid gap-2 sm:grid-cols-2">
-          <div className="flex flex-col gap-3 rounded-control border bg-card p-4">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs text-muted-foreground">Seviye</p>
-              <Link href="/gorevler" className="press text-xs font-semibold text-primary hover:underline">
-                Görevler
-              </Link>
-            </div>
-            <LevelBar />
+        <section aria-label="İlerleme" className="flex flex-col gap-3 rounded-xl border bg-card p-4">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs text-muted-foreground">Seviye</p>
+            <Link href="/gorevler" className="press text-xs font-semibold text-primary hover:underline">
+              Görevler
+            </Link>
           </div>
-
-          <div className="flex flex-col gap-3 rounded-control border bg-card p-4">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs text-muted-foreground">
-                {wrapped.isOpen ? monthLabelTr(wrapped.periodKey) : "Aylık özet"}
-              </p>
-              {wrapped.isOpen ? (
-                <Link href="/wrapped" className="press text-xs font-semibold text-primary hover:underline">
-                  Aç
-                </Link>
-              ) : null}
-            </div>
-            {wrapped.isOpen ? (
-              <>
-                <p className="text-[0.82rem] leading-relaxed text-muted-foreground">
-                  Bu ayın özeti hazır: bölüm sayın, süren ve favori serilerin.
-                </p>
-                <ButtonLink href="/wrapped" size="sm" className="self-start">
-                  Wrapped&apos;a bak
-                </ButtonLink>
-              </>
-            ) : (
-              <WrappedCountdown periodKey={wrapped.periodKey} opensAt={wrapped.opensAt.toISOString()} />
-            )}
-          </div>
+          <LevelBar />
+          {!wrapped.isOpen ? (
+            <WrappedCountdown periodKey={wrapped.periodKey} opensAt={wrapped.opensAt.toISOString()} />
+          ) : null}
         </section>
       ) : null}
 
@@ -277,6 +383,7 @@ export default async function ProfilePage() {
 
           {user ? (
             <Section
+              id="listelerim"
               title="Listelerim"
               eyebrow="Kütüphane"
               action={

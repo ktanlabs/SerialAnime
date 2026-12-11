@@ -327,7 +327,7 @@ export default async function AnimePage({ params }: PageProps) {
         <div className="page-frame pt-3 sm:pt-5">
           {/* 1. Künye başlığı — afiş solda, ad ve eylemler sağda. */}
           <div className="grid gap-6 md:grid-cols-[10rem_minmax(0,1fr)] lg:grid-cols-[12.5rem_minmax(0,1fr)] lg:gap-8">
-            <div className="relative aspect-[2/3] w-full max-w-[11rem] overflow-hidden rounded-surface border bg-muted shadow-surface md:max-w-none">
+            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-surface border bg-muted shadow-surface md:aspect-[2/3]">
               {anime.coverUrl ?? backdrop ? (
                 <Image
                   src={(anime.coverUrl ?? backdrop) as string}
@@ -581,7 +581,7 @@ export default async function AnimePage({ params }: PageProps) {
 
           {/* 9. Yorumlar: okuma akışının sonu. */}
           <div id="yorumlar" className="mt-7 scroll-mt-[calc(var(--header-h)+3.5rem)]">
-            <CommentsSection animeId={anime.id} episode={null} />
+            <CommentsSection animeId={anime.id} episode={null} viewerImage={sessionUser?.image ?? null} />
           </div>
         </div>
       </article>

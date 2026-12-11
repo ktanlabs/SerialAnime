@@ -139,7 +139,7 @@ export function TopNav({
               <Link
                 href="/mesajlar"
                 aria-label={withCount("Mesajlar", unreadMessages)}
-                className={cn(buttonVariants({ variant: "outline", size: "icon" }), "relative")}
+                className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "relative")}
               >
                 <MessageCircle aria-hidden="true" />
                 <CountBadge count={unreadMessages} />
@@ -148,7 +148,7 @@ export function TopNav({
 
             {user ? (
               <Button
-                variant="outline"
+                variant="ghost"
                 size="icon"
                 aria-label={withCount("Bildirimler", unreadNotifications)}
                 aria-haspopup="dialog"
@@ -173,7 +173,7 @@ export function TopNav({
             )}
 
             <Button
-              variant="outline"
+              variant="ghost"
               size="icon"
               className="md:hidden"
               aria-label="Menüyü aç"
