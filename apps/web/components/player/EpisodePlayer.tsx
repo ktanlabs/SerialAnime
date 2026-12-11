@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { Check, ChevronDown, MonitorPlay } from "lucide-react";
+import { Check, MonitorPlay } from "lucide-react";
 import { AnimePlayer, type PlayerSourceInfo } from "@/components/player/AnimePlayer";
 import { cn } from "@/lib/core/cn";
 
@@ -21,9 +21,9 @@ interface EpisodePlayerProps {
 /**
  * Oynatıcı + kaynak seçimi.
  *
- * Kaynak listesi oynatıcının altında katlanır bir panel olarak durur: varsayılan kapalıdır,
- * seçim yapılınca kendiliğinden kapanır. Böylece oynatıcı ile yorumlar arasında kalıcı bir
- * blok kalmaz; kaynak değiştirmek isteyen başlığa dokunur.
+ * Kaynaklar oynatıcının hemen altında tek satır çip olarak durur: sunucu adı ve
+ * kalite tek bakışta görünür, seçim tek dokunuştur. Bozuk kaynaklar listede
+ * görünmez.
  */
 export function EpisodePlayer({
   animeId,
@@ -37,20 +37,15 @@ export function EpisodePlayer({
 }: EpisodePlayerProps) {
   const [sources, setSources] = useState<PlayerSourceInfo[]>([]);
   const [request, setRequest] = useState<{ index: number; tick: number } | null>(null);
-  const [open, setOpen] = useState(false);
 
   const handleSources = useCallback((next: PlayerSourceInfo[]) => setSources(next), []);
 
   const select = useCallback((index: number) => {
     setRequest((current) => ({ index, tick: (current?.tick ?? 0) + 1 }));
-    // Seçim tamamlandı: panel kapanır, oynatıcı ekranın geri kalanını bırakır.
-    setOpen(false);
   }, []);
 
   const healthy = sources.filter((source) => !source.bad);
-  const hidden = sources.length - healthy.length;
   const active = healthy.find((source) => source.active) ?? healthy[0] ?? null;
-  const activeLabel = active ? (active.server ?? `Kaynak ${active.index + 1}`) : null;
 
   return (
     <div className="flex flex-col">
@@ -70,66 +65,38 @@ export function EpisodePlayer({
         />
       </div>
 
-      {healthy.length > 0 ? (
-        <section aria-label="Video kaynakları" className="mt-3 rounded-xl border border-border bg-card">
-          <button
-            type="button"
-            onClick={() => setOpen((current) => !current)}
-            aria-expanded={open}
-            aria-controls="kaynak-listesi"
-            className="press flex w-full items-center gap-2.5 px-3.5 py-3 text-left"
-          >
-            <MonitorPlay className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-medium">
-                Kaynak
-                <span className="ml-1.5 font-normal text-muted-foreground">{activeLabel}</span>
-              </span>
-              <span className="block text-xs text-muted-foreground">
-                {healthy.length} sunucu · biri açılmazsa otomatik geçilir
-              </span>
-            </span>
-            <span className="shrink-0 text-xs font-medium text-primary">{open ? "Kapat" : "Değiştir"}</span>
-            <ChevronDown
-              className={cn("size-4 shrink-0 text-muted-foreground transition-transform duration-200", open && "rotate-180")}
-              aria-hidden="true"
-            />
-          </button>
-
-          {open ? (
-            <div id="kaynak-listesi" className="rise-in border-t border-border p-2.5">
-              <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
-                {healthy.map((source) => (
-                  <button
-                    key={source.index}
-                    type="button"
-                    onClick={() => select(source.index)}
-                    aria-pressed={source.active}
-                    className={cn(
-                      "press flex items-center gap-2 rounded-lg border px-3 py-2.5 text-left",
-                      source.active
-                        ? "border-primary bg-accent-soft text-foreground"
-                        : "border-border bg-card text-muted-foreground hover:border-input hover:text-foreground",
-                    )}
-                  >
-                    <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="truncate text-sm font-medium">{source.server ?? `Kaynak ${source.index + 1}`}</span>
-                      <span className="text-xs text-muted-foreground">
-                        {source.quality ? `${source.quality} · ` : ""}
-                        {source.active ? "Oynatılıyor" : "Bu kaynağa geç"}
-                      </span>
-                    </span>
-                    {source.active ? <Check className="size-4 shrink-0 text-primary" aria-hidden="true" /> : null}
-                  </button>
-                ))}
-              </div>
-
-              {hidden > 0 ? (
-                <p className="mt-2 px-1 text-xs text-muted-foreground">{hidden} bozuk/silinmiş kaynak listeden çıkarıldı.</p>
-              ) : null}
-            </div>
-          ) : null}
-        </section>
+      {healthy.length > 1 ? (
+        <div className="mt-2 flex items-center gap-2">
+          <span className="inline-flex shrink-0 items-center gap-1 text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-foreground">
+            <MonitorPlay className="size-3.5" aria-hidden="true" />
+            Kaynak
+          </span>
+          <div className="hide-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto">
+            {healthy.map((source) => {
+              const selected = source.index === active?.index;
+              return (
+                <button
+                  key={source.index}
+                  type="button"
+                  onClick={() => select(source.index)}
+                  aria-pressed={selected}
+                  className={cn(
+                    "press-flat inline-flex h-8 shrink-0 items-center gap-1 rounded-full border px-3 text-xs font-semibold transition-colors",
+                    selected
+                      ? "border-primary/40 bg-primary/12 text-primary"
+                      : "border-border bg-card text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {selected ? <Check className="size-3" aria-hidden="true" /> : null}
+                  <span className="max-w-[9rem] truncate">{source.server ?? `Kaynak ${source.index + 1}`}</span>
+                  {source.quality ? (
+                    <span className="text-[0.625rem] font-medium opacity-70">{source.quality}</span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       ) : null}
     </div>
   );

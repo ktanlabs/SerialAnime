@@ -44,7 +44,7 @@ import { listPendingFollowRequests } from "@/lib/community/social";
 import { getSessionUser } from "@/lib/auth/viewer";
 import { db, eq, schema } from "@serialanime/db";
 import { getEquippedItems } from "@/lib/engagement/gamification";
-import { BANNER_EQUIP_KIND, bannerFromEquipped } from "@/lib/profile/banners";
+import { BANNER_EQUIP_KIND } from "@/lib/profile/banners";
 import { cn } from "@/lib/core/cn";
 
 export const metadata: Metadata = { title: "Ayarlar" };
@@ -134,7 +134,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
     : [{}, []];
 
   const currentBio = bioRow[0]?.bio ?? null;
-  const bannerKey = bannerFromEquipped(equipped[BANNER_EQUIP_KIND]).key;
+  const bannerKey = equipped[BANNER_EQUIP_KIND] ?? "";
   const malStatus = mal ? MAL_STATUS_MESSAGES[mal] : undefined;
 
   const sections: SettingsSectionMeta[] = [

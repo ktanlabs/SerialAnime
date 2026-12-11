@@ -8,6 +8,8 @@ export interface ProfileBanner {
   key: string;
   name: string;
   className: string;
+  /** Kullanıcı seçimi: renk ya da anime kapağı (CSS background değeri). */
+  cover?: string | null;
 }
 
 export const BANNER_EQUIP_KIND = "banner_preset";
@@ -37,8 +39,22 @@ export function bannerByKey(key: string | null | undefined): ProfileBanner | nul
   return PROFILE_BANNERS.find((banner) => banner.key === key) ?? null;
 }
 
-/** `preset:sakura` ya da boş değeri güvenli bir banner seçimine çevirir. */
+/**
+ * Kuşanılmış değeri banner seçimine çevirir.
+ * `preset:<key>` hazır sahne, `color:#rrggbb` düz renk, `image:<https url>` anime kapağıdır.
+ */
 export function bannerFromEquipped(value: string | null | undefined): ProfileBanner {
+  if (value?.startsWith("color:")) {
+    return { key: "custom-color", name: "Özel renk", className: "", cover: value.slice("color:".length) };
+  }
+  if (value?.startsWith("image:")) {
+    return {
+      key: "custom-image",
+      name: "Anime kapağı",
+      className: "",
+      cover: `url("${value.slice("image:".length)}") center/cover no-repeat`,
+    };
+  }
   const key = value?.startsWith("preset:") ? value.slice("preset:".length) : value;
   return bannerByKey(key) ?? DEFAULT_BANNER;
 }

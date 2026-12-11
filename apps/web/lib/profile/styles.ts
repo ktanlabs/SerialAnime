@@ -132,11 +132,15 @@ export interface ProfileStyle {
 }
 
 export function styleFromEquipped(equipped: Record<string, string>): ProfileStyle {
+  // Kullanıcının seçtiği düz renk ya da anime kapağı kozmetik ayarından bağımsızdır.
+  const equippedBanner = bannerFromEquipped(equipped[BANNER_EQUIP_KIND]);
+  const customCover = equippedBanner.cover ?? null;
+
   // Kozmetikler kapalıyken kuşanılmış market parçaları görünmez; yalnızca varsayılan banner kalır.
   if (!FEATURES.cosmetics) {
     return {
-      cover: null,
-      bannerClass: bannerFromEquipped(equipped[BANNER_EQUIP_KIND]).className,
+      cover: customCover,
+      bannerClass: customCover ? "" : equippedBanner.className,
       backgroundClass: "",
       effectClass: "",
       avatar: null,
@@ -166,8 +170,8 @@ export function styleFromEquipped(equipped: Record<string, string>): ProfileStyl
   const avatar = itemOf("avatar");
 
   return {
-    cover: gradient?.kind === "profile_gradient" ? gradient.value : null,
-    bannerClass: banner?.kind === "profile_banner" ? bannerClass(banner.value) : "",
+    cover: customCover ?? (gradient?.kind === "profile_gradient" ? gradient.value : null),
+    bannerClass: customCover ? "" : banner?.kind === "profile_banner" ? bannerClass(banner.value) : "",
     backgroundClass: background?.kind === "profile_background" ? backgroundClass(background.value) : "",
     effectClass: effect?.kind === "profile_effect" ? effect.value.replace(/_/g, "-") : "",
     avatar: avatar?.kind === "avatar" ? avatar.value : null,

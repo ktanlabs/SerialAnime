@@ -22,7 +22,9 @@ import { AgeRestricted } from "@/components/anime/AgeRestricted";
 import { AnimeActions } from "@/components/anime/AnimeActions";
 import { AnimeCard } from "@/components/anime/AnimeCard";
 import { AnimeStickyActions } from "@/components/anime/AnimeStickyActions";
+import { AnimeReviews } from "@/components/anime/AnimeReviews";
 import { BackButton } from "@/components/anime/BackButton";
+import { ExpandableText } from "@/components/anime/ExpandableText";
 import { CommentsSection } from "@/components/anime/CommentsSection";
 import { DetailSectionNav } from "@/components/anime/DetailSectionNav";
 import { Reveal } from "@/components/motion/Reveal";
@@ -251,8 +253,9 @@ export default async function AnimePage({ params }: PageProps) {
     ...(episodeNumbers.length > 0 || (anime.nextEpisode && anime.nextAiringAt)
       ? [{ id: "izleme", label: "Kaldığın yer" }]
       : []),
-    { id: "liste", label: "Puanla" },
+    { id: "liste", label: "Listem" },
     { id: "ozet", label: "Özet" },
+    { id: "elestiriler", label: "Eleştiriler" },
     { id: "kunye", label: "Detaylar" },
     ...(trailerId ? [{ id: "fragman", label: "Fragman" }] : []),
     { id: "yorumlar", label: "Yorumlar" },
@@ -270,8 +273,6 @@ export default async function AnimePage({ params }: PageProps) {
     .join(" · ");
 
   const anilistScore = anime.averageScore ? (anime.averageScore / 10).toFixed(1) : null;
-  const communityPercent =
-    community.ratingAverage !== null ? Math.round((community.ratingAverage / 5) * 100) : null;
 
   // Künye panelleri: ekran görüntüsündeki gibi kısa, taranabilir gruplar.
   const detailCards = [
@@ -289,9 +290,6 @@ export default async function AnimePage({ params }: PageProps) {
       season && year ? { label: "Sezon", value: `${season} ${year}` } : null,
       anime.episodes ? { label: "Bölüm", value: `${anime.episodes} bölüm` } : null,
       anime.durationMin ? { label: "Süre", value: `Bölüm başına ${anime.durationMin} dk` } : null,
-      community.ratingCount > 0 && community.ratingAverage !== null
-        ? { label: "Topluluk oyu", value: `${community.ratingCount} oy · ${community.ratingAverage} / 5` }
-        : null,
     ],
   ]
     .map((rows) => rows.filter((row): row is { label: string; value: string } => row !== null))
@@ -381,12 +379,12 @@ export default async function AnimePage({ params }: PageProps) {
                 ))}
               </div>
 
-              <div className="mt-4 flex flex-wrap items-stretch gap-2">
+              <div className="mt-4 flex flex-wrap items-center gap-2">
                 <Link
                   href={`/anime/${anime.slug}/bolum/${watchTarget.episodeNumber}`}
-                  className={cn(buttonVariants({ size: "lg" }), "min-w-0")}
+                  className={cn(buttonVariants({ size: "default", className: "h-10 min-w-0 rounded-control" }), "flex-1 sm:flex-none")}
                 >
-                  <Play className="size-[1.05rem] shrink-0 fill-current" aria-hidden="true" />
+                  <Play className="size-4 shrink-0 fill-current" aria-hidden="true" />
                   <span className="truncate">
                     {isResume ? `${resumeAt.episodeNumber}. bölümden devam` : `${watchTarget.episodeNumber}. bölümü izle`}
                   </span>
@@ -403,12 +401,6 @@ export default async function AnimePage({ params }: PageProps) {
                     <span className="text-muted-foreground">/ 10</span>
                   </span>
                 ) : null}
-                {communityPercent !== null ? (
-                  <span className="inline-flex items-center gap-2">
-                    <span className="score-source">Topluluk</span>
-                    <span className="font-semibold tabular-nums">%{communityPercent}</span>
-                  </span>
-                ) : null}
                 {studioNames.length > 0 ? (
                   <span className="min-w-0 text-muted-foreground">
                     <span className="font-medium text-foreground">Stüdyo:</span> {studioNames.join(", ")}
@@ -416,11 +408,7 @@ export default async function AnimePage({ params }: PageProps) {
                 ) : null}
               </div>
 
-              {cleanSynopsis ? (
-                <p className="mt-3 line-clamp-3 max-w-[70ch] text-[0.9375rem] leading-relaxed text-muted-foreground text-pretty">
-                  {cleanSynopsis}
-                </p>
-              ) : null}
+              {cleanSynopsis ? <ExpandableText text={cleanSynopsis} className="mt-3" /> : null}
             </div>
           </div>
 
@@ -579,7 +567,12 @@ export default async function AnimePage({ params }: PageProps) {
             </section>
           ) : null}
 
-          {/* 9. Yorumlar: okuma akışının sonu. */}
+          {/* 9. Eleştiriler: 1–10 puan + yazı, ortalama ve son eleştiriler. */}
+          <div id="elestiriler" className="mt-7 scroll-mt-[calc(var(--header-h)+3.5rem)]">
+            <AnimeReviews animeId={anime.id} />
+          </div>
+
+          {/* 10. Yorumlar: okuma akışının sonu. */}
           <div id="yorumlar" className="mt-7 scroll-mt-[calc(var(--header-h)+3.5rem)]">
             <CommentsSection animeId={anime.id} episode={null} viewerImage={sessionUser?.image ?? null} />
           </div>

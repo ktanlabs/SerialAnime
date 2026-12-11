@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { useMemo, useState } from "react";
-import { ArrowDownWideNarrow, Check, ChevronDown, Play, Search, X } from "lucide-react";
-import { EPISODES_PER_BLOCK, EPISODES_PER_PAGE, groupEpisodesBySeason } from "@/lib/anime/episodes";
+import { Check, ChevronDown, Play } from "lucide-react";
+import { groupEpisodesBySeason } from "@/lib/anime/episodes";
 import { cn } from "@/lib/core/cn";
 
 export interface EpisodeProgress {
@@ -18,41 +17,37 @@ interface EpisodeGridProps {
   episodes: number[];
   /** Kaldığı bölüm: listede işaretlenir ve sezonu açılışta seçili gelir. */
   resumeEpisode?: number | null;
-  /**
-   * Açılışta gösterilecek bölüm (işaretlenmez). İzleme sayfası "şu an oynayan bölüm"ün
-   * bulunduğu aralığı açar; bu bir konum tercihidir, "kaldığın yer" iddiası değildir.
-   */
+  /** Açılışta gösterilecek bölüm (işaretlenmez). */
   focusEpisode?: number | null;
   /** İzlenmiş (bitirilmiş) bölüm numaraları. */
   watchedEpisodes?: number[];
-  /** Bölüm kartı görseli (afiş ya da geniş kapak). */
+  /** Bölüm kartı görseli (bu listede kullanılmaz; eski çağrılarla uyum için). */
   posterUrl?: string | null;
   posterColor?: string | null;
-  /** Bölüm numarası → izleme ilerlemesi; yoksa `watchedEpisodes` yeterlidir. */
+  /** Bölüm numarası → izleme ilerlemesi. */
   progress?: Record<number, EpisodeProgress>;
   /** Bölüm numarası → yayın tarihi (ISO). */
   airDates?: Record<number, string>;
-  /** Bölüm numarası → kendine özgü kapak ve TMDB'den Türkçe bölüm adı/özeti. */
+  /** Bölüm numarası → bölüm adı. */
   episodeMedia?: Record<number, { stillUrl?: string | null; title?: string | null; overview?: string | null }>;
-  /** Bölüm süresi (dk): kartın sağ alt köşesindeki süre rozetini besler. */
+  /** Bölüm süresi (dk). */
   episodeMinutes?: number | null;
-  /** Başlığı sayfanın editoryal bölüm başlığı çiziyorsa kapatılır (tek başlık kuralı). */
+  /** Başlığı sayfa çiziyorsa kapatılır. */
   header?: boolean;
 }
 
 function formatAirDate(iso: string): string | null {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric" });
+  return date.toLocaleDateString("tr-TR", { day: "numeric", month: "short" });
 }
 
 /**
- * Bölüm akışı — ekran görüntüsündeki yatay kart rafı.
+ * Bölümler — tek sütun, sabit yükseklikli satırlar.
  *
- * Başlık solda, yanında sezon seçici kapsül. Kartlar yatay kayar: 16:9 kapak,
- * üstünde bölüm rozeti, sağ altında süre; altında bölüm adı ve iki satır özet.
- * Arama, sezon seçimi, sayfa aralıkları, izlenmeyenler ve sıralama korunur —
- * hepsi istemci tarafında çalışır, sayfa yenilenmez.
+ * Her satırda numara, bölüm adı ve süre durur; izlenmiş bölüm işaretlenir,
+ * yarım kalan bölüm ince bir çubukla gösterilir. Arama, süzgeç ve sıralama
+ * düğmeleri kaldırıldı: sezon ve sayfa aralığı yeterli.
  */
 export function EpisodeGrid({
   slug,
@@ -60,8 +55,6 @@ export function EpisodeGrid({
   resumeEpisode = null,
   focusEpisode = null,
   watchedEpisodes = [],
-  posterUrl = null,
-  posterColor = null,
   progress = {},
   airDates = {},
   episodeMedia = {},
@@ -71,7 +64,6 @@ export function EpisodeGrid({
   const groups = useMemo(() => groupEpisodesBySeason(episodes), [episodes]);
   const watched = useMemo(() => new Set(watchedEpisodes), [watchedEpisodes]);
 
-  // Açılış konumu: önce yarım kalan bölüm, yoksa odaklanılan bölüm. Geri kalanında ilk aralık.
   const anchorEpisode = resumeEpisode ?? focusEpisode;
   const initialSeason = Math.max(
     0,
@@ -88,56 +80,35 @@ export function EpisodeGrid({
 
   const season = groups[seasonIndex] ?? groups[0];
   const page = season?.pages[pageIndex] ?? season?.pages[0];
-
   const currentSeason = groups[seasonIndex];
   const watchedInSeason = currentSeason
     ? currentSeason.episodes.filter((episode) => progress[episode]?.completed ?? watched.has(episode)).length
     : 0;
-
-  // Uzun sezonlarda "hangi bölümde kalmıştım?" sorusunu yazarak yanıtlamak için:
-  // arama, izlenmeyenler ve sıralama aynı çubukta, sayfa yenilenmeden çalışır.
-  const [query, setQuery] = useState("");
-  const [unwatchedOnly, setUnwatchedOnly] = useState(false);
-  const [newestFirst, setNewestFirst] = useState(false);
-  const isFiltering = query.trim().length > 0 || unwatchedOnly || newestFirst;
-
-  const filteredEpisodes = useMemo(() => {
-    const needle = query.trim().toLocaleLowerCase("tr");
-    const rows = (currentSeason?.episodes ?? []).filter((episode) => {
-      const done = progress[episode]?.completed ?? watched.has(episode);
-      if (unwatchedOnly && done) return false;
-      if (!needle) return true;
-      const title = episodeMedia[episode]?.title?.toLocaleLowerCase("tr") ?? "";
-      return String(episode).includes(needle) || title.includes(needle);
-    });
-    if (newestFirst) rows.reverse();
-    return rows;
-  }, [currentSeason, query, unwatchedOnly, newestFirst, progress, watched, episodeMedia]);
-  const listedEpisodes = isFiltering ? filteredEpisodes : (page?.episodes ?? []);
+  const listedEpisodes = page?.episodes ?? [];
 
   return (
     <section aria-label={header ? "Bölümler" : undefined}>
       {header ? (
         <header className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-baseline gap-2.5">
-            <h2 className="text-[1.25rem] font-bold tracking-[-0.03em]">Bölümler</h2>
+          <div className="flex min-w-0 items-baseline gap-2">
+            <h2 className="screen-head">Bölümler</h2>
             {currentSeason ? (
               <p className="truncate text-xs font-medium tabular-nums text-muted-foreground">
-                {watchedInSeason}/{currentSeason.episodes.length} izlendi
+                {watchedInSeason}/{currentSeason.episodes.length}
               </p>
             ) : null}
           </div>
 
           {groups.length > 0 ? (
             <label className="relative shrink-0">
-              <span className="sr-only">Bölüm aralığı seç</span>
+              <span className="sr-only">Sezon seç</span>
               <select
                 value={seasonIndex}
                 onChange={(event) => {
                   setSeasonIndex(Number(event.target.value));
                   setPageIndex(0);
                 }}
-                className="field h-10 appearance-none bg-card pl-4 pr-9 text-sm font-semibold text-foreground outline-none focus-visible:border-ring"
+                className="field h-9 appearance-none bg-card pl-3 pr-8 text-[0.8125rem] font-semibold text-foreground outline-none focus-visible:border-ring"
               >
                 {groups.map((group, index) => (
                   <option key={group.label} value={index} className="bg-card text-foreground">
@@ -146,7 +117,7 @@ export function EpisodeGrid({
                 ))}
               </select>
               <ChevronDown
-                className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-foreground/70"
+                className="pointer-events-none absolute right-2.5 top-1/2 size-3.5 -translate-y-1/2 text-foreground/70"
                 aria-hidden="true"
               />
             </label>
@@ -155,18 +126,18 @@ export function EpisodeGrid({
       ) : null}
 
       {episodes.length === 0 ? (
-        <p className="mt-3 text-sm text-muted-foreground">Bölüm bilgisi henüz eklenmedi.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Bölüm bilgisi henüz eklenmedi.</p>
       ) : (
         <>
           {season && season.pages.length > 1 ? (
-            <div className="rail mt-2.5 gap-1.5" aria-label="Bölüm aralığı">
+            <div className="rail mt-2 gap-1.5" aria-label="Bölüm aralığı">
               {season.pages.map((range, index) => (
                 <button
                   key={range.label}
                   type="button"
                   aria-pressed={index === pageIndex}
                   onClick={() => setPageIndex(index)}
-                  className="chip"
+                  className="chip h-8"
                 >
                   {range.label}
                 </button>
@@ -174,189 +145,60 @@ export function EpisodeGrid({
             </div>
           ) : null}
 
-          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-            <label className="relative min-w-0 flex-1 sm:max-w-xs">
-              <span className="sr-only">Bölüm ara</span>
-              <Search
-                className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Bölüm no veya adı"
-                className="field h-11 w-full pl-10 pr-10 text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring"
-              />
-              {query ? (
-                <button
-                  type="button"
-                  onClick={() => setQuery("")}
-                  aria-label="Bölüm aramasını temizle"
-                  className="press absolute right-1.5 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
-                >
-                  <X className="size-3.5" aria-hidden="true" />
-                </button>
-              ) : null}
-            </label>
-
-            <div className="rail gap-1.5">
-              <button
-                type="button"
-                onClick={() => setUnwatchedOnly((current) => !current)}
-                aria-pressed={unwatchedOnly}
-                className="chip"
-              >
-                İzlenmeyenler
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setNewestFirst((current) => !current)}
-                aria-pressed={newestFirst}
-                className="chip"
-              >
-                <ArrowDownWideNarrow className="size-4" aria-hidden="true" />
-                {newestFirst ? "Yeni → eski" : "Eski → yeni"}
-              </button>
-
-              {isFiltering ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuery("");
-                    setUnwatchedOnly(false);
-                    setNewestFirst(false);
-                  }}
-                  className="press inline-flex h-11 shrink-0 items-center rounded-full px-3 text-xs font-semibold text-muted-foreground hover:text-foreground"
-                >
-                  Sıfırla
-                </button>
-              ) : null}
-            </div>
-          </div>
-
-          {listedEpisodes.length === 0 ? (
-            <p className="mt-3 rounded-surface border bg-card px-3 py-8 text-center text-sm text-muted-foreground shadow-surface">
-              Bu süzgeçle eşleşen bölüm yok. Arama terimini kısalt ya da sıfırla.
-            </p>
-          ) : null}
-
-          <ol className="rail mt-3 gap-3 pb-1">
+          <ol className="mt-2.5 divide-y divide-border overflow-hidden rounded-surface border bg-card shadow-surface">
             {listedEpisodes.map((episode) => {
-              const isCurrent = episode === resumeEpisode;
+              const isCurrent = episode === resumeEpisode && resumeEpisode !== null;
               const state = progress[episode];
               const completed = state?.completed ?? watched.has(episode);
               const percent = completed ? 100 : Math.min(99, Math.max(0, Math.round(state?.percent ?? 0)));
+              const title = episodeMedia[episode]?.title?.trim() || null;
               const airDate = airDates[episode] ? formatAirDate(airDates[episode]) : null;
-              const media = episodeMedia[episode];
-              const stillUrl = media?.stillUrl ?? null;
-              const mediaTitle = media?.title?.trim() || null;
-              const mediaOverview = media?.overview?.replace(/\s+/g, " ").trim() || null;
+              const meta = [episodeMinutes ? `~${episodeMinutes} dk` : null, airDate].filter(Boolean).join(" · ");
 
               return (
-                <li key={episode} className="w-[16.5rem] shrink-0 sm:w-[18rem]">
+                <li key={episode}>
                   <Link
                     href={`/anime/${slug}/bolum/${episode}`}
-                    aria-label={`${episode}. bölüm${mediaTitle ? `: ${mediaTitle}` : ""} izle${isCurrent ? " (kaldığın bölüm)" : completed ? " (izlendi)" : ""}`}
-                    title={mediaOverview ?? undefined}
+                    aria-label={`${episode}. bölüm${title ? `: ${title}` : ""} izle`}
                     aria-current={isCurrent ? "true" : undefined}
                     className={cn(
-                      "group block overflow-hidden rounded-surface border p-2.5 shadow-surface transition-colors",
-                      isCurrent
-                        ? "border-primary/35 bg-accent"
-                        : "border-border bg-card hover:border-line-strong hover:bg-accent/60",
+                      "press-flat flex min-h-14 items-center gap-3 px-3 py-2 transition-colors",
+                      isCurrent ? "bg-primary/8" : "hover:bg-accent/60",
                     )}
                   >
                     <span
-                      className="relative block aspect-video overflow-hidden rounded-inner bg-muted"
-                      style={posterColor && !stillUrl ? { backgroundColor: posterColor } : undefined}
+                      className={cn(
+                        "grid size-8 shrink-0 place-items-center rounded-full text-[0.75rem] font-bold tabular-nums",
+                        isCurrent
+                          ? "bg-primary text-primary-foreground"
+                          : completed
+                            ? "bg-secondary text-muted-foreground"
+                            : "bg-secondary text-foreground",
+                      )}
                     >
-                      {(stillUrl ?? posterUrl) ? (
-                        <Image
-                          src={(stillUrl ?? posterUrl) as string}
-                          alt=""
-                          fill
-                          unoptimized
-                          sizes="(min-width: 640px) 288px, 264px"
-                          className="object-cover object-[center_30%] transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                        />
-                      ) : null}
+                      {episode}
+                    </span>
 
-                      <span
-                        aria-hidden="true"
-                        className="absolute inset-0 bg-[linear-gradient(to_top,oklch(0_0_0/0.5)_0%,transparent_42%)]"
-                      />
-
-                      <span className="absolute left-2 top-2 inline-flex h-6 items-center rounded-[0.35rem] bg-black/65 px-2 text-[0.6875rem] font-black tabular-nums text-white backdrop-blur-sm">
-                        B{episode}
+                    <span className="min-w-0 flex-1">
+                      <span className={cn("block truncate text-[0.875rem] font-semibold", completed && "text-muted-foreground")}>
+                        {title ?? `${episode}. Bölüm`}
                       </span>
-
-                      {episodeMinutes ? (
-                        <span className="absolute bottom-2 right-2 rounded-[0.35rem] bg-black/70 px-1.5 py-0.5 text-[0.6875rem] font-bold text-white backdrop-blur-sm">
-                          {episodeMinutes}dk
-                        </span>
-                      ) : null}
-
-                      {completed ? (
-                        <span
-                          className="absolute right-2 top-2 grid size-6 place-items-center rounded-full bg-white text-black shadow"
-                          aria-hidden="true"
-                        >
-                          <Check className="size-3.5" strokeWidth={3} />
-                        </span>
-                      ) : null}
-
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 grid place-items-center opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
-                      >
-                        <span className="grid size-11 place-items-center rounded-full bg-white/95 text-black shadow-lg">
-                          <Play className="size-4 translate-x-px fill-current" />
-                        </span>
-                      </span>
-
+                      {meta ? <span className="mt-0.5 block text-[0.6875rem] text-muted-foreground">{meta}</span> : null}
                       {percent > 0 && !completed ? (
-                        <span className="absolute inset-x-0 bottom-0 block h-[3px] bg-white/30" aria-hidden="true">
-                          <span className="block h-full bg-white" style={{ width: `${percent}%` }} />
+                        <span aria-hidden="true" className="mt-1 block h-1 w-full overflow-hidden rounded-full bg-border">
+                          <span className="block h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
                         </span>
                       ) : null}
                     </span>
 
-                    <span className="block px-1 pb-1 pt-2.5">
-                      {isCurrent ? (
-                        <span className="mb-1 inline-flex h-5 items-center rounded-full bg-foreground px-2 text-[0.625rem] font-bold uppercase tracking-wide text-background">
-                          Kaldığın yer
-                        </span>
-                      ) : null}
-                      <span className="line-clamp-1 text-[0.9375rem] font-bold tracking-[-0.02em]">
-                        {episode}. {mediaTitle ?? "Bölüm"}
-                      </span>
-                      <span                       className="mt-1 line-clamp-2 min-h-[2.6em] text-[0.8125rem] leading-relaxed text-muted-foreground">
-                        {mediaOverview ?? (airDate ? `${airDate} yayınlandı.` : "Bu bölüm için açıklama henüz eklenmedi.")}
-                      </span>
-                      <span className="mt-1.5 flex items-center gap-2 text-[0.6875rem] font-medium text-muted-foreground/80">
-                        <span>{completed ? "İzlendi" : percent > 0 ? `%${percent} izlendi` : "İzlenmedi"}</span>
-                        {airDate ? (
-                          <>
-                            <span aria-hidden="true" className="size-1 rounded-full bg-current" />
-                            <span>{airDate}</span>
-                          </>
-                        ) : null}
-                      </span>
+                    <span className="shrink-0 text-muted-foreground" aria-hidden="true">
+                      {completed ? <Check className="size-4 text-primary" /> : <Play className="size-4" />}
                     </span>
                   </Link>
                 </li>
               );
             })}
           </ol>
-
-          {episodes.length > EPISODES_PER_BLOCK ? (
-            <p className="mt-2.5 text-xs leading-relaxed text-muted-foreground">
-              Bölümler {EPISODES_PER_BLOCK}&apos;lük yayın bloklarına göre gruplanır; her görünümde en fazla{" "}
-              {EPISODES_PER_PAGE} bölüm listelenir.
-            </p>
-          ) : null}
         </>
       )}
     </section>

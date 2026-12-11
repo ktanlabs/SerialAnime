@@ -9,7 +9,6 @@ import { ContinueWatchingRail } from "@/components/anime/ContinueWatchingRail";
 import { LatestEpisodesRail } from "@/components/anime/LatestEpisodesRail";
 import { CommunityHighlights } from "@/components/community/CommunityHighlights";
 import { HomeHero } from "@/components/home/HomeHero";
-import { TodaySchedule } from "@/components/home/TodaySchedule";
 import { TopTenRail } from "@/components/home/TopTenRail";
 import { SectionBlock } from "@/components/ui/kit";
 import { buttonVariants } from "@/components/ui/button";
@@ -72,10 +71,6 @@ export default async function HomePage() {
       </Suspense>
 
       <div className="mt-5 flex min-w-0 flex-col gap-7 sm:mt-8 sm:gap-9">
-        <Suspense fallback={<Skeleton className="h-64 w-full rounded-surface" />}>
-          <TodaySchedule viewer={viewer} userId={sessionUser?.id ?? null} />
-        </Suspense>
-
         {sessionUser ? (
           <Suspense fallback={<RailSkeleton count={2} />}>
             <ContinueWatchingSection viewer={viewer} userId={sessionUser.id} />

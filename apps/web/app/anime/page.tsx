@@ -278,18 +278,24 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
 
   return (
     <Page width="wide" className="gap-5 sm:gap-7">
-      <PageHeader
-        eyebrow="Katalog"
-        title="Animeler"
-        description={`${genres.length} tür, 1989'dan bugüne. Süz, sırala, listene ekle.`}
-        actions={
-          narrowed ? (
-            <ButtonLink href="/anime" variant="secondary" size="sm">
-              Süzgeçleri temizle
-            </ButtonLink>
-          ) : null
-        }
-      />
+      <section className="relative overflow-hidden rounded-surface border bg-card p-4 shadow-surface sm:p-5">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -top-20 size-56 rounded-full bg-primary/12 blur-2xl"
+        />
+        <PageHeader
+          eyebrow="Keşfet"
+          title="Animeler"
+          description={`${genres.length} tür, 1989'dan bugüne. Ara, süz ve listene ekle.`}
+          actions={
+            narrowed ? (
+              <ButtonLink href="/anime" variant="secondary" size="sm">
+                Süzgeçleri temizle
+              </ButtonLink>
+            ) : null
+          }
+        />
+      </section>
 
       {!narrowed ? (
         <section aria-label="Koleksiyonlar" className="flex flex-col gap-3">
@@ -305,7 +311,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
       ) : null}
 
       {/* Süzgeç yüzeyi: arama kapsülü, kapsül seçimler, tek eylem. */}
-      <section aria-label="Arama ve süzgeçler" className="flex flex-col gap-2.5">
+      <section aria-label="Arama ve süzgeçler" className="flex flex-col gap-2.5 rounded-surface border bg-card/60 p-2.5 sm:p-3">
         <form
           key={formKey}
           method="get"
@@ -483,7 +489,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
               })}
             </ul>
           ) : (
-            <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+            <ul className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
               {result.items.map((anime, index) => (
                 <li key={anime.id} className="reveal">
                   <AnimeCard anime={anime} priority={index < 6} fluid />

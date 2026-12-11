@@ -91,19 +91,23 @@ export function TopNav({
     )?.href ?? (pathname === "/" ? "/" : null);
 
   return (
-    <header className="flex flex-col items-center">
+    <header className="pointer-events-none sticky top-0 z-40 flex justify-center">
       <div
         id="header"
         className={cn(
-          "page-frame sticky top-0 z-40",
-          "transition-[transform,background-color,box-shadow] duration-300 ease-out",
+          "pointer-events-auto w-full origin-top transition-all duration-300 ease-out",
           hidden && "-translate-y-[130%]",
           scrolled
-            ? "bg-background/85 shadow-[inset_0_-1px_0_var(--border)] backdrop-blur-xl"
+            ? "mt-1.5 w-[calc(100%-1rem)] max-w-5xl rounded-2xl border border-border bg-background/80 px-3 shadow-surface backdrop-blur-xl sm:mt-2 sm:px-4"
             : "bg-transparent",
         )}
       >
-        <div className="grid h-14 grid-cols-[1fr_auto_1fr] items-center gap-2 md:h-[4.5rem]">
+        <div
+          className={cn(
+            "grid grid-cols-[1fr_auto_1fr] items-center gap-2 transition-[height] duration-300",
+            scrolled ? "h-12" : "h-14 md:h-[4.5rem]",
+          )}
+        >
           <Link
             href="/"
             aria-label="SerialAnime ana sayfa"

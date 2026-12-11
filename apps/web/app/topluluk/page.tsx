@@ -29,10 +29,15 @@ export default async function CommunityPage() {
 
   return (
     <Page width="wide" className="gap-5 sm:gap-6">
-      <PageHeader
+      <section className="relative overflow-hidden rounded-surface border bg-card p-4 shadow-surface sm:p-5">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -top-20 size-56 rounded-full bg-primary/12 blur-2xl"
+        />
+        <PageHeader
         eyebrow="Topluluk"
         title="Akış"
-        description="Herkese açık: gündem, yorumlar ve alıntılar. Gönderi paylaşmak için giriş yeterli."
+        description="Gündem, yorumlar ve alıntılar. Paylaşmak için giriş yeterli."
         actions={
           <div className="flex items-center gap-1.5">
             {unreadNotifications > 0 ? (
@@ -54,7 +59,8 @@ export default async function CommunityPage() {
             </Link>
           </div>
         }
-      />
+        />
+      </section>
 
       {/* Mobil: gündem etiketleri akışın üstünde kayar. Masaüstünde aynı liste yan panelde. */}
       {trends.length > 0 ? (
@@ -65,8 +71,8 @@ export default async function CommunityPage() {
               <Link
                 key={trend.tag}
                 href={`/topluluk/etiket/${encodeURIComponent(trend.tag)}`}
-                className="press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-control border bg-card px-3 text-sm font-medium hover:bg-accent"
-              >
+                              className="chip"
+            >
                 #{trend.tag}
                 <span className="text-xs tabular-nums text-muted-foreground">{trend.count}</span>
               </Link>

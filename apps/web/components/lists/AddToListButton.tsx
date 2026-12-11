@@ -108,7 +108,7 @@ export function AddToListButton({ animeId, signedIn, variant = "icon" }: AddToLi
           type="button"
           aria-haspopup="dialog"
           onClick={() => setOpen(true)}
-          className={buttonVariants({ variant: "secondary", size: "default", className: "h-12 min-w-0 px-4" })}
+          className={buttonVariants({ variant: "secondary", size: "default", className: "h-10 min-w-0 rounded-control px-4" })}
         >
           <ListPlus className="size-[1.05rem] shrink-0" aria-hidden="true" />
           <span className="truncate">Listem</span>

@@ -193,16 +193,11 @@ export function PlayerSurface({ engine, title, episodeNumber, posterUrl, nextEpi
         <button
           type="button"
           onClick={startFromOverlay}
-          className="absolute inset-0 z-20 grid place-items-center bg-gradient-to-t from-black/70 via-black/20 to-black/40"
+          className="absolute inset-0 z-20 grid place-items-center bg-black/30"
           aria-label="Oynat"
         >
-          <span className="flex flex-col items-center gap-3">
-            <span className="grid size-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-sm">
-              <Play className="size-7 translate-x-0.5 fill-current" aria-hidden="true" />
-            </span>
-            <span className="rounded-full bg-black/50 px-3 py-1 text-xs font-medium text-white/80">
-              Oynatmak için dokun
-            </span>
+          <span className="grid size-14 place-items-center rounded-full bg-white/90 text-black shadow-lg backdrop-blur-sm transition-transform active:scale-95">
+            <Play className="size-7 translate-x-0.5 fill-current" aria-hidden="true" />
           </span>
         </button>
       ) : null}
@@ -215,62 +210,21 @@ export function PlayerSurface({ engine, title, episodeNumber, posterUrl, nextEpi
       ) : null}
 
       {/*
-        Merkez kontrolleri — Netflix/YouTube düzeni: ekrana dokununca ortada oynat/durdur,
-        sağında ileri sar, solunda geri sar. Düğmeler dokunma yüzeyinden olayı alır; tek dokunuş
-        videoyu durdurmaz, yalnızca bu katmanı açıp kapatır.
+        Merkez düğmesi — yalnızca oynat/durdur. Arka plan yok: video kesintisiz görünür.
+        İleri/geri sarma çift dokunuşla yapılır (sol/yan yarıya iki kez dokun).
       */}
-      {phase === "ready" && started && controlled ? (
-        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center gap-9 sm:gap-14">
-          <button
-            type="button"
-            onClick={() => {
-              skipBy(-prefs.seekStep);
-              showControls();
-            }}
-            aria-label={`${prefs.seekStep} saniye geri sar`}
-            className="pointer-events-auto flex flex-col items-center gap-1 rounded-full text-white/95 outline-none active:translate-y-px focus-visible:ring-2 focus-visible:ring-white/80"
-          >
-            <span className="grid size-12 place-items-center rounded-full bg-black/45 backdrop-blur-sm transition-colors hover:bg-black/65">
-              <RotateCcw className="size-6" aria-hidden="true" />
-            </span>
-            <span className="text-[0.66rem] font-semibold tabular-nums text-white/80">
-              −{prefs.seekStep} sn
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              togglePlay();
-              showControls();
-            }}
-            aria-label={playing ? "Duraklat" : "Oynat"}
-            className="pointer-events-auto grid size-[3.75rem] place-items-center rounded-full bg-white/90 text-black shadow-lg outline-none active:translate-y-px focus-visible:ring-2 focus-visible:ring-white/80"
-          >
-            {playing ? (
-              <Pause className="size-8 fill-current" aria-hidden="true" />
-            ) : (
-              <Play className="size-8 translate-x-0.5 fill-current" aria-hidden="true" />
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              skipBy(prefs.seekStep);
-              showControls();
-            }}
-            aria-label={`${prefs.seekStep} saniye ileri sar`}
-            className="pointer-events-auto flex flex-col items-center gap-1 rounded-full text-white/95 outline-none active:translate-y-px focus-visible:ring-2 focus-visible:ring-white/80"
-          >
-            <span className="grid size-12 place-items-center rounded-full bg-black/45 backdrop-blur-sm transition-colors hover:bg-black/65">
-              <RotateCw className="size-6" aria-hidden="true" />
-            </span>
-            <span className="text-[0.66rem] font-semibold tabular-nums text-white/80">
-              +{prefs.seekStep} sn
-            </span>
-          </button>
-        </div>
+      {phase === "ready" && started && controlled && playing ? (
+        <button
+          type="button"
+          onClick={() => {
+            togglePlay();
+            showControls();
+          }}
+          aria-label="Duraklat"
+          className="pointer-events-auto absolute left-1/2 top-1/2 z-10 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-white outline-none transition-opacity active:opacity-70 focus-visible:ring-2 focus-visible:ring-white/80"
+        >
+          <Pause className="size-7 fill-current drop-shadow-[0_1px_4px_rgba(0,0,0,.6)]" aria-hidden="true" />
+        </button>
       ) : null}
 
       {/* İntro aralığında çıkan atla / şarkı düğmeleri */}
@@ -311,10 +265,10 @@ export function PlayerSurface({ engine, title, episodeNumber, posterUrl, nextEpi
           type="button"
           onClick={togglePlay}
           aria-label="Oynat"
-          className="absolute inset-0 z-20 grid place-items-center bg-black/25"
+          className="absolute inset-0 z-20 grid place-items-center"
         >
-          <span className="grid size-14 place-items-center rounded-full bg-white/95 text-black shadow-[0_12px_32px_rgba(0,0,0,.55)]">
-            <Play className="size-7 translate-x-0.5 fill-current" aria-hidden="true" />
+          <span className="grid size-14 place-items-center rounded-full text-white">
+            <Play className="size-8 translate-x-0.5 fill-current drop-shadow-[0_1px_6px_rgba(0,0,0,.7)]" aria-hidden="true" />
           </span>
         </button>
       ) : null}

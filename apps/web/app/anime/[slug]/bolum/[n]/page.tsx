@@ -11,6 +11,7 @@ import { EpisodeActions } from "@/components/anime/EpisodeActions";
 import { EpisodeGrid } from "@/components/anime/EpisodeGrid";
 import { LocalTime } from "@/components/calendar/LocalTime";
 import { EpisodePlayer } from "@/components/player/EpisodePlayer";
+import { EpisodeTabs } from "@/components/anime/EpisodeTabs";
 import { ButtonLink } from "@/components/ui/kit";
 import { findAnimeByAnilistId } from "@/lib/catalog/catalog";
 import { getSessionUser } from "@/lib/auth/viewer";
@@ -189,6 +190,111 @@ export default async function EpisodePage({ params }: PageProps) {
   const savedPercent =
     saved && saved.durationSec > 0 ? Math.min(100, Math.round((saved.positionSec / saved.durationSec) * 100)) : null;
 
+  const commentsTab = (
+    <CommentsSection animeId={anime.id} episode={episodeNumber} viewerImage={sessionUser?.image ?? null} />
+  );
+
+  const episodesTab = (
+    <div className="flex flex-col gap-4">
+      <EpisodeGrid
+        slug={anime.slug}
+        episodes={available}
+        focusEpisode={episodeNumber}
+        watchedEpisodes={watchedEpisodes}
+        progress={progressByEpisode}
+        episodeMinutes={anime.durationMin}
+      />
+
+      {nextUp.length > 0 ? (
+        <section aria-label="Sıradaki bölümler" className="overflow-hidden rounded-surface border bg-card shadow-surface">
+          <h2 className="detail-label px-3.5 pt-3 text-[0.65rem]">Sıradaki bölümler</h2>
+          <ol className="mt-1 divide-y divide-border">
+            {nextUp.map((item) => (
+              <li key={item.episode}>
+                <Link
+                  href={`/anime/${anime.slug}/bolum/${item.episode}`}
+                  className="press-flat flex items-center gap-2.5 px-3 py-2.5 transition-colors hover:bg-accent"
+                >
+                  <span className="w-7 shrink-0 text-center text-[0.8125rem] font-bold tabular-nums text-primary">
+                    {item.episode}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-[0.8125rem] font-semibold">
+                    {item.title ?? `${item.episode}. Bölüm`}
+                  </span>
+                  <Play className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
+    </div>
+  );
+
+  const detailsTab = (
+    <div className="flex flex-col gap-3">
+      <section aria-labelledby="bolum-ozet" className="rounded-surface border bg-card p-3.5 shadow-surface">
+        <h2 id="bolum-ozet" className="detail-label text-[0.65rem]">
+          Bu bölümde
+        </h2>
+        {episodeOverview ? (
+          <p className="mt-1.5 max-w-[62ch] text-[0.9rem] leading-relaxed text-muted-foreground text-pretty">
+            {episodeOverview}
+          </p>
+        ) : (
+          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+            Bu bölüm için açıklama henüz eklenmedi.
+          </p>
+        )}
+      </section>
+
+      <section aria-label="Kaynak" className="rounded-surface border bg-card px-3.5 py-3">
+        <div className="flex items-center gap-2.5">
+          <span
+            aria-hidden="true"
+            className="grid size-8 shrink-0 place-items-center rounded-full bg-secondary text-[0.6rem] font-bold text-primary"
+          >
+            SA
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[0.8125rem] font-semibold">SerialAnime</p>
+            <p className="truncate text-[0.6875rem] text-muted-foreground">
+              Bölüm {episodeNumber}
+              {airDate ? ` · ${airDate}` : ""}
+              {anime.durationMin ? ` · ~${anime.durationMin} dk` : ""}
+            </p>
+          </div>
+          <Link
+            href={`/anime/${anime.slug}`}
+            className="shrink-0 text-[0.6875rem] font-semibold text-primary hover:underline"
+          >
+            Anime sayfası
+          </Link>
+        </div>
+      </section>
+
+      <section aria-label="Yapım" className="rounded-surface border bg-card p-3.5 shadow-surface">
+        <div className="flex items-start gap-3">
+          <span className="relative aspect-[2/3] w-12 shrink-0 overflow-hidden rounded-control border bg-muted">
+            {anime.coverUrl ? (
+              <Image src={anime.coverUrl} alt="" fill unoptimized sizes="48px" className="object-cover" />
+            ) : null}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="line-clamp-2 text-sm font-bold leading-snug tracking-[-0.015em]">{anime.displayTitle}</p>
+            <p className="mt-0.5 text-[0.6875rem] text-muted-foreground">
+              {formatLabel}
+              {anime.episodes ? ` · ${anime.episodes} bölüm` : ""}
+            </p>
+            <ButtonLink href={`/anime/${anime.slug}`} variant="secondary" size="sm" className="mt-2 h-8 rounded-control px-3">
+              Anime detayı
+            </ButtonLink>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+
   return (
     <div className="page-frame flex w-full flex-col gap-4 py-3 pb-2 sm:gap-5 sm:py-5">
       {/* 1. Oynatıcı: sayfanın tek odak noktası; zemin sade kalır. */}
@@ -217,17 +323,22 @@ export default async function EpisodePage({ params }: PageProps) {
             </Link>
           </h1>
 
-          <div className="mt-2 flex items-center gap-2">
+          <div className="mt-2 flex items-center gap-2 text-[0.75rem]">
             <span
               aria-hidden="true"
-              className="grid size-9 shrink-0 place-items-center rounded-full bg-card text-[0.65rem] font-bold text-primary ring-1 ring-border"
+              className="grid size-7 shrink-0 place-items-center rounded-full bg-card text-[0.6rem] font-bold text-primary ring-1 ring-border"
             >
               SA
             </span>
-            <div className="min-w-0">
-              <p className="truncate text-[0.8125rem] font-semibold">SerialAnime</p>
-              <p className="text-[0.6875rem] text-muted-foreground">Tarafından eklendi</p>
-            </div>
+            <p className="min-w-0 truncate text-muted-foreground">
+              <span className="font-semibold text-foreground">SerialAnime</span> tarafından eklendi
+            </p>
+            {anime.durationMin ? (
+              <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-item bg-secondary px-2 py-1 font-semibold tabular-nums text-muted-foreground">
+                <Clock className="size-3" aria-hidden="true" />
+                {anime.durationMin} dk
+              </span>
+            ) : null}
           </div>
 
           {episodeTitle ? (
@@ -271,172 +382,10 @@ export default async function EpisodePage({ params }: PageProps) {
           nextHref={next ? `/anime/${anime.slug}/bolum/${next}` : null}
         />
 
-        <nav
-          aria-label="Bölüm bölümleri"
-          className="flex items-center gap-5 overflow-x-auto border-b no-scrollbar"
-        >
-          <Link
-            href="#yorumlar"
-            className="shrink-0 border-b-2 border-primary pb-2.5 text-[0.9375rem] font-semibold text-foreground"
-          >
-            Yorumlar
-          </Link>
-          <Link
-            href="#bolumler"
-            className="shrink-0 border-b-2 border-transparent pb-2.5 text-[0.9375rem] font-medium text-muted-foreground hover:text-foreground"
-          >
-            Bölümler {anime.episodes ? <span className="text-muted-foreground">{anime.episodes}</span> : null}
-          </Link>
-          <Link
-            href="#detaylar"
-            className="shrink-0 border-b-2 border-transparent pb-2.5 text-[0.9375rem] font-medium text-muted-foreground hover:text-foreground"
-          >
-            Detaylar
-          </Link>
-        </nav>
       </header>
 
-      {/* 3. İçerik + yan panel. */}
-      <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start lg:gap-8">
-        <div className="min-w-0 flex flex-col gap-4">
-          <section aria-label="Kaynak" className="rounded-surface border bg-card px-3.5 py-3">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-[0.8125rem] font-semibold">SerialAnime</p>
-                <p className="mt-0.5 text-[0.6875rem] leading-relaxed text-muted-foreground">
-                  Bölüm {episodeNumber}
-                  {airDate ? ` · ${airDate}` : ""}
-                  {anime.durationMin ? ` · ~${anime.durationMin} dk` : ""}
-                </p>
-                <Link
-                  href={`/anime/${anime.slug}`}
-                  className="mt-1 inline-block text-[0.6875rem] font-semibold text-primary hover:underline"
-                >
-                  anime sayfası
-                </Link>
-              </div>
-              <span className="shrink-0 rounded-item bg-secondary px-2 py-1 text-[0.6875rem] font-semibold text-muted-foreground">
-                Otomatik kaynak
-              </span>
-            </div>
-          </section>
+      <EpisodeTabs comments={commentsTab} episodes={episodesTab} details={detailsTab} />
 
-          <section
-            id="detaylar"
-            aria-labelledby="bolum-ozet"
-            className="scroll-mt-24 rounded-xl border bg-card p-4"
-          >
-            <h2 id="bolum-ozet" className="detail-label">
-              Bu bölümde
-            </h2>
-            {episodeOverview ? (
-              <p className="mt-1.5 max-w-[68ch] text-[0.95rem] leading-7 text-muted-foreground text-pretty">
-                {episodeOverview}
-              </p>
-            ) : (
-              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                Bu bölüm için açıklama henüz eklenmedi. Özet, bölüm künyesi eklendiğinde burada görünür.
-              </p>
-            )}
-          </section>
-
-          <div id="yorumlar" className="min-w-0 scroll-mt-24">
-            <CommentsSection animeId={anime.id} episode={episodeNumber} viewerImage={sessionUser?.image ?? null} />
-          </div>
-        </div>
-
-        <aside aria-label="Yapım ve sıradaki bölümler" className="flex min-w-0 flex-col gap-3">
-          <div className="rounded-surface border bg-card p-3.5 shadow-surface">
-            <div className="flex items-start gap-3">
-              <span className="relative aspect-[2/3] w-14 shrink-0 overflow-hidden rounded-control border bg-muted">
-                {anime.coverUrl ? (
-                  <Image src={anime.coverUrl} alt="" fill unoptimized sizes="56px" className="object-cover" />
-                ) : null}
-              </span>
-              <div className="min-w-0">
-                <p className="line-clamp-2 text-sm font-bold leading-snug tracking-[-0.015em]">{anime.displayTitle}</p>
-                <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-muted-foreground">
-                  {anime.synopsis?.replace(/<[^>]*>/g, "").replace(/\s+/g, " ") ?? "Künye bilgisi henüz eklenmedi."}
-                </p>
-              </div>
-            </div>
-            <ButtonLink href={`/anime/${anime.slug}`} variant="secondary" size="sm" className="mt-3 w-full">
-              Anime detayı
-            </ButtonLink>
-          </div>
-
-          {nextUp.length > 0 ? (
-            <section aria-labelledby="siradaki-bolumler" className="overflow-hidden rounded-surface border bg-card shadow-surface">
-              <h2 id="siradaki-bolumler" className="detail-label px-3.5 pt-3.5">
-                Sıradaki bölümler
-              </h2>
-              <ol className="mt-1.5 divide-y divide-border">
-                {nextUp.map((item) => (
-                  <li key={item.episode}>
-                    <Link
-                      href={`/anime/${anime.slug}/bolum/${item.episode}`}
-                      className="press group flex items-center gap-2.5 px-3 py-2.5 transition-colors hover:bg-accent"
-                    >
-                      <span className="relative aspect-video w-16 shrink-0 overflow-hidden rounded-control border bg-muted">
-                        {(item.stillUrl ?? httpsOrNull(anime.coverUrl)) ? (
-                          <Image
-                            src={(item.stillUrl ?? httpsOrNull(anime.coverUrl)) as string}
-                            alt=""
-                            fill
-                            unoptimized
-                            sizes="64px"
-                            className="object-cover"
-                          />
-                        ) : null}
-                        {item.watchedPercent > 0 && item.watchedPercent < 100 ? (
-                          <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-white/30">
-                            <span className="block h-full bg-white" style={{ width: `${item.watchedPercent}%` }} />
-                          </span>
-                        ) : null}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="line-clamp-1 text-[0.8125rem] font-semibold">
-                          {item.episode}. {item.title ?? "Bölüm"}
-                        </span>
-                        <span className="mt-0.5 block text-[0.6875rem] text-muted-foreground">
-                          {item.airDate ? (
-                            <LocalTime iso={item.airDate.toISOString()} mode="datetime" />
-                          ) : (
-                            "Yayın tarihi bilinmiyor"
-                          )}
-                        </span>
-                      </span>
-                      <Play
-                        className="size-3.5 shrink-0 text-muted-foreground transition-colors group-hover:text-primary"
-                        aria-hidden="true"
-                      />
-                    </Link>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          ) : null}
-
-          <p className="px-1 text-[0.6875rem] leading-relaxed text-muted-foreground">
-            Kaynak açılmazsa oynatıcı sıradaki sunucuya geçer. Türkçe altyazı oynatıcı tarafından aranır; bulunamazsa
-            altyazısız oynatılır.
-          </p>
-        </aside>
-      </div>
-
-      {/* 4. Tüm bölümler: aynı raf bileşeni, bu bölümün aralığı açık gelir. */}
-      <div id="bolumler" className="mt-1 scroll-mt-[calc(var(--header-h)+3.5rem)]">
-        <EpisodeGrid
-          slug={anime.slug}
-          episodes={available}
-          focusEpisode={episodeNumber}
-          watchedEpisodes={watchedEpisodes}
-          posterUrl={anime.bannerUrl ?? anime.coverUrl}
-          posterColor={anime.coverColor}
-          progress={progressByEpisode}
-          episodeMinutes={anime.durationMin}
-        />
-      </div>
     </div>
   );
 }

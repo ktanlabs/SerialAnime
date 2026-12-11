@@ -10,7 +10,6 @@ import {
   type LibraryEntryDto,
   type LibraryStatus,
 } from "@serialanime/shared";
-import { StarRating } from "@/components/anime/StarRating";
 import { IconButton } from "@/components/ui/IconButton";
 import { Sheet, SheetClose } from "@/components/ui/Sheet";
 import { cn } from "@/lib/core/cn";
@@ -86,7 +85,7 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
   if (initialEntry === null) {
     return (
       <section aria-label="Puan ve liste" className="mt-3 flex flex-col gap-3 border-y border-border py-3.5 sm:py-4">
-        <h2 className="text-[0.95rem] font-bold">Puan ver, kaydet, listene ekle</h2>
+        <h2 className="text-[0.95rem] font-bold">Listene ekle, beğen, kaydet</h2>
         <p className="mt-1 text-sm text-muted-foreground">Bunun için giriş yapman gerekiyor.</p>
         <div className="mt-4 flex flex-col gap-2 sm:flex-row">
           <Link
@@ -113,15 +112,15 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
   const maxEpisodes = totalEpisodes && totalEpisodes > 0 ? totalEpisodes : 10_000;
 
   return (
-    <section aria-label="Puan ve liste" className="mt-4 flex flex-col gap-3 rounded-surface border bg-card p-4 shadow-surface sm:p-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+    <section aria-label="Liste ve beğeni" className="mt-4 flex flex-col gap-3 rounded-surface border bg-card p-4 shadow-surface sm:p-5">
+      <div className="flex flex-col gap-3">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setSheetOpen(true)}
             aria-haspopup="dialog"
             className={cn(
-              buttonVariants({ variant: entry.status ? "default" : "secondary", size: "default", className: "w-full sm:w-auto" }),
+              buttonVariants({ variant: entry.status ? "default" : "secondary", size: "default", className: "h-10 w-full rounded-control sm:w-auto" }),
             )}
           >
             {entry.status ? <Check className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
@@ -135,7 +134,7 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
             aria-label={entry.liked ? "Beğeniyi kaldır" : "Beğen"}
             onClick={() => save({ liked: !entry.liked })}
             className={cn(
-              "inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-sm font-bold tabular-nums transition-colors",
+              "inline-flex h-10 items-center gap-1.5 rounded-control px-3.5 text-sm font-bold tabular-nums transition-colors",
               entry.liked
                 ? "bg-sakura/15 text-sakura ring-1 ring-sakura/25"
                 : buttonVariants({ variant: "secondary", size: "default", className: "text-muted-foreground hover:text-foreground" }),
@@ -152,7 +151,7 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
             aria-label={entry.saved ? "Kaydedilenlerden çıkar" : "Kaydet"}
             onClick={() => save({ saved: !entry.saved })}
             className={cn(
-              "inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-sm font-bold tabular-nums transition-colors",
+              "inline-flex h-10 items-center gap-1.5 rounded-control px-3.5 text-sm font-bold tabular-nums transition-colors",
               entry.saved
                 ? "bg-primary/15 text-primary ring-1 ring-primary/25"
                 : buttonVariants({ variant: "secondary", size: "default", className: "text-muted-foreground hover:text-foreground" }),
@@ -164,15 +163,6 @@ export function AnimeActions({ animeId, totalEpisodes, initialEntry, community }
           </button>
         </div>
 
-        <div className="flex shrink-0 flex-col gap-1 sm:items-end sm:border-l sm:border-border sm:pl-6">
-          <StarRating value={entry.rating} onChange={(rating) => save({ rating })} />
-          {community.ratingAverage !== null ? (
-            <p className="text-xs text-muted-foreground">
-              Topluluk <span className="font-semibold text-foreground">{community.ratingAverage.toString().replace(".", ",")}</span> / 5
-              {` · ${community.ratingCount} oy`}
-            </p>
-          ) : null}
-        </div>
       </div>
 
       {showProgress ? (

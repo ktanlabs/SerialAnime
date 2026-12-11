@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import {
   Captions,
   Gauge,
@@ -10,11 +9,7 @@ import {
   Pause,
   PictureInPicture2,
   Play,
-  RotateCcw,
-  RotateCw,
   Settings2,
-  SkipBack,
-  SkipForward,
   Sparkles,
   Volume1,
   Volume2,
@@ -186,24 +181,6 @@ export function PlayerControls({
           )}
         </button>
 
-        {/* Sarma düğmeleri dar ekranda gizli: aynı işi dokunma yüzeyindeki merkez düğmeleri yapar. */}
-        <button
-          type="button"
-          onClick={() => onSkip(-prefs.seekStep)}
-          aria-label={`${prefs.seekStep} saniye geri`}
-          className={cn(BTN, "hidden sm:grid")}
-        >
-          <RotateCcw className="size-4.5" aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          onClick={() => onSkip(prefs.seekStep)}
-          aria-label={`${prefs.seekStep} saniye ileri`}
-          className={cn(BTN, "hidden sm:grid")}
-        >
-          <RotateCw className="size-4.5" aria-hidden="true" />
-        </button>
-
         <span className="ml-0.5 shrink-0 text-[0.62rem] font-semibold tabular-nums text-white/85 sm:ml-1.5 sm:text-xs">
           {formatTime(currentTime)} / {formatTime(duration)}
         </span>
@@ -212,27 +189,6 @@ export function PlayerControls({
         </span>
 
         <div className="ml-auto flex min-w-0 items-center gap-0 sm:gap-1">
-          {/* Bölüm gezinme: önceki hep görünür, sonraki her genişlikte erişilebilir. */}
-          {prevEpisode ? (
-            <Link
-              href={prevEpisode.href}
-              aria-label={`${prevEpisode.number}. bölüme geç`}
-              className={cn(BTN, "hidden sm:grid")}
-            >
-              <SkipBack className="size-4.5" aria-hidden="true" />
-            </Link>
-          ) : (
-            <span className={cn(BTN, "hidden cursor-default opacity-30 sm:grid")} aria-hidden="true">
-              <SkipBack className="size-4.5" />
-            </span>
-          )}
-
-          {nextEpisode ? (
-            <Link href={nextEpisode.href} aria-label={`${nextEpisode.number}. bölüme geç`} className={cn(BTN, "hidden sm:grid")}>
-              <SkipForward className="size-4.5" aria-hidden="true" />
-            </Link>
-          ) : null}
-
           {provider ? (
             <span className="mr-1 hidden rounded-full bg-white/10 px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wide text-white/70 sm:inline">
               {provider}

@@ -24,7 +24,6 @@ import { QuestCelebration } from "@/components/gamification/QuestCelebration";
 import { StreakWelcome } from "@/components/home/StreakWelcome";
 import { UpdatePrompt } from "@/components/update/UpdatePrompt";
 import { authClient } from "@/lib/auth/auth-client";
-import { useHideOnScroll } from "@/lib/core/hooks";
 import { AUTH_ROUTES, shouldHideChrome } from "@/lib/core/routes";
 import { maintenanceScopeForPath } from "@serialanime/shared";
 import { cn } from "@/lib/core/cn";
@@ -70,7 +69,8 @@ function isWidePage(pathname: string): boolean {
  */
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const navHidden = useHideOnScroll();
+  // Üst çubuk kaydırırken gizlenmez: küçülüp yüzer (floating) kalır.
+  const navHidden = false;
   const [menuOpen, setMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);

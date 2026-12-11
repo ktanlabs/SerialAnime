@@ -49,9 +49,10 @@ export function ProfileBasics({ initialBio, bannerKey }: ProfileBasicsProps) {
   return (
     <div className="flex flex-col gap-7">
       <div>
-        <h3 className="text-[0.8rem] font-bold uppercase tracking-wider text-muted-foreground">Profil bannerı</h3>
+        <h3 className="text-[0.8rem] font-bold uppercase tracking-wider text-muted-foreground">Profil kapağı</h3>
+        <p className="mt-1 text-xs text-muted-foreground">Bir renk seç ya da istediğin animenin kapağını ara.</p>
         <div className="mt-2">
-          <BannerPicker initialKey={bannerKey} />
+          <BannerPicker initialValue={bannerKey} />
         </div>
       </div>
 

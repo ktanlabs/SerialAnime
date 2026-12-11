@@ -56,9 +56,9 @@ export function ShareButton({ title, path, className, compact = false }: ShareBu
       onClick={() => void share()}
       aria-label={compact ? (copied ? "Bağlantı kopyalandı" : "Paylaş") : undefined}
       className={cn(
-        "press inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 text-[0.9rem] font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20",
-        compact ? "w-12 px-0" : "px-4",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
+        "press inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-control border bg-secondary text-[0.8125rem] font-semibold text-foreground transition-colors hover:bg-accent",
+        compact ? "w-10 px-0" : "px-4",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         className,
       )}
     >
