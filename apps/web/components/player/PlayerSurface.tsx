@@ -79,7 +79,7 @@ export function PlayerSurface({ engine, title, episodeNumber, posterUrl, nextEpi
         poster={posterUrl ?? undefined}
         playsInline
         preload="metadata"
-        className={cn("size-full bg-black object-contain", prefs.upscale !== "off" && "opacity-0")}
+        className={cn("size-full bg-black", engine.isFullscreen ? "object-cover" : "object-contain", prefs.upscale !== "off" && "opacity-0")}
         onLoadedMetadata={handleLoadedMetadata}
         onTimeUpdate={handleTimeUpdate}
         onProgress={handleTimeUpdate}

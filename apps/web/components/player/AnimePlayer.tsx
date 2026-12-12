@@ -117,10 +117,10 @@ export function AnimePlayer({
       onFocus={showControls}
       aria-label={`${title} ${episodeNumber}. bölüm oynatıcısı`}
       className={cn(
-        "group/player relative aspect-video max-h-[calc(100dvh-9rem)] w-full select-none overflow-hidden rounded-control bg-black outline-none focus-visible:ring-2 focus-visible:ring-primary touch-manipulation [&:fullscreen]:h-full [&:fullscreen]:w-full [&:fullscreen]:max-w-none [&:fullscreen]:aspect-auto [&:fullscreen]:rounded-none [&::backdrop]:bg-black",
-        // Capacitor (ve tarayıcıda sayfa içi tam ekran) için yatay tam ekran düzeni.
-        isFullscreen &&
-          "fixed inset-0 z-[9999] h-full w-full max-w-none aspect-auto rounded-none bg-black",
+        "group/player relative select-none overflow-hidden rounded-control bg-black outline-none focus-visible:ring-2 focus-visible:ring-primary touch-manipulation [&::backdrop]:bg-black",
+        isFullscreen
+          ? "fixed inset-0 z-[9999] h-[100dvh] w-[100dvw] max-h-none max-w-none aspect-auto rounded-none bg-black"
+          : "aspect-video max-h-[calc(100dvh-9rem)] w-full [&:fullscreen]:h-full [&:fullscreen]:w-full [&:fullscreen]:max-w-none [&:fullscreen]:aspect-auto [&:fullscreen]:rounded-none",
       )}
     >
       <PlayerSurface
