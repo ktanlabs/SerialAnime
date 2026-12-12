@@ -1,38 +1,35 @@
-name: iOS imzasız IPA
+name: iOS (Capacitor, imzasız IPA)
 
-# Sertifikasız (unsigned) IPA üretimi.
+# Capacitor kabuğu için imzasız IPA üretimi.
 #
-# iOS uygulaması yalnızca macOS + Xcode ile derlenebildiği için bu iş GitHub'ın macOS
-# runner'ında çalışır. Çıktı imzasızdır: Sideloadly/AltStore ile kendi Apple ID'nle imzalayıp
-# kurabilirsin (imzalama adımı bu işin dışında). İmzasız IPA, imzalama yapılmadan cihaza kurulamaz.
+# iOS uygulaması yalnızca macOS + Xcode ile derlenebildiği için bu iş GitHub'ın macOS runner'ında çalışır.
+# Çıktı imzasızdır: Sideloadly/AltStore ile kendi Apple ID'nle imzalayıp kurabilirsin.
 #
-# Kullanım: Actions → "iOS imzasız IPA" → Run workflow. Artifact: SerialAnime-unsigned-ipa.
+# Kullanım: Actions → "iOS (Capacitor, imzasız IPA)" → Run workflow. Artifact: SerialAnime-ios-unsigned-ipa.
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
-      - "apps/mobile/**"
+      - "apps/capacitor/**"
       - ".github/workflows/ios-unsigned.yml"
 
 concurrency:
-  group: ios-unsigned-${{ github.ref }}
+  group: ios-capacitor-${{ github.ref }}
   cancel-in-progress: true
 
-# Yayın adımı indirme dosyasını ve `release.ts` künyesini main'e işler.
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
     name: Derle (imzasız)
-    # ExpoModulesJSI, Swift 6.2 (Xcode 26) ister; macos-15 imajı Swift 6.1 ile geliyor.
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 90
     defaults:
       run:
-        working-directory: apps/mobile
+        working-directory: apps/capacitor
 
     steps:
       - name: Depoyu al
@@ -41,49 +38,41 @@ jobs:
       - name: Araç zincirini seç
         run: |
           set -x
-          ls -d /Applications/Xcode*.app 2>/dev/null || true
           LATEST=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -1)
           if [ -n "$LATEST" ]; then sudo xcode-select -s "$LATEST"; fi
-          xcodebuild -version | tee /tmp/toolchain.txt
-          swift --version | tee -a /tmp/toolchain.txt
+          xcodebuild -version
+          swift --version
 
       - name: Node kur
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: apps/mobile/package-lock.json
+          cache-dependency-path: apps/capacitor/package-lock.json
 
       - name: Bağımlılıkları kur
-        run: npm ci --legacy-peer-deps --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
-      - name: iOS projesini üret
-        run: npx expo prebuild --platform ios --clean --no-install
+      - name: Capacitor sync
+        run: npx cap sync ios
 
       - name: CocoaPods
-        working-directory: apps/mobile/ios
+        working-directory: apps/capacitor/ios/App
         run: pod install --repo-update
-
-      - name: Şemayı doğrula
-        working-directory: apps/mobile/ios
-        run: |
-          set -o pipefail
-          xcodebuild -list -workspace SerialAnime.xcworkspace 2>&1 | tee /tmp/xcode-list.txt
-          grep -q "SerialAnime" /tmp/xcode-list.txt
 
       - name: İmzasız arşiv oluştur
         id: archive
         continue-on-error: true
-        working-directory: apps/mobile/ios
+        working-directory: apps/capacitor/ios/App
         run: |
           set -o pipefail
           xcodebuild \
-            -workspace SerialAnime.xcworkspace \
-            -scheme SerialAnime \
+            -workspace App.xcworkspace \
+            -scheme App \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath build/DerivedData \
-            -archivePath build/SerialAnime.xcarchive \
+            -archivePath build/App.xcarchive \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
@@ -95,60 +84,32 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ios-build-log
-          path: |
-            /tmp/xcode-archive.log
-            /tmp/toolchain.txt
+          path: /tmp/xcode-archive.log
           if-no-files-found: warn
           retention-days: 7
 
       - name: Arşiv başarısızsa dur
         if: steps.archive.outcome != 'success'
         run: |
-          echo "xcodebuild archive başarısız. Günlük: ios-build-log artifact'ı."
+          echo "xcodebuild archive başarısız. ios-build-log artifact'ına bakın."
           exit 1
 
       - name: İmzasız IPA paketle
-        working-directory: apps/mobile/ios
+        working-directory: apps/capacitor/ios/App
         run: |
           set -euo pipefail
-          APP="build/SerialAnime.xcarchive/Products/Applications/SerialAnime.app"
+          APP="build/App.xcarchive/Products/Applications/App.app"
           test -d "$APP"
           rm -rf build/Payload
           mkdir -p build/Payload
           cp -R "$APP" build/Payload/
-          (cd build && zip -qry ../SerialAnime-unsigned.ipa Payload)
-          ls -lh SerialAnime-unsigned.ipa
-          echo "--- Info.plist özeti ---"
-          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist"
-          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Info.plist"
-          /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/Info.plist"
+          (cd build && zip -qry ../App-unsigned.ipa Payload)
+          ls -lh App-unsigned.ipa
 
       - name: Artifact yükle
         uses: actions/upload-artifact@v4
         with:
-          name: SerialAnime-unsigned-ipa
-          path: apps/mobile/ios/SerialAnime-unsigned.ipa
+          name: SerialAnime-ios-unsigned-ipa
+          path: apps/capacitor/ios/App/App-unsigned.ipa
           if-no-files-found: error
           retention-days: 30
-
-      # Yayın: yalnızca main'de. IPA imzasız olduğu için indirme sayfasında öyle etiketlenir.
-      - name: Siteye yayınla
-        if: github.ref == 'refs/heads/main'
-        working-directory: .
-        run: |
-          set -euo pipefail
-          node scripts/publish-release.mjs \
-            --platform ios \
-            --artifact apps/mobile/ios/SerialAnime-unsigned.ipa
-
-          git config user.name "serialanime-release-bot"
-          git config user.email "release-bot@users.noreply.github.com"
-          git add apps/web/public/downloads apps/web/lib/app/release.ts
-          if git diff --cached --quiet; then
-            echo "Yayınlanacak yeni dosya yok."
-            exit 0
-          fi
-          VERSION=$(node -p "require('./apps/mobile/app.json').expo.version")
-          BUILD=$(node -p "require('./apps/mobile/app.json').expo.ios.buildNumber")
-          git commit -m "SerialAnime ${VERSION} imzasız IPA yayınlandı (build ${BUILD})"
-          git push

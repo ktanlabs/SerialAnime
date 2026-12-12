@@ -17,8 +17,8 @@
     "db:generate": "pnpm --filter @serialanime/db db:generate",
     "db:migrate": "pnpm --filter @serialanime/db db:migrate",
     "db:studio": "pnpm --filter @serialanime/db db:studio",
-    "mobile": "npm --prefix apps/mobile start",
-    "apk": "bash apps/mobile/scripts/build-apk.sh"
+    "mobile": "npm --prefix apps/capacitor run sync",
+    "apk": "cd apps/capacitor && npm ci && npx cap sync android && (cd android && ./gradlew :app:assembleDebug)"
   },
   "devDependencies": {
     "@embedded-postgres/linux-x64": "19.0.0-beta.20",

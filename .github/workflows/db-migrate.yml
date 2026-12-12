@@ -1,0 +1,61 @@
+name: DB Migration (production)
+
+# Veritabanı migration'larını production'da çalıştırır.
+#
+# Migration'lar zaten Vercel production build'i sırasında (scripts/vercel-build.mjs) otomatik
+# uygulanır. Bu iş, GitHub Actions üzerinden elle ya da push ile tetiklenebilen yedek/manuel
+# yoldur. DATABASE_URL sırrı (production Postgres adresi) gerekir.
+#
+# Kullanım: Actions → "DB Migration (production)" → Run workflow.
+# Gerekli secret: DATABASE_URL (GitHub → Settings → Secrets and variables → Actions)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "packages/db/drizzle/**"
+      - "packages/db/scripts/migrate.mjs"
+      - ".github/workflows/db-migrate.yml"
+
+concurrency:
+  group: db-migrate-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    name: Migration'ları uygula
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@v4
+
+      - name: pnpm kur
+        uses: pnpm/action-setup@v4
+
+      - name: Node kur
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Bağımlılıkları kur
+        run: pnpm install --frozen-lockfile
+
+      - name: Migration çalıştır
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DATABASE_URL:-}" ]; then
+            echo "✗ DATABASE_URL sırrı tanımlı değil."
+            echo "  GitHub → Settings → Secrets and variables → Actions → New repository secret"
+            echo "  Ad: DATABASE_URL   Değer: production Postgres adresi (Neon unpooled URL önerilir)."
+            exit 1
+          fi
+          pnpm db:migrate

@@ -1,39 +1,35 @@
-name: Android APK
+name: Android APK (Capacitor)
 
-# Imzalı (yan yükleme) APK üretimi.
+# Capacitor kabuğu için debug APK üretimi.
 #
-# Yerel makinede JDK 17 + Android SDK (platform 36, build-tools 36, NDK 27) gerekir; bu iş
-# aynı derlemeyi GitHub'ın Linux runner'ında yapar. Çıktı, `scripts/build-apk.sh` ile aynıdır:
-# debug.keystore ile imzalanmış, telefonda ve Android TV'de kurulabilen tek APK.
+# Uygulama web sitesini (https://serialanime.us.ci) bir WebView'de açar; arayüz ve iş mantığı
+# web tarafında kalır. Bu iş yalnızca native kabuğu (plugin'ler + splash/status bar vb.) derler.
 #
-# Kullanım: Actions → "Android APK" → Run workflow. Artifact: SerialAnime-apk.
-# Yayınlamak için artifact'ı indirip `apps/web/public/downloads/` altına kopyala ve
-# `apps/web/lib/app/release.ts` künyesini (sürüm, boyut, sha256) güncelle.
+# Kullanım: Actions → "Android APK (Capacitor)" → Run workflow. Artifact: SerialAnime-android-debug-apk.
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
-      - "apps/mobile/**"
+      - "apps/capacitor/**"
       - ".github/workflows/android-apk.yml"
 
 concurrency:
-  group: android-apk-${{ github.ref }}
+  group: android-capacitor-${{ github.ref }}
   cancel-in-progress: true
 
-# Yayın adımı indirme dosyasını ve `release.ts` künyesini main'e işler.
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
-    name: Derle (release)
+    name: Derle (debug APK)
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 45
     defaults:
       run:
-        working-directory: apps/mobile
+        working-directory: apps/capacitor
 
     steps:
       - name: Depoyu al
@@ -50,7 +46,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: apps/mobile/package-lock.json
+          cache-dependency-path: apps/capacitor/package-lock.json
 
       - name: Android SDK paketleri
         run: |
@@ -60,51 +56,29 @@ jobs:
           echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
           echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
           echo "$SDK/platform-tools" >> "$GITHUB_PATH"
-
           yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
           "$SDK/cmdline-tools/latest/bin/sdkmanager" \
             "platform-tools" \
-            "platforms;android-36" \
-            "build-tools;36.0.0" \
-            "ndk;27.1.12297006" > /tmp/sdkmanager.log 2>&1 || {
+            "platforms;android-34" \
+            "build-tools;34.0.0" > /tmp/sdkmanager.log 2>&1 || {
               echo "sdkmanager başarısız:"; tail -n 60 /tmp/sdkmanager.log; exit 1;
             }
-          echo "NDK: $SDK/ndk/27.1.12297006"
-          test -d "$SDK/ndk/27.1.12297006"
-
-      - name: Gradle önbelleği
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('apps/mobile/package-lock.json') }}
-          restore-keys: gradle-${{ runner.os }}-
+          test -d "$SDK/platforms/android-34"
 
       - name: Bağımlılıkları kur
-        run: npm ci --legacy-peer-deps --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
-      - name: Native projeyi üret
-        run: npx expo prebuild --platform android --clean --no-install
+      - name: Capacitor sync
+        run: npx cap sync android
 
-      - name: Release APK derle
+      - name: Debug APK derle
+        id: gradle
+        continue-on-error: true
         run: |
           set -o pipefail
-          (cd android && ./gradlew :app:assembleRelease --no-daemon --console=plain) 2>&1 | tee /tmp/gradle-build.log | tail -n 120
+          (cd android && ./gradlew :app:assembleDebug --no-daemon --console=plain) 2>&1 | tee /tmp/gradle-build.log | tail -n 120
 
-      - name: APK'yı topla
-        run: |
-          set -euo pipefail
-          APK="$(find android/app/build/outputs/apk/release -name '*.apk' | head -1)"
-          if [ -z "$APK" ]; then
-            echo "APK üretilemedi"; tail -n 120 /tmp/gradle-build.log; exit 1
-          fi
-          mkdir -p dist
-          cp "$APK" dist/SerialAnime.apk
-          ls -lh dist/SerialAnime.apk
-          sha256sum dist/SerialAnime.apk | tee dist/SerialAnime.apk.sha256
-
-      - name: Derleme günlüğü
+      - name: Derleme günlüğünü yükle
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -113,68 +87,28 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+      - name: Arşiv başarısızsa dur
+        if: steps.gradle.outcome != 'success'
+        run: |
+          echo "Gradle derlemesi başarısız. android-build-log artifact'ına bakın."
+          exit 1
+
+      - name: APK'yı topla
+        run: |
+          set -euo pipefail
+          APK="$(find android/app/build/outputs/apk/debug -name '*.apk' | head -1)"
+          if [ -z "$APK" ]; then echo "APK üretilemedi"; tail -n 120 /tmp/gradle-build.log; exit 1; fi
+          mkdir -p dist
+          cp "$APK" dist/SerialAnime-debug.apk
+          ls -lh dist/SerialAnime-debug.apk
+          sha256sum dist/SerialAnime-debug.apk | tee dist/SerialAnime-debug.apk.sha256
+
       - name: Artifact yükle
         uses: actions/upload-artifact@v4
         with:
-          name: SerialAnime-apk
+          name: SerialAnime-android-debug-apk
           path: |
-            apps/mobile/dist/SerialAnime.apk
-            apps/mobile/dist/SerialAnime.apk.sha256
+            apps/capacitor/dist/SerialAnime-debug.apk
+            apps/capacitor/dist/SerialAnime-debug.apk.sha256
           if-no-files-found: error
           retention-days: 30
-
-      # Yayın: yalnızca main'de çalışır. APK'yı public/downloads altına koyar ve
-      # release.ts künyesini gerçek boyut/SHA ile günceller; Vercel bu commit'le yayınlar.
-      # 105 MB'lik universal APK git'e sığmaz (GitHub 100 MB dosya sınırı), bu yüzden kalıcı
-      # harici bir adrese yüklenir ve `release.ts` içine tam URL yazılır. catbox zaman zaman
-      # 4xx döndürdüğü için 3 deneme ve gecikmeli tekrar yapılır; hata gövdesi günlüğe basılır.
-      - name: Universal APK'yi harici hosta yükle (catbox)
-        if: github.ref == 'refs/heads/main'
-        working-directory: apps/mobile
-        run: |
-          set -euo pipefail
-          URL=""
-          for attempt in 1 2 3; do
-            RESPONSE=$(curl -sS --max-time 900 --retry 2 -A "serialanime-release-bot/1.0" \
-              -F "reqtype=fileupload" \
-              -F "fileToUpload=@dist/SerialAnime.apk;type=application/vnd.android.package-archive" \
-              https://catbox.moe/user/api.php) || RESPONSE="curl_exit_$?"
-            echo "deneme ${attempt}: ${RESPONSE}"
-            case "$RESPONSE" in
-              https://files.catbox.moe/*) URL="$RESPONSE"; break ;;
-            esac
-            sleep $((attempt * 20))
-          done
-          if [ -z "$URL" ]; then
-            echo "✗ APK harici adrese yüklenemedi; yayın adımı atlanacak."
-            exit 1
-          fi
-          echo "CATBOX_URL=$URL" >> "$GITHUB_ENV"
-
-      - name: Siteye yayınla
-        if: github.ref == 'refs/heads/main'
-        working-directory: .
-        env:
-          NOTES: "Android TV modu: büyük ekran arayüzü ve QR ile telefon eşleştirme|Oynatıcı sıfırdan yeniden yazıldı: Android'de video, iOS'ta çökme giderildi|Eşleştirme artık 6 haneli kodla da yapılabiliyor|Giriş, doğrulama ve oturum akışı düzeltildi"
-        run: |
-          set -euo pipefail
-          node scripts/publish-release.mjs \
-            --platform android \
-            --artifact apps/mobile/dist/SerialAnime.apk \
-            --external-url "$CATBOX_URL" \
-            --notes "$NOTES"
-
-          # Eski 25 MB'lik arm-only APK repodan kaldırılır (universal ile değiştirildi).
-          git rm -f --ignore-unmatch apps/web/public/downloads/SerialAnime-1.4.0.apk
-
-          git config user.name "serialanime-release-bot"
-          git config user.email "release-bot@users.noreply.github.com"
-          git add apps/web/lib/app/release.ts
-          if git diff --cached --quiet; then
-            echo "Yayınlanacak yeni dosya yok."
-            exit 0
-          fi
-          VERSION=$(node -p "require('./apps/mobile/app.json').expo.version")
-          CODE=$(node -p "require('./apps/mobile/app.json').expo.android.versionCode")
-          git commit -m "SerialAnime ${VERSION} universal APK yayınlandı (versionCode ${CODE})"
-          git push
