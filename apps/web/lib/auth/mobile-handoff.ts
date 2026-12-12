@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 
 const SECRET = (process.env.BETTER_AUTH_SECRET ?? "") as string;
-const TTL_SECONDS = 120;
+const TTL_SECONDS = 300;
 
 function b64url(input: Buffer | string): string {
   const buf = typeof input === "string" ? Buffer.from(input) : input;
