@@ -2455,3 +2455,11 @@ a,
   -webkit-user-select: text;
   user-select: text;
 }
+
+/* Tam ekran oynatıcı: yalnızca player kalsın. */
+html.player-fullscreen nav,
+html.player-fullscreen header,
+html.player-fullscreen footer,
+html.player-fullscreen [data-player-hide] {
+  display: none !important;
+}

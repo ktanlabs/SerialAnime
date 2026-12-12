@@ -379,7 +379,9 @@ export default async function EpisodePage({ params }: PageProps) {
 
       </header>
 
-      <EpisodeTabs comments={commentsTab} episodes={episodesTab} details={detailsTab} />
+      <div data-player-hide>
+        <EpisodeTabs comments={commentsTab} episodes={episodesTab} details={detailsTab} />
+      </div>
 
     </div>
   );
