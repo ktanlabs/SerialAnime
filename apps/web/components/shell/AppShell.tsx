@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { BottomNav } from "@/components/shell/BottomNav";
 import { Footer } from "@/components/shell/Footer";
 import { MegaMenu } from "@/components/shell/MegaMenu";
@@ -19,8 +20,10 @@ import { NativeInit } from "@/components/system/NativeInit";
 import { NativeDeepLinkHandler } from "@/components/system/NativeDeepLinkHandler";
 import { NativeAppUpdatePrompt } from "@/components/system/NativeAppUpdatePrompt";
 import { TvSpatialNav } from "@/components/system/TvSpatialNav";
+import { TvModeSync } from "@/components/system/TvModeSync";
+import { TvDevToggle } from "@/components/system/TvDevToggle";
 import { TvPairingScreen } from "@/components/tv/TvPairingScreen";
-import { useIsTv } from "@/lib/platform/capacitor";
+import { useIsTv, useTvPairPreview, useTvSkipPairing } from "@/lib/platform/capacitor";
 import { AccountBlockedScreen } from "@/components/system/AccountBlockedScreen";
 import { AccountFrozenScreen } from "@/components/system/AccountFrozenScreen";
 import { EmailVerificationGate } from "@/components/system/EmailVerificationGate";
@@ -76,8 +79,37 @@ function isWidePage(pathname: string): boolean {
  */
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   // Üst çubuk kaydırırken gizlenmez: küçülüp yüzer (floating) kalır.
   const navHidden = false;
+
+  function voiceSearch() {
+    type SpeechRecognitionInstance = {
+      lang: string;
+      onresult:
+        | ((event: { results: { [key: number]: { [key: number]: { transcript: string } } } }) => void)
+        | null;
+      start: () => void;
+    };
+    type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance;
+    const w = window as unknown as {
+      SpeechRecognition?: SpeechRecognitionConstructor;
+      webkitSpeechRecognition?: SpeechRecognitionConstructor;
+    };
+    const SpeechRecognition = w.SpeechRecognition ?? w.webkitSpeechRecognition;
+    if (!SpeechRecognition) return;
+    const recognition = new SpeechRecognition();
+    recognition.lang = "tr-TR";
+    recognition.onresult = (event: { results: { [key: number]: { [key: number]: { transcript: string } } } }) => {
+      const transcript = event.results?.[0]?.[0]?.transcript;
+      if (transcript) router.push(`/ara?q=${encodeURIComponent(transcript.trim())}`);
+    };
+    try {
+      recognition.start();
+    } catch {
+      /* no-op */
+    }
+  }
   const [menuOpen, setMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -105,7 +137,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const visibleAccount = account && accountUserId === sessionUserId ? account : null;
   const visibleCanModerate = canModerate && canModerateUserId === sessionUserId;
   const tv = useIsTv();
+  const tvPairPreview = useTvPairPreview();
+  const tvSkipPairing = useTvSkipPairing();
   const chromeHidden = shouldHideChrome(pathname) || tv;
+  // Dev TV modunda eşleştirme ekranı oturum olsa da önizlenebilir ya da atlanabilir.
+  const showPairing = tv && !tvSkipPairing && (!session?.user || tvPairPreview);
   // Sayfa genişliği artık Page bileşeninde (page-frame); okunmaz ama yol sınıflandırması raporlar için kalır.
   void isWidePage;
   const scope = maintenanceScopeForPath(pathname);
@@ -262,6 +298,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       <NativeInit />
       <NativeDeepLinkHandler />
       <TvSpatialNav />
+      <TvModeSync />
+      <TvDevToggle />
       <AnnouncementBanner />
       <AnnouncementPopup />
       <AppPopup />
@@ -291,10 +329,45 @@ export function AppShell({ children }: { children: ReactNode }) {
               : "pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px))] md:pb-16",
           )}
         >
-          {tv && !session?.user ? <TvPairingScreen /> : children}
+          {showPairing ? <TvPairingScreen /> : children}
         </main>
         {chromeHidden ? null : <Footer />}
       </div>
+
+      {tv && !showPairing ? (
+        <nav
+          aria-label="TV kısayolları"
+          className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full bg-card/90 px-3 py-2 shadow-surface ring-1 ring-border backdrop-blur"
+        >
+          <Link href="/" className="rounded-full px-3 py-1.5 text-sm font-semibold text-foreground hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            Ana sayfa
+          </Link>
+          <Link href="/ara" className="rounded-full px-3 py-1.5 text-sm font-semibold text-foreground hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            Ara
+          </Link>
+          <button
+            type="button"
+            onClick={voiceSearch}
+            className="rounded-full px-3 py-1.5 text-sm font-semibold text-foreground hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Sesle ara
+          </button>
+          {session?.user ? (
+            <>
+              <Link href="/profil" className="rounded-full px-3 py-1.5 text-sm font-semibold text-foreground hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                Profil
+              </Link>
+              <button
+                type="button"
+                onClick={() => void authClient.signOut()}
+                className="rounded-full px-3 py-1.5 text-sm font-semibold text-foreground hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                Çıkış yap
+              </button>
+            </>
+          ) : null}
+        </nav>
+      ) : null}
 
       {chromeHidden ? null : <BottomNav signedIn={Boolean(session?.user)} />}
 

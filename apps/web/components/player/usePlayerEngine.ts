@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
+import { useIsTv } from "@/lib/platform/capacitor";
 import type Hls from "hls.js";
 import {
   clearClientStream,
@@ -83,6 +84,7 @@ export function usePlayerEngine({
   nextEpisode = null,
 }: PlayerEngineOptions) {
   const router = useRouter();
+  const tv = useIsTv();
   const shellRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -1019,6 +1021,8 @@ export function usePlayerEngine({
 
   const handleKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
+      // TV'de kumanda girdisi global dinleyici tarafından yönetilir.
+      if (tv) return;
       const video = videoRef.current;
       if (!video) return;
       switch (event.key) {
@@ -1059,8 +1063,89 @@ export function usePlayerEngine({
       }
       showControls();
     },
-    [changeVolume, prefs.seekStep, showControls, skipBy, toggleFullscreen, toggleMute, togglePlay],
+    [changeVolume, prefs.seekStep, showControls, skipBy, toggleFullscreen, toggleMute, togglePlay, tv],
   );
+
+  /* ------------------------------------------------------- TV uzaktan kumanda */
+
+  // TV'de oynatıcı kabuğu ilk açılışta odak alsın; kumanda tuşları buraya gelsin.
+  useEffect(() => {
+    if (!tv) return;
+    const timer = window.setTimeout(() => shellRef.current?.focus(), 120);
+    return () => window.clearTimeout(timer);
+  }, [tv]);
+
+  // TV'de global kumanda tuşları: oklar sarma/ses, Enter/Space oynat, medya tuşları.
+  useEffect(() => {
+    if (!tv) return;
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.matches("input, textarea, select, [contenteditable=\"true\"]")) return;
+      const video = videoRef.current;
+      if (!video) return;
+
+      let handled = false;
+      switch (event.key) {
+        case " ":
+        case "Enter":
+        case "MediaPlayPause":
+          togglePlay();
+          handled = true;
+          break;
+        case "MediaStop":
+          video.pause();
+          handled = true;
+          break;
+        case "ArrowLeft":
+          skipBy(-prefs.seekStep);
+          handled = true;
+          break;
+        case "ArrowRight":
+          skipBy(prefs.seekStep);
+          handled = true;
+          break;
+        case "ArrowUp":
+          changeVolume(video.volume + 0.1);
+          handled = true;
+          break;
+        case "ArrowDown":
+          changeVolume(video.volume - 0.1);
+          handled = true;
+          break;
+        case "m":
+        case "M":
+          toggleMute();
+          handled = true;
+          break;
+        case "f":
+        case "F":
+          toggleFullscreen();
+          handled = true;
+          break;
+        case "Escape":
+        case "Backspace":
+          if (menu !== null) {
+            setMenu(null);
+            handled = true;
+          } else if (isFullscreen) {
+            toggleFullscreen();
+            handled = true;
+          } else {
+            router.back();
+            handled = true;
+          }
+          break;
+        default:
+          break;
+      }
+      if (handled) {
+        event.preventDefault();
+        showControls();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [tv, togglePlay, skipBy, prefs.seekStep, changeVolume, toggleMute, toggleFullscreen, menu, isFullscreen, showControls, setMenu, router]);
 
   /* ----------------------------------------------------------------- görünüm */
 

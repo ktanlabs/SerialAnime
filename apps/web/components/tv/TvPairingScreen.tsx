@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Loader2, RefreshCw, ShieldCheck, Tv } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
@@ -19,6 +19,8 @@ export function TvPairingScreen() {
     "loading",
   );
   const [error, setError] = useState<string | null>(null);
+  const [remaining, setRemaining] = useState<number | null>(null);
+  const retryRef = useRef<HTMLButtonElement | null>(null);
 
   async function start() {
     setStatus("loading");
@@ -53,6 +55,35 @@ export function TvPairingScreen() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void start();
   }, []);
+
+  // Süresi dolan kodu birkaç saniye sonra otomatik yenile.
+  useEffect(() => {
+    if (status !== "expired") return;
+    const timer = window.setTimeout(() => void start(), 3000);
+    return () => window.clearTimeout(timer);
+  }, [status]);
+
+  // Hata veya expired durumunda yeniden dene düğmesine odaklan.
+  useEffect(() => {
+    if (status === "error" || status === "expired") retryRef.current?.focus();
+  }, [status]);
+
+  // Kodun kalan süresini her saniye güncelle; süresi dolunca durumu expired yap.
+  useEffect(() => {
+    if (!pairing || status !== "pending") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setRemaining(null);
+      return;
+    }
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((new Date(pairing.expiresAt).getTime() - Date.now()) / 1000));
+      setRemaining(left);
+      if (left <= 0) setStatus("expired");
+    };
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [pairing, status]);
 
   useEffect(() => {
     if (!pairing || status !== "pending") return;
@@ -106,7 +137,7 @@ export function TvPairingScreen() {
       {status === "error" ? (
         <div className="flex flex-col items-center gap-3">
           <p className="text-destructive">{error}</p>
-          <button type="button" onClick={() => void start()} className={cn(buttonVariants({ size: "lg" }))}>
+          <button ref={retryRef} type="button" onClick={() => void start()} className={cn(buttonVariants({ size: "lg" }))}>
             Tekrar dene
           </button>
         </div>
@@ -129,6 +160,11 @@ export function TvPairingScreen() {
               Veya bu kodu yaz
             </p>
             <p className="font-mono text-5xl font-bold tracking-[0.3em]">{pairing.userCode}</p>
+            {remaining !== null ? (
+              <p className="text-sm text-muted-foreground">
+                Kod {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")} içinde geçersiz olur.
+              </p>
+            ) : null}
           </div>
           <p className="max-w-md text-sm text-muted-foreground">
             Telefonunda{" "}
@@ -150,7 +186,7 @@ export function TvPairingScreen() {
       {status === "expired" ? (
         <div className="flex flex-col items-center gap-3">
           <p className="text-amber-500">Kodun süresi doldu.</p>
-          <button type="button" onClick={() => void start()} className={cn(buttonVariants({ size: "lg" }))}>
+          <button ref={retryRef} type="button" onClick={() => void start()} className={cn(buttonVariants({ size: "lg" }))}>
             <RefreshCw className="size-4" aria-hidden="true" />
             Yeni kod oluştur
           </button>

@@ -127,6 +127,7 @@ export function AnimePlayer({
   const shell = (
     <div
       ref={shellRef}
+      data-player-shell
       tabIndex={0}
       onKeyDown={handleKeyDown}
       onPointerMove={handleHover}

@@ -2463,3 +2463,27 @@ html.player-fullscreen footer,
 html.player-fullscreen [data-player-hide] {
   display: none !important;
 }
+
+/* ==========================================================================
+   Android TV / 10-foot mode (html.tv)
+   -------------------------------------------------------------------------- */
+html.tv {
+  font-size: 1.125rem;
+}
+html.tv body {
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+html.tv :focus-visible {
+  outline-width: 3px;
+  outline-offset: 3px;
+}
+html.tv .chip {
+  height: 2.75rem;
+  padding-inline: 1rem;
+  font-size: 0.875rem;
+}
+html.tv button,
+html.tv a {
+  min-height: 2.75rem;
+}

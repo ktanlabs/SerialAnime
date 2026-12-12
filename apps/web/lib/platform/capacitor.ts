@@ -39,6 +39,94 @@ export function isNativeApp(): boolean {
 }
 
 /**
+ * Geliştirme TV modu: Android derlemesi olmadan tarayıcıda TV arayüzünü, kumanda
+ * tuşlarını ve eşleştirme ekranını denemek için. Yalnızca dev derlemesinde çalışır.
+ */
+const TV_DEV_STORAGE_KEY = "serialanime:tv-dev";
+const TV_PAIR_PREVIEW_KEY = "serialanime:tv-pair-preview";
+const TV_SKIP_PAIRING_KEY = "serialanime:tv-skip-pairing";
+const TV_DEV_EVENT = "tv-dev-changed";
+
+/** Dev TV modu bu derlemede kullanılabilir mi? */
+export function isTvDevModeAvailable(): boolean {
+  return process.env.NODE_ENV !== "production";
+}
+
+/**
+ * Geliştirme TV modu: `?tv=1` / `?tv=0` sorgusu veya localStorage. Ayar yoksa null (otomatik).
+ */
+function devTvOverride(): boolean | null {
+  if (!isTvDevModeAvailable() || typeof window === "undefined") return null;
+  try {
+    const param = new URLSearchParams(window.location.search).get("tv");
+    if (param === "1" || param === "on" || param === "true") return true;
+    if (param === "0" || param === "off" || param === "false") return false;
+    const stored = window.localStorage.getItem(TV_DEV_STORAGE_KEY);
+    if (stored === "on") return true;
+    if (stored === "off") return false;
+  } catch {
+    /* depolama kapalı: otomatik tespit */
+  }
+  return null;
+}
+
+/** Geliştirme TV modunu açar/kapatır; `null` otomatik tespide bırakır. */
+export function setDevTv(value: boolean | null): void {
+  if (!isTvDevModeAvailable() || typeof window === "undefined") return;
+  try {
+    if (value === null) window.localStorage.removeItem(TV_DEV_STORAGE_KEY);
+    else window.localStorage.setItem(TV_DEV_STORAGE_KEY, value ? "on" : "off");
+    // Adresteki ?tv=... artık gereksiz: depolanan değer geçerli.
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("tv")) {
+      url.searchParams.delete("tv");
+      window.history.replaceState(null, "", url.toString());
+    }
+  } catch {
+    /* no-op */
+  }
+  void refreshTvStatus();
+}
+
+function readDevFlag(key: string): boolean {
+  if (!isTvDevModeAvailable() || typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(key) === "on";
+  } catch {
+    return false;
+  }
+}
+
+function writeDevFlag(key: string, on: boolean): void {
+  if (!isTvDevModeAvailable() || typeof window === "undefined") return;
+  try {
+    if (on) window.localStorage.setItem(key, "on");
+    else window.localStorage.removeItem(key);
+  } catch {
+    /* no-op */
+  }
+  window.dispatchEvent(new Event(TV_DEV_EVENT));
+}
+
+/** Dev modda eşleştirme ekranını oturum olsa da göster. */
+export function isTvPairPreview(): boolean {
+  return readDevFlag(TV_PAIR_PREVIEW_KEY);
+}
+
+export function setTvPairPreview(on: boolean): void {
+  writeDevFlag(TV_PAIR_PREVIEW_KEY, on);
+}
+
+/** Dev modda oturum yokken eşleştirme ekranını atla; TV sayfalarını gez. */
+export function isTvSkipPairing(): boolean {
+  return readDevFlag(TV_SKIP_PAIRING_KEY);
+}
+
+export function setTvSkipPairing(on: boolean): void {
+  writeDevFlag(TV_SKIP_PAIRING_KEY, on);
+}
+
+/**
  * Android TV / TV benzeri bir ortamda mı çalışıyoruz?
  * Native uygulama + dokunmatik yok + geniş ekran.
  */
@@ -60,6 +148,8 @@ function heuristicTv(): boolean {
 
 export function isTv(): boolean {
   if (typeof window === "undefined") return false;
+  const override = devTvOverride();
+  if (override !== null) return override;
   if (!isNativeApp()) return false;
   if (tvCache !== null) return tvCache;
   return heuristicTv();
@@ -84,11 +174,13 @@ export async function detectTvNative(): Promise<boolean | null> {
  * TV durumunu yeniler (native eklenti varsa onu kullanır) ve bir olay yayınlar.
  */
 export async function refreshTvStatus(): Promise<boolean> {
-  const native = await detectTvNative();
-  const value = native === null ? heuristicTv() : native;
+  const override = devTvOverride();
+  const native = override === null ? await detectTvNative() : null;
+  const value = override !== null ? override : native === null ? heuristicTv() : native;
   tvCache = value;
   if (typeof window !== "undefined") {
     window.dispatchEvent(new Event("tv-status-changed"));
+    window.dispatchEvent(new Event(TV_DEV_EVENT));
   }
   return value;
 }
@@ -110,6 +202,25 @@ export function useIsTv(): boolean {
       window.removeEventListener("tv-status-changed", handler);
     };
   }, []);
+  return value;
+}
+
+/** Dev moddaki eşleştirme deneme bayraklarını izler. */
+export function useTvPairPreview(): boolean {
+  return useDevFlag(isTvPairPreview);
+}
+
+export function useTvSkipPairing(): boolean {
+  return useDevFlag(isTvSkipPairing);
+}
+
+function useDevFlag(read: () => boolean): boolean {
+  const [value, setValue] = useState(() => read());
+  useEffect(() => {
+    const handler = () => setValue(read());
+    window.addEventListener(TV_DEV_EVENT, handler);
+    return () => window.removeEventListener(TV_DEV_EVENT, handler);
+  }, [read]);
   return value;
 }
 

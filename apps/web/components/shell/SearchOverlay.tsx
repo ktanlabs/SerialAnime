@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { Clock, Search, X } from "lucide-react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Clock, Mic, Search, X } from "lucide-react";
 import { FORMAT_LABELS, labelOf, relativeTimeTr } from "@serialanime/shared";
 import { Sheet, SheetClose } from "@/components/ui/Sheet";
 import type { AnimeCardData } from "@/lib/catalog/catalog";
@@ -85,6 +85,8 @@ type SearchResult = { tab: SearchTab; query: string; items: SearchHit[] | null }
 export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
   const [tab, setTab] = useState<SearchTab>("Anime");
   const [query, setQuery] = useState("");
+  const [listening, setListening] = useState(false);
+  const recognitionRef = useRef<{ stop: () => void } | null>(null);
   const [result, setResult] = useState<SearchResult | null>(null);
   const recent = useSyncExternalStore(subscribeRecent, readRecent, () => NO_RECENT);
 
@@ -126,6 +128,62 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
 
   const current = searchable && result?.query === trimmed && result.tab === tab ? result : null;
 
+  function toggleVoice() {
+    type SpeechRecognitionInstance = {
+      lang: string;
+      interimResults: boolean;
+      maxAlternatives: number;
+      onresult:
+        | ((event: { results: { [key: number]: { [key: number]: { transcript: string } } } }) => void)
+        | null;
+      onerror: (() => void) | null;
+      onend: (() => void) | null;
+      start: () => void;
+      stop: () => void;
+    };
+    type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance;
+    const w = window as unknown as {
+      SpeechRecognition?: SpeechRecognitionConstructor;
+      webkitSpeechRecognition?: SpeechRecognitionConstructor;
+    };
+    const SpeechRecognition = w.SpeechRecognition ?? w.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      return;
+    }
+    if (listening) {
+      recognitionRef.current?.stop();
+      recognitionRef.current = null;
+      setListening(false);
+      return;
+    }
+    const recognition = new SpeechRecognition();
+    recognitionRef.current = recognition;
+    recognition.lang = "tr-TR";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.onresult = (event: { results: { [key: number]: { [key: number]: { transcript: string } } } }) => {
+      const transcript = event.results?.[0]?.[0]?.transcript;
+      if (transcript) setQuery(transcript.trim());
+      recognitionRef.current = null;
+      setListening(false);
+    };
+    recognition.onerror = () => {
+      recognitionRef.current = null;
+      setListening(false);
+    };
+    recognition.onend = () => {
+      recognitionRef.current = null;
+      setListening(false);
+    };
+    setListening(true);
+    try {
+      recognition.start();
+    } catch {
+      recognitionRef.current = null;
+      setListening(false);
+    }
+  }
+
   return (
     <Sheet
       open={open}
@@ -155,6 +213,15 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
             className="h-12 w-full rounded-control bg-muted/50 pl-12 pr-4 text-base text-foreground ring-1 ring-foreground/10 outline-none transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
           />
         </label>
+        <button
+          type="button"
+          onClick={toggleVoice}
+          aria-pressed={listening}
+          aria-label="Sesle ara"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-control text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <Mic className={`size-5 ${listening ? "text-primary" : ""}`} aria-hidden="true" />
+        </button>
         <SheetClose className="h-11 shrink-0 rounded-control px-3 text-sm font-semibold text-primary">Vazgeç</SheetClose>
       </div>
 
