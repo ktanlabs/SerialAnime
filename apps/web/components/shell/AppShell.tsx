@@ -16,6 +16,7 @@ import { AppPopup } from "@/components/announcement/AppPopup";
 import { MaintenanceScreen } from "@/components/system/MaintenanceScreen";
 import { PushRegistration } from "@/components/system/PushRegistration";
 import { NativeInit } from "@/components/system/NativeInit";
+import { NativeAppUpdatePrompt } from "@/components/system/NativeAppUpdatePrompt";
 import { AccountBlockedScreen } from "@/components/system/AccountBlockedScreen";
 import { AccountFrozenScreen } from "@/components/system/AccountFrozenScreen";
 import { EmailVerificationGate } from "@/components/system/EmailVerificationGate";
@@ -313,6 +314,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <OnboardingGate />
       <GenreOnboardingGate />
       <UpdatePrompt />
+      <NativeAppUpdatePrompt />
       {visibleAccount && !visibleAccount.emailVerified ? (
         <EmailVerificationGate email={session?.user?.email ?? null} />
       ) : null}

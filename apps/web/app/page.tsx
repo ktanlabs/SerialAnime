@@ -9,6 +9,7 @@ import { ContinueWatchingRail } from "@/components/anime/ContinueWatchingRail";
 import { LatestEpisodesRail } from "@/components/anime/LatestEpisodesRail";
 import { CommunityHighlights } from "@/components/community/CommunityHighlights";
 import { HomeHero } from "@/components/home/HomeHero";
+import { WebOnly } from "@/components/system/WebOnly";
 import { TopTenRail } from "@/components/home/TopTenRail";
 import { SectionBlock } from "@/components/ui/kit";
 import { buttonVariants } from "@/components/ui/button";
@@ -107,7 +108,9 @@ export default async function HomePage() {
           </Suspense>
         </Row>
 
-        <AppPromoBand />
+        <WebOnly>
+          <AppPromoBand />
+        </WebOnly>
       </div>
     </div>
   );

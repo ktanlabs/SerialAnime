@@ -11,6 +11,7 @@ import {
 import { BrandMark } from "@/components/brand/BrandMark";
 import { InstallAppButton } from "@/components/pwa/InstallAppButton";
 import { ButtonLink, Page } from "@/components/ui/kit";
+import { NativeRedirect } from "@/components/system/NativeRedirect";
 import {
   ANDROID_RELEASE,
   IOS_RELEASE,
@@ -71,6 +72,7 @@ const PLATFORM_NOTES = [
 export default function DownloadAppPage() {
   return (
     <Page width="wide" className="gap-5 py-5 sm:gap-6 sm:py-8">
+      <NativeRedirect to="/" />
       <section
         aria-label="İndirme"
         className="relative isolate overflow-hidden rounded-surface border bg-card shadow-surface"
