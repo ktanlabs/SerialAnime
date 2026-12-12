@@ -115,6 +115,17 @@ export async function openExternalUrl(url: string): Promise<void> {
  * Uygulama bir deep link (com.serialanime.app://...) ile açıldığında çağrılır.
  * Dönen fonksiyon dinleyiciyi kaldırır.
  */
+export async function getLaunchUrl(): Promise<string | null> {
+  if (!isNativeApp()) return null;
+  const app = plugin<{ getLaunchUrl?: () => Promise<{ url?: string } | null> }>("App");
+  try {
+    const result = await app?.getLaunchUrl?.();
+    return result?.url ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export function onAppUrlOpen(callback: (url: string) => void): () => void {
   if (!isNativeApp()) return () => undefined;
   const app = plugin<{ addListener?: (event: string, cb: (ev: { url?: string }) => void) => { remove?: () => void } }>("App");
