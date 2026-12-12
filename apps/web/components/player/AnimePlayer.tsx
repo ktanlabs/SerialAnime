@@ -120,7 +120,7 @@ export function AnimePlayer({
         "group/player relative aspect-video max-h-[calc(100dvh-9rem)] w-full select-none overflow-hidden rounded-control bg-black outline-none focus-visible:ring-2 focus-visible:ring-primary touch-manipulation [&:fullscreen]:h-full [&:fullscreen]:w-full [&:fullscreen]:max-w-none [&:fullscreen]:aspect-auto [&:fullscreen]:rounded-none [&::backdrop]:bg-black",
         // Capacitor (ve tarayıcıda sayfa içi tam ekran) için yatay tam ekran düzeni.
         isFullscreen &&
-          (typeof document === "undefined" || document.fullscreenElement === null) &&
+          (typeof document === "undefined" || !document.fullscreenElement) &&
           "fixed inset-0 z-[9999] h-full w-full max-w-none aspect-auto rounded-none bg-black",
       )}
     >
