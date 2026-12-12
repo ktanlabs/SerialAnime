@@ -230,7 +230,7 @@ export function PopupManager() {
             {busy ? "Kaydediliyor…" : editingId ? "Değişiklikleri kaydet" : "Popup'ı yayınla"}
           </button>
           {editingId ? (
-            <button type="button" onClick={reset} className="h-11 rounded-lg bg-muted px-4 text-sm font-semibold">
+            <button type="button" onClick={reset} className="h-11 rounded-control bg-muted px-4 text-sm font-semibold">
               Vazgeç
             </button>
           ) : null}

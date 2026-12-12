@@ -67,7 +67,7 @@ export function PlayerMenus({
       />
 
       {menu === "sources" ? (
-        <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] right-2 z-40 max-h-[60%] w-[min(14rem,calc(100vw-1rem))] overflow-y-auto rounded-xl border border-white/15 bg-black/90 p-1 text-white shadow-lg backdrop-blur sm:right-3">
+        <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] right-2 z-40 max-h-[60%] w-[min(14rem,calc(100vw-1rem))] overflow-y-auto rounded-surface border border-white/15 bg-black/90 p-1 text-white shadow-lg backdrop-blur sm:right-3">
           <p className="px-3 py-1.5 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">
             Kaynak
           </p>
@@ -79,7 +79,7 @@ export function PlayerMenus({
                 key={source.index}
                 type="button"
                 onClick={() => onSelectSource(source.index)}
-                className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10"
+                className="flex w-full items-center justify-between gap-2 rounded-control px-3 py-2 text-left text-sm hover:bg-white/10"
               >
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate font-semibold">
@@ -99,14 +99,14 @@ export function PlayerMenus({
       ) : null}
 
       {menu === "quality" ? (
-        <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] right-2 z-40 w-44 overflow-hidden rounded-xl border border-white/15 bg-black/90 p-1 text-white shadow-lg backdrop-blur sm:right-3">
+        <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] right-2 z-40 w-44 overflow-hidden rounded-surface border border-white/15 bg-black/90 p-1 text-white shadow-lg backdrop-blur sm:right-3">
           <p className="px-3 py-1.5 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">
             Kalite
           </p>
           <button
             type="button"
             onClick={() => onSelectLevel(-1)}
-            className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm hover:bg-white/10"
+            className="flex w-full items-center justify-between gap-2 rounded-control px-3 py-2 text-sm hover:bg-white/10"
           >
             Otomatik
             {levelIndex === -1 ? (
@@ -118,7 +118,7 @@ export function PlayerMenus({
               key={level.index}
               type="button"
               onClick={() => onSelectLevel(level.index)}
-              className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm hover:bg-white/10"
+              className="flex w-full items-center justify-between gap-2 rounded-control px-3 py-2 text-sm hover:bg-white/10"
             >
               {level.label}
               {levelIndex === level.index ? (
@@ -130,14 +130,14 @@ export function PlayerMenus({
       ) : null}
 
       {menu === "subtitles" ? (
-        <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] right-2 z-40 max-h-[60%] w-52 overflow-y-auto rounded-xl border border-white/15 bg-black/90 p-1 text-white shadow-lg backdrop-blur sm:right-3">
+        <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] right-2 z-40 max-h-[60%] w-52 overflow-y-auto rounded-surface border border-white/15 bg-black/90 p-1 text-white shadow-lg backdrop-blur sm:right-3">
           <p className="px-3 py-1.5 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">
             Altyazı
           </p>
           <button
             type="button"
             onClick={() => onSelectSubtitle(-1)}
-            className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm hover:bg-white/10"
+            className="flex w-full items-center justify-between gap-2 rounded-control px-3 py-2 text-sm hover:bg-white/10"
           >
             Kapalı
             {activeSubtitle === -1 ? (
@@ -152,7 +152,7 @@ export function PlayerMenus({
                 key={`${option.label}-${index}`}
                 type="button"
                 onClick={() => onSelectSubtitle(index)}
-                className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10"
+                className="flex w-full items-center justify-between gap-2 rounded-control px-3 py-2 text-left text-sm hover:bg-white/10"
               >
                 {option.label}
                 {activeSubtitle === index ? (
@@ -165,7 +165,7 @@ export function PlayerMenus({
       ) : null}
 
       {menu === "settings" ? (
-        <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] right-2 z-40 max-h-[60%] w-[min(19rem,calc(100%-1rem))] overflow-y-auto rounded-xl border border-white/15 bg-black/90 p-2 text-white shadow-lg backdrop-blur sm:right-3">
+        <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] right-2 z-40 max-h-[60%] w-[min(19rem,calc(100%-1rem))] overflow-y-auto rounded-surface border border-white/15 bg-black/90 p-2 text-white shadow-lg backdrop-blur sm:right-3">
           <p className="px-1 pb-1 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">
             Oynatma hızı
           </p>
@@ -210,7 +210,7 @@ export function PlayerMenus({
             type="button"
             onClick={() => onUpdatePrefs({ autoSkipIntro: !prefs.autoSkipIntro })}
             aria-pressed={prefs.autoSkipIntro}
-            className="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-2 text-left text-sm hover:bg-white/10"
+            className="flex w-full items-center justify-between gap-2 rounded-control px-2 py-2 text-left text-sm hover:bg-white/10"
           >
             İntroyu otomatik atla
             {prefs.autoSkipIntro ? (
@@ -256,7 +256,7 @@ export function PlayerMenus({
                   key={source.index}
                   type="button"
                   onClick={() => onSelectSource(source.index)}
-                  className="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-white/10"
+                  className="flex items-center justify-between gap-2 rounded-control px-2 py-1.5 text-left text-sm hover:bg-white/10"
                 >
                   <span className="truncate">
                     {source.server ?? `Kaynak ${source.index + 1}`}

@@ -51,7 +51,7 @@ export async function FollowConnectionsPage({ username, direction }: FollowConne
     <Page className="gap-5 sm:gap-6">
       <Link
         href={`/u/${profile.username}`}
-        className="press -mb-1 inline-flex w-fit items-center gap-1.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="press -mb-1 inline-flex w-fit items-center gap-1.5 rounded-control text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
         @{profile.username}
@@ -108,7 +108,7 @@ export async function FollowConnectionsPage({ username, direction }: FollowConne
               <li key={connection.id} className="flex items-center gap-3 px-4 py-3">
                 <Link
                   href={`/u/${connection.username}`}
-                  className="press flex min-w-0 flex-1 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="press flex min-w-0 flex-1 items-center gap-3 rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <Avatar name={connection.username} src={connection.image} />
                   <span className="min-w-0">

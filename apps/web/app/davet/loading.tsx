@@ -4,8 +4,8 @@ export default function Loading() {
   return (
     <PageSkeleton>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <div className="skeleton h-52 rounded-xl" />
-        <div className="skeleton h-52 rounded-xl" />
+        <div className="skeleton h-52 rounded-surface" />
+        <div className="skeleton h-52 rounded-surface" />
       </div>
     </PageSkeleton>
   );

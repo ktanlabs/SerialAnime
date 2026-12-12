@@ -61,7 +61,7 @@ export default async function InvitePage() {
               {STEPS.map((step, index) => (
                 <li key={step.title} className="flex items-start gap-3 p-4">
                   <span
-                    className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"
+                    className="grid size-9 shrink-0 place-items-center rounded-control bg-primary/10 text-primary"
                     aria-hidden="true"
                   >
                     <step.icon className="size-4" />

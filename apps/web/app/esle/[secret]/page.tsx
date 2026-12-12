@@ -33,7 +33,7 @@ export default async function PairApprovePage({ params }: { params: Promise<{ se
     return (
       <PairShell>
         <div className="flex flex-col items-center gap-3 rounded-surface border bg-card px-5 py-8 text-center shadow-surface sm:px-6">
-          <span className="grid size-12 place-items-center rounded-xl bg-amber-500/12 text-amber-500">
+          <span className="grid size-12 place-items-center rounded-surface bg-amber-500/12 text-amber-500">
             <ShieldAlert className="size-6" aria-hidden="true" />
           </span>
           <h1 className="text-lg font-semibold tracking-[-0.02em]">Kod geçersiz</h1>
@@ -52,7 +52,7 @@ export default async function PairApprovePage({ params }: { params: Promise<{ se
     return (
       <PairShell>
         <div className="flex flex-col items-center gap-3 rounded-surface border bg-card px-5 py-8 text-center shadow-surface sm:px-6">
-          <span className="grid size-12 place-items-center rounded-xl bg-accent-soft text-primary">
+          <span className="grid size-12 place-items-center rounded-surface bg-accent-soft text-primary">
             <Tv className="size-6" aria-hidden="true" />
           </span>
           <h1 className="text-lg font-semibold tracking-[-0.02em]">TV&apos;yi hesabına bağla</h1>

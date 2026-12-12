@@ -42,7 +42,7 @@ function StreakCardView({ summary }: { summary: StreakSummary }) {
       <header className="flex items-center gap-3">
         <span
           className={cn(
-            "grid size-11 shrink-0 place-items-center rounded-xl",
+            "grid size-11 shrink-0 place-items-center rounded-surface",
             todayActive ? "bg-mikan/15 text-mikan-ink" : "bg-secondary text-muted-foreground",
           )}
           aria-hidden="true"

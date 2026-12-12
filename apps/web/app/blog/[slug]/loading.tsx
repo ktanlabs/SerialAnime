@@ -15,8 +15,8 @@ export default function BlogPostLoading() {
 
       <div className="flex flex-col gap-2.5">
         <Skeleton className="h-3 w-20 rounded-full" />
-        <Skeleton className="h-9 w-11/12 rounded-lg" />
-        <Skeleton className="h-9 w-2/3 rounded-lg" />
+        <Skeleton className="h-9 w-11/12 rounded-control" />
+        <Skeleton className="h-9 w-2/3 rounded-control" />
         <div aria-hidden="true" className="flex flex-wrap gap-2">
           <Skeleton className="h-5 w-24 rounded-md" />
           <Skeleton className="h-5 w-20 rounded-md" />
@@ -26,7 +26,7 @@ export default function BlogPostLoading() {
         <Skeleton className="h-4 w-4/5 rounded-full" />
       </div>
 
-      <div aria-hidden="true" className="rounded-xl border border-border bg-card p-5 sm:p-7">
+      <div aria-hidden="true" className="rounded-surface border border-border bg-card p-5 sm:p-7">
         <SkeletonText lines={4} />
         <Skeleton className="mt-4 h-4 w-full rounded-full" />
         <SkeletonText lines={5} className="mt-4" />

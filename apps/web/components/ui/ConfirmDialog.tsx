@@ -41,7 +41,7 @@ export function ConfirmDialog({
       title={title}
       hideTitle
       overlayClassName="backdrop-blur-[2px]"
-      contentClassName="sheet-popover inset-x-0 bottom-0 mx-auto w-full max-w-md rounded-t-[var(--radius-sheet)] border border-border bg-card p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] shadow-float sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[26rem] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:pb-5"
+      contentClassName="sheet-popover inset-x-0 bottom-0 mx-auto w-full max-w-md rounded-t-[var(--radius-sheet)] border border-border bg-card p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] shadow-float sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[26rem] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-surface sm:pb-5"
     >
       <div className="flex items-start gap-3">
         <span

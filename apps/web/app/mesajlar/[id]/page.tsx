@@ -42,11 +42,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
   const id = safeDecode(rawId).trim();
 
   if (UUID_RE.test(id)) {
-    return (
-      <div className="page-frame flex flex-col py-4 sm:py-6">
-        <ConversationThread conversationId={id} userId={user.id} />
-      </div>
-    );
+    return <ConversationThread conversationId={id} userId={user.id} />;
   }
 
   const username = id.replace(/^@+/, "");
@@ -55,7 +51,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
   const resolved = await resolveConversationWithUsername(user.id, username);
   if (!resolved.ok) {
     return (
-      <div className="page-frame flex flex-col gap-5 py-6 sm:py-10">
+      <div className="flex flex-col gap-5 py-6 sm:py-10">
         <EmptyState
           icon={UserRoundX}
           title="Sohbet açılamadı"
@@ -70,9 +66,5 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
     );
   }
 
-  return (
-    <div className="page-frame flex flex-col gap-4 py-4 sm:py-6">
-      <ConversationThread conversationId={resolved.conversationId} userId={user.id} />
-    </div>
-  );
+  return <ConversationThread conversationId={resolved.conversationId} userId={user.id} />;
 }

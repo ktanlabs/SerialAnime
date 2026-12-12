@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Search, SearchX, TrendingUp } from "lucide-react";
+import { ListVideo, Search, SearchX, TrendingUp, UserRound } from "lucide-react";
 import { GENRE_LABELS } from "@serialanime/shared";
 import { AnimeCard } from "@/components/anime/AnimeCard";
 import { EmptyState, Page, PageHeader } from "@/components/ui/kit";
 import { getViewer } from "@/lib/auth/viewer";
 import { browseAnime, listTrending } from "@/lib/catalog/catalog";
+import { searchLists, searchUsers } from "@/lib/search/search";
 import { LIST_TIMEOUT_MS } from "@/lib/core/safe-data";
 import { withTimeout } from "@/lib/core/with-timeout";
 import { parseBrowseFilters } from "@serialanime/shared";
@@ -47,6 +48,13 @@ export default async function SearchPage({ searchParams }: PageProps) {
         LIST_TIMEOUT_MS,
       ).catch(() => null)
     : null;
+
+  const [people, lists] = query
+    ? await Promise.all([
+        searchUsers(query, 12).catch(() => []),
+        searchLists(query, 8).catch(() => []),
+      ])
+    : [[], []];
 
   const trending = query ? [] : ((await withTimeout(listTrending(viewer, 12), LIST_TIMEOUT_MS).catch(() => [])) ?? []);
 
@@ -120,6 +128,69 @@ export default async function SearchPage({ searchParams }: PageProps) {
             className="bg-card"
           />
         ) : (
+          <div className="flex flex-col gap-6">
+          {people.length > 0 ? (
+            <section aria-label="Kullanıcılar" className="flex flex-col gap-2.5">
+              <h2 className="screen-head flex items-center gap-2">
+                <UserRound className="size-4 text-primary" aria-hidden="true" />
+                Kullanıcılar
+              </h2>
+              <ul className="overflow-hidden rounded-surface border bg-card shadow-surface">
+                {people.map((person) => (
+                  <li key={person.username} className="border-b border-border/60 last:border-b-0">
+                    <Link
+                      href={`/u/${person.username}`}
+                      className="flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-muted/50"
+                    >
+                      <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-secondary text-sm font-bold text-muted-foreground">
+                        {person.image ? (
+                          // eslint-disable-next-line @next/next/no-img-element -- küçük sabit avatar
+                          <img src={person.image} alt="" className="size-full object-cover" />
+                        ) : (
+                          person.username.slice(0, 1).toLocaleUpperCase("tr")
+                        )}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold">{person.name}</span>
+                        <span className="block truncate text-xs text-muted-foreground">@{person.username}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {lists.length > 0 ? (
+            <section aria-label="Listeler" className="flex flex-col gap-2.5">
+              <h2 className="screen-head flex items-center gap-2">
+                <ListVideo className="size-4 text-primary" aria-hidden="true" />
+                Listeler
+              </h2>
+              <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {lists.map((list) => (
+                  <li key={list.id} className="min-w-0">
+                    <Link
+                      href={`/liste/${list.slug}`}
+                      className="flex items-center gap-3 rounded-surface border bg-card px-3.5 py-3 shadow-surface transition-colors hover:bg-muted/50"
+                    >
+                      <span className="grid size-10 shrink-0 place-items-center rounded-item bg-secondary text-muted-foreground">
+                        <ListVideo className="size-4" aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-semibold">{list.name}</span>
+                        <span className="block truncate text-xs text-muted-foreground">
+                          {list.ownerUsername ? `@${list.ownerUsername} · ` : ""}
+                          {list.itemCount} anime
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
           <section aria-label="Sonuçlar" className="flex flex-col gap-3">
             <div className="flex items-baseline justify-between gap-3">
               <h2 className="screen-head">{results.items.length} sonuç</h2>
@@ -138,6 +209,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
               ))}
             </ul>
           </section>
+          </div>
         )
       ) : (
         <section aria-label="Popüler animeler" className="flex flex-col gap-3">

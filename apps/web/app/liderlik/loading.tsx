@@ -13,19 +13,19 @@ export default function LeaderboardLoading() {
 
       <div className="flex flex-col gap-2">
         <Skeleton className="h-3 w-16 rounded-full" />
-        <Skeleton className="h-8 w-40 rounded-lg" />
+        <Skeleton className="h-8 w-40 rounded-control" />
         <Skeleton className="h-3 w-64 max-w-full rounded-full" />
       </div>
 
       <div aria-hidden="true" className="flex gap-1.5">
-        <Skeleton className="h-9 w-24 rounded-lg" />
-        <Skeleton className="h-9 w-28 rounded-lg" />
+        <Skeleton className="h-9 w-24 rounded-control" />
+        <Skeleton className="h-9 w-28 rounded-control" />
       </div>
 
-      <div aria-hidden="true" className="flex flex-col divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+      <div aria-hidden="true" className="flex flex-col divide-y divide-border overflow-hidden rounded-surface border border-border bg-card">
         {Array.from({ length: 8 }, (_, index) => (
           <div key={index} className="flex items-center gap-3 px-3 py-2.5">
-            <Skeleton className="size-8 shrink-0 rounded-lg" />
+            <Skeleton className="size-8 shrink-0 rounded-control" />
             <Skeleton className="size-8 shrink-0 rounded-full" />
             <div className="flex min-w-0 flex-1 flex-col gap-2">
               <Skeleton className="h-3 w-2/5 rounded-full" />

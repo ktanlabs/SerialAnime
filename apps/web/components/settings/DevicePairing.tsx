@@ -143,9 +143,9 @@ export function DevicePairing() {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-start gap-3 rounded-lg bg-muted/40 p-3.5">
+      <div className="flex items-start gap-3 rounded-control bg-muted/40 p-3.5">
         <span
-          className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-primary"
+          className="grid size-9 shrink-0 place-items-center rounded-control bg-accent-soft text-primary"
           aria-hidden="true"
         >
           <Tv className="size-4" />
@@ -174,7 +174,7 @@ export function DevicePairing() {
           <button
             type="button"
             onClick={stopScan}
-            className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border px-3.5 text-sm font-semibold text-foreground hover:bg-muted"
+            className="inline-flex h-10 items-center gap-1.5 rounded-control border border-border px-3.5 text-sm font-semibold text-foreground hover:bg-muted"
           >
             <Camera className="size-4" aria-hidden="true" />
             Taramayı durdur
@@ -183,7 +183,7 @@ export function DevicePairing() {
           <button
             type="button"
             onClick={() => setManualOpen((open) => !open)}
-            className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border px-3.5 text-sm font-semibold text-foreground hover:bg-muted"
+            className="inline-flex h-10 items-center gap-1.5 rounded-control border border-border px-3.5 text-sm font-semibold text-foreground hover:bg-muted"
           >
             Kodla bağla
           </button>
@@ -197,13 +197,13 @@ export function DevicePairing() {
         aria-label="QR kod taraması"
         className={
           scanning
-            ? "aspect-video w-full max-w-sm rounded-xl bg-black object-cover ring-1 ring-border"
+            ? "aspect-video w-full max-w-sm rounded-surface bg-black object-cover ring-1 ring-border"
             : "hidden"
         }
       />
 
       {pendingSecret ? (
-        <div className="rounded-xl border border-primary/40 bg-accent-soft/60 p-3.5">
+        <div className="rounded-surface border border-primary/40 bg-accent-soft/60 p-3.5">
           <p className="text-sm font-semibold">Bu TV hesabına bağlanacak</p>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
             Eşleştirme kodu: <span className="font-mono text-foreground">…{pendingSecret.slice(-6)}</span>{" "}
@@ -230,7 +230,7 @@ export function DevicePairing() {
                 setNotice(null);
               }}
               disabled={busy}
-              className="h-10 rounded-lg px-3.5 text-sm font-semibold text-muted-foreground hover:bg-muted"
+              className="h-10 rounded-control px-3.5 text-sm font-semibold text-muted-foreground hover:bg-muted"
             >
               Vazgeç
             </button>
@@ -244,7 +244,7 @@ export function DevicePairing() {
             event.preventDefault();
             if (typedCode) void approve({ code: typedCode });
           }}
-          className="flex flex-col gap-2 rounded-lg bg-muted/40 p-3.5"
+          className="flex flex-col gap-2 rounded-control bg-muted/40 p-3.5"
         >
           <label htmlFor="pairing-code" className="text-sm font-semibold">
             TV&apos;deki kod

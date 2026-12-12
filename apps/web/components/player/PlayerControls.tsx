@@ -232,7 +232,7 @@ export function PlayerControls({
             onClick={() => onToggleMenu("sources")}
             aria-label={`Kaynak: ${activeSource?.server ?? "bilinmiyor"}${activeSource?.quality ? ` ${activeSource.quality}` : ""}`}
             aria-pressed={menu === "sources"}
-            className="hidden h-10 shrink-0 items-center gap-1.5 rounded-lg px-2 text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:bg-white/25 sm:flex sm:h-9"
+            className="hidden h-10 shrink-0 items-center gap-1.5 rounded-control px-2 text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:bg-white/25 sm:flex sm:h-9"
           >
             <MonitorPlay className="size-4.5" aria-hidden="true" />
             <span className="hidden max-w-[6.5rem] truncate text-[0.7rem] font-semibold text-white/85 lg:inline">
@@ -244,7 +244,7 @@ export function PlayerControls({
             type="button"
             onClick={() => onToggleMenu("quality")}
             aria-label={`Kalite: ${activeQuality}`}
-            className="hidden h-10 shrink-0 items-center gap-1.5 rounded-lg px-2 text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:bg-white/25 sm:flex sm:h-9"
+            className="hidden h-10 shrink-0 items-center gap-1.5 rounded-control px-2 text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:bg-white/25 sm:flex sm:h-9"
           >
             <Settings2 className="size-4.5" aria-hidden="true" />
             <span className="hidden text-[0.7rem] font-semibold text-white/80 sm:inline">

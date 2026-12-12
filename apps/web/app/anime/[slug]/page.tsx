@@ -230,7 +230,6 @@ export default async function AnimePage({ params }: PageProps) {
 
   // Sayfa içi gezinme: yalnızca gerçekten çizilen bölümler listelenir.
   const sectionNav = [
-    { id: "liste", label: "Listem" },
     { id: "bolumler", label: "Bölümler" },
     { id: "elestiriler", label: "Eleştiriler" },
     { id: "yorumlar", label: "Yorumlar" },
@@ -349,16 +348,25 @@ export default async function AnimePage({ params }: PageProps) {
                 ))}
               </div>
 
-              <div className="mt-4 flex flex-nowrap items-center gap-2">
+              {/* Tek eylem satırı: izle en belirgin, yanında liste, beğeni ve paylaş. */}
+              <div className="mt-4 flex flex-nowrap items-center gap-1.5">
                 <Link
                   href={`/anime/${anime.slug}/bolum/${watchTarget.episodeNumber}`}
-                  className={cn(buttonVariants({ size: "default", className: "h-10 min-w-0 flex-1 rounded-control" }))}
+                  className={cn(
+                    buttonVariants({ size: "default", className: "h-10 min-w-0 flex-1 rounded-control text-sm" }),
+                  )}
                 >
                   <Play className="size-4 shrink-0 fill-current" aria-hidden="true" />
-                  <span className="truncate">
+                  <span className="truncate font-bold">
                     {isResume ? `${resumeAt.episodeNumber}. bölümden devam` : `${watchTarget.episodeNumber}. bölümü izle`}
                   </span>
                 </Link>
+                <AnimeActions
+                  animeId={anime.id}
+                  initialEntry={sessionUser ? (entry ?? EMPTY_LIBRARY_ENTRY) : null}
+                  community={community}
+                  inline
+                />
                 <ShareButton title={anime.displayTitle} path={`/anime/${anime.slug}`} compact />
               </div>
 
@@ -383,15 +391,6 @@ export default async function AnimePage({ params }: PageProps) {
 
           {/* 2. Sayfa içi gezinme — uzun künyede yön kaybını önler. */}
           <DetailSectionNav items={sectionNav} />
-
-          {/* 5. Puan, beğeni ve liste. */}
-          <div id="liste" className="scroll-mt-[calc(var(--header-h)+3.5rem)]">
-            <AnimeActions
-              animeId={anime.id}
-              initialEntry={sessionUser ? (entry ?? EMPTY_LIBRARY_ENTRY) : null}
-              community={community}
-            />
-          </div>
 
           {/* 7. Bölümler: sezon seçici + yatay kart rafı. */}
           <div id="bolumler" className="mt-7 scroll-mt-[calc(var(--header-h)+3.5rem)]">

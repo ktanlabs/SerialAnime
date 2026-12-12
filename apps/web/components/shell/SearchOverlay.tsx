@@ -152,10 +152,10 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Anime, kullanıcı, gönderi veya liste"
-            className="h-12 w-full rounded-lg bg-muted/50 pl-12 pr-4 text-base text-foreground ring-1 ring-foreground/10 outline-none transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-12 w-full rounded-control bg-muted/50 pl-12 pr-4 text-base text-foreground ring-1 ring-foreground/10 outline-none transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
           />
         </label>
-        <SheetClose className="h-11 shrink-0 rounded-lg px-3 text-sm font-semibold text-primary">Vazgeç</SheetClose>
+        <SheetClose className="h-11 shrink-0 rounded-control px-3 text-sm font-semibold text-primary">Vazgeç</SheetClose>
       </div>
 
       <div role="tablist" aria-label="Arama türü" className="rail gap-2 px-4 pb-3">
@@ -182,7 +182,7 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
                 <button
                   type="button"
                   onClick={clearRecent}
-                  className="press inline-flex h-9 items-center gap-1 rounded-lg px-2 text-sm font-medium text-muted-foreground hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="press inline-flex h-9 items-center gap-1 rounded-control px-2 text-sm font-medium text-muted-foreground hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <X className="size-3.5" aria-hidden="true" />
                   Temizle
@@ -194,7 +194,7 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
                     <button
                       type="button"
                       onClick={() => setQuery(value)}
-                      className="press inline-flex h-10 max-w-full items-center gap-1.5 rounded-lg bg-muted/50 px-3 text-sm font-medium ring-1 ring-foreground/8 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="press inline-flex h-10 max-w-full items-center gap-1.5 rounded-control bg-muted/50 px-3 text-sm font-medium ring-1 ring-foreground/8 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <Clock className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                       <span className="truncate">{value}</span>
@@ -207,17 +207,17 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
             <p className="px-2 py-10 text-center text-sm text-muted-foreground">Aramak için en az 2 harf yaz.</p>
           )
         ) : current === null ? (
-          <p className="rounded-xl bg-muted/30 px-4 py-10 text-center text-sm text-muted-foreground">Aranıyor…</p>
+          <p className="rounded-surface bg-muted/30 px-4 py-10 text-center text-sm text-muted-foreground">Aranıyor…</p>
         ) : current.items === null ? (
-          <p className="rounded-xl bg-destructive/10 px-4 py-10 text-center text-sm text-destructive">
+          <p className="rounded-surface bg-destructive/10 px-4 py-10 text-center text-sm text-destructive">
             Arama şu an yapılamıyor. Biraz sonra tekrar dene.
           </p>
         ) : current.items.length === 0 ? (
-          <p className="rounded-xl bg-muted/30 px-4 py-10 text-center text-sm text-muted-foreground">
+          <p className="rounded-surface bg-muted/30 px-4 py-10 text-center text-sm text-muted-foreground">
             &ldquo;{trimmed}&rdquo; için sonuç bulunamadı.
           </p>
         ) : (
-          <ul className="overflow-hidden divide-y divide-border/60 rounded-xl bg-card ring-1 ring-foreground/10">
+          <ul className="overflow-hidden divide-y divide-border/60 rounded-surface bg-card ring-1 ring-foreground/10">
             {current.items.map((hit) => (
               // Sonuca dokununca arama katmanı kapanır: yön değişimi tek başına katmanı kapatmıyor.
               <li
@@ -243,7 +243,7 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
               remember(trimmed);
               onOpenChange(false);
             }}
-            className="press mt-2 flex h-11 items-center justify-center rounded-lg bg-muted/40 text-sm font-semibold text-primary ring-1 ring-foreground/8 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="press mt-2 flex h-11 items-center justify-center rounded-control bg-muted/40 text-sm font-semibold text-primary ring-1 ring-foreground/8 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Katalogda tüm sonuçları gör
           </Link>
@@ -260,7 +260,7 @@ function HitRow({ hit }: { hit: SearchHit }) {
         href={`/anime/${hit.anime.slug}`}
         className="flex items-center gap-3 p-2.5 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
-        <span className="relative h-16 w-11 shrink-0 overflow-hidden rounded-lg bg-muted">
+        <span className="relative h-16 w-11 shrink-0 overflow-hidden rounded-control bg-muted">
           {hit.anime.coverUrl ? (
             <Image src={hit.anime.coverUrl} alt="" fill unoptimized sizes="44px" className="object-cover" />
           ) : null}

@@ -35,7 +35,7 @@ export function WatchStatsCard({ stats, isSelf = false, className }: WatchStatsC
   if (!hasAny) {
     if (!isSelf) return null;
     return (
-      <section className={cn("rounded-xl bg-muted/40 px-4 py-3.5", className)}>
+      <section className={cn("rounded-surface bg-muted/40 px-4 py-3.5", className)}>
         <p className="kicker mb-1 flex items-center gap-1.5">
           <BarChart3 className="size-3.5" aria-hidden="true" />
           İzleme istatistikleri
@@ -85,7 +85,7 @@ export function WatchStatsCard({ stats, isSelf = false, className }: WatchStatsC
   ];
 
   return (
-    <section aria-label="İzleme istatistikleri" className={cn("rounded-xl bg-muted/40", className)}>
+    <section aria-label="İzleme istatistikleri" className={cn("rounded-surface bg-muted/40", className)}>
       <div className="flex items-center justify-between gap-3 px-4 pt-3.5">
         <p className="kicker flex items-center gap-1.5">
           <BarChart3 className="size-3.5" aria-hidden="true" />

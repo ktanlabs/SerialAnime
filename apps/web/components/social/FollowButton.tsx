@@ -51,8 +51,10 @@ export function FollowButton({ username, initialState }: FollowButtonProps) {
         onClick={() => void act()}
         disabled={busy}
         className={cn(
-          "h-10 rounded-lg px-5 text-sm font-semibold transition-colors disabled:opacity-60",
-          state === "not_following" ? "bg-primary text-primary-foreground" : "bg-muted text-foreground",
+          "h-9 rounded-control px-4 text-[0.8125rem] font-semibold transition-colors disabled:opacity-60",
+          state === "not_following"
+            ? "bg-primary text-primary-foreground hover:bg-primary/90"
+            : "border border-border bg-secondary text-foreground hover:bg-accent",
         )}
       >
         {label}

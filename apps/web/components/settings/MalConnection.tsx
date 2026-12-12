@@ -75,7 +75,7 @@ export function MalConnection({ initialLink }: MalConnectionProps) {
             type="button"
             onClick={() => void disconnect()}
             disabled={disconnecting}
-            className="h-9 rounded-lg bg-muted px-4 text-sm font-semibold disabled:opacity-60"
+            className="h-9 rounded-control bg-muted px-4 text-sm font-semibold disabled:opacity-60"
           >
             {disconnecting ? "…" : "Bağlantıyı kaldır"}
           </button>
@@ -104,7 +104,7 @@ export function MalConnection({ initialLink }: MalConnectionProps) {
     <div>
       <p className="text-sm text-muted-foreground">Puanlarını ve listeni MyAnimeList ile bağla.</p>
       <form action="/api/integrations/mal/start" method="get" className="mt-3">
-        <button type="submit" className="inline-flex h-10 items-center rounded-lg bg-muted px-5 text-sm font-semibold">
+        <button type="submit" className="inline-flex h-10 items-center rounded-control bg-muted px-5 text-sm font-semibold">
           MyAnimeList&apos;i Bağla
         </button>
       </form>

@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { ArrowRight, CalendarClock, ListTree, Scale } from "lucide-react";
+import { ArrowUpRight, CalendarClock, ListTree, ScrollText, ShieldCheck } from "lucide-react";
 import { LEGAL_LAST_UPDATED, LEGAL_LINKS } from "@/lib/legal/constants";
-import { Badge, Page, PageHeader, TabsNav } from "@/components/ui/kit";
+import { Page } from "@/components/ui/kit";
 
 export interface LegalSection {
   heading: string;
@@ -17,31 +17,40 @@ export interface LegalDoc {
   sections: LegalSection[];
 }
 
-/** Diğer yasal metinlere geçiş: sekme şeridi (mobilde kaydırılır). */
+/** Diğer yasal metinlere geçiş: kaydırılan çip şeridi. */
 function LegalTabs({ currentHref }: { currentHref: string }) {
   return (
-    <TabsNav
-      label="Yasal metinler"
-      items={LEGAL_LINKS.map((link) => ({
-        href: link.href,
-        label: link.short,
-        active: link.href === currentHref,
-      }))}
-    />
+    <nav aria-label="Yasal metinler" className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5">
+      {LEGAL_LINKS.map((link) => {
+        const active = link.href === currentHref;
+        return (
+          <Link
+            key={link.href}
+            href={link.href}
+            aria-current={active ? "page" : undefined}
+            className="chip h-9 flex-none"
+          >
+            {link.short}
+          </Link>
+        );
+      })}
+    </nav>
   );
 }
 
 function TableOfContents({ sections }: { sections: LegalSection[] }) {
   return (
-    <ol className="flex flex-col gap-1.5 text-sm">
+    <ol className="flex flex-col">
       {sections.map((section, index) => (
         <li key={section.heading}>
           <a
             href={`#bolum-${index + 1}`}
-            className="group flex gap-2 rounded-md py-0.5 text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            className="group flex gap-2.5 rounded-control py-1.5 text-sm text-muted-foreground outline-none transition-colors hover:bg-secondary/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <span className="tabular-nums text-muted-foreground/70 group-hover:text-primary">{String(index + 1).padStart(2, "0")}</span>
-            <span className="line-clamp-2">{section.heading}</span>
+            <span className="w-5 shrink-0 pt-0.5 text-right text-[0.7rem] font-semibold tabular-nums text-muted-foreground/70 group-hover:text-primary">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <span className="min-w-0 flex-1 leading-snug">{section.heading}</span>
           </a>
         </li>
       ))}
@@ -50,9 +59,12 @@ function TableOfContents({ sections }: { sections: LegalSection[] }) {
 }
 
 /**
- * Yasal metin düzeni: geniş ekranda içindekiler + metin iki kolon,
- * mobilde katlanır içindekiler ve tek kolon. Uzun metinler 68 karakter
- * satır uzunluğunda kalır, bölümler ince çizgiyle ayrılır.
+ * Yasal metin düzeni — yeni tema.
+ *
+ * Üstte tek yüzeyli başlık bandı (etiket, başlık, güncelleme ve okuma süresi).
+ * Altında iki kolon: sabit içindekiler ve numaralı bölüm kartları. Metin 68
+ * karakter satır uzunluğunda kalır; bölümler kart değil, ince çizgiyle ayrılmış
+ * okuma bloklarıdır.
  */
 export function LegalDocument({
   doc,
@@ -64,7 +76,6 @@ export function LegalDocument({
   /** Bir sayfada metin gömülü gösterilecekse başlık ve sekme şeridi atlanır. */
   hideHeader?: boolean;
 }) {
-  /* Okuma süresi metnin kendi sözcüklerinden hesaplanır; ayrı bir alan tutulmaz. */
   const wordCount = [
     ...doc.intro,
     ...doc.sections.flatMap((section) => [
@@ -80,107 +91,134 @@ export function LegalDocument({
   const readMinutes = Math.max(1, Math.round(wordCount / 200));
 
   return (
-    <Page className="gap-5 py-6 sm:py-10" width="default">
+    <Page className="gap-5 py-5 sm:gap-6 sm:py-8">
       {hideHeader ? null : (
-        <>
-          <PageHeader
-            eyebrow="Yasal"
-            title={doc.title}
-            description={
-              <span className="inline-flex items-center gap-2">
-                <CalendarClock className="size-3.5 text-primary" aria-hidden="true" />
-                Son güncelleme: {LEGAL_LAST_UPDATED}
-              </span>
-            }
-            actions={
-              <span className="inline-flex flex-wrap items-center gap-1.5">
-                <Badge tone="neutral">{doc.sections.length} bölüm</Badge>
-                <Badge tone="neutral">~{readMinutes} dk okuma</Badge>
-              </span>
-            }
+        <header className="relative overflow-hidden rounded-surface border bg-card shadow-surface">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[linear-gradient(140deg,color-mix(in_oklab,var(--primary)_16%,var(--card)),transparent_62%)]"
           />
+          <div className="relative flex flex-col gap-4 p-5 sm:p-7">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex h-6 items-center gap-1.5 rounded-item bg-primary/12 px-2 text-[0.68rem] font-bold uppercase tracking-[0.12em] text-primary">
+                <ShieldCheck className="size-3.5" aria-hidden="true" />
+                Yasal
+              </span>
+              <span className="inline-flex h-6 items-center gap-1.5 rounded-item bg-secondary px-2 text-[0.68rem] font-semibold text-muted-foreground">
+                <CalendarClock className="size-3.5" aria-hidden="true" />
+                {LEGAL_LAST_UPDATED}
+              </span>
+              <span className="inline-flex h-6 items-center gap-1.5 rounded-item bg-secondary px-2 text-[0.68rem] font-semibold text-muted-foreground">
+                <ScrollText className="size-3.5" aria-hidden="true" />
+                {doc.sections.length} bölüm · ~{readMinutes} dk
+              </span>
+            </div>
 
-          <LegalTabs currentHref={currentHref} />
-        </>
+            <div className="min-w-0">
+              <h1 className="font-secondary text-[1.7rem] font-bold leading-[1.08] tracking-[-0.035em] text-balance sm:text-[2.35rem]">
+                {doc.title}
+              </h1>
+              {doc.intro[0] ? (
+                <p className="mt-2 max-w-[62ch] text-[0.9rem] leading-relaxed text-muted-foreground text-pretty sm:text-[0.95rem]">
+                  {doc.intro[0]}
+                </p>
+              ) : null}
+            </div>
+
+            <LegalTabs currentHref={currentHref} />
+          </div>
+        </header>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[16rem_1fr] lg:gap-10">
-        <aside className="lg:sticky lg:top-24 lg:self-start">
-          {/* Mobil: yer kaplamayan katlanır içindekiler */}
+      <div className="grid gap-5 lg:grid-cols-[15.5rem_minmax(0,1fr)] lg:items-start lg:gap-7">
+        <aside className="min-w-0 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]">
           <details className="group rounded-surface border bg-card p-4 shadow-surface lg:hidden">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-bold">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-bold [&::-webkit-details-marker]:hidden">
               <span className="inline-flex items-center gap-2">
                 <ListTree className="size-4 text-primary" aria-hidden="true" />
                 İçindekiler
               </span>
-              <span className="text-xs font-semibold text-muted-foreground group-open:hidden">
-                {doc.sections.length} bölüm · ~{readMinutes} dk
-              </span>
+              <span className="text-xs font-semibold text-muted-foreground">{doc.sections.length} bölüm</span>
             </summary>
-            <div className="mt-2.5">
+            <div className="mt-3 border-t border-border/60 pt-2">
               <TableOfContents sections={doc.sections} />
             </div>
           </details>
 
-          <div className="hidden rounded-surface border bg-card p-4 shadow-surface lg:block">
-            <p className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-              <Scale className="size-3.5" aria-hidden="true" />
+          <div className="hidden flex-col gap-2.5 rounded-surface border bg-card p-3.5 shadow-surface lg:flex">
+            <p className="kicker flex items-center gap-1.5">
+              <ListTree className="size-3.5 text-primary" aria-hidden="true" />
               İçindekiler
             </p>
-            <div className="mt-2.5">
-              <TableOfContents sections={doc.sections} />
-            </div>
+            <TableOfContents sections={doc.sections} />
           </div>
         </aside>
 
-        <article className="flex max-w-[68ch] flex-col gap-6 text-[0.95rem] leading-7">
-          <div className="flex flex-col gap-3 rounded-surface border bg-card p-4 leading-relaxed text-muted-foreground shadow-surface sm:p-5">
-            {doc.intro.map((text, index) => (
-              <p key={index}>{text}</p>
+        <article className="flex min-w-0 max-w-[66ch] flex-col gap-4 text-[0.925rem] leading-7">
+          {doc.intro.length > 0 ? (
+            <div className="rounded-surface border bg-card p-4 leading-relaxed text-foreground/85 shadow-surface sm:p-5">
+              <div className="flex flex-col gap-2.5">
+                {doc.intro.map((text, index) => (
+                  <p key={index}>{text}</p>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          <ol className="flex flex-col gap-3">
+            {doc.sections.map((section, index) => (
+              <li
+                key={section.heading}
+                className="rounded-surface border bg-card p-4 shadow-surface scroll-mt-[calc(var(--header-h)+1rem)] sm:p-5"
+              >
+                <section id={`bolum-${index + 1}`} className="flex scroll-mt-[calc(var(--header-h)+1rem)] flex-col gap-2.5">
+                  <header className="flex items-start gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="grid size-8 shrink-0 place-items-center rounded-item bg-primary/10 text-[0.72rem] font-bold tabular-nums text-primary"
+                    >
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <h2 className="min-w-0 pt-0.5 font-secondary text-[1.05rem] font-bold leading-snug tracking-tight sm:text-[1.15rem]">
+                      {section.heading}
+                    </h2>
+                  </header>
+
+                  <div className="flex flex-col gap-2.5 pl-0 sm:pl-11">
+                    {section.paragraphs?.map((text, i) => (
+                      <p key={i}>{text}</p>
+                    ))}
+                    {section.items ? (
+                      <ul className="flex flex-col gap-1.5">
+                        {section.items.map((item, i) => (
+                          <li key={i} className="flex gap-2.5">
+                            <span className="mt-[0.7rem] size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                    {section.after?.map((text, i) => (
+                      <p key={`a${i}`}>{text}</p>
+                    ))}
+                  </div>
+                </section>
+              </li>
             ))}
-          </div>
+          </ol>
 
-          {doc.sections.map((section, index) => (
-            <section
-              key={section.heading}
-              id={`bolum-${index + 1}`}
-              className="flex scroll-mt-24 flex-col gap-2 border-t border-border/60 pt-5"
-            >
-              <h2 className="font-secondary text-xl font-bold tracking-tight sm:text-[1.35rem]">
-                <span className="mr-2 tabular-nums text-primary">{String(index + 1).padStart(2, "0")}</span>
-                {section.heading}
-              </h2>
-              {section.paragraphs?.map((text, i) => (
-                <p key={i}>{text}</p>
-              ))}
-              {section.items ? (
-                <ul className="flex flex-col gap-1.5">
-                  {section.items.map((item, i) => (
-                    <li key={i} className="flex gap-2">
-                      <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-              {section.after?.map((text, i) => (
-                <p key={`a${i}`}>{text}</p>
-              ))}
-            </section>
-          ))}
-
-          <nav aria-label="Diğer yasal metinler" className="mt-2 border-t border-border/60 pt-5">
+          <nav aria-label="Diğer yasal metinler" className="mt-1 flex flex-col gap-2.5">
             <p className="kicker">Diğer yasal metinler</p>
-            <ul className="mt-2.5 divide-y divide-border overflow-hidden rounded-surface border bg-card shadow-surface">
+            <ul className="grid gap-2 sm:grid-cols-2">
               {LEGAL_LINKS.filter((link) => link.href !== currentHref).map((link) => (
-                <li key={link.href}>
+                <li key={link.href} className="min-w-0">
                   <Link
                     href={link.href}
-                    className="group flex items-center justify-between gap-3 px-4 py-3 text-sm font-semibold outline-none transition-colors hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring"
+                    className="group flex h-full items-center justify-between gap-2.5 rounded-surface border bg-card px-3.5 py-3 text-sm font-semibold shadow-surface transition-colors hover:bg-secondary/50 focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <span className="line-clamp-2">{link.label}</span>
-                    <ArrowRight
-                      className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                    <ArrowUpRight
+                      className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary"
                       aria-hidden="true"
                     />
                   </Link>

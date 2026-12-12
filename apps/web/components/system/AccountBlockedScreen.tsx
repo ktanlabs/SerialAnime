@@ -33,10 +33,10 @@ export function AccountBlockedScreen({ reason, expiresAt, email }: AccountBlocke
 
   return (
     <main className="grid min-h-dvh place-items-center bg-bg px-4 py-10">
-      <section className="w-full max-w-lg overflow-hidden rounded-2xl border border-destructive/25 bg-card shadow-float">
+      <section className="w-full max-w-lg overflow-hidden rounded-surface border border-destructive/25 bg-card shadow-float">
         <div className="h-1.5 w-full bg-destructive" aria-hidden="true" />
         <div className="flex flex-col items-center gap-4 p-6 text-center sm:p-9">
-          <span className="grid size-16 place-items-center rounded-2xl bg-destructive/12 text-destructive" aria-hidden="true">
+          <span className="grid size-16 place-items-center rounded-surface bg-destructive/12 text-destructive" aria-hidden="true">
             <Ban className="size-8" />
           </span>
           <div>
@@ -48,7 +48,7 @@ export function AccountBlockedScreen({ reason, expiresAt, email }: AccountBlocke
             </p>
           </div>
 
-          <dl className="w-full divide-y divide-border overflow-hidden rounded-xl border border-border bg-muted/50 text-left">
+          <dl className="w-full divide-y divide-border overflow-hidden rounded-surface border border-border bg-muted/50 text-left">
             <div className="px-4 py-3">
               <dt className="text-[0.68rem] font-bold uppercase tracking-wide text-muted-foreground">Gerekçe</dt>
               <dd className="mt-0.5 break-words text-sm font-medium">{reason?.trim() || "Belirtilmedi"}</dd>
@@ -62,7 +62,7 @@ export function AccountBlockedScreen({ reason, expiresAt, email }: AccountBlocke
           <div className="flex w-full flex-col gap-2 sm:flex-row">
             <a
               href="mailto:destek@serialanime.us.ci?subject=Ban%20itiraz%C4%B1"
-              className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+              className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-control border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
             >
               <Mail className="size-4" aria-hidden="true" />
               İtiraz et
@@ -70,7 +70,7 @@ export function AccountBlockedScreen({ reason, expiresAt, email }: AccountBlocke
             <button
               type="button"
               onClick={() => void signOut()}
-              className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-destructive px-4 text-sm font-semibold text-white"
+              className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-control bg-destructive px-4 text-sm font-semibold text-white"
             >
               <LogOut className="size-4" aria-hidden="true" />
               Çıkış yap

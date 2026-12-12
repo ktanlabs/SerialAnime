@@ -80,14 +80,14 @@ export function ReportButton({ targetType, targetId }: ReportButtonProps) {
 
         <div className="overflow-y-auto p-4">
           {done ? (
-            <p role="status" className="rounded-xl bg-muted p-4 text-sm">
+            <p role="status" className="rounded-surface bg-muted p-4 text-sm">
               Şikayetin alındı. İncelememiz için teşekkürler.
             </p>
           ) : (
             <>
               <div role="radiogroup" aria-label="Sebep" className="flex flex-col gap-1">
                 {REPORT_REASONS.map((value) => (
-                  <label key={value} className="flex min-h-11 items-center gap-3 rounded-xl px-2">
+                  <label key={value} className="flex min-h-11 items-center gap-3 rounded-surface px-2">
                     <input
                       type="radio"
                       name="reason"
@@ -105,7 +105,7 @@ export function ReportButton({ targetType, targetId }: ReportButtonProps) {
                 onChange={(event) => setNote(event.target.value)}
                 placeholder="Eklemek istediğin bir şey var mı? (isteğe bağlı)"
                 rows={3}
-                className="mt-3 w-full resize-y rounded-xl border border-border bg-bg p-3 text-sm outline-none placeholder:text-muted-foreground focus:border-primary"
+                className="mt-3 w-full resize-y rounded-surface border border-border bg-bg p-3 text-sm outline-none placeholder:text-muted-foreground focus:border-primary"
               />
 
               {error ? (
@@ -118,7 +118,7 @@ export function ReportButton({ targetType, targetId }: ReportButtonProps) {
                 type="button"
                 onClick={() => void submit()}
                 disabled={!reason || submitting}
-                className="mt-4 h-11 w-full rounded-lg bg-primary text-sm font-semibold text-primary-foreground disabled:opacity-50"
+                className="mt-4 h-11 w-full rounded-control bg-primary text-sm font-semibold text-primary-foreground disabled:opacity-50"
               >
                 {submitting ? "Gönderiliyor…" : "Şikayeti gönder"}
               </button>

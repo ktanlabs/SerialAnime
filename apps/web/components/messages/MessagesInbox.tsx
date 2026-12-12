@@ -57,7 +57,7 @@ function initialOf(name: string): string {
  * (okunmamış sayısıyla), arama ve süzgeç; listenin altında gizlilik notu.
  * Yeni özellikler: okunmamışa göre sıralama, süzgeç sayaçları, istek/s evcut ayrımı.
  */
-export function MessagesInbox({ userId }: { userId: string }) {
+export function MessagesInbox({ userId, panel = false }: { userId: string; panel?: boolean }) {
   const [items, setItems] = useState<Conversation[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [target, setTarget] = useState<Conversation | null>(null);
@@ -129,7 +129,24 @@ export function MessagesInbox({ userId }: { userId: string }) {
   const emptyResult = items !== null && matches.length === 0 && items.length > 0;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className={cn("flex flex-col gap-5", panel && "h-full gap-3 overflow-y-auto p-3")}>
+      {panel ? (
+        <header className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h1 className="text-xl font-bold tracking-tight">Mesajlar</h1>
+            <p className="truncate text-xs text-muted-foreground">
+              {loading ? "Yükleniyor…" : `${chats.length} sohbet · ${unreadMessages} okunmamış`}
+            </p>
+          </div>
+          <Link
+            href="/mesajlar/yeni"
+            aria-label="Yeni sohbet"
+            className={cn(buttonVariants({ size: "icon" }), "shrink-0")}
+          >
+            <Plus className="size-4" aria-hidden="true" />
+          </Link>
+        </header>
+      ) : (
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <p className="kicker">Gelen kutusu</p>
@@ -150,6 +167,7 @@ export function MessagesInbox({ userId }: { userId: string }) {
           Yeni
         </Link>
       </header>
+      )}
 
       {/* Arama + sıralama: çok sohbeti olan kullanıcı için liste taranabilir kalır. */}
       <div className="flex flex-col gap-2.5">
@@ -220,7 +238,7 @@ export function MessagesInbox({ userId }: { userId: string }) {
       </div>
 
       {error ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive">
+        <p role="alert" className="rounded-surface bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive">
           {error}
         </p>
       ) : null}
@@ -279,10 +297,12 @@ export function MessagesInbox({ userId }: { userId: string }) {
         <ConversationList items={chats} onDelete={setTarget} />
       </section>
 
-      <p className="flex items-start gap-2 px-1 pt-1 text-xs leading-relaxed text-muted-foreground">
-        <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-        Sohbetlerin yalnızca sen ve karşı taraf tarafından okunabilir. Sunucuda şifreli saklanır.
-      </p>
+      {panel ? null : (
+        <p className="flex items-start gap-2 px-1 pt-1 text-xs leading-relaxed text-muted-foreground">
+          <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+          Sohbetlerin yalnızca sen ve karşı taraf tarafından okunabilir. Sunucuda şifreli saklanır.
+        </p>
+      )}
 
       <ConfirmDialog
         open={target !== null}
@@ -395,7 +415,7 @@ function ConversationList({
                 <button
                   type="button"
                   onClick={() => onDelete(item)}
-                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-destructive hover:bg-destructive/10"
+                  className="flex w-full items-center gap-2 rounded-control px-3 py-2.5 text-left text-sm font-medium text-destructive hover:bg-destructive/10"
                 >
                   <Trash2 className="size-4" aria-hidden="true" />
                   Sohbeti sil

@@ -27,7 +27,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   override render() {
     if (this.state.failed) {
       return (
-        <div className="flex items-start gap-2.5 rounded-xl border border-border bg-card p-4 text-sm">
+        <div className="flex items-start gap-2.5 rounded-surface border border-border bg-card p-4 text-sm">
           <TriangleAlert className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
           <div>
             <p className="font-semibold">{this.props.title ?? "Bu bölüm yüklenemedi"}</p>

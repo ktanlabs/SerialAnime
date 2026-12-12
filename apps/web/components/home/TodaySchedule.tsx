@@ -95,7 +95,7 @@ export async function TodaySchedule({
                 <Link
                   href={`/anime/${entry.slug}`}
                   className={cn(
-                    "press flex items-center gap-3 rounded-xl border bg-card p-2.5 transition-colors hover:bg-accent",
+                    "press flex items-center gap-3 rounded-surface border bg-card p-2.5 transition-colors hover:bg-accent",
                     isPast && "opacity-60",
                   )}
                 >
@@ -133,7 +133,7 @@ export async function TodaySchedule({
 
       <Link
         href="/takvim"
-        className="press inline-flex w-fit items-center gap-1 rounded-lg px-1 text-sm font-semibold text-primary hover:underline"
+        className="press inline-flex w-fit items-center gap-1 rounded-control px-1 text-sm font-semibold text-primary hover:underline"
       >
         Tüm takvim
         <ChevronRight className="size-3.5" aria-hidden="true" />

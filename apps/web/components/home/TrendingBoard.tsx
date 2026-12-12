@@ -17,7 +17,7 @@ export function TrendingBoard({ items, header = true }: { items: AnimeCardData[]
     return (
       <section aria-label="Trend olanlar">
         {header ? <SectionHeader title="Trend" eyebrow="Bu hafta" /> : null}
-        <p className="mt-3 rounded-xl border border-dashed border-border bg-foreground/[0.03] px-5 py-8 text-center text-sm text-muted-foreground">
+        <p className="mt-3 rounded-surface border border-dashed border-border bg-foreground/[0.03] px-5 py-8 text-center text-sm text-muted-foreground">
           Katalog hazırlanıyor. Animeler kısa süre içinde burada olacak.
         </p>
       </section>
@@ -36,7 +36,7 @@ export function TrendingBoard({ items, header = true }: { items: AnimeCardData[]
           action={
             <Link
               href="/anime?sirala=score"
-              className="press -mr-1 inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="press -mr-1 inline-flex shrink-0 items-center gap-1 rounded-control px-2 py-1 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               Tümü
               <ChevronRight className="size-3.5" aria-hidden="true" />
@@ -105,7 +105,7 @@ export function TrendingBoard({ items, header = true }: { items: AnimeCardData[]
             ))}
           </div>
         ) : (
-          <p className="hidden items-center justify-center rounded-xl border border-dashed border-border text-sm text-muted-foreground lg:flex">
+          <p className="hidden items-center justify-center rounded-surface border border-dashed border-border text-sm text-muted-foreground lg:flex">
             <TrendingUp className="mr-2 size-4" aria-hidden="true" />
             Sıralama bu hafta güncelleniyor.
           </p>

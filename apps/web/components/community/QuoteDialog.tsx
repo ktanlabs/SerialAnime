@@ -22,7 +22,7 @@ export function QuoteDialog({ open, onOpenChange, quoteOf, viewer, onQuoted }: Q
       title="Gönderiyi alıntıla"
       hideTitle
       overlayClassName="backdrop-blur-[2px]"
-      contentClassName="sheet-popover inset-x-0 bottom-0 mx-auto flex max-h-[88dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-[var(--radius-sheet)] border border-border bg-card shadow-float sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl"
+      contentClassName="sheet-popover inset-x-0 bottom-0 mx-auto flex max-h-[88dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-[var(--radius-sheet)] border border-border bg-card shadow-float sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-surface"
     >
       <div className="flex items-center gap-2 border-b border-border px-4 py-2 sm:px-5">
         <span className="text-sm font-bold">Alıntıla</span>

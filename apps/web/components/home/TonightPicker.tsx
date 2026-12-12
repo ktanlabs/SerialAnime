@@ -38,7 +38,7 @@ export function TonightPicker({ items }: { items: AnimeCardData[] }) {
             aria-label={`${pick.title} sayfasını aç`}
           >
             <span
-              className="relative block h-[7.5rem] w-[5.2rem] shrink-0 overflow-hidden rounded-xl bg-muted"
+              className="relative block h-[7.5rem] w-[5.2rem] shrink-0 overflow-hidden rounded-surface bg-muted"
               style={pick.coverColor ? { backgroundColor: pick.coverColor } : undefined}
             >
               {pick.coverUrl ? (

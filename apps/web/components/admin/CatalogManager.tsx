@@ -80,7 +80,7 @@ function Progress({ value, label }: { value: number; label: string }) {
 
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="rounded-lg border border-border bg-muted/50 px-3 py-2">
+    <div className="rounded-control border border-border bg-muted/50 px-3 py-2">
       <p className="text-[0.7rem] font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
       <p className="text-lg font-bold tabular-nums">{value}</p>
     </div>
@@ -88,7 +88,7 @@ function Stat({ label, value }: { label: string; value: string | number }) {
 }
 
 const buttonBase =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex h-10 items-center justify-center gap-2 rounded-control px-4 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50";
 
 /**
  * Katalog doldurma araçları: arşiv künyesi içe aktarma, AniList hidrasyonu ve tek kayıt ekleme.
@@ -231,7 +231,7 @@ export function CatalogManager() {
   return (
     <div className="flex flex-col gap-4">
       {error ? (
-        <p role="alert" className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+        <p role="alert" className="flex items-start gap-2 rounded-control border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
           <XCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           {error}
         </p>
@@ -345,7 +345,7 @@ export function CatalogManager() {
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Anime adı yaz (en az 2 karakter)"
             aria-label="AniList'te ara"
-            className="h-10 min-w-0 flex-1 rounded-lg border border-border bg-muted px-4 text-sm outline-none focus:border-primary"
+            className="h-10 min-w-0 flex-1 rounded-control border border-border bg-muted px-4 text-sm outline-none focus:border-primary"
           />
           <button type="submit" disabled={busy !== "idle" || query.trim().length < 2} className="btn-play">
             {busy === "search" ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Search className="size-4" aria-hidden="true" />}
@@ -354,7 +354,7 @@ export function CatalogManager() {
         </form>
 
         {lastImported?.ok && lastImported.slug ? (
-          <p className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-success/30 bg-success/10 px-3 py-2 text-sm text-success">
+          <p className="mt-3 flex flex-wrap items-center gap-2 rounded-control border border-success/30 bg-success/10 px-3 py-2 text-sm text-success">
             <CheckCircle2 className="size-4" aria-hidden="true" />
             {lastImported.title} eklendi.
             <Link href={`/anime/${lastImported.slug}`} className="inline-flex items-center gap-1 font-bold underline">
@@ -370,7 +370,7 @@ export function CatalogManager() {
           <ul className="mt-3 divide-y divide-border/70">
             {hits.map((hit) => (
               <li key={hit.anilistId} className="flex items-center gap-3 py-2.5">
-                <span className="relative size-11 shrink-0 overflow-hidden rounded-lg bg-muted">
+                <span className="relative size-11 shrink-0 overflow-hidden rounded-control bg-muted">
                   {hit.coverUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element -- panelde küçük kapak önizlemesi
                     <img src={hit.coverUrl} alt="" className="h-full w-full object-cover" loading="lazy" />
@@ -404,7 +404,7 @@ export function CatalogManager() {
       </section>
 
       {log.length > 0 ? (
-        <section aria-label="İşlem günlüğü" className="rounded-xl border border-border bg-muted/40 p-3">
+        <section aria-label="İşlem günlüğü" className="rounded-surface border border-border bg-muted/40 p-3">
           <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">İşlem günlüğü</p>
           <ul className="mt-1.5 flex flex-col gap-1 text-xs text-muted-foreground">
             {log.map((line, index) => (

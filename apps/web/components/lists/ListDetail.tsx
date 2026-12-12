@@ -20,7 +20,7 @@ interface ListDetailProps {
 }
 
 const CATALOG_LINK =
-  "press inline-flex h-9 items-center rounded-lg bg-primary px-3.5 text-sm font-semibold text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
+  "press inline-flex h-9 items-center rounded-control bg-primary px-3.5 text-sm font-semibold text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
 
 /** Liste öğeleri: sahibiyse yeniden sıralanabilir ve kaldırılabilir (iyimser günceller, hata olursa geri alır). */
 export function ListDetail({ listId, name, description, path, editable, initialItems }: ListDetailProps) {
@@ -133,7 +133,7 @@ export function ListDetail({ listId, name, description, path, editable, initialI
           }
         />
       ) : (
-        <ul className="divide-y divide-border/60 overflow-hidden rounded-2xl bg-muted/20 ring-1 ring-foreground/8">
+        <ul className="divide-y divide-border/60 overflow-hidden rounded-surface bg-muted/20 ring-1 ring-foreground/8">
           {items.map((item, index) => (
             <ListItemRow
               key={item.id}

@@ -20,7 +20,7 @@ export function AiringList({ entries, emptyText, emptyVariant = "block", nowIso 
       return <p className="px-1 py-1.5 text-xs text-muted-foreground">{emptyText}</p>;
     }
     return (
-      <p className="rounded-xl border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
+      <p className="rounded-surface border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
         {emptyText}
       </p>
     );
@@ -36,7 +36,7 @@ export function AiringList({ entries, emptyText, emptyVariant = "block", nowIso 
           <li key={`${entry.animeId}-${entry.episode}`}>
             <Link
               href={`/anime/${entry.slug}`}
-              className="press group flex items-center gap-3 rounded-xl border border-border bg-card p-2 pr-3 hover:border-input"
+              className="press group flex items-center gap-3 rounded-surface border border-border bg-card p-2 pr-3 hover:border-input"
             >
               <span
                 className={cn(

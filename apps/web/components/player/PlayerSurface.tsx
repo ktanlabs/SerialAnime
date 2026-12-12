@@ -135,7 +135,7 @@ export function PlayerSurface({ engine, title, episodeNumber, posterUrl, nextEpi
             seekFlash.dir === -1 ? "left-0" : "right-0"
           }`}
         >
-          <span className="flex flex-col items-center gap-1 rounded-2xl bg-black/60 px-5 py-3 text-white shadow-lg backdrop-blur-sm">
+          <span className="flex flex-col items-center gap-1 rounded-surface bg-black/60 px-5 py-3 text-white shadow-lg backdrop-blur-sm">
             {seekFlash.dir === -1 ? (
               <RotateCcw className="size-6" aria-hidden="true" />
             ) : (
@@ -179,7 +179,7 @@ export function PlayerSurface({ engine, title, episodeNumber, posterUrl, nextEpi
             <button
               type="button"
               onClick={retry}
-              className="mt-1 inline-flex h-9 items-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-black transition-opacity hover:opacity-90"
+              className="mt-1 inline-flex h-9 items-center gap-2 rounded-control bg-white px-4 text-sm font-semibold text-black transition-opacity hover:opacity-90"
             >
               <RotateCw className="size-4" aria-hidden="true" />
               Tekrar dene
@@ -237,7 +237,7 @@ export function PlayerSurface({ engine, title, episodeNumber, posterUrl, nextEpi
           <button
             type="button"
             onClick={() => seekTo(intro.end)}
-            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-white px-3 py-1.5 text-[0.72rem] font-bold text-black shadow-[0_10px_28px_rgba(0,0,0,.45)] transition-transform duration-150 hover:scale-[1.03] sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-surface bg-white px-3 py-1.5 text-[0.72rem] font-bold text-black shadow-[0_10px_28px_rgba(0,0,0,.45)] transition-transform duration-150 hover:scale-[1.03] sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
           >
             <SkipForward className="size-4" aria-hidden="true" />
             İntroyu atla
@@ -251,7 +251,7 @@ export function PlayerSurface({ engine, title, episodeNumber, posterUrl, nextEpi
                 ? `${song.title} — Spotify'da aç`
                 : `${title} opening — Spotify'da ara (şarkı adı henüz bilinmiyor)`
             }
-            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-black/75 px-3 py-1.5 text-[0.72rem] font-semibold text-white shadow-[0_10px_28px_rgba(0,0,0,.45)] backdrop-blur transition-colors hover:bg-black/90 sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-surface bg-black/75 px-3 py-1.5 text-[0.72rem] font-semibold text-white shadow-[0_10px_28px_rgba(0,0,0,.45)] backdrop-blur transition-colors hover:bg-black/90 sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
           >
             <Music2 className="size-4" aria-hidden="true" />
             {song ? "İntro şarkısı" : "Şarkıyı ara"}
@@ -302,7 +302,7 @@ export function PlayerSurface({ engine, title, episodeNumber, posterUrl, nextEpi
             <button
               type="button"
               onClick={goNext}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+              className="inline-flex min-h-10 items-center gap-2 rounded-control bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
             >
               <Play className="size-4 fill-current" aria-hidden="true" />
               Şimdi başlat
@@ -310,7 +310,7 @@ export function PlayerSurface({ engine, title, episodeNumber, posterUrl, nextEpi
             <button
               type="button"
               onClick={cancelUpNext}
-              className="inline-flex min-h-10 items-center rounded-lg bg-white/12 px-4 text-sm font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+              className="inline-flex min-h-10 items-center rounded-control bg-white/12 px-4 text-sm font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
             >
               İptal
             </button>

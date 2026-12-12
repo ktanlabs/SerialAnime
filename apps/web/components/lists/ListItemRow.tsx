@@ -36,7 +36,7 @@ interface ListItemRowProps {
 }
 
 const NOTE_FIELD =
-  "w-full resize-none rounded-lg border border-foreground/12 bg-foreground/5 px-3 py-2 text-sm leading-relaxed text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:border-foreground/25 focus:border-primary";
+  "w-full resize-none rounded-control border border-foreground/12 bg-foreground/5 px-3 py-2 text-sm leading-relaxed text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:border-foreground/25 focus:border-primary";
 
 /** Yeniden sıralama: yukarı/aşağı düğmeleri (ekran okuyucu ve dokunma dostu) + masaüstünde sürükle-bırak. */
 export function ListItemRow({
@@ -143,9 +143,9 @@ export function ListItemRow({
       <div className="flex items-center gap-3 p-2">
         <Link
           href={`/anime/${item.slug}`}
-          className="group flex min-w-0 flex-1 items-center gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="group flex min-w-0 flex-1 items-center gap-3 rounded-control outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <span className="relative h-16 w-11 shrink-0 overflow-hidden rounded-lg bg-muted ring-1 ring-foreground/8">
+          <span className="relative h-16 w-11 shrink-0 overflow-hidden rounded-control bg-muted ring-1 ring-foreground/8">
             {item.coverUrl ? (
               <Image src={item.coverUrl} alt="" fill unoptimized sizes="44px" className="object-cover" />
             ) : null}

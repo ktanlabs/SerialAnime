@@ -80,7 +80,7 @@ export function BugReportQueue() {
                   type="button"
                   disabled={busyId === item.id}
                   onClick={() => void setStatus(item.id, action.status)}
-                  className="h-9 min-w-0 flex-1 basis-[7rem] rounded-lg bg-muted text-xs font-semibold disabled:opacity-50"
+                  className="h-9 min-w-0 flex-1 basis-[7rem] rounded-control bg-muted text-xs font-semibold disabled:opacity-50"
                 >
                   {action.label}
                 </button>

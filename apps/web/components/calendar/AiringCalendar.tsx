@@ -93,7 +93,7 @@ export function AiringCalendar({ entries, nowIso, anchorIso }: AiringCalendarPro
   }, [model, selected]);
 
   if (!model) {
-    return <div className="h-64 skeleton rounded-xl" role="status" aria-label="Takvim hazırlanıyor" />;
+    return <div className="h-64 skeleton rounded-surface" role="status" aria-label="Takvim hazırlanıyor" />;
   }
 
   const activeEntries = activeKey ? (model.groups.get(activeKey) ?? []) : [];
@@ -204,7 +204,7 @@ export function AiringCalendar({ entries, nowIso, anchorIso }: AiringCalendarPro
                   onClick={() => setSelected(key)}
                   onKeyDown={(event) => handleTabKeys(event, index)}
                   className={cn(
-                    "press flex min-w-[4.5rem] shrink-0 snap-start flex-col items-center gap-0.5 rounded-xl border px-2 py-2.5 sm:min-w-0",
+                    "press flex min-w-[4.5rem] shrink-0 snap-start flex-col items-center gap-0.5 rounded-surface border px-2 py-2.5 sm:min-w-0",
                     active
                       ? "border-primary bg-accent-soft text-foreground"
                       : "border-border bg-card text-muted-foreground hover:border-input hover:text-foreground",

@@ -123,7 +123,7 @@ function ItemPreview({
 }) {
   if (item.kind === "profile_banner") {
     return (
-      <div className={cn("relative h-28 w-full overflow-hidden rounded-xl", bannerClass(item.value))} aria-hidden="true">
+      <div className={cn("relative h-28 w-full overflow-hidden rounded-surface", bannerClass(item.value))} aria-hidden="true">
         <span className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/45 to-transparent" />
       </div>
     );
@@ -131,7 +131,7 @@ function ItemPreview({
 
   if (item.kind === "profile_background") {
     return (
-      <div className={cn("relative h-28 w-full overflow-hidden rounded-xl", backgroundClass(item.value))} aria-hidden="true">
+      <div className={cn("relative h-28 w-full overflow-hidden rounded-surface", backgroundClass(item.value))} aria-hidden="true">
         <span className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/40 to-transparent" />
       </div>
     );
@@ -139,7 +139,7 @@ function ItemPreview({
 
   if (item.kind === "profile_effect") {
     return (
-      <div className="relative h-28 w-full overflow-hidden rounded-xl bg-[oklch(0.2_0.03_280)]" aria-hidden="true">
+      <div className="relative h-28 w-full overflow-hidden rounded-surface bg-[oklch(0.2_0.03_280)]" aria-hidden="true">
         <span className={cn("absolute inset-0 overflow-hidden", item.value.replace(/_/g, "-"))} />
         <span className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/40 to-transparent" />
       </div>
@@ -148,7 +148,7 @@ function ItemPreview({
 
   if (item.kind === "avatar") {
     return (
-      <div className="grid h-28 w-full place-items-center rounded-xl bg-muted" aria-hidden="true">
+      <div className="grid h-28 w-full place-items-center rounded-surface bg-muted" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element -- sabit boyutlu küçük önizleme */}
         <img src={item.value} alt="" className="size-20 rounded-full object-cover ring-2 ring-border" />
       </div>
@@ -157,7 +157,7 @@ function ItemPreview({
 
   if (item.kind === "avatar_frame") {
     return (
-      <div className="grid h-28 w-full place-items-center rounded-xl bg-muted" aria-hidden="true">
+      <div className="grid h-28 w-full place-items-center rounded-surface bg-muted" aria-hidden="true">
         <span className="relative grid size-20 place-items-center">
           <AvatarFrame value={item.value} />
           <span
@@ -180,7 +180,7 @@ function ItemPreview({
 
   if (item.kind === "name_effect" || item.kind === "name_font") {
     return (
-      <div className="grid h-28 w-full place-items-center rounded-xl bg-muted px-3" aria-hidden="true">
+      <div className="grid h-28 w-full place-items-center rounded-surface bg-muted px-3" aria-hidden="true">
         <span
           className={cn(
             "max-w-full truncate text-xl font-bold",
@@ -195,7 +195,7 @@ function ItemPreview({
 
   if (item.kind === "profile_plaque") {
     return (
-      <div className="grid h-28 w-full place-items-center gap-2 rounded-xl bg-muted" aria-hidden="true">
+      <div className="grid h-28 w-full place-items-center gap-2 rounded-surface bg-muted" aria-hidden="true">
         <ProfilePlaque value={item.value} title={item.title} />
       </div>
     );
@@ -203,7 +203,7 @@ function ItemPreview({
 
   if (item.kind === "animated_badge") {
     return (
-      <div className="grid h-28 w-full place-items-center rounded-xl bg-muted" aria-hidden="true">
+      <div className="grid h-28 w-full place-items-center rounded-surface bg-muted" aria-hidden="true">
         <span className="grid size-14 place-items-center rounded-full border border-border bg-card">
           <BadgeFlair value={item.value} className="size-8" />
         </span>
@@ -213,13 +213,13 @@ function ItemPreview({
 
   if (item.kind === "profile_gradient") {
     return (
-      <div className="h-28 w-full overflow-hidden rounded-xl" style={{ background: item.value }} aria-hidden="true" />
+      <div className="h-28 w-full overflow-hidden rounded-surface" style={{ background: item.value }} aria-hidden="true" />
     );
   }
 
   const Icon = KIND_ICONS[item.kind] ?? Store;
   return (
-    <div className="grid h-28 w-full place-items-center rounded-xl bg-muted text-primary" aria-hidden="true">
+    <div className="grid h-28 w-full place-items-center rounded-surface bg-muted text-primary" aria-hidden="true">
       <Icon className="size-7" strokeWidth={1.7} />
     </div>
   );
@@ -242,7 +242,7 @@ function ShowcaseProfile({
   const style = styleFromEquipped({ ...equippedMap, [item.kind]: item.id });
   const avatar = style.avatar ?? avatarImage;
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-card" aria-hidden="true">
+    <div className="overflow-hidden rounded-surface border border-border bg-card" aria-hidden="true">
       <div
         className={cn("relative h-24 overflow-hidden", style.bannerClass || style.backgroundClass)}
         style={!style.bannerClass && !style.backgroundClass && style.cover ? { background: style.cover } : undefined}
@@ -435,7 +435,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
     return (
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Market yükleniyor">
         {Array.from({ length: 6 }).map((_, index) => (
-          <div key={index} className="h-64 animate-pulse rounded-xl bg-muted" />
+          <div key={index} className="h-64 animate-pulse rounded-surface bg-muted" />
         ))}
       </div>
     );
@@ -703,7 +703,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
         overlayClassName="z-[70]"
       >
         {pending ? (
-          <div className="pointer-events-auto relative max-h-[92dvh] w-full overflow-y-auto rounded-t-[var(--radius-sheet)] border border-border bg-card shadow-float sm:max-w-md sm:rounded-2xl">
+          <div className="pointer-events-auto relative max-h-[92dvh] w-full overflow-y-auto rounded-t-[var(--radius-sheet)] border border-border bg-card shadow-float sm:max-w-md sm:rounded-surface">
             <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-border bg-card/95 px-4 py-3 backdrop-blur">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
@@ -738,7 +738,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
                 </p>
               </div>
 
-              <dl className="grid grid-cols-2 gap-2 rounded-xl bg-muted p-3 text-sm">
+              <dl className="grid grid-cols-2 gap-2 rounded-surface bg-muted p-3 text-sm">
                 <div>
                   <dt className="text-xs text-muted-foreground">{pending.owned ? "Durum" : "Fiyat"}</dt>
                   <dd className="font-semibold tabular-nums">
@@ -766,7 +766,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
                       type="button"
                       onClick={() => void equip(pending, false)}
                       disabled={busyId === pending.id}
-                      className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-muted/50 text-sm font-semibold ring-1 ring-foreground/10 transition-colors hover:bg-muted disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-ring"
+                      className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-control bg-muted/50 text-sm font-semibold ring-1 ring-foreground/10 transition-colors hover:bg-muted disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {busyId === pending.id ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
                       Kuşanmayı kaldır
@@ -782,7 +782,7 @@ export function MarketGrid({ avatarImage, displayName }: MarketGridProps) {
                       Hemen kuşan
                     </button>
                   )}
-                  <SheetClose className="grid h-11 shrink-0 place-items-center rounded-lg bg-muted/50 px-4 text-sm font-semibold text-muted-foreground ring-1 ring-foreground/10 transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+                  <SheetClose className="grid h-11 shrink-0 place-items-center rounded-control bg-muted/50 px-4 text-sm font-semibold text-muted-foreground ring-1 ring-foreground/10 transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
                     Kapat
                   </SheetClose>
                 </div>

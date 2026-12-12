@@ -59,7 +59,7 @@ export function PairCodeForm({ username, ttlMinutes }: { username: string; ttlMi
   if (state === "done") {
     return (
       <div className="flex flex-col items-center gap-3 rounded-surface border bg-card px-5 py-9 text-center shadow-surface sm:px-6">
-        <span className="grid size-12 place-items-center rounded-xl bg-success/15 text-success">
+        <span className="grid size-12 place-items-center rounded-surface bg-success/15 text-success">
           <Check className="size-6" aria-hidden="true" />
         </span>
         <h1 className="text-lg font-semibold tracking-[-0.02em]">TV&apos;ye giriş izni verildi</h1>
@@ -69,7 +69,7 @@ export function PairCodeForm({ username, ttlMinutes }: { username: string; ttlMi
         </p>
         <Link
           href="/"
-          className="mt-1 inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-primary hover:underline"
+          className="mt-1 inline-flex min-h-11 items-center rounded-control px-3 text-sm font-semibold text-primary hover:underline"
         >
           Ana sayfaya dön
         </Link>
@@ -83,7 +83,7 @@ export function PairCodeForm({ username, ttlMinutes }: { username: string; ttlMi
       className="flex flex-col gap-4 rounded-surface border bg-card p-5 shadow-surface sm:p-6"
     >
       <div className="flex items-center gap-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-primary">
+        <span className="grid size-11 shrink-0 place-items-center rounded-surface bg-accent-soft text-primary">
           <Tv className="size-5" aria-hidden="true" />
         </span>
         <div className="min-w-0">
@@ -115,11 +115,11 @@ export function PairCodeForm({ username, ttlMinutes }: { username: string; ttlMi
           placeholder="000000"
           aria-label="TV'deki 6 haneli kod"
           autoFocus
-          className="h-14 rounded-xl border border-border bg-background text-center font-mono text-2xl font-bold tracking-[0.4em] text-foreground placeholder:text-muted-foreground/40 focus:border-primary focus:outline-none"
+          className="h-14 rounded-surface border border-border bg-background text-center font-mono text-2xl font-bold tracking-[0.4em] text-foreground placeholder:text-muted-foreground/40 focus:border-primary focus:outline-none"
         />
       </label>
 
-      <details className="rounded-lg bg-muted/50 px-3 py-2 text-xs leading-relaxed">
+      <details className="rounded-control bg-muted/50 px-3 py-2 text-xs leading-relaxed">
         <summary className="flex min-h-8 cursor-pointer list-none items-center gap-1.5 font-semibold text-foreground [&::-webkit-details-marker]:hidden">
           Kodu TV&apos;de nerede bulurum?
         </summary>
@@ -133,7 +133,7 @@ export function PairCodeForm({ username, ttlMinutes }: { username: string; ttlMi
       {error ? (
         <p
           role="alert"
-          className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/8 px-3 py-2 text-sm text-destructive"
+          className="flex items-start gap-2 rounded-control border border-destructive/30 bg-destructive/8 px-3 py-2 text-sm text-destructive"
         >
           <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           {error}
@@ -159,7 +159,7 @@ export function PairCodeForm({ username, ttlMinutes }: { username: string; ttlMi
         </button>
         <Link
           href="/"
-          className="inline-flex min-h-11 items-center justify-center rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground"
+          className="inline-flex min-h-11 items-center justify-center rounded-control text-sm font-medium text-muted-foreground hover:text-foreground"
         >
           Vazgeç
         </Link>

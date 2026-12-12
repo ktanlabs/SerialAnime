@@ -18,6 +18,8 @@ interface AnimeActionsProps {
   /** Oturum yoksa null. */
   initialEntry: LibraryEntryDto | null;
   community: { ratingAverage: number | null; ratingCount: number; likeCount: number; saveCount: number };
+  /** `inline`: kart çerçevesi yok, düğmeler üstteki izleme satırına girer. */
+  inline?: boolean;
 }
 
 type Patch = Partial<{
@@ -40,7 +42,7 @@ const GENERIC_ERROR = "Bir şeyler ters gitti. Lütfen tekrar dene.";
  * kendi oluşturduğu listelere ekler. "Daha Sonra İzle" tek sabit kolaylıktır.
  * Değişiklikler anında arayüze yansır; hata olursa önceki hale döner.
  */
-export function AnimeActions({ animeId, initialEntry, community }: AnimeActionsProps) {
+export function AnimeActions({ animeId, initialEntry, community, inline = false }: AnimeActionsProps) {
   const base = initialEntry ?? EMPTY_LIBRARY_ENTRY;
   const [entry, setEntry] = useState<LibraryEntryDto>(base);
   const [error, setError] = useState<string | null>(null);
@@ -173,6 +175,16 @@ export function AnimeActions({ animeId, initialEntry, community }: AnimeActionsP
   }
 
   if (initialEntry === null) {
+    if (inline) {
+      return (
+        <Link
+          href="/giris"
+          className={cn(buttonVariants({ variant: "secondary", size: "default" }), "h-10 shrink-0 px-3 text-[0.8125rem]")}
+        >
+          Giriş
+        </Link>
+      );
+    }
     return (
       <section aria-label="Puan ve liste" className="mt-3 flex flex-col gap-3 border-y border-border py-3.5 sm:py-4">
         <h2 className="text-[0.95rem] font-bold">Listene ekle, beğen</h2>
@@ -199,8 +211,15 @@ export function AnimeActions({ animeId, initialEntry, community }: AnimeActionsP
   const inAnyList = lists?.some((list) => list.contains) ?? false;
 
   return (
-    <section aria-label="Liste ve beğeni" className="mt-4 flex flex-col gap-3 rounded-surface border bg-card p-4 shadow-surface sm:p-5">
-      <div className="flex flex-nowrap items-center gap-2">
+    <section
+      aria-label="Liste ve beğeni"
+      className={cn(
+        inline
+          ? "flex shrink-0 items-center gap-1.5"
+          : "mt-4 flex flex-col gap-3 rounded-surface border bg-card p-4 shadow-surface sm:p-5",
+      )}
+    >
+      <div className={cn("flex flex-nowrap items-center gap-2", inline && "shrink-0 gap-1.5")}>
         <button
           type="button"
           onClick={() => setSheetOpen(true)}
@@ -209,7 +228,7 @@ export function AnimeActions({ animeId, initialEntry, community }: AnimeActionsP
             buttonVariants({
               variant: inAnyList || entry.saved ? "default" : "secondary",
               size: "default",
-              className: "h-10 min-w-0 flex-1",
+              className: inline ? "h-10 shrink-0 gap-1.5 px-3 text-[0.8125rem]" : "h-10 min-w-0 flex-1",
             }),
           )}
         >
@@ -218,7 +237,9 @@ export function AnimeActions({ animeId, initialEntry, community }: AnimeActionsP
           ) : (
             <ListPlus className="size-4 shrink-0" aria-hidden="true" />
           )}
-          <span className="truncate">{inAnyList ? "Listede" : "Listeye ekle"}</span>
+          <span className={inline ? "hidden sm:inline" : "truncate"}>
+            {inAnyList ? "Listede" : inline ? "Liste" : "Listeye ekle"}
+          </span>
         </button>
 
         <button
@@ -227,7 +248,7 @@ export function AnimeActions({ animeId, initialEntry, community }: AnimeActionsP
           aria-label={entry.liked ? "Beğeniyi kaldır" : "Beğen"}
           onClick={() => save({ liked: !entry.liked })}
           className={cn(
-            "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-control px-3.5 text-sm font-bold tabular-nums transition-colors",
+            "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-control px-3 text-sm font-bold tabular-nums transition-colors",
             entry.liked
               ? "bg-sakura/15 text-sakura ring-1 ring-sakura/25"
               : buttonVariants({ variant: "secondary", size: "default", className: "text-muted-foreground hover:text-foreground" }),
@@ -240,7 +261,7 @@ export function AnimeActions({ animeId, initialEntry, community }: AnimeActionsP
       </div>
 
       {error ? (
-        <p role="alert" className="mt-1 text-sm text-destructive">
+        <p role="alert" className={inline ? "sr-only" : "mt-1 text-sm text-destructive"}>
           {error}
         </p>
       ) : null}

@@ -91,7 +91,7 @@ export function NewMessageSearch() {
             </p>
           </div>
         ) : failed ? (
-          <p role="alert" className="rounded-xl bg-destructive/10 px-3.5 py-3 text-sm text-destructive">
+          <p role="alert" className="rounded-surface bg-destructive/10 px-3.5 py-3 text-sm text-destructive">
             Arama yapılamadı. Bağlantını kontrol edip tekrar dene.
           </p>
         ) : !ready ? (

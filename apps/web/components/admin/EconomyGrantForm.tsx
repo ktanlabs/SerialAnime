@@ -98,7 +98,7 @@ export function EconomyGrantForm() {
             minLength={2}
             maxLength={32}
             placeholder="ornek_kullanici"
-            className="h-11 rounded-lg border border-foreground/12 bg-foreground/5 px-3 outline-none focus:border-primary"
+            className="h-11 rounded-control border border-foreground/12 bg-foreground/5 px-3 outline-none focus:border-primary"
           />
         </label>
 
@@ -108,7 +108,7 @@ export function EconomyGrantForm() {
             <select
               value={itemId}
               onChange={(event) => setItemId(event.target.value)}
-              className="h-11 rounded-lg border border-foreground/12 bg-foreground/5 px-3 outline-none focus:border-primary"
+              className="h-11 rounded-control border border-foreground/12 bg-foreground/5 px-3 outline-none focus:border-primary"
             >
               {MARKET_ITEMS.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -129,7 +129,7 @@ export function EconomyGrantForm() {
                 value={amount}
                 onChange={(event) => setAmount(event.target.value)}
                 required
-                className="h-11 rounded-lg border border-foreground/12 bg-foreground/5 px-3 tabular-nums outline-none focus:border-primary"
+                className="h-11 rounded-control border border-foreground/12 bg-foreground/5 px-3 tabular-nums outline-none focus:border-primary"
               />
             </label>
             <label className="flex flex-col gap-1 text-sm">
@@ -138,7 +138,7 @@ export function EconomyGrantForm() {
                 value={note}
                 onChange={(event) => setNote(event.target.value.slice(0, 160))}
                 placeholder="Destek telafisi"
-                className="h-11 rounded-lg border border-foreground/12 bg-foreground/5 px-3 outline-none focus:border-primary"
+                className="h-11 rounded-control border border-foreground/12 bg-foreground/5 px-3 outline-none focus:border-primary"
               />
             </label>
           </div>

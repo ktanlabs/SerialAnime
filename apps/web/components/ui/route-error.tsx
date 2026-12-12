@@ -50,7 +50,7 @@ export function RouteError({
       role="alert"
       className="mx-auto flex min-h-[50vh] w-full max-w-lg flex-col items-center justify-center gap-3 py-14 text-center"
     >
-      <span className="grid size-12 place-items-center rounded-xl bg-destructive/12 text-destructive">
+      <span className="grid size-12 place-items-center rounded-surface bg-destructive/12 text-destructive">
         <TriangleAlert className="size-6" aria-hidden="true" />
       </span>
       {eyebrow ? <p className="kicker mt-1">{eyebrow}</p> : null}

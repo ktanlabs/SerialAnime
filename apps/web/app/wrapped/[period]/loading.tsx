@@ -6,7 +6,7 @@ export default function Loading() {
       <Skeleton className="h-64 w-full rounded-surface" />
       <div className="grid grid-cols-2 gap-3">
         {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} className="h-24 rounded-xl" />
+          <Skeleton key={i} className="h-24 rounded-surface" />
         ))}
       </div>
     </PageSkeleton>

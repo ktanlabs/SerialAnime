@@ -44,7 +44,7 @@ export function TopTenRail({ items }: { items: AnimeCardData[] }) {
               href={`/anime/${anime.slug}`}
               aria-label={`${rank + 1}. sırada: ${anime.title}`}
               className={cn(
-                "press group relative block overflow-hidden rounded-xl border bg-muted",
+                "press group relative block overflow-hidden rounded-surface border bg-muted",
                 rank === 0
                   ? "aspect-[2/3] shadow-[0_0_0_2px_var(--primary),0_16px_36px_-16px_var(--primary)]"
                   : "aspect-[2/3]",
@@ -101,7 +101,7 @@ export function TopTenRail({ items }: { items: AnimeCardData[] }) {
               <li key={anime.id} className="min-w-0">
                 <Link
                   href={`/anime/${anime.slug}`}
-                  className="press flex items-center gap-3 rounded-xl border bg-card px-2 py-2 transition-colors hover:bg-accent"
+                  className="press flex items-center gap-3 rounded-surface border bg-card px-2 py-2 transition-colors hover:bg-accent"
                 >
                   <span className="w-6 shrink-0 text-center text-[1.35rem] font-black leading-none tabular-nums text-muted-foreground/70">
                     {rank}

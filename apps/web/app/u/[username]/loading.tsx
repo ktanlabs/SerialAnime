@@ -4,7 +4,7 @@ export default function Loading() {
   return (
     <div className="flex flex-col gap-4 py-4" role="status" aria-busy="true">
       <span className="sr-only">Profil yükleniyor…</span>
-      <Skeleton className="h-24 w-full rounded-xl" />
+      <Skeleton className="h-24 w-full rounded-surface" />
       <div className="-mt-12 px-1">
         <Skeleton className="size-16 rounded-full" />
       </div>
@@ -12,13 +12,13 @@ export default function Loading() {
       <Skeleton className="h-3 w-56" />
       <div className="grid grid-cols-3 gap-2">
         {Array.from({ length: 3 }, (_, i) => (
-          <Skeleton key={i} className="h-16 rounded-xl" />
+          <Skeleton key={i} className="h-16 rounded-surface" />
         ))}
       </div>
       <Skeleton className="mt-2 h-5 w-28" />
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
         {Array.from({ length: 6 }, (_, i) => (
-          <Skeleton key={i} className="aspect-[2/3] rounded-xl" />
+          <Skeleton key={i} className="aspect-[2/3] rounded-surface" />
         ))}
       </div>
     </div>

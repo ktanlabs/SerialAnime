@@ -17,7 +17,7 @@ export default function Loading() {
             <Skeleton className="h-5 w-2/3" />
             <div className="flex justify-end gap-2">
               <Skeleton className="size-6 rounded-full" />
-              <Skeleton className="h-9 w-20 rounded-lg" />
+              <Skeleton className="h-9 w-20 rounded-control" />
             </div>
           </div>
         </div>
@@ -41,7 +41,7 @@ export default function Loading() {
       </div>
 
       <div className="hidden w-80 shrink-0 flex-col gap-4 lg:flex">
-        <div className="rounded-xl border border-border bg-card p-4">
+        <div className="rounded-surface border border-border bg-card p-4">
           <Skeleton className="h-4 w-24" />
           <div className="mt-3 space-y-3">
             {Array.from({ length: 4 }, (_, i) => (
@@ -49,7 +49,7 @@ export default function Loading() {
             ))}
           </div>
         </div>
-        <Skeleton className="h-32 w-full rounded-xl" />
+        <Skeleton className="h-32 w-full rounded-surface" />
       </div>
     </div>
   );

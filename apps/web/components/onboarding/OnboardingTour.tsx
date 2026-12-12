@@ -168,7 +168,7 @@ export function OnboardingTour() {
       {/* Karartma + hedefin etrafındaki aydınlık alan */}
       <div
         aria-hidden="true"
-        className="absolute rounded-2xl border-2 border-primary/80 transition-all duration-200"
+        className="absolute rounded-surface border-2 border-primary/80 transition-all duration-200"
         style={{
           top: rect.top - 6,
           left: rect.left - 6,
@@ -179,7 +179,7 @@ export function OnboardingTour() {
       />
 
       <div
-        className="pointer-events-auto absolute rounded-2xl border border-border bg-card p-4 shadow-sm"
+        className="pointer-events-auto absolute rounded-surface border border-border bg-card p-4 shadow-sm"
         style={{ top, left, width }}
       >
         <div className="flex items-start justify-between gap-3">
@@ -205,7 +205,7 @@ export function OnboardingTour() {
           <button
             type="button"
             onClick={finish}
-            className="h-9 rounded-lg px-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
+            className="h-9 rounded-control px-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
           >
             Atla
           </button>
@@ -224,7 +224,7 @@ export function OnboardingTour() {
               ref={primaryRef}
               type="button"
               onClick={() => (isLast ? finish() : go(index + 1))}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-95"
+              className="inline-flex h-9 items-center gap-1.5 rounded-control bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-95"
             >
               {isLast ? "Bitir" : "İleri"}
               {isLast ? null : <ArrowRight className="size-4" aria-hidden="true" />}

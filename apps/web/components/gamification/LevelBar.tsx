@@ -58,7 +58,7 @@ export function LevelBar({ compact = false }: { compact?: boolean }) {
   }, [levelUp]);
 
   if (state.status === "loading") {
-    return <div className={cn("animate-pulse rounded-xl bg-muted", compact ? "h-10" : "h-16")} role="status" aria-label="Seviye yükleniyor" />;
+    return <div className={cn("animate-pulse rounded-surface bg-muted", compact ? "h-10" : "h-16")} role="status" aria-label="Seviye yükleniyor" />;
   }
   if (state.status === "error") return null;
 
@@ -71,7 +71,7 @@ export function LevelBar({ compact = false }: { compact?: boolean }) {
       <div className="flex items-center gap-3">
         <span
           aria-hidden="true"
-          className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/12 text-base font-bold tabular-nums text-primary"
+          className="grid size-11 shrink-0 place-items-center rounded-surface bg-primary/12 text-base font-bold tabular-nums text-primary"
         >
           {data.level}
         </span>

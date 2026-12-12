@@ -29,8 +29,10 @@ import {
 } from "@/components/ui/kit";
 import { SignedOutCard } from "@/components/ui/SignedOutCard";
 import { MarkAllReadButton } from "@/components/community/MarkAllReadButton";
+import { FollowRequestRow } from "@/components/community/FollowRequestRow";
 import { NotificationLink } from "@/components/community/NotificationLink";
 import { listNotificationItems } from "@/lib/community/notifications";
+import { listPendingFollowRequests } from "@/lib/community/social";
 import { notificationText } from "@/lib/community/notification-text";
 import { getSessionUser } from "@/lib/auth/viewer";
 import { cn } from "@/lib/core/cn";
@@ -86,7 +88,7 @@ function hrefFor(group: Group): string {
   if ((group.type === "follow" || group.type === "follow_accept") && group.actors[0]?.username) {
     return `/u/${group.actors[0].username}`;
   }
-  if (group.type === "follow_request") return "/ayarlar?bolum=gizlilik";
+  if (group.type === "follow_request") return "/bildirimler?tur=takip";
   if (group.type === "streak") return "/anime";
   return "#";
 }
@@ -97,7 +99,7 @@ function hrefFor(group: Group): string {
  */
 function TargetPreview({ target, isReply }: { target: NotificationTarget; isReply: boolean }) {
   return (
-    <span className="mt-1.5 block rounded-lg bg-muted/50 px-2.5 py-2">
+    <span className="mt-1.5 block rounded-control bg-muted/50 px-2.5 py-2">
       {target.body ? (
         <span className="line-clamp-2 block text-xs leading-relaxed text-foreground/80">
           {target.body}
@@ -165,6 +167,7 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
   // Sayfa yalnızca okur: okundu işaretlemesi kullanıcının "Tümünü okundu işaretle" eylemine bağlı.
   const groups = await listNotificationItems(user.id);
   const unread = groups.filter((group) => !group.read).length;
+  const followRequests = user.isPrivate ? await listPendingFollowRequests(user.id).catch(() => []) : [];
 
   const active: NotificationFilter =
     FILTERS.find((item) => item.id === tur) ?? { id: "all", label: "Tümü", icon: Bell, types: null };
@@ -202,8 +205,30 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
       ) : (
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
           <div className="flex min-w-0 flex-col gap-4">
+            {followRequests.length > 0 ? (
+              <section aria-label="Takip istekleri" className="flex flex-col gap-2">
+                <div className="flex items-baseline justify-between gap-2">
+                  <h2 className="text-sm font-semibold">Takip istekleri</h2>
+                  <p className="text-xs tabular-nums text-muted-foreground">{followRequests.length} istek</p>
+                </div>
+                <Panel padded={false} className="overflow-hidden">
+                  <ul className="divide-y divide-border/60">
+                    {followRequests.map((request) =>
+                      request.username ? (
+                        <FollowRequestRow
+                          key={request.requesterId}
+                          requesterId={request.requesterId}
+                          username={request.username}
+                        />
+                      ) : null,
+                    )}
+                  </ul>
+                </Panel>
+              </section>
+            ) : null}
+
             {/* Süzgeç: uzun listede kaybolmasın diye mobilde üst çubuğun altına yapışır. */}
-            <div className="rail sticky top-[calc(var(--header-h)+0.25rem)] z-10 -mx-1 gap-2 rounded-xl bg-background/85 px-1 py-1.5 backdrop-blur-md">
+            <div className="rail sticky top-[calc(var(--header-h)+0.25rem)] z-10 -mx-1 gap-2 rounded-surface bg-background/85 px-1 py-1.5 backdrop-blur-md">
               {FILTERS.map((item) => {
                 const Icon = item.icon;
                 const count = item.types

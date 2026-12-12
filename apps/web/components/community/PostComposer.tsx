@@ -117,11 +117,11 @@ export function PostComposer({
           rows={2}
           placeholder={placeholder}
           autoFocus={autoFocus}
-          className="w-full resize-none overflow-hidden bg-transparent py-2 text-[0.9375rem] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground"
+          className="w-full resize-none overflow-hidden bg-transparent py-2 text-base leading-relaxed text-foreground outline-none placeholder:text-muted-foreground sm:text-[0.9375rem]"
         />
 
         {quoteOf ? (
-          <div className="mb-2 rounded-lg bg-muted/40 p-3">
+          <div className="mb-2 rounded-control bg-muted/40 p-3">
             <span className="flex flex-wrap items-center gap-x-1.5 text-[0.8125rem]">
               <Avatar name={quoteOf.author.name || quoteOf.author.username || "?"} src={quoteOf.author.image} size="sm" className="size-6" />
               <span className="font-semibold">{quoteOf.author.name}</span>
@@ -158,7 +158,7 @@ export function PostComposer({
           </span>
 
           {onCancel ? (
-            <button type="button" onClick={onCancel} className="h-9 rounded-lg px-4 text-sm font-semibold text-muted-foreground hover:bg-muted">
+            <button type="button" onClick={onCancel} className="h-9 rounded-control px-4 text-sm font-semibold text-muted-foreground hover:bg-muted">
               Vazgeç
             </button>
           ) : null}

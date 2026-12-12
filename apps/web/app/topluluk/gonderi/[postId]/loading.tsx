@@ -11,7 +11,7 @@ export default function PostThreadLoading() {
     <div role="status" aria-busy="true" aria-live="polite" className="mx-auto flex w-full max-w-3xl flex-col gap-3 py-5 sm:py-7">
       <span className="sr-only">Gönderi yükleniyor…</span>
 
-      <div aria-hidden="true" className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
+      <div aria-hidden="true" className="flex flex-col gap-3 rounded-surface border border-border bg-card p-4">
         <div className="flex items-center gap-2.5">
           <Skeleton className="size-10 shrink-0 rounded-full" />
           <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -25,7 +25,7 @@ export default function PostThreadLoading() {
       <div className="mt-2 flex flex-col gap-2">
         <Skeleton className="h-3 w-24 rounded-full" />
         {Array.from({ length: 3 }, (_, index) => (
-          <div key={index} aria-hidden="true" className="flex gap-2.5 rounded-xl border border-border bg-card p-3.5">
+          <div key={index} aria-hidden="true" className="flex gap-2.5 rounded-surface border border-border bg-card p-3.5">
             <Skeleton className="size-8 shrink-0 rounded-full" />
             <div className="flex min-w-0 flex-1 flex-col gap-2">
               <Skeleton className="h-3 w-24 rounded-full" />

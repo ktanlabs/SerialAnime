@@ -72,8 +72,8 @@ export function SettingsNav({ sections, active }: SettingsNavProps) {
 
   return (
     <>
-      {/* Mobil: tek satır çip şeridi. */}
-      <nav aria-label="Ayar bölümleri" className="flex flex-wrap gap-1.5 lg:hidden">
+      {/* Mobil: tek satır çip şeridi, taşarsa sağa kayar. */}
+      <nav aria-label="Ayar bölümleri" className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 lg:hidden">
         {sections.map((item) => {
           const Icon = ICONS[item.icon];
           const selected = item.id === active;

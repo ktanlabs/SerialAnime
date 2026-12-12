@@ -85,7 +85,7 @@ export function NotificationPreferences({
         </div>
       </div>
 
-      <ul className="divide-y divide-border/60 overflow-hidden rounded-lg bg-muted/30">
+      <ul className="divide-y divide-border/60 overflow-hidden rounded-control bg-muted/30">
         {NOTIFICATION_CATEGORIES.map((category) => {
           const meta = NOTIFICATION_CATEGORY_META[category];
           return (

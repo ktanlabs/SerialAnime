@@ -46,7 +46,7 @@ async function toggle(url: string, active: boolean): Promise<boolean> {
 }
 
 const ACTION =
-  "group/act inline-flex h-9 shrink-0 items-center gap-1.5 rounded-control border border-border px-2.5 text-xs font-semibold text-muted-foreground transition-colors disabled:opacity-50";
+  "group/act inline-flex h-8 shrink-0 items-center gap-1.5 rounded-control px-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted/70 disabled:opacity-50";
 
 /** Beğeni · yeniden paylaşım · alıntı · kaydet · paylaş satırı (X düzeni). */
 export function PostActionsStrip({
@@ -114,7 +114,7 @@ export function PostActionsStrip({
   return (
     <div className={cn("mt-3 flex items-center justify-between gap-2 text-xs", wide && "-ml-[3.25rem]")}>
       {/* Eylemler tek satır kapsüllerde; taşarsa yatay kayar. */}
-      <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto">
+      <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto">
         <button
           type="button"
           onClick={onReply}
@@ -141,7 +141,7 @@ export function PostActionsStrip({
           {repostOpen ? (
             <div
               role="menu"
-              className="pop-in absolute bottom-full left-0 z-30 mb-1 w-52 overflow-hidden rounded-xl border border-border bg-card py-1 shadow-float"
+              className="pop-in absolute bottom-full left-0 z-30 mb-1 w-52 overflow-hidden rounded-surface border border-border bg-card py-1 shadow-float"
             >
               <button
                 type="button"
@@ -193,8 +193,8 @@ export function PostActionsStrip({
         </button>
 
         <button type="button" onClick={() => void share()} className={cn(ACTION, "hover:text-primary")} aria-label="Bağlantıyı paylaş">
-          {copied ? <Check className="size-[17px] text-success" aria-hidden="true" /> : <Share className="size-[17px]" aria-hidden="true" />}
-          <span>{copied ? "Kopyalandı" : "Paylaş"}</span>
+          {copied ? <Check className="size-4 text-success" aria-hidden="true" /> : <Share className="size-4" aria-hidden="true" />}
+          <span className="hidden sm:inline">{copied ? "Kopyalandı" : "Paylaş"}</span>
         </button>
       </div>
 
@@ -211,7 +211,7 @@ function QuotedPost({ post }: { post: NonNullable<PostDto["quoteOf"] | PostDto["
   return (
     <Link
       href={`/topluluk/gonderi/${post.id}`}
-      className="mt-2 block rounded-lg bg-muted/40 p-3 transition-colors hover:bg-muted/60"
+      className="mt-2 block rounded-control bg-muted/40 p-3 transition-colors hover:bg-muted/60"
     >
       <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[0.8125rem]">
         <Avatar name={post.author.name || post.author.username || "?"} src={post.author.image} size="sm" className="size-6" />
@@ -320,16 +320,63 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
 
   const length = Array.from(draft).length;
 
+  // Seçenekler gönderinin sağ üst köşesindedir; eylem şeridinde yer kaplamaz.
+  const optionsMenu = (
+    <details className="relative shrink-0">
+      <summary
+        aria-label="Gönderi seçenekleri"
+        className="grid size-8 cursor-pointer list-none place-items-center rounded-control text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&::-webkit-details-marker]:hidden"
+      >
+        <MoreHorizontal className="size-4" aria-hidden="true" />
+      </summary>
+      <div className="fade-scale absolute right-0 top-9 z-30 w-44 overflow-hidden rounded-surface bg-popover p-1 ring-1 ring-foreground/10">
+        {mine && !isPureRepost ? (
+          <>
+            <button
+              type="button"
+              onClick={() => {
+                setDraft(state.body);
+                setEditing(true);
+              }}
+              className="flex w-full items-center gap-2 rounded-control px-3 py-2.5 text-left text-sm font-medium hover:bg-muted"
+            >
+              <Pencil className="size-4" aria-hidden="true" />
+              Düzenle
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmingDelete(true)}
+              className="flex w-full items-center gap-2 rounded-control px-3 py-2.5 text-left text-sm font-medium text-destructive hover:bg-destructive/10"
+            >
+              <Trash2 className="size-4" aria-hidden="true" />
+              Sil
+            </button>
+          </>
+        ) : (
+          <ReportButton targetType="post" targetId={display.id} />
+        )}
+      </div>
+    </details>
+  );
+
+  /** Gövdeye dokunmak gönderi sayfasını açar; iç bağlantı ve düğmeler kendi işini yapar. */
+  function onCardClick(event: React.MouseEvent<HTMLElement>) {
+    if (focus) return;
+    if ((event.target as HTMLElement).closest("a,button,summary,details,textarea,input,label")) return;
+    router.push(`/topluluk/gonderi/${display.id}`);
+  }
+
   return (
     <>
       <article
-                  className={cn(
-            "group relative flex gap-3 transition-colors",
-            focus
-              ? "px-0 py-1"
-              : "border-b border-border/60 px-3 py-3 hover:bg-muted/25 sm:px-4 sm:py-3.5",
-            !editing && !focus && "hover:bg-muted/25",
-          )}
+        onClick={onCardClick}
+        className={cn(
+          "group relative flex gap-3 transition-colors",
+          focus
+            ? "px-0 py-1"
+            : "cursor-pointer border-b border-border/60 px-3 py-3 hover:bg-muted/25 sm:px-4 sm:py-3.5",
+          !editing && !focus && "hover:bg-muted/25",
+        )}
       >
         {/* Avatar, hemen yanındaki ad bağlantısıyla aynı yere gider; klavye sırasını
             ikiye katlamamak için odak dışı ama erişilebilir bir adı var. */}
@@ -360,7 +407,7 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
                 rows={4}
-                className="w-full resize-y rounded-lg border border-border bg-card p-3 text-base text-foreground outline-none focus:border-primary"
+                className="w-full resize-y rounded-control border border-border bg-card p-3 text-base text-foreground outline-none focus:border-primary"
               />
               <div className="flex items-center justify-between gap-2">
                 <span className={cn("text-xs tabular-nums", length > POST_MAX_LENGTH ? "text-destructive" : "text-muted-foreground")}>
@@ -374,7 +421,7 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
                       setDraft(state.body);
                       setError(null);
                     }}
-                    className="h-9 rounded-lg px-4 text-sm font-semibold text-muted-foreground hover:bg-muted"
+                    className="h-9 rounded-control px-4 text-sm font-semibold text-muted-foreground hover:bg-muted"
                   >
                     Vazgeç
                   </button>
@@ -382,7 +429,7 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
                     type="button"
                     disabled={saving || draft.trim().length === 0 || length > POST_MAX_LENGTH}
                     onClick={() => void saveEdit()}
-                    className="h-9 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground disabled:opacity-50"
+                    className="h-9 rounded-control bg-primary px-4 text-sm font-bold text-primary-foreground disabled:opacity-50"
                   >
                     {saving ? "Kaydediliyor…" : "Kaydet"}
                   </button>
@@ -410,6 +457,7 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
                   <time dateTime={display.createdAt}>{isClient ? relativeTimeTr(display.createdAt) : ""}</time>
                 </Link>
                 {display.editedAt ? <span className="shrink-0 text-muted-foreground">· düzenlendi</span> : null}
+                <span className="ml-auto shrink-0">{optionsMenu}</span>
               </div>
 
               {/* Gövde düz metin + etiket/bahsetme bağlantıları; başlıktaki zaman damgası gönderiye götürür. */}
@@ -441,43 +489,7 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
                 onRepost={(next) => void repost(next)}
                 onQuote={() => onQuoted?.(display)}
                 onReply={() => router.push(`/topluluk/gonderi/${display.id}#yanitla`)}
-              >
-                <details className="relative">
-                  <summary
-                    aria-label="Gönderi seçenekleri"
-                    className="grid size-8 cursor-pointer list-none place-items-center rounded-control text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&::-webkit-details-marker]:hidden"
-                  >
-                    <MoreHorizontal className="size-4" aria-hidden="true" />
-                  </summary>
-                  <div className="fade-scale absolute bottom-full right-0 z-30 mb-1 w-44 overflow-hidden rounded-xl bg-popover p-1 ring-1 ring-foreground/10">
-                    {mine && !isPureRepost ? (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setDraft(state.body);
-                            setEditing(true);
-                          }}
-                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium hover:bg-muted"
-                        >
-                          <Pencil className="size-4" aria-hidden="true" />
-                          Düzenle
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmingDelete(true)}
-                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-destructive hover:bg-destructive/10"
-                        >
-                          <Trash2 className="size-4" aria-hidden="true" />
-                          Sil
-                        </button>
-                      </>
-                    ) : (
-                      <ReportButton targetType="post" targetId={display.id} />
-                    )}
-                  </div>
-                </details>
-              </PostActionsStrip>
+              />
             </>
           )}
 

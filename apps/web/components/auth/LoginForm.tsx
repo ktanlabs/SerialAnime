@@ -127,14 +127,14 @@ export function LoginForm({
       }
     >
       {googleError ? (
-        <p role="alert" className="mb-4 rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive">
+        <p role="alert" className="mb-4 rounded-control bg-destructive/10 px-3 py-2.5 text-sm text-destructive">
           Google ile giriş tamamlanamadı. Tekrar dene; sorun sürerse e-posta ve şifrenle giriş
           yapabilirsin.
         </p>
       ) : null}
 
       {justVerified ? (
-        <p role="status" className="mb-4 rounded-lg bg-success/10 px-3 py-2.5 text-sm text-success">
+        <p role="status" className="mb-4 rounded-control bg-success/10 px-3 py-2.5 text-sm text-success">
           E-posta adresin doğrulandı. Şimdi giriş yapabilirsin.
         </p>
       ) : null}
@@ -184,7 +184,7 @@ export function LoginForm({
         </div>
 
         {error ? (
-          <div role="alert" className="rounded-lg bg-destructive/10 px-3 py-2.5 text-sm">
+          <div role="alert" className="rounded-control bg-destructive/10 px-3 py-2.5 text-sm">
             <p className="text-destructive">{error}</p>
             {needsVerification && isEmail ? (
               <div className="mt-2">

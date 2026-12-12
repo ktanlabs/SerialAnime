@@ -108,7 +108,7 @@ export function SynopsisTranslator() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Anime başlığı yaz…"
-          className="h-10 min-w-0 flex-1 rounded-lg border border-input bg-foreground/5 px-3 text-sm outline-none focus:ring-2 focus:ring-primary/40"
+          className="h-10 min-w-0 flex-1 rounded-control border border-input bg-foreground/5 px-3 text-sm outline-none focus:ring-2 focus:ring-primary/40"
         />
         <button
           type="submit"
@@ -127,7 +127,7 @@ export function SynopsisTranslator() {
       ) : null}
 
       {results !== null && results.length > 0 ? (
-        <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border">
+        <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-control border border-border">
           {results.map((item) => (
             <li key={item.id}>
               <button
@@ -156,7 +156,7 @@ export function SynopsisTranslator() {
       ) : null}
 
       {selected ? (
-        <div className="flex flex-col gap-2 rounded-lg border border-border p-3">
+        <div className="flex flex-col gap-2 rounded-control border border-border p-3">
           <div className="flex items-center gap-2 text-sm font-semibold">
             <Languages className="size-4 text-primary" aria-hidden="true" />
             <span className="min-w-0 flex-1 truncate">{selected.displayTitle}</span>
@@ -174,7 +174,7 @@ export function SynopsisTranslator() {
             rows={7}
             maxLength={5000}
             placeholder="Türkçe özeti buraya yaz… (boş bırakıp kaydedersen İngilizce özet gösterilir)"
-            className="w-full resize-y rounded-lg border border-input bg-foreground/5 px-3 py-2 text-sm leading-relaxed outline-none focus:ring-2 focus:ring-primary/40"
+            className="w-full resize-y rounded-control border border-input bg-foreground/5 px-3 py-2 text-sm leading-relaxed outline-none focus:ring-2 focus:ring-primary/40"
           />
           <div className="flex flex-wrap items-center gap-2">
             <button

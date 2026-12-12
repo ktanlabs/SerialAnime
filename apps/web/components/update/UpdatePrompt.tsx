@@ -203,7 +203,7 @@ export function UpdatePrompt() {
       </div>
 
       {next ? (
-        <div className="mt-4 rounded-xl border border-border bg-muted/60 p-3.5">
+        <div className="mt-4 rounded-surface border border-border bg-muted/60 p-3.5">
           <p className="flex items-center gap-2 text-sm font-semibold">
             <Sparkles className="size-4 text-primary" aria-hidden="true" />
             Sürüm {next.label}
@@ -234,7 +234,7 @@ export function UpdatePrompt() {
       ) : null}
 
       {updating ? (
-        <ol className="mt-4 space-y-2 rounded-xl border border-border bg-muted/50 p-3 text-sm">
+        <ol className="mt-4 space-y-2 rounded-surface border border-border bg-muted/50 p-3 text-sm">
           {steps.map((label, index) => (
             <li key={label} className="flex items-center gap-2">
               <span
@@ -260,7 +260,7 @@ export function UpdatePrompt() {
         type="button"
         onClick={() => void applyUpdate()}
         disabled={updating}
-        className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary px-6 text-sm font-bold text-primary-foreground transition-opacity disabled:opacity-70"
+        className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-control bg-primary px-6 text-sm font-bold text-primary-foreground transition-opacity disabled:opacity-70"
       >
         {updating ? (
           <Loader2 className="size-4 animate-spin" aria-hidden="true" />

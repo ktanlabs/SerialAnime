@@ -28,7 +28,7 @@ export function CommunityHighlights({ posts, header = true }: { posts: PostDto[]
       ) : null}
 
       {posts.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-border bg-card/50 p-4 text-sm text-muted-foreground">
+        <p className="rounded-surface border border-dashed border-border bg-card/50 p-4 text-sm text-muted-foreground">
           Topluluk henüz sessiz.{" "}
           <Link href="/topluluk" className="font-semibold text-primary hover:underline">
             İlk gönderiyi sen paylaş
@@ -44,7 +44,7 @@ export function CommunityHighlights({ posts, header = true }: { posts: PostDto[]
               <li key={post.id} className="min-w-0">
                 <Link
                   href={`/topluluk/gonderi/${display.id}`}
-                  className="press flex h-full flex-col gap-2 rounded-2xl bg-card p-3.5 ring-1 ring-foreground/10 transition-colors hover:bg-card/70 hover:ring-foreground/20"
+                  className="press flex h-full flex-col gap-2 rounded-surface bg-card p-3.5 ring-1 ring-foreground/10 transition-colors hover:bg-card/70 hover:ring-foreground/20"
                 >
                   <span className="flex items-center gap-2 text-sm">
                     <Avatar name={author.name || author.username || "?"} src={author.image} size="sm" className="size-7" />

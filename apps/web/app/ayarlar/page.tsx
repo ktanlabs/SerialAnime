@@ -1,18 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
-import {
-  BellRing,
-  Download,
-  Link2,
-  LockKeyhole,
-  Palette,
-  Play,
-  ShieldCheck,
-  Sparkles,
-  Tv,
-  UserRound,
-} from "lucide-react";
+import { BellRing, Link2, LockKeyhole, Palette, ShieldCheck, Tv, UserRound } from "lucide-react";
 import { AppearanceSettings } from "@/components/settings/AppearanceSettings";
 import { AdultContentSetting } from "@/components/settings/AdultContentSetting";
 import { MalConnection } from "@/components/settings/MalConnection";
@@ -146,13 +135,6 @@ export default async function SettingsPage({ searchParams }: PageProps) {
             group: "Hesap",
           },
           {
-            id: "baglantilar",
-            label: "Bağlantılar",
-            hint: "MyAnimeList eşitlemesi",
-            icon: "link" as const,
-            group: "Hesap",
-          },
-          {
             id: "cihazlar",
             label: "Cihazlar",
             hint: "TV eşleştirme, şifreli cihazlar",
@@ -176,13 +158,6 @@ export default async function SettingsPage({ searchParams }: PageProps) {
       icon: "palette",
       group: "Deneyim",
     },
-    {
-      id: "oynatici",
-      label: "Oynatıcı",
-      hint: "Hız, sarma, intro",
-      icon: "play",
-      group: "Deneyim",
-    },
     ...(user
       ? [
           {
@@ -196,29 +171,11 @@ export default async function SettingsPage({ searchParams }: PageProps) {
       : []),
     {
       id: "gizlilik",
-      label: "Gizlilik ve içerik",
-      hint: "Profil görünürlüğü, hassas içerik",
+      label: "Gizlilik",
+      hint: "Profil görünürlüğü, hassas içerik, veri",
       icon: "shield",
       group: "Gizlilik ve veri",
     },
-    ...(user
-      ? [
-          {
-            id: "wrapped",
-            label: "Wrapped",
-            hint: "Aylık özet görünürlüğü",
-            icon: "sparkles" as const,
-            group: "Gizlilik ve veri",
-          },
-          {
-            id: "veri",
-            label: "Veri",
-            hint: "Hesap verini indir",
-            icon: "download" as const,
-            group: "Gizlilik ve veri",
-          },
-        ]
-      : []),
   ];
 
   const activeId = sections.some((section) => section.id === bolum) ? (bolum as string) : sections[0]!.id;
@@ -291,20 +248,16 @@ export default async function SettingsPage({ searchParams }: PageProps) {
           title="Görünüm"
           description="Tema seçimi bu cihazda saklanır."
         >
-          <AppearanceSettings />
-        </Section>
-      );
-    }
-
-    if (activeId === "oynatici") {
-      return (
-        <Section
-          id="oynatici"
-          icon={Play}
-          title="Oynatıcı"
-          description="Varsayılan hız, sarma adımı, intro ve bölüm sonu davranışı."
-        >
-          <PlayerSettings signedIn={Boolean(user)} />
+          <div className="flex flex-col gap-7">
+            <AppearanceSettings />
+            <div className="border-t border-border/60 pt-6">
+              <SubHeading>Oynatıcı</SubHeading>
+              <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
+                Varsayılan hız, sarma adımı, intro ve bölüm sonu davranışı.
+              </p>
+              <PlayerSettings signedIn={Boolean(user)} />
+            </div>
+          </div>
         </Section>
       );
     }
@@ -334,32 +287,45 @@ export default async function SettingsPage({ searchParams }: PageProps) {
               : "Hassas içerik tercihini bu cihazda ayarla."
           }
         >
-          <div className="flex flex-col gap-6">
-            <SafeModeSetting />
+          <div className="flex flex-col gap-7">
             {user ? (
-              <PrivacyToggle
-                initialIsPrivate={user.isPrivate}
-                initialPending={pending.map((item) => ({
-                  requesterId: item.requesterId,
-                  username: item.username,
-                }))}
-              />
+              <div>
+                <SubHeading>Profil görünürlüğü</SubHeading>
+                <PrivacyToggle
+                  initialIsPrivate={user.isPrivate}
+                  initialPending={pending.map((item) => ({
+                    requesterId: item.requesterId,
+                    username: item.username,
+                  }))}
+                />
+              </div>
             ) : null}
-            <AdultContentSetting />
+            <div className="border-t border-border/60 pt-6">
+              <SubHeading>İçerik</SubHeading>
+              <div className="flex flex-col gap-6">
+                <SafeModeSetting />
+                <AdultContentSetting />
+              </div>
+            </div>
+            {user ? (
+              <div className="border-t border-border/60 pt-6">
+                <SubHeading>Wrapped</SubHeading>
+                <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
+                  Aylık özetinin profilde görünmesini seç.
+                </p>
+                <WrappedVisibilityToggle initialPublic={accountSettings.wrappedPublic} />
+              </div>
+            ) : null}
+            {user ? (
+              <div className="border-t border-border/60 pt-6">
+                <SubHeading>Verilerin</SubHeading>
+                <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
+                  Hesabındaki verileri tek dosyada indir.
+                </p>
+                <DataExport />
+              </div>
+            ) : null}
           </div>
-        </Section>
-      );
-    }
-
-    if (activeId === "wrapped" && user) {
-      return (
-        <Section
-          id="wrapped"
-          icon={Sparkles}
-          title="Wrapped"
-          description="Aylık özetinin profilde görünmesini seç."
-        >
-          <WrappedVisibilityToggle initialPublic={accountSettings.wrappedPublic} />
         </Section>
       );
     }
@@ -390,6 +356,13 @@ export default async function SettingsPage({ searchParams }: PageProps) {
               <SessionManager />
             </div>
             <div className="border-t border-border/60 pt-6">
+              <SubHeading>Bağlantılı hesaplar</SubHeading>
+              <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
+                MyAnimeList listeni SerialAnime ile eşitle.
+              </p>
+              <MalConnection initialLink={malLink} />
+            </div>
+            <div className="border-t border-border/60 pt-6">
               <SubHeading>Hesap işlemleri</SubHeading>
               <AccountDangerZone frozen={user.frozen} />
             </div>
@@ -413,32 +386,6 @@ export default async function SettingsPage({ searchParams }: PageProps) {
               <E2eeDevices userId={user.id} />
             </div>
           </div>
-        </Section>
-      );
-    }
-
-    if (activeId === "veri" && user) {
-      return (
-        <Section
-          id="veri"
-          icon={Download}
-          title="Verilerin"
-          description="Hesabındaki verileri tek dosyada indir."
-        >
-          <DataExport />
-        </Section>
-      );
-    }
-
-    if (activeId === "baglantilar" && user) {
-      return (
-        <Section
-          id="baglantilar"
-          icon={Link2}
-          title="Bağlantılı hesaplar"
-          description="MyAnimeList listeni SerialAnime ile eşitle."
-        >
-          <MalConnection initialLink={malLink} />
         </Section>
       );
     }

@@ -179,7 +179,7 @@ export function SignUpFlow({ googleEnabled = false }: { googleEnabled?: boolean 
       }
     >
       {inviteRef ? (
-        <p className="mb-4 rounded-lg bg-accent-soft px-3 py-2.5 text-sm leading-relaxed">
+        <p className="mb-4 rounded-control bg-accent-soft px-3 py-2.5 text-sm leading-relaxed">
           <strong className="font-semibold">Davet bağlantısıyla geldin.</strong> E-postanı
           doğruladığında davet otomatik olarak işlenir.
         </p>
@@ -250,7 +250,7 @@ export function SignUpFlow({ googleEnabled = false }: { googleEnabled?: boolean 
 
         {step === 2 ? (
           <>
-            <div className="mb-1 flex flex-col divide-y divide-border/60 rounded-lg bg-muted/40 px-3">
+            <div className="mb-1 flex flex-col divide-y divide-border/60 rounded-control bg-muted/40 px-3">
               <div className="flex items-center justify-between gap-3 py-2 text-sm">
                 <span className="min-w-0">
                   <span className="block text-xs text-muted-foreground">E-posta</span>
@@ -292,7 +292,7 @@ export function SignUpFlow({ googleEnabled = false }: { googleEnabled?: boolean 
               autoFocus
             />
             {birthCheck?.ok && birthCheck.value.ageBracket === "teen" ? (
-              <p className="rounded-lg bg-muted/60 px-3 py-2.5 text-sm">
+              <p className="rounded-control bg-muted/60 px-3 py-2.5 text-sm">
                 18 yaşından küçük hesaplarda 18+ içerikler her zaman kapalıdır.
               </p>
             ) : null}
@@ -300,7 +300,7 @@ export function SignUpFlow({ googleEnabled = false }: { googleEnabled?: boolean 
         ) : null}
 
         {errors.form ? (
-          <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive">
+          <p role="alert" className="rounded-control bg-destructive/10 px-3 py-2.5 text-sm text-destructive">
             {errors.form}
           </p>
         ) : null}

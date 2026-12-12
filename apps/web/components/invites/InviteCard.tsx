@@ -69,7 +69,7 @@ export function InviteCard() {
   if (state.status === "loading") {
     return (
       <div
-        className="h-56 animate-pulse rounded-2xl bg-muted/40"
+        className="h-56 animate-pulse rounded-surface bg-muted/40"
         role="status"
         aria-label="Davet bağlantın hazırlanıyor"
       />
@@ -89,7 +89,7 @@ export function InviteCard() {
 
   return (
     <div className="flex flex-col gap-2.5">
-      <section className="overflow-hidden rounded-2xl bg-card p-4 ring-1 ring-foreground/10 sm:p-5">
+      <section className="overflow-hidden rounded-surface bg-card p-4 ring-1 ring-foreground/10 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="kicker flex items-center gap-1.5">
@@ -100,7 +100,7 @@ export function InviteCard() {
               Arkadaşını getir, ikiniz de kazanın
             </h2>
           </div>
-          <div className="shrink-0 rounded-xl bg-primary/10 px-2.5 py-2 text-center text-primary ring-1 ring-primary/20">
+          <div className="shrink-0 rounded-surface bg-primary/10 px-2.5 py-2 text-center text-primary ring-1 ring-primary/20">
             <p className="text-lg font-semibold leading-none tabular-nums">{data.invitedCount}</p>
             <p className="mt-1 text-[0.6rem] font-medium text-muted-foreground">katılım</p>
           </div>
@@ -110,7 +110,7 @@ export function InviteCard() {
           Bağlantınla katılan her arkadaş için XP ve Sakura anında hesabına işlenir.
         </p>
 
-        <div className="mt-4 flex items-center gap-2 rounded-xl bg-muted/50 px-3 py-2.5 ring-1 ring-foreground/10">
+        <div className="mt-4 flex items-center gap-2 rounded-surface bg-muted/50 px-3 py-2.5 ring-1 ring-foreground/10">
           <Link2 className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <span className="min-w-0 flex-1 truncate font-mono text-[0.72rem] text-foreground/90">{data.link}</span>
           <span className="shrink-0 rounded-md bg-background px-1.5 py-0.5 font-mono text-[0.62rem] font-semibold text-muted-foreground ring-1 ring-foreground/10">
@@ -122,7 +122,7 @@ export function InviteCard() {
           <button
             type="button"
             onClick={() => void copyLink(data.link)}
-            className="press inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+            className="press inline-flex h-11 items-center justify-center gap-2 rounded-control bg-primary text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
           >
             {copied ? (
               <Check className="size-4" aria-hidden="true" />
@@ -134,7 +134,7 @@ export function InviteCard() {
           <button
             type="button"
             onClick={() => void share(data.link)}
-            className="press inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-muted/50 text-sm font-semibold text-foreground ring-1 ring-foreground/10 transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+            className="press inline-flex h-11 items-center justify-center gap-2 rounded-control bg-muted/50 text-sm font-semibold text-foreground ring-1 ring-foreground/10 transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Share2 className="size-4" aria-hidden="true" />
             Paylaş
@@ -142,10 +142,10 @@ export function InviteCard() {
         </div>
       </section>
 
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-border/60 ring-1 ring-foreground/8">
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-surface bg-border/60 ring-1 ring-foreground/8">
         <div className="flex flex-col gap-1.5 bg-card p-3.5">
           <span
-            className="grid size-8 place-items-center rounded-lg bg-primary/10 text-primary"
+            className="grid size-8 place-items-center rounded-control bg-primary/10 text-primary"
             aria-hidden="true"
           >
             <Gift className="size-4" />
@@ -160,7 +160,7 @@ export function InviteCard() {
         </div>
         <div className="flex flex-col gap-1.5 bg-card p-3.5">
           <span
-            className="grid size-8 place-items-center rounded-lg bg-muted text-muted-foreground"
+            className="grid size-8 place-items-center rounded-control bg-muted text-muted-foreground"
             aria-hidden="true"
           >
             <Users className="size-4" />
@@ -177,7 +177,7 @@ export function InviteCard() {
 
       <section
         aria-labelledby="katilim-yolculugu"
-        className="rounded-xl bg-muted/20 p-4 ring-1 ring-foreground/8"
+        className="rounded-surface bg-muted/20 p-4 ring-1 ring-foreground/8"
       >
         <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
           <h2 id="katilim-yolculugu" className="text-sm font-semibold">

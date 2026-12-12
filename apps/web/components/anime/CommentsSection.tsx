@@ -76,13 +76,13 @@ export function CommentsSection({ animeId, episode, viewerImage = null }: Commen
 
       {state.status === "loading" ? (
         <div className="space-y-2" role="status" aria-label="Yorumlar yükleniyor">
-          <div className="h-24 animate-pulse rounded-xl bg-muted" />
-          <div className="h-16 animate-pulse rounded-xl bg-muted" />
+          <div className="h-24 animate-pulse rounded-surface bg-muted" />
+          <div className="h-16 animate-pulse rounded-surface bg-muted" />
         </div>
       ) : null}
 
       {state.status === "error" ? (
-        <div role="alert" className="rounded-xl border border-border bg-card p-4 text-sm">
+        <div role="alert" className="rounded-surface border border-border bg-card p-4 text-sm">
           <p className="text-destructive">Yorumlar yüklenemedi.</p>
           <button type="button" onClick={() => void load()} className="mt-2 font-semibold text-primary">
             Tekrar dene
@@ -102,7 +102,7 @@ export function CommentsSection({ animeId, episode, viewerImage = null }: Commen
               onPosted={() => void load()}
             />
           ) : (
-            <p className="rounded-xl border border-dashed border-border bg-card p-4 text-sm text-muted-foreground">
+            <p className="rounded-surface border border-dashed border-border bg-card p-4 text-sm text-muted-foreground">
               Yorum yazmak için{" "}
               <Link href="/giris" className="font-semibold text-primary">
                 giriş yap
@@ -112,7 +112,7 @@ export function CommentsSection({ animeId, episode, viewerImage = null }: Commen
           )}
 
           {state.comments.length === 0 ? (
-            <div className="rounded-xl border bg-card px-4 py-8 text-center">
+            <div className="rounded-surface border bg-card px-4 py-8 text-center">
               <MessageSquare className="mx-auto size-5 text-muted-foreground" aria-hidden="true" />
               <p className="mt-2 text-sm font-semibold">Henüz yorum yok</p>
               <p className="mt-0.5 text-xs text-muted-foreground">İlk yorumu sen yaz, tartışmayı başlat.</p>
@@ -213,7 +213,7 @@ function Composer({ animeId, episode, parentId, placeholder, onPosted, onCancel,
   return (
     <form
       onSubmit={submit}
-      className={cn("rounded-xl border p-3.5", parentId ? "bg-secondary/40" : "bg-card")}
+      className={cn("rounded-surface border p-3.5", parentId ? "bg-secondary/40" : "bg-card")}
     >
       {parentId ? null : <p className="text-sm font-semibold">Yeni Yorum Yaz</p>}
 
@@ -239,7 +239,7 @@ function Composer({ animeId, episode, parentId, placeholder, onPosted, onCancel,
           onChange={(event) => setText(event.target.value)}
           rows={2}
           placeholder={placeholder}
-          className="min-h-11 min-w-0 flex-1 resize-y rounded-2xl bg-secondary px-4 py-2.5 text-foreground outline-none ring-1 ring-transparent placeholder:text-muted-foreground focus:ring-primary"
+          className="min-h-11 min-w-0 flex-1 resize-y rounded-surface bg-secondary px-4 py-2.5 text-foreground outline-none ring-1 ring-transparent placeholder:text-muted-foreground focus:ring-primary"
         />
       </div>
 
@@ -379,9 +379,9 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
   return (
     <li className={cn(node.depth > 0 && "ml-3 border-l-2 border-border pl-3 sm:ml-5")}>
       {node.deleted ? (
-        <p className="rounded-xl border border-dashed border-border px-3 py-2 text-sm italic text-muted-foreground">Bu yorum silindi.</p>
+        <p className="rounded-surface border border-dashed border-border px-3 py-2 text-sm italic text-muted-foreground">Bu yorum silindi.</p>
       ) : (
-        <article className="rounded-xl border bg-card p-3.5 transition-colors hover:border-foreground/25">
+        <article className="rounded-surface border bg-card p-3.5 transition-colors hover:border-foreground/25">
           <div className="flex items-start gap-2.5">
             <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-muted text-xs font-semibold uppercase text-muted-foreground" aria-hidden="true">
               {node.author?.image ? (
@@ -412,7 +412,7 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
                     value={editText}
                     onChange={(event) => setEditText(event.target.value)}
                     rows={4}
-                    className="min-h-24 w-full resize-y rounded-control border border-border bg-background px-3 py-2.5 text-[0.9375rem] leading-relaxed text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring"
+                    className="min-h-24 w-full resize-y rounded-control border border-border bg-background px-3 py-2.5 text-base leading-relaxed text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring"
                   />
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <button
@@ -465,7 +465,7 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
                 <button
                   type="button"
                   onClick={() => setRevealed(true)}
-                  className="mt-1.5 flex items-center gap-1.5 rounded-xl bg-muted px-3 py-2 text-left text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  className="mt-1.5 flex items-center gap-1.5 rounded-surface bg-muted px-3 py-2 text-left text-sm text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <ShieldAlert className="size-3.5 shrink-0" aria-hidden="true" />
                   Spoiler içeriyor. Göstermek için dokun.
@@ -516,7 +516,7 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
                   >
                     <MoreHorizontal className="size-4" aria-hidden="true" />
                   </summary>
-                  <div className="absolute right-0 top-full z-30 mt-1 w-48 overflow-hidden rounded-xl border border-border bg-popover p-1 shadow-float">
+                  <div className="absolute right-0 top-full z-30 mt-1 w-48 overflow-hidden rounded-surface border border-border bg-popover p-1 shadow-float">
                     {node.mine ? (
                       <>
                         <button
@@ -525,7 +525,7 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
                             (event.currentTarget.closest("details") as HTMLDetailsElement | null)?.removeAttribute("open");
                             setEditing(true);
                           }}
-                          className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-secondary"
+                          className="flex w-full items-center gap-2.5 rounded-control px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-secondary"
                         >
                           <Pencil className="size-4 text-muted-foreground" aria-hidden="true" />
                           Düzenle
@@ -537,7 +537,7 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
                             (event.currentTarget.closest("details") as HTMLDetailsElement | null)?.removeAttribute("open");
                             setConfirmingDelete(true);
                           }}
-                          className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-destructive transition-colors hover:bg-destructive/10"
+                          className="flex w-full items-center gap-2.5 rounded-control px-3 py-2.5 text-left text-sm font-medium text-destructive transition-colors hover:bg-destructive/10"
                         >
                           <Trash2 className="size-4" aria-hidden="true" />
                           Sil

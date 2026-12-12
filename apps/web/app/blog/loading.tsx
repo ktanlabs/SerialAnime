@@ -4,7 +4,7 @@ export default function Loading() {
   return (
     <PageSkeleton>
       {Array.from({ length: 3 }, (_, i) => (
-        <div key={i} className="overflow-hidden rounded-xl border border-border bg-card">
+        <div key={i} className="overflow-hidden rounded-surface border border-border bg-card">
           <Skeleton className="h-36 w-full rounded-none" />
           <div className="flex flex-col gap-2 p-4">
             <Skeleton className="h-5 w-2/3" />

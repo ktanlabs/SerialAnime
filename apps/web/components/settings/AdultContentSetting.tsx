@@ -16,7 +16,7 @@ export function AdultContentSetting() {
   const [error, setError] = useState<string | null>(null);
 
   if (isPending) {
-    return <div className="h-16 animate-pulse rounded-xl bg-muted" role="status" aria-label="Yükleniyor" />;
+    return <div className="h-16 animate-pulse rounded-surface bg-muted" role="status" aria-label="Yükleniyor" />;
   }
 
   if (!session) {

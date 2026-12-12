@@ -199,7 +199,7 @@ export default async function ProfilePage() {
                 fallback={
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-hidden="true">
                     {[0, 1].map((key) => (
-                      <Skeleton key={key} className="h-[13.5rem] rounded-xl" />
+                      <Skeleton key={key} className="h-[13.5rem] rounded-surface" />
                     ))}
                   </div>
                 }

@@ -64,7 +64,7 @@ export function AccountDangerZone({ frozen }: { frozen: boolean }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="rounded-lg bg-muted/40 p-3.5">
+      <div className="rounded-control bg-muted/40 p-3.5">
         <p className="flex items-center gap-2 text-sm font-semibold">
           <Snowflake className="size-4 text-primary" aria-hidden="true" />
           Hesabı dondur
@@ -86,7 +86,7 @@ export function AccountDangerZone({ frozen }: { frozen: boolean }) {
         </button>
       </div>
 
-      <div className="rounded-lg bg-destructive/10 p-3.5">
+      <div className="rounded-control bg-destructive/10 p-3.5">
         <p className="flex items-center gap-2 text-sm font-semibold text-destructive">
           <AlertTriangle className="size-4" aria-hidden="true" />
           Hesabı kalıcı olarak sil
@@ -100,7 +100,7 @@ export function AccountDangerZone({ frozen }: { frozen: boolean }) {
             setDeleteOpen(true);
             setTyped("");
           }}
-          className="mt-2.5 inline-flex h-10 items-center gap-2 rounded-lg bg-destructive px-3.5 text-sm font-semibold text-white"
+          className="mt-2.5 inline-flex h-10 items-center gap-2 rounded-control bg-destructive px-3.5 text-sm font-semibold text-white"
         >
           <Trash2 className="size-4" aria-hidden="true" />
           Hesabımı sil

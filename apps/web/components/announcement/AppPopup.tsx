@@ -151,7 +151,7 @@ export function AppPopup() {
             <button
               type="button"
               onClick={close}
-              className="inline-flex h-10 items-center justify-center rounded-lg border border-border px-4 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
+              className="inline-flex h-10 items-center justify-center rounded-control border border-border px-4 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
             >
               Kapat
             </button>
@@ -160,7 +160,7 @@ export function AppPopup() {
                 <Link
                   href={item.buttonHref}
                   onClick={close}
-                  className={cn("inline-flex h-10 items-center justify-center rounded-lg px-4 text-sm font-semibold shadow-sm transition-colors", accent.button)}
+                  className={cn("inline-flex h-10 items-center justify-center rounded-control px-4 text-sm font-semibold shadow-sm transition-colors", accent.button)}
                 >
                   {item.buttonLabel}
                 </Link>
@@ -170,7 +170,7 @@ export function AppPopup() {
                   target="_blank"
                   rel="noreferrer"
                   onClick={close}
-                  className={cn("inline-flex h-10 items-center justify-center rounded-lg px-4 text-sm font-semibold shadow-sm transition-colors", accent.button)}
+                  className={cn("inline-flex h-10 items-center justify-center rounded-control px-4 text-sm font-semibold shadow-sm transition-colors", accent.button)}
                 >
                   {item.buttonLabel}
                 </a>

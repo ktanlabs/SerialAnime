@@ -50,7 +50,7 @@ export function SanctionForm() {
     }
   }
 
-  const field = "h-11 rounded-xl border border-border bg-bg px-3 font-normal outline-none focus:border-primary";
+  const field = "h-11 rounded-surface border border-border bg-bg px-3 font-normal outline-none focus:border-primary";
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-3 glass-card p-4">
@@ -79,7 +79,7 @@ export function SanctionForm() {
 
       <label className="flex flex-col gap-1 text-sm font-semibold">
         Gerekçe (denetim günlüğüne yazılır)
-        <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={2} className="resize-y rounded-xl border border-border bg-bg p-3 font-normal outline-none focus:border-primary" />
+        <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={2} className="resize-y rounded-surface border border-border bg-bg p-3 font-normal outline-none focus:border-primary" />
       </label>
 
       {message ? (
@@ -88,7 +88,7 @@ export function SanctionForm() {
         </p>
       ) : null}
 
-      <button type="submit" disabled={submitting || !username.trim() || !reason.trim()} className="h-11 rounded-lg bg-destructive text-sm font-semibold text-white disabled:opacity-50">
+      <button type="submit" disabled={submitting || !username.trim() || !reason.trim()} className="h-11 rounded-control bg-destructive text-sm font-semibold text-white disabled:opacity-50">
         {submitting ? "Uygulanıyor…" : "Uygula"}
       </button>
     </form>

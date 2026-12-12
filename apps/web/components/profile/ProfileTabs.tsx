@@ -28,7 +28,11 @@ export function ProfileTabs({
 
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <div role="tablist" aria-label="Profil bölümleri" className="flex flex-wrap items-center gap-1.5">
+      <div
+        role="tablist"
+        aria-label="Profil bölümleri"
+        className="no-scrollbar -mx-1 flex items-center gap-1.5 overflow-x-auto px-1"
+      >
         {items.map((item) => (
           <button
             key={item.id}

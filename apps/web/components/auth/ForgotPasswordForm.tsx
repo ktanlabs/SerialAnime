@@ -49,7 +49,7 @@ export function ForgotPasswordForm() {
     >
       {done ? (
         <div role="status" className="flex flex-col gap-3">
-          <p className="rounded-lg bg-muted/60 px-4 py-3 text-sm leading-relaxed">
+          <p className="rounded-control bg-muted/60 px-4 py-3 text-sm leading-relaxed">
             {sentTo ? <strong className="font-semibold">{sentTo}</strong> : "Bu e-posta adresiyle kayıtlı bir hesap varsa"}{" "}
             için sıfırlama bağlantısı gönderdik. Gelen kutunu ve spam klasörünü kontrol et.
           </p>
@@ -63,7 +63,7 @@ export function ForgotPasswordForm() {
               setSentTo(null);
               setEmail("");
             }}
-            className="inline-flex h-11 items-center justify-center rounded-lg bg-muted px-5 text-sm font-semibold text-foreground hover:bg-secondary"
+            className="inline-flex h-11 items-center justify-center rounded-control bg-muted px-5 text-sm font-semibold text-foreground hover:bg-secondary"
           >
             Farklı bir e-posta dene
           </button>

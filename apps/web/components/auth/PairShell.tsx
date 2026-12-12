@@ -32,7 +32,7 @@ export function PairShell({ children, footnote }: PairShellProps) {
         <Link
           href="/"
           aria-label="SerialAnime ana sayfa"
-          className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <BrandLockup compact />
         </Link>

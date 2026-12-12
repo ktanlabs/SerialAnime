@@ -27,7 +27,7 @@ export default async function QuestsPage() {
           bullets={[
             "Bölüm izle, yorum yap, liste oluştur — her biri XP ve Sakura kazandırır.",
             "Günlük görevler her gün, haftalık görevler pazartesi yenilenir.",
-            "Seviye atladıkça rozet açılır; rozetler profilde ve gönderilerinde görünür.",
+            "Seviye atladıkça yeni ödüller ve görünüm eşyaları açılır.",
           ]}
           next="/gorevler"
         />

@@ -63,7 +63,7 @@ export function AnimeRail({
             (href ? (
               <Link
                 href={href}
-                className="press -mr-1 inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="press -mr-1 inline-flex shrink-0 items-center gap-1 rounded-control px-2 py-1 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
               >
                 {actionLabel}
                 <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -74,7 +74,7 @@ export function AnimeRail({
       ) : null}
 
       {items.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border bg-card/60 p-4 text-sm text-muted-foreground">
+        <p className="rounded-surface border border-dashed border-border bg-card/60 p-4 text-sm text-muted-foreground">
           {emptyText}
         </p>
       ) : (

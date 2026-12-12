@@ -113,7 +113,7 @@ export function RoleManager() {
   if (loadError) return <p className="text-sm text-destructive">Roller yüklenemedi.</p>;
   if (roles === null) return <div className="h-24 animate-pulse rounded-card bg-muted" role="status" aria-label="Roller yükleniyor" />;
 
-  const field = "h-11 rounded-xl border border-border bg-bg px-3 font-normal outline-none focus:border-primary";
+  const field = "h-11 rounded-surface border border-border bg-bg px-3 font-normal outline-none focus:border-primary";
 
   return (
     <div className="flex flex-col gap-4">
@@ -168,7 +168,7 @@ export function RoleManager() {
           <button type="button" onClick={() => void assign(false)} disabled={!assignUsername.trim()} className="btn-play flex-1 text-sm disabled:opacity-50">
             Ata
           </button>
-          <button type="button" onClick={() => void assign(true)} disabled={!assignUsername.trim()} className="h-11 flex-1 rounded-lg bg-muted text-sm font-semibold disabled:opacity-50">
+          <button type="button" onClick={() => void assign(true)} disabled={!assignUsername.trim()} className="h-11 flex-1 rounded-control bg-muted text-sm font-semibold disabled:opacity-50">
             Geri al
           </button>
         </div>

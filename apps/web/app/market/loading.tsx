@@ -5,12 +5,12 @@ export default function Loading() {
     <PageSkeleton>
       <div className="flex gap-2">
         {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="skeleton h-9 w-24 shrink-0 rounded-lg" />
+          <div key={i} className="skeleton h-9 w-24 shrink-0 rounded-control" />
         ))}
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {Array.from({ length: 6 }, (_, i) => (
-          <div key={i} className="skeleton h-44 rounded-xl" />
+          <div key={i} className="skeleton h-44 rounded-surface" />
         ))}
       </div>
     </PageSkeleton>

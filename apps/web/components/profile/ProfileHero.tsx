@@ -37,9 +37,9 @@ interface ProfileHeroProps {
 /**
  * Profil başlığı — sade afiş düzeni.
  *
- * Kapak ekranın kenarına kadar akar, avatar kapaktan taşar. Eylemler (düzenle ya
- * da takip et) kapaktan ayrı, kendi satırında durur: bannerın altında kalmaz.
- * Kart çerçevesi yoktur; ad büyük ve sıkıdır.
+ * Kapak ekranın kenarına kadar akar, avatar kapaktan taşar. Ad ve eylemler aynı
+ * satırdadır: ad solda, düğmeler sağda. Düğmeler adın üstünde durmaz. Kart
+ * çerçevesi yoktur; ad büyük ve sıkıdır.
  */
 export function ProfileHero({
   name,
@@ -58,6 +58,7 @@ export function ProfileHero({
 }: ProfileHeroProps) {
   const initial = name.trim().charAt(0).toLocaleUpperCase("tr") || "S";
   const avatar = style.avatar ?? image;
+  const hasActions = Boolean(actions) || isSelf;
 
   return (
     <section aria-label="Profil bilgileri" className="flex min-w-0 flex-col">
@@ -92,7 +93,7 @@ export function ProfileHero({
         />
       </div>
 
-      <div className="-mt-9 flex items-end justify-between gap-3 px-1">
+      <div className="-mt-9 flex items-end gap-3 px-1">
         <span className="relative shrink-0">
           <AvatarFrame value={style.frameValue ?? ""} />
           <span
@@ -109,37 +110,41 @@ export function ProfileHero({
             )}
           </span>
         </span>
-        {presence ? <span className="pb-1">{presence}</span> : null}
-      </div>
 
-      {/* Eylem satırı: bannerın ve avatarın altında, kendi yerinde. */}
-      {actions || isSelf ? (
-        <div className="mt-3 flex flex-wrap items-center gap-2 px-1">
-          {actions}
-          {isSelf && !actions ? (
-            <Link
-              href="/ayarlar?bolum=profil"
-              className={cn(buttonVariants({ variant: "secondary", size: "default" }), "h-9 gap-1.5 px-3 text-[0.8125rem]")}
+        {/* Ad solda, eylemler sağda: düğme adın üstünde durmaz. */}
+        <div className="flex min-w-0 flex-1 items-end justify-between gap-2 pb-1">
+          <div className="min-w-0">
+            <h1
+              className={cn(
+                "line-clamp-2 min-w-0 max-w-full break-words font-secondary text-[1.35rem] font-bold leading-[1.1] tracking-[-0.03em] sm:text-[1.8rem]",
+                style.nameClass,
+                style.nameFontClass,
+              )}
             >
-              <PenLine className="size-3.5" aria-hidden="true" />
-              Düzenle
-            </Link>
+              {name}
+            </h1>
+            {presence ? <span className="mt-1 block">{presence}</span> : null}
+          </div>
+
+          {hasActions ? (
+            <div className="flex shrink-0 items-center gap-1.5">
+              {actions}
+              {isSelf && !actions ? (
+                <Link
+                  href="/ayarlar?bolum=profil"
+                  className={cn(buttonVariants({ variant: "secondary" }), "h-9 gap-1.5 px-3 text-[0.8125rem]")}
+                >
+                  <PenLine className="size-3.5" aria-hidden="true" />
+                  Düzenle
+                </Link>
+              ) : null}
+            </div>
           ) : null}
         </div>
-      ) : null}
+      </div>
 
       <div className="mt-3 min-w-0 px-1">
-        <h1
-          className={cn(
-            "min-w-0 max-w-full break-words font-secondary text-[1.45rem] font-bold leading-[1.1] tracking-[-0.03em] sm:text-[1.8rem]",
-            style.nameClass,
-            style.nameFontClass,
-          )}
-        >
-          {name}
-        </h1>
-
-        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+        <div className="mt-1 flex flex-wrap items-center gap-1.5">
           {roleLabel ? (
             <span className="inline-flex h-6 items-center gap-1 rounded-item border bg-secondary px-2 text-[0.68rem] font-semibold">
               <BadgeCheck className="size-3.5 text-primary" aria-hidden="true" />

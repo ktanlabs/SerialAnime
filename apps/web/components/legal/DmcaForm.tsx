@@ -72,9 +72,9 @@ export function DmcaForm() {
   }
 
   const field =
-    "h-12 w-full rounded-lg bg-muted/50 px-3.5 text-base font-normal ring-1 ring-foreground/10 outline-none transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring";
+    "h-12 w-full rounded-control bg-muted/50 px-3.5 text-base font-normal ring-1 ring-foreground/10 outline-none transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring";
   const area =
-    "w-full resize-y rounded-lg bg-muted/50 p-3 text-base font-normal ring-1 ring-foreground/10 outline-none transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring";
+    "w-full resize-y rounded-control bg-muted/50 p-3 text-base font-normal ring-1 ring-foreground/10 outline-none transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
@@ -95,7 +95,7 @@ export function DmcaForm() {
         <textarea value={values.infringingLocation} onChange={(e) => set("infringingLocation")(e.target.value)} rows={2} className={`${area} font-normal`} />
       </label>
 
-      <div className="flex flex-col gap-2.5 rounded-xl bg-muted/25 p-3.5 ring-1 ring-foreground/8">
+      <div className="flex flex-col gap-2.5 rounded-surface bg-muted/25 p-3.5 ring-1 ring-foreground/8">
         <label className="flex min-h-11 items-start gap-3 text-sm">
           <input type="checkbox" checked={goodFaith} onChange={(e) => setGoodFaith(e.target.checked)} className={CHECKBOX_CLASS} />
           <span className="leading-relaxed text-muted-foreground">
@@ -126,7 +126,7 @@ export function DmcaForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="h-12 rounded-lg bg-primary font-semibold text-primary-foreground outline-none transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:opacity-50"
+        className="h-12 rounded-control bg-primary font-semibold text-primary-foreground outline-none transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:opacity-50"
       >
         {submitting ? "Gönderiliyor…" : "Talebi gönder"}
       </button>

@@ -43,7 +43,7 @@ export function InstallAppButton() {
 
   if (installed) {
     return (
-      <p className="inline-flex h-12 items-center gap-2 rounded-lg bg-success/12 px-4 text-sm font-semibold text-success">
+      <p className="inline-flex h-12 items-center gap-2 rounded-control bg-success/12 px-4 text-sm font-semibold text-success">
         <Check className="size-4" aria-hidden="true" />
         Uygulama bu cihazda kurulu
       </p>
@@ -63,7 +63,7 @@ export function InstallAppButton() {
           .finally(() => setInstalling(false));
       }}
       disabled={!promptEvent || installing}
-      className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-70"
+      className="inline-flex h-12 items-center justify-center gap-2 rounded-control bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-70"
     >
       {installing ? (
         <Loader2 className="size-4 animate-spin" aria-hidden="true" />

@@ -157,7 +157,7 @@ function DeliveryTicks({ state }: { state: "sent" | "delivered" | "read" }) {
   }
   return (
     <CheckCheck
-      className={cn("size-3", state === "read" ? "opacity-100" : "opacity-55")}
+      className={cn("size-3", state === "read" ? "text-sky-200 opacity-100" : "opacity-55")}
       aria-label={state === "read" ? "Okundu" : "Teslim edildi"}
     />
   );
@@ -668,7 +668,7 @@ export function ConversationThread({
               <div className="animate-menu-in absolute right-0 top-11 z-30 w-48 overflow-hidden rounded-menu border bg-popover p-1 shadow-float">
                 <Link
                   href={`/u/${peerName}`}
-                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-foreground hover:bg-muted"
+                  className="flex w-full items-center gap-2 rounded-control px-3 py-2.5 text-left text-sm font-medium text-foreground hover:bg-muted"
                 >
                   Profili gör
                 </Link>
@@ -678,7 +678,7 @@ export function ConversationThread({
                     setMenuOpen(false);
                     setConfirmLeave(true);
                   }}
-                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-destructive transition-colors hover:bg-destructive/10"
+                  className="flex w-full items-center gap-2 rounded-control px-3 py-2.5 text-left text-sm font-medium text-destructive transition-colors hover:bg-destructive/10"
                 >
                   <Trash2 className="size-4" aria-hidden="true" />
                   Sohbeti sil
@@ -692,14 +692,14 @@ export function ConversationThread({
       {fatal ? (
         <p
           role="alert"
-          className="m-3 rounded-xl bg-destructive/10 p-4 text-sm text-destructive ring-1 ring-destructive/30"
+          className="m-3 rounded-surface bg-destructive/10 p-4 text-sm text-destructive ring-1 ring-destructive/30"
         >
           {fatal}
         </p>
       ) : null}
 
       {detail?.isRequest ? (
-        <div className="mx-3 mt-3 flex shrink-0 flex-col gap-2.5 rounded-xl bg-primary/10 px-3.5 py-3 text-sm ring-1 ring-primary/25">
+        <div className="mx-3 mt-3 flex shrink-0 flex-col gap-2.5 rounded-surface bg-primary/10 px-3.5 py-3 text-sm ring-1 ring-primary/25">
           <p>
             <strong className="font-semibold">@{peerName}</strong> sana mesaj isteği gönderdi. Kabul
             edersen konuşma açılır; reddedersen konuşma silinir.
@@ -715,7 +715,7 @@ export function ConversationThread({
             <button
               type="button"
               onClick={() => void respond(false)}
-              className="press h-10 flex-1 rounded-lg bg-card px-4 text-sm font-medium ring-1 ring-foreground/10 sm:flex-none"
+              className="press h-10 flex-1 rounded-control bg-card px-4 text-sm font-medium ring-1 ring-foreground/10 sm:flex-none"
             >
               Reddet
             </button>
@@ -730,7 +730,7 @@ export function ConversationThread({
         role="log"
         aria-live="polite"
         aria-label={`${peerName} ile sohbet`}
-        className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-3 py-4 sm:px-5"
+        className="chat-wallpaper min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-3 py-4 sm:px-5"
       >
         {detail && messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
@@ -814,7 +814,7 @@ export function ConversationThread({
                           {message.replyTo ? (
                             <div
                               className={cn(
-                                "mb-1.5 rounded-lg border-l-2 px-2 py-1 text-[0.72rem] leading-snug",
+                                "mb-1.5 rounded-control border-l-2 px-2 py-1 text-[0.72rem] leading-snug",
                                 message.mine
                                   ? "border-primary-foreground/55 bg-primary-foreground/15"
                                   : "border-primary/55 bg-background/50",
@@ -904,7 +904,7 @@ export function ConversationThread({
         className="shrink-0 border-t border-border/70 bg-card/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-md"
       >
         {composerTarget ? (
-          <div className="animate-rise-in mb-1.5 flex items-start gap-2 rounded-xl border-l-2 border-primary bg-muted/70 px-2.5 py-1.5 text-xs">
+          <div className="animate-rise-in mb-1.5 flex items-start gap-2 rounded-surface border-l-2 border-primary bg-muted/70 px-2.5 py-1.5 text-xs">
             <div className="min-w-0 flex-1">
               <p className="font-semibold text-primary">
                 {editing ? "Mesajı düzenliyorsun" : "Yanıtlanıyor"}
@@ -925,7 +925,7 @@ export function ConversationThread({
         ) : null}
 
         {emojiOpen ? (
-          <div className="animate-rise-in mb-1.5 flex flex-wrap gap-1 rounded-xl bg-muted/60 p-2">
+          <div className="animate-rise-in mb-1.5 flex flex-wrap gap-1 rounded-surface bg-muted/60 p-2">
             {QUICK_EMOJI.map((emoji) => (
               <button
                 key={emoji}
@@ -935,7 +935,7 @@ export function ConversationThread({
                   draftRef.current?.focus();
                 }}
                 aria-label={`${emoji} ekle`}
-                className="press grid size-9 place-items-center rounded-lg text-lg hover:bg-background"
+                className="press grid size-9 place-items-center rounded-control text-lg hover:bg-background"
               >
                 <span aria-hidden="true">{emoji}</span>
               </button>
@@ -943,7 +943,7 @@ export function ConversationThread({
           </div>
         ) : null}
 
-        <div className="flex items-end gap-1.5 rounded-[1.5rem] bg-muted/55 p-1.5 ring-1 ring-foreground/8 transition-shadow focus-within:ring-2 focus-within:ring-ring/60">
+        <div className="flex items-end gap-1.5 rounded-control border border-border bg-background p-1 shadow-surface transition-shadow focus-within:border-ring">
           <button
             type="button"
             onClick={() => setEmojiOpen((open) => !open)}
@@ -1074,7 +1074,7 @@ export function ConversationThread({
             role="menu"
             aria-label="Mesaj seçenekleri"
             style={{ left: menu.left, top: menu.top } as CSSProperties}
-            className="animate-menu-in fixed z-[61] w-56 overflow-hidden rounded-xl border border-border bg-popover p-1 shadow-2xl"
+            className="animate-menu-in fixed z-[61] w-56 overflow-hidden rounded-surface border border-border bg-popover p-1 shadow-2xl"
           >
             <div className="mb-1 flex items-center gap-0.5 border-b border-border/70 pb-1">
               {REACTION_CHOICES.map((emoji) => (
@@ -1084,7 +1084,7 @@ export function ConversationThread({
                   role="menuitem"
                   onClick={() => void react(menu.message.id, emoji)}
                   aria-label={`${emoji} tepkisi bırak`}
-                  className="press grid size-8 flex-1 place-items-center rounded-lg text-base hover:bg-muted"
+                  className="press grid size-8 flex-1 place-items-center rounded-control text-base hover:bg-muted"
                 >
                   <span aria-hidden="true">{emoji}</span>
                 </button>
@@ -1113,17 +1113,17 @@ export function ConversationThread({
         }}
         title="Mesajı ilet"
         hideTitle
-        contentClassName="sheet-popover inset-x-0 bottom-0 mx-auto flex max-h-[80dvh] w-full max-w-md flex-col rounded-t-[var(--radius-sheet)] border border-border bg-card p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-float sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[26rem] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:pb-4"
+        contentClassName="sheet-popover inset-x-0 bottom-0 mx-auto flex max-h-[80dvh] w-full max-w-md flex-col rounded-t-[var(--radius-sheet)] border border-border bg-card p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-float sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[26rem] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-surface sm:pb-4"
       >
         <p className="text-base font-semibold">Mesajı ilet</p>
-        <p className="mt-0.5 line-clamp-2 rounded-lg bg-muted/60 px-2.5 py-1.5 text-xs text-muted-foreground">
+        <p className="mt-0.5 line-clamp-2 rounded-control bg-muted/60 px-2.5 py-1.5 text-xs text-muted-foreground">
           {forwarding?.text ?? "Bu mesaj görüntülenemiyor."}
         </p>
         <div className="mt-3 min-h-0 flex-1 overflow-y-auto">
           {forwardRows === null ? (
             <div className="flex flex-col gap-2">
               {[0, 1, 2].map((key) => (
-                <Skeleton key={key} className="h-12 rounded-xl" />
+                <Skeleton key={key} className="h-12 rounded-surface" />
               ))}
             </div>
           ) : forwardRows.length === 0 ? (
@@ -1138,7 +1138,7 @@ export function ConversationThread({
                     type="button"
                     disabled={forwardBusy !== null}
                     onClick={() => void forwardTo(row)}
-                    className="press flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left hover:bg-muted disabled:opacity-60"
+                    className="press flex w-full items-center gap-2.5 rounded-surface px-2 py-2 text-left hover:bg-muted disabled:opacity-60"
                   >
                     <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary/15 text-sm font-bold uppercase text-primary">
                       {(row.peer.username ?? "?").slice(0, 1)}
@@ -1258,8 +1258,8 @@ function MenuActions({
 }) {
   const base =
     variant === "sheet"
-      ? "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[0.95rem] font-medium hover:bg-muted"
-      : "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[0.85rem] font-medium hover:bg-muted";
+      ? "flex w-full items-center gap-3 rounded-surface px-3 py-2.5 text-left text-[0.95rem] font-medium hover:bg-muted"
+      : "flex w-full items-center gap-2.5 rounded-control px-2.5 py-2 text-left text-[0.85rem] font-medium hover:bg-muted";
   const iconClass = variant === "sheet" ? "size-[1.15rem]" : "size-4";
   const actions = [
     { key: "reply", label: "Yanıtla", icon: CornerUpLeft, onClick: onReply },

@@ -86,7 +86,7 @@ export function GenreOnboarding({
   return (
     <section
       aria-labelledby="onboarding-title"
-      className="mx-auto flex w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-card"
+      className="mx-auto flex w-full max-w-3xl flex-col overflow-hidden rounded-surface bg-card"
     >
       {/* Üst blok: marka gradyanı, başlık ve adım göstergesi. */}
       <header className="relative isolate px-5 pb-5 pt-6 sm:px-8 sm:pt-8">
@@ -145,7 +145,7 @@ export function GenreOnboarding({
       <div className="border-t border-border/60 px-5 py-5 sm:px-8 sm:py-6">
         {step === 0 ? (
           <div className="flex flex-col gap-3">
-            <div className="flex items-start gap-3 rounded-xl bg-muted/40 p-4">
+            <div className="flex items-start gap-3 rounded-surface bg-muted/40 p-4">
               <span
                 className="grid size-9 shrink-0 place-items-center rounded-full bg-background text-primary"
                 aria-hidden="true"
@@ -175,7 +175,7 @@ export function GenreOnboarding({
                   <label
                     key={option.value}
                     className={cn(
-                      "flex cursor-pointer items-start gap-3 rounded-lg p-3 transition-colors",
+                      "flex cursor-pointer items-start gap-3 rounded-control p-3 transition-colors",
                       "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary",
                       checked ? "bg-primary/10" : "bg-muted/40 hover:bg-muted/70",
                     )}
@@ -275,7 +275,7 @@ export function GenreOnboarding({
         ) : null}
 
         {error ? (
-          <p role="alert" className="mt-3 rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive">
+          <p role="alert" className="mt-3 rounded-control bg-destructive/10 px-3 py-2.5 text-sm text-destructive">
             {error}
           </p>
         ) : null}

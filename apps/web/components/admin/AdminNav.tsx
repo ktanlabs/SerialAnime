@@ -45,7 +45,7 @@ export function AdminNav({ items }: { items: AdminNavItem[] }) {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex h-10 shrink-0 items-center gap-2 rounded-lg px-3.5 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring lg:h-11 lg:rounded-lg lg:px-3",
+              "flex h-10 shrink-0 items-center gap-2 rounded-control px-3.5 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring lg:h-11 lg:rounded-control lg:px-3",
               active
                 ? "border bg-card text-foreground shadow-key"
                 : "text-muted-foreground hover:bg-accent hover:text-foreground lg:bg-transparent",

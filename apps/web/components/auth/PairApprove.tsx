@@ -82,7 +82,7 @@ export function PairApprove({
   if (state === "done") {
     return (
       <div className="flex flex-col items-center gap-3 rounded-surface border bg-card px-5 py-9 text-center shadow-surface sm:px-6">
-        <span className="grid size-12 place-items-center rounded-xl bg-success/15 text-success">
+        <span className="grid size-12 place-items-center rounded-surface bg-success/15 text-success">
           <Check className="size-6" aria-hidden="true" />
         </span>
         <h1 className="text-lg font-semibold tracking-[-0.02em]">TV&apos;ye giriş izni verildi</h1>
@@ -92,7 +92,7 @@ export function PairApprove({
         </p>
         <Link
           href="/"
-          className="mt-1 inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-primary hover:underline"
+          className="mt-1 inline-flex min-h-11 items-center rounded-control px-3 text-sm font-semibold text-primary hover:underline"
         >
           Ana sayfaya dön
         </Link>
@@ -103,7 +103,7 @@ export function PairApprove({
   return (
     <div className="flex flex-col gap-4 rounded-surface border bg-card p-5 shadow-surface sm:p-6">
       <div className="flex items-center gap-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-primary">
+        <span className="grid size-11 shrink-0 place-items-center rounded-surface bg-accent-soft text-primary">
           <Tv className="size-5" aria-hidden="true" />
         </span>
         <div className="min-w-0">
@@ -134,7 +134,7 @@ export function PairApprove({
       </dl>
 
       {/* Süre: bitiş zamanı sunucudan geldiği için saniye saniye işler. */}
-      <div className="flex items-center justify-between gap-3 rounded-lg bg-muted/50 px-3 py-2 text-sm">
+      <div className="flex items-center justify-between gap-3 rounded-control bg-muted/50 px-3 py-2 text-sm">
         <span className="text-muted-foreground">Kodun geçerliliği</span>
         <span
           aria-hidden="true"
@@ -169,7 +169,7 @@ export function PairApprove({
       {error ? (
         <p
           role="alert"
-          className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/8 px-3 py-2 text-sm text-destructive"
+          className="flex items-start gap-2 rounded-control border border-destructive/30 bg-destructive/8 px-3 py-2 text-sm text-destructive"
         >
           <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           {error}
@@ -199,7 +199,7 @@ export function PairApprove({
         <div className="flex items-center justify-center gap-1 text-sm">
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center rounded-lg px-2 font-medium text-muted-foreground hover:text-foreground"
+            className="inline-flex min-h-11 items-center rounded-control px-2 font-medium text-muted-foreground hover:text-foreground"
           >
             Vazgeç
           </Link>
@@ -208,7 +208,7 @@ export function PairApprove({
           </span>
           <Link
             href="/giris"
-            className="inline-flex min-h-11 items-center rounded-lg px-2 font-medium text-muted-foreground hover:text-foreground"
+            className="inline-flex min-h-11 items-center rounded-control px-2 font-medium text-muted-foreground hover:text-foreground"
           >
             Hesap değiştir
           </Link>

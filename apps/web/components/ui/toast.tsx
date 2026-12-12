@@ -44,7 +44,7 @@ function ToastItem({ toast }: { toast: ToastObject }) {
       toast={toast}
       swipeDirection={["right", "down"]}
       className={cn(
-        "relative flex w-full min-w-0 items-start gap-2.5 overflow-hidden rounded-xl border border-border",
+        "relative flex w-full min-w-0 items-start gap-2.5 overflow-hidden rounded-surface border border-border",
         "bg-popover py-3 pr-2.5 pl-3.5 text-popover-foreground shadow-[var(--shadow-md)]",
         // Sol kenar: tonu yalnızca ince bir çizgi söyler.
         "before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:content-['']",
@@ -62,7 +62,7 @@ function ToastItem({ toast }: { toast: ToastObject }) {
       </div>
       <BaseToast.Close
         aria-label="Bildirimi kapat"
-        className="press -mt-1 grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+        className="press -mt-1 grid size-9 shrink-0 place-items-center rounded-control text-muted-foreground hover:bg-muted hover:text-foreground"
       >
         <X className="size-4" aria-hidden="true" />
       </BaseToast.Close>

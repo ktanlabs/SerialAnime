@@ -96,7 +96,7 @@ export function ReleasePublisher({ latestVersion: initialLatest }: ReleasePublis
         <select
           value={kind}
           onChange={(event) => setKind(event.target.value as BumpKind)}
-          className="h-11 rounded-xl border border-border bg-bg px-3 font-normal"
+          className="h-11 rounded-surface border border-border bg-bg px-3 font-normal"
         >
           {(Object.keys(KIND_LABELS) as BumpKind[]).map((value) => (
             <option key={value} value={value}>
@@ -113,7 +113,7 @@ export function ReleasePublisher({ latestVersion: initialLatest }: ReleasePublis
           onChange={(event) =>
             isReleaseChannel(event.target.value) && setChannel(event.target.value)
           }
-          className="h-11 rounded-xl border border-border bg-bg px-3 font-normal"
+          className="h-11 rounded-surface border border-border bg-bg px-3 font-normal"
         >
           {(Object.keys(CHANNEL_LABELS) as ReleaseChannel[]).map((value) => (
             <option key={value} value={value}>
@@ -129,7 +129,7 @@ export function ReleasePublisher({ latestVersion: initialLatest }: ReleasePublis
           value={notesText}
           onChange={(event) => setNotesText(event.target.value)}
           rows={4}
-          className="resize-y rounded-xl border border-border bg-bg p-3 font-normal outline-none focus:border-primary"
+          className="resize-y rounded-surface border border-border bg-bg p-3 font-normal outline-none focus:border-primary"
         />
       </label>
       {!notesCheck.ok ? (
@@ -165,7 +165,7 @@ export function ReleasePublisher({ latestVersion: initialLatest }: ReleasePublis
           <button
             type="button"
             onClick={() => setConfirming(false)}
-            className="h-11 flex-1 rounded-lg bg-muted text-sm font-semibold"
+            className="h-11 flex-1 rounded-control bg-muted text-sm font-semibold"
           >
             Vazgeç
           </button>

@@ -187,7 +187,7 @@ export default async function CalendarPage({ searchParams }: PageProps) {
             <Link
               href={weekHref(weekOffset - 1, onlyMine)}
               rel="prev"
-              className="press flex items-center gap-1 justify-self-start rounded-xl px-2.5 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="press flex items-center gap-1 justify-self-start rounded-surface px-2.5 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <ChevronLeft className="size-4" aria-hidden="true" />
               <span className="hidden sm:inline">Önceki hafta</span>
@@ -201,7 +201,7 @@ export default async function CalendarPage({ searchParams }: PageProps) {
             <Link
               href={weekHref(weekOffset + 1, onlyMine)}
               rel="next"
-              className="press flex items-center gap-1 justify-self-end rounded-xl px-2.5 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="press flex items-center gap-1 justify-self-end rounded-surface px-2.5 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <span className="hidden sm:inline">Sonraki hafta</span>
               <span className="sr-only sm:hidden">Sonraki hafta</span>

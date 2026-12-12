@@ -43,7 +43,7 @@ export function ProfileShowcase({ showcase, isSelf = false }: ProfileShowcasePro
       </div>
 
       {empty ? (
-        <p className="rounded-xl bg-muted/40 px-4 py-3.5 text-sm leading-relaxed text-muted-foreground text-pretty">
+        <p className="rounded-surface bg-muted/40 px-4 py-3.5 text-sm leading-relaxed text-muted-foreground text-pretty">
           Vitrinin boş. Kütüphanenden üç anime, kazandığın rozetler, herkese açık bir liste ve
           sosyal bağlantılarını sabitleyerek profilini kişiselleştir.
         </p>
@@ -62,7 +62,7 @@ export function ProfileShowcase({ showcase, isSelf = false }: ProfileShowcasePro
       {showcase.list ? (
         <Link
           href={`/liste/${showcase.list.id}`}
-          className="press flex items-center gap-3 rounded-lg bg-muted/40 px-3.5 py-3 hover:bg-muted/70"
+          className="press flex items-center gap-3 rounded-control bg-muted/40 px-3.5 py-3 hover:bg-muted/70"
         >
           <span className="text-muted-foreground" aria-hidden="true">
             <ListVideo className="size-4" />

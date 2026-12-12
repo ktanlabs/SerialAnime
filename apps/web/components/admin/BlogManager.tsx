@@ -24,13 +24,13 @@ const ERRORS: Record<string, string> = {
 const GENERIC_ERROR = "İşlem yapılamadı. Tekrar dene.";
 
 const FIELD =
-  "h-12 w-full rounded-lg bg-muted/50 px-3.5 text-base text-foreground outline-none ring-1 ring-foreground/10 transition-shadow placeholder:text-muted-foreground/70 focus-visible:ring-2 focus-visible:ring-ring";
+  "h-12 w-full rounded-control bg-muted/50 px-3.5 text-base text-foreground outline-none ring-1 ring-foreground/10 transition-shadow placeholder:text-muted-foreground/70 focus-visible:ring-2 focus-visible:ring-ring";
 const BUTTON_PRIMARY =
   "btn-play px-4 text-sm transition-opacity disabled:opacity-50";
 const BUTTON_SECONDARY =
-  "inline-flex h-11 items-center justify-center rounded-lg bg-muted/50 px-4 text-sm font-semibold ring-1 ring-foreground/10 transition-colors hover:bg-muted disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-ring";
+  "inline-flex h-11 items-center justify-center rounded-control bg-muted/50 px-4 text-sm font-semibold ring-1 ring-foreground/10 transition-colors hover:bg-muted disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-ring";
 const BUTTON_SMALL =
-  "inline-flex h-9 items-center justify-center rounded-lg bg-muted/50 px-3 text-sm font-semibold ring-1 ring-foreground/10 transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring";
+  "inline-flex h-9 items-center justify-center rounded-control bg-muted/50 px-3 text-sm font-semibold ring-1 ring-foreground/10 transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring";
 
 /** Blog yazısı yazma/düzenleme/yayınlama. Gövde: ## başlık, - liste, > alıntı, **kalın**, *italik*, [metin](https://adres). */
 export function BlogManager() {
@@ -188,11 +188,11 @@ export function BlogManager() {
         </div>
 
         {posts !== null && posts.length === 0 ? (
-          <p className="rounded-xl bg-muted/25 px-4 py-5 text-sm text-muted-foreground ring-1 ring-foreground/8">
+          <p className="rounded-surface bg-muted/25 px-4 py-5 text-sm text-muted-foreground ring-1 ring-foreground/8">
             Henüz yazı yok. Yukarıdaki formdan ilk taslağı oluştur.
           </p>
         ) : (
-          <ul className="divide-y divide-border/60 overflow-hidden rounded-xl bg-muted/20 ring-1 ring-foreground/8">
+          <ul className="divide-y divide-border/60 overflow-hidden rounded-surface bg-muted/20 ring-1 ring-foreground/8">
             {(posts ?? []).map((post) => (
               <li key={post.id} className="flex flex-col gap-2 p-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                 <div className="min-w-0">

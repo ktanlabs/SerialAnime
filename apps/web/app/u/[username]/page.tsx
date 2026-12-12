@@ -238,19 +238,19 @@ export default async function PublicProfilePage({ params }: PageProps) {
               Kendi profilim
             </ButtonLink>
           ) : banned ? (
-            <span className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-destructive/10 px-3 text-sm font-semibold text-destructive">
+            <span className="inline-flex h-9 items-center gap-1.5 rounded-control bg-destructive/10 px-3 text-sm font-semibold text-destructive">
               Mesajlaşma kapalı
             </span>
           ) : (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <FollowButton username={profile.username} initialState={followState} />
               {sessionUser ? (
                 <ButtonLink
                   href={`/mesajlar/yeni?kullanici=${encodeURIComponent(profile.username)}`}
                   variant="secondary"
-                  size="sm"
-                  icon={MessageSquare}
+                  className="h-9 px-4 text-[0.8125rem]"
                 >
+                  <MessageSquare className="size-4" aria-hidden="true" />
                   Mesaj
                 </ButtonLink>
               ) : null}

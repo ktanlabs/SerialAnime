@@ -429,7 +429,7 @@ export function SourceFinder({ initialAnime = null }: { initialAnime?: AdminAnim
             id="kaynak-anime-sonuclari"
             role="listbox"
             aria-label="Anime sonuçları"
-            className="absolute left-0 right-0 top-full z-30 mt-1.5 max-h-80 overflow-y-auto rounded-xl border border-border bg-popover p-1 shadow-lg"
+            className="absolute left-0 right-0 top-full z-30 mt-1.5 max-h-80 overflow-y-auto rounded-surface border border-border bg-popover p-1 shadow-lg"
           >
             {query.trim().length === 0 && recent.length > 0 ? (
               <p className="px-2 py-1.5 text-[0.68rem] font-semibold uppercase tracking-wide text-muted-foreground">Son seçilenler</p>
@@ -448,7 +448,7 @@ export function SourceFinder({ initialAnime = null }: { initialAnime?: AdminAnim
                   onMouseEnter={() => setHighlight(index)}
                   onClick={() => pick(hit)}
                   className={cn(
-                    "flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left",
+                    "flex w-full items-center gap-2.5 rounded-control px-2 py-1.5 text-left",
                     index === highlight ? "bg-accent-soft" : "hover:bg-muted",
                   )}
                 >
@@ -482,7 +482,7 @@ export function SourceFinder({ initialAnime = null }: { initialAnime?: AdminAnim
         <div className="glass-card p-3 shadow-sm">
           <div className="flex items-start gap-3">
             <span
-              className="relative block h-20 w-14 shrink-0 overflow-hidden rounded-lg bg-muted ring-1 ring-foreground/10"
+              className="relative block h-20 w-14 shrink-0 overflow-hidden rounded-control bg-muted ring-1 ring-foreground/10"
               style={selected.coverColor ? { backgroundColor: selected.coverColor } : undefined}
             >
               {selected.coverUrl ? <Image src={selected.coverUrl} alt="" fill unoptimized sizes="56px" className="object-cover" /> : null}
@@ -521,7 +521,7 @@ export function SourceFinder({ initialAnime = null }: { initialAnime?: AdminAnim
           </div>
         </div>
       ) : (
-        <p className="rounded-xl border border-dashed border-border bg-muted/30 px-3 py-6 text-center text-sm text-muted-foreground">
+        <p className="rounded-surface border border-dashed border-border bg-muted/30 px-3 py-6 text-center text-sm text-muted-foreground">
           Başlamak için yukarıdan bir anime ara ve seç.
         </p>
       )}
@@ -538,7 +538,7 @@ export function SourceFinder({ initialAnime = null }: { initialAnime?: AdminAnim
                 min={1}
                 value={from}
                 onChange={(event) => onRangeChange(event.target.value, to)}
-                className="h-10 w-24 rounded-lg border border-border bg-background px-3 text-sm font-medium tabular-nums text-foreground"
+                className="h-10 w-24 rounded-control border border-border bg-background px-3 text-sm font-medium tabular-nums text-foreground"
               />
             </label>
             <label className="flex flex-col gap-1 text-[0.68rem] font-semibold text-muted-foreground">
@@ -549,7 +549,7 @@ export function SourceFinder({ initialAnime = null }: { initialAnime?: AdminAnim
                 min={1}
                 value={to}
                 onChange={(event) => onRangeChange(from, event.target.value)}
-                className="h-10 w-24 rounded-lg border border-border bg-background px-3 text-sm font-medium tabular-nums text-foreground"
+                className="h-10 w-24 rounded-control border border-border bg-background px-3 text-sm font-medium tabular-nums text-foreground"
               />
             </label>
             <div className="flex flex-wrap items-center gap-1.5 pb-1">
@@ -562,7 +562,7 @@ export function SourceFinder({ initialAnime = null }: { initialAnime?: AdminAnim
                   key={preset.count}
                   type="button"
                   onClick={() => applyPreset(preset.count)}
-                  className="h-8 rounded-lg bg-muted px-2.5 text-[0.7rem] font-semibold text-muted-foreground hover:text-foreground"
+                  className="h-8 rounded-control bg-muted px-2.5 text-[0.7rem] font-semibold text-muted-foreground hover:text-foreground"
                 >
                   {preset.label}
                 </button>
@@ -584,7 +584,7 @@ export function SourceFinder({ initialAnime = null }: { initialAnime?: AdminAnim
               type="button"
               disabled={busy !== null || rangeInvalid}
               onClick={() => void run(false)}
-              className="inline-flex h-10 items-center gap-2 rounded-lg border border-border px-3.5 text-sm font-semibold text-muted-foreground hover:text-foreground disabled:opacity-60"
+              className="inline-flex h-10 items-center gap-2 rounded-control border border-border px-3.5 text-sm font-semibold text-muted-foreground hover:text-foreground disabled:opacity-60"
             >
               {busy === "check" ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <RefreshCw className="size-4" aria-hidden="true" />}
               Durumu yenile
@@ -593,7 +593,7 @@ export function SourceFinder({ initialAnime = null }: { initialAnime?: AdminAnim
               type="button"
               disabled={busy !== null}
               onClick={() => void fetchCovers()}
-              className="inline-flex h-10 items-center gap-2 rounded-lg border border-border px-3.5 text-sm font-semibold text-muted-foreground hover:text-foreground disabled:opacity-60"
+              className="inline-flex h-10 items-center gap-2 rounded-control border border-border px-3.5 text-sm font-semibold text-muted-foreground hover:text-foreground disabled:opacity-60"
             >
               {busy === "covers" ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <ImagePlus className="size-4" aria-hidden="true" />}
               Kapakları getir (TMDB)
@@ -607,7 +607,7 @@ export function SourceFinder({ initialAnime = null }: { initialAnime?: AdminAnim
           </p>
 
           {covers ? (
-            <p className="flex items-start gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs">
+            <p className="flex items-start gap-2 rounded-control border border-border bg-muted/40 px-3 py-2 text-xs">
               <Clapperboard className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
               {covers.configured ? (
                 <span>
@@ -626,7 +626,7 @@ export function SourceFinder({ initialAnime = null }: { initialAnime?: AdminAnim
       ) : null}
 
       {error ? (
-        <p role="alert" className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/8 px-3 py-2 text-sm text-destructive">
+        <p role="alert" className="flex items-start gap-2 rounded-control border border-destructive/30 bg-destructive/8 px-3 py-2 text-sm text-destructive">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           {error}
         </p>

@@ -31,7 +31,7 @@ export function AccountCard({ email }: { email: string }) {
             },
           });
         }}
-        className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-background/60 text-sm font-semibold text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-60"
+        className="inline-flex h-10 items-center justify-center gap-2 rounded-control bg-background/60 text-sm font-semibold text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-60"
       >
         <LogOut className="size-4" aria-hidden="true" />
         {signingOut ? "Çıkılıyor…" : "Çıkış yap"}

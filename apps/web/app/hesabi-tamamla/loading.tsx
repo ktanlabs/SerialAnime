@@ -10,10 +10,10 @@ export default function Loading() {
         <Skeleton className="h-3 w-16 rounded-full" />
         <Skeleton className="h-8 w-52" />
         <Skeleton className="h-3 w-64 max-w-full" />
-        <Skeleton className="mt-4 h-11 w-full rounded-xl" />
-        <Skeleton className="h-11 w-full rounded-xl" />
-        <Skeleton className="h-16 w-full rounded-xl" />
-        <Skeleton className="mt-2 h-12 w-full rounded-lg" />
+        <Skeleton className="mt-4 h-11 w-full rounded-surface" />
+        <Skeleton className="h-11 w-full rounded-surface" />
+        <Skeleton className="h-16 w-full rounded-surface" />
+        <Skeleton className="mt-2 h-12 w-full rounded-control" />
       </div>
     </div>
   );

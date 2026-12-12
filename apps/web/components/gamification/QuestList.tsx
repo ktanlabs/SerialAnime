@@ -53,8 +53,8 @@ export function QuestList() {
   if (state.status === "loading") {
     return (
       <div className="flex flex-col gap-3" role="status" aria-label="Görevler yükleniyor">
-        <div className="h-40 animate-pulse rounded-xl bg-muted/40 ring-1 ring-foreground/8" />
-        <div className="h-64 animate-pulse rounded-xl bg-muted/40 ring-1 ring-foreground/8" />
+        <div className="h-40 animate-pulse rounded-surface bg-muted/40 ring-1 ring-foreground/8" />
+        <div className="h-64 animate-pulse rounded-surface bg-muted/40 ring-1 ring-foreground/8" />
       </div>
     );
   }
@@ -100,7 +100,7 @@ export function QuestList() {
               </p>
             </div>
 
-            <dl className="flex items-stretch gap-0 divide-x divide-border/60 rounded-lg bg-muted/40 ring-1 ring-foreground/8">
+            <dl className="flex items-stretch gap-0 divide-x divide-border/60 rounded-control bg-muted/40 ring-1 ring-foreground/8">
               <div className="px-4 py-2.5 text-center">
                 <dt className="text-xs text-muted-foreground">Kazanılan XP</dt>
                 <dd className="text-lg font-bold tabular-nums">{formatXp(totalXp)}</dd>
@@ -130,8 +130,8 @@ export function QuestList() {
               const done = items.filter((quest) => quest.completed).length;
               const Icon = KIND_META[kind].icon;
               return (
-                <li key={kind} className="flex items-center gap-2.5 rounded-lg bg-muted/40 px-3 py-2 ring-1 ring-foreground/8">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary" aria-hidden="true">
+                <li key={kind} className="flex items-center gap-2.5 rounded-control bg-muted/40 px-3 py-2 ring-1 ring-foreground/8">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-control bg-primary/10 text-primary" aria-hidden="true">
                     <Icon className="size-4" />
                   </span>
                   <span className="min-w-0">
@@ -171,7 +171,7 @@ export function QuestList() {
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Görev ara: yorum, liste, bölüm…"
             autoComplete="off"
-            className="h-10 w-full rounded-lg bg-card pl-9 pr-9 text-base ring-1 ring-foreground/10 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
+            className="h-10 w-full rounded-control bg-card pl-9 pr-9 text-base ring-1 ring-foreground/10 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
           />
           {query ? (
             <button
@@ -189,7 +189,7 @@ export function QuestList() {
           onClick={() => setClosestFirst((value) => !value)}
           aria-pressed={closestFirst}
           className={cn(
-            "press inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg px-3.5 text-sm font-semibold ring-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "press inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-control px-3.5 text-sm font-semibold ring-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             closestFirst
               ? "bg-primary/10 text-primary ring-primary/25"
               : "bg-card text-muted-foreground ring-foreground/10 hover:bg-muted/60 hover:text-foreground",
@@ -223,7 +223,7 @@ export function QuestList() {
       </div>
 
       {visible.length === 0 ? (
-        <div className="rounded-xl bg-muted/30 px-4 py-8 text-center">
+        <div className="rounded-surface bg-muted/30 px-4 py-8 text-center">
           <p className="text-sm font-semibold">Eşleşen görev yok</p>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
             {needle ? `"${query.trim()}" aramasına uygun görev bulunamadı.` : "Bu türde şu an görev yok."}

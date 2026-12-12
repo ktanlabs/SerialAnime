@@ -72,7 +72,7 @@ export function AccountFrozenScreen() {
               type="button"
               onClick={() => void unfreeze()}
               disabled={busy}
-              className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+              className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-control bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60"
             >
               {busy ? (
                 <Loader2 className="size-4 animate-spin" aria-hidden="true" />
@@ -84,7 +84,7 @@ export function AccountFrozenScreen() {
             <button
               type="button"
               onClick={() => void signOut()}
-              className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground hover:bg-muted"
+              className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-control border border-border bg-card px-4 text-sm font-semibold text-foreground hover:bg-muted"
             >
               <LogOut className="size-4" aria-hidden="true" />
               Çıkış yap

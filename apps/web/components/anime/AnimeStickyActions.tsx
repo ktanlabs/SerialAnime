@@ -28,17 +28,17 @@ export function AnimeStickyActions({ slug, episodeNumber, isResume }: AnimeStick
       style={{ bottom: "calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px))" }}
       className="scroll-reveal-bar fixed inset-x-0 z-30 px-2 pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] sm:hidden"
     >
-      <div className="mx-auto flex max-w-lg items-center gap-1 rounded-2xl border border-border bg-background/90 p-1 shadow-surface backdrop-blur-xl">
+      <div className="mx-auto flex max-w-lg items-center gap-1 rounded-surface border border-border bg-background/90 p-1 shadow-surface backdrop-blur-xl">
         <Link
           href="#bolumler"
-          className="press inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl px-3 text-[0.8125rem] font-semibold text-muted-foreground"
+          className="press inline-flex h-11 shrink-0 items-center gap-1.5 rounded-surface px-3 text-[0.8125rem] font-semibold text-muted-foreground"
         >
           <ListVideo className="size-4" aria-hidden="true" />
           Bölümler
         </Link>
         <Link
           href={`/anime/${slug}/bolum/${episodeNumber}`}
-          className="press inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-[0.8125rem] font-bold text-primary-foreground"
+          className="press inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-surface bg-primary px-4 text-[0.8125rem] font-bold text-primary-foreground"
         >
           <Play className="size-4 shrink-0 fill-current" aria-hidden="true" />
           <span className="truncate">{isResume ? `${episodeNumber}. bölümden devam et` : `${episodeNumber}. bölümü izle`}</span>
@@ -46,7 +46,7 @@ export function AnimeStickyActions({ slug, episodeNumber, isResume }: AnimeStick
         <Link
           href="#liste"
           aria-label="Listene ekle"
-          className="press grid size-11 shrink-0 place-items-center rounded-xl text-muted-foreground"
+          className="press grid size-11 shrink-0 place-items-center rounded-surface text-muted-foreground"
         >
           <Bookmark className="size-4" aria-hidden="true" />
         </Link>

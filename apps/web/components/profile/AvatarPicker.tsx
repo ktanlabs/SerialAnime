@@ -54,7 +54,7 @@ export function AvatarPicker({ initialImage }: AvatarPickerProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3 rounded-lg bg-muted/50 p-3">
+      <div className="flex items-center gap-3 rounded-control bg-muted/50 p-3">
         <span className="relative size-14 shrink-0 overflow-hidden rounded-full bg-muted ring-2 ring-primary/30">
           {current ? (
             <Image src={current} alt="" fill unoptimized sizes="56px" className="object-cover" />
@@ -121,7 +121,7 @@ export function AvatarPicker({ initialImage }: AvatarPickerProps) {
       </div>
 
       {filtered.length === 0 ? (
-        <p className="rounded-xl bg-muted/40 px-3 py-6 text-center text-sm text-muted-foreground">
+        <p className="rounded-surface bg-muted/40 px-3 py-6 text-center text-sm text-muted-foreground">
           &quot;{query}&quot; için avatar bulunamadı. Farklı bir isim dene.
         </p>
       ) : (

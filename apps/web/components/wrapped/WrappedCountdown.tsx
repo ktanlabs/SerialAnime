@@ -65,7 +65,7 @@ export function WrappedCountdown({ periodKey, opensAt, onReached }: WrappedCount
         {cells.map((cell) => (
           <div
             key={cell.label}
-            className="rounded-xl border border-border bg-muted/60 px-2 py-3 text-center"
+            className="rounded-surface border border-border bg-muted/60 px-2 py-3 text-center"
           >
             <dd className="text-2xl font-bold tabular-nums leading-none sm:text-3xl">
               {remaining === null ? "--" : String(cell.value).padStart(2, "0")}

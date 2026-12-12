@@ -93,7 +93,7 @@ export function ReportQueue() {
                 type="button"
                 onClick={() => void resolve(item.id, "dismiss")}
                 disabled={busyId === item.id}
-                className="h-9 flex-1 rounded-lg bg-muted text-sm font-semibold disabled:opacity-50"
+                className="h-9 flex-1 rounded-control bg-muted text-sm font-semibold disabled:opacity-50"
               >
                 Reddet
               </button>
@@ -101,7 +101,7 @@ export function ReportQueue() {
                 type="button"
                 onClick={() => void resolve(item.id, "remove_content")}
                 disabled={busyId === item.id}
-                className="h-9 flex-1 rounded-lg bg-destructive text-sm font-semibold text-white disabled:opacity-50"
+                className="h-9 flex-1 rounded-control bg-destructive text-sm font-semibold text-white disabled:opacity-50"
               >
                 İçeriği kaldır
               </button>

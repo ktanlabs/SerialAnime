@@ -33,7 +33,7 @@ export function StreakWeek({ week, className }: { week: StreakDay[]; className?:
               title={label}
               aria-hidden="true"
               className={cn(
-                "grid h-8 w-full place-items-center rounded-lg text-[0.7rem] font-bold tabular-nums transition-colors",
+                "grid h-8 w-full place-items-center rounded-control text-[0.7rem] font-bold tabular-nums transition-colors",
                 day.active
                   ? "bg-orange-500/15 text-orange-600 dark:text-orange-400"
                   : "bg-muted/70 text-muted-foreground/70",

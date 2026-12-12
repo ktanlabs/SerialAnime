@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowUpRight, Bell, Menu, MessageCircle, Search } from "lucide-react";
+import { ArrowUpRight, Bell, ListVideo, Menu, MessageCircle, Search, UserRound } from "lucide-react";
 import { BrandLockup } from "@/components/brand/BrandMark";
 import { ProfileMenu } from "@/components/shell/ProfileMenu";
 import { RouteProgress } from "@/components/shell/RouteProgress";
@@ -29,7 +29,7 @@ interface TopNavProps {
   onOpenMenu: () => void;
 }
 
-interface Suggestion {
+interface AnimeSuggestion {
   id: number;
   slug: string;
   title: string;
@@ -38,6 +38,20 @@ interface Suggestion {
   seasonYear: number | null;
   format: string | null;
   episodes: number | null;
+}
+
+interface UserSuggestion {
+  username: string;
+  name: string;
+  image: string | null;
+}
+
+interface ListSuggestion {
+  id: number;
+  slug: string;
+  name: string;
+  ownerUsername: string | null;
+  itemCount: number;
 }
 
 const FORMAT_TEXT: Record<string, string> = {
@@ -77,7 +91,7 @@ function withCount(label: string, count: number): string {
 }
 
 /** Sonuç satırı: kapak, başlık ve kısa künye. */
-function SuggestionRow({ item, onPick }: { item: Suggestion; onPick: () => void }) {
+function AnimeRow({ item, onPick }: { item: AnimeSuggestion; onPick: () => void }) {
   const meta = [
     item.seasonYear ? String(item.seasonYear) : null,
     item.format ? (FORMAT_TEXT[item.format] ?? item.format) : null,
@@ -109,12 +123,65 @@ function SuggestionRow({ item, onPick }: { item: Suggestion; onPick: () => void 
   );
 }
 
+function UserRow({ item, onPick }: { item: UserSuggestion; onPick: () => void }) {
+  return (
+    <Link
+      href={`/u/${item.username}`}
+      onClick={onPick}
+      className="flex items-center gap-2.5 rounded-control px-1.5 py-1.5 transition-colors hover:bg-secondary"
+    >
+      <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-secondary text-xs font-bold text-muted-foreground">
+        {item.image ? (
+          // eslint-disable-next-line @next/next/no-img-element -- küçük sabit avatar
+          <img src={item.image} alt="" className="size-full object-cover" loading="lazy" />
+        ) : (
+          item.username.slice(0, 1).toLocaleUpperCase("tr")
+        )}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[0.8125rem] font-semibold">{item.name}</span>
+        <span className="block truncate text-[0.7rem] text-muted-foreground">@{item.username}</span>
+      </span>
+      <UserRound className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+    </Link>
+  );
+}
+
+function ListRow({ item, onPick }: { item: ListSuggestion; onPick: () => void }) {
+  return (
+    <Link
+      href={`/liste/${item.slug}`}
+      onClick={onPick}
+      className="flex items-center gap-2.5 rounded-control px-1.5 py-1.5 transition-colors hover:bg-secondary"
+    >
+      <span className="grid size-9 shrink-0 place-items-center rounded-item bg-secondary text-muted-foreground">
+        <ListVideo className="size-4" aria-hidden="true" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[0.8125rem] font-semibold">{item.name}</span>
+        <span className="block truncate text-[0.7rem] text-muted-foreground">
+          {item.ownerUsername ? `@${item.ownerUsername} · ` : ""}
+          {item.itemCount} anime
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+function SectionLabel({ children }: { children: string }) {
+  return (
+    <p className="px-2 pb-1 pt-2 text-[0.64rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+      {children}
+    </p>
+  );
+}
+
 /**
  * Üst çubuk — her zaman yüzen cam kapsül.
  *
- * Mobilde markanın yanında gerçek bir arama kutusu durur. Yazarken sonuçlar
- * kutunun altında açılır; Enter'a basmadan bir sonuca gidilebilir. Masaüstünde
- * geniş arama alanı katmanı açar. İlerleme çubuğu kapsülün alt kenarına bağlıdır.
+ * Mobilde markanın yanında gerçek bir arama kutusu durur. Yazarken anime, kullanıcı
+ * ve liste sonuçları kutunun altında açılır; Enter'a basmadan bir sonuca gidilebilir.
+ * Masaüstünde geniş arama alanı katmanı açar. İlerleme çubuğu kapsülün alt kenarına bağlıdır.
  */
 export function TopNav({
   unreadNotifications,
@@ -128,7 +195,9 @@ export function TopNav({
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [term, setTerm] = useState("");
-  const [results, setResults] = useState<Suggestion[]>([]);
+  const [anime, setAnime] = useState<AnimeSuggestion[]>([]);
+  const [users, setUsers] = useState<UserSuggestion[]>([]);
+  const [lists, setLists] = useState<ListSuggestion[]>([]);
   const [suggestOpen, setSuggestOpen] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -139,23 +208,32 @@ export function TopNav({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Yazarken sonuçlar: 220 ms sessizlikten sonra sunucuya sorulur.
+  // Yazarken sonuçlar: 220 ms sessizlikten sonra anime, kişi ve listeler sorulur.
   useEffect(() => {
     const query = term.trim();
     if (query.length < 2) {
-      setResults([]);
+      setAnime([]);
+      setUsers([]);
+      setLists([]);
       return;
     }
     let alive = true;
     const timer = window.setTimeout(() => {
-      fetch(`/api/search?q=${encodeURIComponent(query)}`, { cache: "no-store" })
-        .then((response) => (response.ok ? response.json() : { results: [] }))
-        .then((data: { results?: Suggestion[] }) => {
-          if (alive) setResults((data.results ?? []).slice(0, 6));
-        })
-        .catch(() => {
-          if (alive) setResults([]);
-        });
+      const url = `/api/search?q=${encodeURIComponent(query)}`;
+      const read = <T,>(type: string, key: string) =>
+        fetch(`${url}&type=${type}`, { cache: "no-store" })
+          .then((response) => (response.ok ? response.json() : { [key]: [] }))
+          .then((data: Record<string, T[]>) => data[key] ?? [])
+          .catch(() => [] as T[]);
+
+      Promise.all([read<AnimeSuggestion>("anime", "results"), read<UserSuggestion>("users", "results"), read<ListSuggestion>("lists", "results")]).then(
+        ([animeRows, userRows, listRows]) => {
+          if (!alive) return;
+          setAnime(animeRows.slice(0, 4));
+          setUsers(userRows.slice(0, 3));
+          setLists(listRows.slice(0, 3));
+        },
+      );
     }, 220);
     return () => {
       alive = false;
@@ -196,14 +274,20 @@ export function TopNav({
     router.push(query ? `/ara?q=${encodeURIComponent(query)}` : "/ara");
   }
 
+  function closeSuggestions() {
+    setSuggestOpen(false);
+    setTerm("");
+  }
+
   const showSuggestions = suggestOpen && term.trim().length >= 2;
+  const hasResults = anime.length + users.length + lists.length > 0;
 
   return (
     <header className="pointer-events-none sticky top-0 z-40 flex justify-center px-2 pt-2 sm:px-3">
       <div
         id="header"
         className={cn(
-          "pointer-events-auto relative w-full max-w-5xl rounded-xl border border-border bg-background/90 shadow-surface backdrop-blur-xl transition-all duration-300 ease-out",
+          "pointer-events-auto relative w-full max-w-5xl rounded-surface border border-border bg-background/90 shadow-surface backdrop-blur-xl transition-all duration-300 ease-out",
           scrolled ? "px-2" : "px-2 sm:px-4",
         )}
       >
@@ -224,7 +308,7 @@ export function TopNav({
           {/* Mobil arama kutusu: buton değil, gerçek alan. Öneriler altında açılır. */}
           <form ref={formRef} onSubmit={submitSearch} role="search" className="relative min-w-0 flex-1 md:hidden">
             <label className="relative flex items-center">
-              <span className="sr-only">Anime ara</span>
+              <span className="sr-only">Anime, kişi veya liste ara</span>
               <Search
                 className="pointer-events-none absolute left-2.5 size-4 text-muted-foreground"
                 aria-hidden="true"
@@ -237,7 +321,7 @@ export function TopNav({
                   setSuggestOpen(true);
                 }}
                 onFocus={() => setSuggestOpen(true)}
-                placeholder="Anime ara"
+                placeholder="Anime, kişi, liste ara"
                 autoComplete="off"
                 enterKeyHint="search"
                 aria-expanded={showSuggestions}
@@ -251,27 +335,44 @@ export function TopNav({
                 id="arama-onerileri"
                 role="listbox"
                 aria-label="Arama sonuçları"
-                className="absolute inset-x-0 top-[calc(100%+0.4rem)] z-50 overflow-hidden rounded-surface border border-border bg-card p-1.5 shadow-float"
+                className="absolute inset-x-0 top-[calc(100%+0.4rem)] z-50 max-h-[70dvh] overflow-y-auto rounded-surface border border-border bg-card p-1.5 shadow-float"
               >
-                {results.length > 0 ? (
+                {hasResults ? (
                   <>
-                    {results.map((item) => (
-                      <SuggestionRow
-                        key={item.id}
-                        item={item}
-                        onPick={() => {
-                          setSuggestOpen(false);
-                          setTerm("");
-                        }}
-                      />
-                    ))}
+                    {anime.length > 0 ? (
+                      <>
+                        <SectionLabel>Anime</SectionLabel>
+                        {anime.map((item) => (
+                          <AnimeRow key={item.id} item={item} onPick={closeSuggestions} />
+                        ))}
+                      </>
+                    ) : null}
+
+                    {users.length > 0 ? (
+                      <>
+                        <SectionLabel>Kullanıcılar</SectionLabel>
+                        {users.map((item) => (
+                          <UserRow key={item.username} item={item} onPick={closeSuggestions} />
+                        ))}
+                      </>
+                    ) : null}
+
+                    {lists.length > 0 ? (
+                      <>
+                        <SectionLabel>Listeler</SectionLabel>
+                        {lists.map((item) => (
+                          <ListRow key={item.id} item={item} onPick={closeSuggestions} />
+                        ))}
+                      </>
+                    ) : null}
+
                     <button
                       type="button"
                       onClick={() => {
                         setSuggestOpen(false);
                         router.push(`/ara?q=${encodeURIComponent(term.trim())}`);
                       }}
-                      className="mt-0.5 flex h-9 w-full items-center justify-center gap-1.5 rounded-control bg-secondary text-[0.75rem] font-semibold text-foreground transition-colors hover:bg-accent"
+                      className="mt-1 flex h-9 w-full items-center justify-center gap-1.5 rounded-control bg-secondary text-[0.75rem] font-semibold text-foreground transition-colors hover:bg-accent"
                     >
                       Tüm sonuçlar
                       <ArrowUpRight className="size-3.5" aria-hidden="true" />
@@ -306,7 +407,7 @@ export function TopNav({
               className="field press-flat hidden h-10 items-center gap-2 px-3.5 text-sm text-muted-foreground md:flex md:w-52 lg:w-60"
             >
               <Search className="size-4 shrink-0" aria-hidden="true" />
-              <span className="truncate">Anime, kişi veya gönderi ara</span>
+              <span className="truncate">Anime, kişi veya liste ara</span>
               <kbd className="ml-auto hidden shrink-0 rounded-item bg-accent px-1.5 py-0.5 font-sans text-[0.65rem] font-medium shadow-key lg:block">
                 /
               </kbd>
@@ -340,34 +441,21 @@ export function TopNav({
 
             <ThemeToggle className="hidden md:inline-flex" />
 
-            {/* Mobil profil kısayolu: avatar, yoksa kişi simgesi. */}
-            {user ? (
+            {/* Profil düğmesi: avatara dokununca hesap menüsü açılır. */}
+            {user ? <ProfileMenu user={user} compact /> : null}
+
+            {!user ? (
               <Link
-                href="/profil"
-                aria-label="Profilim"
-                className="press-flat grid size-9 shrink-0 place-items-center overflow-hidden rounded-full border border-border bg-secondary md:hidden"
-              >
-                {user.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- 36px avatar
-                  <img src={user.image} alt="" className="size-full object-cover" />
-                ) : (
-                  <span className="text-[0.8rem] font-bold text-muted-foreground">
-                    {user.name.trim().charAt(0).toLocaleUpperCase("tr")}
-                  </span>
+                href="/giris"
+                className={cn(
+                  buttonVariants({ size: "sm" }),
+                  "h-9 items-center px-3 text-[0.8rem] md:h-10 md:px-4 md:text-sm",
                 )}
+              >
+                Giriş
+                <ArrowUpRight className="hidden size-4 md:block" aria-hidden="true" />
               </Link>
             ) : null}
-
-            {user ? (
-              <div className="hidden md:block">
-                <ProfileMenu user={user} />
-              </div>
-            ) : (
-              <Link href="/giris" className={cn(buttonVariants({ size: "sm" }), "hidden h-10 px-4 md:inline-flex")}>
-                Giriş
-                <ArrowUpRight className="size-4" aria-hidden="true" />
-              </Link>
-            )}
 
             <Button
               variant="ghost"

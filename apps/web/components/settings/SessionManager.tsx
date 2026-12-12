@@ -163,16 +163,16 @@ export function SessionManager() {
               type="button"
               disabled={busyToken !== null}
               onClick={() => void revokeOthers()}
-              className="h-11 rounded-lg bg-destructive px-5 text-sm font-semibold text-white disabled:opacity-50"
+              className="h-11 rounded-control bg-destructive px-5 text-sm font-semibold text-white disabled:opacity-50"
             >
               {busyToken === "*" ? "Kapatılıyor…" : "Evet, kapat"}
             </button>
-            <button type="button" onClick={() => setConfirmingAll(false)} className="h-11 rounded-lg bg-muted px-5 text-sm font-semibold">
+            <button type="button" onClick={() => setConfirmingAll(false)} className="h-11 rounded-control bg-muted px-5 text-sm font-semibold">
               Vazgeç
             </button>
           </div>
         ) : (
-          <button type="button" onClick={() => setConfirmingAll(true)} className="h-11 self-start rounded-lg bg-muted px-5 text-sm font-semibold">
+          <button type="button" onClick={() => setConfirmingAll(true)} className="h-11 self-start rounded-control bg-muted px-5 text-sm font-semibold">
             Diğer tüm oturumları kapat
           </button>
         )

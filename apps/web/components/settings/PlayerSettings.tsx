@@ -94,7 +94,7 @@ export function PlayerSettings({ signedIn }: { signedIn: boolean }) {
       </div>
 
       {prefs.upscale !== "off" ? (
-        <p className="rounded-lg bg-muted/40 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+        <p className="rounded-control bg-muted/40 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
           SerialUpscale profili: <span className="font-semibold text-foreground">{prefs.upscale}</span>. Kaliteyi
           oynatıcı menüsünden değiştirebilirsin.
         </p>
@@ -128,7 +128,7 @@ function SwitchRow({
       type="button"
       onClick={onToggle}
       aria-pressed={checked}
-      className="flex items-center justify-between gap-3 rounded-lg bg-muted/40 px-3.5 py-3 text-left transition-colors hover:bg-muted/70"
+      className="flex items-center justify-between gap-3 rounded-control bg-muted/40 px-3.5 py-3 text-left transition-colors hover:bg-muted/70"
     >
       <span className="flex min-w-0 items-start gap-2.5">
         <Icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />

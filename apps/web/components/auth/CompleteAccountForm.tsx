@@ -106,7 +106,7 @@ export function CompleteAccountForm({ email }: { email: string }) {
         <TextField label="Kullanıcı adı" name="username" autoComplete="username" value={username} onChange={setUsername} error={errors.username} hint={usernameHint} maxLength={20} autoFocus />
         <TextField label="Doğum tarihin" name="birthDate" type="date" value={birthDate} onChange={setBirthDate} error={errors.birthDate} hint="Yaş sınırı ve içerik uygunluğu için kullanılır; sonradan değiştirilemez." />
 
-        <label className="mt-2 flex cursor-pointer items-start gap-3 rounded-lg bg-muted/50 p-3 text-sm transition-colors hover:bg-muted/70">
+        <label className="mt-2 flex cursor-pointer items-start gap-3 rounded-control bg-muted/50 p-3 text-sm transition-colors hover:bg-muted/70">
           <input
             type="checkbox"
             checked={accepted}
@@ -130,7 +130,7 @@ export function CompleteAccountForm({ email }: { email: string }) {
         </label>
 
         {errors.form ? (
-          <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <p role="alert" className="rounded-control bg-destructive/10 px-3 py-2 text-sm text-destructive">
             {errors.form}
           </p>
         ) : null}

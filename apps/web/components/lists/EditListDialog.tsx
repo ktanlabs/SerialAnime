@@ -155,14 +155,15 @@ export function EditListDialog({ listId, name, description, visibility }: EditLi
           if (!next) reset();
         }}
         title="Liste ayarları"
+        hideTitle
         overlayClassName="backdrop-blur-[2px]"
-        contentClassName="sheet-popover inset-x-0 bottom-0 mx-auto w-full max-w-md overflow-y-auto rounded-t-[var(--radius-sheet)] border border-border bg-card p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] shadow-float sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[27rem] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:pb-5"
+        contentClassName="sheet-popover inset-x-0 bottom-0 mx-auto flex max-h-[90dvh] w-full max-w-md flex-col overflow-y-auto overscroll-contain rounded-t-sheet border border-border bg-card p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] shadow-float sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[27rem] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-surface sm:p-5 sm:pb-5"
       >
         <form onSubmit={submit} className="flex flex-col gap-4">
           <header className="min-w-0">
             <p className="kicker">Liste</p>
             <h2 className="display-title mt-1.5 text-[1.35rem]">Liste ayarları</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="mt-1 text-[0.8125rem] leading-relaxed text-muted-foreground">
               Adı ve açıklamayı değiştir, listeyi herkese açık yap ya da kaldır.
             </p>
           </header>
@@ -241,7 +242,7 @@ export function EditListDialog({ listId, name, description, visibility }: EditLi
             </p>
           ) : null}
 
-          <div className="flex gap-2">
+          <div className="sticky bottom-0 -mx-4 flex gap-2 border-t border-border/60 bg-card px-4 pb-1 pt-3 sm:static sm:mx-0 sm:border-0 sm:px-0 sm:pb-0 sm:pt-0">
             <button
               type="button"
               onClick={() => setOpen(false)}

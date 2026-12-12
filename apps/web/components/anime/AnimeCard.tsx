@@ -48,10 +48,10 @@ export function AnimeCard({
       <Link
         href={`/anime/${anime.slug}`}
         aria-label={anime.title}
-        className="block rounded-xl outline-none transition-transform duration-150 ease-out active:scale-[0.97] active:translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="block rounded-surface outline-none transition-transform duration-150 ease-out active:scale-[0.97] active:translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         <div
-          className="relative aspect-[2/3] overflow-hidden rounded-xl bg-muted transition-shadow duration-150 active:shadow-[inset_0_2px_12px_rgba(0,0,0,0.4)]"
+          className="relative aspect-[2/3] overflow-hidden rounded-surface bg-muted transition-shadow duration-150 active:shadow-[inset_0_2px_12px_rgba(0,0,0,0.4)]"
           style={anime.coverColor ? { backgroundColor: anime.coverColor } : undefined}
         >
           {anime.coverUrl ? (

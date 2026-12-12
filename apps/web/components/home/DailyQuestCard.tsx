@@ -25,7 +25,7 @@ export async function DailyQuestCard({ userId }: { userId: string }) {
       className="press group flex items-center gap-3 rounded-surface border bg-card p-(--card-pad) shadow-surface transition-colors hover:border-foreground/25"
     >
       <span
-        className={allDone ? "grid size-10 shrink-0 place-items-center rounded-lg bg-success/15 text-success" : "grid size-10 shrink-0 place-items-center rounded-lg bg-primary/12 text-primary"}
+        className={allDone ? "grid size-10 shrink-0 place-items-center rounded-control bg-success/15 text-success" : "grid size-10 shrink-0 place-items-center rounded-control bg-primary/12 text-primary"}
         aria-hidden="true"
       >
         {allDone ? <Trophy className="size-5" /> : <Target className="size-5" />}

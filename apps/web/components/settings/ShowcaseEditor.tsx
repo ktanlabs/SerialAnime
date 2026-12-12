@@ -164,7 +164,7 @@ export function ShowcaseEditor({
         </p>
 
         {library.length === 0 ? (
-          <p className="mt-2.5 rounded-lg bg-muted/40 px-3 py-2.5 text-xs text-muted-foreground">
+          <p className="mt-2.5 rounded-control bg-muted/40 px-3 py-2.5 text-xs text-muted-foreground">
             Vitrin için önce kütüphanene anime ekle.
           </p>
         ) : (
@@ -181,7 +181,7 @@ export function ShowcaseEditor({
                     disabled={disabled}
                     aria-pressed={selected}
                     className={cn(
-                      "group relative w-full overflow-hidden rounded-lg text-left ring-2 transition-[box-shadow,opacity]",
+                      "group relative w-full overflow-hidden rounded-control text-left ring-2 transition-[box-shadow,opacity]",
                       selected ? "ring-primary" : "ring-transparent",
                       disabled ? "opacity-40" : "hover:ring-foreground/20",
                     )}
@@ -225,7 +225,7 @@ export function ShowcaseEditor({
             setPinsNotice(null);
             setListId(event.target.value ? Number(event.target.value) : null);
           }}
-          className="mt-2 h-11 w-full rounded-lg bg-muted/50 px-3 text-base outline-none ring-1 ring-transparent focus:bg-muted/70 focus:ring-primary"
+          className="mt-2 h-11 w-full rounded-control bg-muted/50 px-3 text-base outline-none ring-1 ring-transparent focus:bg-muted/70 focus:ring-primary"
         >
           <option value="">Liste sabitleme</option>
           {lists.map((list) => (
@@ -245,7 +245,7 @@ export function ShowcaseEditor({
         ) : null}
 
         {animeIds.length > 1 ? (
-          <div className="mt-4 rounded-lg bg-muted/40 p-3">
+          <div className="mt-4 rounded-control bg-muted/40 p-3">
             <p className="kicker">Seçilen sıra</p>
             <p className="mt-0.5 text-xs text-muted-foreground">
               Vitrinde bu sırayla görünür: animeler soldan sağa.
@@ -299,7 +299,7 @@ export function ShowcaseEditor({
                 setListId(savedListId);
                 setPinsNotice(null);
               }}
-              className="h-10 rounded-lg px-3 text-sm font-semibold text-muted-foreground hover:text-foreground"
+              className="h-10 rounded-control px-3 text-sm font-semibold text-muted-foreground hover:text-foreground"
             >
               Geri al
             </button>
@@ -341,7 +341,7 @@ export function ShowcaseEditor({
                       updateLink(index, { label: event.target.value as SocialLinkLabel });
                     }
                   }}
-                  className="h-11 w-32 shrink-0 rounded-lg bg-muted/50 px-2 text-base outline-none ring-1 ring-transparent focus:bg-muted/70 focus:ring-primary"
+                  className="h-11 w-32 shrink-0 rounded-control bg-muted/50 px-2 text-base outline-none ring-1 ring-transparent focus:bg-muted/70 focus:ring-primary"
                 >
                   {SOCIAL_LINK_LABELS.map((label) => (
                     <option key={label} value={label} disabled={label !== link.label && used.has(label)}>
@@ -355,7 +355,7 @@ export function ShowcaseEditor({
                   placeholder={SOCIAL_LINK_PLACEHOLDERS[link.label]}
                   inputMode="url"
                   autoCapitalize="none"
-                  className="h-11 min-w-0 flex-1 rounded-lg bg-muted/50 px-3 text-base outline-none ring-1 ring-transparent focus:bg-muted/70 focus:ring-primary"
+                  className="h-11 min-w-0 flex-1 rounded-control bg-muted/50 px-3 text-base outline-none ring-1 ring-transparent focus:bg-muted/70 focus:ring-primary"
                 />
                 <button
                   type="button"
@@ -364,7 +364,7 @@ export function ShowcaseEditor({
                     setLinksNotice(null);
                     setLinks((current) => current.filter((_, entryIndex) => entryIndex !== index));
                   }}
-                  className="grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-destructive"
+                  className="grid size-11 shrink-0 place-items-center rounded-control text-muted-foreground hover:bg-muted hover:text-destructive"
                 >
                   <Trash2 className="size-4" aria-hidden="true" />
                 </button>

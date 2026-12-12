@@ -26,7 +26,7 @@ const ITEMS = [
  * yarıçapları menüyle eş merkezli. Klavyeyle açılır, Escape ile kapanır ve odak
  * tetikleyiciye döner.
  */
-export function ProfileMenu({ user }: { user: ProfileMenuUser }) {
+export function ProfileMenu({ user, compact = false }: { user: ProfileMenuUser; compact?: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -66,7 +66,10 @@ export function ProfileMenu({ user }: { user: ProfileMenuUser }) {
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((current) => !current)}
-        className="press-flat group/account flex h-11 items-center gap-2 rounded-full pl-1 pr-2 text-foreground transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-halo focus-visible:outline-none"
+        className={cn(
+          "press-flat group/account flex items-center gap-2 rounded-control text-foreground transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-halo focus-visible:outline-none",
+          compact ? "h-10 pl-0 pr-0" : "h-11 pl-1 pr-2",
+        )}
       >
         {user.image ? (
           // eslint-disable-next-line @next/next/no-img-element -- 32 px avatar
@@ -83,14 +86,26 @@ export function ProfileMenu({ user }: { user: ProfileMenuUser }) {
             {initial}
           </span>
         )}
-        <span className="hidden max-w-28 truncate text-sm font-semibold lg:block">{user.name}</span>
-        <ChevronDown
-          className={cn(
-            "hidden size-4 shrink-0 text-muted-foreground transition-transform lg:block",
-            open && "rotate-180",
-          )}
-          aria-hidden="true"
-        />
+        {compact ? (
+          <ChevronDown
+            className={cn(
+              "hidden size-4 shrink-0 text-muted-foreground transition-transform md:block",
+              open && "rotate-180",
+            )}
+            aria-hidden="true"
+          />
+        ) : (
+          <>
+            <span className="hidden max-w-28 truncate text-sm font-semibold lg:block">{user.name}</span>
+            <ChevronDown
+              className={cn(
+                "hidden size-4 shrink-0 text-muted-foreground transition-transform lg:block",
+                open && "rotate-180",
+              )}
+              aria-hidden="true"
+            />
+          </>
+        )}
       </button>
 
       {open ? (

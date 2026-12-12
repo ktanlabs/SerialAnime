@@ -189,7 +189,7 @@ export function StreakWelcome() {
           <Link
             href="/gorevler"
             onClick={close}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl text-sm font-medium text-muted-foreground hover:text-foreground"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-surface text-sm font-medium text-muted-foreground hover:text-foreground"
           >
             <CalendarCheck className="size-4" aria-hidden="true" />
             Günün görevlerine bak

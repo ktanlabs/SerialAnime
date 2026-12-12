@@ -38,7 +38,7 @@ export function Thread({ post, ancestors, replies: initialReplies, viewer }: Thr
       </Link>
 
       {ancestors.length > 0 ? (
-        <div className="rounded-xl border bg-card px-1">
+        <div className="rounded-surface border bg-card px-1">
           {ancestors.map((ancestor) => (
             <PostCard key={ancestor.id} post={ancestor} mine={ancestor.author.id === viewer?.id} />
           ))}
@@ -48,9 +48,14 @@ export function Thread({ post, ancestors, replies: initialReplies, viewer }: Thr
       <PostCard post={post} mine={post.author.id === viewer?.id} variant="focus" onQuoted={setQuoteOf} />
 
       <section aria-labelledby="yanitlar-basligi" className="flex min-w-0 flex-col gap-3">
-        <h2 id="yanitlar-basligi" className="text-xl font-bold tracking-[-0.02em]">
-          Yorumlar ({post.replyCount || replies.length})
-        </h2>
+        <div>
+          <h2 id="yanitlar-basligi" className="text-xl font-bold tracking-[-0.02em]">
+            Yanıtlar <span className="text-muted-foreground">({post.replyCount || replies.length})</span>
+          </h2>
+          <p className="mt-0.5 text-[0.8125rem] text-muted-foreground">
+            Yanıtlar sırayla eklenir. Bir yanıta yanıt vermek için o yanıtın altındaki "Yanıtla"yı kullan.
+          </p>
+        </div>
 
         <div id="yanitla" className="scroll-mt-24">
           {viewer ? (
@@ -61,7 +66,7 @@ export function Thread({ post, ancestors, replies: initialReplies, viewer }: Thr
               onPosted={(reply) => setReplies((current) => [...current, reply])}
             />
           ) : (
-            <p className="rounded-xl border bg-card px-4 py-4 text-sm text-muted-foreground">
+            <p className="rounded-surface border bg-card px-4 py-4 text-sm text-muted-foreground">
               Yanıtlamak için{" "}
               <Link
                 href="/giris"
@@ -75,13 +80,13 @@ export function Thread({ post, ancestors, replies: initialReplies, viewer }: Thr
         </div>
 
         {replies.length === 0 ? (
-          <p className="rounded-xl border bg-card px-4 py-9 text-center text-sm text-muted-foreground">
+          <p className="rounded-surface border bg-card px-4 py-9 text-center text-sm text-muted-foreground">
             Henüz yanıt yok. İlk yanıtı sen yaz.
           </p>
         ) : (
-          <ol className="flex flex-col gap-3">
+          <ol className="flex flex-col gap-2">
             {replies.map((reply) => (
-              <li key={reply.id} className="overflow-hidden rounded-xl border bg-card [&>article]:border-b-0">
+              <li key={reply.id} className="overflow-hidden rounded-surface border bg-card [&>article]:border-b-0">
                 <PostCard
                   post={reply}
                   mine={reply.author.id === viewer?.id}

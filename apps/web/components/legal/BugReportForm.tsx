@@ -9,9 +9,9 @@ import { Callout } from "@/components/ui/kit";
 const APP_BUILD = process.env.NEXT_PUBLIC_BUILD_ID ?? "dev";
 
 const FIELD =
-  "h-12 w-full rounded-lg bg-muted/50 px-3.5 text-base font-normal ring-1 ring-foreground/10 outline-none transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring";
+  "h-12 w-full rounded-control bg-muted/50 px-3.5 text-base font-normal ring-1 ring-foreground/10 outline-none transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring";
 const AREA =
-  "w-full resize-y rounded-lg bg-muted/50 p-3 text-base font-normal ring-1 ring-foreground/10 outline-none transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring";
+  "w-full resize-y rounded-control bg-muted/50 p-3 text-base font-normal ring-1 ring-foreground/10 outline-none transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring";
 
 /** Hata bildir: başlık + açıklama; sürüm/derleme kimliği ve geldiğin sayfa otomatik eklenir. */
 export function BugReportForm({ referrerPath }: { referrerPath: string | null }) {
@@ -96,7 +96,7 @@ export function BugReportForm({ referrerPath }: { referrerPath: string | null })
       <button
         type="submit"
         disabled={submitting}
-        className="h-12 rounded-lg bg-primary font-semibold text-primary-foreground outline-none transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:opacity-50"
+        className="h-12 rounded-control bg-primary font-semibold text-primary-foreground outline-none transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:opacity-50"
       >
         {submitting ? "Gönderiliyor…" : "Gönder"}
       </button>

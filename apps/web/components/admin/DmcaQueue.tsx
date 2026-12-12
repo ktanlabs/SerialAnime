@@ -178,7 +178,7 @@ export function DmcaQueue() {
 
               {status === "pending" ? (
                 confirmRemoveId === item.id ? (
-                  <div className="mt-3 rounded-xl border border-destructive/40 bg-destructive/5 p-3">
+                  <div className="mt-3 rounded-surface border border-destructive/40 bg-destructive/5 p-3">
                     <p className="text-xs font-semibold text-destructive">Anime katalogdan kalıcı olarak silinecek</p>
                     <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                       Talepteki anime adresleriyle eşleşen tüm animeler, bölümleri, yorumları ve kaynakları silinir. Bu işlem geri alınamaz.
@@ -188,7 +188,7 @@ export function DmcaQueue() {
                         type="button"
                         disabled={busyId === item.id}
                         onClick={() => void resolve(item.id, "accepted", true)}
-                        className="h-9 flex-1 rounded-lg bg-destructive text-xs font-semibold text-white disabled:opacity-50"
+                        className="h-9 flex-1 rounded-control bg-destructive text-xs font-semibold text-white disabled:opacity-50"
                       >
                         Evet, kaldır
                       </button>
@@ -206,7 +206,7 @@ export function DmcaQueue() {
                     type="button"
                     disabled={busyId === item.id}
                     onClick={() => setConfirmRemoveId(item.id)}
-                    className="mt-2 h-9 w-full rounded-lg border border-destructive/40 text-xs font-semibold text-destructive transition-colors hover:bg-destructive/10 disabled:opacity-50"
+                    className="mt-2 h-9 w-full rounded-control border border-destructive/40 text-xs font-semibold text-destructive transition-colors hover:bg-destructive/10 disabled:opacity-50"
                   >
                     Animeyi sistemden kaldır
                   </button>
@@ -216,13 +216,13 @@ export function DmcaQueue() {
               <div className="mt-3 flex flex-wrap gap-2">
                 {status === "pending" ? (
                   <>
-                    <button type="button" disabled={busyId === item.id} onClick={() => void resolve(item.id, "accepted")} className="h-9 min-w-0 flex-1 basis-[7rem] rounded-lg bg-destructive text-xs font-semibold text-white disabled:opacity-50">
+                    <button type="button" disabled={busyId === item.id} onClick={() => void resolve(item.id, "accepted")} className="h-9 min-w-0 flex-1 basis-[7rem] rounded-control bg-destructive text-xs font-semibold text-white disabled:opacity-50">
                       Kabul et
                     </button>
-                    <button type="button" disabled={busyId === item.id} onClick={() => void resolve(item.id, "rejected")} className="h-9 min-w-0 flex-1 basis-[7rem] rounded-lg bg-muted text-xs font-semibold disabled:opacity-50">
+                    <button type="button" disabled={busyId === item.id} onClick={() => void resolve(item.id, "rejected")} className="h-9 min-w-0 flex-1 basis-[7rem] rounded-control bg-muted text-xs font-semibold disabled:opacity-50">
                       Reddet
                     </button>
-                    <button type="button" disabled={busyId === item.id} onClick={() => void resolve(item.id, "counter_noticed")} className="h-9 min-w-0 flex-1 basis-[7rem] rounded-lg bg-muted text-xs font-semibold disabled:opacity-50">
+                    <button type="button" disabled={busyId === item.id} onClick={() => void resolve(item.id, "counter_noticed")} className="h-9 min-w-0 flex-1 basis-[7rem] rounded-control bg-muted text-xs font-semibold disabled:opacity-50">
                       Karşı bildirim
                     </button>
                   </>

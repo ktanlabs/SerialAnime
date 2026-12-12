@@ -147,7 +147,7 @@ export function Timeline({
       type="button"
       onClick={() => void refresh()}
       disabled={refreshing}
-      className="press grid size-9 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50"
+      className="press grid size-9 place-items-center rounded-control text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50"
       aria-label="Akışı yenile"
     >
       <RefreshCw className={cn("size-4", refreshing && "animate-spin")} aria-hidden="true" />

@@ -17,7 +17,6 @@ import {
   Search,
   Settings2,
   Shield,
-  ShoppingBag,
   Smartphone,
   Sparkles,
   Trophy,
@@ -61,7 +60,6 @@ const ACCOUNT: readonly MenuItem[] = [
 const MORE: readonly MenuItem[] = [
   { href: "/gorevler", label: "Görevler", icon: Trophy },
   { href: "/liderlik", label: "Liderlik", icon: Crown },
-  { href: "/market", label: "Market", icon: ShoppingBag },
   { href: "/wrapped", label: "Wrapped", icon: Sparkles },
   { href: "/davet", label: "Davet et", icon: Gift },
   { href: "/blog", label: "Blog", icon: Newspaper },
@@ -77,7 +75,7 @@ function MenuRow({ item, onNavigate }: { item: MenuItem; onNavigate: () => void 
         onClick={onNavigate}
         className="flex h-11 items-center gap-3 rounded-control px-3 text-[0.9375rem] font-semibold text-foreground transition-colors hover:bg-secondary active:bg-secondary"
       >
-        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-secondary text-muted-foreground">
+        <span className="grid size-8 shrink-0 place-items-center rounded-control bg-secondary text-muted-foreground">
           <Icon className="size-4" aria-hidden="true" />
         </span>
         <span className="truncate">{item.label}</span>

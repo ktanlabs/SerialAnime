@@ -25,7 +25,7 @@ export function StartChecklist({ steps }: { steps: StartStep[] }) {
   return (
     <section
       aria-label="Başlangıç adımları"
-      className="overflow-hidden rounded-xl bg-card"
+      className="overflow-hidden rounded-surface bg-card"
     >
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/60 px-4 py-4 sm:px-5">
         <div className="min-w-0">

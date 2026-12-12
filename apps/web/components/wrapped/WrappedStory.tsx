@@ -113,7 +113,7 @@ export function WrappedStory({ summary, onClose }: WrappedStoryProps) {
           <a
             href={`${cardUrl}?indir=1`}
             download={`serialanime-wrapped-${summary.periodKey}.png`}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/15 px-3 text-xs font-semibold text-white/80 transition-colors hover:bg-white/10"
+            className="inline-flex h-9 items-center gap-1.5 rounded-control border border-white/15 px-3 text-xs font-semibold text-white/80 transition-colors hover:bg-white/10"
           >
             <Download className="size-3.5" aria-hidden="true" />
             PNG
@@ -231,7 +231,7 @@ export function WrappedStory({ summary, onClose }: WrappedStoryProps) {
           href={`${cardUrl}?indir=1`}
           download={`serialanime-wrapped-${summary.periodKey}.png`}
           aria-label="Tüm istatistikleri PNG olarak indir"
-          className="inline-flex h-10 items-center gap-2 rounded-lg border border-white/15 px-4 text-sm font-semibold text-white/85 transition-colors hover:bg-white/10"
+          className="inline-flex h-10 items-center gap-2 rounded-control border border-white/15 px-4 text-sm font-semibold text-white/85 transition-colors hover:bg-white/10"
         >
           <Download className="size-4" aria-hidden="true" />
           PNG indir
@@ -239,7 +239,7 @@ export function WrappedStory({ summary, onClose }: WrappedStoryProps) {
         <button
           type="button"
           onClick={() => void share()}
-          className="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-[#0b0d14] transition-opacity hover:opacity-90"
+          className="inline-flex h-10 items-center gap-2 rounded-control bg-white px-4 text-sm font-semibold text-[#0b0d14] transition-opacity hover:opacity-90"
         >
           {copied ? <Check className="size-4" aria-hidden="true" /> : <Link2 className="size-4" aria-hidden="true" />}
           {copied ? "Kopyalandı" : "Bağlantı"}
@@ -334,7 +334,7 @@ function FavoritesSlide({ summary }: { summary: WrappedSummaryDto }) {
         {summary.topAnime.slice(0, 3).map((anime, order) => (
           <li key={anime.id} className={cn("min-w-0", order === 0 ? "w-24" : "w-20")}>
             <div
-              className="relative aspect-[2/3] overflow-hidden rounded-xl ring-1 ring-white/20"
+              className="relative aspect-[2/3] overflow-hidden rounded-surface ring-1 ring-white/20"
               style={anime.coverColor ? { background: anime.coverColor } : undefined}
             >
               {anime.coverUrl ? (

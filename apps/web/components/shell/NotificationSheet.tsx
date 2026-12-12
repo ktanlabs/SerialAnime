@@ -119,10 +119,10 @@ export function NotificationSheet({ open, onOpenChange, onMarkedRead }: Notifica
       title="Bildirimler"
       hideTitle
       overlayClassName="md:bg-transparent"
-              contentClassName={[
-          "sheet-popover flex max-h-[82dvh] flex-col overflow-hidden border border-border bg-card text-foreground shadow-float",
-          "inset-x-2 bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px)+0.25rem)] rounded-t-sheet",
-          "md:inset-x-auto md:bottom-auto md:right-4 md:w-[24rem] md:rounded-surface",
+        contentClassName={[
+          "sheet-popover flex max-h-[min(82dvh,36rem)] flex-col overflow-hidden border border-border bg-card text-foreground shadow-float",
+          "inset-x-0 bottom-0 rounded-t-sheet md:rounded-surface",
+          "md:inset-x-auto md:bottom-auto md:right-4 md:w-[24rem]",
           "md:top-[calc(var(--header-h)+env(safe-area-inset-top,0px)+0.75rem)]",
         ].join(" ")}
     >
@@ -187,7 +187,7 @@ export function NotificationSheet({ open, onOpenChange, onMarkedRead }: Notifica
         )}
       </div>
 
-      <div className="safe-bottom border-t border-border bg-card/95 p-2.5 md:pb-2.5">
+      <div className="shrink-0 border-t border-border bg-card/95 p-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] md:pb-2.5">
         <SheetClose asChild>
           <Link
             href="/bildirimler"
@@ -242,7 +242,7 @@ function NotificationGroupList({
 
                 {/* Bildirimin konusu olan gönderi: satırın kendisi link, bu blok bağlam verir. */}
                 {group.target ? (
-                  <span className="mt-1.5 flex flex-col gap-0.5 rounded-lg bg-background/70 px-2 py-1.5 text-[0.72rem] leading-relaxed ring-1 ring-foreground/6">
+                  <span className="mt-1.5 flex flex-col gap-0.5 rounded-control bg-background/70 px-2 py-1.5 text-[0.72rem] leading-relaxed ring-1 ring-foreground/6">
                     {group.target.body ? (
                       <span className="line-clamp-2 text-foreground/80">{group.target.body}</span>
                     ) : null}
@@ -271,7 +271,7 @@ function notificationHref(group: NotificationGroup): string {
   if (group.type === "follow" || group.type === "follow_accept") {
     return group.actors[0]?.username ? `/u/${group.actors[0].username}` : "/bildirimler";
   }
-  if (group.type === "follow_request") return "/ayarlar?bolum=gizlilik";
+  if (group.type === "follow_request") return "/bildirimler?tur=takip";
   if (group.type === "streak") return "/anime";
   return "/bildirimler";
 }

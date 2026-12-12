@@ -93,7 +93,7 @@ export function QuestCelebration() {
       aria-live="polite"
       className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px)+0.75rem)] z-50 flex justify-center px-4 md:bottom-6"
     >
-      <div className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-2xl border border-primary/40 bg-card p-3.5 shadow-float">
+      <div className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-surface border border-primary/40 bg-card p-3.5 shadow-float">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft text-primary" aria-hidden="true">
           <Trophy className="size-5" />
         </span>
