@@ -78,6 +78,8 @@ export function PlayerSurface({ engine, title, episodeNumber, posterUrl, nextEpi
         ref={videoRef}
         poster={posterUrl ?? undefined}
         playsInline
+        webkit-playsinline=""
+        disableRemotePlayback
         preload="metadata"
         className={cn("size-full bg-black object-contain", prefs.upscale !== "off" && "opacity-0")}
         onLoadedMetadata={handleLoadedMetadata}

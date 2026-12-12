@@ -827,18 +827,26 @@ export function usePlayerEngine({
   const toggleFullscreen = useCallback(() => {
     const shell = shellRef.current;
     const video = videoRef.current;
+    // Tam ekran zaten açıksa (native veya sayfa içi) kapat.
     if (document.fullscreenElement) {
       void document.exitFullscreen().catch(() => undefined);
       return;
     }
-    if (shell?.requestFullscreen) {
-      void shell.requestFullscreen().catch(() => undefined);
+    if (isFullscreen) {
+      setIsFullscreen(false);
       return;
     }
-    (
-      video as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null
-    )?.webkitEnterFullscreen?.();
-  }, []);
+    // iOS Safari: video.webkitEnterFullscreen() iOS'un kendi oynatıcısını açar.
+    // Bunun yerine sayfa içi tam ekran kullanılır; oynatma bizim arayüzde kalır.
+    const isIOS =
+      /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (isIOS || !shell?.requestFullscreen) {
+      setIsFullscreen(true);
+      return;
+    }
+    void shell.requestFullscreen().catch(() => setIsFullscreen(true));
+  }, [isFullscreen]);
 
   const togglePip = useCallback(() => {
     const video = videoRef.current;
@@ -1034,13 +1042,15 @@ export function usePlayerEngine({
           break;
         case "Escape":
           setMenu(null);
+          // Sayfa içi tam ekran (iOS) Escape ile kapanır.
+          if (isFullscreen && !document.fullscreenElement) setIsFullscreen(false);
           break;
         default:
           return;
       }
       showControls();
     },
-    [changeVolume, prefs.seekStep, showControls, skipBy, toggleFullscreen, toggleMute, togglePlay],
+    [changeVolume, isFullscreen, prefs.seekStep, showControls, skipBy, toggleFullscreen, toggleMute, togglePlay],
   );
 
   /* ----------------------------------------------------------------- görünüm */
