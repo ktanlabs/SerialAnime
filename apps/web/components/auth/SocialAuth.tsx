@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { KeyRound } from "lucide-react";
 import { authClient } from "@/lib/auth/auth-client";
+import { isNativeApp, openExternalUrl, onAppUrlOpen, closeExternalBrowser } from "@/lib/platform/capacitor";
 
 interface SocialAuthProps {
   googleEnabled: boolean;
@@ -60,6 +61,40 @@ export function SocialAuth({ googleEnabled, mode }: SocialAuthProps) {
     setBusy("google");
     setError(null);
     try {
+      // Native uygulama: OAuth'u sistem tarayıcısında aç, deep link ile geri dön.
+      if (isNativeApp()) {
+        const { data, error: authError } = await authClient.signIn.social({
+          provider: "google",
+          callbackURL: "/auth/handoff",
+          errorCallbackURL: "/giris?google=hata",
+          disableRedirect: true,
+        });
+        if (authError || !data?.url) throw new Error();
+        const remove = onAppUrlOpen(async (url) => {
+          remove();
+          void closeExternalBrowser();
+          try {
+            const match = url.match(/[?&]code=([^&]+)/);
+            const code = match && match[1] ? decodeURIComponent(match[1]) : null;
+            if (!code) throw new Error("missing_code");
+            const response = await fetch(
+              `/api/auth/handoff/exchange?code=${encodeURIComponent(code)}`,
+              { credentials: "include" },
+            );
+            if (!response.ok) throw new Error("exchange_failed");
+          } catch {
+            setError("Google ile giriş tamamlanamadı. Tekrar dene.");
+            setBusy(null);
+            return;
+          }
+          router.push("/hesabi-tamamla");
+          router.refresh();
+          setBusy(null);
+        });
+        await openExternalUrl(data.url);
+        return;
+      }
+
       /*
        * Tek yönlendirme adresi: `/hesabi-tamamla`. Bu sayfa hesabı zaten tamamlanmışsa ana sayfaya
        * gönderir; yeni Google hesabında ise kullanıcı adı + doğum tarihi akışını açar. Böylece

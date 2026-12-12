@@ -121,7 +121,7 @@ export function AnimePlayer({
         // Capacitor (ve tarayıcıda sayfa içi tam ekran) için yatay tam ekran düzeni.
         isFullscreen &&
           (typeof document === "undefined" || document.fullscreenElement === null) &&
-          "fixed inset-0 z-50 h-full w-full max-w-none aspect-auto rounded-none",
+          "fixed inset-0 z-[9999] h-full w-full max-w-none aspect-auto rounded-none bg-black",
       )}
     >
       <PlayerSurface

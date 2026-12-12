@@ -68,3 +68,53 @@ export async function hapticImpact(style: "light" | "medium" | "heavy" = "light"
     /* no-op */
   }
 }
+
+/**
+ * Native uygulamada harici/tarayıcı içi OAuth sayfasını açar (sistem tarayıcısı).
+ * Tarayıcıda no-op: normal redirect kullanılır.
+ */
+export async function openExternalUrl(url: string): Promise<void> {
+  if (!isNativeApp()) {
+    window.location.href = url;
+    return;
+  }
+  const browser = plugin<{ open?: (opts: { url: string }) => Promise<void> }>("Browser");
+  try {
+    await browser?.open?.({ url });
+  } catch {
+    window.location.href = url;
+  }
+}
+
+/**
+ * Uygulama bir deep link (com.serialanime.app://...) ile açıldığında çağrılır.
+ * Dönen fonksiyon dinleyiciyi kaldırır.
+ */
+export function onAppUrlOpen(callback: (url: string) => void): () => void {
+  if (!isNativeApp()) return () => undefined;
+  const app = plugin<{ addListener?: (event: string, cb: (ev: { url?: string }) => void) => { remove?: () => void } }>("App");
+  try {
+    const handle = app?.addListener?.("appUrlOpen", (ev) => {
+      if (ev?.url) callback(ev.url);
+    });
+    return () => {
+      try {
+        handle?.remove?.();
+      } catch {
+        /* no-op */
+      }
+    };
+  } catch {
+    return () => undefined;
+  }
+}
+
+export async function closeExternalBrowser(): Promise<void> {
+  if (!isNativeApp()) return;
+  const browser = plugin<{ close?: () => Promise<void> }>("Browser");
+  try {
+    await browser?.close?.();
+  } catch {
+    /* no-op */
+  }
+}
