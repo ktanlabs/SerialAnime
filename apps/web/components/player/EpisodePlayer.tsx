@@ -66,7 +66,7 @@ export function EpisodePlayer({
       </div>
 
       {healthy.length > 1 ? (
-        <div className="mt-2 flex items-center gap-2">
+        <div data-player-hide className="mt-2 flex items-center gap-2">
           <span className="inline-flex shrink-0 items-center gap-1 text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-foreground">
             <MonitorPlay className="size-3.5" aria-hidden="true" />
             Kaynak

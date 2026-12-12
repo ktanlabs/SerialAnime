@@ -834,11 +834,13 @@ export function usePlayerEngine({
       if (isFullscreen) {
         setIsFullscreen(false);
         document.body.style.overflow = "";
+        document.documentElement.classList.remove("player-fullscreen");
         void unlockOrientation();
         void showStatusBar();
       } else {
         setIsFullscreen(true);
         document.body.style.overflow = "hidden";
+        document.documentElement.classList.add("player-fullscreen");
         void lockLandscape();
         void hideStatusBar();
       }
