@@ -74,15 +74,18 @@ export function SocialAuth({ googleEnabled, mode }: SocialAuthProps) {
           remove();
           void closeExternalBrowser();
           try {
-            const parsed = new URL(url);
-            const code = parsed.searchParams.get("code");
-            if (code) {
-              await fetch(`/api/auth/handoff/exchange?code=${encodeURIComponent(code)}`, {
-                credentials: "include",
-              });
-            }
+            const match = url.match(/[?&]code=([^&]+)/);
+            const code = match && match[1] ? decodeURIComponent(match[1]) : null;
+            if (!code) throw new Error("missing_code");
+            const response = await fetch(
+              `/api/auth/handoff/exchange?code=${encodeURIComponent(code)}`,
+              { credentials: "include" },
+            );
+            if (!response.ok) throw new Error("exchange_failed");
           } catch {
-            /* no-op */
+            setError("Google ile giriş tamamlanamadı. Tekrar dene.");
+            setBusy(null);
+            return;
           }
           router.push("/hesabi-tamamla");
           router.refresh();

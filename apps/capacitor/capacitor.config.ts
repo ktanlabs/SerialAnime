@@ -16,7 +16,13 @@ const config: CapacitorConfig = {
   server: {
     url: "https://serialanime.us.ci",
     cleartext: false,
-    allowNavigation: ["serialanime.us.ci", "*.serialanime.us.ci"],
+    allowNavigation: [
+      "serialanime.us.ci",
+      "*.serialanime.us.ci",
+      "accounts.google.com",
+      "*.google.com",
+      "*.googleusercontent.com",
+    ],
   },
   plugins: {
     SplashScreen: {
