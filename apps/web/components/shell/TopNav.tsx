@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
 import Link from "next/link";
@@ -180,7 +181,7 @@ function SectionLabel({ children }: { children: string }) {
  * Üst çubuk — her zaman yüzen cam kapsül.
  *
  * Mobilde markanın yanında gerçek bir arama kutusu durur. Yazarken anime, kullanıcı
- * ve liste sonuçları kutunun altında açılır; Enter'a basmadan bir sonuca gidilebilir.
+ * ve liste sonuçları kutunun altında açılır; Enter&apos;a basmadan bir sonuca gidilebilir.
  * Masaüstünde geniş arama alanı katmanı açar. İlerleme çubuğu kapsülün alt kenarına bağlıdır.
  */
 export function TopNav({
@@ -389,7 +390,7 @@ export function TopNav({
                   </>
                 ) : (
                   <p className="px-2 py-3 text-center text-[0.78rem] text-muted-foreground">
-                    Sonuç yok. Enter'a basıp arama sayfasında dene.
+                    Sonuç yok. Enter&apos;a basıp arama sayfasında dene.
                   </p>
                 )}
               </div>

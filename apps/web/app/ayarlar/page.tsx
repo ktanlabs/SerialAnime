@@ -228,7 +228,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
               <div className="min-w-0">
                 <p className="text-sm font-semibold">Çerçeve, banner ve isim stilleri</p>
                 <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                  Görünümünü Mağaza'daki kozmetiklerle değiştir.
+                  Görünümünü Mağaza&apos;daki kozmetiklerle değiştir.
                 </p>
               </div>
               <ButtonLink href="/market" variant="secondary" size="sm">

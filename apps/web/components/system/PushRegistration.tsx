@@ -10,8 +10,14 @@ import { isNativeApp } from "@/lib/platform/capacitor";
 export function PushRegistration() {
   useEffect(() => {
     if (!isNativeApp()) return;
-    const cap = (window as unknown as { Capacitor?: { Plugins?: Record<string, any> } }).Capacitor;
-    const pn = cap?.Plugins?.PushNotifications;
+    const cap = (window as unknown as { Capacitor?: { Plugins?: Record<string, unknown> } }).Capacitor;
+    const pn = cap?.Plugins?.PushNotifications as
+      | {
+          requestPermissions?: () => Promise<{ receive?: string }>;
+          register?: () => Promise<void>;
+          addListener?: (event: string, cb: (ev: { value?: string }) => void) => { remove?: () => void };
+        }
+      | undefined;
     if (!pn) return;
 
     let cancelled = false;
