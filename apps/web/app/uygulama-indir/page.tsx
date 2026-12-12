@@ -124,6 +124,38 @@ export default function DownloadAppPage() {
         </div>
       </section>
 
+      <section
+        aria-label="VirusTotal sonuçları"
+        className="flex flex-col gap-2.5 rounded-surface border border-border bg-secondary/60 p-4"
+      >
+        <p className="text-sm font-semibold">VirusTotal tarama sonuçları</p>
+        <ul className="flex flex-col gap-1.5 text-xs text-muted-foreground">
+          <li>
+            <a
+              href={`https://www.virustotal.com/gui/file/${APK.sha256}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-primary hover:underline"
+            >
+              Android APK — VirusTotal raporu
+            </a>
+          </li>
+          <li>
+            <a
+              href={`https://www.virustotal.com/gui/file/${IPA.sha256}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-primary hover:underline"
+            >
+              iOS IPA — VirusTotal raporu
+            </a>
+          </li>
+        </ul>
+        <p className="text-[0.72rem] text-muted-foreground">
+          Dosyaları indirmeden önce VirusTotal raporunu inceleyebilirsin.
+        </p>
+      </section>
+
       <section aria-label="Cihazlar" className="grid gap-3 sm:grid-cols-2">
         <article className="flex flex-col gap-3 rounded-surface border bg-card p-4 shadow-surface sm:p-5">
           <header className="flex items-center gap-3">
@@ -248,37 +280,6 @@ export default function DownloadAppPage() {
         </div>
       </section>
 
-      <section
-        aria-label="VirusTotal sonuçları"
-        className="flex flex-col gap-2.5 rounded-surface border border-border bg-secondary/60 p-4"
-      >
-        <p className="text-sm font-semibold">VirusTotal tarama sonuçları</p>
-        <ul className="flex flex-col gap-1.5 text-xs text-muted-foreground">
-          <li>
-            <a
-              href={`https://www.virustotal.com/gui/file/${APK.sha256}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-medium text-primary hover:underline"
-            >
-              Android APK — VirusTotal raporu
-            </a>
-          </li>
-          <li>
-            <a
-              href={`https://www.virustotal.com/gui/file/${IPA.sha256}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-medium text-primary hover:underline"
-            >
-              iOS IPA — VirusTotal raporu
-            </a>
-          </li>
-        </ul>
-        <p className="text-[0.72rem] text-muted-foreground">
-          Dosyaları indirmeden önce VirusTotal raporunu inceleyebilirsin.
-        </p>
-      </section>
     </Page>
   );
 }
