@@ -1,7 +1,7 @@
 import { cn } from "@/lib/core/cn";
 
 /**
- * SerialAnime markası — sitenin TEK logo kaynağı `public/brand/logo.svg`.
+ * SerialAnime markası — sitenin TEK logo kaynağı `public/brand/logo.png`.
  * Üst çubuk, yan menü, giriş/kayıt ekranları, paylaşım kartları ve uygulama
  * simgesi aynı dosyayı gösterir.
  */
@@ -9,7 +9,7 @@ export function BrandMark({ className, title }: { className?: string; title?: st
   return (
     // eslint-disable-next-line @next/next/no-img-element -- statik marka dosyası; boyutu sınıf belirler
     <img
-      src="/brand/logo.svg"
+      src="/brand/logo.png"
       alt={title ?? (title === "" ? "" : "SerialAnime")}
       draggable={false}
       decoding="async"
