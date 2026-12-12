@@ -97,7 +97,7 @@ export const IOS_RELEASE: IosRelease = {
 /** Baytı, indirme sayfasında gösterilecek "70 MB" gibi çevirir. */
 export function formatReleaseSize(bytes: number): string {
   if (!bytes) return "—";
-  const mb = bytes / (1024 * 1024);
+  const mb = bytes / (1000 * 1000);
   return `${mb >= 10 ? Math.round(mb) : mb.toFixed(1)} MB`;
 }
 
