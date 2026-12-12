@@ -40,9 +40,9 @@ export interface AndroidRelease {
 }
 
 export const ANDROID_RELEASE: AndroidRelease = {
-  versionName: "3.2.0",
-  versionCode: 7,
-  apkPath: "https://github.com/ktanlabs/SerialAnime/releases/download/v3.2.0/SerialAnime-3.2.0.apk",
+  versionName: "3.2.1",
+  versionCode: 8,
+  apkPath: "https://github.com/ktanlabs/SerialAnime/releases/download/v3.2.1/SerialAnime-3.2.1.apk",
   sizeBytes: 4792375,
   sha256: "cc9e3040a1874cbf0b8707ece9fb67a8d41c516c5725f427144949a31142d16c",
   publishedAt: "2026-12-12",
@@ -84,9 +84,9 @@ export interface IosRelease {
  * indirilip yeniden imzalanarak kurulur.
  */
 export const IOS_RELEASE: IosRelease = {
-  versionName: "3.2.0",
-  buildNumber: "7",
-  ipaPath: "https://github.com/ktanlabs/SerialAnime/releases/download/v3.2.0/SerialAnime-3.2.0-unsigned.ipa",
+  versionName: "3.2.1",
+  buildNumber: "8",
+  ipaPath: "https://github.com/ktanlabs/SerialAnime/releases/download/v3.2.1/SerialAnime-3.2.1-unsigned.ipa",
   sizeBytes: 1702628,
   sha256: "081377edba8fe1cae8c9c9473b8cf81281d8eb1078dae67b59604897270e646e",
   publishedAt: "2026-12-12",

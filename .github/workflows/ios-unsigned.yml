@@ -103,22 +103,22 @@ jobs:
           rm -rf build/Payload
           mkdir -p build/Payload
           cp -R "$APP" build/Payload/
-          (cd build && zip -qry ../SerialAnime-3.2.0-unsigned.ipa Payload)
-          ls -lh SerialAnime-3.2.0-unsigned.ipa
+          (cd build && zip -qry ../SerialAnime-3.2.1-unsigned.ipa Payload)
+          ls -lh SerialAnime-3.2.1-unsigned.ipa
 
       - name: Artifact yükle
         uses: actions/upload-artifact@v4
         with:
           name: SerialAnime-ios-unsigned-ipa
-          path: apps/capacitor/ios/App/SerialAnime-3.2.0-unsigned.ipa
+          path: apps/capacitor/ios/App/SerialAnime-3.2.1-unsigned.ipa
           if-no-files-found: error
           retention-days: 30
 
       - name: GitHub Release oluştur
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.2.0
-          name: "SerialAnime 3.2.0"
-          files: apps/capacitor/ios/App/SerialAnime-3.2.0-unsigned.ipa
+          tag_name: v3.2.1
+          name: "SerialAnime 3.2.1"
+          files: apps/capacitor/ios/App/SerialAnime-3.2.1-unsigned.ipa
           draft: false
           prerelease: false
