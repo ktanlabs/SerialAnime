@@ -23,6 +23,7 @@ import { Badge } from "@/components/ui/kit";
 import { getPermissionsForUser } from "@/lib/auth/rbac";
 import { getSessionUser } from "@/lib/auth/viewer";
 import { getAdminCounters } from "@/lib/admin/overview";
+import { getRealtimeStatus } from "@/lib/community/realtime/status";
 import { cn } from "@/lib/core/cn";
 import { listAuditLog } from "@/lib/moderation/audit";
 
@@ -123,6 +124,7 @@ export default async function AdminOverviewPage() {
   const permissions = user ? await getPermissionsForUser(user.id) : new Set<Permission>();
   const can = (permission: Permission) => hasPermission(permissions, permission);
   const counters = await getAdminCounters();
+  const realtimeStatus = await getRealtimeStatus();
 
   const canReports = can("reports.review");
   const canDmca = can("dmca.review");
@@ -157,9 +159,23 @@ export default async function AdminOverviewPage() {
             <span className="ml-auto text-xs text-muted-foreground">aktif</span>
           </div>
           <div className="flex items-center gap-2 bg-card p-3">
-            <span className="size-2.5 rounded-full bg-success" aria-hidden="true" />
+            <span
+              className={cn(
+                "size-2.5 rounded-full",
+                realtimeStatus === "online" && "bg-success",
+                realtimeStatus === "offline" && "bg-destructive",
+                realtimeStatus === "disabled" && "bg-muted-foreground/40",
+              )}
+              aria-hidden="true"
+            />
             <span className="text-xs font-semibold">Gerçek zamanlı</span>
-            <span className="ml-auto text-xs text-muted-foreground">hazır</span>
+            <span className="ml-auto text-xs text-muted-foreground">
+              {realtimeStatus === "online"
+                ? "çevrimiçi"
+                : realtimeStatus === "offline"
+                  ? "erişilemiyor"
+                  : "yapılandırılmamış"}
+            </span>
           </div>
           <div className="flex items-center gap-2 bg-card p-3">
             <span className="size-2.5 rounded-full bg-primary" aria-hidden="true" />
