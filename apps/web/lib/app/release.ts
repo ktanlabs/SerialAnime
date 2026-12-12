@@ -87,9 +87,9 @@ export const IOS_RELEASE: IosRelease = {
   versionName: "1.4.0",
   buildNumber: "5",
   ipaPath: "/downloads/SerialAnime-1.4.0-unsigned.ipa",
-  sizeBytes: 17487838,
-  sha256: "2c12323f079ff9260366467293cd64412fd464da664eaef92359616478cc4360",
-  publishedAt: "2026-11-19",
+  sizeBytes: 17488893,
+  sha256: "bee5675e825325db20122388f6ee4e02feef47ee1b89feacf1e79e5545229463",
+  publishedAt: "2026-12-12",
   minIos: "iOS 16.4+",
   bundleId: "com.serialanime.app",
 };
