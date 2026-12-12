@@ -84,9 +84,9 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
   // Sekme simgesi, iOS ana ekran simgesi ve kısayol simgesi: tek marka dosyası.
   icons: {
-    icon: [{ url: "/brand/logo.png", type: "image/png", sizes: "512x512" }],
-    shortcut: ["/brand/logo.png"],
-    apple: [{ url: "/brand/logo.png", type: "image/png", sizes: "512x512" }],
+    icon: [{ url: "/brand/favicon.png", type: "image/png", sizes: "512x512" }],
+    shortcut: ["/brand/favicon.png"],
+    apple: [{ url: "/brand/favicon.png", type: "image/png", sizes: "512x512" }],
   },
   authors: [{ name: "Ktan Labs" }],
   creator: "Ktan Labs",

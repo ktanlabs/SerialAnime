@@ -14,10 +14,10 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#22201d",
     theme_color: "#22201d",
     categories: ["entertainment", "social"],
-    // Tek marka dosyası: `public/brand/logo.png` (ana ekran simgesi dâhil).
+    // Favicon: ortalanmış kare kırpım.
     icons: [
-      { src: "/brand/logo.png", sizes: "any", type: "image/png" },
-      { src: "/brand/logo.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/brand/favicon.png", sizes: "any", type: "image/png" },
+      { src: "/brand/favicon.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }

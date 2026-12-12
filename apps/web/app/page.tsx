@@ -106,6 +106,8 @@ export default async function HomePage() {
             <CommunitySection viewerId={sessionUser?.id ?? null} />
           </Suspense>
         </Row>
+
+        <AppPromoBand />
       </div>
     </div>
   );
@@ -139,6 +141,31 @@ function Row({
     >
       {children}
     </SectionBlock>
+  );
+}
+
+/** Ana sayfada native uygulama tanıtım bandı. */
+function AppPromoBand() {
+  return (
+    <section
+      aria-label="Uygulama"
+      className="rounded-surface border bg-card px-5 py-6 shadow-surface sm:flex sm:items-center sm:justify-between sm:gap-8 sm:px-7 sm:py-7"
+    >
+      <div className="min-w-0">
+        <p className="kicker normal-case">Mobil uygulama</p>
+        <p className="mt-2.5 font-secondary text-2xl font-bold leading-tight tracking-[-0.035em] sm:text-[1.75rem]">
+          SerialAnime cebinde.
+        </p>
+        <p className="mt-1.5 max-w-[48ch] text-[0.9375rem] leading-relaxed text-muted-foreground">
+          Android ve iOS için native uygulamayı indir; aynı hesap, aynı listeler.
+        </p>
+      </div>
+      <div className="mt-5 shrink-0 sm:mt-0">
+        <Link href="/uygulama-indir" className={buttonVariants({ variant: "default", size: "lg" })}>
+          Uygulamayı indir
+        </Link>
+      </div>
+    </section>
   );
 }
 
