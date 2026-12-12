@@ -53,7 +53,7 @@ export function Thread({ post, ancestors, replies: initialReplies, viewer }: Thr
             Yanıtlar <span className="text-muted-foreground">({post.replyCount || replies.length})</span>
           </h2>
           <p className="mt-0.5 text-[0.8125rem] text-muted-foreground">
-            Yanıtlar sırayla eklenir. Bir yanıta yanıt vermek için o yanıtın altındaki "Yanıtla"yı kullan.
+            Yanıtlar sırayla eklenir. Bir yanıta yanıt vermek için o yanıtın altındaki &quot;Yanıtla&quot;yı kullan.
           </p>
         </div>
 

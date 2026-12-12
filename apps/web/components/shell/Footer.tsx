@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { isNativeApp } from "@/lib/platform/capacitor";
 
@@ -56,8 +56,11 @@ function FooterColumn({ title, links }: { title: string; links: FooterLink[] }) 
 }
 
 export function Footer() {
-  const [native, setNative] = useState(false);
-  useEffect(() => setNative(isNativeApp()), []);
+  const native = useSyncExternalStore(
+    () => () => undefined,
+    () => isNativeApp(),
+    () => false,
+  );
   const supportLinks = native
     ? SUPPORT_LINKS.filter((link) => link.href !== "/uygulama-indir")
     : SUPPORT_LINKS;
