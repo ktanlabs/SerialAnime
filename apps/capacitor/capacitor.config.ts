@@ -26,7 +26,8 @@ const config: CapacitorConfig = {
   },
   plugins: {
     SplashScreen: {
-      launchShowDuration: 1500,
+      // Splash screen gösterilmesin: uygulama açılır açılmaz WebView yüklenir.
+      launchShowDuration: 0,
       launchAutoHide: true,
       backgroundColor: "#0b0b0f",
       androidSplashResourceName: "splash",
