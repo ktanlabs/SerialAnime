@@ -16,6 +16,7 @@ import { AppPopup } from "@/components/announcement/AppPopup";
 import { MaintenanceScreen } from "@/components/system/MaintenanceScreen";
 import { PushRegistration } from "@/components/system/PushRegistration";
 import { NativeInit } from "@/components/system/NativeInit";
+import { NativeDeepLinkHandler } from "@/components/system/NativeDeepLinkHandler";
 import { NativeAppUpdatePrompt } from "@/components/system/NativeAppUpdatePrompt";
 import { AccountBlockedScreen } from "@/components/system/AccountBlockedScreen";
 import { AccountFrozenScreen } from "@/components/system/AccountFrozenScreen";
@@ -255,6 +256,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <PushRegistration />
       <NativeInit />
+      <NativeDeepLinkHandler />
       <AnnouncementBanner />
       <AnnouncementPopup />
       <AppPopup />
