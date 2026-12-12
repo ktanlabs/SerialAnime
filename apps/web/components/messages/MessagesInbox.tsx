@@ -4,10 +4,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowDownUp,
-  ChevronRight,
   Inbox,
   Lock,
-  MessagesSquare,
+  MessageCircle,
   MoreVertical,
   Plus,
   Search,
@@ -22,7 +21,7 @@ import { buttonVariants } from "@/components/ui/button";
 
 interface Conversation {
   id: string;
-  peer: { id: string; username: string | null };
+  peer: { id: string; username: string | null; image: string | null };
   isRequest: boolean;
   unread: number;
   lastAt: string;
@@ -50,12 +49,41 @@ function initialOf(name: string): string {
   return name.slice(0, 1).toLocaleUpperCase("tr");
 }
 
+function PeerAvatar({
+  name,
+  image,
+  unread,
+}: {
+  name: string;
+  image: string | null;
+  unread: boolean;
+}) {
+  return (
+    <span className="relative shrink-0" aria-hidden="true">
+      <span
+        className={cn(
+          "grid size-12 place-items-center overflow-hidden rounded-full text-base font-bold uppercase",
+          unread ? "bg-primary/15 text-primary ring-2 ring-primary/30" : "bg-secondary text-muted-foreground",
+        )}
+      >
+        {image ? (
+          // eslint-disable-next-line @next/next/no-img-element -- 48 px avatar
+          <img src={image} alt="" loading="lazy" className="size-full object-cover" />
+        ) : (
+          initialOf(name)
+        )}
+      </span>
+      {unread ? <span className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full bg-primary ring-2 ring-card" /> : null}
+    </span>
+  );
+}
+
 /**
- * Gelen kutusu — sohbet ürünü düzeni.
+ * Gelen kutusu — sohbet listesi.
  *
- * Mobil önce: tek kolon liste, satırın tamamı dokunma hedefi. Üstte kendi başlığı
- * (okunmamış sayısıyla), arama ve süzgeç; listenin altında gizlilik notu.
- * Yeni özellikler: okunmamışa göre sıralama, süzgeç sayaçları, istek/s evcut ayrımı.
+ * Mobilde tam sayfa, masaüstünde sabit sol panel. Satırın tamamı dokunma alanıdır;
+ * avatar, ad, son mesaj ve zaman tek bakışta okunur. Okunmamış satır zemin ve
+ * kalın yazıyla ayrılır, mesaj istekleri kendi bölümünde durur.
  */
 export function MessagesInbox({ userId, panel = false }: { userId: string; panel?: boolean }) {
   const [items, setItems] = useState<Conversation[] | null>(null);
@@ -147,35 +175,32 @@ export function MessagesInbox({ userId, panel = false }: { userId: string; panel
           </Link>
         </header>
       ) : (
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <p className="kicker">Gelen kutusu</p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight">Mesajlar</h1>
-          <p className="mt-1.5 truncate text-sm text-muted-foreground">
-            {loading
-              ? "Sohbetler yükleniyor…"
-              : (items ?? []).length === 0
-                ? "Henüz sohbetin yok"
-                : `${chats.length} sohbet · ${unreadMessages} okunmamış mesaj`}
-          </p>
-        </div>
-        <Link
-          href="/mesajlar/yeni"
-          className={cn(buttonVariants({ size: "default" }), "shrink-0")}
-        >
-          <Plus className="size-4" aria-hidden="true" />
-          Yeni
-        </Link>
-      </header>
+        <header className="flex flex-wrap items-end justify-between gap-3">
+          <div className="min-w-0">
+            <p className="kicker">Gelen kutusu</p>
+            <h1 className="mt-1 font-secondary text-[1.75rem] font-bold tracking-[-0.035em] sm:text-[2rem]">Mesajlar</h1>
+            <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
+              <MessageCircle className="size-3.5" aria-hidden="true" />
+              {loading
+                ? "Sohbetler yükleniyor…"
+                : (items ?? []).length === 0
+                  ? "Henüz sohbetin yok"
+                  : `${chats.length} sohbet · ${unreadMessages} okunmamış mesaj`}
+            </p>
+          </div>
+          <Link href="/mesajlar/yeni" className={cn(buttonVariants({ size: "default" }), "shrink-0")}>
+            <Plus className="size-4" aria-hidden="true" />
+            Yeni sohbet
+          </Link>
+        </header>
       )}
 
-      {/* Arama + sıralama: çok sohbeti olan kullanıcı için liste taranabilir kalır. */}
-      <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-2">
         <div className="flex items-center gap-2">
           <label className="relative min-w-0 flex-1">
             <span className="sr-only">Sohbetlerde ara</span>
             <Search
-              className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
               aria-hidden="true"
             />
             <input
@@ -183,14 +208,14 @@ export function MessagesInbox({ userId, panel = false }: { userId: string; panel
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Kişi veya mesaj ara"
-              className="field h-12 w-full pl-11 pr-11 text-base placeholder:text-muted-foreground"
+              className="field h-10 w-full pl-9 pr-9 text-base placeholder:text-muted-foreground sm:text-sm"
             />
             {query ? (
               <button
                 type="button"
                 onClick={() => setQuery("")}
                 aria-label="Aramayı temizle"
-                className="press absolute right-1 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="press absolute right-1.5 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-control text-muted-foreground hover:bg-muted hover:text-foreground"
               >
                 <X className="size-4" aria-hidden="true" />
               </button>
@@ -202,43 +227,40 @@ export function MessagesInbox({ userId, panel = false }: { userId: string; panel
             aria-label={sort === "recent" ? "Okunmamışları öne al" : "Son mesaja göre sırala"}
             title={sort === "recent" ? "Son mesaja göre sıralı" : "Okunmamışlar önce"}
             className={cn(
-              buttonVariants({ variant: sort === "unread" ? "default" : "outline", size: "icon-lg" }),
-              "size-12",
+              "press-flat grid size-10 shrink-0 place-items-center rounded-control border transition-colors",
+              sort === "unread"
+                ? "border-primary/35 bg-primary/10 text-primary"
+                : "border-border bg-card text-muted-foreground hover:bg-accent",
             )}
           >
             <ArrowDownUp className="size-4" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="rail gap-1.5">
+        <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
           {(
             [
               { id: "all" as const, label: "Tümü", count: (items ?? []).length },
               { id: "unread" as const, label: "Okunmamış", count: unreadTotal },
               { id: "requests" as const, label: "İstekler", count: requestTotal },
             ] satisfies { id: Filter; label: string; count: number }[]
-          ).map((option) => {
-            const active = filter === option.id;
-            return (
-              <button
-                key={option.id}
-                type="button"
-                onClick={() => setFilter(option.id)}
-                aria-pressed={active}
-                className="chip"
-              >
-                {option.label}
-                {option.count > 0 ? (
-                  <span className="tabular-nums opacity-70">{option.count}</span>
-                ) : null}
-              </button>
-            );
-          })}
+          ).map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              onClick={() => setFilter(option.id)}
+              aria-pressed={filter === option.id}
+              className="chip h-8 flex-none"
+            >
+              {option.label}
+              {option.count > 0 ? <span className="tabular-nums opacity-70">{option.count}</span> : null}
+            </button>
+          ))}
         </div>
       </div>
 
       {error ? (
-        <p role="alert" className="rounded-surface bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive">
+        <p role="alert" className="rounded-control bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive">
           {error}
         </p>
       ) : null}
@@ -257,11 +279,8 @@ export function MessagesInbox({ userId, panel = false }: { userId: string; panel
 
       {requests.length > 0 ? (
         <section aria-label="Mesaj istekleri" className="flex flex-col gap-2">
-          <div className="flex items-baseline justify-between gap-3 px-1">
-            <h2 className="flex items-center gap-1.5 text-sm font-semibold">
-              <MessagesSquare className="size-4 text-primary" aria-hidden="true" />
-              Mesaj istekleri
-            </h2>
+          <div className="flex items-baseline justify-between gap-3 px-0.5">
+            <h2 className="text-sm font-semibold">Mesaj istekleri</h2>
             <span className="text-xs tabular-nums text-muted-foreground">{requests.length}</span>
           </div>
           <ConversationList items={requests} onDelete={setTarget} />
@@ -270,7 +289,7 @@ export function MessagesInbox({ userId, panel = false }: { userId: string; panel
 
       <section aria-label="Sohbetler" className="flex flex-col gap-2">
         {chats.length > 0 || requests.length === 0 ? (
-          <div className="flex items-baseline justify-between gap-3 px-1">
+          <div className="flex items-baseline justify-between gap-3 px-0.5">
             <h2 className="text-sm font-semibold">Sohbetler</h2>
             {chats.length > 0 ? (
               <span className="text-xs tabular-nums text-muted-foreground">{chats.length} kişi</span>
@@ -285,10 +304,7 @@ export function MessagesInbox({ userId, panel = false }: { userId: string; panel
             title="Henüz sohbetin yok"
             description="Bir kullanıcının profilinden mesaj atarak ilk sohbetini başlatabilirsin."
             action={
-              <Link
-                href="/topluluk"
-                className={buttonVariants({ size: "default" })}
-              >
+              <Link href="/topluluk" className={buttonVariants({ size: "default" })}>
                 Topluluğa git
               </Link>
             }
@@ -298,7 +314,7 @@ export function MessagesInbox({ userId, panel = false }: { userId: string; panel
       </section>
 
       {panel ? null : (
-        <p className="flex items-start gap-2 px-1 pt-1 text-xs leading-relaxed text-muted-foreground">
+        <p className="flex items-start gap-2 px-0.5 pt-1 text-xs leading-relaxed text-muted-foreground">
           <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
           Sohbetlerin yalnızca sen ve karşı taraf tarafından okunabilir. Sunucuda şifreli saklanır.
         </p>
@@ -335,64 +351,53 @@ function ConversationList({
           <li
             key={item.id}
             className={cn(
-              "group relative flex items-center gap-1 transition-colors",
+              "group relative flex items-center transition-colors",
               index > 0 && "border-t border-border/60",
-              unread ? "bg-primary/[0.055]" : "hover:bg-muted/40",
+              unread ? "bg-primary/[0.045]" : "hover:bg-secondary/40",
             )}
           >
             <Link
               href={`/mesajlar/${item.id}`}
-              className="press flex min-w-0 flex-1 items-center gap-3 py-3 pl-3.5 pr-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+              className="press flex min-w-0 flex-1 items-center gap-3 py-2.5 pl-3 pr-1 sm:pl-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
             >
-              <span className="relative shrink-0" aria-hidden="true">
-                <span
-                  className={cn(
-                    "grid size-[3.1rem] place-items-center rounded-full text-lg font-semibold uppercase",
-                    unread ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground",
-                  )}
-                >
-                  {initialOf(name)}
-                </span>
-                {unread ? (
-                  <span className="absolute -bottom-0.5 -right-0.5 size-3.5 rounded-full bg-primary ring-2 ring-card" />
-                ) : null}
-              </span>
+              <PeerAvatar name={name} image={item.peer.image} unread={unread} />
 
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline gap-2">
                   <span
                     className={cn(
-                      "min-w-0 truncate text-[0.95rem] leading-tight",
+                      "min-w-0 truncate text-[0.9375rem] leading-tight",
                       unread ? "font-bold text-foreground" : "font-semibold",
                     )}
                   >
-                    @{name}
+                    {name}
                   </span>
                   {item.isRequest ? (
-                    <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wide text-muted-foreground">
+                    <span className="shrink-0 rounded-item bg-mikan/15 px-1.5 py-0.5 text-[0.58rem] font-bold uppercase tracking-wide text-mikan">
                       istek
                     </span>
                   ) : null}
                   <span
-                    className="ml-auto shrink-0 text-[0.7rem] tabular-nums text-muted-foreground"
+                    className={cn(
+                      "ml-auto shrink-0 text-[0.7rem] tabular-nums",
+                      unread ? "font-semibold text-primary" : "text-muted-foreground",
+                    )}
                     suppressHydrationWarning
                   >
                     {shortDate(item.lastAt)}
                   </span>
                 </span>
-                <span className="mt-1 flex items-center gap-2">
+                <span className="mt-0.5 flex items-center gap-2">
                   <span
                     className={cn(
-                      "min-w-0 flex-1 truncate text-[0.83rem]",
-                      unread ? "font-medium text-foreground/85" : "text-muted-foreground",
+                      "min-w-0 flex-1 truncate text-[0.8125rem]",
+                      unread ? "font-medium text-foreground/80" : "text-muted-foreground",
                     )}
                   >
                     {item.isRequest
                       ? "Sana mesaj göndermek istiyor"
                       : item.lastMessage
-                        ? `${item.lastMessage.mine ? "Sen: " : ""}${
-                            item.lastMessage.text ?? "Bu mesaj görüntülenemiyor."
-                          }`
+                        ? `${item.lastMessage.mine ? "Sen: " : ""}${item.lastMessage.text ?? "Bu mesaj görüntülenemiyor."}`
                         : "Sohbeti aç, ilk mesajı yaz"}
                   </span>
                   {unread ? (
@@ -406,12 +411,12 @@ function ConversationList({
 
             <details className="relative shrink-0">
               <summary
-                aria-label={`@${name} sohbet seçenekleri`}
-                className="press grid size-10 cursor-pointer list-none place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground [&::-webkit-details-marker]:hidden"
+                aria-label={`${name} sohbet seçenekleri`}
+                className="press mr-1 grid size-9 cursor-pointer list-none place-items-center rounded-control text-muted-foreground hover:bg-secondary hover:text-foreground [&::-webkit-details-marker]:hidden"
               >
                 <MoreVertical className="size-4" aria-hidden="true" />
               </summary>
-              <div className="fade-scale absolute right-0 top-11 z-30 w-44 overflow-hidden rounded-menu border bg-popover p-1 shadow-float">
+              <div className="fade-scale absolute right-1 top-10 z-30 w-44 overflow-hidden rounded-surface border bg-popover p-1 shadow-float">
                 <button
                   type="button"
                   onClick={() => onDelete(item)}
@@ -422,8 +427,6 @@ function ConversationList({
                 </button>
               </div>
             </details>
-
-            <ChevronRight className="mr-2 hidden size-4 shrink-0 text-muted-foreground/60 sm:block" aria-hidden="true" />
           </li>
         );
       })}

@@ -38,7 +38,6 @@ export async function searchUsers(query: string, limit = 10): Promise<UserHit[]>
     .where(
       and(
         isNotNull(schema.user.username),
-        eq(schema.user.onboardingCompleted, true),
         or(
           ilike(foldedColumn(schema.user.username), pattern),
           ilike(foldedColumn(schema.user.displayUsername), pattern),

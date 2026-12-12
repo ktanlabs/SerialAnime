@@ -98,7 +98,7 @@ export async function directMessagePermission(
 
 export interface ConversationSummary {
   id: string;
-  peer: { id: string; username: string | null };
+  peer: { id: string; username: string | null; image: string | null };
   /** Bu kullanıcı için bekleyen istek mi (karşı taraf başlattı, henüz kabul edilmedi)? */
   isRequest: boolean;
   unread: number;
@@ -125,6 +125,7 @@ export async function listConversations(userId: string): Promise<ConversationSum
       conversationId: schema.conversationMember.conversationId,
       id: schema.user.id,
       username: schema.user.username,
+      image: schema.user.image,
     })
     .from(schema.conversationMember)
     .innerJoin(schema.user, eq(schema.conversationMember.userId, schema.user.id))
@@ -191,7 +192,7 @@ export async function listConversations(userId: string): Promise<ConversationSum
       const lastText = lastMessage ? decryptMessageText(lastMessage.ciphertext) : null;
       return {
         id: row.conversationId,
-        peer: { id: peer?.id ?? "", username: peer?.username ?? null },
+        peer: { id: peer?.id ?? "", username: peer?.username ?? null, image: peer?.image ?? null },
         isRequest: row.pending,
         unread: unread?.n ?? 0,
         lastAt: last?.lastAt ? new Date(last.lastAt).toISOString() : new Date(0).toISOString(),
@@ -262,7 +263,7 @@ export async function startConversation(
 
 export interface ConversationDetail {
   id: string;
-  peer: { id: string; username: string | null };
+  peer: { id: string; username: string | null; image: string | null };
   isRequest: boolean;
   peerPending: boolean;
   lastReadSeq: number;
@@ -283,6 +284,7 @@ export async function getConversationFor(
       lastReadSeq: schema.conversationMember.lastReadSeq,
       lastDeliveredSeq: schema.conversationMember.lastDeliveredSeq,
       username: schema.user.username,
+      image: schema.user.image,
     })
     .from(schema.conversationMember)
     .innerJoin(schema.user, eq(schema.conversationMember.userId, schema.user.id))
@@ -292,7 +294,7 @@ export async function getConversationFor(
   if (!me || !peer) return null;
   return {
     id: conversationId,
-    peer: { id: peer.userId, username: peer.username },
+    peer: { id: peer.userId, username: peer.username, image: peer.image },
     isRequest: me.pending,
     peerPending: peer.pending,
     lastReadSeq: me.lastReadSeq,

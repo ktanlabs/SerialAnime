@@ -219,22 +219,31 @@ export function TopNav({
     }
     let alive = true;
     const timer = window.setTimeout(() => {
-      const url = `/api/search?q=${encodeURIComponent(query)}`;
-      const read = <T,>(type: string, key: string) =>
-        fetch(`${url}&type=${type}`, { cache: "no-store" })
-          .then((response) => (response.ok ? response.json() : { [key]: [] }))
-          .then((data: Record<string, T[]>) => data[key] ?? [])
-          .catch(() => [] as T[]);
-
-      Promise.all([read<AnimeSuggestion>("anime", "results"), read<UserSuggestion>("users", "results"), read<ListSuggestion>("lists", "results")]).then(
-        ([animeRows, userRows, listRows]) => {
-          if (!alive) return;
-          setAnime(animeRows.slice(0, 4));
-          setUsers(userRows.slice(0, 3));
-          setLists(listRows.slice(0, 3));
-        },
-      );
-    }, 220);
+      // Tek istek: anime + kişi + liste. Böylece hız sınırına takılmaz.
+      fetch(`/api/search?q=${encodeURIComponent(query)}&type=mixed`, { cache: "no-store" })
+        .then((response) =>
+          response.ok ? response.json() : { anime: [], users: [], lists: [] },
+        )
+        .then(
+          (data: {
+            anime?: AnimeSuggestion[];
+            users?: UserSuggestion[];
+            lists?: ListSuggestion[];
+          }) => {
+            if (!alive) return;
+            setAnime((data.anime ?? []).slice(0, 4));
+            setUsers((data.users ?? []).slice(0, 3));
+            setLists((data.lists ?? []).slice(0, 3));
+          },
+        )
+        .catch(() => {
+          if (alive) {
+            setAnime([]);
+            setUsers([]);
+            setLists([]);
+          }
+        });
+    }, 260);
     return () => {
       alive = false;
       window.clearTimeout(timer);

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Sparkles, Trophy, X } from "lucide-react";
+import { Coins, Sparkles, Trophy, X } from "lucide-react";
 import { formatXp } from "@serialanime/shared";
 import { QUEST_CHECK_EVENT } from "@/lib/core/quest-events";
 
@@ -22,7 +22,7 @@ interface CompletedQuest {
  *
  * Sayfa geçişlerinde ve görünürlükte yoklanır; ayrıca görev üreten bir işlem (yorum, gönderi,
  * bölüm ilerlemesi, liste) başarıyla bitince `requestQuestCheck()` olayı ile beklemeden kontrol
- * edilir. Böylece bildirim sayfa yenilemesini beklemez.
+ * edilir. Kuyruk varsa tek kart gösterilir ve sıradaki görev otomatik gelir.
  */
 export function QuestCelebration() {
   const pathname = usePathname();
@@ -91,30 +91,53 @@ export function QuestCelebration() {
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px)+0.75rem)] z-50 flex justify-center px-4 md:bottom-6"
+      className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px)+0.75rem)] z-[70] flex justify-center px-3 md:bottom-6 md:inset-x-auto md:right-6 md:px-0"
     >
-      <div className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-surface border border-primary/40 bg-card p-3.5 shadow-float">
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft text-primary" aria-hidden="true">
-          <Trophy className="size-5" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1.5 text-[0.7rem] font-bold uppercase tracking-wide text-primary">
-            <Sparkles className="size-3" aria-hidden="true" />
-            Görev tamamlandı
-          </p>
-          <p className="mt-0.5 truncate text-sm font-semibold">{quest.title}</p>
-          <p className="text-xs text-muted-foreground">
-            +{formatXp(quest.rewardXp)} XP · +{formatXp(quest.rewardCredits)} Sakura
-          </p>
+      <div className="animate-pop-in pointer-events-auto relative w-full max-w-sm overflow-hidden rounded-surface border border-primary/35 bg-popover/95 shadow-float backdrop-blur-md">
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 bg-[linear-gradient(140deg,color-mix(in_oklab,var(--primary)_16%,var(--popover)),transparent_60%)]"
+        />
+        <div className="relative flex items-start gap-3 p-3.5">
+          <span
+            className="grid size-11 shrink-0 place-items-center rounded-surface bg-primary text-primary-foreground shadow-surface"
+            aria-hidden="true"
+          >
+            <Trophy className="size-5" />
+          </span>
+
+          <div className="min-w-0 flex-1">
+            <p className="flex items-center gap-1.5 text-[0.62rem] font-bold uppercase tracking-[0.14em] text-primary">
+              <Sparkles className="size-3" aria-hidden="true" />
+              Görev tamamlandı
+            </p>
+            <p className="mt-0.5 text-[0.92rem] font-bold leading-snug">{quest.title}</p>
+
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex h-6 items-center gap-1 rounded-item bg-primary/10 px-2 text-[0.7rem] font-semibold tabular-nums text-primary">
+                <Sparkles className="size-3" aria-hidden="true" />+{formatXp(quest.rewardXp)} XP
+              </span>
+              <span className="inline-flex h-6 items-center gap-1 rounded-item bg-mikan/15 px-2 text-[0.7rem] font-semibold tabular-nums text-mikan">
+                <Coins className="size-3" aria-hidden="true" />+{formatXp(quest.rewardCredits)} Sakura
+              </span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setQueue((current) => current.slice(1))}
+            aria-label="Kutlamayı kapat"
+            className="press grid size-8 shrink-0 place-items-center rounded-control text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            <X className="size-4" aria-hidden="true" />
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => setQueue((current) => current.slice(1))}
-          aria-label="Kutlamayı kapat"
-          className="grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-        >
-          <X className="size-4" aria-hidden="true" />
-        </button>
+
+        {queue.length > 1 ? (
+          <p className="relative border-t border-border/60 px-3.5 py-1.5 text-[0.66rem] font-medium text-muted-foreground">
+            {queue.length} yeni görev kutlanıyor
+          </p>
+        ) : null}
       </div>
     </div>
   );

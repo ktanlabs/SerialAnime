@@ -40,7 +40,7 @@ import { cn } from "@/lib/core/cn";
 
 interface Detail {
   id: string;
-  peer: { id: string; username: string | null };
+  peer: { id: string; username: string | null; image: string | null };
   isRequest: boolean;
   peerPending: boolean;
 }
@@ -87,7 +87,7 @@ interface Receipts {
 
 interface InboxRow {
   id: string;
-  peer: { id: string; username: string | null };
+  peer: { id: string; username: string | null; image: string | null };
   lastAt: string;
   unread: number;
 }
@@ -608,7 +608,7 @@ export function ConversationThread({
 
 
   return (
-    <div className="relative flex h-[calc(100dvh-var(--header-h)-var(--tabbar-h)-1rem)] min-w-0 flex-col overflow-hidden rounded-surface border bg-card shadow-surface md:h-[calc(100dvh-var(--header-h)-3rem)]">
+    <div className="relative flex h-[calc(100dvh-var(--header-h)-var(--tabbar-h)-1rem)] min-w-0 flex-col overflow-hidden border-y bg-card shadow-surface sm:rounded-surface sm:border md:h-[calc(100dvh-var(--header-h)-3rem)]">
       <header className="z-20 flex shrink-0 items-center gap-1 border-b border-border/70 bg-card/95 px-1.5 py-1.5 backdrop-blur-md">
         <Link
           href="/mesajlar"
@@ -624,16 +624,21 @@ export function ConversationThread({
             className="press flex min-w-0 flex-1 items-center gap-2.5 rounded-full p-1 pr-2 hover:bg-muted/60"
           >
             <span
-              className="grid size-9 shrink-0 place-items-center rounded-full bg-primary/15 text-sm font-bold uppercase text-primary"
+              className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/15 text-sm font-bold uppercase text-primary ring-1 ring-border"
               aria-hidden="true"
             >
-              {peerName.slice(0, 1)}
+              {detail.peer.image ? (
+                // eslint-disable-next-line @next/next/no-img-element -- 40 px avatar
+                <img src={detail.peer.image} alt="" loading="lazy" className="size-full object-cover" />
+              ) : (
+                peerName.slice(0, 1)
+              )}
             </span>
             <span className="min-w-0">
-              <span className="block truncate text-[0.92rem] font-semibold leading-tight">@{peerName}</span>
+              <span className="block truncate text-[0.95rem] font-bold leading-tight">@{peerName}</span>
               <span className="flex items-center gap-1 text-[0.66rem] font-medium text-muted-foreground">
                 <Lock className="size-2.5" aria-hidden="true" />
-                gizli sohbet
+                Şifreli sohbet
                 {messages.length > 0 ? <span className="tabular-nums">· {messages.length} mesaj</span> : null}
               </span>
             </span>
@@ -735,13 +740,13 @@ export function ConversationThread({
         {detail && messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
             <span
-              className="grid size-16 place-items-center rounded-full bg-primary/12 text-primary"
+              className="grid size-16 place-items-center rounded-full border border-primary/20 bg-primary/10 text-primary shadow-surface"
               aria-hidden="true"
             >
               <MessageCircle className="size-7" />
             </span>
             <div>
-              <p className="text-base font-semibold">Sohbet burada başlıyor</p>
+              <p className="text-base font-bold">Sohbet burada başlıyor</p>
               <p className="mt-1 max-w-xs text-sm leading-relaxed text-muted-foreground text-balance">
                 @{peerName} kişisine ilk mesajını yaz. Mesajların yalnızca ikinize görünür.
               </p>
@@ -752,7 +757,7 @@ export function ConversationThread({
         <div className="flex flex-col gap-5">
           {groups.map((group) => (
             <section key={group.key} aria-label={group.label} className="flex flex-col gap-1.5">
-              <p className="sticky top-0 z-[1] mx-auto w-fit rounded-full bg-muted/90 px-2.5 py-1 text-[0.64rem] font-semibold tracking-wide text-muted-foreground backdrop-blur-sm">
+              <p className="sticky top-0 z-[1] mx-auto w-fit rounded-control border border-border/70 bg-background/90 px-2.5 py-1 text-[0.64rem] font-semibold tracking-wide text-muted-foreground shadow-sm backdrop-blur-sm">
                 {group.label}
               </p>
               <ul className="flex flex-col gap-0.5">
@@ -803,10 +808,10 @@ export function ConversationThread({
                             openMenu(message, event.clientX, event.clientY);
                           }}
                           className={cn(
-                            "bubble max-w-full px-3.5 py-2 text-[0.94rem] leading-relaxed shadow-sm transition-shadow",
+                            "bubble max-w-full px-3.5 py-2.5 text-[0.94rem] leading-relaxed shadow-sm transition-shadow",
                             message.mine
-                              ? "rounded-[1.25rem] rounded-br-[0.4rem] bg-primary text-primary-foreground"
-                              : "rounded-[1.25rem] rounded-bl-[0.4rem] bg-muted text-foreground",
+                              ? "rounded-[1.15rem] rounded-br-[0.35rem] bg-primary text-primary-foreground"
+                              : "rounded-[1.15rem] rounded-bl-[0.35rem] border border-border/70 bg-card text-foreground",
                             editing?.id === message.id &&
                               "ring-2 ring-primary/60 ring-offset-2 ring-offset-card",
                           )}
@@ -943,7 +948,7 @@ export function ConversationThread({
           </div>
         ) : null}
 
-        <div className="flex items-end gap-1.5 rounded-control border border-border bg-background p-1 shadow-surface transition-shadow focus-within:border-ring">
+        <div className="flex items-end gap-1.5 rounded-surface border border-border bg-background p-1.5 shadow-surface transition-shadow focus-within:border-ring focus-within:ring-[3px] focus-within:ring-halo">
           <button
             type="button"
             onClick={() => setEmojiOpen((open) => !open)}

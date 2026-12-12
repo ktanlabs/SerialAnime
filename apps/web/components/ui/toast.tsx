@@ -18,15 +18,31 @@ export type ToastTone = "info" | "success" | "danger";
 
 interface ToneStyle {
   icon: LucideIcon;
-  /** Sol kenar ve ikon rengi: anlam taşır, dolgu yapmaz. */
+  /** İkon kutusunun tonu ve şerit rengi: anlamı renk taşır. */
   accent: string;
-  iconClass: string;
+  tile: string;
+  label: string;
 }
 
 const TONES: Record<ToastTone, ToneStyle> = {
-  info: { icon: Info, accent: "before:bg-border", iconClass: "text-muted-foreground" },
-  success: { icon: CheckCircle2, accent: "before:bg-success", iconClass: "text-success" },
-  danger: { icon: TriangleAlert, accent: "before:bg-destructive", iconClass: "text-destructive" },
+  info: {
+    icon: Info,
+    accent: "before:bg-primary/70",
+    tile: "bg-primary/10 text-primary",
+    label: "Bilgi",
+  },
+  success: {
+    icon: CheckCircle2,
+    accent: "before:bg-success",
+    tile: "bg-success/15 text-success",
+    label: "Tamamlandı",
+  },
+  danger: {
+    icon: TriangleAlert,
+    accent: "before:bg-destructive",
+    tile: "bg-destructive/12 text-destructive",
+    label: "Bir sorun var",
+  },
 };
 
 type ToastObject = ReturnType<typeof BaseToast.useToastManager>["toasts"][number];
@@ -37,17 +53,17 @@ function toneOf(toast: ToastObject): ToastTone {
 
 function ToastItem({ toast }: { toast: ToastObject }) {
   const tone = toneOf(toast);
-  const { icon: Icon, accent, iconClass } = TONES[tone];
+  const { icon: Icon, accent, tile, label } = TONES[tone];
 
   return (
     <BaseToast.Root
       toast={toast}
       swipeDirection={["right", "down"]}
       className={cn(
-        "relative flex w-full min-w-0 items-start gap-2.5 overflow-hidden rounded-surface border border-border",
-        "bg-popover py-3 pr-2.5 pl-3.5 text-popover-foreground shadow-[var(--shadow-md)]",
-        // Sol kenar: tonu yalnızca ince bir çizgi söyler.
-        "before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:content-['']",
+        "relative flex w-full min-w-0 items-start gap-3 overflow-hidden rounded-surface border border-border/80",
+        "bg-popover/95 p-3 pl-3.5 text-popover-foreground shadow-float backdrop-blur-md",
+        // Sol şerit: tonun rengi.
+        "before:absolute before:inset-y-0 before:left-0 before:w-1 before:content-['']",
         accent,
         "transition-[transform,opacity] duration-200 ease-out",
         "data-[starting-style]:translate-y-2 data-[starting-style]:opacity-0",
@@ -55,16 +71,19 @@ function ToastItem({ toast }: { toast: ToastObject }) {
         "data-[limited]:hidden",
       )}
     >
-      <Icon className={cn("mt-0.5 size-[1.05rem] shrink-0", iconClass)} aria-hidden="true" />
-      <div className="min-w-0 flex-1">
-        <BaseToast.Title className="text-sm leading-snug font-semibold" />
-        <BaseToast.Description className="mt-0.5 text-sm leading-relaxed text-muted-foreground" />
+      <span className={cn("grid size-9 shrink-0 place-items-center rounded-control", tile)} aria-hidden="true">
+        <Icon className="size-[1.1rem]" />
+      </span>
+      <div className="min-w-0 flex-1 pt-0.5">
+        <p className="text-[0.62rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">{label}</p>
+        <BaseToast.Title className="mt-0.5 text-sm font-semibold leading-snug" />
+        <BaseToast.Description className="mt-0.5 text-[0.8rem] leading-relaxed text-muted-foreground" />
       </div>
       <BaseToast.Close
         aria-label="Bildirimi kapat"
-        className="press -mt-1 grid size-9 shrink-0 place-items-center rounded-control text-muted-foreground hover:bg-muted hover:text-foreground"
+        className="press -mr-1 -mt-1 grid size-8 shrink-0 place-items-center rounded-control text-muted-foreground hover:bg-muted hover:text-foreground"
       >
-        <X className="size-4" aria-hidden="true" />
+        <X className="size-3.5" aria-hidden="true" />
       </BaseToast.Close>
     </BaseToast.Root>
   );
