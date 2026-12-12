@@ -1,5 +1,9 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { BrandMark } from "@/components/brand/BrandMark";
+import { isNativeApp } from "@/lib/platform/capacitor";
 
 /*
  * Altlık — Unbound'ın düzeni: solda marka ve tek cümle, sağda üç sütun bağlantı,
@@ -52,6 +56,11 @@ function FooterColumn({ title, links }: { title: string; links: FooterLink[] }) 
 }
 
 export function Footer() {
+  const [native, setNative] = useState(false);
+  useEffect(() => setNative(isNativeApp()), []);
+  const supportLinks = native
+    ? SUPPORT_LINKS.filter((link) => link.href !== "/uygulama-indir")
+    : SUPPORT_LINKS;
   return (
     <footer className="mt-auto border-t bg-background">
       <div className="page-frame pt-16 pb-10 md:pb-12">
@@ -74,7 +83,7 @@ export function Footer() {
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:flex-1">
             <FooterColumn title="Keşfet" links={PRODUCT_LINKS} />
-            <FooterColumn title="Destek" links={SUPPORT_LINKS} />
+            <FooterColumn title="Destek" links={supportLinks} />
             <FooterColumn title="Yasal" links={LEGAL_LINKS} />
           </div>
         </div>

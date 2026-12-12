@@ -5,6 +5,31 @@
  * değer false'dur; uygulama (Capacitor WebView) içinde true'dur. Native eklentiler
  * yalnızca uygulama içinde çağrılır, tarayıcıda no-op olur.
  */
+/**
+ * Native uygulamanın kurulu sürümünü (versionName) döndürür. Tarayıcıda null.
+ */
+export async function getAppVersion(): Promise<string | null> {
+  if (!isNativeApp()) return null;
+  const app = plugin<{ getInfo?: () => Promise<{ version?: string; build?: string }> }>("App");
+  try {
+    const info = await app?.getInfo?.();
+    return info?.version ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Çalışma platformu: "ios", "android" veya "web".
+ */
+export function getPlatform(): "ios" | "android" | "web" {
+  if (typeof window === "undefined") return "web";
+  const cap = (window as unknown as { Capacitor?: { getPlatform?: () => string } }).Capacitor;
+  const platform = cap?.getPlatform?.();
+  if (platform === "ios" || platform === "android") return platform;
+  return "web";
+}
+
 export function isNativeApp(): boolean {
   if (typeof window === "undefined") return false;
   const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;

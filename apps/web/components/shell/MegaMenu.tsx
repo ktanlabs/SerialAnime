@@ -25,6 +25,8 @@ import {
 } from "lucide-react";
 import { IconButton } from "@/components/ui/IconButton";
 import { Sheet, SheetClose } from "@/components/ui/Sheet";
+import { useEffect, useState } from "react";
+import { isNativeApp } from "@/lib/platform/capacitor";
 
 interface MegaMenuProps {
   open: boolean;
@@ -92,6 +94,9 @@ function MenuRow({ item, onNavigate }: { item: MenuItem; onNavigate: () => void 
  * taranır, her satır 44 px dokunma hedefidir.
  */
 export function MegaMenu({ open, onOpenChange, onOpenSearch, canModerate, signedIn = false }: MegaMenuProps) {
+  const [native, setNative] = useState(false);
+  useEffect(() => setNative(isNativeApp()), []);
+  const moreItems = native ? MORE.filter((item) => item.href !== "/uygulama-indir") : MORE;
   const close = () => onOpenChange(false);
 
   return (
@@ -151,7 +156,7 @@ export function MegaMenu({ open, onOpenChange, onOpenSearch, canModerate, signed
           Daha fazla
         </p>
         <ul className="grid grid-cols-2 gap-1">
-          {MORE.map((item) => {
+          {moreItems.map((item) => {
             const Icon = item.icon;
             return (
               <li key={item.href}>
