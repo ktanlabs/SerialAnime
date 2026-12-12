@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 /**
  * Capacitor kabuğu içinde mi çalışıyoruz? Web sitesi tarayıcıda açıldığında bu
  * değer false'dur; uygulama (Capacitor WebView) içinde true'dur. Native eklentiler
@@ -40,12 +42,75 @@ export function isNativeApp(): boolean {
  * Android TV / TV benzeri bir ortamda mı çalışıyoruz?
  * Native uygulama + dokunmatik yok + geniş ekran.
  */
-export function isTv(): boolean {
+/**
+ * Native eklentiden gelen TV sonucu önbellekte tutulur; henüz ölçülmediyse null.
+ */
+let tvCache: boolean | null = null;
+
+/**
+ * Dokunmatik olmayan + geniş ekran buluşsal TV tespiti (native eklenti yoksa yedek).
+ */
+function heuristicTv(): boolean {
   if (typeof window === "undefined") return false;
   if (!isNativeApp()) return false;
   const touch = navigator.maxTouchPoints ?? 0;
   const wide = window.innerWidth >= 1280 || window.screen?.width >= 1280;
   return touch === 0 && wide;
+}
+
+export function isTv(): boolean {
+  if (typeof window === "undefined") return false;
+  if (!isNativeApp()) return false;
+  if (tvCache !== null) return tvCache;
+  return heuristicTv();
+}
+
+/**
+ * Native eklentiden TV durumunu okur ve önbelleği günceller. Tarayıcıda null döner.
+ */
+export async function detectTvNative(): Promise<boolean | null> {
+  if (!isNativeApp()) return null;
+  const tv = plugin<{ isTv?: () => Promise<{ isTv?: boolean }> }>("Tv");
+  try {
+    const result = await tv?.isTv?.();
+    if (typeof result?.isTv === "boolean") return result.isTv;
+  } catch {
+    /* no-op */
+  }
+  return null;
+}
+
+/**
+ * TV durumunu yeniler (native eklenti varsa onu kullanır) ve bir olay yayınlar.
+ */
+export async function refreshTvStatus(): Promise<boolean> {
+  const native = await detectTvNative();
+  const value = native === null ? heuristicTv() : native;
+  tvCache = value;
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event("tv-status-changed"));
+  }
+  return value;
+}
+
+/**
+ * React bileşenleri için TV durumu hook'u.
+ */
+export function useIsTv(): boolean {
+  const [value, setValue] = useState(() => isTv());
+  useEffect(() => {
+    let alive = true;
+    refreshTvStatus().then((next) => {
+      if (alive) setValue(next);
+    });
+    const handler = () => setValue(isTv());
+    window.addEventListener("tv-status-changed", handler);
+    return () => {
+      alive = false;
+      window.removeEventListener("tv-status-changed", handler);
+    };
+  }, []);
+  return value;
 }
 
 type CapPlugin<T = unknown> = T | undefined;

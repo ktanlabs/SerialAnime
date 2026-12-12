@@ -19,6 +19,8 @@ import { NativeInit } from "@/components/system/NativeInit";
 import { NativeDeepLinkHandler } from "@/components/system/NativeDeepLinkHandler";
 import { NativeAppUpdatePrompt } from "@/components/system/NativeAppUpdatePrompt";
 import { TvSpatialNav } from "@/components/system/TvSpatialNav";
+import { TvPairingScreen } from "@/components/tv/TvPairingScreen";
+import { useIsTv } from "@/lib/platform/capacitor";
 import { AccountBlockedScreen } from "@/components/system/AccountBlockedScreen";
 import { AccountFrozenScreen } from "@/components/system/AccountFrozenScreen";
 import { EmailVerificationGate } from "@/components/system/EmailVerificationGate";
@@ -102,7 +104,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   // Oturum değiştiğinde eski kullanıcının durumu bir an bile görünmesin.
   const visibleAccount = account && accountUserId === sessionUserId ? account : null;
   const visibleCanModerate = canModerate && canModerateUserId === sessionUserId;
-  const chromeHidden = shouldHideChrome(pathname);
+  const tv = useIsTv();
+  const chromeHidden = shouldHideChrome(pathname) || tv;
   // Sayfa genişliği artık Page bileşeninde (page-frame); okunmaz ama yol sınıflandırması raporlar için kalır.
   void isWidePage;
   const scope = maintenanceScopeForPath(pathname);
@@ -288,7 +291,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               : "pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px))] md:pb-16",
           )}
         >
-          {children}
+          {tv && !session?.user ? <TvPairingScreen /> : children}
         </main>
         {chromeHidden ? null : <Footer />}
       </div>
