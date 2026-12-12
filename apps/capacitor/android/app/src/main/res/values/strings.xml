@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SerialAnime</string>
+    <string name="title_activity_main">SerialAnime</string>
+    <string name="package_name">com.serialanime.app</string>
+    <string name="custom_url_scheme">com.serialanime.app</string>
+</resources>

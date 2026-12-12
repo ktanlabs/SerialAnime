@@ -21,6 +21,7 @@ artifacts/
 
 # Native uygulama: bağımlılıklar ve üretilen çıktılar
 apps/mobile/node_modules/
+apps/capacitor/node_modules/
 apps/mobile/android/
 apps/mobile/dist/
 apps/mobile/.expo/

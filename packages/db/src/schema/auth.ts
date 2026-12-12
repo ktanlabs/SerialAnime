@@ -76,6 +76,10 @@ export const user = pgTable("user", {
   notifyReposts: boolean("notify_reposts").notNull().default(true),
   notifyMentions: boolean("notify_mentions").notNull().default(true),
   notifySystem: boolean("notify_system").notNull().default(true),
+
+  // Capacitor — cihaz push bildirimi (FCM/APNs) token'ı ve platformu. Boş ise bu kullanıcıya push gönderilmez.
+  pushToken: text("push_token"),
+  pushPlatform: text("push_platform"), // "ios" | "android" | null
 });
 
 export const session = pgTable(

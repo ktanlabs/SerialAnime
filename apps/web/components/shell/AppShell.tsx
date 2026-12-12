@@ -14,6 +14,7 @@ import { AnnouncementBanner } from "@/components/announcement/AnnouncementBanner
 import { AnnouncementPopup } from "@/components/announcement/AnnouncementPopup";
 import { AppPopup } from "@/components/announcement/AppPopup";
 import { MaintenanceScreen } from "@/components/system/MaintenanceScreen";
+import { PushRegistration } from "@/components/system/PushRegistration";
 import { AccountBlockedScreen } from "@/components/system/AccountBlockedScreen";
 import { AccountFrozenScreen } from "@/components/system/AccountFrozenScreen";
 import { EmailVerificationGate } from "@/components/system/EmailVerificationGate";
@@ -250,6 +251,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         İçeriğe geç
       </a>
 
+      <PushRegistration />
       <AnnouncementBanner />
       <AnnouncementPopup />
       <AppPopup />

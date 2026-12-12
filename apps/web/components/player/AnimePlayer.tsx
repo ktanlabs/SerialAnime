@@ -3,6 +3,7 @@
 import { PlayerControls } from "@/components/player/PlayerControls";
 import { PlayerMenus } from "@/components/player/PlayerMenus";
 import { PlayerSurface } from "@/components/player/PlayerSurface";
+import { cn } from "@/lib/core/cn";
 import { usePlayerEngine, type PlayerSourceInfo } from "@/components/player/usePlayerEngine";
 
 export type { PlayerSourceInfo } from "@/components/player/usePlayerEngine";
@@ -115,7 +116,13 @@ export function AnimePlayer({
       onPointerEnter={handleHover}
       onFocus={showControls}
       aria-label={`${title} ${episodeNumber}. bölüm oynatıcısı`}
-      className="group/player relative aspect-video max-h-[calc(100dvh-9rem)] w-full select-none overflow-hidden rounded-control bg-black outline-none focus-visible:ring-2 focus-visible:ring-primary touch-manipulation [&:fullscreen]:h-full [&:fullscreen]:w-full [&:fullscreen]:max-w-none [&:fullscreen]:aspect-auto [&:fullscreen]:rounded-none [&::backdrop]:bg-black"
+      className={cn(
+        "group/player relative aspect-video max-h-[calc(100dvh-9rem)] w-full select-none overflow-hidden rounded-control bg-black outline-none focus-visible:ring-2 focus-visible:ring-primary touch-manipulation [&:fullscreen]:h-full [&:fullscreen]:w-full [&:fullscreen]:max-w-none [&:fullscreen]:aspect-auto [&:fullscreen]:rounded-none [&::backdrop]:bg-black",
+        // Capacitor (ve tarayıcıda sayfa içi tam ekran) için yatay tam ekran düzeni.
+        isFullscreen &&
+          (typeof document === "undefined" || document.fullscreenElement === null) &&
+          "fixed inset-0 z-50 h-full w-full max-w-none aspect-auto rounded-none",
+      )}
     >
       <PlayerSurface
         engine={engine}

@@ -11,6 +11,7 @@ import {
 } from "@/lib/player/stream-cache";
 import { requestQuestCheck } from "@/lib/core/quest-events";
 import { SerialUpscale } from "@/lib/player/enhancer";
+import { isNativeApp, lockLandscape, unlockOrientation, hideStatusBar, showStatusBar, hapticImpact } from "@/lib/platform/capacitor";
 import {
   DEFAULT_PREFS,
   prefsSnapshot,
@@ -827,6 +828,20 @@ export function usePlayerEngine({
   const toggleFullscreen = useCallback(() => {
     const shell = shellRef.current;
     const video = videoRef.current;
+    // Capacitor uygulaması: iOS native oynatıcısını açma. Sayfa içi tam ekran + yatay yön.
+    if (isNativeApp()) {
+      void hapticImpact("medium");
+      if (isFullscreen) {
+        setIsFullscreen(false);
+        void unlockOrientation();
+        void showStatusBar();
+      } else {
+        setIsFullscreen(true);
+        void lockLandscape();
+        void hideStatusBar();
+      }
+      return;
+    }
     if (document.fullscreenElement) {
       void document.exitFullscreen().catch(() => undefined);
       return;
@@ -838,7 +853,7 @@ export function usePlayerEngine({
     (
       video as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null
     )?.webkitEnterFullscreen?.();
-  }, []);
+  }, [isFullscreen]);
 
   const togglePip = useCallback(() => {
     const video = videoRef.current;

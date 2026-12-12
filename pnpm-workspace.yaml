@@ -3,4 +3,5 @@ packages:
   # Native uygulama kendi npm kilit dosyasıyla yaşar: React Native + Metro, düz (hoisted)
   # node_modules bekler; pnpm'in sembolik bağlantı düzeni Gradle otomatik bağlamasını kırar.
   - "!apps/mobile"
+  - "!apps/capacitor"
   - "packages/*"
