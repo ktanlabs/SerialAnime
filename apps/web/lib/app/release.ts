@@ -42,7 +42,7 @@ export interface AndroidRelease {
 export const ANDROID_RELEASE: AndroidRelease = {
   versionName: "3.2.0",
   versionCode: 7,
-  apkPath: "https://files.catbox.moe/8wfc5i.apk",
+  apkPath: "https://github.com/ktanlabs/SerialAnime/releases/download/v3.2.0/SerialAnime-3.2.0.apk",
   sizeBytes: 110078867,
   sha256: "8961f415c41533fd86b09a48ac393759bb6cd164cb91992baf9de943887ea00b",
   publishedAt: "2026-11-18",
@@ -86,7 +86,7 @@ export interface IosRelease {
 export const IOS_RELEASE: IosRelease = {
   versionName: "3.2.0",
   buildNumber: "7",
-  ipaPath: "/downloads/SerialAnime-3.2.0-unsigned.ipa",
+  ipaPath: "https://github.com/ktanlabs/SerialAnime/releases/download/v3.2.0/SerialAnime-3.2.0-unsigned.ipa",
   sizeBytes: 17488893,
   sha256: "bee5675e825325db20122388f6ee4e02feef47ee1b89feacf1e79e5545229463",
   publishedAt: "2026-12-12",
