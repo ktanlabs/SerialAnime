@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { isTv } from "@/lib/platform/capacitor";
+import { useIsTv } from "@/lib/platform/capacitor";
 
 const FOCUSABLE = 'a, button, input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
@@ -42,9 +42,10 @@ function moveFocus(direction: "up" | "down" | "left" | "right") {
 
 export function TvSpatialNav() {
   const router = useRouter();
+  const tv = useIsTv();
 
   useEffect(() => {
-    if (!isTv()) return;
+    if (!tv) return;
 
     const onKey = (e: KeyboardEvent) => {
       switch (e.key) {
@@ -76,7 +77,7 @@ export function TvSpatialNav() {
 
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [router]);
+  }, [router, tv]);
 
   return null;
 }
