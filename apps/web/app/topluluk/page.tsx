@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bell, Bookmark, Users } from "lucide-react";
+import { Bell, Bookmark, MessagesSquare } from "lucide-react";
 import { CommunitySidebar } from "@/components/community/CommunitySidebar";
 import { Timeline, type TimelineViewer } from "@/components/community/Timeline";
-import { EmptyState, Page, PageHeader } from "@/components/ui/kit";
+import { EmptyState, Page } from "@/components/ui/kit";
 import { listTimeline, listTrends, type TimelineSort } from "@/lib/community/posts";
 import { countUnreadNotifications } from "@/lib/community/notifications";
 import { getSessionUser } from "@/lib/auth/viewer";
@@ -13,13 +13,10 @@ export const dynamic = "force-dynamic";
 
 export default async function CommunityPage() {
   const user = await getSessionUser();
-  // Açılış sekmesi izleyiciye bağlı: girişliye kişisel akış, misafire trend.
   const initialSort: TimelineSort = user ? "for-you" : "trending";
-  // Akış okunamazsa sayfayı düşürmek yerine açıklayıcı bir durum göster.
   const [timeline, trends, unreadNotifications] = await Promise.all([
     listTimeline({ viewerId: user?.id ?? null, sort: initialSort }).catch(() => null),
     listTrends().catch(() => []),
-    // Okunmamış sayısı akışın kendi başlığında görünür: bildirim için üst çubuğa gitmek gerekmez.
     user ? countUnreadNotifications(user.id).catch(() => 0) : Promise.resolve(0),
   ]);
 
@@ -29,57 +26,54 @@ export default async function CommunityPage() {
 
   return (
     <Page width="wide" className="gap-5 sm:gap-6">
-      <section className="relative overflow-hidden rounded-surface border bg-card p-4 shadow-surface sm:p-5">
+      <section className="relative overflow-hidden rounded-surface border border-border bg-card p-4 shadow-surface sm:p-6">
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -top-20 size-56 rounded-full bg-primary/12 blur-2xl"
+          className="pointer-events-none absolute -right-16 -top-24 size-64 rounded-full bg-primary/12 blur-3xl"
         />
-        <PageHeader
-        eyebrow="Topluluk"
-        title="Akış"
-        description="Gündem, yorumlar ve alıntılar. Paylaşmak için giriş yeterli."
-        actions={
-          <div className="flex items-center gap-1.5">
+        <div className="relative flex flex-wrap items-end justify-between gap-4">
+          <div className="min-w-0">
+            <p className="kicker">Topluluk</p>
+            <h1 className="mt-1.5 font-secondary text-[1.7rem] font-bold leading-tight tracking-[-0.035em] sm:text-[2rem]">
+              Akış
+            </h1>
+            <p className="mt-1 max-w-[52ch] text-[0.9375rem] leading-relaxed text-muted-foreground">
+              Gündem, yorumlar ve alıntılar. Paylaşmak için giriş yeterli.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
             {unreadNotifications > 0 ? (
               <Link
                 href="/bildirimler"
-                className="press inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary/10 px-3 text-[0.82rem] font-semibold text-primary ring-1 ring-primary/25 transition-colors hover:bg-primary/15"
+                className="press inline-flex h-9 items-center gap-1.5 rounded-full bg-primary/10 px-3 text-[0.8125rem] font-semibold text-primary ring-1 ring-primary/25 transition-colors hover:bg-primary/15"
               >
                 <Bell className="size-4" aria-hidden="true" />
                 <span className="tabular-nums">{unreadNotifications}</span>
-                yeni bildirim
+                yeni
               </Link>
             ) : null}
             <Link
               href="/topluluk/kaydedilenler"
-              className="press inline-flex h-9 items-center gap-1.5 rounded-control border bg-card px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              className="press inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-[0.8125rem] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
             >
               <Bookmark className="size-4" aria-hidden="true" />
               Kaydedilenler
             </Link>
           </div>
-        }
-        />
-      </section>
+        </div>
 
-      {/* Mobil: gündem etiketleri akışın üstünde kayar. Masaüstünde aynı liste yan panelde. */}
-      {trends.length > 0 ? (
-        <div className="lg:hidden">
-          <p className="kicker mb-2">Gündem · son 3 gün</p>
-          <div className="rail gap-2" aria-label="Gündem etiketleri">
+        {trends.length > 0 ? (
+          <div className="no-scrollbar relative mt-4 flex gap-1.5 overflow-x-auto pb-0.5" aria-label="Gündem etiketleri">
             {trends.map((trend) => (
-              <Link
-                key={trend.tag}
-                href={`/topluluk/etiket/${encodeURIComponent(trend.tag)}`}
-                              className="chip"
-            >
+              <Link key={trend.tag} href={`/topluluk/etiket/${encodeURIComponent(trend.tag)}`} className="chip">
                 #{trend.tag}
                 <span className="text-xs tabular-nums text-muted-foreground">{trend.count}</span>
               </Link>
             ))}
           </div>
-        </div>
-      ) : null}
+        ) : null}
+      </section>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-8">
         <div className="min-w-0">
@@ -93,16 +87,14 @@ export default async function CommunityPage() {
             />
           ) : (
             <EmptyState
-              icon={Users}
+              icon={MessagesSquare}
               title="Akış şu an yüklenemedi"
               description="Bağlantı sorunu olabilir. Sayfayı yenilediğinde yeniden denenecek."
               className="bg-card"
             />
           )}
         </div>
-        <aside className="lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]" aria-label="Topluluk yan paneli">
-          <CommunitySidebar trends={trends} />
-        </aside>
+        <CommunitySidebar trends={trends} />
       </div>
     </Page>
   );

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import {
   CalendarDays,
   Compass,
@@ -38,35 +37,22 @@ function isActive(pathname: string, href: string): boolean {
 }
 
 /**
- * Alt çubuk (yalnızca mobil) — fotoğraftaki tam genişlik çubuk.
+ * Alt çubuk (yalnızca mobil) — her zaman yüzen kapsül.
  *
- * Çubuk ekranın kenarına oturur, üstünde ince bir çizgi vardır. Etkin sekme
- * yumuşak vurgu kapsülü ve vurgu rengiyle işaretlenir; diğerleri sakin kalır.
+ * Etkin sekme: simge yumuşak bir kapsül içine alınır ve marka rengine döner.
+ * Etiket normal ağırlıkta kalır; böylece çubuk sakin görünür.
  */
 export function BottomNav({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname();
-  const [scrolled, setScrolled] = useState(false);
   const items = signedIn ? TAB_ITEMS.map((item) => ({ ...item, icon: ICONS[item.icon] })) : GUEST_ITEMS;
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   return (
     <nav
       aria-label="Ana gezinme"
       data-tour="bottom-nav"
-      className={cn(
-        "fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom,0px)] transition-all duration-300 ease-out md:hidden",
-        scrolled
-          ? "mx-2 mb-2 rounded-2xl border border-border bg-background/90 shadow-surface backdrop-blur-xl"
-          : "border-t border-border bg-background/95 backdrop-blur-xl",
-      )}
+      className="fixed inset-x-0 bottom-0 z-40 px-2 pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] md:hidden"
     >
-      <div className="mx-auto flex max-w-lg items-stretch px-1.5">
+      <div className="mx-auto flex max-w-lg items-stretch gap-0.5 rounded-2xl border border-border bg-background/90 p-1 shadow-surface backdrop-blur-xl">
         {items.map((item) => {
           const Icon = item.icon;
           const active = isActive(pathname, item.href);
@@ -76,20 +62,26 @@ export function BottomNav({ signedIn }: { signedIn: boolean }) {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "press-flat relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl transition-all duration-200",
-                scrolled ? "h-12" : "h-14",
-                active ? "bg-primary/12 text-primary" : "text-muted-foreground hover:text-foreground",
+                "press-flat relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 transition-colors",
+                active ? "text-primary" : "text-muted-foreground hover:text-foreground",
               )}
             >
-              <Icon
-                className={cn("transition-all duration-200", scrolled ? "size-[1.15rem]" : "size-5")}
-                strokeWidth={active ? 2.3 : 1.9}
-                aria-hidden="true"
-              />
               <span
                 className={cn(
-                  "max-w-full truncate px-1 font-semibold tracking-[0.01em] transition-all duration-200",
-                  scrolled ? "text-[0.625rem]" : "text-[0.6875rem]",
+                  "grid h-6 w-11 place-items-center rounded-full transition-colors",
+                  active && "bg-primary/12",
+                )}
+              >
+                <Icon
+                  className="size-[1.15rem]"
+                  strokeWidth={active ? 2.4 : 1.9}
+                  aria-hidden="true"
+                />
+              </span>
+              <span
+                className={cn(
+                  "max-w-full truncate px-0.5 text-[0.625rem] tracking-[0.01em]",
+                  active ? "font-bold" : "font-semibold",
                 )}
               >
                 {item.label}

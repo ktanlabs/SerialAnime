@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Heart, Loader2, MessageSquare, MoreHorizontal, Pencil, Reply, Send, ShieldAlert, Trash2 } from "lucide-react";
 import { COMMENT_MAX_LENGTH, relativeTimeTr } from "@serialanime/shared";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { ReportButton } from "@/components/moderation/ReportButton";
 import type { CommentNode } from "@/lib/community/comments";
 import { cn } from "@/lib/core/cn";
@@ -243,16 +244,20 @@ function Composer({ animeId, episode, parentId, placeholder, onPosted, onCancel,
       </div>
 
       <div className="mt-2.5 flex flex-wrap items-center gap-2">
-        <label className="chip cursor-pointer">
-          <input
-            type="checkbox"
-            checked={spoiler}
-            onChange={(event) => setSpoiler(event.target.checked)}
-            className="sr-only"
-          />
+        <button
+          type="button"
+          onClick={() => setSpoiler((value) => !value)}
+          aria-pressed={spoiler}
+          className={cn(
+            "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors",
+            spoiler
+              ? "border-primary bg-primary text-primary-foreground"
+              : "border-border bg-card text-muted-foreground hover:bg-secondary",
+          )}
+        >
           <ShieldAlert className="size-3.5" aria-hidden="true" />
-          Spoiler
-        </label>
+          {spoiler ? "Spoiler açık" : "Spoiler"}
+        </button>
         <span className={cn("text-xs tabular-nums", tooLong ? "text-destructive" : "text-muted-foreground")}>
           {length} / {COMMENT_MAX_LENGTH}
         </span>
@@ -406,19 +411,24 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
                     id={`edit-${node.id}`}
                     value={editText}
                     onChange={(event) => setEditText(event.target.value)}
-                    rows={3}
-                    className="w-full resize-y rounded-lg bg-muted/50 p-3 text-foreground outline-none ring-1 ring-transparent focus:ring-primary"
+                    rows={4}
+                    className="min-h-24 w-full resize-y rounded-control border border-border bg-background px-3 py-2.5 text-[0.9375rem] leading-relaxed text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring"
                   />
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <label className="flex min-h-10 items-center gap-2 text-xs font-semibold text-muted-foreground">
-                      <input
-                        type="checkbox"
-                        checked={editSpoiler}
-                        onChange={(event) => setEditSpoiler(event.target.checked)}
-                        className="size-4 accent-[var(--accent)]"
-                      />
-                      Spoiler
-                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setEditSpoiler((value) => !value)}
+                      aria-pressed={editSpoiler}
+                      className={cn(
+                        "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors",
+                        editSpoiler
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border bg-card text-muted-foreground hover:bg-secondary",
+                      )}
+                    >
+                      <ShieldAlert className="size-3.5" aria-hidden="true" />
+                      {editSpoiler ? "Spoiler açık" : "Spoiler"}
+                    </button>
                     <span className={cn("text-xs tabular-nums", editText.length > COMMENT_MAX_LENGTH ? "text-destructive" : "text-muted-foreground")}>
                       {editText.length} / {COMMENT_MAX_LENGTH}
                     </span>
@@ -428,15 +438,7 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
                       {editError}
                     </p>
                   ) : null}
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      disabled={saving || editText.trim().length === 0 || editText.length > COMMENT_MAX_LENGTH}
-                      onClick={() => void saveEdit()}
-                      className="h-9 rounded-full bg-foreground px-4 text-sm font-semibold text-background disabled:opacity-50"
-                    >
-                      {saving ? "Kaydediliyor…" : "Kaydet"}
-                    </button>
+                  <div className="flex items-center justify-end gap-2 border-t border-border/60 pt-2">
                     <button
                       type="button"
                       onClick={() => {
@@ -445,9 +447,17 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
                         setEditText(node.body);
                         setEditSpoiler(node.isSpoiler);
                       }}
-                      className="h-9 rounded-lg px-3 text-sm font-semibold text-muted-foreground"
+                      className="h-9 rounded-full px-3.5 text-sm font-semibold text-muted-foreground hover:text-foreground"
                     >
                       Vazgeç
+                    </button>
+                    <button
+                      type="button"
+                      disabled={saving || editText.trim().length === 0 || editText.length > COMMENT_MAX_LENGTH}
+                      onClick={() => void saveEdit()}
+                      className="h-9 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+                    >
+                      {saving ? "Kaydediliyor…" : "Kaydet"}
                     </button>
                   </div>
                 </div>
@@ -499,51 +509,60 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
                   </button>
                 ) : null}
 
-                <details className="relative ml-auto">
+                <details className="group/menu relative ml-auto">
                   <summary
                     aria-label="Yorum seçenekleri"
-                    className="grid size-8 cursor-pointer list-none place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground [&::-webkit-details-marker]:hidden"
+                    className="grid size-8 cursor-pointer list-none place-items-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground [&::-webkit-details-marker]:hidden"
                   >
                     <MoreHorizontal className="size-4" aria-hidden="true" />
                   </summary>
-                  <div className="fade-scale absolute bottom-full right-0 z-30 mb-1 w-44 overflow-hidden rounded-xl bg-popover p-1 ring-1 ring-foreground/10">
+                  <div className="absolute right-0 top-full z-30 mt-1 w-48 overflow-hidden rounded-xl border border-border bg-popover p-1 shadow-float">
                     {node.mine ? (
                       <>
                         <button
                           type="button"
-                          onClick={() => setEditing(true)}
-                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium hover:bg-muted"
+                          onClick={(event) => {
+                            (event.currentTarget.closest("details") as HTMLDetailsElement | null)?.removeAttribute("open");
+                            setEditing(true);
+                          }}
+                          className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-secondary"
                         >
-                          <Pencil className="size-4" aria-hidden="true" />
+                          <Pencil className="size-4 text-muted-foreground" aria-hidden="true" />
                           Düzenle
                         </button>
+                        <div className="my-1 h-px bg-border" aria-hidden="true" />
                         <button
                           type="button"
-                          onClick={() => setConfirmingDelete(true)}
-                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-destructive hover:bg-destructive/10"
+                          onClick={(event) => {
+                            (event.currentTarget.closest("details") as HTMLDetailsElement | null)?.removeAttribute("open");
+                            setConfirmingDelete(true);
+                          }}
+                          className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-destructive transition-colors hover:bg-destructive/10"
                         >
                           <Trash2 className="size-4" aria-hidden="true" />
                           Sil
                         </button>
                       </>
                     ) : signedIn ? (
-                      <ReportButton targetType="comment" targetId={node.id} />
+                      <div className="p-1">
+                        <ReportButton targetType="comment" targetId={node.id} />
+                      </div>
                     ) : null}
                   </div>
                 </details>
               </div>
 
-              {confirmingDelete ? (
-                <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-destructive/10 px-2.5 py-2 text-xs">
-                  <span className="font-medium text-destructive">Yorum silinsin mi?</span>
-                  <button type="button" onClick={() => void remove()} className="rounded-md bg-destructive px-2.5 py-1 font-semibold text-destructive-foreground">
-                    Evet, sil
-                  </button>
-                  <button type="button" onClick={() => setConfirmingDelete(false)} className="rounded-md px-2.5 py-1 font-semibold text-muted-foreground hover:text-foreground">
-                    Vazgeç
-                  </button>
-                </div>
-              ) : null}
+              <ConfirmDialog
+                open={confirmingDelete}
+                onOpenChange={setConfirmingDelete}
+                title="Yorum silinsin mi?"
+                description="Bu yorum kalıcı olarak kaldırılır. Yanıtları varsa silinmiş olarak görünür."
+                confirmLabel="Sil"
+                onConfirm={() => {
+                  setConfirmingDelete(false);
+                  void remove();
+                }}
+              />
 
               {deleteError ? (
                 <p role="alert" className="text-xs text-destructive">

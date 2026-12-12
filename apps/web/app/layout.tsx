@@ -11,7 +11,6 @@ import {
 } from "@/lib/core/site";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { ToastProvider } from "@/components/ui/toast";
-import { RouteProgress } from "@/components/shell/RouteProgress";
 import { PressSprings } from "@/components/motion/PressSprings";
 import "./globals.css";
 
@@ -85,10 +84,14 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
   // Sekme simgesi, iOS ana ekran simgesi ve kısayol simgesi: tek marka dosyası.
   icons: {
-    icon: [{ url: "/brand/logo.png", type: "image/png" }],
-    shortcut: ["/brand/logo.png"],
-    apple: [{ url: "/brand/logo.png", type: "image/png" }],
+    icon: [{ url: "/brand/logo.svg", type: "image/svg+xml" }],
+    shortcut: ["/brand/logo.svg"],
+    apple: [{ url: "/brand/logo.svg", type: "image/svg+xml" }],
   },
+  authors: [{ name: "Ktan Labs" }],
+  creator: "Ktan Labs",
+  publisher: "Ktan Labs",
+  other: { "application-name": SITE_NAME },
 };
 
 export const viewport: Viewport = {
@@ -131,7 +134,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       >
         <ThemeProvider>
           <ToastProvider>
-            <RouteProgress />
             <AppShell>{children}</AppShell>
           </ToastProvider>
         </ThemeProvider>

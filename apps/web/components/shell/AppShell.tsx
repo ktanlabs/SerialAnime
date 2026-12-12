@@ -291,6 +291,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         onOpenChange={setMenuOpen}
         onOpenSearch={() => setSearchOpen(true)}
         canModerate={visibleCanModerate}
+        signedIn={Boolean(session?.user)}
       />
       <NotificationSheet
         open={notificationsOpen}

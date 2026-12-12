@@ -36,7 +36,7 @@ import { E2eeDevices } from "@/components/settings/E2eeDevices";
 import { SettingsNav, type SettingsSectionMeta } from "@/components/settings/SettingsNav";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { PrivacyToggle } from "@/components/social/PrivacyToggle";
-import { ButtonLink, Callout, PageHeader, Panel } from "@/components/ui/kit";
+import { ButtonLink, Callout, Panel } from "@/components/ui/kit";
 import { getMalLink } from "@/lib/integrations/mal-account";
 import { getAccountSettings } from "@/lib/core/settings";
 import { DEFAULT_NOTIFICATION_PREFERENCES } from "@/lib/core/notification-prefs";
@@ -81,23 +81,17 @@ function Section({
 }) {
   return (
     <Panel id={id} padded={false} className="min-w-0 scroll-mt-24 overflow-hidden">
-      <div className="flex items-start gap-3 border-b border-border/60 px-4 py-4 sm:px-6 sm:py-5">
+      <div className="flex items-center gap-2.5 border-b border-border px-4 py-3.5">
         <span
-          className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"
+          className="grid size-8 shrink-0 place-items-center rounded-control bg-primary/10 text-primary"
           aria-hidden="true"
         >
           <Icon className="size-4" />
         </span>
-        <div className="min-w-0 flex-1">
-          <h2 className="break-words text-[1.05rem] font-semibold">{title}</h2>
-          {description ? (
-            <p className="mt-1 break-words text-sm leading-relaxed text-muted-foreground">
-              {description}
-            </p>
-          ) : null}
-        </div>
+        <h2 className="min-w-0 break-words text-[1rem] font-semibold">{title}</h2>
+        {description ? <span className="sr-only">{description}</span> : null}
       </div>
-      <div className="px-4 py-5 sm:px-6 sm:py-6">
+      <div className="px-4 py-4 sm:px-5 sm:py-5">
         <ErrorBoundary title={`${title} bölümü yüklenemedi`}>{children}</ErrorBoundary>
       </div>
     </Panel>
@@ -468,19 +462,20 @@ export default async function SettingsPage({ searchParams }: PageProps) {
   })();
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 py-5 sm:gap-6 sm:py-7">
-      <PageHeader
-        eyebrow="Hesap"
-        title="Ayarlar"
-        description="Görünüm, oynatıcı, bildirimler, gizlilik ve hesap güvenliği tek yerde."
-        actions={
-          user ? (
-            <ButtonLink href="/profil" variant="secondary" size="sm">
-              Profilim
-            </ButtonLink>
-          ) : undefined
-        }
-      />
+    <div className="page-frame mx-auto flex w-full max-w-5xl flex-col gap-4 py-4 sm:gap-6 sm:py-7">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <p className="kicker">Hesap</p>
+          <h1 className="mt-1 font-secondary text-[1.6rem] font-bold leading-tight tracking-[-0.035em] sm:text-[1.9rem]">
+            Ayarlar
+          </h1>
+        </div>
+        {user ? (
+          <ButtonLink href="/profil" variant="secondary" size="sm">
+            Profilim
+          </ButtonLink>
+        ) : null}
+      </header>
 
       {malStatus ? (
         <Callout tone={malStatus.tone} icon={Link2}>
@@ -488,22 +483,18 @@ export default async function SettingsPage({ searchParams }: PageProps) {
         </Callout>
       ) : null}
 
-      <div className="grid gap-5 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start">
+      <div className="grid gap-4 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-6">
         <aside className={cn("min-w-0 lg:block", requested ? "hidden" : "block")}>
-          <Panel padded={false} className="p-2 lg:sticky lg:top-[calc(var(--header-h)+1.25rem)]">
+          <div className="rounded-surface border border-border bg-card p-2 shadow-surface lg:sticky lg:top-[calc(var(--header-h)+1.25rem)]">
             <SettingsNav sections={sections} active={activeId} />
-          </Panel>
-          <p className="mt-3 hidden px-2 text-xs leading-relaxed text-muted-foreground lg:block">
-            Seçtiğin bölüm bu sayfada açılır; adres çubuğundaki bağlantıyı kaydederek doğrudan
-            dönebilirsin.
-          </p>
+          </div>
         </aside>
 
         <div className={cn("min-w-0", requested ? "block" : "hidden lg:block")}>
           {requested ? (
             <Link
               href="/ayarlar"
-              className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-primary lg:hidden"
+              className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-primary lg:hidden"
             >
               <ArrowLeft className="size-4" aria-hidden="true" />
               Tüm ayarlar

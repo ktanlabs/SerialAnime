@@ -67,6 +67,9 @@ export function Footer() {
             <p className="text-sm text-muted-foreground">
               © {CURRENT_YEAR} SerialAnime. Tüm hakları saklıdır.
             </p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              SerialAnime bir <span className="font-semibold text-foreground">Ktan Labs</span> kuruluşudur.
+            </p>
           </div>
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:flex-1">

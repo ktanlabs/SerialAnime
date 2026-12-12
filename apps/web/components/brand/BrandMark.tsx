@@ -1,17 +1,15 @@
 import { cn } from "@/lib/core/cn";
 
 /**
- * SerialAnime markası — sitenin TEK logo kaynağı `public/brand/logo.png`.
- *
- * Daha önce burada yerleşik bir SVG monogram vardı ve PNG yüklenemezse ona düşülüyordu.
- * Artık tek görsel var: logo dosyası. Böylece üst çubuk, yan menü, giriş/kayıt ekranları,
- * paylaşım kartları ve uygulama simgesi aynı görseli gösterir.
+ * SerialAnime markası — sitenin TEK logo kaynağı `public/brand/logo.svg`.
+ * Üst çubuk, yan menü, giriş/kayıt ekranları, paylaşım kartları ve uygulama
+ * simgesi aynı dosyayı gösterir.
  */
 export function BrandMark({ className, title }: { className?: string; title?: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element -- statik marka dosyası; boyutu sınıf belirler
     <img
-      src="/brand/logo.png"
+      src="/brand/logo.svg"
       alt={title ?? (title === "" ? "" : "SerialAnime")}
       draggable={false}
       decoding="async"
@@ -41,8 +39,8 @@ export function BrandLockup({
           Serial<span className="text-sakura">Anime</span>
         </span>
         {!compact ? (
-          <span className="mt-1 text-[0.58rem] font-bold uppercase tracking-[0.22em] text-muted-foreground">
-            Anime günlüğü
+          <span className="mt-1 text-[0.58rem] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+            bir Ktan Labs ürünü
           </span>
         ) : null}
       </span>

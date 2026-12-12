@@ -4,8 +4,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 /**
- * Sayfa geçişlerinde üstte ince bir ilerleme çubuğu. Sunucu bileşeni yüklenirken
- * kullanıcıya "bir şey oluyor" geri bildirimi verir; iskeletlerin üstünde çalışır.
+ * Sayfa geçişlerinde ince bir ilerleme çubuğu. Yüzen üst çubuğun alt kenarına
+ * oturur: havada durmaz, çubuğun kendi çerçevesiyle aynı yüzeyi paylaşır.
  *
  * Durum React'te tutulmaz: çubuk doğrudan DOM üzerinden sürülür (her karede render yok).
  */
@@ -64,7 +64,7 @@ export function RouteProgress() {
     <div
       ref={barRef}
       aria-hidden="true"
-      className="accent-gradient pointer-events-none fixed inset-x-0 top-0 z-[70] h-[2.5px] origin-left rounded-r-full opacity-0"
+      className="accent-gradient pointer-events-none absolute inset-x-4 -bottom-px z-10 h-[2px] origin-left rounded-full opacity-0"
       style={{ transform: "scaleX(0)" }}
     />
   );

@@ -151,7 +151,10 @@ export function EpisodeGrid({
               const state = progress[episode];
               const completed = state?.completed ?? watched.has(episode);
               const percent = completed ? 100 : Math.min(99, Math.max(0, Math.round(state?.percent ?? 0)));
-              const title = episodeMedia[episode]?.title?.trim() || null;
+              const media = episodeMedia[episode];
+              const title = media?.title?.trim() || null;
+              const overview = media?.overview?.trim() || null;
+              const still = media?.stillUrl?.trim() || null;
               const airDate = airDates[episode] ? formatAirDate(airDates[episode]) : null;
               const meta = [episodeMinutes ? `~${episodeMinutes} dk` : null, airDate].filter(Boolean).join(" · ");
 
@@ -162,36 +165,59 @@ export function EpisodeGrid({
                     aria-label={`${episode}. bölüm${title ? `: ${title}` : ""} izle`}
                     aria-current={isCurrent ? "true" : undefined}
                     className={cn(
-                      "press-flat flex min-h-14 items-center gap-3 px-3 py-2 transition-colors",
-                      isCurrent ? "bg-primary/8" : "hover:bg-accent/60",
+                      "press-flat flex items-start gap-3 px-2.5 py-2.5 transition-colors",
+                      isCurrent ? "bg-primary/8" : "hover:bg-secondary/50",
                     )}
                   >
-                    <span
-                      className={cn(
-                        "grid size-8 shrink-0 place-items-center rounded-full text-[0.75rem] font-bold tabular-nums",
-                        isCurrent
-                          ? "bg-primary text-primary-foreground"
-                          : completed
-                            ? "bg-secondary text-muted-foreground"
-                            : "bg-secondary text-foreground",
-                      )}
-                    >
-                      {episode}
-                    </span>
-
-                    <span className="min-w-0 flex-1">
-                      <span className={cn("block truncate text-[0.875rem] font-semibold", completed && "text-muted-foreground")}>
-                        {title ?? `${episode}. Bölüm`}
+                    <span className="relative aspect-video w-[6.5rem] shrink-0 overflow-hidden rounded-control bg-secondary sm:w-28">
+                      {still ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- bölüm kapağı sabit boyut
+                        <img src={still} alt="" loading="lazy" className="size-full object-cover" />
+                      ) : null}
+                      <span
+                        className={cn(
+                          "absolute bottom-1 left-1 grid min-w-5 place-items-center rounded-item px-1 text-[0.625rem] font-bold tabular-nums leading-4 backdrop-blur-sm",
+                          isCurrent
+                            ? "bg-primary text-primary-foreground"
+                            : completed
+                              ? "bg-background/85 text-muted-foreground"
+                              : "bg-background/85 text-foreground",
+                        )}
+                      >
+                        {episode}
                       </span>
-                      {meta ? <span className="mt-0.5 block text-[0.6875rem] text-muted-foreground">{meta}</span> : null}
+                      {completed ? (
+                        <span className="absolute right-1 top-1 grid size-4 place-items-center rounded-full bg-primary text-primary-foreground">
+                          <Check className="size-2.5" aria-hidden="true" />
+                        </span>
+                      ) : null}
                       {percent > 0 && !completed ? (
-                        <span aria-hidden="true" className="mt-1 block h-1 w-full overflow-hidden rounded-full bg-border">
-                          <span className="block h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
+                        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[3px] bg-foreground/20">
+                          <span className="block h-full bg-primary" style={{ width: `${percent}%` }} />
                         </span>
                       ) : null}
                     </span>
 
-                    <span className="shrink-0 text-muted-foreground" aria-hidden="true">
+                    <span className="min-w-0 flex-1 py-0.5">
+                      <span
+                        className={cn(
+                          "line-clamp-2 text-[0.8125rem] font-semibold leading-snug",
+                          completed && "text-muted-foreground",
+                        )}
+                      >
+                        {title ?? `${episode}. Bölüm`}
+                      </span>
+                      {overview ? (
+                        <span className="mt-0.5 line-clamp-2 block text-[0.7rem] leading-relaxed text-muted-foreground">
+                          {overview}
+                        </span>
+                      ) : null}
+                      {meta ? (
+                        <span className="mt-0.5 block text-[0.65rem] text-muted-foreground/80">{meta}</span>
+                      ) : null}
+                    </span>
+
+                    <span className="mt-0.5 shrink-0 text-muted-foreground" aria-hidden="true">
                       {completed ? <Check className="size-4 text-primary" /> : <Play className="size-4" />}
                     </span>
                   </Link>

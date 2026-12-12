@@ -120,43 +120,40 @@ export function NotificationSheet({ open, onOpenChange, onMarkedRead }: Notifica
       hideTitle
       overlayClassName="md:bg-transparent"
       contentClassName={[
-        "sheet-popover flex max-h-[88dvh] flex-col overflow-hidden border-border bg-card text-foreground shadow-float",
-        "inset-x-0 bottom-0 rounded-t-[1.75rem] border-t",
-        "md:inset-x-auto md:bottom-auto md:right-4 md:w-[24rem] md:rounded-xl md:border",
-        "md:top-[calc(var(--header-h)+env(safe-area-inset-top,0px)+0.5rem)]",
+        "sheet-popover flex max-h-[82dvh] flex-col overflow-hidden border border-border bg-card text-foreground shadow-float",
+        "inset-x-2 bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px)+0.25rem)] rounded-[1.5rem]",
+        "md:inset-x-auto md:bottom-auto md:right-4 md:w-[24rem] md:rounded-2xl",
+        "md:top-[calc(var(--header-h)+env(safe-area-inset-top,0px)+0.75rem)]",
       ].join(" ")}
     >
-      <div className="relative overflow-hidden border-b border-border bg-secondary">
-        <div className="relative px-4 pb-3 pt-2 sm:px-5">
-          <span className="mx-auto mb-2 block h-1 w-10 rounded-full bg-input md:hidden" aria-hidden="true" />
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span className="grid size-9 place-items-center rounded-control bg-accent-soft text-primary" aria-hidden="true">
-                <Bell className="size-4" />
-              </span>
-              <div className="min-w-0">
-                <h2 className="text-lg font-bold leading-tight">Bildirimler</h2>
-                <p className="text-xs text-muted-foreground">
-                  {unreadCount > 0 ? `${unreadCount} yeni bildirim` : "Hepsi okundu"}
-                </p>
-              </div>
+      <div className="border-b border-border px-4 py-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="grid size-9 place-items-center rounded-full bg-primary/12 text-primary" aria-hidden="true">
+              <Bell className="size-4" />
+            </span>
+            <div className="min-w-0">
+              <h2 className="text-base font-bold leading-tight">Bildirimler</h2>
+              <p className="text-xs text-muted-foreground">
+                {unreadCount > 0 ? `${unreadCount} yeni` : "Hepsi okundu"}
+              </p>
             </div>
-            <div className="flex shrink-0 items-center gap-0.5">
-              <button
-                type="button"
-                onClick={() => void markAllRead()}
-                disabled={!hasUnread}
-                className="inline-flex h-9 items-center gap-1.5 rounded-item px-2.5 text-xs font-semibold text-primary transition-colors hover:bg-accent-soft disabled:text-muted-foreground disabled:hover:bg-transparent"
-              >
-                <CheckCheck className="size-3.5" aria-hidden="true" />
-                Okundu
-              </button>
-              <SheetClose asChild>
-                <IconButton label="Kapat">
-                  <X className="size-5" aria-hidden="true" />
-                </IconButton>
-              </SheetClose>
-            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-1">
+            <button
+              type="button"
+              onClick={() => void markAllRead()}
+              disabled={!hasUnread}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-3 text-xs font-semibold text-foreground transition-colors hover:bg-secondary disabled:text-muted-foreground disabled:opacity-60"
+            >
+              <CheckCheck className="size-3.5" aria-hidden="true" />
+              Okundu
+            </button>
+            <SheetClose asChild>
+              <IconButton label="Kapat">
+                <X className="size-5" aria-hidden="true" />
+              </IconButton>
+            </SheetClose>
           </div>
         </div>
       </div>
@@ -194,7 +191,7 @@ export function NotificationSheet({ open, onOpenChange, onMarkedRead }: Notifica
         <SheetClose asChild>
           <Link
             href="/bildirimler"
-            className="flex h-11 items-center justify-center rounded-control bg-secondary text-sm font-semibold text-foreground transition-colors hover:bg-accent"
+                          className="flex h-11 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
           >
             Tüm bildirimleri gör
           </Link>
@@ -217,8 +214,8 @@ function NotificationGroupList({
 }) {
   return (
     <section className="mb-2 last:mb-0" aria-label={title}>
-      <p className="px-2 pb-1 pt-1 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">{title}</p>
-      <ul className="flex flex-col gap-1">
+                    <p className="px-2.5 pb-1.5 pt-2 text-[0.66rem] font-bold uppercase tracking-[0.16em] text-muted-foreground">{title}</p>
+      <ul className="flex flex-col gap-1.5">
         {groups.map((group) => (
           <li key={group.id}>
             <NotificationLink
@@ -226,8 +223,10 @@ function NotificationGroupList({
               targetId={group.targetType === "post" ? group.targetId : null}
               onNavigate={onNavigate}
               className={cn(
-                "flex items-start gap-3 rounded-control px-2.5 py-2.5 transition-colors",
-                group.read ? "hover:bg-muted/70" : "bg-accent-soft/50 hover:bg-accent-soft/70",
+                "flex items-start gap-3 rounded-control border px-2.5 py-2.5 transition-colors",
+                group.read
+                  ? "border-transparent hover:bg-secondary/60"
+                  : "border-primary/20 bg-primary/[0.06] hover:bg-primary/10",
               )}
             >
               <AvatarStack group={group} />

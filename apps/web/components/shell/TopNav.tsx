@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
 import { ArrowUpRight, Bell, Menu, MessageCircle, Search } from "lucide-react";
 import { BrandLockup } from "@/components/brand/BrandMark";
 import { ProfileMenu } from "@/components/shell/ProfileMenu";
+import { RouteProgress } from "@/components/shell/RouteProgress";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Segmented, SegmentedItem } from "@/components/ui/segmented";
@@ -18,7 +19,8 @@ export interface TopNavUser {
 }
 
 interface TopNavProps {
-  hidden: boolean;
+  /** Geriye dönük uyum: çubuk artık her zaman görünür. */
+  hidden?: boolean;
   unreadNotifications: number;
   unreadMessages: number;
   user?: TopNavUser | null;
@@ -28,8 +30,7 @@ interface TopNavProps {
 }
 
 /**
- * Gezinme yolları — Unbound'ın üst çubuğu gibi tek satır, kapsül içinde.
- * Alt çubuk (mobil) ayrı kalır; burada masaüstü gezinmesi durur.
+ * Gezinme yolları — tek satır, kapsül içinde.
  */
 const ROUTES = [
   { href: "/", label: "Ana Sayfa" },
@@ -56,14 +57,13 @@ function withCount(label: string, count: number): string {
 }
 
 /**
- * Üst çubuk — Unbound düzeni.
+ * Üst çubuk — her zaman yüzen cam kapsül.
  *
- * Ortada marka, yanında tek bir kapsül gezinme; solda logo, sağda eylemler.
- * Çubuk çevresinde kutu yoktur: sayfa zemininin üstünde durur, kaydırınca
- * ince bir cam şeride döner ve okunurluğu korur.
+ * Mobilde markanın yanında gerçek bir arama kutusu durur; yazıp Enter'a
+ * basınca `/ara` sayfası açılır. Masaüstünde geniş arama alanı katmanı açar.
+ * İlerleme çubuğu kapsülün alt kenarına bağlıdır.
  */
 export function TopNav({
-  hidden,
   unreadNotifications,
   unreadMessages,
   user,
@@ -72,7 +72,9 @@ export function TopNav({
   onOpenMenu,
 }: TopNavProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
+  const [term, setTerm] = useState("");
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -90,50 +92,73 @@ export function TopNav({
       (route) => route.href !== "/" && (pathname === route.href || pathname.startsWith(`${route.href}/`)),
     )?.href ?? (pathname === "/" ? "/" : null);
 
+  function submitSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const query = term.trim();
+    router.push(query ? `/ara?q=${encodeURIComponent(query)}` : "/ara");
+  }
+
   return (
-    <header className="pointer-events-none sticky top-0 z-40 flex justify-center">
+    <header className="pointer-events-none sticky top-0 z-40 flex justify-center px-2 pt-2 sm:px-3">
       <div
         id="header"
         className={cn(
-          "pointer-events-auto w-full origin-top transition-all duration-300 ease-out",
-          hidden && "-translate-y-[130%]",
-          scrolled
-            ? "mt-1.5 w-[calc(100%-1rem)] max-w-5xl rounded-2xl border border-border bg-background/80 px-3 shadow-surface backdrop-blur-xl sm:mt-2 sm:px-4"
-            : "bg-transparent",
+          "pointer-events-auto relative w-full max-w-5xl rounded-2xl border border-border bg-background/85 shadow-surface backdrop-blur-xl transition-all duration-300 ease-out",
+          scrolled ? "px-2" : "px-2.5 sm:px-4",
         )}
       >
         <div
           className={cn(
-            "grid grid-cols-[1fr_auto_1fr] items-center gap-2 transition-[height] duration-300",
-            scrolled ? "h-12" : "h-14 md:h-[4.5rem]",
+            "flex items-center gap-1.5 transition-[height] duration-300 sm:gap-2.5",
+            scrolled ? "h-12" : "h-14 sm:h-16",
           )}
         >
           <Link
             href="/"
             aria-label="SerialAnime ana sayfa"
-            className="press-flat flex h-11 items-center justify-self-start rounded-control pr-2.5 outline-none focus-visible:ring-[3px] focus-visible:ring-halo"
+            className="press-flat flex h-10 shrink-0 items-center rounded-control pr-1 outline-none focus-visible:ring-[3px] focus-visible:ring-halo"
           >
             <BrandLockup compact />
           </Link>
 
-          <Segmented value={active} tone="header" className="hidden md:flex">
-            {routes.map((route) => (
-              <SegmentedItem key={route.href} value={route.href} href={route.href} className="text-sm tracking-tight">
-                {route.label}
-              </SegmentedItem>
-            ))}
-          </Segmented>
+          {/* Mobil arama kutusu: buton değil, gerçek alan. */}
+          <form onSubmit={submitSearch} role="search" className="min-w-0 flex-1 md:hidden">
+            <label className="relative flex items-center">
+              <span className="sr-only">Anime ara</span>
+              <Search
+                className="pointer-events-none absolute left-3 size-4 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={term}
+                onChange={(event) => setTerm(event.target.value)}
+                placeholder="Anime ara"
+                autoComplete="off"
+                enterKeyHint="search"
+                className="h-9 w-full rounded-full border border-border bg-secondary/60 pl-9 pr-3 text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring sm:text-sm"
+              />
+            </label>
+          </form>
 
-          <div className="col-start-3 flex items-center justify-self-end gap-1.5 md:gap-2">
-            {/* Mobilde arama menünün içinde durur: üst çubukta yalnızca üç eylem kalır. */}
+          <div className="hidden min-w-0 flex-1 justify-center md:flex">
+            <Segmented value={active} tone="header">
+              {routes.map((route) => (
+                <SegmentedItem key={route.href} value={route.href} href={route.href} className="text-sm tracking-tight">
+                  {route.label}
+                </SegmentedItem>
+              ))}
+            </Segmented>
+          </div>
 
+          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
             {/* Masaüstünde arama kapsülü: gömük alan görünümü, tıklayınca katman açılır. */}
             <button
               type="button"
               onClick={onOpenSearch}
               aria-label="Ara"
               data-tour="search"
-              className="field press-flat hidden h-11 items-center gap-2 px-3.5 text-sm text-muted-foreground md:flex md:w-56 lg:w-64"
+              className="field press-flat hidden h-10 items-center gap-2 px-3.5 text-sm text-muted-foreground md:flex md:w-52 lg:w-60"
             >
               <Search className="size-4 shrink-0" aria-hidden="true" />
               <span className="truncate">Anime, kişi veya gönderi ara</span>
@@ -146,7 +171,7 @@ export function TopNav({
               <Link
                 href="/mesajlar"
                 aria-label={withCount("Mesajlar", unreadMessages)}
-                className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "relative")}
+                className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "relative hidden md:inline-flex")}
               >
                 <MessageCircle aria-hidden="true" />
                 <CountBadge count={unreadMessages} />
@@ -171,9 +196,11 @@ export function TopNav({
             <ThemeToggle className="hidden md:inline-flex" />
 
             {user ? (
-              <ProfileMenu user={user} />
+              <div className="hidden md:block">
+                <ProfileMenu user={user} />
+              </div>
             ) : (
-              <Link href="/giris" className={cn(buttonVariants({ size: "sm" }), "h-11 px-4")}>
+              <Link href="/giris" className={cn(buttonVariants({ size: "sm" }), "hidden h-10 px-4 md:inline-flex")}>
                 Giriş
                 <ArrowUpRight className="size-4" aria-hidden="true" />
               </Link>
@@ -192,6 +219,8 @@ export function TopNav({
             </Button>
           </div>
         </div>
+
+        <RouteProgress />
       </div>
     </header>
   );

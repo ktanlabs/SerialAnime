@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound, permanentRedirect } from "next/navigation";
-import { CalendarDays, ChevronRight, Play } from "lucide-react";
+import { ChevronRight, Play } from "lucide-react";
 import { and, db, desc, eq, schema } from "@serialanime/db";
 import {
   EMPTY_LIBRARY_ENTRY,
@@ -17,7 +17,6 @@ import {
   listEpisodeNumbers,
   parseAnimeSlugId,
 } from "@serialanime/shared";
-import { AddToListButton } from "@/components/lists/AddToListButton";
 import { AgeRestricted } from "@/components/anime/AgeRestricted";
 import { AnimeActions } from "@/components/anime/AnimeActions";
 import { AnimeCard } from "@/components/anime/AnimeCard";
@@ -27,11 +26,9 @@ import { BackButton } from "@/components/anime/BackButton";
 import { ExpandableText } from "@/components/anime/ExpandableText";
 import { CommentsSection } from "@/components/anime/CommentsSection";
 import { DetailSectionNav } from "@/components/anime/DetailSectionNav";
-import { Reveal } from "@/components/motion/Reveal";
 import { EpisodeGrid } from "@/components/anime/EpisodeGrid";
 import { ShareButton } from "@/components/anime/ShareButton";
 import { TrailerFacade } from "@/components/anime/TrailerFacade";
-import { LocalTime } from "@/components/calendar/LocalTime";
 import { RailScroller } from "@/components/ui/RailScroller";
 import { findAnimeByAnilistId, listSimilar } from "@/lib/catalog/catalog";
 import { getCommunityStats, getLibraryEntry } from "@/lib/library/library";
@@ -83,16 +80,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     },
     twitter: { card: "summary_large_image", title: anime.displayTitle, description },
   };
-}
-
-/** Kaldığı yer: "12:34" ya da bir saatten uzun bölümlerde "1:02:03". */
-function formatWatchTime(totalSeconds: number) {
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
-  const mm = String(minutes).padStart(2, "0");
-  const ss = String(seconds).padStart(2, "0");
-  return hours > 0 ? `${hours}:${mm}:${ss}` : `${minutes}:${ss}`;
 }
 
 /** "2024-04-06" → "6 Nisan 2024". */
@@ -243,22 +230,17 @@ export default async function AnimePage({ params }: PageProps) {
   }).catch(() => null);
   const tmdbSynopsis = artwork?.overviewTr ?? null;
   const cleanSynopsis = turkishSynopsis ?? tmdbSynopsis ?? originalSynopsis;
-  const synopsisIsTurkish = turkishSynopsis !== null || tmdbSynopsis !== null;
 
   const genreLabels = anime.genres.map((genre) => labelOf(GENRE_LABELS, genre));
 
   // Sayfa içi gezinme: yalnızca gerçekten çizilen bölümler listelenir.
   const sectionNav = [
-    { id: "bolumler", label: "Bölümler" },
-    ...(episodeNumbers.length > 0 || (anime.nextEpisode && anime.nextAiringAt)
-      ? [{ id: "izleme", label: "Kaldığın yer" }]
-      : []),
     { id: "liste", label: "Listem" },
-    { id: "ozet", label: "Özet" },
+    { id: "bolumler", label: "Bölümler" },
     { id: "elestiriler", label: "Eleştiriler" },
+    { id: "yorumlar", label: "Yorumlar" },
     { id: "kunye", label: "Detaylar" },
     ...(trailerId ? [{ id: "fragman", label: "Fragman" }] : []),
-    { id: "yorumlar", label: "Yorumlar" },
   ];
   const year = anime.seasonYear ?? (anime.startDate ? Number(anime.startDate.slice(0, 4)) : null);
 
@@ -294,13 +276,6 @@ export default async function AnimePage({ params }: PageProps) {
   ]
     .map((rows) => rows.filter((row): row is { label: string; value: string } => row !== null))
     .filter((rows) => rows.length > 0);
-
-  // İzleme panosu: izlenen/kalan/toplam süre tek satırda; ilerleme çubuğu sağında.
-  const watchedCount = completedEpisodes.length;
-  const remainingCount = Math.max(0, episodeNumbers.length - watchedCount);
-  const totalHours = anime.durationMin
-    ? `${Math.max(1, Math.round((episodeNumbers.length * anime.durationMin) / 60))} sa`
-    : "—";
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -379,17 +354,16 @@ export default async function AnimePage({ params }: PageProps) {
                 ))}
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center gap-2">
+              <div className="mt-4 flex flex-nowrap items-center gap-2">
                 <Link
                   href={`/anime/${anime.slug}/bolum/${watchTarget.episodeNumber}`}
-                  className={cn(buttonVariants({ size: "default", className: "h-10 min-w-0 rounded-control" }), "flex-1 sm:flex-none")}
+                  className={cn(buttonVariants({ size: "default", className: "h-10 min-w-0 flex-1 rounded-control" }))}
                 >
                   <Play className="size-4 shrink-0 fill-current" aria-hidden="true" />
                   <span className="truncate">
                     {isResume ? `${resumeAt.episodeNumber}. bölümden devam` : `${watchTarget.episodeNumber}. bölümü izle`}
                   </span>
                 </Link>
-                <AddToListButton animeId={anime.id} signedIn={sessionUser !== null} variant="pill" />
                 <ShareButton title={anime.displayTitle} path={`/anime/${anime.slug}`} compact />
               </div>
 
@@ -415,59 +389,7 @@ export default async function AnimePage({ params }: PageProps) {
           {/* 2. Sayfa içi gezinme — uzun künyede yön kaybını önler. */}
           <DetailSectionNav items={sectionNav} />
 
-          {/* 5. İzleme durumu: ince cam şerit, tek satır bilgi. */}
-          {episodeNumbers.length > 0 || (anime.nextEpisode && anime.nextAiringAt) ? (
-            <Reveal>
-              <section
-                id="izleme"
-                aria-labelledby="izleme-baslik"
-                className="mt-4 flex scroll-mt-[calc(var(--header-h)+3.5rem)] items-center gap-3.5 rounded-surface border bg-card p-4 shadow-surface sm:p-5"
-              >
-                <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-foreground text-background">
-                  <Play className="size-4 translate-x-px fill-current" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <h2 id="izleme-baslik" className="truncate text-[0.875rem] font-semibold tracking-[-0.015em]">
-                    {isResume
-                      ? `${resumeAt.episodeNumber}. bölümde kaldın`
-                      : watchedCount > 0
-                        ? `${watchedCount} bölüm izlendi`
-                        : "Bu yapımı henüz izlemeye başlamadın"}
-                  </h2>
-                  <p className="mt-0.5 truncate text-xs leading-relaxed text-muted-foreground">
-                    {episodeNumbers.length > 0
-                      ? `${watchedCount}/${episodeNumbers.length} bölüm · ${remainingCount} kaldı · toplam ${totalHours}`
-                      : "Bölüm bilgisi henüz eklenmedi"}
-                    {resumeAt?.positionSec ? ` · ${formatWatchTime(resumeAt.positionSec)} kaldığın yer` : ""}
-                  </p>
-                  <div
-                    className="mt-2 h-1 overflow-hidden rounded-full bg-foreground/15"
-                    role="progressbar"
-                    aria-label="Kaldığın yer"
-                    aria-valuenow={progressPercent ?? 0}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                  >
-                    <span
-                      className="block h-full rounded-full bg-foreground"
-                      style={{ width: `${progressPercent ?? 0}%` }}
-                    />
-                  </div>
-                  {anime.nextEpisode && anime.nextAiringAt ? (
-                    <p className="mt-1.5 flex items-start gap-1.5 text-xs text-muted-foreground">
-                      <CalendarDays className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-                      <span>
-                        {anime.nextEpisode}. bölüm ·{" "}
-                        <LocalTime iso={anime.nextAiringAt.toISOString()} mode="datetime" />
-                      </span>
-                    </p>
-                  ) : null}
-                </div>
-              </section>
-            </Reveal>
-          ) : null}
-
-          {/* 6. Puan, beğeni ve liste. */}
+          {/* 5. Puan, beğeni ve liste. */}
           <div id="liste" className="scroll-mt-[calc(var(--header-h)+3.5rem)]">
             <AnimeActions
               animeId={anime.id}
@@ -493,46 +415,27 @@ export default async function AnimePage({ params }: PageProps) {
             />
           </div>
 
-          {/* 8. Özet + künye panelleri. */}
-          <section id="ozet" className="mt-7 grid scroll-mt-[calc(var(--header-h)+3.5rem)] gap-4 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-6">
-            <div className="min-w-0">
-              <h2 className="screen-head">Özet</h2>
-              {cleanSynopsis ? (
-                <>
-                  <p className="mt-2 max-w-[68ch] text-[0.95rem] leading-7 text-muted-foreground text-pretty">
-                    {cleanSynopsis}
-                  </p>
-                  <p className="mt-2 text-xs text-muted-foreground/70">
-                    {synopsisIsTurkish ? "Özet metni Türkçeye çevrilmiştir." : "Özet metni AniList'ten alınmıştır."}
-                  </p>
-                </>
+          {/* 8. Eleştiriler ve yorumlar: künyeden önce. */}
+          <div id="elestiriler" className="mt-7 scroll-mt-[calc(var(--header-h)+3.5rem)]">
+            <AnimeReviews animeId={anime.id} />
+          </div>
+
+          <div id="yorumlar" className="mt-7 scroll-mt-[calc(var(--header-h)+3.5rem)]">
+            <CommentsSection animeId={anime.id} episode={null} viewerImage={sessionUser?.image ?? null} />
+          </div>
+
+          {/* 9. Künye panelleri. */}
+          <section id="kunye" aria-labelledby="kunye-baslik" className="mt-7 scroll-mt-[calc(var(--header-h)+3.5rem)]">
+            <h2 id="kunye-baslik" className="screen-head">
+              Detaylar
+            </h2>
+            <div className="mt-2.5 grid gap-2.5 sm:grid-cols-3">
+              {detailCards.length > 0 ? (
+                detailCards.map((rows, index) => <DetailCard key={index} rows={rows} />)
               ) : (
-                <p className="mt-2 text-sm text-muted-foreground">Bu yapım için özet henüz eklenmedi.</p>
+                <p className="rounded-surface border bg-card p-4 text-sm text-muted-foreground shadow-surface">Künye bilgisi henüz eklenmedi.</p>
               )}
-
-              {anime.genres.length > 0 ? (
-                <div className="mt-4 flex flex-wrap gap-1.5" aria-label="Tüm türler">
-                  {anime.genres.map((genre) => (
-                    <Link key={genre} href={`/anime?tur=${encodeURIComponent(genre)}`} className="chip">
-                      {labelOf(GENRE_LABELS, genre)}
-                    </Link>
-                  ))}
-                </div>
-              ) : null}
             </div>
-
-            <aside id="kunye" aria-labelledby="kunye-baslik" className="min-w-0 scroll-mt-[calc(var(--header-h)+3.5rem)]">
-              <h2 id="kunye-baslik" className="screen-head">
-                Detaylar
-              </h2>
-              <div className="mt-2.5 flex flex-col gap-2.5">
-                {detailCards.length > 0 ? (
-                  detailCards.map((rows, index) => <DetailCard key={index} rows={rows} />)
-                ) : (
-                  <p className="rounded-surface border bg-card p-4 text-sm text-muted-foreground shadow-surface">Künye bilgisi henüz eklenmedi.</p>
-                )}
-              </div>
-            </aside>
           </section>
 
           {trailerId ? (
@@ -567,15 +470,6 @@ export default async function AnimePage({ params }: PageProps) {
             </section>
           ) : null}
 
-          {/* 9. Eleştiriler: 1–10 puan + yazı, ortalama ve son eleştiriler. */}
-          <div id="elestiriler" className="mt-7 scroll-mt-[calc(var(--header-h)+3.5rem)]">
-            <AnimeReviews animeId={anime.id} />
-          </div>
-
-          {/* 10. Yorumlar: okuma akışının sonu. */}
-          <div id="yorumlar" className="mt-7 scroll-mt-[calc(var(--header-h)+3.5rem)]">
-            <CommentsSection animeId={anime.id} episode={null} viewerImage={sessionUser?.image ?? null} />
-          </div>
         </div>
       </article>
 

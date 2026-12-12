@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound, permanentRedirect } from "next/navigation";
-import { ArrowRight, CalendarDays, Clock, ListVideo, MessageSquare, Play } from "lucide-react";
-import { canViewItem, FORMAT_LABELS, labelOf, listEpisodeNumbers, parseAnimeSlugId } from "@serialanime/shared";
+import { CalendarDays, Play } from "lucide-react";
+import { canViewItem, listEpisodeNumbers, parseAnimeSlugId } from "@serialanime/shared";
 import { and, asc, db, eq, inArray, lte, schema, sql } from "@serialanime/db";
 import { AgeRestricted } from "@/components/anime/AgeRestricted";
 import { CommentsSection } from "@/components/anime/CommentsSection";
@@ -184,8 +184,6 @@ export default async function EpisodePage({ params }: PageProps) {
   const episodeTitle = episodeMediaRow?.title?.trim() || null;
   const episodeOverview = episodeMediaRow?.overview?.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim() || null;
   const airDate = formatAirDate(currentAiring?.airingAt ?? null);
-  const progressLabel = anime.episodes ? `${episodeNumber} / ${anime.episodes}` : String(episodeNumber);
-  const formatLabel = labelOf(FORMAT_LABELS, anime.format);
   const savedPosition = saved?.positionSec ?? 0;
   const savedPercent =
     saved && saved.durationSec > 0 ? Math.min(100, Math.round((saved.positionSec / saved.durationSec) * 100)) : null;
@@ -261,7 +259,6 @@ export default async function EpisodePage({ params }: PageProps) {
             <p className="truncate text-[0.6875rem] text-muted-foreground">
               Bölüm {episodeNumber}
               {airDate ? ` · ${airDate}` : ""}
-              {anime.durationMin ? ` · ~${anime.durationMin} dk` : ""}
             </p>
           </div>
           <Link
@@ -282,10 +279,9 @@ export default async function EpisodePage({ params }: PageProps) {
           </span>
           <div className="min-w-0 flex-1">
             <p className="line-clamp-2 text-sm font-bold leading-snug tracking-[-0.015em]">{anime.displayTitle}</p>
-            <p className="mt-0.5 text-[0.6875rem] text-muted-foreground">
-              {formatLabel}
-              {anime.episodes ? ` · ${anime.episodes} bölüm` : ""}
-            </p>
+            {anime.episodes ? (
+              <p className="mt-0.5 text-[0.6875rem] text-muted-foreground">{anime.episodes} bölüm</p>
+            ) : null}
             <ButtonLink href={`/anime/${anime.slug}`} variant="secondary" size="sm" className="mt-2 h-8 rounded-control px-3">
               Anime detayı
             </ButtonLink>
@@ -333,12 +329,6 @@ export default async function EpisodePage({ params }: PageProps) {
             <p className="min-w-0 truncate text-muted-foreground">
               <span className="font-semibold text-foreground">SerialAnime</span> tarafından eklendi
             </p>
-            {anime.durationMin ? (
-              <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-item bg-secondary px-2 py-1 font-semibold tabular-nums text-muted-foreground">
-                <Clock className="size-3" aria-hidden="true" />
-                {anime.durationMin} dk
-              </span>
-            ) : null}
           </div>
 
           {episodeTitle ? (
@@ -346,22 +336,12 @@ export default async function EpisodePage({ params }: PageProps) {
               {episodeTitle}
             </p>
           ) : null}
-          {formatLabel ? <p className="mt-1 text-xs text-muted-foreground">{formatLabel}</p> : null}
-
           <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[0.8125rem] text-muted-foreground">
             {airDate ? (
               <span className="inline-flex items-center gap-1.5">
                 <CalendarDays className="size-3.5" aria-hidden="true" />
                 {airDate}
               </span>
-            ) : null}
-            {anime.durationMin ? (
-              <span className="inline-flex items-center gap-1.5 tabular-nums">
-                <Clock className="size-3.5" aria-hidden="true" />~{anime.durationMin} dk
-              </span>
-            ) : null}
-            {anime.episodes ? (
-              <span className="tabular-nums">{anime.episodes} bölümün {episodeNumber}.</span>
             ) : null}
             {savedPercent !== null && savedPercent > 0 && savedPercent < 100 ? (
               <span className="inline-flex items-center gap-1.5 font-medium text-foreground">

@@ -171,14 +171,14 @@ export function Timeline({
         </header>
       ) : null}
 
-      {/* Akış tek yüzey: sekmeler, yazma satırı ve gönderiler aynı panelde;
-          aralarında kutu değil ince çizgi var (X düzeni). Sekmeler alt çizgiyle işaretlenir. */}
-      <div className="glass-card min-w-0 overflow-hidden">
+      {/* Akış üç ayrı yüzeyden oluşur: sıralama şeridi, yazma alanı ve gönderi listesi.
+          Böylece kart içinde kart görünmez. */}
+      <div className="flex min-w-0 flex-col gap-3">
       {live ? (
       <div
         role="group"
         aria-label="Akış sıralaması"
-        className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-b border-foreground/10 px-3 py-2.5 sm:px-4"
+        className="no-scrollbar flex items-center gap-1.5 overflow-x-auto rounded-full border border-border bg-card px-2 py-1.5 shadow-surface"
       >
         {SORT_TABS.map((tab) => {
           const active = tab.id === sort;
@@ -224,11 +224,11 @@ export function Timeline({
       )}
 
       {posts.length === 0 ? (
-        <p className="px-4 py-12 text-center text-sm text-muted-foreground">
+        <p className="rounded-surface border border-border bg-card px-4 py-12 text-center text-sm text-muted-foreground shadow-surface">
           {emptyText ?? "Akış şu an sessiz. İlk gönderiyi sen paylaş."}
         </p>
       ) : (
-        <ul className="[&>li:last-child>article]:border-b-0">
+        <ul className="overflow-hidden rounded-surface border border-border bg-card shadow-surface [&>li:last-child>article]:border-b-0">
           {posts.map((post) => (
             <li key={post.id}>
               <PostCard
@@ -247,7 +247,7 @@ export function Timeline({
           type="button"
           onClick={() => void loadMore()}
           disabled={state === "loading"}
-          className="w-full border-t border-border/70 px-4 py-3.5 text-sm font-semibold text-primary transition-colors hover:bg-muted/40 disabled:opacity-50"
+          className="w-full rounded-surface border border-border bg-card px-4 py-3 text-sm font-semibold text-primary shadow-surface transition-colors hover:bg-secondary/60 disabled:opacity-50"
         >
           {state === "loading" ? "Yükleniyor…" : "Daha fazla göster"}
         </button>

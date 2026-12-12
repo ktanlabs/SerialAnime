@@ -41,7 +41,7 @@ export function AnimeCard({
 
   return (
     <motion.div
-      className={cn("group relative", fluid ? "w-full min-w-0" : "w-[7.5rem] shrink-0 sm:w-[9rem] lg:w-[10rem]")}
+      className={cn("group relative", fluid ? "w-full min-w-0" : "w-[8rem] shrink-0 sm:w-[9.5rem] lg:w-[10.5rem]")}
       whileHover={reduceMotion ? undefined : { y: -3 }}
       transition={{ type: "spring", stiffness: 320, damping: 26 }}
     >
@@ -51,7 +51,7 @@ export function AnimeCard({
         className="block rounded-xl outline-none transition-transform duration-150 ease-out active:scale-[0.97] active:translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         <div
-          className="relative aspect-[2/3] overflow-hidden rounded-xl border bg-muted shadow-surface transition-shadow duration-150 active:shadow-[inset_0_2px_12px_rgba(0,0,0,0.4)]"
+          className="relative aspect-[2/3] overflow-hidden rounded-xl bg-muted transition-shadow duration-150 active:shadow-[inset_0_2px_12px_rgba(0,0,0,0.4)]"
           style={anime.coverColor ? { backgroundColor: anime.coverColor } : undefined}
         >
           {anime.coverUrl ? (
@@ -59,7 +59,7 @@ export function AnimeCard({
               src={anime.coverUrl}
               alt=""
               fill
-              sizes="(min-width: 1024px) 192px, (min-width: 640px) 176px, 148px"
+              sizes="(min-width: 1024px) 200px, (min-width: 640px) 184px, 156px"
               priority={priority}
               unoptimized
               className="object-cover transition-transform duration-[500ms] ease-out group-hover:scale-[1.04]"
