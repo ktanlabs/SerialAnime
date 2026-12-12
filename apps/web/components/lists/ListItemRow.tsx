@@ -226,14 +226,14 @@ export function ListItemRow({
               <button
                 type="button"
                 onClick={() => setNoteOpen(false)}
-                className="press h-9 rounded-full px-3 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                className="press h-9 rounded-control px-3 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 Vazgeç
               </button>
               <button
                 type="submit"
                 disabled={savingNote}
-                className="press h-9 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+                className="press h-9 rounded-control bg-primary px-4 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
               >
                 {savingNote ? "Kaydediliyor…" : "Notu kaydet"}
               </button>
@@ -259,7 +259,7 @@ export function ListItemRow({
             <button
               type="button"
               onClick={openNote}
-              className="press -my-1 flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-muted-foreground ring-1 ring-foreground/10 transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="press -my-1 flex h-9 shrink-0 items-center gap-1.5 rounded-control px-3 text-xs font-semibold text-muted-foreground ring-1 ring-foreground/10 transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               <PenLine className="size-3.5" aria-hidden="true" />
               {item.note ? "Düzenle" : "Not ekle"}

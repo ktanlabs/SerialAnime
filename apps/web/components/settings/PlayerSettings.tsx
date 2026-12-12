@@ -38,7 +38,7 @@ export function PlayerSettings({ signedIn }: { signedIn: boolean }) {
               onClick={() => writePrefs({ rate })}
               aria-pressed={prefs.rate === rate}
               className={cn(
-                "h-9 rounded-full px-3.5 text-sm font-semibold transition-colors",
+                "h-9 rounded-control px-3.5 text-sm font-semibold transition-colors",
                 prefs.rate === rate
                   ? "bg-foreground text-background"
                   : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -63,7 +63,7 @@ export function PlayerSettings({ signedIn }: { signedIn: boolean }) {
               onClick={() => writePrefs({ seekStep: step })}
               aria-pressed={prefs.seekStep === step}
               className={cn(
-                "h-9 rounded-full px-3.5 text-sm font-semibold transition-colors",
+                "h-9 rounded-control px-3.5 text-sm font-semibold transition-colors",
                 prefs.seekStep === step
                   ? "bg-foreground text-background"
                   : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground",

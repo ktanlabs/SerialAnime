@@ -52,11 +52,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
 
   return (
     <Page width="wide" className="gap-5 sm:gap-6">
-      <section className="relative overflow-hidden rounded-surface border bg-card p-4 shadow-surface sm:p-6">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -top-24 size-56 rounded-full bg-primary/12 blur-3xl"
-        />
+      <section className="flex flex-col">
         <PageHeader
           eyebrow="Ara"
           title={query ? `“${query}”` : "Ne izlemek istiyorsun?"}
@@ -84,11 +80,11 @@ export default async function SearchPage({ searchParams }: PageProps) {
             autoComplete="off"
             enterKeyHint="search"
             placeholder="Anime adı yaz"
-            className="h-12 w-full rounded-full border border-border bg-secondary/60 pl-11 pr-24 text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring"
+            className="h-11 w-full rounded-control border border-border bg-secondary/60 pl-11 pr-24 text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring"
           />
           <button
             type="submit"
-            className="press absolute right-1.5 top-1/2 h-9 -translate-y-1/2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground"
+            className="press absolute right-1.5 top-1/2 h-9 -translate-y-1/2 rounded-control bg-primary px-4 text-sm font-semibold text-primary-foreground"
           >
             Ara
           </button>

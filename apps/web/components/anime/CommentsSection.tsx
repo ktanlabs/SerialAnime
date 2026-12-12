@@ -249,7 +249,7 @@ function Composer({ animeId, episode, parentId, placeholder, onPosted, onCancel,
           onClick={() => setSpoiler((value) => !value)}
           aria-pressed={spoiler}
           className={cn(
-            "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors",
+            "inline-flex h-8 items-center gap-1.5 rounded-control border px-3 text-xs font-semibold transition-colors",
             spoiler
               ? "border-primary bg-primary text-primary-foreground"
               : "border-border bg-card text-muted-foreground hover:bg-secondary",
@@ -265,7 +265,7 @@ function Composer({ animeId, episode, parentId, placeholder, onPosted, onCancel,
           <button
             type="button"
             onClick={onCancel}
-            className="h-9 rounded-full px-3 text-sm font-semibold text-muted-foreground hover:text-foreground"
+            className="h-9 rounded-control px-3 text-sm font-semibold text-muted-foreground hover:text-foreground"
           >
             Vazgeç
           </button>
@@ -273,7 +273,7 @@ function Composer({ animeId, episode, parentId, placeholder, onPosted, onCancel,
         <button
           type="submit"
           disabled={!canSubmit}
-          className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-4 text-[0.8125rem] font-semibold text-primary-foreground transition-opacity disabled:opacity-40"
+          className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-control bg-primary px-4 text-[0.8125rem] font-semibold text-primary-foreground transition-opacity disabled:opacity-40"
         >
           {posting ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Send className="size-4" aria-hidden="true" />}
           {posting ? "Gönderiliyor" : parentId ? "Yanıtla" : "Gönder"}
@@ -420,7 +420,7 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
                       onClick={() => setEditSpoiler((value) => !value)}
                       aria-pressed={editSpoiler}
                       className={cn(
-                        "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors",
+                        "inline-flex h-8 items-center gap-1.5 rounded-control border px-3 text-xs font-semibold transition-colors",
                         editSpoiler
                           ? "border-primary bg-primary text-primary-foreground"
                           : "border-border bg-card text-muted-foreground hover:bg-secondary",
@@ -447,7 +447,7 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
                         setEditText(node.body);
                         setEditSpoiler(node.isSpoiler);
                       }}
-                      className="h-9 rounded-full px-3.5 text-sm font-semibold text-muted-foreground hover:text-foreground"
+                      className="h-9 rounded-control px-3.5 text-sm font-semibold text-muted-foreground hover:text-foreground"
                     >
                       Vazgeç
                     </button>
@@ -455,7 +455,7 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
                       type="button"
                       disabled={saving || editText.trim().length === 0 || editText.length > COMMENT_MAX_LENGTH}
                       onClick={() => void saveEdit()}
-                      className="h-9 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+                      className="h-9 rounded-control bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"
                     >
                       {saving ? "Kaydediliyor…" : "Kaydet"}
                     </button>
@@ -482,7 +482,7 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
                     aria-pressed={liked}
                     aria-label={liked ? "Beğeniyi geri al" : "Beğen"}
                     className={cn(
-                      "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 transition-colors",
+                      "inline-flex h-8 items-center gap-1.5 rounded-control border px-3 transition-colors",
                       liked
                         ? "border-sakura/40 text-sakura"
                         : "border-border text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -492,7 +492,7 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
                     {likeCount > 0 ? <span className="tabular-nums">{likeCount}</span> : null}
                   </button>
                 ) : likeCount > 0 ? (
-                  <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border px-3 text-muted-foreground">
+                  <span className="inline-flex h-8 items-center gap-1.5 rounded-control border border-border px-3 text-muted-foreground">
                     <Heart className="size-3.5" aria-hidden="true" />
                     <span className="tabular-nums">{likeCount}</span>
                   </span>
@@ -502,7 +502,7 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
                   <button
                     type="button"
                     onClick={() => setReplyingTo(replyingTo === node.id ? null : node.id)}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border px-3 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-control border border-border px-3 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                   >
                     <Reply className="size-3.5" aria-hidden="true" />
                     Yanıtla

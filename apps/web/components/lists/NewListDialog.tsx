@@ -27,7 +27,7 @@ const API_ERRORS: Record<string, string> = {
 };
 
 const FIELD =
-  "w-full rounded-xl border border-foreground/12 bg-foreground/5 px-3.5 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:border-foreground/25 focus:border-primary";
+  "w-full rounded-control border border-foreground/12 bg-foreground/5 px-3.5 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:border-foreground/25 focus:border-primary";
 
 /**
  * "Yeni liste" penceresi: ad, isteğe bağlı açıklama ve görünürlük.
@@ -166,7 +166,7 @@ export function NewListDialog() {
             />
           </label>
 
-          <div className="flex items-center justify-between gap-3 rounded-xl bg-foreground/5 px-3.5 py-2.5">
+          <div className="flex items-center justify-between gap-3 rounded-control bg-foreground/5 px-3.5 py-2.5">
             <div className="min-w-0">
               <p className="text-sm font-semibold">Herkese açık</p>
               <p className="text-xs leading-relaxed text-muted-foreground">
@@ -188,14 +188,14 @@ export function NewListDialog() {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="h-11 flex-1 rounded-full border border-border bg-card font-semibold text-foreground transition-colors hover:bg-muted"
+              className="h-11 flex-1 rounded-control border border-border bg-card font-semibold text-foreground transition-colors hover:bg-muted"
             >
               Vazgeç
             </button>
             <button
               type="submit"
               disabled={saving || name.trim().length === 0 || descriptionLength > LIST_DESCRIPTION_MAX}
-              className="h-11 flex-1 rounded-full bg-primary font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+              className="h-11 flex-1 rounded-control bg-primary font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
             >
               {saving ? "Oluşturuluyor…" : "Oluştur"}
             </button>

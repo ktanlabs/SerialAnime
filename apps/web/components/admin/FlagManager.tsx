@@ -80,7 +80,7 @@ export function FlagManager() {
             aria-label={`${flag.label}: ${flag.enabled ? "açık" : "kapalı"}`}
             disabled={busyKey !== null}
             onClick={() => void toggle(flag)}
-            className={`h-11 shrink-0 rounded-full px-5 text-sm font-semibold ring-1 ring-foreground/12 disabled:opacity-50 ${flag.enabled ? "bg-foreground text-background" : "bg-foreground/5"}`}
+            className={`h-11 shrink-0 rounded-control px-5 text-sm font-semibold ring-1 ring-foreground/12 disabled:opacity-50 ${flag.enabled ? "bg-foreground text-background" : "bg-foreground/5"}`}
           >
             {flag.enabled ? "Açık" : "Kapalı"}
           </button>

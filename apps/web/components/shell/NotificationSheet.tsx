@@ -119,17 +119,17 @@ export function NotificationSheet({ open, onOpenChange, onMarkedRead }: Notifica
       title="Bildirimler"
       hideTitle
       overlayClassName="md:bg-transparent"
-      contentClassName={[
-        "sheet-popover flex max-h-[82dvh] flex-col overflow-hidden border border-border bg-card text-foreground shadow-float",
-        "inset-x-2 bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px)+0.25rem)] rounded-[1.5rem]",
-        "md:inset-x-auto md:bottom-auto md:right-4 md:w-[24rem] md:rounded-2xl",
-        "md:top-[calc(var(--header-h)+env(safe-area-inset-top,0px)+0.75rem)]",
-      ].join(" ")}
+              contentClassName={[
+          "sheet-popover flex max-h-[82dvh] flex-col overflow-hidden border border-border bg-card text-foreground shadow-float",
+          "inset-x-2 bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px)+0.25rem)] rounded-t-sheet",
+          "md:inset-x-auto md:bottom-auto md:right-4 md:w-[24rem] md:rounded-surface",
+          "md:top-[calc(var(--header-h)+env(safe-area-inset-top,0px)+0.75rem)]",
+        ].join(" ")}
     >
       <div className="border-b border-border px-4 py-3">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="grid size-9 place-items-center rounded-full bg-primary/12 text-primary" aria-hidden="true">
+            <span className="grid size-9 place-items-center rounded-control bg-primary/12 text-primary" aria-hidden="true">
               <Bell className="size-4" />
             </span>
             <div className="min-w-0">
@@ -144,7 +144,7 @@ export function NotificationSheet({ open, onOpenChange, onMarkedRead }: Notifica
               type="button"
               onClick={() => void markAllRead()}
               disabled={!hasUnread}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-3 text-xs font-semibold text-foreground transition-colors hover:bg-secondary disabled:text-muted-foreground disabled:opacity-60"
+              className="inline-flex h-9 items-center gap-1.5 rounded-control border border-border px-3 text-xs font-semibold text-foreground transition-colors hover:bg-secondary disabled:text-muted-foreground disabled:opacity-60"
             >
               <CheckCheck className="size-3.5" aria-hidden="true" />
               Okundu
@@ -191,7 +191,7 @@ export function NotificationSheet({ open, onOpenChange, onMarkedRead }: Notifica
         <SheetClose asChild>
           <Link
             href="/bildirimler"
-                          className="flex h-11 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+                          className="flex h-11 items-center justify-center rounded-control bg-primary text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
           >
             Tüm bildirimleri gör
           </Link>

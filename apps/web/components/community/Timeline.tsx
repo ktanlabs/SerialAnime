@@ -178,7 +178,7 @@ export function Timeline({
       <div
         role="group"
         aria-label="Akış sıralaması"
-        className="no-scrollbar flex items-center gap-1.5 overflow-x-auto rounded-full border border-border bg-card px-2 py-1.5 shadow-surface"
+        className="no-scrollbar flex items-center gap-1.5 overflow-x-auto rounded-control border border-border bg-card px-1.5 py-1.5 shadow-surface"
       >
         {SORT_TABS.map((tab) => {
           const active = tab.id === sort;

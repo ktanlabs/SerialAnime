@@ -3,8 +3,6 @@ import { ImageIcon, MessageSquare, PencilLine, Star } from "lucide-react";
 import { and, db, desc, eq, isNull, schema } from "@serialanime/db";
 import { relativeTimeTr } from "@serialanime/shared";
 
-const AVATAR_TILE = "grid size-11 shrink-0 place-items-center rounded-control bg-secondary text-muted-foreground";
-
 /**
  * Kullanıcının gerçek puanlamaları (anime_reviews.score), incelemeleri ve
  * yorumları. Profil sayfası bu listeleri doğrudan veritabanından okur:

@@ -29,7 +29,7 @@ export function QuoteDialog({ open, onOpenChange, quoteOf, viewer, onQuoted }: Q
         <button
           type="button"
           onClick={() => onOpenChange(false)}
-          className="ml-auto grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="ml-auto grid size-8 place-items-center rounded-control text-muted-foreground hover:bg-muted hover:text-foreground"
           aria-label="Kapat"
         >
           <X className="size-4" aria-hidden="true" />

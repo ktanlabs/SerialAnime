@@ -26,27 +26,20 @@ export default async function CommunityPage() {
 
   return (
     <Page width="wide" className="gap-5 sm:gap-6">
-      <section className="relative overflow-hidden rounded-surface border border-border bg-card p-4 shadow-surface sm:p-6">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -top-24 size-64 rounded-full bg-primary/12 blur-3xl"
-        />
-        <div className="relative flex flex-wrap items-end justify-between gap-4">
+      <section className="rounded-surface border border-border bg-card p-4 shadow-surface sm:p-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
             <p className="kicker">Topluluk</p>
-            <h1 className="mt-1.5 font-secondary text-[1.7rem] font-bold leading-tight tracking-[-0.035em] sm:text-[2rem]">
+            <h1 className="mt-1 font-secondary text-[1.6rem] font-bold leading-tight tracking-[-0.035em] sm:text-[1.9rem]">
               Akış
             </h1>
-            <p className="mt-1 max-w-[52ch] text-[0.9375rem] leading-relaxed text-muted-foreground">
-              Gündem, yorumlar ve alıntılar. Paylaşmak için giriş yeterli.
-            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
             {unreadNotifications > 0 ? (
               <Link
                 href="/bildirimler"
-                className="press inline-flex h-9 items-center gap-1.5 rounded-full bg-primary/10 px-3 text-[0.8125rem] font-semibold text-primary ring-1 ring-primary/25 transition-colors hover:bg-primary/15"
+                className="press inline-flex h-9 items-center gap-1.5 rounded-control bg-primary/10 px-3 text-[0.8125rem] font-semibold text-primary ring-1 ring-primary/25 transition-colors hover:bg-primary/15"
               >
                 <Bell className="size-4" aria-hidden="true" />
                 <span className="tabular-nums">{unreadNotifications}</span>
@@ -55,7 +48,7 @@ export default async function CommunityPage() {
             ) : null}
             <Link
               href="/topluluk/kaydedilenler"
-              className="press inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-[0.8125rem] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              className="press inline-flex h-9 items-center gap-1.5 rounded-control border border-border bg-card px-3 text-[0.8125rem] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
             >
               <Bookmark className="size-4" aria-hidden="true" />
               Kaydedilenler
@@ -64,7 +57,7 @@ export default async function CommunityPage() {
         </div>
 
         {trends.length > 0 ? (
-          <div className="no-scrollbar relative mt-4 flex gap-1.5 overflow-x-auto pb-0.5" aria-label="Gündem etiketleri">
+          <div className="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto pb-0.5" aria-label="Gündem etiketleri">
             {trends.map((trend) => (
               <Link key={trend.tag} href={`/topluluk/etiket/${encodeURIComponent(trend.tag)}`} className="chip">
                 #{trend.tag}

@@ -32,14 +32,7 @@ function todayIso(): string {
 
 const INVITE_CODE_STORAGE_KEY = "serialanime_invite_code";
 
-export function SignUpFlow({
-  googleEnabled = false,
-  artwork,
-}: {
-  googleEnabled?: boolean;
-  /** Marka panelindeki poster duvarı için anime kapakları. */
-  artwork?: readonly (string | null)[];
-}) {
+export function SignUpFlow({ googleEnabled = false }: { googleEnabled?: boolean }) {
   const searchParams = useSearchParams();
   const inviteRef = searchParams.get("ref");
   const [step, setStep] = useState(0);
@@ -174,7 +167,6 @@ export function SignUpFlow({
 
   return (
     <AuthCard
-      artwork={artwork}
       title="Hesap oluştur"
       subtitle="Animeni takip et, toplulukla tartış, arkadaşlarınla izle."
       footer={

@@ -46,7 +46,7 @@ async function toggle(url: string, active: boolean): Promise<boolean> {
 }
 
 const ACTION =
-  "group/act inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-border px-2.5 text-xs font-semibold text-muted-foreground transition-colors disabled:opacity-50";
+  "group/act inline-flex h-9 shrink-0 items-center gap-1.5 rounded-control border border-border px-2.5 text-xs font-semibold text-muted-foreground transition-colors disabled:opacity-50";
 
 /** Beğeni · yeniden paylaşım · alıntı · kaydet · paylaş satırı (X düzeni). */
 export function PostActionsStrip({
@@ -445,7 +445,7 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
                 <details className="relative">
                   <summary
                     aria-label="Gönderi seçenekleri"
-                    className="grid size-8 cursor-pointer list-none place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&::-webkit-details-marker]:hidden"
+                    className="grid size-8 cursor-pointer list-none place-items-center rounded-control text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&::-webkit-details-marker]:hidden"
                   >
                     <MoreHorizontal className="size-4" aria-hidden="true" />
                   </summary>

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ExternalLink, ListVideo, Pencil, Sparkles } from "lucide-react";
 import { SOCIAL_LINK_LABEL_TEXT } from "@serialanime/shared";
 import { AnimeCard } from "@/components/anime/AnimeCard";
-import { BadgeArt } from "@/components/gamification/BadgeArt";
 import type { ProfileShowcase as Showcase } from "@/lib/profile/showcase";
 
 interface ProfileShowcaseProps {
@@ -21,7 +20,6 @@ interface ProfileShowcaseProps {
 export function ProfileShowcase({ showcase, isSelf = false }: ProfileShowcaseProps) {
   const empty =
     showcase.anime.length === 0 &&
-    showcase.badges.length === 0 &&
     !showcase.list &&
     showcase.links.length === 0;
   if (empty && !isSelf) return null;
@@ -56,20 +54,6 @@ export function ProfileShowcase({ showcase, isSelf = false }: ProfileShowcasePro
           {showcase.anime.map((anime) => (
             <li key={anime.id} className="min-w-0">
               <AnimeCard anime={anime} fluid hideQuickAction />
-            </li>
-          ))}
-        </ul>
-      ) : null}
-
-      {showcase.badges.length > 0 ? (
-        <ul className="flex flex-wrap items-center gap-2">
-          {showcase.badges.map((badge) => (
-            <li
-              key={badge.id}
-              className="flex items-center gap-1.5 rounded-lg bg-muted/40 py-1 pr-2.5 pl-1"
-            >
-              <BadgeArt symbol={badge.symbol} rarity={badge.rarity} size={24} />
-              <span className="text-xs font-medium">{badge.title}</span>
             </li>
           ))}
         </ul>

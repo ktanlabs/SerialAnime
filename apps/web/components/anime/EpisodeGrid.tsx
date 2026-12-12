@@ -56,6 +56,8 @@ export function EpisodeGrid({
   focusEpisode = null,
   watchedEpisodes = [],
   progress = {},
+  posterUrl = null,
+  posterColor = null,
   airDates = {},
   episodeMedia = {},
   episodeMinutes = null,
@@ -145,7 +147,8 @@ export function EpisodeGrid({
             </div>
           ) : null}
 
-          <ol className="mt-2.5 divide-y divide-border overflow-hidden rounded-surface border bg-card shadow-surface">
+          {/* Bölümler tek satırda sağa kayar: sayfa uzamaz, kartlar kapakla taranır. */}
+          <ol className="rail mt-2.5 gap-2 pb-1" aria-label="Bölüm listesi">
             {listedEpisodes.map((episode) => {
               const isCurrent = episode === resumeEpisode && resumeEpisode !== null;
               const state = progress[episode];
@@ -153,73 +156,89 @@ export function EpisodeGrid({
               const percent = completed ? 100 : Math.min(99, Math.max(0, Math.round(state?.percent ?? 0)));
               const media = episodeMedia[episode];
               const title = media?.title?.trim() || null;
-              const overview = media?.overview?.trim() || null;
               const still = media?.stillUrl?.trim() || null;
+              const cover = still ?? posterUrl ?? null;
               const airDate = airDates[episode] ? formatAirDate(airDates[episode]) : null;
               const meta = [episodeMinutes ? `~${episodeMinutes} dk` : null, airDate].filter(Boolean).join(" · ");
 
               return (
-                <li key={episode}>
+                <li key={episode} className="w-[8.75rem] shrink-0">
                   <Link
                     href={`/anime/${slug}/bolum/${episode}`}
                     aria-label={`${episode}. bölüm${title ? `: ${title}` : ""} izle`}
                     aria-current={isCurrent ? "true" : undefined}
-                    className={cn(
-                      "press-flat flex items-start gap-3 px-2.5 py-2.5 transition-colors",
-                      isCurrent ? "bg-primary/8" : "hover:bg-secondary/50",
-                    )}
+                    className="press group block"
                   >
-                    <span className="relative aspect-video w-[6.5rem] shrink-0 overflow-hidden rounded-control bg-secondary sm:w-28">
-                      {still ? (
+                    <span
+                      className={cn(
+                        "relative block aspect-video overflow-hidden rounded-control border bg-secondary",
+                        isCurrent ? "border-primary ring-1 ring-primary/35" : "border-border",
+                      )}
+                      style={!cover && posterColor ? { backgroundColor: posterColor } : undefined}
+                    >
+                      {cover ? (
                         // eslint-disable-next-line @next/next/no-img-element -- bölüm kapağı sabit boyut
-                        <img src={still} alt="" loading="lazy" className="size-full object-cover" />
-                      ) : null}
+                        <img
+                          src={cover}
+                          alt=""
+                          loading="lazy"
+                          className={cn(
+                            "size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]",
+                            !still && "opacity-70",
+                          )}
+                        />
+                      ) : (
+                        <span className="grid size-full place-items-center text-lg font-bold text-muted-foreground">
+                          {episode}
+                        </span>
+                      )}
+
                       <span
-                        className={cn(
-                          "absolute bottom-1 left-1 grid min-w-5 place-items-center rounded-item px-1 text-[0.625rem] font-bold tabular-nums leading-4 backdrop-blur-sm",
-                          isCurrent
-                            ? "bg-primary text-primary-foreground"
-                            : completed
-                              ? "bg-background/85 text-muted-foreground"
-                              : "bg-background/85 text-foreground",
-                        )}
-                      >
-                        {episode}
-                      </span>
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-[linear-gradient(to_top,oklch(0_0_0/0.55),transparent_55%)]"
+                      />
+
+                      {!still ? (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-0 grid place-items-center text-[1.05rem] font-bold tabular-nums text-white/90 [text-shadow:0_1px_6px_oklch(0_0_0/0.6)]"
+                        >
+                          {episode}
+                        </span>
+                      ) : (
+                        <span className="absolute bottom-1 left-1.5 text-[0.7rem] font-bold tabular-nums text-white [text-shadow:0_1px_4px_oklch(0_0_0/0.8)]">
+                          {episode}
+                        </span>
+                      )}
+
                       {completed ? (
                         <span className="absolute right-1 top-1 grid size-4 place-items-center rounded-full bg-primary text-primary-foreground">
                           <Check className="size-2.5" aria-hidden="true" />
                         </span>
+                      ) : isCurrent ? (
+                        <span className="absolute right-1 top-1 grid size-4 place-items-center rounded-full bg-primary text-primary-foreground">
+                          <Play className="size-2.5 fill-current" aria-hidden="true" />
+                        </span>
                       ) : null}
+
                       {percent > 0 && !completed ? (
-                        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[3px] bg-foreground/20">
+                        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[3px] bg-foreground/25">
                           <span className="block h-full bg-primary" style={{ width: `${percent}%` }} />
                         </span>
                       ) : null}
                     </span>
 
-                    <span className="min-w-0 flex-1 py-0.5">
-                      <span
-                        className={cn(
-                          "line-clamp-2 text-[0.8125rem] font-semibold leading-snug",
-                          completed && "text-muted-foreground",
-                        )}
-                      >
-                        {title ?? `${episode}. Bölüm`}
-                      </span>
-                      {overview ? (
-                        <span className="mt-0.5 line-clamp-2 block text-[0.7rem] leading-relaxed text-muted-foreground">
-                          {overview}
-                        </span>
-                      ) : null}
-                      {meta ? (
-                        <span className="mt-0.5 block text-[0.65rem] text-muted-foreground/80">{meta}</span>
-                      ) : null}
+                    <span
+                      className={cn(
+                        "mt-1.5 line-clamp-2 block text-[0.75rem] font-semibold leading-snug",
+                        completed ? "text-muted-foreground" : "text-foreground",
+                      )}
+                    >
+                      {title ?? `${episode}. Bölüm`}
                     </span>
-
-                    <span className="mt-0.5 shrink-0 text-muted-foreground" aria-hidden="true">
-                      {completed ? <Check className="size-4 text-primary" /> : <Play className="size-4" />}
-                    </span>
+                    {meta ? (
+                      <span className="mt-0.5 block text-[0.66rem] text-muted-foreground">{meta}</span>
+                    ) : null}
                   </Link>
                 </li>
               );

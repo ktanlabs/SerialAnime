@@ -16,15 +16,12 @@ interface LoginFormProps {
   /** Google yönlendirmesinden hata ile dönüldü (`?google=hata`). */
   googleError?: boolean;
   googleEnabled?: boolean;
-  /** Marka panelindeki poster duvarı için anime kapakları. */
-  artwork?: readonly (string | null)[];
 }
 
 export function LoginForm({
   justVerified,
   googleError = false,
   googleEnabled = false,
-  artwork,
 }: LoginFormProps) {
   const router = useRouter();
   const { data: session } = authClient.useSession();
@@ -120,7 +117,6 @@ export function LoginForm({
     <AuthCard
       title="Giriş yap"
       subtitle="Kaldığın yerden devam et."
-      artwork={artwork}
       footer={
         <>
           Hesabın yok mu?{" "}

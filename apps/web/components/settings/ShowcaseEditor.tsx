@@ -4,19 +4,15 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowUp, Check, Loader2, Plus, Save, Trash2 } from "lucide-react";
 import {
-  BADGE_SHOWCASE_LIMIT,
   SHOWCASE_ANIME_LIMIT,
   SOCIAL_LINKS_LIMIT,
   SOCIAL_LINK_LABELS,
   SOCIAL_LINK_LABEL_TEXT,
   SOCIAL_LINK_PLACEHOLDERS,
   isSocialLinkLabel,
-  type BadgeRarity,
-  type BadgeSymbol,
   type ProfileSocialLink,
   type SocialLinkLabel,
 } from "@serialanime/shared";
-import { BadgeArt } from "@/components/gamification/BadgeArt";
 import { cn } from "@/lib/core/cn";
 import { buttonVariants } from "@/components/ui/button";
 
@@ -33,21 +29,11 @@ interface ListOption {
   itemCount: number;
 }
 
-interface BadgeOption {
-  id: string;
-  title: string;
-  description: string;
-  rarity: BadgeRarity;
-  symbol: BadgeSymbol;
-}
-
 interface ShowcaseEditorProps {
   initialAnimeIds: number[];
-  initialBadgeIds: string[];
   initialListId: number | null;
   initialLinks: ProfileSocialLink[];
   library: LibraryOption[];
-  badges: BadgeOption[];
   lists: ListOption[];
 }
 
@@ -57,17 +43,13 @@ interface ShowcaseEditorProps {
  */
 export function ShowcaseEditor({
   initialAnimeIds,
-  initialBadgeIds,
   initialListId,
   initialLinks,
   library,
-  badges,
   lists,
 }: ShowcaseEditorProps) {
   const [animeIds, setAnimeIds] = useState(initialAnimeIds);
   const [savedAnimeIds, setSavedAnimeIds] = useState(initialAnimeIds);
-  const [badgeIds, setBadgeIds] = useState(initialBadgeIds);
-  const [savedBadgeIds, setSavedBadgeIds] = useState(initialBadgeIds);
   const [listId, setListId] = useState<number | null>(initialListId);
   const [savedListId, setSavedListId] = useState<number | null>(initialListId);
   const [savingPins, setSavingPins] = useState(false);
@@ -83,20 +65,9 @@ export function ShowcaseEditor({
   const pinsDirty =
     listId !== savedListId ||
     animeIds.length !== savedAnimeIds.length ||
-    animeIds.some((id, index) => id !== savedAnimeIds[index]) ||
-    badgeIds.length !== savedBadgeIds.length ||
-    badgeIds.some((id, index) => id !== savedBadgeIds[index]);
+    animeIds.some((id, index) => id !== savedAnimeIds[index]);
 
   const linksDirty = JSON.stringify(links) !== JSON.stringify(savedLinks);
-
-  function toggleBadge(id: string) {
-    setPinsNotice(null);
-    setBadgeIds((current) => {
-      if (current.includes(id)) return current.filter((value) => value !== id);
-      if (current.length >= BADGE_SHOWCASE_LIMIT) return current;
-      return [...current, id];
-    });
-  }
 
   /** Seçili öğeyi bir sıra yukarı/aşağı taşır; uçlarda hiçbir şey değişmez. */
   function moveIn<T>(list: T[], index: number, direction: -1 | 1): T[] {
@@ -111,11 +82,6 @@ export function ShowcaseEditor({
   function moveAnime(index: number, direction: -1 | 1) {
     setPinsNotice(null);
     setAnimeIds((current) => moveIn(current, index, direction));
-  }
-
-  function moveBadge(index: number, direction: -1 | 1) {
-    setPinsNotice(null);
-    setBadgeIds((current) => moveIn(current, index, direction));
   }
 
   function toggleAnime(id: number) {
@@ -135,11 +101,10 @@ export function ShowcaseEditor({
       const response = await fetch("/api/profile/showcase", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ animeIds, badgeIds, listId }),
+        body: JSON.stringify({ animeIds, badgeIds: [], listId }),
       });
       if (!response.ok) throw new Error();
       setSavedAnimeIds(animeIds);
-      setSavedBadgeIds(badgeIds);
       setSavedListId(listId);
       setPinsNotice("Vitrin kaydedildi.");
     } catch {
@@ -250,50 +215,6 @@ export function ShowcaseEditor({
           </ul>
         )}
 
-        <p className="mt-5 block kicker">Sabitlenen rozetler</p>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          Kazandığın rozetlerden en fazla {BADGE_SHOWCASE_LIMIT} tanesini sergile.
-        </p>
-        {badges.length === 0 ? (
-          <p className="mt-2.5 rounded-lg bg-muted/40 px-3 py-2.5 text-xs text-muted-foreground">
-            Henüz rozetin yok.{" "}
-            <Link href="/gorevler" className="font-semibold text-primary hover:underline">
-              Görevleri tamamla
-            </Link>
-            ve rozet kazan.
-          </p>
-        ) : (
-          <ul className="mt-2.5 flex flex-wrap gap-2">
-            {badges.map((badge) => {
-              const position = badgeIds.indexOf(badge.id);
-              const selected = position >= 0;
-              const disabled = !selected && badgeIds.length >= BADGE_SHOWCASE_LIMIT;
-              return (
-                <li key={badge.id}>
-                  <button
-                    type="button"
-                    onClick={() => toggleBadge(badge.id)}
-                    disabled={disabled}
-                    aria-pressed={selected}
-                    title={badge.description}
-                    className={cn(
-                      "flex items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors",
-                      selected ? "bg-primary/15" : "bg-muted/40 hover:bg-muted/70",
-                      disabled ? "opacity-40" : "",
-                    )}
-                  >
-                    <BadgeArt symbol={badge.symbol} rarity={badge.rarity} size={26} />
-                    <span className="text-xs font-medium">{badge.title}</span>
-                    {selected ? (
-                      <span className="text-[0.68rem] font-bold text-primary">{position + 1}</span>
-                    ) : null}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-
         <p className="mt-5 block kicker">Sabitlenen liste</p>
         <p className="mt-0.5 text-xs text-muted-foreground">
           Yalnızca herkese açık listeler sabitlenebilir.
@@ -316,18 +237,18 @@ export function ShowcaseEditor({
         {lists.length === 0 ? (
           <p className="mt-2 text-xs text-muted-foreground">
             Herkese açık listen yok.{" "}
-            <Link href="/listelerim/listeler" className="font-semibold text-primary hover:underline">
+            <Link href="/listelerim" className="font-semibold text-primary hover:underline">
               Liste oluştur
             </Link>
             .
           </p>
         ) : null}
 
-        {animeIds.length + badgeIds.length > 1 ? (
+        {animeIds.length > 1 ? (
           <div className="mt-4 rounded-lg bg-muted/40 p-3">
             <p className="kicker">Seçilen sıra</p>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              Vitrinde bu sırayla görünür: animeler soldan sağa, rozetler yan yana.
+              Vitrinde bu sırayla görünür: animeler soldan sağa.
             </p>
             <ul className="mt-2 flex flex-col gap-1.5">
               {animeIds.map((id, index) => {
@@ -348,28 +269,6 @@ export function ShowcaseEditor({
                       last={index === animeIds.length - 1}
                       onUp={() => moveAnime(index, -1)}
                       onDown={() => moveAnime(index, 1)}
-                    />
-                  </li>
-                );
-              })}
-              {badgeIds.map((id, index) => {
-                const item = badges.find((entry) => entry.id === id);
-                return (
-                  <li
-                    key={`badge-${id}`}
-                    className="flex items-center gap-2 rounded-md bg-background/60 px-2 py-1.5"
-                  >
-                    <span className="grid size-5 place-items-center rounded bg-primary/15 text-[0.7rem] font-bold text-primary">
-                      {index + 1}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate text-sm">{item?.title ?? id}</span>
-                    <span className="text-[0.7rem] uppercase tracking-wide text-muted-foreground">rozet</span>
-                    <OrderButtons
-                      label={item?.title ?? id}
-                      first={index === 0}
-                      last={index === badgeIds.length - 1}
-                      onUp={() => moveBadge(index, -1)}
-                      onDown={() => moveBadge(index, 1)}
                     />
                   </li>
                 );
@@ -397,7 +296,6 @@ export function ShowcaseEditor({
               type="button"
               onClick={() => {
                 setAnimeIds(savedAnimeIds);
-                setBadgeIds(savedBadgeIds);
                 setListId(savedListId);
                 setPinsNotice(null);
               }}
@@ -480,7 +378,7 @@ export function ShowcaseEditor({
             <button
               type="button"
               onClick={addLink}
-              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-foreground/12 bg-foreground/5 px-3.5 text-sm font-semibold text-foreground hover:bg-foreground/10"
+              className="inline-flex h-10 items-center gap-1.5 rounded-control border border-foreground/12 bg-foreground/5 px-3.5 text-sm font-semibold text-foreground hover:bg-foreground/10"
             >
               <Plus className="size-4" aria-hidden="true" />
               Bağlantı ekle

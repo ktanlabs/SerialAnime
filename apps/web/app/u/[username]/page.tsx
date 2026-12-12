@@ -15,12 +15,11 @@ import { canViewProfilePosts, followStateFor, monthLabelTr, wrappedWindow } from
 import { PostCard } from "@/components/community/PostCard";
 import { ProfileHero } from "@/components/profile/ProfileHero";
 import { ProfileShowcase } from "@/components/profile/ProfileShowcase";
-import { ProfileSections } from "@/components/profile/ProfileSections";
+import { ProfileTabs } from "@/components/profile/ProfileTabs";
 import { ProfileComments, ProfileRatings, ProfileReviews } from "@/components/profile/ProfileActivity";
 import { FollowButton } from "@/components/social/FollowButton";
 import { PresenceDot } from "@/components/social/PresenceDot";
 import { ButtonLink, Callout, EmptyState, Page } from "@/components/ui/kit";
-import { GENRE_LABELS } from "@serialanime/shared";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { ListSummaryCard } from "@/components/lists/ListSummaryCard";
 import { WatchStatsCard } from "@/components/profile/WatchStatsCard";
@@ -29,7 +28,7 @@ import { findProfileByUsername, getViewerRelation } from "@/lib/community/social
 import { getEquippedItems } from "@/lib/engagement/gamification";
 import { styleFromEquipped } from "@/lib/profile/styles";
 import { EMPTY_SHOWCASE, getProfileShowcase } from "@/lib/profile/showcase";
-import { getGenreShares, getWatchStats } from "@/lib/profile/stats";
+import { getWatchStats } from "@/lib/profile/stats";
 import { getPublicWrapped } from "@/lib/engagement/wrapped";
 import { listUserPosts } from "@/lib/community/posts";
 import { listMyLists, type ListSummary } from "@/lib/library/lists";
@@ -100,10 +99,6 @@ export default async function PublicProfilePage({ params }: PageProps) {
     canSeePosts && !banned
       ? await getWatchStats(profile.id, sessionUser?.viewer ?? null).catch(() => null)
       : null;
-  const genreShares =
-    canSeePosts && !banned
-      ? await getGenreShares(profile.id, sessionUser?.viewer ?? null).catch(() => [])
-      : [];
   const wrappedWindowNow = wrappedWindow();
   const wrapped =
     profile.wrappedPublic && wrappedWindowNow.isOpen
@@ -165,17 +160,6 @@ export default async function PublicProfilePage({ params }: PageProps) {
           ) : null}
         </dl>
 
-        {!isSelf && sessionUser && !banned ? (
-          <ButtonLink
-            href={`/mesajlar/yeni?kullanici=${encodeURIComponent(profile.username)}`}
-            variant="secondary"
-            size="sm"
-            icon={MessageSquare}
-            className="w-full"
-          >
-            Mesaj gönder
-          </ButtonLink>
-        ) : null}
       </div>
     </div>
   );
@@ -290,88 +274,64 @@ export default async function PublicProfilePage({ params }: PageProps) {
         </Callout>
       ) : null}
 
-      {watchStats ? (
-        <dl className="grid grid-cols-3 divide-x divide-border rounded-surface border border-border bg-card py-3.5 shadow-surface">
-          {[
-            { value: watchStats.animeStarted, label: "anime" },
-            { value: watchStats.episodesWatched, label: "bölüm" },
-            { value: watchStats.hoursWatched, label: "saat" },
-          ].map((cell) => (
-            <div key={cell.label} className="flex flex-col-reverse items-center gap-0.5 px-2 text-center">
-              <dt className="text-[0.75rem] text-muted-foreground">{cell.label}</dt>
-              <dd className="text-[1.5rem] font-bold leading-none tabular-nums tracking-[-0.03em]">
-                {cell.value.toLocaleString("tr-TR", { maximumFractionDigits: 1 })}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
-
-      {genreShares.length > 0 ? (
-        <div className="no-scrollbar flex min-w-0 items-center gap-2 overflow-x-auto pb-1">
-          <span className="shrink-0 text-[0.78rem] text-muted-foreground">En çok izlediği</span>
-          {genreShares.map((share) => (
-            <Link key={share.genre} href={`/anime?tur=${encodeURIComponent(share.genre)}`} className="chip">
-              {GENRE_LABELS[share.genre as keyof typeof GENRE_LABELS] ?? share.genre}
-              <span className="text-muted-foreground">%{share.percent}</span>
-            </Link>
-          ))}
-        </div>
-      ) : null}
-
-      {wrapped ? (
-        <Link
-          href="/wrapped"
-          className="press flex items-center gap-3 rounded-surface border border-border bg-card p-3.5 shadow-surface hover:bg-secondary/60"
-        >
-          <span className="grid size-10 shrink-0 place-items-center rounded-control bg-primary/12 text-primary" aria-hidden="true">
-            <Sparkles className="size-5" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm font-semibold">{monthLabelTr(wrapped.periodKey)} Wrapped</span>
-            <span className="block text-xs text-muted-foreground">
-              {wrapped.episodesWatched} bölüm · {wrapped.hoursWatched} saat · {wrapped.streakDays} gün seri
-            </span>
-          </span>
-          <span className="text-sm font-medium text-primary">Aç</span>
-        </Link>
-      ) : null}
-
-      <ProfileSections
-        defaultOpen="hakkinda"
+      <ProfileTabs
         items={[
-          { id: "hakkinda", label: "Hakkında", icon: "details", content: about },
-          { id: "gonderiler", label: "Gönderiler", icon: "comments", count: posts.length, content: postsContent },
-          { id: "listeler", label: "Listeler", icon: "lists", count: visibleLists.length, content: listsContent },
+          {
+            id: "hakkinda",
+            label: "Hakkında",
+            content: (
+              <div className="flex flex-col gap-5">
+                {about}
+                {wrapped ? (
+                  <Link
+                    href="/wrapped"
+                    className="press flex items-center gap-3 rounded-surface border border-border bg-card p-3.5 shadow-surface hover:bg-secondary/60"
+                  >
+                    <span className="grid size-9 shrink-0 place-items-center rounded-control bg-primary/12 text-primary" aria-hidden="true">
+                      <Sparkles className="size-4" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold">{monthLabelTr(wrapped.periodKey)} Wrapped</span>
+                      <span className="block text-xs text-muted-foreground">
+                        {wrapped.episodesWatched} bölüm · {wrapped.hoursWatched} saat
+                      </span>
+                    </span>
+                  </Link>
+                ) : null}
+              </div>
+            ),
+          },
+          { id: "gonderiler", label: "Gönderiler", count: posts.length, content: postsContent },
+          { id: "listeler", label: "Listeler", count: visibleLists.length, content: listsContent },
           {
             id: "puanlamalar",
             label: "Puanlamalar",
-            icon: "ratings",
-            content: canSeePosts && !banned ? (
-              <ProfileRatings userId={profile.id} />
-            ) : (
-              <p className="text-sm text-muted-foreground">Puanlamalar gizli.</p>
-            ),
+            content:
+              canSeePosts && !banned ? (
+                <ProfileRatings userId={profile.id} />
+              ) : (
+                <p className="text-sm text-muted-foreground">Puanlamalar gizli.</p>
+              ),
           },
           {
             id: "incelemeler",
             label: "İncelemeler",
-            icon: "reviews",
-            content: canSeePosts && !banned ? (
-              <ProfileReviews userId={profile.id} />
-            ) : (
-              <p className="text-sm text-muted-foreground">İncelemeler gizli.</p>
-            ),
+            content:
+              canSeePosts && !banned ? (
+                <ProfileReviews userId={profile.id} />
+              ) : (
+                <p className="text-sm text-muted-foreground">İncelemeler gizli.</p>
+              ),
           },
           {
             id: "yorumlar",
             label: "Yorumlar",
-            icon: "comments",
-            content: canSeePosts && !banned ? (
-              <ProfileComments userId={profile.id} />
-            ) : (
-              <p className="text-sm text-muted-foreground">Yorumlar gizli.</p>
-            ),
+            content:
+              canSeePosts && !banned ? (
+                <ProfileComments userId={profile.id} />
+              ) : (
+                <p className="text-sm text-muted-foreground">Yorumlar gizli.</p>
+              ),
           },
         ]}
       />

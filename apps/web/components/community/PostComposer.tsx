@@ -97,7 +97,7 @@ export function PostComposer({
   return (
     <form
       onSubmit={submit}
-      className="flex gap-2.5 rounded-xl border bg-card p-3.5"
+      className="flex gap-2.5 rounded-surface border border-border bg-card p-3.5 shadow-surface"
     >
       <Avatar name={viewer?.name || viewer?.username || "?"} src={viewer?.image} size="md" className="mt-0.5" />
 
@@ -117,7 +117,7 @@ export function PostComposer({
           rows={2}
           placeholder={placeholder}
           autoFocus={autoFocus}
-          className="w-full resize-none overflow-hidden rounded-2xl bg-secondary px-4 py-2.5 text-[0.9375rem] leading-relaxed text-foreground outline-none ring-1 ring-transparent placeholder:text-muted-foreground focus:ring-primary"
+          className="w-full resize-none overflow-hidden bg-transparent py-2 text-[0.9375rem] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground"
         />
 
         {quoteOf ? (
@@ -166,7 +166,7 @@ export function PostComposer({
           <button
             type="submit"
             disabled={!canSubmit}
-            className="h-9 rounded-full bg-primary px-4 text-[0.8125rem] font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
+            className="h-9 rounded-control bg-primary px-4 text-[0.8125rem] font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
           >
             {posting ? "Gönderiliyor…" : parentId ? "Yanıtla" : quoteOf ? "Alıntıla" : "Gönder"}
           </button>

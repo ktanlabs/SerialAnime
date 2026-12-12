@@ -173,7 +173,7 @@ export function AnimeReviews({ animeId }: { animeId: number }) {
             <button
               type="submit"
               disabled={!score || text.trim().length < MIN_LENGTH || posting}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-4 text-[0.8125rem] font-semibold text-primary-foreground disabled:opacity-40"
+              className="inline-flex h-9 items-center gap-1.5 rounded-control bg-primary px-4 text-[0.8125rem] font-semibold text-primary-foreground disabled:opacity-40"
             >
               {posting ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
               {data.mine ? "Güncelle" : "Yayınla"}

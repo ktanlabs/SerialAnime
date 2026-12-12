@@ -203,11 +203,6 @@ export default async function AnimePage({ params }: PageProps) {
   const firstEpisode = episodeNumbers[0] ?? 1;
   const watchTarget = resumeAt ?? { episodeNumber: firstEpisode, positionSec: null };
   const isResume = resumeAt !== null;
-  const progressPercent =
-    resumeAt?.positionSec && anime.durationMin
-      ? Math.min(100, Math.round((resumeAt.positionSec / (anime.durationMin * 60)) * 100))
-      : null;
-
   const format = labelOf(FORMAT_LABELS, anime.format);
   const status = labelOf(STATUS_LABELS, anime.status);
   const season = labelOf(SEASON_LABELS, anime.season);
@@ -393,7 +388,6 @@ export default async function AnimePage({ params }: PageProps) {
           <div id="liste" className="scroll-mt-[calc(var(--header-h)+3.5rem)]">
             <AnimeActions
               animeId={anime.id}
-              totalEpisodes={anime.episodes}
               initialEntry={sessionUser ? (entry ?? EMPTY_LIBRARY_ENTRY) : null}
               community={community}
             />

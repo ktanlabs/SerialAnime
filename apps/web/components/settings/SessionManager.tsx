@@ -145,7 +145,7 @@ export function SessionManager() {
                   type="button"
                   disabled={busyToken !== null}
                   onClick={() => void revoke(session.token)}
-                  className="h-11 shrink-0 rounded-full border border-foreground/12 bg-foreground/5 px-4 text-sm font-semibold disabled:opacity-50"
+                  className="h-11 shrink-0 rounded-control border border-foreground/12 bg-foreground/5 px-4 text-sm font-semibold disabled:opacity-50"
                 >
                   {busyToken === session.token ? "…" : "Kapat"}
                 </button>

@@ -80,7 +80,7 @@ export default async function ListPage({ params }: PageProps) {
           title="Liste okunamadı"
           description="Sunucuya ulaşılamadı ya da liste sorgusu yarıda kaldı. Yeniden denemek bu sayfayı tazeler; adres korunur, yazdığın bir şey kaybolmaz."
           action={
-            <ButtonLink href="/listelerim/listeler" variant="secondary" size="sm">
+            <ButtonLink href="/listelerim" variant="secondary" size="sm">
               Listelerime dön
             </ButtonLink>
           }

@@ -9,13 +9,12 @@ import { AgeRestricted } from "@/components/anime/AgeRestricted";
 import { CommentsSection } from "@/components/anime/CommentsSection";
 import { EpisodeActions } from "@/components/anime/EpisodeActions";
 import { EpisodeGrid } from "@/components/anime/EpisodeGrid";
-import { LocalTime } from "@/components/calendar/LocalTime";
 import { EpisodePlayer } from "@/components/player/EpisodePlayer";
 import { EpisodeTabs } from "@/components/anime/EpisodeTabs";
 import { ButtonLink } from "@/components/ui/kit";
 import { findAnimeByAnilistId } from "@/lib/catalog/catalog";
+import { getEpisodeMediaQuick } from "@/lib/tmdb/episode-media";
 import { getSessionUser } from "@/lib/auth/viewer";
-import { cn } from "@/lib/core/cn";
 
 export const dynamic = "force-dynamic";
 
@@ -166,6 +165,19 @@ export default async function EpisodePage({ params }: PageProps) {
     progressByEpisode[row.episodeNumber] = { percent, completed: row.completed };
   }
 
+  // Bölüm şeridinde her kartın kendi kapağı ve adı olsun diye tam liste çekilir.
+  const episodeMedia = await getEpisodeMediaQuick({
+    id: anime.id,
+    displayTitle: anime.displayTitle,
+    titleEnglish: anime.titleEnglish,
+    titleRomaji: anime.titleRomaji,
+    titleNative: anime.titleNative,
+    seasonYear: anime.seasonYear,
+    episodes: anime.episodes,
+  })
+    .then((result) => result?.entries ?? {})
+    .catch(() => ({}));
+
   const mediaByEpisode = new Map(nextMediaRows.map((row) => [row.episode, row]));
   const airDateByEpisode = new Map<number, Date>();
   for (const row of nextAiringRows) {
@@ -200,6 +212,9 @@ export default async function EpisodePage({ params }: PageProps) {
         focusEpisode={episodeNumber}
         watchedEpisodes={watchedEpisodes}
         progress={progressByEpisode}
+        posterUrl={httpsOrNull(anime.bannerUrl) ?? httpsOrNull(anime.coverUrl)}
+        posterColor={anime.coverColor}
+        episodeMedia={episodeMedia}
         episodeMinutes={anime.durationMin}
       />
 

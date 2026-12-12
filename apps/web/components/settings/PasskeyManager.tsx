@@ -112,7 +112,7 @@ export function PasskeyManager() {
                 type="button"
                 disabled={busy !== null}
                 onClick={() => void remove(item.id)}
-                className="h-11 shrink-0 rounded-full border border-foreground/12 bg-foreground/5 px-4 text-sm font-semibold disabled:opacity-50"
+                className="h-11 shrink-0 rounded-control border border-foreground/12 bg-foreground/5 px-4 text-sm font-semibold disabled:opacity-50"
               >
                 {busy === item.id ? "…" : "Sil"}
               </button>

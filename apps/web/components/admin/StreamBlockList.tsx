@@ -137,7 +137,7 @@ export function StreamBlockList() {
                 type="button"
                 disabled={busyId === item.blockId}
                 onClick={() => void unblock(item)}
-                className="mt-2.5 h-9 w-full rounded-full border border-foreground/12 bg-foreground/5 text-xs font-semibold transition-colors hover:bg-muted disabled:opacity-50 sm:w-auto sm:px-4"
+                className="mt-2.5 h-9 w-full rounded-control border border-foreground/12 bg-foreground/5 text-xs font-semibold transition-colors hover:bg-muted disabled:opacity-50 sm:w-auto sm:px-4"
               >
                 Engeli kaldır
               </button>

@@ -81,7 +81,7 @@ export function EpisodePlayer({
                   onClick={() => select(source.index)}
                   aria-pressed={selected}
                   className={cn(
-                    "press-flat inline-flex h-8 shrink-0 items-center gap-1 rounded-full border px-3 text-xs font-semibold transition-colors",
+                    "press-flat inline-flex h-8 shrink-0 items-center gap-1 rounded-control border px-3 text-xs font-semibold transition-colors",
                     selected
                       ? "border-primary/40 bg-primary/12 text-primary"
                       : "border-border bg-card text-muted-foreground hover:text-foreground",

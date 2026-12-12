@@ -98,7 +98,7 @@ function StreakCardView({ summary }: { summary: StreakSummary }) {
           {message}
         </p>
         <Link
-          href="/basarimlar"
+          href="/gorevler"
           className="press -m-1 inline-flex shrink-0 items-center gap-0.5 rounded-md p-1 text-[0.72rem] font-semibold text-primary hover:underline"
         >
           Başarımlar

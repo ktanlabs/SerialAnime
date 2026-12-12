@@ -156,7 +156,7 @@ function FilterFields({ filters, years, layout = "bar" }: FilterFieldsProps) {
         {panel ? (
           <button
             type="submit"
-            className="press col-span-2 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
+            className="press col-span-2 inline-flex h-11 items-center justify-center gap-2 rounded-control bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
           >
             <SlidersHorizontal className="size-4" aria-hidden="true" />
             Uygula
@@ -323,7 +323,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
 
           <button
             type="submit"
-            className="press hidden h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover sm:inline-flex"
+            className="press hidden h-11 shrink-0 items-center justify-center gap-2 rounded-control bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover sm:inline-flex"
           >
             <SlidersHorizontal className="size-4" aria-hidden="true" />
             Uygula

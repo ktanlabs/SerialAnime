@@ -103,7 +103,7 @@ export function ListExportButton({ name, description, path, items }: ListExportB
       type="button"
       onClick={download}
       aria-label={`${name} listesini Markdown olarak indir`}
-      className="press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-muted-foreground ring-1 ring-foreground/10 transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      className="press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-control px-3 text-xs font-semibold text-muted-foreground ring-1 ring-foreground/10 transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
     >
       {done ? <Check className="size-3.5" aria-hidden="true" /> : <Download className="size-3.5" aria-hidden="true" />}
       {done ? "İndirildi" : "Dışa aktar"}

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import {
-  Award,
   Bell,
   Bookmark,
   CalendarDays,
@@ -61,7 +60,6 @@ const ACCOUNT: readonly MenuItem[] = [
 /** İkincil yüzeyler: iki sütunlu sakin ızgara. */
 const MORE: readonly MenuItem[] = [
   { href: "/gorevler", label: "Görevler", icon: Trophy },
-  { href: "/basarimlar", label: "Başarımlar", icon: Award },
   { href: "/liderlik", label: "Liderlik", icon: Crown },
   { href: "/market", label: "Market", icon: ShoppingBag },
   { href: "/wrapped", label: "Wrapped", icon: Sparkles },
@@ -122,7 +120,7 @@ export function MegaMenu({ open, onOpenChange, onOpenSearch, canModerate, signed
             close();
             onOpenSearch();
           }}
-          className="flex h-11 w-full items-center gap-2.5 rounded-full border border-border bg-secondary/60 px-4 text-left text-sm text-muted-foreground transition-colors hover:text-foreground"
+          className="flex h-11 w-full items-center gap-2.5 rounded-control border border-border bg-secondary/60 px-4 text-left text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           <Search className="size-4 shrink-0" aria-hidden="true" />
           Anime, kişi veya gönderi ara

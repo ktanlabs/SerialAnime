@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import {
-  ArrowLeft,
   BellRing,
   Download,
   Link2,
@@ -45,7 +43,6 @@ import { getSessionUser } from "@/lib/auth/viewer";
 import { db, eq, schema } from "@serialanime/db";
 import { getEquippedItems } from "@/lib/engagement/gamification";
 import { BANNER_EQUIP_KIND } from "@/lib/profile/banners";
-import { cn } from "@/lib/core/cn";
 
 export const metadata: Metadata = { title: "Ayarlar" };
 export const dynamic = "force-dynamic";
@@ -224,8 +221,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
       : []),
   ];
 
-  const requested = sections.some((section) => section.id === bolum) ? bolum : undefined;
-  const activeId = requested ?? sections[0]!.id;
+  const activeId = sections.some((section) => section.id === bolum) ? (bolum as string) : sections[0]!.id;
 
   const content = (() => {
     if (activeId === "profil" && user) {
@@ -270,6 +266,17 @@ export default async function SettingsPage({ searchParams }: PageProps) {
             <div className="border-t border-border/60 pt-6">
               <SubHeading>Vitrin</SubHeading>
               <ShowcaseSettings />
+            </div>
+            <div className="flex items-center justify-between gap-3 border-t border-border/60 pt-5">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold">Çerçeve, banner ve isim stilleri</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                  Görünümünü Mağaza'daki kozmetiklerle değiştir.
+                </p>
+              </div>
+              <ButtonLink href="/market" variant="secondary" size="sm">
+                Mağaza
+              </ButtonLink>
             </div>
           </div>
         </Section>
@@ -483,25 +490,14 @@ export default async function SettingsPage({ searchParams }: PageProps) {
         </Callout>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-6">
-        <aside className={cn("min-w-0 lg:block", requested ? "hidden" : "block")}>
-          <div className="rounded-surface border border-border bg-card p-2 shadow-surface lg:sticky lg:top-[calc(var(--header-h)+1.25rem)]">
+      <div className="grid gap-4 lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start lg:gap-6">
+        <aside className="min-w-0">
+          <div className="lg:sticky lg:top-[calc(var(--header-h)+1.25rem)] lg:rounded-surface lg:border lg:border-border lg:bg-card lg:p-2 lg:shadow-surface">
             <SettingsNav sections={sections} active={activeId} />
           </div>
         </aside>
 
-        <div className={cn("min-w-0", requested ? "block" : "hidden lg:block")}>
-          {requested ? (
-            <Link
-              href="/ayarlar"
-              className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-primary lg:hidden"
-            >
-              <ArrowLeft className="size-4" aria-hidden="true" />
-              Tüm ayarlar
-            </Link>
-          ) : null}
-          {content}
-        </div>
+        <div className="min-w-0">{content}</div>
       </div>
     </div>
   );

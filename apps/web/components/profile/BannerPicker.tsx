@@ -103,7 +103,7 @@ export function BannerPicker({ initialValue }: BannerPickerProps) {
               </button>
             );
           })}
-          <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border bg-card px-3 text-xs font-semibold text-muted-foreground hover:text-foreground">
+          <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control border bg-card px-3 text-xs font-semibold text-muted-foreground hover:text-foreground">
             <span className="size-3 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />
             Özel renk
             <input
@@ -118,7 +118,7 @@ export function BannerPicker({ initialValue }: BannerPickerProps) {
             type="button"
             onClick={() => void save({ color }, `color:${color}`)}
             disabled={pending !== null}
-            className="press-flat inline-flex h-8 items-center rounded-full bg-secondary px-3 text-xs font-semibold text-foreground"
+            className="press-flat inline-flex h-8 items-center rounded-control bg-secondary px-3 text-xs font-semibold text-foreground"
           >
             {pending === `color:${color}` ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : "Uygula"}
           </button>

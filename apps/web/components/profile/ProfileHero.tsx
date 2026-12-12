@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BadgeCheck, Ban, CalendarDays, Lock, Palette, PenLine, Star } from "lucide-react";
+import { BadgeCheck, Ban, CalendarDays, Lock, PenLine, Star } from "lucide-react";
 import { cn } from "@/lib/core/cn";
 import { buttonVariants } from "@/components/ui/button";
 import type { ProfileStyle } from "@/lib/profile/styles";
@@ -35,11 +35,11 @@ interface ProfileHeroProps {
 }
 
 /**
- * Profil başlığı — fotoğraftaki afiş düzeni.
+ * Profil başlığı — sade afiş düzeni.
  *
- * Kapak ekranın kenarına kadar akar, avatar kapaktan taşar. Sağ üstte düzenle
- * ve özelleştir düğmeleri durur. Ad büyük ve sıkıdır; altında tek satır durum
- * rozeti, ardından noktalarla ayrılmış sayı satırı gelir. Kart çerçevesi yoktur.
+ * Kapak ekranın kenarına kadar akar, avatar kapaktan taşar. Eylemler (düzenle ya
+ * da takip et) kapaktan ayrı, kendi satırında durur: bannerın altında kalmaz.
+ * Kart çerçevesi yoktur; ad büyük ve sıkıdır.
  */
 export function ProfileHero({
   name,
@@ -63,7 +63,7 @@ export function ProfileHero({
     <section aria-label="Profil bilgileri" className="flex min-w-0 flex-col">
       <div
         className={cn(
-          "relative h-36 overflow-hidden rounded-surface border sm:h-48",
+          "relative h-32 overflow-hidden rounded-surface border sm:h-44",
           style.bannerClass || style.backgroundClass,
         )}
         style={
@@ -77,7 +77,7 @@ export function ProfileHero({
         {!style.bannerClass && !style.backgroundClass && !style.cover ? (
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(135deg,color-mix(in_oklab,var(--primary)_28%,var(--card)),var(--card))]"
+            className="absolute inset-0 bg-[linear-gradient(135deg,color-mix(in_oklab,var(--primary)_24%,var(--card)),var(--card))]"
           />
         ) : null}
         {style.effectClass ? (
@@ -88,16 +88,16 @@ export function ProfileHero({
         ) : null}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-[linear-gradient(to_top,var(--background),transparent)]"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-[linear-gradient(to_top,var(--background),transparent)]"
         />
       </div>
 
-      <div className="-mt-10 flex items-end justify-between gap-3 px-1">
+      <div className="-mt-9 flex items-end justify-between gap-3 px-1">
         <span className="relative shrink-0">
           <AvatarFrame value={style.frameValue ?? ""} />
           <span
             className={cn(
-              "relative grid size-18 shrink-0 place-items-center overflow-hidden rounded-full border-[3px] border-background bg-muted text-xl font-semibold text-muted-foreground",
+              "relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-full border-[3px] border-background bg-muted text-lg font-semibold text-muted-foreground",
               style.frameClass,
             )}
           >
@@ -109,43 +109,29 @@ export function ProfileHero({
             )}
           </span>
         </span>
+        {presence ? <span className="pb-1">{presence}</span> : null}
+      </div>
 
-        <div className="flex min-w-0 items-center gap-2 pb-1">
-          {presence}
+      {/* Eylem satırı: bannerın ve avatarın altında, kendi yerinde. */}
+      {actions || isSelf ? (
+        <div className="mt-3 flex flex-wrap items-center gap-2 px-1">
           {actions}
           {isSelf && !actions ? (
-            <>
-              <Link
-                href="/ayarlar?bolum=profil"
-                aria-label="Profili düzenle"
-                className={cn(
-                  buttonVariants({ variant: "secondary", size: "default" }),
-                  "h-9 gap-1 px-2.5 text-[0.75rem]",
-                )}
-              >
-                <PenLine className="size-3.5" aria-hidden="true" />
-                Düzenle
-              </Link>
-              <Link
-                href="/market"
-                aria-label="Profili özelleştir"
-                className={cn(
-                  buttonVariants({ variant: "secondary", size: "default" }),
-                  "h-9 gap-1 px-2.5 text-[0.75rem]",
-                )}
-              >
-                <Palette className="size-3.5" aria-hidden="true" />
-                Özelleştir
-              </Link>
-            </>
+            <Link
+              href="/ayarlar?bolum=profil"
+              className={cn(buttonVariants({ variant: "secondary", size: "default" }), "h-9 gap-1.5 px-3 text-[0.8125rem]")}
+            >
+              <PenLine className="size-3.5" aria-hidden="true" />
+              Düzenle
+            </Link>
           ) : null}
         </div>
-      </div>
+      ) : null}
 
       <div className="mt-3 min-w-0 px-1">
         <h1
           className={cn(
-            "min-w-0 max-w-full break-words font-secondary text-[1.5rem] font-bold leading-[1.1] tracking-[-0.03em] sm:text-[1.9rem]",
+            "min-w-0 max-w-full break-words font-secondary text-[1.45rem] font-bold leading-[1.1] tracking-[-0.03em] sm:text-[1.8rem]",
             style.nameClass,
             style.nameFontClass,
           )}
@@ -158,12 +144,6 @@ export function ProfileHero({
             <span className="inline-flex h-6 items-center gap-1 rounded-item border bg-secondary px-2 text-[0.68rem] font-semibold">
               <BadgeCheck className="size-3.5 text-primary" aria-hidden="true" />
               {roleLabel}
-            </span>
-          ) : null}
-          {!roleLabel && !banned ? (
-            <span className="inline-flex h-6 items-center gap-1 rounded-item border bg-secondary px-2 text-[0.68rem] font-semibold">
-              <BadgeCheck className="size-3 text-primary" aria-hidden="true" />
-              Aktif üye
             </span>
           ) : null}
           {banned ? (
@@ -204,7 +184,7 @@ export function ProfileHero({
             {bio}
           </p>
         ) : isSelf ? (
-          <p className="mt-3 text-[0.92rem] text-muted-foreground">
+          <p className="mt-2.5 text-[0.875rem] text-muted-foreground">
             Henüz durum cümlesi yok.{" "}
             <Link href="/ayarlar?bolum=profil" className="font-medium text-primary hover:underline">
               Bir şeyler yaz
@@ -226,9 +206,7 @@ export function ProfileHero({
               );
               return (
                 <li key={stat.label} className="inline-flex items-center gap-2">
-                  {index > 0 ? (
-                    <span className="size-1 rounded-full bg-input" aria-hidden="true" />
-                  ) : null}
+                  {index > 0 ? <span className="size-1 rounded-full bg-input" aria-hidden="true" /> : null}
                   {stat.href ? (
                     <Link
                       href={stat.href}
@@ -244,8 +222,6 @@ export function ProfileHero({
             })}
           </ul>
         ) : null}
-
-
       </div>
     </section>
   );

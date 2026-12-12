@@ -255,20 +255,20 @@ export function PopupManager() {
                 {row.endsAt ? ` · bitiş ${new Date(row.endsAt).toLocaleString("tr-TR")}` : ""}
               </span>
             </span>
-            <button type="button" onClick={() => edit(row)} className="h-10 shrink-0 rounded-full border border-foreground/12 bg-foreground/5 px-4 text-sm font-semibold">
+            <button type="button" onClick={() => edit(row)} className="h-10 shrink-0 rounded-control border border-foreground/12 bg-foreground/5 px-4 text-sm font-semibold">
               Düzenle
             </button>
             <button
               type="button"
               onClick={() => void setActive(row, !row.active)}
-              className="h-10 shrink-0 rounded-full border border-foreground/12 bg-foreground/5 px-4 text-sm font-semibold"
+              className="h-10 shrink-0 rounded-control border border-foreground/12 bg-foreground/5 px-4 text-sm font-semibold"
             >
               {row.active ? "Kaldır" : "Yayınla"}
             </button>
             <button
               type="button"
               onClick={() => void remove(row)}
-              className="h-10 shrink-0 rounded-full border border-foreground/12 bg-foreground/5 px-4 text-sm font-semibold text-destructive"
+              className="h-10 shrink-0 rounded-control border border-foreground/12 bg-foreground/5 px-4 text-sm font-semibold text-destructive"
             >
               Sil
             </button>

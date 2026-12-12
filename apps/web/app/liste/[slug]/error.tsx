@@ -11,7 +11,7 @@ export default function ListError({ error, reset }: { error: Error & { digest?: 
       eyebrow="Liste sayfası"
       title="Liste şu an açılamıyor"
       description="Liste yüklenirken beklenmeyen bir hata oluştu. Yeniden denemek çoğu zaman yeterli olur; sorun sürerse listelerine dönüp tekrar açabilirsin."
-      backHref="/listelerim/listeler"
+      backHref="/listelerim"
       backLabel="Listelerime dön"
       logTag="liste-error"
     />

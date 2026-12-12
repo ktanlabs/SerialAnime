@@ -29,7 +29,7 @@ const API_ERRORS: Record<string, string> = {
 };
 
 const FIELD =
-  "w-full rounded-xl border border-foreground/12 bg-foreground/5 px-3.5 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:border-foreground/25 focus:border-primary";
+  "w-full rounded-control border border-foreground/12 bg-foreground/5 px-3.5 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:border-foreground/25 focus:border-primary";
 
 interface EditListDialogProps {
   listId: number;
@@ -127,7 +127,7 @@ export function EditListDialog({ listId, name, description, visibility }: EditLi
       setConfirmOpen(false);
       setOpen(false);
       toast.show({ title: "Liste silindi", description: name, tone: "success" });
-      router.push("/listelerim/listeler");
+      router.push("/listelerim");
       router.refresh();
     } catch {
       setError("Bağlantı kurulamadı. Tekrar dene.");
@@ -216,7 +216,7 @@ export function EditListDialog({ listId, name, description, visibility }: EditLi
             />
           </label>
 
-          <div className="flex items-center justify-between gap-3 rounded-xl bg-foreground/5 px-3.5 py-2.5">
+          <div className="flex items-center justify-between gap-3 rounded-control bg-foreground/5 px-3.5 py-2.5">
             <div className="min-w-0">
               <p className="text-sm font-semibold">Herkese açık</p>
               <p className="text-xs leading-relaxed text-muted-foreground">
@@ -245,7 +245,7 @@ export function EditListDialog({ listId, name, description, visibility }: EditLi
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="h-11 flex-1 rounded-full border border-border bg-card font-semibold text-foreground transition-colors hover:bg-muted"
+              className="h-11 flex-1 rounded-control border border-border bg-card font-semibold text-foreground transition-colors hover:bg-muted"
             >
               Vazgeç
             </button>
@@ -257,7 +257,7 @@ export function EditListDialog({ listId, name, description, visibility }: EditLi
                 draftName.trim().length === 0 ||
                 descriptionLength > LIST_DESCRIPTION_MAX
               }
-              className="h-11 flex-1 rounded-full bg-primary font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+              className="h-11 flex-1 rounded-control bg-primary font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
             >
               {saving ? "Kaydediliyor…" : "Kaydet"}
             </button>
@@ -271,7 +271,7 @@ export function EditListDialog({ listId, name, description, visibility }: EditLi
               type="button"
               onClick={() => setConfirmOpen(true)}
               disabled={deleting}
-              className="h-11 w-full rounded-full bg-destructive/10 font-semibold text-destructive transition-colors hover:bg-destructive/15 disabled:opacity-60"
+              className="h-11 w-full rounded-control bg-destructive/10 font-semibold text-destructive transition-colors hover:bg-destructive/15 disabled:opacity-60"
             >
               Listeyi sil
             </button>

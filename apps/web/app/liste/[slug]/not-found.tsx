@@ -17,7 +17,7 @@ export default function ListNotFound() {
         description="Liste silinmiş, bağlantı eski olabilir ya da liste yalnızca sahibine açık. Özel listeler başkalarına 404 olarak görünür."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <ButtonLink href="/listelerim/listeler" size="sm" icon={ListVideo}>
+            <ButtonLink href="/listelerim" size="sm" icon={ListVideo}>
               Listelerime dön
             </ButtonLink>
             <ButtonLink href="/anime" variant="secondary" size="sm" icon={Compass}>
@@ -36,7 +36,7 @@ export default function ListNotFound() {
         </span>
         <p className="text-sm leading-relaxed text-muted-foreground">
           Bağlantı sana aitse listeyi{" "}
-          <Link href="/listelerim/listeler" className="font-medium text-foreground underline underline-offset-2">
+          <Link href="/listelerim" className="font-medium text-foreground underline underline-offset-2">
             listelerinden
           </Link>{" "}
           açıp herkese açık yapabilirsin; o zaman adres herkeste çalışır.

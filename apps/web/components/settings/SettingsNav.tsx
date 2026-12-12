@@ -56,11 +56,11 @@ interface SettingsNavProps {
 }
 
 /**
- * Ayar bölümleri menüsü. Bağlantı tabanlıdır (`?bolum=`): tarayıcı geri tuşu,
- * yer imi ve klavye gezinmesi beklendiği gibi çalışır.
+ * Ayar bölümleri menüsü. Bağlantı tabanlıdır (`?bolum=`): geri tuşu, yer imi ve
+ * klavye gezinmesi beklendiği gibi çalışır.
  *
- * Mobilde iki sütunlu simge ızgarası, geniş ekranda tek sütunlu liste. Seçili
- * bölüm marka tonlu yüzey ve sol çizgiyle ayrılır; her satır en az 44 px'tir.
+ * Mobilde tek satır, sağa kayan çipler; geniş ekranda gruplu tek sütun liste.
+ * Her satır en az 44 px'tir. Seçili bölüm marka rengiyle ayrılır.
  */
 export function SettingsNav({ sections, active }: SettingsNavProps) {
   const groups: { title: string; items: SettingsSectionMeta[] }[] = [];
@@ -71,45 +71,59 @@ export function SettingsNav({ sections, active }: SettingsNavProps) {
   }
 
   return (
-    <nav aria-label="Ayar bölümleri" className="flex flex-col gap-3">
-      {groups.map((group) => (
-        <div key={group.title}>
-          <p className="px-2 pb-1.5 text-[0.66rem] font-bold uppercase tracking-[0.16em] text-muted-foreground">
-            {group.title}
-          </p>
-          <ul className="grid grid-cols-2 gap-1.5 lg:grid-cols-1 lg:gap-0.5">
-            {group.items.map((item) => {
-              const Icon = ICONS[item.icon];
-              const selected = item.id === active;
-              return (
-                <li key={item.id}>
-                  <Link
-                    href={`/ayarlar?bolum=${item.id}`}
-                    aria-current={selected ? "page" : undefined}
-                    className={cn(
-                      "flex min-h-11 items-center gap-2.5 rounded-control px-2.5 py-2 transition-colors",
-                      selected
-                        ? "bg-primary/10 font-semibold text-primary"
-                        : "text-foreground hover:bg-secondary/60",
-                    )}
-                  >
-                    <span
+    <>
+      {/* Mobil: tek satır çip şeridi. */}
+      <nav aria-label="Ayar bölümleri" className="flex flex-wrap gap-1.5 lg:hidden">
+        {sections.map((item) => {
+          const Icon = ICONS[item.icon];
+          const selected = item.id === active;
+          return (
+            <Link
+              key={item.id}
+              href={`/ayarlar?bolum=${item.id}`}
+              aria-current={selected ? "page" : undefined}
+              className="chip h-9 flex-none gap-1.5"
+            >
+              <Icon className="size-3.5" aria-hidden="true" />
+              {item.label}
+            </Link>
+          );
+        })}
+      </nav>
+
+      {/* Masaüstü: gruplu liste. */}
+      <nav aria-label="Ayar bölümleri" className="hidden flex-col gap-4 lg:flex">
+        {groups.map((group) => (
+          <div key={group.title}>
+            <p className="px-2 pb-1.5 text-[0.66rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+              {group.title}
+            </p>
+            <ul className="flex flex-col gap-0.5">
+              {group.items.map((item) => {
+                const Icon = ICONS[item.icon];
+                const selected = item.id === active;
+                return (
+                  <li key={item.id}>
+                    <Link
+                      href={`/ayarlar?bolum=${item.id}`}
+                      aria-current={selected ? "page" : undefined}
                       className={cn(
-                        "grid size-7 shrink-0 place-items-center rounded-item",
-                        selected ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground",
+                        "flex min-h-10 items-center gap-2.5 rounded-control px-2.5 py-1.5 transition-colors",
+                        selected
+                          ? "bg-primary/10 font-semibold text-primary"
+                          : "text-foreground hover:bg-secondary/60",
                       )}
-                      aria-hidden="true"
                     >
-                      <Icon className="size-3.5" />
-                    </span>
-                    <span className="min-w-0 flex-1 truncate text-[0.8125rem]">{item.label}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
-    </nav>
+                      <Icon className="size-4 shrink-0" aria-hidden="true" />
+                      <span className="min-w-0 flex-1 truncate text-[0.8125rem]">{item.label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </nav>
+    </>
   );
 }

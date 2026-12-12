@@ -52,7 +52,7 @@ export function BottomNav({ signedIn }: { signedIn: boolean }) {
       data-tour="bottom-nav"
       className="fixed inset-x-0 bottom-0 z-40 px-2 pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] md:hidden"
     >
-      <div className="mx-auto flex max-w-lg items-stretch gap-0.5 rounded-2xl border border-border bg-background/90 p-1 shadow-surface backdrop-blur-xl">
+      <div className="mx-auto flex max-w-lg items-stretch gap-0.5 rounded-xl border border-border bg-background/90 p-1 shadow-surface backdrop-blur-xl">
         {items.map((item) => {
           const Icon = item.icon;
           const active = isActive(pathname, item.href);
@@ -62,13 +62,13 @@ export function BottomNav({ signedIn }: { signedIn: boolean }) {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "press-flat relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 transition-colors",
+                "press-flat relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-control py-1.5 transition-colors",
                 active ? "text-primary" : "text-muted-foreground hover:text-foreground",
               )}
             >
               <span
                 className={cn(
-                  "grid h-6 w-11 place-items-center rounded-full transition-colors",
+                  "grid h-6 w-11 place-items-center rounded-md transition-colors",
                   active && "bg-primary/12",
                 )}
               >
