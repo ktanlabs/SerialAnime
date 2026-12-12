@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { KeyRound } from "lucide-react";
 import { authClient } from "@/lib/auth/auth-client";
-import { isNativeApp, openExternalUrl } from "@/lib/platform/capacitor";
+import { closeExternalBrowser, isNativeApp, openExternalUrl } from "@/lib/platform/capacitor";
 
 interface SocialAuthProps {
   googleEnabled: boolean;
@@ -72,14 +72,36 @@ export function SocialAuth({ googleEnabled, mode }: SocialAuthProps) {
         if (authError || !data?.url) throw new Error();
         // Deep link tamamlama NativeDeepLinkHandler tarafından yapılır (soğuk/açık başlatma fark etmeksizin).
         await openExternalUrl(data.url);
-        // Kullanıcı tarayıcıyı kapatırsa meşgul durumu temizle.
+        // Tarayıcıdan dönünce oturum varsa tamamlama sayfasına git (deep link çalışmadıysa yedek).
+        let completed = false;
+        const checkSession = async () => {
+          if (completed) return;
+          try {
+            const res = await fetch("/api/auth/get-session", { credentials: "include", cache: "no-store" });
+            if (!res.ok) return;
+            const json = (await res.json()) as { session?: unknown } | null;
+            if (json && json.session) {
+              completed = true;
+              await closeExternalBrowser();
+              router.push("/hesabi-tamamla");
+              router.refresh();
+            }
+          } catch {
+            /* no-op */
+          }
+        };
         const onVisibility = () => {
           if (document.visibilityState === "visible") {
+            void checkSession();
             setBusy(null);
-            document.removeEventListener("visibilitychange", onVisibility);
           }
         };
         document.addEventListener("visibilitychange", onVisibility);
+        // Periyodik kontrol: bazı ortamlarda visibility olayı gecikebilir.
+        const poll = window.setInterval(() => {
+          if (document.visibilityState === "visible") void checkSession();
+        }, 3000);
+        window.setTimeout(() => window.clearInterval(poll), 120000);
         return;
       }
 

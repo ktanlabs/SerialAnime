@@ -103,9 +103,9 @@ export async function openExternalUrl(url: string): Promise<void> {
     window.location.href = url;
     return;
   }
-  const browser = plugin<{ open?: (opts: { url: string }) => Promise<void> }>("Browser");
+  const browser = plugin<{ open?: (opts: { url: string; windowName?: string }) => Promise<void> }>("Browser");
   try {
-    await browser?.open?.({ url });
+    await browser?.open?.({ url, windowName: "_system" });
   } catch {
     window.location.href = url;
   }
