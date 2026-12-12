@@ -7,7 +7,6 @@ import {
   Monitor,
   ShieldCheck,
   Smartphone,
-  Tv,
 } from "lucide-react";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { InstallAppButton } from "@/components/pwa/InstallAppButton";
@@ -22,7 +21,7 @@ import { SITE_NAME } from "@/lib/core/site";
 
 export const metadata: Metadata = {
   title: "Uygulamayı indir",
-  description: `${SITE_NAME}'ı indir: Android APK'sı (telefon ve Android TV), imzasız iOS IPA'sı ya da tarayıcı uygulaması.`,
+  description: `${SITE_NAME}'ı indir: Android APK'sı, imzasız iOS IPA'sı ya da tarayıcı uygulaması.`,
 };
 
 const APK = {
@@ -41,6 +40,7 @@ const IPA = {
   size: formatReleaseSize(IOS_RELEASE.sizeBytes),
   minIos: IOS_RELEASE.minIos,
   bundleId: IOS_RELEASE.bundleId,
+  sha256: IOS_RELEASE.sha256,
 } as const;
 
 const PLATFORM_NOTES = [
@@ -48,11 +48,6 @@ const PLATFORM_NOTES = [
     icon: Smartphone,
     title: "Android telefon / tablet",
     text: "APK'yı indir, aç ve kur. “Bilinmeyen kaynaklara izin ver” derse onayla; kurulunca hesabınla giriş yap.",
-  },
-  {
-    icon: Tv,
-    title: "Android TV",
-    text: "Aynı APK'yı TV'ye kur. Uygulama büyük ekran modunda açılır; ilk ekranda QR okutarak ya da 6 haneli kodla telefonundaki oturumu TV'ye taşırsın.",
   },
   {
     icon: Monitor,
@@ -153,25 +148,6 @@ export default function DownloadAppPage() {
 
         <article className="flex flex-col gap-3 rounded-surface border bg-card p-4 shadow-surface sm:p-5">
           <header className="flex items-center gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-control bg-primary/10 text-primary" aria-hidden="true">
-              <Tv className="size-5" />
-            </span>
-            <div className="min-w-0">
-              <p className="text-[0.68rem] font-bold uppercase tracking-[0.12em] text-primary">Android TV</p>
-              <h2 className="text-base font-semibold tracking-[-0.02em]">Televizyon</h2>
-            </div>
-          </header>
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            Kumandayla gezilen büyük ekran arayüzü; telefonla QR eşleştirme.
-          </p>
-          <p className="text-xs text-muted-foreground">aynı APK · {APK.size}</p>
-          <ButtonLink href={APK.href} download variant="secondary" icon={Download} className="mt-auto w-full sm:w-auto">
-            TV için APK indir
-          </ButtonLink>
-        </article>
-
-        <article className="flex flex-col gap-3 rounded-surface border bg-card p-4 shadow-surface sm:p-5">
-          <header className="flex items-center gap-3">
             <span className="grid size-10 shrink-0 place-items-center rounded-control bg-secondary text-foreground" aria-hidden="true">
               <BrandMark className="size-6" />
             </span>
@@ -222,7 +198,7 @@ export default function DownloadAppPage() {
           <h2 id="kurulum" className="screen-head">
             Cihazına göre kurulum
           </h2>
-          <span className="text-xs text-muted-foreground">4 adım</span>
+          <span className="text-xs text-muted-foreground">3 adım</span>
         </div>
         <ol className="grid gap-2.5 sm:grid-cols-2">
           {PLATFORM_NOTES.map((note, index) => (
@@ -270,6 +246,38 @@ export default function DownloadAppPage() {
             .
           </p>
         </div>
+      </section>
+
+      <section
+        aria-label="VirusTotal sonuçları"
+        className="flex flex-col gap-2.5 rounded-surface border border-border bg-secondary/60 p-4"
+      >
+        <p className="text-sm font-semibold">VirusTotal tarama sonuçları</p>
+        <ul className="flex flex-col gap-1.5 text-xs text-muted-foreground">
+          <li>
+            <a
+              href={`https://www.virustotal.com/gui/file/${APK.sha256}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-primary hover:underline"
+            >
+              Android APK — VirusTotal raporu
+            </a>
+          </li>
+          <li>
+            <a
+              href={`https://www.virustotal.com/gui/file/${IPA.sha256}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-primary hover:underline"
+            >
+              iOS IPA — VirusTotal raporu
+            </a>
+          </li>
+        </ul>
+        <p className="text-[0.72rem] text-muted-foreground">
+          Dosyaları indirmeden önce VirusTotal raporunu inceleyebilirsin.
+        </p>
       </section>
     </Page>
   );

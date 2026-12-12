@@ -40,8 +40,8 @@ export interface AndroidRelease {
 }
 
 export const ANDROID_RELEASE: AndroidRelease = {
-  versionName: "1.4.0",
-  versionCode: 6,
+  versionName: "3.2.0",
+  versionCode: 7,
   apkPath: "https://files.catbox.moe/8wfc5i.apk",
   sizeBytes: 110078867,
   sha256: "8961f415c41533fd86b09a48ac393759bb6cd164cb91992baf9de943887ea00b",
@@ -84,9 +84,9 @@ export interface IosRelease {
  * indirilip yeniden imzalanarak kurulur.
  */
 export const IOS_RELEASE: IosRelease = {
-  versionName: "1.4.0",
-  buildNumber: "5",
-  ipaPath: "/downloads/SerialAnime-1.4.0-unsigned.ipa",
+  versionName: "3.2.0",
+  buildNumber: "7",
+  ipaPath: "/downloads/SerialAnime-3.2.0-unsigned.ipa",
   sizeBytes: 17488893,
   sha256: "bee5675e825325db20122388f6ee4e02feef47ee1b89feacf1e79e5545229463",
   publishedAt: "2026-12-12",
