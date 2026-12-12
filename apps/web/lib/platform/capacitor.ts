@@ -36,6 +36,18 @@ export function isNativeApp(): boolean {
   return typeof cap?.isNativePlatform === "function" && cap.isNativePlatform();
 }
 
+/**
+ * Android TV / TV benzeri bir ortamda mı çalışıyoruz?
+ * Native uygulama + dokunmatik yok + geniş ekran.
+ */
+export function isTv(): boolean {
+  if (typeof window === "undefined") return false;
+  if (!isNativeApp()) return false;
+  const touch = navigator.maxTouchPoints ?? 0;
+  const wide = window.innerWidth >= 1280 || window.screen?.width >= 1280;
+  return touch === 0 && wide;
+}
+
 type CapPlugin<T = unknown> = T | undefined;
 
 function plugin<T>(name: string): CapPlugin<T> {
