@@ -20,7 +20,7 @@ import {
 
 interface ConversationItem {
   id: string;
-  peer: { id: string; username: string | null };
+  peer: { id: string; username: string | null; image: string | null };
   isRequest: boolean;
   unread: number;
   lastAt: string;
@@ -124,7 +124,7 @@ export default function MessagesScreen() {
                   },
                 ]}
               >
-                <Avatar name={item.peer.username ?? "?"} size={38} />
+                <Avatar name={item.peer.username ?? "?"} uri={item.peer.image} size={38} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <Txt size={13.5} weight="semibold">
                     @{item.peer.username ?? "kullanici"}

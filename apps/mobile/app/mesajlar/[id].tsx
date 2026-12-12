@@ -48,7 +48,7 @@ interface Receipts {
 
 interface ConversationDetail {
   id: string;
-  peer: { id: string; username: string | null };
+  peer: { id: string; username: string | null; image: string | null };
   isRequest: boolean;
   peerPending: boolean;
   lastReadSeq: number;
@@ -207,7 +207,7 @@ export default function ConversationScreen() {
             <ArrowLeft size={18} color={palette.foreground} />
           </View>
         </Touch>
-        <Avatar name={detail?.peer.username ?? "?"} size={32} />
+        <Avatar name={detail?.peer.username ?? "?"} uri={detail?.peer.image} size={32} />
         <View style={{ flex: 1 }}>
           <Txt size={14} weight="semibold" numberOfLines={1}>
             @{detail?.peer.username ?? "kullanici"}
