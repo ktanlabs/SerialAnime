@@ -833,10 +833,12 @@ export function usePlayerEngine({
       void hapticImpact("medium");
       if (isFullscreen) {
         setIsFullscreen(false);
+        document.body.style.overflow = "";
         void unlockOrientation();
         void showStatusBar();
       } else {
         setIsFullscreen(true);
+        document.body.style.overflow = "hidden";
         void lockLandscape();
         void hideStatusBar();
       }

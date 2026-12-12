@@ -2429,3 +2429,29 @@ body::before {
     animation: none;
   }
 }
+
+/* Uygulama hissi: uzun basma ile seçim/menü açılmasın */
+img,
+button,
+a,
+[role="button"],
+[role="link"] {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+
+.native-app,
+.native-app * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.native-app input,
+.native-app textarea,
+.native-app [contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
