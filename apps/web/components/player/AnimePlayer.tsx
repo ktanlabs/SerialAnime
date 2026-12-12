@@ -4,6 +4,7 @@ import { PlayerControls } from "@/components/player/PlayerControls";
 import { PlayerMenus } from "@/components/player/PlayerMenus";
 import { PlayerSurface } from "@/components/player/PlayerSurface";
 import { cn } from "@/lib/core/cn";
+import { createPortal } from "react-dom";
 import { usePlayerEngine, type PlayerSourceInfo } from "@/components/player/usePlayerEngine";
 
 export type { PlayerSourceInfo } from "@/components/player/usePlayerEngine";
@@ -103,7 +104,27 @@ export function AnimePlayer({
     updatePrefs,
   } = engine;
 
-  return (
+  const shellStyle: React.CSSProperties | undefined = isFullscreen
+    ? {
+        position: "fixed",
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        width: "100vw",
+        height: "100vh",
+        maxWidth: "none",
+        maxHeight: "none",
+        aspectRatio: "auto",
+        margin: 0,
+        padding: 0,
+        borderRadius: 0,
+        zIndex: 2147483647,
+        background: "#000",
+      }
+    : undefined;
+
+  const shell = (
     <div
       ref={shellRef}
       tabIndex={0}
@@ -116,11 +137,12 @@ export function AnimePlayer({
       onPointerEnter={handleHover}
       onFocus={showControls}
       aria-label={`${title} ${episodeNumber}. bölüm oynatıcısı`}
+      style={shellStyle}
       className={cn(
-        "group/player relative select-none overflow-hidden rounded-control bg-black outline-none focus-visible:ring-2 focus-visible:ring-primary touch-manipulation [&::backdrop]:bg-black",
+        "group/player relative select-none overflow-hidden bg-black outline-none touch-manipulation [&::backdrop]:bg-black",
         isFullscreen
-          ? "fixed inset-0 z-[9999] h-[100dvh] w-[100dvw] max-h-none max-w-none aspect-auto rounded-none bg-black"
-          : "aspect-video max-h-[calc(100dvh-9rem)] w-full [&:fullscreen]:h-full [&:fullscreen]:w-full [&:fullscreen]:max-w-none [&:fullscreen]:aspect-auto [&:fullscreen]:rounded-none",
+          ? "fixed inset-0 z-[2147483647] h-screen w-screen max-h-none max-w-none aspect-auto rounded-none"
+          : "aspect-video max-h-[calc(100dvh-9rem)] w-full rounded-control focus-visible:ring-2 focus-visible:ring-primary [&:fullscreen]:h-full [&:fullscreen]:w-full [&:fullscreen]:max-w-none [&:fullscreen]:aspect-auto [&:fullscreen]:rounded-none",
       )}
     >
       <PlayerSurface
@@ -182,4 +204,9 @@ export function AnimePlayer({
       />
     </div>
   );
+
+  if (isFullscreen && typeof document !== "undefined") {
+    return createPortal(shell, document.body);
+  }
+  return shell;
 }
