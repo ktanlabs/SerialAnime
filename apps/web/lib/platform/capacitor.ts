@@ -35,7 +35,16 @@ export function getPlatform(): "ios" | "android" | "web" {
 export function isNativeApp(): boolean {
   if (typeof window === "undefined") return false;
   const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
-  return typeof cap?.isNativePlatform === "function" && cap.isNativePlatform();
+  if (typeof cap?.isNativePlatform === "function" && cap.isNativePlatform()) return true;
+  // Yedek: köprü henüz enjekte edilmemişse veya eski WebView'da userAgent üzerinden anla.
+  try {
+    if (window.localStorage?.getItem("sa_native") === "1") return true;
+  } catch {
+    /* no-op */
+  }
+  const ua = (navigator.userAgent || "").toLowerCase();
+  if (ua.includes("capacitor") || ua.includes("; wv") || ua.includes(" wv")) return true;
+  return false;
 }
 
 /**
@@ -63,14 +72,13 @@ function heuristicTv(): boolean {
   const ua = (navigator.userAgent || "").toLowerCase();
   const uaTv = ua.includes("tv") || ua.includes("aft") || ua.includes("googletv") || ua.includes("bravia");
   const touch = navigator.maxTouchPoints ?? 0;
-  const wide =
-    window.innerWidth >= 960 ||
-    (window.screen?.width ?? 0) >= 960 ||
-    window.innerWidth >= 1280 ||
-    (window.screen?.width ?? 0) >= 1280;
-  // TV'de dokunmatik yok; geniş ekran. UA'da TV geçiyorsa dokunmatik şartı gevşer.
+  const width = Math.max(window.innerWidth || 0, window.screen?.width || 0);
+  const wide = width >= 960;
+  // TV'de dokunmatik yok veya tek nokta; geniş ekran. UA'da TV geçiyorsa dokunmatik şartı gevşer.
   if (uaTv) return true;
-  return touch === 0 && wide;
+  // Bazı TV WebView'ları 1 dokunma noktası bildirir; <=1 kabul et.
+  if (touch <= 1 && wide) return true;
+  return false;
 }
 
 export function isTv(): boolean {
@@ -100,6 +108,13 @@ export async function detectTvNative(): Promise<boolean | null> {
  */
 export async function refreshTvStatus(): Promise<boolean> {
   console.info("[tv] refresh start", { nativeApp: isNativeApp(), href: typeof window !== "undefined" ? window.location.href : null });
+  if (isNativeApp()) {
+    try {
+      window.localStorage?.setItem("sa_native", "1");
+    } catch {
+      /* no-op */
+    }
+  }
   const native = await detectTvNative();
   // Native algılama bazı TV'lerde yanlış negatif döner; buluşsal tespit de pozitifse TV say.
   const heuristic = heuristicTv();
@@ -116,10 +131,13 @@ export async function refreshTvStatus(): Promise<boolean> {
  * React bileşenleri için TV durumu hook'u.
  */
 export function useIsTv(): boolean {
-  // Hydration uyumsuzluğunu önlemek için başlangıçta false; mount sonrası algıla.
+  // Hydration uyumsuzluğunu önlemek için başlangıçta false; mount sonrası hemen buluşsal tespit.
   const [value, setValue] = useState(false);
   useEffect(() => {
     let alive = true;
+    // Önce buluşsal tespit ile anında TV moduna geç (yanlış negatiften kaçın).
+    const heuristic = heuristicTv();
+    if (heuristic) setValue(true);
     refreshTvStatus().then((next) => {
       if (alive) setValue(next);
     });

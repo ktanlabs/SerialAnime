@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Download, X } from "lucide-react";
 import { ANDROID_RELEASE, IOS_RELEASE } from "@/lib/app/release";
-import { getAppVersion, getPlatform, isNativeApp, openExternalUrl } from "@/lib/platform/capacitor";
+import { getAppVersion, getPlatform, isNativeApp, isTv, openExternalUrl } from "@/lib/platform/capacitor";
 import { buttonVariants } from "@/components/ui/button";
 
 function compareVersions(a: string, b: string): number {
@@ -27,6 +27,7 @@ export function NativeAppUpdatePrompt() {
 
   useEffect(() => {
     if (!isNativeApp()) return;
+    if (isTv()) return;
     const dismissed = sessionStorage.getItem("native_app_update_dismissed");
     if (dismissed) return;
 

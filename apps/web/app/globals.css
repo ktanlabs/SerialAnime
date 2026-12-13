@@ -2483,3 +2483,12 @@ body.tv-mode .chip {
   padding-inline: 1rem;
   font-size: 0.875rem;
 }
+/* TV'de animasyonlar sakin ve hafif; sürekli çalışan hareketler kapatılır. */
+body.tv-mode * {
+  animation-duration: 120ms !important;
+  transition-duration: 120ms !important;
+}
+body.tv-mode .skeleton::after,
+body.tv-mode .player-loading-bar::after {
+  animation-duration: 1.2s !important;
+}

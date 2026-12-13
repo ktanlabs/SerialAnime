@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { hideStatusBar, hapticImpact, isNativeApp } from "@/lib/platform/capacitor";
+import { hideStatusBar, hapticImpact, isNativeApp, isTv } from "@/lib/platform/capacitor";
 
 /**
  * Capacitor uygulaması içinde çalışırken native arayüzü uygulama gibi hissettirir:
@@ -11,6 +11,8 @@ import { hideStatusBar, hapticImpact, isNativeApp } from "@/lib/platform/capacit
 export function NativeInit() {
   useEffect(() => {
     if (!isNativeApp()) return;
+    // TV'de durum çubuğu ve haptic yok; gereksiz native çağrıları atla.
+    if (isTv()) return;
 
     void hideStatusBar();
     document.documentElement.classList.add("native-app");

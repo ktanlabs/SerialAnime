@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { isNativeApp } from "@/lib/platform/capacitor";
+import { isNativeApp, isTv } from "@/lib/platform/capacitor";
 
 /**
  * Capacitor uygulamasında cihaz push bildirimlerini kaydeder. Tarayıcıda hiçbir şey yapmaz.
@@ -10,6 +10,8 @@ import { isNativeApp } from "@/lib/platform/capacitor";
 export function PushRegistration() {
   useEffect(() => {
     if (!isNativeApp()) return;
+    // TV'de push bildirimi kullanılmaz.
+    if (isTv()) return;
     const cap = (window as unknown as { Capacitor?: { Plugins?: Record<string, unknown> } }).Capacitor;
     const pn = cap?.Plugins?.PushNotifications as
       | {

@@ -61,7 +61,7 @@ export function TvNav({ signedIn }: TvNavProps) {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex shrink-0 items-center gap-2 rounded-control px-4 py-3 text-base font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring",
+              "flex shrink-0 items-center gap-2 rounded-control px-5 py-3 text-lg font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring",
               active
                 ? "bg-primary text-primary-foreground"
                 : "bg-secondary text-foreground hover:bg-accent",

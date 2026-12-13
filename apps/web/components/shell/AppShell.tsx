@@ -145,10 +145,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [session]);
 
   useEffect(() => {
+    if (tv) return;
     refreshUnread();
     const interval = window.setInterval(refreshUnread, POLL_INTERVAL_MS);
     return () => window.clearInterval(interval);
-  }, [refreshUnread]);
+  }, [refreshUnread, tv]);
 
   const refreshUnreadMessages = useCallback(() => {
     if (!session) return;
@@ -167,10 +168,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [session]);
 
   useEffect(() => {
+    if (tv) return;
     refreshUnreadMessages();
     const interval = window.setInterval(refreshUnreadMessages, 10_000);
     return () => window.clearInterval(interval);
-  }, [refreshUnreadMessages]);
+  }, [refreshUnreadMessages, tv]);
 
   useEffect(() => {
     if (!sessionUserId) return;
