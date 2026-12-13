@@ -99,9 +99,12 @@ export async function detectTvNative(): Promise<boolean | null> {
  * TV durumunu yeniler (native eklenti varsa onu kullanır) ve bir olay yayınlar.
  */
 export async function refreshTvStatus(): Promise<boolean> {
+  console.info("[tv] refresh start", { nativeApp: isNativeApp(), href: typeof window !== "undefined" ? window.location.href : null });
   const native = await detectTvNative();
   // Native algılama bazı TV'lerde yanlış negatif döner; buluşsal tespit de pozitifse TV say.
-  const value = native === null ? heuristicTv() : native || heuristicTv();
+  const heuristic = heuristicTv();
+  const value = native === null ? heuristic : native || heuristic;
+  console.info("[tv] detection", { native, heuristic, value });
   tvCache = value;
   if (typeof window !== "undefined") {
     window.dispatchEvent(new Event("tv-status-changed"));
@@ -113,7 +116,8 @@ export async function refreshTvStatus(): Promise<boolean> {
  * React bileşenleri için TV durumu hook'u.
  */
 export function useIsTv(): boolean {
-  const [value, setValue] = useState(() => isTv());
+  // Hydration uyumsuzluğunu önlemek için başlangıçta false; mount sonrası algıla.
+  const [value, setValue] = useState(false);
   useEffect(() => {
     let alive = true;
     refreshTvStatus().then((next) => {

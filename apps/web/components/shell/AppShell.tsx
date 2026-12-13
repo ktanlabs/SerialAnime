@@ -107,6 +107,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const visibleAccount = account && accountUserId === sessionUserId ? account : null;
   const visibleCanModerate = canModerate && canModerateUserId === sessionUserId;
   const tv = useIsTv();
+  useEffect(() => {
+    console.info("[tv] appshell", { tv, pathname });
+  }, [tv, pathname]);
   const chromeHidden = shouldHideChrome(pathname) || tv;
 
   // TV'de topluluk ve mesajlaşma sayfaları kullanılmaz: ana sayfaya döndür.
