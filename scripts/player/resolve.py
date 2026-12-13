@@ -14,7 +14,7 @@ Girdi (ortam değişkenleri): ANIME_ID, EPISODE, TITLES (JSON dizi), CALLBACK_UR
 
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
 import hmac
 import json
@@ -63,6 +63,8 @@ PROVIDER_PRIORITY = [
 MAX_SOURCES = 8
 MAX_TITLES = 2
 MAX_CANDIDATES = 8
+# L2 kaydındaki sağlayıcı sayısı (site `provider_episodes` tablosunu en fazla bu kadar tutar).
+MAX_STORED_MATCHES = 6
 # Silinmiş/hazırlanmamış hoster'lar 5–20 saniyelik yer tutucu döndürür.
 MIN_DURATION_SECONDS = 90
 MIN_FILE_BYTES = 3_000_000
@@ -79,6 +81,18 @@ EXPIRY_MARGIN_SECONDS = 300
 
 DEADLINE = time.monotonic() + TOTAL_BUDGET_SECONDS
 
+# Aşama süreleri (ms). Site ölçüm tablosuna yazılır: hangi adımın ne kadar sürdüğü tahmin değil ölçüm olur.
+TIMINGS: dict[str, int] = {}
+# True = arama yapıldı (L2 kaydı yok); False = saklanan sağlayıcı adresleri kullanıldı.
+COLD = True
+# Sağlayıcı başına sonuç: site devre kesiciyi bu listeyle günceller.
+STATS: list[dict] = []
+# Anime düzeyinde eşleşme (L1): bölüm bulunamasa da siteye gönderilir.
+ANIME_MATCHES: list[dict] = []
+# Hazırlık işi (prewarm) boyunca tek API süreci kullanılır.
+KEEP_ALIVE = os.environ.get("MIGURDEX_KEEPALIVE", "") == "1"
+_SHARED_API: "Api | None" = None
+
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
@@ -89,6 +103,31 @@ TURKISH_MARKERS = ("tur", "türk", "trsub", "trdub", "altyazı")
 
 def log(message: str) -> None:
     print(f"[resolve] {message}", flush=True)
+
+
+def _string_list(name: str) -> list[str]:
+    """Site JSON dizi olarak gönderir (PRIORITY, SKIP); boşsa boş liste."""
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return []
+    try:
+        value = json.loads(raw)
+    except json.JSONDecodeError:
+        return []
+    if not isinstance(value, list):
+        return []
+    return [item for item in value if isinstance(item, str) and item]
+
+
+def provider_priority() -> list[str]:
+    """Yönetici sırası varsa o, yoksa varsayılan sıra."""
+    custom = _string_list("PRIORITY")
+    return custom or list(PROVIDER_PRIORITY)
+
+
+def provider_skip() -> set[str]:
+    """Yönetici kapattı ya da devre kesici açık: bu sağlayıcılar hiç denenmez."""
+    return set(_string_list("SKIP"))
 
 
 # --------------------------------------------------------------------- Migurdex
@@ -301,6 +340,52 @@ def rank_sources(sources: list[dict]) -> list[dict]:
 # ------------------------------------------------------------------- çözümleme
 
 
+def stored_matches() -> list[dict]:
+    """L2: önceki çözümlemeden kalan sağlayıcı sayfa adresleri. Site bunları `MATCHES` ile verir.
+
+    Doluysa arama ve bölüm arama adımları atlanır: kaynak doğrudan saklanan sayfadan üretilir.
+    """
+    raw = os.environ.get("MATCHES", "").strip()
+    if not raw:
+        return []
+    try:
+        payload = json.loads(raw)
+    except json.JSONDecodeError:
+        log("MATCHES çözümlenemedi; başlıkla arama yapılacak")
+        return []
+    if not isinstance(payload, list):
+        return []
+
+    matches: list[dict] = []
+    for item in payload[:MAX_STORED_MATCHES]:
+        if not isinstance(item, dict):
+            continue
+        provider = item.get("provider")
+        anime_id = item.get("animeId")
+        if not isinstance(provider, str) or not provider or not isinstance(anime_id, str) or not anime_id:
+            continue
+        episode_id = item.get("episodeId")
+        page_url = item.get("pageUrl")
+        title = item.get("title")
+        score = item.get("score")
+        order = provider_priority()
+        skip = provider_skip()
+        if provider in skip:
+            continue
+        matches.append(
+            {
+                "provider": provider,
+                "id": anime_id,
+                "title": title if isinstance(title, str) else None,
+                "score": float(score) if isinstance(score, (int, float)) else 0.0,
+                "priority": order.index(provider) if provider in order else len(order),
+                "episodeId": episode_id if isinstance(episode_id, str) and episode_id else None,
+                "url": page_url if isinstance(page_url, str) and page_url.startswith("http") else None,
+            }
+        )
+    return matches
+
+
 def search_titles(titles: list[str]) -> list[dict]:
     """Tek aramada tüm sağlayıcılar taranır; her başlık için en iyi adaylar döner."""
     candidates: dict[tuple[str, str], dict] = {}
@@ -325,19 +410,25 @@ def search_titles(titles: list[str]) -> list[dict]:
             for item in items:
                 if not isinstance(item, dict) or not isinstance(item.get("id"), str):
                     continue
+                if provider in provider_skip():
+                    continue
                 score = max(title_score(candidate, str(item.get("title") or "")) for candidate in titles)
                 if score < MATCH_THRESHOLD:
                     continue
                 key = (provider, item["id"])
                 previous = candidates.get(key)
                 if previous is None or previous["score"] < score:
-                    priority = PROVIDER_PRIORITY.index(provider) if provider in PROVIDER_PRIORITY else len(PROVIDER_PRIORITY)
+                    order = provider_priority()
+                    priority = order.index(provider) if provider in order else len(order)
                     candidates[key] = {
                         "provider": provider,
                         "id": item["id"],
                         "title": item.get("title"),
                         "score": score,
                         "priority": priority,
+                        # Sağlayıcıdaki anime sayfasının adresi: L2 kaydına yazılır, 30 gün yaşar.
+                        "url": item.get("url") if isinstance(item.get("url"), str) else None,
+                        "episodeId": None,
                     }
     ordered = sorted(candidates.values(), key=lambda c: (-c["score"], c["priority"]))
     return ordered[:MAX_CANDIDATES]
@@ -419,63 +510,140 @@ def expiry_from_url(url: str) -> int:
     return int(max(300, min(12 * 3600, ttl)))
 
 
+def sources_of(candidate: dict, episode: int) -> tuple[list[dict], str | None]:
+    """Adayın bölüm kaynaklarını listeler.
+
+    Bölüm kimliği L2 kaydında hazırsa detay çağrısı yapılmaz; yalnızca kaynak listesi istenir.
+    """
+    episode_id = candidate.get("episodeId") or find_episode(candidate["provider"], candidate["id"], episode)
+    if not episode_id:
+        log(f"{candidate['provider']}: {episode}. bölüm bulunamadı")
+        return [], None
+    return playable_sources(candidate["provider"], episode_id), episode_id
+
+
+def collect(candidates: list[dict], episode: int) -> tuple[list[dict], list[dict]]:
+    """Adayları PARALEL dener ve yeterli kaynak gelince durur.
+
+    Soğuk yolda kaynaklar sırayla aranıyordu: ilk izleyici 3-4 sağlayıcının cevabını üst üste
+    bekliyordu. Paralel yarışta en hızlı siteler öne geçer; iki siteden yeterli kaynak gelince
+    kalan denemeler iptal edilir.
+
+    Dönen: (kaynak listesi, kaynak veren adaylar — `episodeId` eklenmiş hâlde).
+    """
+    collected: dict[str, dict] = {}
+    used: list[dict] = []
+
+    def take(candidate: dict, found: list[dict], episode_id: str | None) -> None:
+        added = 0
+        for source in found:
+            if len(collected) >= MAX_SOURCES:
+                break
+            if source["url"] in collected:
+                continue
+            if not looks_real(source):
+                log(f"  elendi (silinmiş/yer tutucu): {source.get('server')} {source.get('quality')}")
+                continue
+            collected[source["url"]] = source
+            added += 1
+        if not added:
+            log(f"{candidate['provider']}: yeni kaynak yok")
+            return
+        if candidate["provider"] not in {item["provider"] for item in used}:
+            used.append({**candidate, "episodeId": episode_id})
+        log(f"{candidate['provider']}: {added} kaynak eklendi (toplam {len(collected)})")
+
+    def work(candidate: dict) -> tuple[dict, list[dict], str | None]:
+        if time.monotonic() > DEADLINE:
+            return candidate, [], None
+        started = time.monotonic()
+        found, episode_id = sources_of(candidate, episode)
+        STATS.append(
+            {
+                "provider": candidate["provider"],
+                "ok": len(found) > 0,
+                "ms": int((time.monotonic() - started) * 1000),
+            }
+        )
+        return candidate, found, episode_id
+
+    with ThreadPoolExecutor(max_workers=min(6, len(candidates))) as pool:
+        futures = [pool.submit(work, candidate) for candidate in candidates]
+        for future in as_completed(futures):
+            take(*future.result())
+            # Yeterli: en az iki siteden kaynak var. Kalan denemeler iptal edilir.
+            if len(collected) >= MAX_SOURCES and len({item["provider"] for item in used}) >= 2:
+                for pending in futures:
+                    pending.cancel()
+                break
+    return list(collected.values()), used
+
+
+def match_record(candidate: dict) -> dict:
+    """L2 kaydı: sağlayıcı, anime kimliği, bölüm kimliği ve sayfa adresi."""
+    return {
+        "provider": candidate["provider"],
+        "animeId": candidate["id"],
+        "episodeId": candidate.get("episodeId"),
+        "pageUrl": candidate.get("url"),
+        "title": candidate.get("title"),
+        "score": round(float(candidate.get("score") or 0.0), 3),
+    }
+
+
+def shared_api() -> Api:
+    """Hazırlık işi: API süreci bir kez açılır, iş boyunca paylaşılır."""
+    global _SHARED_API
+    if _SHARED_API is None:
+        _SHARED_API = Api()
+        _SHARED_API.start()
+    return _SHARED_API
+
+
 def resolve() -> dict | None:
+    global COLD
+    started = time.monotonic()
     anime_id = int(os.environ["ANIME_ID"])
     episode = int(os.environ["EPISODE"])
     titles = [title for title in json.loads(os.environ["TITLES"]) if isinstance(title, str) and title.strip()][:MAX_TITLES]
     if not titles:
         return None
 
-    api = Api()
-    api.start()
+    stored = stored_matches()
+    COLD = not stored
+    log("L2 kaydı var: arama atlanıyor" if stored else "L2 kaydı yok: başlıkla arama yapılacak")
+
+    phase = time.monotonic()
+    api = shared_api() if KEEP_ALIVE else Api()
+    if not KEEP_ALIVE:
+        api.start()
+    TIMINGS["bootMs"] = int((time.monotonic() - phase) * 1000)
     try:
-        candidates = search_titles(titles)
+        phase = time.monotonic()
+        candidates = search_titles(titles) if not stored else stored
+        TIMINGS["searchMs"] = int((time.monotonic() - phase) * 1000)
         if not candidates:
             log("hiçbir sağlayıcıda başlık eşleşmedi")
             return None
         log("adaylar: " + ", ".join(f"{c['provider']}/{c['title']} ({c['score']:.2f})" for c in candidates))
+        ANIME_MATCHES[:] = [match_record(item) for item in candidates[:MAX_CANDIDATES]]
 
         # Tek sağlayıcıya bağlı kalma: kaynaklar birden çok siteden toplanır.
-        collected: dict[str, dict] = {}
-        used: list[str] = []
-        tried = 0
-        for candidate in candidates:
-            if time.monotonic() > DEADLINE:
-                break
-            # En az iki siteden kaynak toplanır: biri tamamen silkindiğinde elde yedek kalsın.
-            if len(collected) >= MAX_SOURCES and tried >= 2:
-                break
-            tried += 1
-            episode_id = find_episode(candidate["provider"], candidate["id"], episode)
-            if not episode_id:
-                log(f"{candidate['provider']}: {episode}. bölüm bulunamadı")
-                continue
-            found = playable_sources(candidate["provider"], episode_id)
-            fresh = [source for source in found if source["url"] not in collected]
-            if not fresh:
-                log(f"{candidate['provider']}: yeni kaynak yok")
-                continue
-            added = 0
-            for source in fresh:
-                if len(collected) >= MAX_SOURCES:
-                    break
-                if not looks_real(source):
-                    log(f"  elendi (silinmiş/yer tutucu): {source.get('server')} {source.get('quality')}")
-                    continue
-                collected[source["url"]] = source
-                added += 1
-            if added:
-                used.append(candidate["provider"])
-                log(f"{candidate['provider']}: {added} kaynak eklendi (toplam {len(collected)})")
-
-        if not collected:
+        phase = time.monotonic()
+        sources, used = collect(candidates, episode)
+        TIMINGS["sourcesMs"] = int((time.monotonic() - phase) * 1000)
+        if not sources:
             return None
 
-        sources = rank_sources(list(collected.values()))
+        phase = time.monotonic()
+        sources = rank_sources(sources)
+        TIMINGS["probeMs"] = int((time.monotonic() - phase) * 1000)
+
         ttl = min(expiry_from_url(source["url"]) for source in sources)
         expires_at = int(time.time() + max(300, ttl - EXPIRY_MARGIN_SECONDS))
-        provider = "+".join(used)[:40]
-        log(f"{provider}: {len(sources)} Türkçe kaynak, ömür {ttl}s")
+        provider = "+".join(item["provider"] for item in used)[:40]
+        TIMINGS["totalMs"] = int((time.monotonic() - started) * 1000)
+        log(f"{provider}: {len(sources)} Türkçe kaynak, ömür {ttl}s, süre {TIMINGS['totalMs']}ms")
         return {
             "animeId": anime_id,
             "episode": episode,
@@ -490,10 +658,19 @@ def resolve() -> dict | None:
                 }
                 for source in sources
             ],
+            # L2: sonraki açılışta arama yapılmasın diye sağlayıcı sayfa adresleri geri gönderilir.
+            "matches": [match_record(item) for item in used],
+            # L1: anime düzeyinde eşleşme. Bu bölüm bulunamasa bile kaydedilir.
+            "animeMatches": ANIME_MATCHES,
+            # Devre kesici: hangi sağlayıcı cevap verdi, ne kadar sürdü.
+            "providerStats": STATS,
+            "timings": TIMINGS,
+            "cold": COLD,
             "expiresAt": expires_at,
         }
     finally:
-        api.stop()
+        if not KEEP_ALIVE:
+            api.stop()
 
 
 # --------------------------------------------------------------------- callback
@@ -561,7 +738,21 @@ def main() -> int:
     if payload is None:
         log("hiçbir sağlayıcıdan doğrudan adres alınamadı")
         # Siteye kısa ömürlü "kaynak yok" işareti bırakılır: oynatıcı boşuna beklemesin.
-        post({"animeId": int(anime_id), "episode": int(episode), "provider": "none", "sources": [], "error": "no_source"})
+        post(
+            {
+                "animeId": int(anime_id),
+                "episode": int(episode),
+                "provider": "none",
+                "sources": [],
+                "error": "no_source",
+                # Ölçüm: başarısız çözümlemenin aşama süreleri de kaydedilsin.
+                "timings": TIMINGS,
+                "cold": COLD,
+                # Anime eşleşmesi yine de saklanır: sonraki bölüm arama yapmasın.
+                "animeMatches": ANIME_MATCHES,
+                "providerStats": STATS,
+            }
+        )
         return 1
 
     status = post(payload)

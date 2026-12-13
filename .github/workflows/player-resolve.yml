@@ -16,6 +16,18 @@ on:
       titles:
         description: Başlık adayları (JSON dizi)
         required: true
+      matches:
+        description: Saklanan sağlayıcı bölüm adresleri (JSON dizi; boşsa arama yapılır)
+        required: false
+        default: "[]"
+      priority:
+        description: Denenecek sağlayıcılar, öncelik sırasıyla (JSON dizi)
+        required: false
+        default: "[]"
+      skip:
+        description: Atlanacak sağlayıcılar (JSON dizi)
+        required: false
+        default: "[]"
 
 concurrency:
   group: player-resolve-${{ inputs.animeId }}-${{ inputs.episode }}
@@ -59,10 +71,14 @@ jobs:
           ANIME_ID: ${{ inputs.animeId }}
           EPISODE: ${{ inputs.episode }}
           TITLES: ${{ inputs.titles }}
+          MATCHES: ${{ inputs.matches }}
+          PRIORITY: ${{ inputs.priority }}
+          SKIP: ${{ inputs.skip }}
           PLAYER_SECRET: ${{ secrets.PLAYER_SECRET }}
           CALLBACK_URL: ${{ vars.APP_URL || 'https://serialanime.us.ci' }}/api/player/bridge-callback
         run: |
           echo "Bölüm: $ANIME_ID / $EPISODE · başlıklar: $TITLES"
+          echo "Saklanan adres sayısı: $(python -c 'import json,os;print(len(json.loads(os.environ.get("MATCHES") or "[]")))')"
           python scripts/player/resolve.py
 
       # Çözümleme herhangi bir nedenle düşerse oynatıcı sonsuza kadar beklemesin:

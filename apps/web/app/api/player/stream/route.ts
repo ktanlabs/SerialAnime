@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { canViewItem } from "@serialanime/shared";
 import { db, eq, schema } from "@serialanime/db";
 import { getSessionUser } from "@/lib/auth/viewer";
@@ -7,8 +8,14 @@ import {
   isStreamBlocked,
   NO_SOURCE_TTL_MS,
   readCachedStream,
+  readProviderEpisode,
+  readProviderMatch,
   requestResolve,
+  STREAM_SAFETY_MARGIN_MS,
 } from "@/lib/player/bridge";
+import { type CacheLayer, recordResolveMetric, recordResolveMetricThrottled } from "@/lib/player/metrics";
+import { prefetchNextEpisode } from "@/lib/player/prefetch";
+import { providerRouting } from "@/lib/player/providers";
 import { mediaPath } from "@/lib/player/sign";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +26,8 @@ export const maxDuration = 30;
 const MAX_EPISODE = 5000;
 /** Oynatıcının yoklama aralığı (saniye). */
 const RETRY_AFTER_SEC = 4;
-
+/** "Hazırlanıyor" ölçümünün yazılma aralığı: her yoklamada yazılmasın. */
+const PENDING_METRIC_WINDOW_MS = 30_000;
 /** Yalnızca Türkçe altyazılı kaynaklar servis edilir. */
 const TURKISH_MARKERS = ["tur", "türk", "trsub", "trdub", "altyazı"];
 const FOREIGN_MARKERS = [
@@ -38,8 +46,16 @@ const FOREIGN_MARKERS = [
   "hin",
 ];
 
-function isTurkishSource(quality: string | null): boolean {
-  const label = (quality ?? "").toLowerCase();
+/**
+ * Kaynak Türkçe mi?
+ *
+ * Etiket boşsa kaynak kabul edilir (Türk sağlayıcıların çoğu etiket vermez). Etiket varsa hem
+ * kalite hem sunucu adı birlikte bakılır: yabancı dil işareti (`GerDub`, `EngSub`...) hangisinde
+ * geçerse geçsin kaynak elenir. Önceden yalnızca kalite alanı okunuyordu ve işaretsiz alan
+ * yabancı kaynağı içeri alıyordu.
+ */
+function isTurkishSource(source: { quality: string | null; server: string | null }): boolean {
+  const label = `${source.quality ?? ""} ${source.server ?? ""}`.trim().toLowerCase();
   if (!label) return true;
   if (TURKISH_MARKERS.some((marker) => label.includes(marker))) return true;
   return !FOREIGN_MARKERS.some((marker) => label.includes(marker));
@@ -48,15 +64,26 @@ function isTurkishSource(quality: string | null): boolean {
 /**
  * Bölüm akışı.
  *
- * Kaynaklar imzalı olduğundan önbellekten (`player_stream_cache`) servis edilir. Önbellek boş ya da
- * süresi dolmuşsa GitHub Actions'taki çözücü tetiklenir ve istemciye `202 { status: "pending" }`
- * döner; oynatıcı hazır olana kadar sorar.
+ * Üç katman sırayla denenir:
+ *  1. `player_stream_cache` — imzalı akış adresi (saatler yaşar). Varsa hemen servis edilir.
+ *  2. `provider_episodes` — sağlayıcı bölüm sayfasının adresi (30 gün yaşar).
+ *  3. `provider_matches` — anime düzeyinde sağlayıcı eşleşmesi (30 gün yaşar). Bölüm hiç
+ *     görülmediyse bile arama atlanır.
+ *
+ * Hiçbiri yoksa soğuk yol: başlıkla arama. Yalnızca anime daha önce hiç çözülmediyse çalışır.
+ *
+ * Çözümleme GitHub Actions'ta yapılır: sağlayıcılar veri merkezi IP'lerini engelliyor, bu yüzden
+ * sayfa isteği sunucu fonksiyonundan değil worker'dan yapılır. İstemci `202 { status: "pending" }`
+ * alır ve hazır olana kadar sorar.
  */
 export async function GET(request: Request) {
+  const startedAt = Date.now();
   const url = new URL(request.url);
   const animeId = parsePositiveInt(url.searchParams.get("animeId"));
   const episode = parsePositiveInt(url.searchParams.get("episode"), MAX_EPISODE);
   if (animeId === null || episode === null) return jsonError("invalid_request", 400);
+
+  const elapsed = () => Date.now() - startedAt;
 
   const user = await getSessionUser();
   const viewer = user?.viewer ?? null;
@@ -65,6 +92,7 @@ export async function GET(request: Request) {
     .select({
       id: schema.anime.id,
       isAdult: schema.anime.isAdult,
+      episodes: schema.anime.episodes,
       displayTitle: schema.anime.displayTitle,
       titleEnglish: schema.anime.titleEnglish,
       titleRomaji: schema.anime.titleRomaji,
@@ -79,24 +107,72 @@ export async function GET(request: Request) {
   if (!anime) return jsonError("not_found", 404);
   if (!canViewItem(viewer, { isAdult: anime.isAdult })) return jsonError("forbidden", 403);
 
+  const titles = [
+    anime.displayTitle,
+    anime.titleEnglish,
+    anime.titleRomaji,
+    anime.titleNative,
+  ].filter((title): title is string => typeof title === "string" && title.trim() !== "");
+
   // Hak sahibi talebiyle kaldırılan içerik: ne önbellekten servis edilir ne de yeniden çözülür.
   if (await isStreamBlocked(anime.id, episode).catch(() => false)) {
+    recordResolveMetric({
+      animeId: anime.id,
+      episodeNumber: episode,
+      source: "web",
+      outcome: "blocked",
+      cacheLayer: "none",
+      durationMs: elapsed(),
+    });
     return jsonError("dmca_blocked", 451);
   }
 
   const cached = await readCachedStream(anime.id, episode).catch(() => null);
   if (cached) {
     // Yabancı dilli kaynaklar (ör. aniworld'un [GerDub]/[EngSub] etiketleri) gösterilmez.
-    const turkish = cached.sources.filter((source) => isTurkishSource(source.quality));
+    const turkish = cached.sources.filter((source) => isTurkishSource(source));
     /*
      * Kaynak listesi boşsa bölüm ZATEN taranmıştır: "kaynak yok" işaretinin ömrü dolmadıkça yeniden
      * tarama yapılmaz. Ömrü dolduysa (aşağıdaki akış) bir kez daha denenir.
      */
     if (turkish.length === 0) {
-      const negativeMarkerFresh = cached.expiresAt.getTime() > Date.now();
-      if (negativeMarkerFresh) return jsonError("no_source", 404);
+      if (cached.expiresAt.getTime() > Date.now()) {
+        recordResolveMetric({
+          animeId: anime.id,
+          episodeNumber: episode,
+          source: "web",
+          outcome: "no_source",
+          cacheLayer: "none",
+          durationMs: elapsed(),
+        });
+        return jsonError("no_source", 404);
+      }
       // Süresi dolmuş "kaynak yok" işareti: bir kez daha taranır (aşağıda requestResolve).
-    } else {
+    } else if (cached.expiresAt.getTime() > Date.now() + STREAM_SAFETY_MARGIN_MS) {
+      recordResolveMetric({
+        animeId: anime.id,
+        episodeNumber: episode,
+        source: "web",
+        outcome: "ready",
+        cacheLayer: "l3",
+        durationMs: elapsed(),
+      });
+
+      // Faz 3: kullanıcı bu bölümü izlerken sonraki bölüm hazırlansın. Yanıtı beklemez.
+      after(async () => {
+        const storedMatches =
+          (await readProviderEpisode(anime.id, episode).catch(() => null))?.matches ??
+          (await readProviderMatch(anime.id).catch(() => null))?.matches ??
+          [];
+        await prefetchNextEpisode({
+          animeId: anime.id,
+          episode,
+          episodeCount: anime.episodes,
+          titles,
+          matches: storedMatches,
+        }).catch(() => undefined);
+      });
+
       return jsonOk({
         provider: cached.provider,
         sources: turkish.map((source) => ({
@@ -107,27 +183,61 @@ export async function GET(request: Request) {
           server: source.server,
         })),
         subtitles: [],
-        // Adreslerin kendi ömrü dolmuş olabilir; oynatıcı açamadığı kaynağı bildirir.
-        expiresAt: new Date(
-          Math.max(cached.expiresAt.getTime(), Date.now() + NO_SOURCE_TTL_MS),
-        ).toISOString(),
+        /*
+         * Gerçek bitiş: imzalı adresin ömrü. Önceden `max(..., now + 10 dk)` yazılıyordu; istemci
+         * ölü adresi taze sanıp kullanıyordu. Süre geçmişse istemci yeniden ister, sunucu L2'den
+         * saniyeler içinde yeni adres üretir.
+         */
+        expiresAt: new Date(Math.max(cached.expiresAt.getTime(), Date.now())).toISOString(),
       });
     }
+    /*
+     * İmzalı adreslerin ömrü doldu: bayat adres gösterilmez. Akış, saklanan sağlayıcı sayfa
+     * adresinden (L2) yeniden üretilir; arama yapılmadığı için bu yol birkaç saniye sürer.
+     */
   }
 
   if (!bridgeConfigured()) return jsonError("player_unconfigured", 503);
 
-  const titles = [
-    anime.displayTitle,
-    anime.titleEnglish,
-    anime.titleRomaji,
-    anime.titleNative,
-  ].filter((title): title is string => typeof title === "string" && title.trim() !== "");
+  /*
+   * L2: bu bölümün sağlayıcı adresleri. Yoksa L1: animenin sağlayıcı eşleşmesi (bölüm kimliği
+   * çözücüde bulunur). İkisi de yoksa soğuk yol.
+   */
+  const episodeMatch = await readProviderEpisode(anime.id, episode).catch(() => null);
+  const animeMatch = episodeMatch ? null : await readProviderMatch(anime.id).catch(() => null);
+  const matches = episodeMatch?.matches ?? animeMatch?.matches ?? [];
+  const layer: CacheLayer = episodeMatch ? "l2" : animeMatch ? "l1" : "cold";
 
-  const dispatched = await requestResolve({ animeId: anime.id, episode, titles }).catch(
-    () => false,
-  );
-  if (!dispatched) return jsonError("bridge_unavailable", 502);
+  const routing = await providerRouting().catch(() => ({ priority: [], skip: [] }));
+
+  const dispatched = await requestResolve({
+    animeId: anime.id,
+    episode,
+    titles,
+    matches,
+    priority: routing.priority,
+    skip: routing.skip,
+  }).catch(() => false);
+  if (!dispatched) {
+    recordResolveMetric({
+      animeId: anime.id,
+      episodeNumber: episode,
+      source: "web",
+      outcome: "error",
+      cacheLayer: layer,
+      durationMs: elapsed(),
+    });
+    return jsonError("bridge_unavailable", 502);
+  }
+
+  recordResolveMetricThrottled(`pending:${anime.id}:${episode}`, PENDING_METRIC_WINDOW_MS, {
+    animeId: anime.id,
+    episodeNumber: episode,
+    source: "web",
+    outcome: "pending",
+    cacheLayer: layer,
+    durationMs: elapsed(),
+  });
 
   return jsonOk({ status: "pending", retryAfter: RETRY_AFTER_SEC }, 202);
 }

@@ -7,6 +7,6 @@ export {
   foldedTitlePrefixRank,
   TITLE_SIMILARITY_THRESHOLD,
 } from "./search";
-export type { PlayerCachedSource } from "./schema/player";
+export type { PlayerCachedSource, ProviderEpisodeMatch } from "./schema/player";
 // Sorgu yardımcıları tek yerden dışa açılır; uygulama doğrudan drizzle-orm'a bağımlı olmaz.
-export { and, asc, count, desc, eq, gte, ilike, inArray, isNotNull, isNull, lt, lte, ne, notInArray, or, sql } from "drizzle-orm";
+export { and, asc, count, desc, eq, gt, gte, ilike, inArray, isNotNull, isNull, lt, lte, ne, notInArray, or, sql } from "drizzle-orm";

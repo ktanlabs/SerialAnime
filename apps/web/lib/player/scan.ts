@@ -2,6 +2,7 @@ import "server-only";
 
 import { db, eq, schema } from "@serialanime/db";
 import { bridgeConfigured, readCachedStream, requestResolve } from "@/lib/player/bridge";
+import { providerRouting } from "@/lib/player/providers";
 
 /** Bir bölümde taramanın son durumu. `ready` dışındakiler oynatıcıda henüz kaynak yok demektir. */
 export type ScanState = "ready" | "empty" | "pending" | "unconfigured" | "error";
@@ -54,7 +55,17 @@ export const MAX_SCAN_EPISODES = 50;
 /** Eşzamanlı GitHub tetikleme sayısı: 50 bölüm sırayla dakikalar sürerdi. */
 const SCAN_CONCURRENCY = 5;
 
-async function scanEpisode(anime: { id: number; titles: string[] }, episode: number, dispatch: boolean): Promise<EpisodeScanStatus> {
+interface Routing {
+  priority: string[];
+  skip: string[];
+}
+
+async function scanEpisode(
+  anime: { id: number; titles: string[] },
+  episode: number,
+  dispatch: boolean,
+  routing: Routing,
+): Promise<EpisodeScanStatus> {
   const cached = await readCachedStream(anime.id, episode).catch(() => null);
 
   if (cached) {
@@ -81,7 +92,13 @@ async function scanEpisode(anime: { id: number; titles: string[] }, episode: num
     return { episode, state: "unconfigured", provider: null, sourceCount: 0, expiresAt: null };
   }
 
-  const dispatched = await requestResolve({ animeId: anime.id, episode, titles: anime.titles }).catch(() => false);
+  const dispatched = await requestResolve({
+    animeId: anime.id,
+    episode,
+    titles: anime.titles,
+    priority: routing.priority,
+    skip: routing.skip,
+  }).catch(() => false);
   return {
     episode,
     state: dispatched ? "pending" : "error",
@@ -140,8 +157,13 @@ export async function scanAnimeSources(input: ScanInput): Promise<AnimeScanResul
   const episodeNumbers: number[] = [];
   for (let episode = input.from; episode <= input.to; episode += 1) episodeNumbers.push(episode);
 
+  // Tarama da aynı yönlendirmeyi kullanır: yönetici kapattığı sağlayıcı burada da denenmez.
+  const routing = input.dispatch
+    ? await providerRouting().catch(() => ({ priority: [], skip: [] }))
+    : { priority: [], skip: [] };
+
   const statuses = await mapWithConcurrency(episodeNumbers, SCAN_CONCURRENCY, (episode) =>
-    scanEpisode({ id: anime.id, titles }, episode, input.dispatch),
+    scanEpisode({ id: anime.id, titles }, episode, input.dispatch, routing),
   );
 
   return {

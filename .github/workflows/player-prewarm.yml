@@ -1,0 +1,54 @@
+name: Player prewarm
+
+# Ön ısıtma: popüler animelerin sıradaki bölümlerini önceden çözer. Böylece bölümü ilk açan
+# kullanıcı beklemez. Ücretsiz yol: çözümleme GitHub Actions'ta, sonuç siteye imzalı yazılır.
+on:
+  schedule:
+    # Günde 4 kez. Sıklığı artırmak aylık Actions dakikasını yer; ilk ayarlar bununla sınanır.
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: player-prewarm
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  MIGURDEX_HOME: ${{ github.workspace }}/.cache/migurdex
+
+jobs:
+  prewarm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Migurdex paketini önbellekten al
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.MIGURDEX_HOME }}
+          key: migurdex-linux-x64-v1
+
+      - name: Gerekli ayarlar var mı
+        env:
+          PLAYER_SECRET: ${{ secrets.PLAYER_SECRET }}
+        run: |
+          if [ -z "$PLAYER_SECRET" ]; then
+            echo "::error::PLAYER_SECRET deposu gizli anahtarı tanımlı değil (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+
+      - name: Sıradaki bölümleri ısıt
+        env:
+          PREWARM_URL: ${{ vars.APP_URL || 'https://serialanime.us.ci' }}/api/player/prewarm
+          CALLBACK_URL: ${{ vars.APP_URL || 'https://serialanime.us.ci' }}/api/player/bridge-callback
+          PLAYER_SECRET: ${{ secrets.PLAYER_SECRET }}
+          # API süreci iş boyunca açık kalır: her bölüm için yeniden açılmaz.
+          MIGURDEX_KEEPALIVE: "1"
+        run: python scripts/player/prewarm.py

@@ -1,8 +1,8 @@
 import "server-only";
 
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { and, db, eq, isNull, lt, or, schema } from "@serialanime/db";
-import type { PlayerCachedSource } from "@serialanime/db";
+import { and, db, eq, gt, isNull, lt, ne, or, schema } from "@serialanime/db";
+import type { PlayerCachedSource, ProviderEpisodeMatch } from "@serialanime/db";
 
 /**
  * Sunucusuz akış köprüsü.
@@ -24,6 +24,12 @@ const TOKEN = process.env.PLAYER_GITHUB_TOKEN?.trim() ?? "";
 /** "Kaynak yok" işaretinin ömrü; süresi dolunca bir kez daha taranır. */
 export const NO_SOURCE_TTL_MS = 10 * 60_000;
 /**
+ * İmzalı akış adresinin kalan ömrü bu sürenin altına inince adres bayat sayılır: istemci de aynı
+ * payı uygular, kısa ömürlü adresi taze kabul etmez. Kilit eşiği de bu değerdir; aksi hâlde rota
+ * bayat kaydı kilitleyemez, workflow hiç tetiklenmez ve oynatıcı boşuna bekler.
+ */
+export const STREAM_SAFETY_MARGIN_MS = 2 * 60_000;
+/**
  * Aynı bölüm için eş zamanlı onlarca workflow tetiklenmesini önleyen kilit. Kilit önbellek
  * tablosunda `provider` alanıyla tutulur; sunucusuz örnekler arasında paylaşılır ve süresi
  * kendiliğinden dolar.
@@ -35,6 +41,58 @@ export interface CachedStream {
   provider: string;
   sources: PlayerCachedSource[];
   expiresAt: Date;
+}
+
+export interface CachedProviderEpisode {
+  matches: ProviderEpisodeMatch[];
+  expiresAt: Date;
+}
+
+/**
+ * Saklanmış sağlayıcı bölüm adresleri (L2).
+ *
+ * `player_stream_cache` yalnızca imzalı akış adresini tutar ve saatler içinde ölür; bu tablo sağlayıcı
+ * sayfasının adresini 30 gün tutar. Kayıt taze ise çözümleme arama adımını atlar.
+ */
+export async function readProviderEpisode(
+  animeId: number,
+  episode: number,
+): Promise<CachedProviderEpisode | null> {
+  const rows = await db
+    .select({ matches: schema.providerEpisode.matches, expiresAt: schema.providerEpisode.expiresAt })
+    .from(schema.providerEpisode)
+    .where(
+      and(
+        eq(schema.providerEpisode.animeId, animeId),
+        eq(schema.providerEpisode.episodeNumber, episode),
+        gt(schema.providerEpisode.expiresAt, new Date()),
+      ),
+    )
+    .limit(1)
+    .catch(() => []);
+
+  const row = rows[0];
+  if (!row || row.matches.length === 0) return null;
+  return { matches: row.matches, expiresAt: row.expiresAt };
+}
+
+/**
+ * Anime düzeyinde saklanmış sağlayıcı eşleşmesi (L1).
+ *
+ * Bölüm hiç görülmemişse (yeni bölüm, ilk bölüm) arama adımı yine de atlanır: çözücü sağlayıcının
+ * detay sayfasından bölümü kendi bulur. 30 gün yaşar.
+ */
+export async function readProviderMatch(animeId: number): Promise<CachedProviderEpisode | null> {
+  const rows = await db
+    .select({ matches: schema.providerMatch.matches, expiresAt: schema.providerMatch.expiresAt })
+    .from(schema.providerMatch)
+    .where(and(eq(schema.providerMatch.animeId, animeId), gt(schema.providerMatch.expiresAt, new Date())))
+    .limit(1)
+    .catch(() => []);
+
+  const row = rows[0];
+  if (!row || row.matches.length === 0) return null;
+  return { matches: row.matches, expiresAt: row.expiresAt };
 }
 
 export function bridgeConfigured(): boolean {
@@ -97,12 +155,19 @@ export async function requestResolve(input: {
   animeId: number;
   episode: number;
   titles: string[];
+  /** L2/L1 kaydı: saklanmış sağlayıcı sayfa adresleri. Doluysa çözücü arama adımını atlar. */
+  matches?: ProviderEpisodeMatch[];
+  /** Denenecek sağlayıcılar (öncelik sırası). Boşsa çözücünün varsayılanı. */
+  priority?: string[];
+  /** Atanacak sağlayıcılar: yönetici kapattı ya da devre kesici açık. */
+  skip?: string[];
 }): Promise<boolean> {
   if (!TOKEN) return false;
 
   // Başka bir istek (başka bir sunucusuz örnek dâhil) bu bölümü zaten çözüyorsa boşuna
   // yeni bir workflow tetiklenmez; oynatıcıya "hazırlanıyor" denir.
-  const locked = await acquireResolveLock(input.animeId, input.episode).catch(() => true);
+  // DB hatası burada yutulmaz: çağıran hata döndürsün, oynatıcı boşuna "hazırlanıyor" beklemesin.
+  const locked = await acquireResolveLock(input.animeId, input.episode);
   if (!locked) return true;
 
   const body = JSON.stringify({
@@ -111,6 +176,9 @@ export async function requestResolve(input: {
       animeId: String(input.animeId),
       episode: String(input.episode),
       titles: JSON.stringify(input.titles.slice(0, 4)),
+      matches: JSON.stringify((input.matches ?? []).slice(0, 6)),
+      priority: JSON.stringify((input.priority ?? []).slice(0, 20)),
+      skip: JSON.stringify((input.skip ?? []).slice(0, 20)),
     },
   });
 
@@ -197,6 +265,8 @@ async function logLatestRun(): Promise<void> {
 export async function acquireResolveLock(animeId: number, episode: number): Promise<boolean> {
   const now = new Date();
   const expiresAt = new Date(now.getTime() + RESOLVE_LOCK_MS);
+  // Kaynak listesinin ömrü güvenlik payının altına indiyse adresler bayat: yeniden üretilmeli.
+  const staleAfter = new Date(now.getTime() + STREAM_SAFETY_MARGIN_MS);
   const values = {
     provider: RESOLVE_LOCK,
     sources: [],
@@ -205,7 +275,11 @@ export async function acquireResolveLock(animeId: number, episode: number): Prom
     updatedAt: now,
   };
 
-  // Süresi dolmuş kayıt varsa kilide çevir.
+  // Kilit alınabilir:
+  //  • Kayıt gerçek kaynak listesi taşıyor ve ömrü güvenlik payına indi → çözümleme çalışmıyor,
+  //    kayıt bayat. Kilit yalnızca satır tamamen dolunca alınsaydı, bu 2 dakikada workflow hiç
+  //    tetiklenmez ve oynatıcı boşuna "hazırlanıyor" dururdu.
+  //  • Kayıt yarım kalmış bir kilit → yalnızca tamamen süresi dolduysa devralınır.
   const updated = await db
     .update(schema.playerStreamCache)
     .set(values)
@@ -213,7 +287,10 @@ export async function acquireResolveLock(animeId: number, episode: number): Prom
       and(
         eq(schema.playerStreamCache.animeId, animeId),
         eq(schema.playerStreamCache.episodeNumber, episode),
-        lt(schema.playerStreamCache.expiresAt, now),
+        or(
+          and(ne(schema.playerStreamCache.provider, RESOLVE_LOCK), lt(schema.playerStreamCache.expiresAt, staleAfter)),
+          and(eq(schema.playerStreamCache.provider, RESOLVE_LOCK), lt(schema.playerStreamCache.expiresAt, now)),
+        ),
       ),
     )
     .returning({ animeId: schema.playerStreamCache.animeId });

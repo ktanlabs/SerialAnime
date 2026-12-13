@@ -49,6 +49,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     
     { href: "/moderasyon", label: "Genel bakış", icon: "overview" },
     can("catalog.edit") ? { href: "/moderasyon/kaynaklar", label: "Kaynak bulucu", icon: "sources" } : null,
+    can("catalog.edit") ? { href: "/moderasyon/oynatici", label: "Oynatıcı kaynakları", icon: "providers" } : null,
     can("reports.review") || can("dmca.review") || can("bugs.review")
       ? { href: "/moderasyon/raporlar", label: "Raporlar", icon: "reports", badge: moderationBadge }
       : null,
