@@ -11,5 +11,5 @@ export default async function MobileHandoffPage() {
   }
   const code = createMobileHandoffToken(session.session.token);
   const deepLink = `com.serialanime.app://auth/handoff?code=${encodeURIComponent(code)}`;
-  return <HandoffRedirect deepLink={deepLink} />;
+  return <HandoffRedirect deepLink={deepLink} code={code} />;
 }

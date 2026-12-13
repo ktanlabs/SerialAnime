@@ -154,14 +154,18 @@ export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] 
       </AnimatePresence>
 
       {rest.length > 0 ? (
-        <ul className="rail mt-1 gap-2.5 pb-2">
+        /*
+         * Yatay raf: kartlar alt alta değil yan yana durur, parmakla kaydırılır. Genişlik
+         * sınıfı her kartta sabittir; dar ekranda kart küçülmez.
+         */
+        <ul className="no-scrollbar -mx-1 mt-1 flex snap-x snap-mandatory gap-2.5 overflow-x-auto overscroll-x-contain px-1 pb-2">
           <AnimatePresence initial={false}>
             {rest.map((item) => (
               <motion.li
                 key={item.id}
                 layout={!reduceMotion}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="relative w-[16rem] shrink-0 sm:w-[18rem]"
+                className="relative w-[15rem] shrink-0 snap-start sm:w-[18rem]"
               >
                 <Link
                   href={`/anime/${item.slug}/bolum/${item.episodeNumber}`}

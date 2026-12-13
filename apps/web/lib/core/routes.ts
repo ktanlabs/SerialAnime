@@ -33,6 +33,7 @@ export const AUTH_ROUTES = [
   "/hesabi-tamamla",
   "/esle",
   "/auth/handoff",
+  "/auth/kod",
 ] as const;
 
 export function shouldHideChrome(pathname: string): boolean {

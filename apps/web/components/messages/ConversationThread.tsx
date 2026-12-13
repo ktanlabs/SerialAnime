@@ -608,8 +608,8 @@ export function ConversationThread({
 
 
   return (
-    <div className="relative flex h-[calc(100dvh-var(--header-h)-var(--tabbar-h)-1rem)] min-w-0 flex-col overflow-hidden border-y bg-card shadow-surface sm:rounded-surface sm:border md:h-[calc(100dvh-var(--header-h)-3rem)]">
-      <header className="z-20 flex shrink-0 items-center gap-1 border-b border-border/70 bg-card/95 px-1.5 py-1.5 backdrop-blur-md">
+    <div className="relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-card lg:rounded-surface lg:border lg:shadow-surface">
+      <header className="z-20 flex h-14 shrink-0 items-center gap-1 border-b border-border/70 bg-card px-1.5">
         <Link
           href="/mesajlar"
           aria-label="Mesajlara dön"
@@ -636,10 +636,9 @@ export function ConversationThread({
             </span>
             <span className="min-w-0">
               <span className="block truncate text-[0.95rem] font-bold leading-tight">@{peerName}</span>
-              <span className="flex items-center gap-1 text-[0.66rem] font-medium text-muted-foreground">
-                <Lock className="size-2.5" aria-hidden="true" />
-                Şifreli sohbet
-                {messages.length > 0 ? <span className="tabular-nums">· {messages.length} mesaj</span> : null}
+              <span className="flex items-center gap-1 text-[0.7rem] font-medium text-muted-foreground">
+                <Lock className="size-3" aria-hidden="true" />
+                Yalnızca ikinize görünür
               </span>
             </span>
           </Link>
@@ -732,10 +731,9 @@ export function ConversationThread({
       <div
         ref={scrollRef}
         onScroll={handleScroll}
-        role="log"
-        aria-live="polite"
+        role="region"
         aria-label={`${peerName} ile sohbet`}
-        className="chat-wallpaper min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-3 py-4 sm:px-5"
+        className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain bg-secondary/20 px-2.5 py-3 sm:px-4"
       >
         {detail && messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
@@ -757,7 +755,7 @@ export function ConversationThread({
         <div className="flex flex-col gap-5">
           {groups.map((group) => (
             <section key={group.key} aria-label={group.label} className="flex flex-col gap-1.5">
-              <p className="sticky top-0 z-[1] mx-auto w-fit rounded-control border border-border/70 bg-background/90 px-2.5 py-1 text-[0.64rem] font-semibold tracking-wide text-muted-foreground shadow-sm backdrop-blur-sm">
+              <p className="sticky top-0 z-[1] mx-auto w-fit rounded-full bg-card/95 px-2.5 py-0.5 text-[0.7rem] font-medium text-muted-foreground shadow-sm">
                 {group.label}
               </p>
               <ul className="flex flex-col gap-0.5">
@@ -810,8 +808,8 @@ export function ConversationThread({
                           className={cn(
                             "bubble max-w-full px-3.5 py-2.5 text-[0.94rem] leading-relaxed shadow-sm transition-shadow",
                             message.mine
-                              ? "rounded-[1.15rem] rounded-br-[0.35rem] bg-primary text-primary-foreground"
-                              : "rounded-[1.15rem] rounded-bl-[0.35rem] border border-border/70 bg-card text-foreground",
+                              ? "rounded-2xl rounded-br-md bg-primary text-primary-foreground"
+                              : "rounded-2xl rounded-bl-md border border-border/70 bg-card text-foreground",
                             editing?.id === message.id &&
                               "ring-2 ring-primary/60 ring-offset-2 ring-offset-card",
                           )}
@@ -892,6 +890,16 @@ export function ConversationThread({
         </div>
       </div>
 
+      {/*
+        Ekran okuyucu yalnızca son mesajı duyurur. Kaydırma alanı canlı bölge olsaydı her
+        yoklamada tüm sohbet yeniden okunurdu.
+      */}
+      <p className="sr-only" aria-live="polite">
+        {messages.length > 0
+          ? `${messages[messages.length - 1]?.mine ? "Sen" : peerName}: ${messages[messages.length - 1]?.text ?? ""}`
+          : ""}
+      </p>
+
       {/* Aşağı atla: yukarıda geçmişi okuyan kullanıcı yeni mesajı kaçırmasın. */}
       {!atBottom && messages.length > 0 ? (
         <button
@@ -906,7 +914,7 @@ export function ConversationThread({
 
       <form
         onSubmit={submit}
-        className="shrink-0 border-t border-border/70 bg-card/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-md"
+        className="shrink-0 border-t border-border/70 bg-card px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2"
       >
         {composerTarget ? (
           <div className="animate-rise-in mb-1.5 flex items-start gap-2 rounded-surface border-l-2 border-primary bg-muted/70 px-2.5 py-1.5 text-xs">
@@ -948,7 +956,7 @@ export function ConversationThread({
           </div>
         ) : null}
 
-        <div className="flex items-end gap-1.5 rounded-surface border border-border bg-background p-1.5 shadow-surface transition-shadow focus-within:border-ring focus-within:ring-[3px] focus-within:ring-halo">
+        <div className="flex items-end gap-1 rounded-[1.6rem] border border-border bg-background p-1 shadow-surface transition-shadow focus-within:border-ring focus-within:ring-[3px] focus-within:ring-halo">
           <button
             type="button"
             onClick={() => setEmojiOpen((open) => !open)}
@@ -1014,7 +1022,7 @@ export function ConversationThread({
             {error}
           </p>
         ) : (
-          <p className="mt-1 px-2 text-[0.64rem] text-muted-foreground">
+          <p className="mt-1 hidden px-2 text-[0.68rem] text-muted-foreground sm:block">
             {draft.length > 1600 ? `${draft.length}/${MAX_LENGTH} · ` : ""}
             Enter gönderir · Shift+Enter yeni satır · Uzun bas: seçenekler
           </p>

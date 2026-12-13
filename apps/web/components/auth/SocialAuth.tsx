@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { KeyRound } from "lucide-react";
@@ -180,6 +181,13 @@ export function SocialAuth({ googleEnabled, mode }: SocialAuthProps) {
           {error}
         </p>
       ) : null}
+      {/* Uygulama tarayıcıdan geri açılmazsa: tarayıcıdaki kodu burada kullan. */}
+      <p className="text-center text-xs leading-relaxed text-muted-foreground">
+        Tarayıcıda giriş yaptın ama uygulama açılmadı mı?{" "}
+        <Link href="/auth/kod" className="font-semibold text-foreground underline underline-offset-2">
+          Kodu gir
+        </Link>
+      </p>
     </div>
   );
 }

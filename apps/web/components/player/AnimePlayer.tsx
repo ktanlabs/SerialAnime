@@ -67,15 +67,12 @@ export function AnimePlayer({
     volume,
     currentTime,
     duration,
-    provider,
     levels,
     levelIndex,
     menu,
     setMenu,
     isFullscreen,
     activeSubtitle,
-    activeQuality,
-    activeSource,
     healthySources,
     subtitleOptions,
     subtitleLabel,
@@ -172,8 +169,6 @@ export function AnimePlayer({
       <PlayerControls
         title={title}
         episodeNumber={episodeNumber}
-        prevEpisode={prevEpisode}
-        nextEpisode={nextEpisode}
         controlled={controlled}
         progress={progress}
         bufferedPercent={bufferedPercent}
@@ -182,20 +177,14 @@ export function AnimePlayer({
         playing={playing}
         muted={muted}
         volume={volume}
-        provider={provider}
-        prefs={prefs}
         subtitleLabel={subtitleLabel}
         subtitleOn={activeSubtitle !== -1}
-        activeSource={activeSource}
-        activeQuality={activeQuality}
         isFullscreen={isFullscreen}
         menu={menu}
         onTogglePlay={togglePlay}
-        onSkip={skipBy}
         onSeek={seekTo}
         onToggleMute={toggleMute}
         onVolume={changeVolume}
-        onUpdatePrefs={updatePrefs}
         onToggleMenu={(kind) => setMenu(menu === kind ? null : kind)}
         onTogglePip={togglePip}
         onToggleFullscreen={toggleFullscreen}

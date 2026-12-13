@@ -773,7 +773,7 @@ export function usePlayerEngine({
         tapRef.current = 0;
         skipBy(side * prefs.seekStep);
         flashSeek(side);
-        showControls();
+        // Çift dokunuş yalnızca sarar: arayüz açılmaz, video kesintisiz kalır.
         return;
       }
       tapRef.current = now;
