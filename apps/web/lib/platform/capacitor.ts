@@ -53,8 +53,23 @@ let tvCache: boolean | null = null;
 function heuristicTv(): boolean {
   if (typeof window === "undefined") return false;
   if (!isNativeApp()) return false;
+  // Manuel geçersiz kılma: kullanıcı veya geliştirici TV modunu zorlayabilir.
+  try {
+    if (window.localStorage?.getItem("sa_tv") === "1") return true;
+    if (new URLSearchParams(window.location.search).get("tv") === "1") return true;
+  } catch {
+    /* no-op */
+  }
+  const ua = (navigator.userAgent || "").toLowerCase();
+  const uaTv = ua.includes("tv") || ua.includes("aft") || ua.includes("googletv") || ua.includes("bravia");
   const touch = navigator.maxTouchPoints ?? 0;
-  const wide = window.innerWidth >= 1280 || window.screen?.width >= 1280;
+  const wide =
+    window.innerWidth >= 960 ||
+    (window.screen?.width ?? 0) >= 960 ||
+    window.innerWidth >= 1280 ||
+    (window.screen?.width ?? 0) >= 1280;
+  // TV'de dokunmatik yok; geniş ekran. UA'da TV geçiyorsa dokunmatik şartı gevşer.
+  if (uaTv) return true;
   return touch === 0 && wide;
 }
 
@@ -85,7 +100,8 @@ export async function detectTvNative(): Promise<boolean | null> {
  */
 export async function refreshTvStatus(): Promise<boolean> {
   const native = await detectTvNative();
-  const value = native === null ? heuristicTv() : native;
+  // Native algılama bazı TV'lerde yanlış negatif döner; buluşsal tespit de pozitifse TV say.
+  const value = native === null ? heuristicTv() : native || heuristicTv();
   tvCache = value;
   if (typeof window !== "undefined") {
     window.dispatchEvent(new Event("tv-status-changed"));
