@@ -334,7 +334,9 @@ export function TopNav({
                 placeholder="Anime, kişi, liste ara"
                 autoComplete="off"
                 enterKeyHint="search"
+                role="combobox"
                 aria-expanded={showSuggestions}
+                aria-haspopup="listbox"
                 aria-controls="arama-onerileri"
                 className="h-9 w-full rounded-control border border-border bg-secondary/50 pl-8 pr-2.5 text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring sm:text-sm"
               />

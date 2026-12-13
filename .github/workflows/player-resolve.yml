@@ -1,8 +1,8 @@
 name: Player resolve
 
 # Oynatıcı köprüsü: sunucusuz çalışma modeli.
-# Site önbellekte taze akış bulamayınca bu workflow'u tetikler; workflow Migurdex'in yerel HTTP
-# API'siyle Türkçe sağlayıcılarda bölümü çözer ve sonucu HMAC imzasıyla
+# Site önbellekte taze akış bulamayınca bu workflow'u tetikler; workflow weeb-cli'nin yerel RESTful
+# HTTP API'siyle Türkçe sağlayıcılarda bölümü çözer ve sonucu HMAC imzasıyla
 # /api/player/bridge-callback'e gönderir.
 on:
   workflow_dispatch:
@@ -36,9 +36,6 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  MIGURDEX_HOME: ${{ github.workspace }}/.cache/migurdex
-
 jobs:
   resolve:
     runs-on: ubuntu-latest
@@ -50,12 +47,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      # Migurdex paketi ~55 MB; her çalışmada yeniden indirmemek için önbelleğe alınır.
-      - name: Migurdex paketini önbellekten al
-        uses: actions/cache@v4
-        with:
-          path: ${{ env.MIGURDEX_HOME }}
-          key: migurdex-linux-x64-v1
+      - name: weeb-cli kur
+        run: pip install "weeb-cli[serve-restful]"
 
       - name: Gerekli ayarlar var mı
         env:

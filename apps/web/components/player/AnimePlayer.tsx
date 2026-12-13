@@ -22,8 +22,6 @@ interface AnimePlayerProps {
   sourceRequest?: { index: number; tick: number } | null;
   /** Bölüm bitince teklif edilecek sıradaki bölüm; yoksa (son bölüm) geçiş katmanı çıkmaz. */
   nextEpisode?: { number: number; href: string } | null;
-  /** Kontrol çubuğundaki "önceki bölüm" düğmesi; ilk bölümde null. */
-  prevEpisode?: { number: number; href: string } | null;
 }
 
 /**
@@ -47,7 +45,6 @@ export function AnimePlayer({
   onSourcesChange,
   sourceRequest,
   nextEpisode = null,
-  prevEpisode = null,
 }: AnimePlayerProps) {
   const engine = usePlayerEngine({
     animeId,
@@ -90,7 +87,6 @@ export function AnimePlayer({
     releaseControls,
     togglePlay,
     seekTo,
-    skipBy,
     toggleMute,
     changeVolume,
     togglePip,

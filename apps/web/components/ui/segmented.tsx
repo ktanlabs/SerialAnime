@@ -135,4 +135,5 @@ export function SegmentedItem({ value, href, children, className }: SegmentedIte
   );
 }
 
-export default { Segmented, SegmentedItem };
+const segmented = { Segmented, SegmentedItem };
+export default segmented;

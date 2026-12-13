@@ -2463,3 +2463,23 @@ html.player-fullscreen footer,
 html.player-fullscreen [data-player-hide] {
   display: none !important;
 }
+
+/* ==========================================================================
+   TV modu (Android TV): daha büyük odak halkası, daha geniş hedefler, sakin hareket.
+   ========================================================================== */
+body.tv-mode {
+  font-size: 1.125rem;
+}
+body.tv-mode :focus-visible {
+  outline-width: 3px;
+  outline-offset: 3px;
+}
+body.tv-mode a,
+body.tv-mode button {
+  min-height: 48px;
+}
+body.tv-mode .chip {
+  height: 2.75rem;
+  padding-inline: 1rem;
+  font-size: 0.875rem;
+}

@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import { boolean, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { anime } from "./catalog";
 
-/** Çözücünün (Migurdex) döndürdüğü doğrudan oynatılabilir adres. */
+/** Çözücünün (weeb-cli) döndürdüğü doğrudan oynatılabilir adres. */
 export interface PlayerCachedSource {
   url: string;
   type: "hls" | "file";
@@ -48,11 +48,11 @@ export const playerStreamCache = pgTable(
  * sonraki çözümleme arama adımını (en yavaş adım) tamamen atlar, doğrudan bölüm sayfasından kaynak üretir.
  */
 export interface ProviderEpisodeMatch {
-  /** Sağlayıcı adı (ör. "TurkAnime"). */
+  /** Sağlayıcı adı (ör. "animecix"). */
   provider: string;
-  /** Sağlayıcıdaki anime kimliği (Migurdex detay çağrısının anahtarı). */
+  /** Sağlayıcıdaki anime kimliği (weeb-cli detay çağrısının anahtarı). */
   animeId: string;
-  /** Migurdex'in bölüm kimliği; kaynak çözümlemesi bununla yapılır. */
+  /** weeb-cli'nin bölüm kimliği; kaynak çözümlemesi bununla yapılır. */
   episodeId: string | null;
   /** Sağlayıcıdaki anime/bölüm sayfasının adresi. */
   pageUrl: string | null;

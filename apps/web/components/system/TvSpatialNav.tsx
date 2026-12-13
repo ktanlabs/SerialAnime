@@ -37,7 +37,14 @@ function moveFocus(direction: "up" | "down" | "left" | "right") {
       best = el;
     }
   }
-  best?.focus();
+  if (best) {
+    best.focus();
+    try {
+      best.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+    } catch {
+      /* no-op */
+    }
+  }
 }
 
 export function TvSpatialNav() {

@@ -9,7 +9,6 @@ import {
   Gauge,
   ImageOff,
   MessageSquare,
-  Newspaper,
   Rocket,
   ShieldAlert,
   Sparkles,

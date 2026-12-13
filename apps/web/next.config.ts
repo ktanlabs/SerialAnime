@@ -68,7 +68,17 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  compress: true,
   transpilePackages: ["@serialanime/shared", "@serialanime/db"],
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "**" },
+    ],
+    formats: ["image/avif", "image/webp"],
+  },
+  experimental: {
+    optimizePackageImports: ["lucide-react"],
+  },
   // Codespaces önizleme adresinden (…app.github.dev) açılan geliştirme sunucusuna izin ver.
   // Bulut önizleme adresi oturum başına değiştiği için `PREVIEW_HOST` ile dışarıdan verilebilir.
   allowedDevOrigins: ["*.app.github.dev", ...(process.env.PREVIEW_HOST ? [process.env.PREVIEW_HOST] : [])],
@@ -100,6 +110,11 @@ const nextConfig: NextConfig = {
       {
         source: "/api/version",
         headers: [{ key: "Cache-Control", value: "no-store, max-age=0" }],
+      },
+      {
+        // Statik varlıklar (kapaklar, ikonlar, fontlar) uzun süre önbelleğe alınır.
+        source: "/:path*\\.(png|jpg|jpeg|webp|avif|svg|ico|woff2|woff)",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
     ];
   },

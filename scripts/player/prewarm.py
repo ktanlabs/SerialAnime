@@ -6,7 +6,7 @@ GitHub Actions'ta zamanlanmış olarak çalışır (bkz. .github/workflows/playe
 Siteye imzalı istekle "hangi bölümler ısıtılsın" diye sorar, her bölümü oynatıcının kullandığı
 çözücüyle (resolve.py) çözer ve sonucu `/api/player/bridge-callback`'e yazar.
 
-Migurdex API süreci bir kez açılır (MIGURDEX_KEEPALIVE=1); her bölüm için yeniden açılmaz.
+weeb-cli API süreci bir kez açılır (WEEBCLI_KEEPALIVE=1); her bölüm için yeniden açılmaz.
 
 Ortam değişkenleri: PREWARM_URL, CALLBACK_URL, PLAYER_SECRET.
 """

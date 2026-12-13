@@ -11,8 +11,6 @@ interface EpisodePlayerProps {
   initialPositionSec: number;
   /** Sıradaki bölüm (son bölümde null). */
   nextEpisode: { number: number; href: string } | null;
-  /** Önceki bölüm (ilk bölümde null). */
-  prevEpisode: { number: number; href: string } | null;
 }
 
 /**
@@ -29,7 +27,6 @@ export function EpisodePlayer({
   signedIn,
   initialPositionSec,
   nextEpisode,
-  prevEpisode,
 }: EpisodePlayerProps) {
   return (
     <div className="overflow-hidden rounded-control bg-black ring-1 ring-white/5">
@@ -42,7 +39,6 @@ export function EpisodePlayer({
         signedIn={signedIn}
         initialPositionSec={initialPositionSec}
         nextEpisode={nextEpisode}
-        prevEpisode={prevEpisode}
       />
     </div>
   );

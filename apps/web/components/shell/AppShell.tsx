@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { BottomNav } from "@/components/shell/BottomNav";
 import { Footer } from "@/components/shell/Footer";
 import { MegaMenu } from "@/components/shell/MegaMenu";
@@ -20,6 +20,7 @@ import { NativeDeepLinkHandler } from "@/components/system/NativeDeepLinkHandler
 import { NativeAppUpdatePrompt } from "@/components/system/NativeAppUpdatePrompt";
 import { TvSpatialNav } from "@/components/system/TvSpatialNav";
 import { TvPairingScreen } from "@/components/tv/TvPairingScreen";
+import { TvNav } from "@/components/tv/TvNav";
 import { useIsTv } from "@/lib/platform/capacitor";
 import { AccountBlockedScreen } from "@/components/system/AccountBlockedScreen";
 import { AccountFrozenScreen } from "@/components/system/AccountFrozenScreen";
@@ -76,6 +77,7 @@ function isWidePage(pathname: string): boolean {
  */
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   // Üst çubuk kaydırırken gizlenmez: küçülüp yüzer (floating) kalır.
   const navHidden = false;
   const [menuOpen, setMenuOpen] = useState(false);
@@ -106,6 +108,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   const visibleCanModerate = canModerate && canModerateUserId === sessionUserId;
   const tv = useIsTv();
   const chromeHidden = shouldHideChrome(pathname) || tv;
+
+  // TV'de topluluk ve mesajlaşma sayfaları kullanılmaz: ana sayfaya döndür.
+  useEffect(() => {
+    if (!tv) return;
+    if (pathname.startsWith("/topluluk") || pathname.startsWith("/mesajlar")) {
+      router.replace("/");
+    }
+  }, [tv, pathname, router]);
   // Sayfa genişliği artık Page bileşeninde (page-frame); okunmaz ama yol sınıflandırması raporlar için kalır.
   void isWidePage;
   const scope = maintenanceScopeForPath(pathname);
@@ -280,6 +290,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Sayfa kolonu: Unbound'da başlık, içerik ve altlık aynı genişliği paylaşır. */}
       <div className={cn("flex min-h-dvh w-full flex-col", !chromeHidden && "dotted-bg")}>
+        {tv ? <TvNav signedIn={Boolean(session?.user)} /> : null}
         <main
           id="icerik"
           tabIndex={-1}

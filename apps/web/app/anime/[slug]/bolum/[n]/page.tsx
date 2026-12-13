@@ -320,7 +320,6 @@ export default async function EpisodePage({ params }: PageProps) {
             signedIn={sessionUser !== null}
             initialPositionSec={savedPosition}
             nextEpisode={next ? { number: next, href: `/anime/${anime.slug}/bolum/${next}` } : null}
-            prevEpisode={prev ? { number: prev, href: `/anime/${anime.slug}/bolum/${prev}` } : null}
           />
         </div>
       </section>

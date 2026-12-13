@@ -1,7 +1,7 @@
 /**
  * Oynatıcı E2E testi için geçici akış kaynağı.
  *
- * Gerçek kaynaklar Migurdex + GitHub Actions köprüsüyle çözülür; köprü anahtarı olmadan
+ * Gerçek kaynaklar weeb-cli + GitHub Actions köprüsüyle çözülür; köprü anahtarı olmadan
  * (`PLAYER_GITHUB_TOKEN`) oynatıcı hiçbir zaman medya alamıyor. Oynatıcıyı yine de gerçek bir
  * videoyla doğrulamak için bu betik `player_stream_cache` tablosuna imzalı proxy üzerinden
  * servis edilecek geçici bir MP4 yazar; test bitince satırı siler.

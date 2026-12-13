@@ -9,22 +9,11 @@ import { db, schema } from "@serialanime/db";
  * durumu, üstüne devre kesici. Böylece bozuk bir site için kod dağıtımı gerekmez.
  */
 
-/** resolve.py'deki varsayılan sıra ile aynı olmalı. */
+/** resolve.py'deki varsayılan sıra ile aynı olmalı (weeb-cli Türkçe sağlayıcıları). */
 export const DEFAULT_PROVIDER_ORDER = [
-  "TurkAnime",
-  "AniHub",
-  "Animexe",
-  "AnimPow",
-  "TRAnimeci",
-  "TrAnimeIzle",
-  "Anizm",
-  "Acheriya",
-  "AsyaAnimeleri",
-  "CizgiMax",
-  "SonAnime",
-  "OpenAnime",
-  "Animim",
-  "AnimeciX",
+  "animecix",
+  "turkanime",
+  "weeb",
 ] as const;
 
 /** Bu kadar ardışık başarısızlıktan sonra sağlayıcı kısa süre atlanır. */

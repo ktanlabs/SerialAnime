@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -83,9 +84,8 @@ export function ProfileMenu({ user, compact = false }: { user: ProfileMenuUser; 
         )}
       >
         {user.image ? (
-          // eslint-disable-next-line @next/next/no-img-element -- 32 px avatar
-          <span className="block h-8 w-8 shrink-0 overflow-hidden rounded-full ring-1 ring-border">
-            <img src={user.image} alt="" loading="lazy" className="h-full w-full object-cover" />
+          <span className="relative block h-8 w-8 shrink-0 overflow-hidden rounded-full ring-1 ring-border">
+            <Image src={user.image as string} alt="" fill sizes="32px" className="object-cover" />
           </span>
         ) : (
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold uppercase text-foreground">
@@ -127,10 +127,9 @@ export function ProfileMenu({ user, compact = false }: { user: ProfileMenuUser; 
               onClick={() => setOpen(false)}
               className="flex items-center gap-3 border-b border-border/70 p-3 transition-colors hover:bg-accent/60"
             >
-              <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-full bg-muted text-base font-bold uppercase text-muted-foreground ring-1 ring-border">
+              <span className="relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-full bg-muted text-base font-bold uppercase text-muted-foreground ring-1 ring-border">
                 {user.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- 44 px avatar
-                  <img src={user.image} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  <Image src={user.image as string} alt="" fill sizes="44px" className="object-cover" />
                 ) : (
                   initial
                 )}

@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CircleSlash, Loader2, Timer } from "lucide-react";
 import { Badge } from "@/components/ui/kit";
-import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/Switch";
 
 /** Sunucudan gelen satır (tarihler ISO metin olarak geçer). */

@@ -132,6 +132,34 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body
         className={`${sans.variable} ${manrope.variable} ${bebas.variable} ${caveat.variable} font-sans antialiased`}
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@graph": [
+                {
+                  "@type": "Organization",
+                  name: SITE_NAME,
+                  url: SITE_URL,
+                  logo: `${SITE_URL}/brand/favicon.png`,
+                },
+                {
+                  "@type": "WebSite",
+                  name: SITE_NAME,
+                  url: SITE_URL,
+                  description: SITE_DESCRIPTION,
+                  inLanguage: "tr-TR",
+                  potentialAction: {
+                    "@type": "SearchAction",
+                    target: `${SITE_URL}/ara?q={search_term_string}`,
+                    "query-input": "required name=search_term_string",
+                  },
+                },
+              ],
+            }).replace(/</g, "\\u003c"),
+          }}
+        />
         <ThemeProvider>
           <ToastProvider>
             <AppShell>{children}</AppShell>

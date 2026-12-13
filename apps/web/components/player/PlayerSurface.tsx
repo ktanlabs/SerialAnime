@@ -64,7 +64,6 @@ export function PlayerSurface({ engine, title, episodeNumber, posterUrl, nextEpi
     handleTrackLoad,
     togglePlay,
     seekTo,
-    skipBy,
     toggleMute,
     retry,
     startFromOverlay,

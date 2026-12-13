@@ -15,9 +15,6 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  MIGURDEX_HOME: ${{ github.workspace }}/.cache/migurdex
-
 jobs:
   prewarm:
     runs-on: ubuntu-latest
@@ -29,11 +26,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Migurdex paketini önbellekten al
-        uses: actions/cache@v4
-        with:
-          path: ${{ env.MIGURDEX_HOME }}
-          key: migurdex-linux-x64-v1
+      - name: weeb-cli kur
+        run: pip install "weeb-cli[serve-restful]"
 
       - name: Gerekli ayarlar var mı
         env:
@@ -50,5 +44,5 @@ jobs:
           CALLBACK_URL: ${{ vars.APP_URL || 'https://serialanime.us.ci' }}/api/player/bridge-callback
           PLAYER_SECRET: ${{ secrets.PLAYER_SECRET }}
           # API süreci iş boyunca açık kalır: her bölüm için yeniden açılmaz.
-          MIGURDEX_KEEPALIVE: "1"
+          WEEBCLI_KEEPALIVE: "1"
         run: python scripts/player/prewarm.py
