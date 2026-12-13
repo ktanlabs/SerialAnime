@@ -80,10 +80,27 @@ export function isNativeApp(): boolean {
 let tvCache: boolean | null = null;
 
 /**
+ * Manuel TV zorlama: URL'de ?tv=1 veya localStorage sa_tv=1 varsa TV modunu zorla.
+ * Native uygulama olmasa bile (tarayıcıda deneme için) geçerlidir.
+ */
+function forcedTvOverride(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    if (new URLSearchParams(window.location.search).get("tv") === "1") return true;
+    if (window.localStorage?.getItem("sa_tv") === "1") return true;
+  } catch {
+    /* no-op */
+  }
+  return false;
+}
+
+/**
  * Dokunmatik olmayan + geniş ekran buluşsal TV tespiti (native eklenti yoksa yedek).
  */
 function heuristicTv(): boolean {
   if (typeof window === "undefined") return false;
+  // Manuel zorlama her zaman önceliklidir (native olmasa bile deneme için).
+  if (forcedTvOverride()) return true;
   if (!isNativeApp()) return false;
   // Manuel geçersiz kılma: kullanıcı veya geliştirici TV modunu zorlayabilir.
   try {
@@ -108,6 +125,8 @@ function heuristicTv(): boolean {
 
 export function isTv(): boolean {
   if (typeof window === "undefined") return false;
+  // Manuel zorlama native olmasa bile (tarayıcıda deneme) TV modunu açar.
+  if (forcedTvOverride()) return true;
   if (!isNativeApp()) return false;
   if (tvCache !== null) return tvCache;
   return heuristicTv();
@@ -139,6 +158,15 @@ export async function refreshTvStatus(): Promise<boolean> {
     } catch {
       /* no-op */
     }
+  }
+  // Manuel zorlama: native algılama beklemeden TV moduna geç.
+  if (forcedTvOverride()) {
+    tvCache = true;
+    console.info("[tv] detection", { forced: true, value: true });
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("tv-status-changed"));
+    }
+    return true;
   }
   const native = await detectTvNative();
   // Native algılama bazı TV'lerde yanlış negatif döner; buluşsal tespit de pozitifse TV say.
