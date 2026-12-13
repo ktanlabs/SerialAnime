@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Download, X } from "lucide-react";
 import { ANDROID_RELEASE, IOS_RELEASE } from "@/lib/app/release";
-import { getAppVersion, getPlatform, isNativeApp, isTv, openExternalUrl } from "@/lib/platform/capacitor";
+import { getAppVersion, getPlatform, isNativeApp, openExternalUrl, refreshTvStatus } from "@/lib/platform/capacitor";
 import { buttonVariants } from "@/components/ui/button";
 
 function compareVersions(a: string, b: string): number {
@@ -27,21 +27,24 @@ export function NativeAppUpdatePrompt() {
 
   useEffect(() => {
     if (!isNativeApp()) return;
-    if (isTv()) return;
-    const dismissed = sessionStorage.getItem("native_app_update_dismissed");
-    if (dismissed) return;
+    let cancelled = false;
+    void (async () => {
+      const tv = await refreshTvStatus();
+      if (cancelled || tv) return;
+      const dismissed = sessionStorage.getItem("native_app_update_dismissed");
+      if (dismissed) return;
 
     const platform = getPlatform();
     const release = platform === "ios" ? IOS_RELEASE : ANDROID_RELEASE;
     setLatestVersion(release.versionName);
     setDownloadUrl(release.versionName ? (platform === "ios" ? IOS_RELEASE.ipaPath : ANDROID_RELEASE.apkPath) : null);
 
-    void (async () => {
-      const installed = await getAppVersion();
-      setInstalledVersion(installed);
-      if (installed && compareVersions(installed, release.versionName) < 0) {
-        setOpen(true);
-      }
+    const installed = await getAppVersion();
+    if (cancelled) return;
+    setInstalledVersion(installed);
+    if (installed && compareVersions(installed, release.versionName) < 0) {
+      setOpen(true);
+    }
     })();
   }, []);
 

@@ -35,15 +35,38 @@ export function getPlatform(): "ios" | "android" | "web" {
 export function isNativeApp(): boolean {
   if (typeof window === "undefined") return false;
   const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
-  if (typeof cap?.isNativePlatform === "function" && cap.isNativePlatform()) return true;
-  // Yedek: köprü henüz enjekte edilmemişse veya eski WebView'da userAgent üzerinden anla.
+  if (typeof cap?.isNativePlatform === "function" && cap.isNativePlatform()) {
+    try {
+      window.localStorage?.setItem("sa_native", "1");
+    } catch {
+      /* no-op */
+    }
+    return true;
+  }
+  // Yedek 1: Capacitor kabuğu URL'ye ?_cap=1 ekler (capacitor.config.ts); ilk yüklemede en güvenilir sinyal.
   try {
+    if (new URLSearchParams(window.location.search).get("_cap") === "1") {
+      try {
+        window.localStorage?.setItem("sa_native", "1");
+      } catch {
+        /* no-op */
+      }
+      return true;
+    }
     if (window.localStorage?.getItem("sa_native") === "1") return true;
   } catch {
     /* no-op */
   }
+  // Yedek 2: köprü henüz enjekte edilmemişse veya eski WebView'da userAgent üzerinden anla.
   const ua = (navigator.userAgent || "").toLowerCase();
-  if (ua.includes("capacitor") || ua.includes("; wv") || ua.includes(" wv")) return true;
+  if (ua.includes("capacitor") || ua.includes("; wv") || ua.includes(" wv")) {
+    try {
+      window.localStorage?.setItem("sa_native", "1");
+    } catch {
+      /* no-op */
+    }
+    return true;
+  }
   return false;
 }
 
@@ -70,14 +93,16 @@ function heuristicTv(): boolean {
     /* no-op */
   }
   const ua = (navigator.userAgent || "").toLowerCase();
-  const uaTv = ua.includes("tv") || ua.includes("aft") || ua.includes("googletv") || ua.includes("bravia");
+  const uaTv = ua.includes("tv") || ua.includes("aft") || ua.includes("googletv") || ua.includes("bravia") || ua.includes("shield") || ua.includes("chromecast");
   const touch = navigator.maxTouchPoints ?? 0;
   const width = Math.max(window.innerWidth || 0, window.screen?.width || 0);
   const wide = width >= 960;
-  // TV'de dokunmatik yok veya tek nokta; geniş ekran. UA'da TV geçiyorsa dokunmatik şartı gevşer.
+  // UA'da TV geçiyorsa dokunmatik şartı olmadan TV say.
   if (uaTv) return true;
-  // Bazı TV WebView'ları 1 dokunma noktası bildirir; <=1 kabul et.
-  if (touch <= 1 && wide) return true;
+  // TV WebView'ları 0-2 dokunma noktası bildirebilir; geniş ekranda TV say.
+  if (touch <= 2 && wide) return true;
+  // Geniş ekran + dokunmatik yok: TV.
+  if (touch === 0 && width >= 1280) return true;
   return false;
 }
 

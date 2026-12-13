@@ -1,42 +1,46 @@
 "use client";
 
 import { useEffect } from "react";
-import { hideStatusBar, hapticImpact, isNativeApp, isTv } from "@/lib/platform/capacitor";
+import { hideStatusBar, hapticImpact, isNativeApp, refreshTvStatus } from "@/lib/platform/capacitor";
 
-/**
- * Capacitor uygulaması içinde çalışırken native arayüzü uygulama gibi hissettirir:
- * durum çubuğunu gizler, uzun basmada seçim/menü açılmasını engeller, düğme
- * dokunuşlarında haptic tetikler. Tarayıcıda hiçbir şey yapmaz.
- */
 export function NativeInit() {
   useEffect(() => {
     if (!isNativeApp()) return;
-    // TV'de durum çubuğu ve haptic yok; gereksiz native çağrıları atla.
-    if (isTv()) return;
+    let cancelled = false;
+    const listeners: { preventContext?: (e: Event) => void; hapticOnClick?: (e: MouseEvent) => void } = {};
 
-    void hideStatusBar();
-    document.documentElement.classList.add("native-app");
+    void (async () => {
+      const tv = await refreshTvStatus();
+      if (cancelled || tv) return;
 
-    const preventContext = (event: Event) => {
-      const target = event.target as HTMLElement | null;
-      if (target?.closest("img, button, a")) {
-        event.preventDefault();
-      }
-    };
+      void hideStatusBar();
+      document.documentElement.classList.add("native-app");
 
-    const hapticOnClick = (event: MouseEvent) => {
-      const target = event.target as HTMLElement | null;
-      if (target?.closest("button, a, [role='button']")) {
-        void hapticImpact("light");
-      }
-    };
+      const preventContext = (event: Event) => {
+        const target = event.target as HTMLElement | null;
+        if (target?.closest("img, button, a")) {
+          event.preventDefault();
+        }
+      };
 
-    document.addEventListener("contextmenu", preventContext);
-    document.addEventListener("click", hapticOnClick, true);
+      const hapticOnClick = (event: MouseEvent) => {
+        const target = event.target as HTMLElement | null;
+        if (target?.closest("button, a, [role='button']")) {
+          void hapticImpact("light");
+        }
+      };
+
+      listeners.preventContext = preventContext;
+      listeners.hapticOnClick = hapticOnClick;
+
+      document.addEventListener("contextmenu", preventContext);
+      document.addEventListener("click", hapticOnClick, true);
+    })();
 
     return () => {
-      document.removeEventListener("contextmenu", preventContext);
-      document.removeEventListener("click", hapticOnClick, true);
+      cancelled = true;
+      if (listeners.preventContext) document.removeEventListener("contextmenu", listeners.preventContext);
+      if (listeners.hapticOnClick) document.removeEventListener("click", listeners.hapticOnClick, true);
     };
   }, []);
 

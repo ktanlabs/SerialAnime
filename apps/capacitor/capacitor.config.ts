@@ -14,7 +14,7 @@ const config: CapacitorConfig = {
   appName: "SerialAnime",
   webDir: "www",
   server: {
-    url: "https://serialanime.us.ci",
+    url: "https://serialanime.us.ci?_cap=1",
     cleartext: false,
     allowNavigation: [
       "serialanime.us.ci",
