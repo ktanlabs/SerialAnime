@@ -204,7 +204,10 @@ export async function GET(request: Request) {
    * önbelleğe yazılır. Böylece kullanıcı beklemez, GitHub Actions hiç tetiklenmez. Adres ölüyse
    * oynatıcı `/api/player/report` ile düşürür, sonraki açılış alt katmana iner.
    */
-  const fast = await resolveFastEpisode({ titles, episode }).catch(() => null);
+  const fast = await resolveFastEpisode({ titles, episode }).catch((error: unknown) => {
+    console.error(`[player] L1 çözümlemesi düştü (${anime.id}/${episode})`, error);
+    return null;
+  });
   if (fast && fast.sources.length > 0) {
     /*
      * Yazma hatası oynatmayı durdurmaz ama SESSİZ de kalmaz: kayıt yazılamazsa L0 kazancı
