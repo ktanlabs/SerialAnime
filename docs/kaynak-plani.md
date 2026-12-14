@@ -201,6 +201,23 @@ Geçici bir Postgres başlatılıp 26 migration uygulandı, sonra uygulamanın k
 - İkinci yazma satır çoğaltmadı: satır sayısı 1 kaldı (upsert).
 - Tablo yokken yazma hata fırlattı; rota bu hatayı artık günlüğe yazıyor (`[player] L1 kaydı yazılamadı`).
 
+### Arama birebir metin (arama düzeltmesi)
+
+14 Aralık 2026'da üretimde "hiçbir animede kaynak bulunamadı" bildirildi. Sebep, API'nin
+araması: `q` değeri birebir metin olarak aranıyor.
+
+- Katalogda `Frieren: Beyond Journey’s End` var, ama veritabanındaki başlık **kıvrık kesme**
+  (`’`) taşıdığı için arama boş liste dönüyordu. `Frieren` yazınca seri bulunuyor.
+- Aynı başlık iki kez (görünen ad ve İngilizce ad) aranıyordu; romaji adı sıraya hiç gelmiyordu.
+
+Düzeltme: her başlık için kısa biçimler de aranır (iki nokta öncesi, sezon işareti çıkarılmış
+hâli) ve sorgular paralel çalışır. Sezon işaretli başlıkta (`Dandadan 3rd Season`) yalnızca aynı
+sezon numarasını taşıyan aday kabul edilir; yanlış sezonun bölümü gösterilmez.
+
+Üretim örneklemi (bölüm 1): Jujutsu Kaisen, Solo Leveling, Attack on Titan, BLUE LOCK ve
+Frieren kaynak buldu. One Piece HLS listesi döndürüyor (parçalar 400), Naruto ve Chainsaw Man
+API kataloğunda yok, Dandadan 3. sezonun kaydı katalogda yok — bunlar kaynaksız kalıyor.
+
 ### Ölçümde çıkan sınır
 
 `watch` adresi her zaman dosya döndürmüyor: One Piece gibi serilerde **HLS listesi** dönüyor ve
