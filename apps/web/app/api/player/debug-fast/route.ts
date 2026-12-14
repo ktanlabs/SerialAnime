@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { db, eq, schema } from "@serialanime/db";
 
 import { resolveFastEpisode } from "@/lib/player/fast-source";
 
@@ -15,30 +16,61 @@ async function probe(url: string) {
   try {
     const response = await fetch(url, { headers: { "user-agent": UA }, cache: "no-store" });
     const text = await response.text();
-    return { url, status: response.status, ms: Date.now() - started, bytes: text.length, head: text.slice(0, 200) };
+    return { url, status: response.status, ms: Date.now() - started, bytes: text.length, head: text.slice(0, 160) };
   } catch (error) {
     return { url, error: String(error), ms: Date.now() - started };
   }
 }
 
 export async function GET(request: Request) {
-  const titles = (new URL(request.url).searchParams.get("titles") ?? "Frieren: Beyond Journey's End,Sousou no Frieren")
-    .split(",")
-    .map((title) => title.trim())
-    .filter(Boolean);
+  const params = new URL(request.url).searchParams;
+  const animeId = Number(params.get("animeId") ?? 20314);
+  const episode = Number(params.get("episode") ?? 1);
 
-  const search = await probe(`${BASE}/search?q=${encodeURIComponent(titles[0] ?? "frieren")}`);
-  const detail = await probe(`${BASE}/animes/frieren-beyond-journey-s-end`);
-  const resolved = await resolveFastEpisode({ titles, episode: 1 }).catch((error: unknown) => ({
+  const rows = await db
+    .select({
+      displayTitle: schema.anime.displayTitle,
+      titleEnglish: schema.anime.titleEnglish,
+      titleRomaji: schema.anime.titleRomaji,
+      titleNative: schema.anime.titleNative,
+    })
+    .from(schema.anime)
+    .where(eq(schema.anime.id, animeId))
+    .limit(1)
+    .catch((error: unknown) => [{ displayTitle: String(error) }]);
+
+  const titles = [
+    rows[0]?.displayTitle,
+    rows[0]?.titleEnglish,
+    rows[0]?.titleRomaji,
+    rows[0]?.titleNative,
+  ].filter((title): title is string => typeof title === "string" && title.trim() !== "");
+
+  const cache = await db
+    .select({
+      provider: schema.playerStreamCache.provider,
+      sources: schema.playerStreamCache.sources,
+      expiresAt: schema.playerStreamCache.expiresAt,
+    })
+    .from(schema.playerStreamCache)
+    .where(eq(schema.playerStreamCache.animeId, animeId))
+    .limit(3)
+    .catch((error: unknown) => [{ provider: String(error) }]);
+
+  const first = titles[0] ?? "frieren";
+  const search = await probe(`${BASE}/search?q=${encodeURIComponent(first)}`);
+  const resolved = await resolveFastEpisode({ titles, episode }).catch((error: unknown) => ({
     error: String(error),
   }));
 
   return NextResponse.json({
     commit: process.env.VERCEL_GIT_COMMIT_SHA ?? null,
     region: process.env.VERCEL_REGION ?? null,
+    animeId,
+    episode,
     titles,
     search,
-    detail,
+    cache,
     resolved,
   });
 }
