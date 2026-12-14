@@ -234,10 +234,14 @@ export function searchQueries(titles: string[]): { query: string; season: number
   };
 
   for (const title of titles) {
-    push(title, null);
-    const beforeColon = title.split(":")[0]?.trim() ?? "";
-    if (beforeColon && beforeColon !== title.trim()) push(beforeColon, null);
     const season = seasonOf(title);
+    /*
+     * Sezon işareti SORGUYA da yazılır. Aksi hâlde "… Season 2" başlığı için iki nokta öncesi
+     * ("Frieren") sezonsuz aranıyor ve API'nin 1. sezon kaydı kabul ediliyordu.
+     */
+    push(title, season);
+    const beforeColon = title.split(":")[0]?.trim() ?? "";
+    if (beforeColon && beforeColon !== title.trim()) push(beforeColon, season);
     if (season !== null) {
       const base = title
         .replace(SEASON_PATTERN, " ")
@@ -326,27 +330,15 @@ export async function searchCandidates(titles: string[]): Promise<FastCandidate[
   return [...found.values()];
 }
 
-/**
- * Bir bölümün oynatılabilir adreslerini döndürür.
- *
- * Tek `animes/<slug>` çağrısı bütün bölümleri taşıdığı için sezonun tamamı ~0,5 saniyede elde
- * edilir; bölüm başına ayrı istek yapılmaz.
- */
-export async function resolveFastEpisode(input: {
-  titles: string[];
-  episode: number;
-}): Promise<FastEpisode | null> {
-  if (!fastSourceEnabled()) return null;
-  const best = pickBestCandidate(input.titles, await searchCandidates(input.titles));
-  if (!best) return null;
-
-  const payload = (await getJson(`/animes/${encodeURIComponent(best.slug)}`)) as
+/** Bir adayın bölüm kaynaklarını çözer; oynatılabilir adres yoksa `null`. */
+async function sourcesFor(slug: string, episode: number): Promise<PlayerCachedSource[] | null> {
+  const payload = (await getJson(`/animes/${encodeURIComponent(slug)}`)) as
     | { data?: { episodes?: EpisodeItem[] } }
     | null;
   const episodes = payload?.data?.episodes;
   if (!Array.isArray(episodes)) return null;
 
-  const match = episodes.find((item) => Number(item.episode_number) === input.episode);
+  const match = episodes.find((item) => Number(item.episode_number) === episode);
   if (!match || !Array.isArray(match.sources)) return null;
 
   const decoded: PlayerCachedSource[] = [];
@@ -359,7 +351,61 @@ export async function resolveFastEpisode(input: {
   // Oynatılabilirliği doğrula: HLS listesi dönen adresler bizim oynatıcıda açılmıyor.
   const kinds = await Promise.all(decoded.map((source) => detectKind(source.url)));
   const valid = decoded.filter((_source, index) => kinds[index] !== "hls" && kinds[index] !== "blocked");
-  if (valid.length === 0) return null;
+  return valid.length > 0 ? valid : null;
+}
 
-  return { provider: FAST_PROVIDER, title: best.title, score: best.score, sources: valid };
+/**
+ * Bir bölümün oynatılabilir adreslerini döndürür.
+ *
+ * Tek `animes/<slug>` çağrısı bütün bölümleri taşıdığı için sezonun tamamı ~0,5 saniyede elde
+ * edilir; bölüm başına ayrı istek yapılmaz.
+ */
+export async function resolveFastEpisode(input: {
+  titles: string[];
+  episode: number;
+}): Promise<FastEpisode | null> {
+  if (!fastSourceEnabled()) return null;
+
+  /** En fazla bu kadar adayın bölüm listesi denenir: kaynak yoksa yanıt gecikmesin. */
+  const MAX_CANDIDATES_TRIED = 3;
+  const scored = (list: FastCandidate[]) =>
+    list
+      .map((candidate) => ({
+        ...candidate,
+        score: Math.max(candidate.score, ...input.titles.map((title) => titleScore(title, candidate.title))),
+      }))
+      .filter((candidate) => candidate.score >= MIN_SCORE)
+      .sort((left, right) => right.score - left.score);
+
+  const ranked = await searchCandidates(input.titles);
+  const order: FastCandidate[][] = [];
+  const best = pickBestCandidate(input.titles, ranked);
+  if (best) order.push([best]);
+  order.push(scored(ranked));
+
+  const tried = new Set<string>();
+  const take = async (group: FastCandidate[]): Promise<FastEpisode | null> => {
+    for (const candidate of group) {
+      if (tried.size >= MAX_CANDIDATES_TRIED) return null;
+      if (tried.has(candidate.slug)) continue;
+      tried.add(candidate.slug);
+      const sources = await sourcesFor(candidate.slug, input.episode);
+      if (sources) {
+        return { provider: FAST_PROVIDER, title: candidate.title, score: candidate.score, sources };
+      }
+    }
+    return null;
+  };
+
+  for (const group of order) {
+    const found = await take(group);
+    if (found) return found;
+  }
+
+  /*
+   * Son şans: katalogdaki tüm adlar. Arama birebir metin araması olduğu için yalnızca burada
+   * bulunabilen başlıklar var (ör. farklı kesme işareti taşıyanlar).
+   */
+  const catalog = await loadCatalog().catch(() => []);
+  return take(matchCatalog(input.titles, catalog));
 }

@@ -218,6 +218,26 @@ sezon numarasını taşıyan aday kabul edilir; yanlış sezonun bölümü göst
 Frieren kaynak buldu. One Piece HLS listesi döndürüyor (parçalar 400), Naruto ve Chainsaw Man
 API kataloğunda yok, Dandadan 3. sezonun kaydı katalogda yok — bunlar kaynaksız kalıyor.
 
+### Oynatma engeli: CORP (14 Aralık 2026)
+
+Kaynak bulunduğu hâlde tarayıcı "Bu bölümdeki kaynaklar oynatılamadı" diyordu. Sebep ölçüldü:
+doğrudan CDN adresi yanıtında `cross-origin-resource-policy: same-origin` var; Chrome medya
+isteğini `ERR_BLOCKED_BY_RESPONSE.NotSameOrigin` ile kesiyor. curl etkilenmediği için sorun
+görünmüyordu.
+
+Düzeltme: L1 kaynakları da imzalı `/api/player/media` proxy'sinden verilir. Ölçüm: taze bölüm
+5 sn içinde oynadı (`readyState=4`, `paused=false`).
+
+Ek olarak arama/eşleşme düzeltmeleri:
+
+- Arama boş dönerse başlıklar API kataloğunun tamamıyla (530 ad) yerel olarak puanlanır.
+- `3rd Season`, `Season 3` ve `3. Sezon` aynı sezon sayılır (`… s3`).
+- Sezon işaretli başlıkta kısa sorgu da sezon numarasını taşır; önceden `Frieren … Season 2`
+  yanlışlıkla 1. sezonu açıyordu.
+
+Örneklem (12 başlık, bölüm 1): 5 kaynak buldu. Kalanlar kataloğun sınırı: Naruto, Howl's Moving
+Castle, Spirited Away, Re:ZERO 4. sezon ve Dandadan 3. sezon katalogda yok; One Piece HLS.
+
 ### Ölçümde çıkan sınır
 
 `watch` adresi her zaman dosya döndürmüyor: One Piece gibi serilerde **HLS listesi** dönüyor ve
