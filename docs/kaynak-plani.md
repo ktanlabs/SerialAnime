@@ -267,25 +267,30 @@ Hoster eşlemesi (doğrudan oynatılabilir adres verenler):
 |---|---|---|---|
 | `my.mail.ru` | `/+/video/meta/<id>` JSON → `videos[]` (1080p, 360p) | MP4 | uzun |
 | `sendvid.com` | sayfadaki `videos*.sendvid.com/....mp4` | MP4 | `validto` (~1 gün) |
-| `video.sibnet.ru` | oynatıcı betiğindeki `/v/<id>.mp4` | MP4 | uzun |
-| `uqload.vc` | paketlenmiş betik çözülür → `master.m3u8` | HLS | `s`+`e` (~4 saat) |
 
-Atlanan hoster'lar: `ok.ru`, `vk.com`, `abyssplayer.com`, `voe.sx`, `yourupload.com`, Google Drive.
-Adresleri kısa ömürlü jetonlu ya da tarayıcıda oturum/JS istiyor.
+Atlanan hoster'lar:
+
+- `uqload.vc`, `abyssplayer.com` — HLS listesi **IP'ye bağlı** jetonla veriliyor. Liste başka
+  sunucudan açılınca `403` dönüyor; ölçüldü (Vercel iad1 çıkışında da aynı). Paketlenmiş betik
+  çözüldü ve `master.m3u8` → varyant → parça zinciri aynı IP'den çalıştı; proxy'den çalışmadı.
+- `video.sibnet.ru` — sunucudan erişilemiyor (zaman aşımı); hem yerelde hem Vercel'de.
+- `ok.ru`, `vk.com`, `voe.sx`, `yourupload.com`, Google Drive — tarayıcıda oturum/JS ya da
+  iframe oynatıcı istiyor.
 
 Ölçüm (yerel, bölüm 1):
 
 | Başlık | Sonuç | Süre |
 |---|---|---|
-| Naruto | 4 kaynak (mail.ru 1080p/720p/360p, uqload HLS) | 6,7 s |
-| Dandadan | 3 kaynak (sendvid, mail.ru 1080p/360p) | 10,8 s |
-| Solo Leveling | 1 kaynak (uqload HLS) | 4,8 s |
-| Howl's Moving Castle | 4 kaynak (mail.ru 720p/360p ×2) | 8,6 s |
-| Spirited Away | 2 kaynak (mail.ru 720p/360p) | 7,5 s |
-| Re:ZERO 4. sezon | kaynak yok (yalnızca abyss/voe/sibnet/drive) | 10,1 s |
+| Naruto | 3 kaynak (mail.ru 1080p/720p/360p) | 5,9 s |
+| Dandadan | 2 kaynak (sendvid, mail.ru 1080p) | 8,4 s |
+| Howl's Moving Castle | 4 kaynak (mail.ru 720p/360p ×2) | 7,0 s |
+| Spirited Away | 2 kaynak (mail.ru 720p/360p) | 5,0 s |
+| Solo Leveling | kaynak yok (yalnızca abyss/voe/uqload) | 5,0 s |
+| Re:ZERO 4. sezon | kaynak yok (abyss/voe/sibnet/drive) | 10,8 s |
 
-uqload HLS zinciri doğrulandı: `master.m3u8` (200, `application/vnd.apple.mpegurl`) → varyant → parça,
-hepsi jetonla açıldı. Medya proxy'si listeyi yeniden yazar, parçalar imzalı yoldan geçer.
+Üretimde (`serialanime.us.ci`) doğrulandı: Naruto, Howl's Moving Castle ve Spirited Away bölüm 1
+`provider: "turkanime"` ile döndü; kaynaklar medya proxy'sinden `206 video/mp4` verdi. Solo Leveling
+katalogdan (`ewgsta`) geldi.
 
 ### GitHub Actions yolu kapatıldı
 

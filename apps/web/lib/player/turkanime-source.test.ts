@@ -1,26 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { extractPackedHls, findEpisodeUrl, parseAnimeId, parseEmbeds, unpackPacker } from "./turkanime-source";
-
-/** Dean Edwards paketleyicisinin sözlüğü geri koyduğu yol. */
-describe("unpackPacker", () => {
-  it("sözlük sözcüklerini yerine koyar", () => {
-    expect(unpackPacker("0 1 2", 10, 3, "a|b|c")).toBe("a b c");
-  });
-});
-
-describe("extractPackedHls", () => {
-  it("paketlenmiş betikten m3u8 adresini çıkarır", () => {
-    const packed =
-      "eval(function(p,a,c,k,e,d){while(c--)if(k[c])p=p.replace(new RegExp('\\\\b'+c.toString(a)+'\\\\b','g'),k[c]);return p}(" +
-      "'https://0.test/1/2.3?t=4',10,5,'cdn|hls|master|m3u8|tok'.split('|'))";
-    expect(extractPackedHls(packed)).toBe("https://cdn.test/hls/master.m3u8?t=tok");
-  });
-
-  it("paket yoksa null döner", () => {
-    expect(extractPackedHls("<html></html>")).toBeNull();
-  });
-});
+import { findEpisodeUrl, parseAnimeId, parseEmbeds } from "./turkanime-source";
 
 describe("findEpisodeUrl", () => {
   const html = [

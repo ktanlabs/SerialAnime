@@ -20,11 +20,13 @@ import { seasonOf, titleScore } from "@/lib/player/fast-source";
  * Desteklenen hoster'lar:
  *  - `my.mail.ru`  — `/+/video/meta/<id>` JSON'u doğrudan MP4 verir (1080p + 360p).
  *  - `sendvid.com` — sayfa doğrudan MP4 verir; adresin ömrü `validto` ile sınırlı (~1 gün).
- *  - `video.sibnet.ru` — sayfa doğrudan MP4 verir.
- *  - `uqload.vc` — sayfadaki paketlenmiş betikten HLS (`master.m3u8`) çıkar; ömrü `s`+`e` verir.
  *
- * Diğer hoster'lar (ok.ru, vk.com, abyssplayer, voe, yourupload, Google Drive) atlanır:
- * adresleri kısa ömürlü token ya da tarayıcıda JS/oturum ister.
+ * Atlanan hoster'lar ve nedeni:
+ *  - `uqload.vc`, `abyssplayer.com` — HLS listesi IP'ye bağlı jetonla veriliyor; adres başka
+ *    sunucudan açılınca 403 dönüyor (ölçüldü).
+ *  - `video.sibnet.ru` — sunucu tarafından erişilemiyor (zaman aşımı).
+ *  - `ok.ru`, `vk.com`, `voe.sx`, `yourupload.com`, Google Drive — tarayıcıda oturum/JS ya da
+ *    iframe oynatıcı istiyor.
  */
 
 /** Önbellek satırında görünen sağlayıcı adı. */
@@ -288,69 +290,6 @@ async function sendVidSources(hosterUrl: string): Promise<HostSource[]> {
   return [{ url, quality: null, server: "sendvid", referer: `${baseUrl()}/`, ttlMs }];
 }
 
-/** sibnet: oynatıcı betiğinde doğrudan MP4 yolu var. */
-async function sibnetSources(hosterUrl: string): Promise<HostSource[]> {
-  const html = await fetchText(hosterUrl, `${baseUrl()}/`);
-  if (!html) return [];
-  const match = html.match(/(?:https?:\/\/video\.sibnet\.ru)?(\/v\/\d+\/?(?:[a-z0-9]+)?\.mp4)/i);
-  if (!match) return [];
-  const url = new URL(match[0], "https://video.sibnet.ru").toString();
-  return [{ url, quality: null, server: "sibnet", referer: "https://video.sibnet.ru/", ttlMs: 60 * 60_000 }];
-}
-
-/**
- * uqload: sayfa, `eval(function(p,a,c,k,e,d)...)` ile paketlenmiş bir betik taşır.
- *
- * Paketi çözmek tarayıcı gerektirmez: Dean Edwards'ın paketleyicisi sözcük sözlüğünü geri
- * yerine koyar. Sonuçta `master.m3u8` adresi (kısa ömürlü jetonla) ortaya çıkar; oynatıcı HLS'i
- * zaten destekliyor.
- */
-export function unpackPacker(payload: string, radix: number, count: number, words: string): string {
-  const dictionary = words.split("|");
-  const encode = (value: number, base: number): string => {
-    const alphabet = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    let text = "";
-    let remaining = value;
-    while (remaining > 0) {
-      text = alphabet[remaining % base] + text;
-      remaining = Math.floor(remaining / base);
-    }
-    return text || "0";
-  };
-
-  let decoded = payload;
-  for (let index = count - 1; index >= 0; index -= 1) {
-    const word = dictionary[index];
-    if (!word) continue;
-    decoded = decoded.replace(new RegExp(`\\b${encode(index, radix)}\\b`, "g"), word);
-  }
-  return decoded;
-}
-
-/** Paketlenmiş betikten HLS adresini çıkarır. */
-export function extractPackedHls(html: string): string | null {
-  const match = html.match(
-    /eval\(function\(p,a,c,k,e,d\)[\s\S]*?\}\('([\s\S]*?)',(\d+),(\d+),'([\s\S]*?)'\.split\('\|'\)/,
-  );
-  if (!match) return null;
-  const decoded = unpackPacker(match[1] ?? "", Number(match[2]), Number(match[3]), match[4] ?? "");
-  return decoded.match(/https:\/\/[^"'\\\s]+\.m3u8[^"'\\\s]*/)?.[0] ?? null;
-}
-
-/** uqload: jetonlu HLS listesi. Ömür `s` (başlangıç) + `e` (saniye) alanlarından hesaplanır. */
-async function uqloadSources(hosterUrl: string): Promise<HostSource[]> {
-  const html = await fetchText(hosterUrl, `${baseUrl()}/`);
-  if (!html) return [];
-  const url = extractPackedHls(html);
-  if (!url) return [];
-  const params = new URL(url).searchParams;
-  const start = Number(params.get("s") ?? 0);
-  const life = Number(params.get("e") ?? 0);
-  const ttlMs =
-    start > 0 && life > 0 ? Math.max(60_000, (start + life) * 1000 - Date.now() - 5 * 60_000) : 60 * 60_000;
-  return [{ url, quality: null, server: "uqload", referer: "https://uqload.vc/", ttlMs }];
-}
-
 function parseQuality(value: string | null): number {
   const match = value?.match(/(\d{3,4})p/);
   return match ? Number(match[1]) : 0;
@@ -360,8 +299,6 @@ function parseQuality(value: string | null): number {
 async function sourcesFromHoster(hosterUrl: string): Promise<HostSource[]> {
   if (/my\.mail\.ru/.test(hosterUrl)) return mailRuSources(hosterUrl);
   if (/sendvid\.com/.test(hosterUrl)) return sendVidSources(hosterUrl);
-  if (/video\.sibnet\.ru/.test(hosterUrl)) return sibnetSources(hosterUrl);
-  if (/uqload\./.test(hosterUrl)) return uqloadSources(hosterUrl);
   return [];
 }
 
@@ -387,7 +324,6 @@ async function isPlayable(source: HostSource): Promise<boolean> {
   void response.body?.cancel().catch(() => undefined);
   if (!response.ok) return false;
   const type = (response.headers.get("content-type") ?? "").toLowerCase();
-  if (type.includes("mpegurl")) return true;
   return type.startsWith("video/") || type.includes("octet-stream");
 }
 
@@ -416,8 +352,8 @@ export async function resolveTurkanimeEpisode(input: {
 
     const embeds = parseEmbeds(videoHtml);
     /*
-     * Hoster'lar paralel açılır: her embed sayfası ayrı bir istek ve bazı hoster'lar (sibnet)
-     * zaman aşımına kadar bekler. Sırayla açılırsa tek bölüm 15 saniyeyi geçiyordu.
+     * Hoster'lar paralel açılır: her embed sayfası ayrı bir istek ve yavaş bir hoster sırayla
+     * açılırsa tek bölüm 15 saniyeyi geçiyordu.
      */
     const hosters = (
       await Promise.all(embeds.map((embed) => hosterOf(embed, episodeUrl)))
@@ -443,7 +379,7 @@ export async function resolveTurkanimeEpisode(input: {
       ttlMs: Math.min(...playable.map((source) => source.ttlMs)),
       sources: playable.map((source) => ({
         url: source.url,
-        type: source.url.includes(".m3u8") ? "hls" : "file",
+        type: "file",
         server: source.server,
         quality: source.quality,
         referer: source.referer,
