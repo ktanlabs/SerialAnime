@@ -150,6 +150,36 @@ export async function readCachedStream(
   return row;
 }
 
+/**
+ * Kalıcı olmayan ama uzun ömürlü kaynak listesini önbelleğe yazar (L1 katmanı).
+ *
+ * Hızlı API'nin verdiği MP4 adreslerinin imzası yoktur; bu yüzden `ttlMs` aylarla ölçülür ve
+ * kullanıcı bir daha kaynak beklemez. Adres bozulursa oynatıcı `/api/player/report` ile düşürür.
+ */
+export async function writeResolvedStream(input: {
+  animeId: number;
+  episode: number;
+  provider: string;
+  sources: PlayerCachedSource[];
+  ttlMs: number;
+}): Promise<void> {
+  const now = new Date();
+  const values = {
+    provider: input.provider,
+    sources: input.sources,
+    resolvedAt: now,
+    expiresAt: new Date(now.getTime() + input.ttlMs),
+    updatedAt: now,
+  };
+  await db
+    .insert(schema.playerStreamCache)
+    .values({ animeId: input.animeId, episodeNumber: input.episode, ...values })
+    .onConflictDoUpdate({
+      target: [schema.playerStreamCache.animeId, schema.playerStreamCache.episodeNumber],
+      set: values,
+    });
+}
+
 /** Workflow'u tetikler. Zaten kısa süre önce istendiyse yeniden tetiklemez (true döner). */
 export async function requestResolve(input: {
   animeId: number;

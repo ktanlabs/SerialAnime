@@ -9,8 +9,11 @@ import { db, schema } from "@serialanime/db";
  * Yazma bilerek Ateşle-unut'tur: ölçüm hatası oynatmayı durdurmaz, isteği geciktirmez.
  */
 
-/** Nereden yanıt verildi: imzalı akış (l3), saklanmış sayfa adresi (l2), tam arama (cold). */
-export type CacheLayer = "l3" | "l2" | "l1" | "cold" | "none";
+/**
+ * Nereden yanıt verildi: kalıcı MP4 kaydı (l0), hızlı API (l1), saklanmış sayfa adresi (l2),
+ * arama (cold), imzalı akış (l3).
+ */
+export type CacheLayer = "l0" | "l3" | "l2" | "l1" | "cold" | "none";
 export type ResolveOutcome =
   | "ready"
   | "no_source"

@@ -11,11 +11,13 @@ import {
   readProviderMatch,
   requestResolve,
   STREAM_SAFETY_MARGIN_MS,
+  writeResolvedStream,
 } from "@/lib/player/bridge";
+import { FAST_LINK_TTL_MS, FAST_PROVIDER, resolveFastEpisode } from "@/lib/player/fast-source";
 import { type CacheLayer, recordResolveMetric, recordResolveMetricThrottled } from "@/lib/player/metrics";
 import { prefetchNextEpisode } from "@/lib/player/prefetch";
 import { providerRouting } from "@/lib/player/providers";
-import { mediaPath } from "@/lib/player/sign";
+import { mediaPath, signMediaUrl } from "@/lib/player/sign";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -153,7 +155,8 @@ export async function GET(request: Request) {
         episodeNumber: episode,
         source: "web",
         outcome: "ready",
-        cacheLayer: "l3",
+        // L1 kayıtları da bu tabloda durur; kaynağına göre ayrılır.
+        cacheLayer: cached.provider === FAST_PROVIDER ? "l0" : "l3",
         durationMs: elapsed(),
       });
 
@@ -194,6 +197,54 @@ export async function GET(request: Request) {
      * İmzalı adreslerin ömrü doldu: bayat adres gösterilmez. Akış, saklanan sağlayıcı sayfa
      * adresinden (L2) yeniden üretilir; arama yapılmadığı için bu yol birkaç saniye sürer.
      */
+  }
+
+  /*
+   * L1: hızlı API (kalıcı MP4). İki JSON isteğiyle bölümün adresi bulunur ve aylarca geçerli olarak
+   * önbelleğe yazılır. Böylece kullanıcı beklemez, GitHub Actions hiç tetiklenmez. Adres ölüyse
+   * oynatıcı `/api/player/report` ile düşürür, sonraki açılış alt katmana iner.
+   */
+  const fast = await resolveFastEpisode({ titles, episode }).catch(() => null);
+  if (fast && fast.sources.length > 0) {
+    /*
+     * Yazma hatası oynatmayı durdurmaz ama SESSİZ de kalmaz: kayıt yazılamazsa L0 kazancı
+     * oluşmaz ve her açılışta API'ye gidilir. Günlükte görünmesi bunu fark ettirir.
+     */
+    await writeResolvedStream({
+      animeId: anime.id,
+      episode,
+      provider: fast.provider,
+      sources: fast.sources,
+      ttlMs: FAST_LINK_TTL_MS,
+    }).catch((error: unknown) => {
+      console.error(`[player] L1 kaydı yazılamadı (${anime.id}/${episode})`, error);
+    });
+
+    recordResolveMetric({
+      animeId: anime.id,
+      episodeNumber: episode,
+      source: "web",
+      outcome: "ready",
+      cacheLayer: "l1",
+      durationMs: elapsed(),
+    });
+
+    return jsonOk({
+      provider: fast.provider,
+      sources: fast.sources.map((source) => ({
+        /*
+         * Doğrudan CDN adresi verilir: video trafiği sunucumuzdan geçmez, ileri/geri sarma
+         * tarayıcıda çalışır. `t` yalnızca "kaynak bozuk" raporu için eklenir; CDN sorgu dizesini
+         * yok sayar.
+         */
+        url: `${source.url}?t=${encodeURIComponent(signMediaUrl(source.url, null))}`,
+        type: source.type,
+        quality: source.quality,
+        server: source.server,
+      })),
+      subtitles: [],
+      expiresAt: new Date(Date.now() + FAST_LINK_TTL_MS).toISOString(),
+    });
   }
 
   if (!bridgeConfigured()) return jsonError("player_unconfigured", 503);

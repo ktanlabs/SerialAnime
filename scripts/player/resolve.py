@@ -31,10 +31,11 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+# `weeb` başta: animecix ve turkanime 14 Aralık 2026 itibarıyla sonuç döndürmüyordu.
 DEFAULT_PROVIDER_PRIORITY = [
+    "weeb",
     "animecix",
     "turkanime",
-    "weeb",
 ]
 
 API_HOST = os.environ.get("WEEBCLI_HOST", "127.0.0.1")

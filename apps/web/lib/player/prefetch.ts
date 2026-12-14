@@ -9,7 +9,9 @@ import {
   readProviderMatch,
   requestResolve,
   STREAM_SAFETY_MARGIN_MS,
+  writeResolvedStream,
 } from "@/lib/player/bridge";
+import { FAST_LINK_TTL_MS, resolveFastEpisode } from "@/lib/player/fast-source";
 import { recordResolveMetric } from "@/lib/player/metrics";
 import { providerRouting } from "@/lib/player/providers";
 
@@ -39,6 +41,32 @@ export async function prefetchNextEpisode(input: {
   if (cached && cached.expiresAt.getTime() > Date.now() + STREAM_SAFETY_MARGIN_MS) return;
 
   if (await isStreamBlocked(input.animeId, next).catch(() => true)) return;
+
+  /*
+   * Önce L1 (hızlı API): iki JSON isteğiyle kalıcı MP4 adresi bulunur. Bu yol çalışırsa GitHub
+   * Actions hiç tetiklenmez — Actions yalnızca alt katmanlar için son çare kalır.
+   */
+  const fast = await resolveFastEpisode({ titles: input.titles, episode: next }).catch(() => null);
+  if (fast && fast.sources.length > 0) {
+    await writeResolvedStream({
+      animeId: input.animeId,
+      episode: next,
+      provider: fast.provider,
+      sources: fast.sources,
+      ttlMs: FAST_LINK_TTL_MS,
+    }).catch((error: unknown) => {
+      console.error(`[player] ön ısıtma kaydı yazılamadı (${input.animeId}/${next})`, error);
+    });
+    recordResolveMetric({
+      animeId: input.animeId,
+      episodeNumber: next,
+      source: "prefetch",
+      outcome: "ready",
+      cacheLayer: "l1",
+      durationMs: 0,
+    });
+    return;
+  }
 
   const matches =
     input.matches.length > 0

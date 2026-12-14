@@ -9,11 +9,16 @@ import { db, schema } from "@serialanime/db";
  * durumu, üstüne devre kesici. Böylece bozuk bir site için kod dağıtımı gerekmez.
  */
 
-/** resolve.py'deki varsayılan sıra ile aynı olmalı (weeb-cli Türkçe sağlayıcıları). */
+/**
+ * resolve.py'deki varsayılan sıra ile aynı olmalı (weeb-cli Türkçe sağlayıcıları).
+ *
+ * `weeb` başta: 14 Aralık 2026'da `animecix` ve `turkanime` boş liste döndürüyordu (ölü). Çalışan
+ * sağlayıcı sona bırakılırsa çözücü her seferinde iki ölü siteye saniyeler harcar.
+ */
 export const DEFAULT_PROVIDER_ORDER = [
+  "weeb",
   "animecix",
   "turkanime",
-  "weeb",
 ] as const;
 
 /** Bu kadar ardışık başarısızlıktan sonra sağlayıcı kısa süre atlanır. */
