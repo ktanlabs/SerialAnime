@@ -244,3 +244,52 @@ Castle, Spirited Away, Re:ZERO 4. sezon ve Dandadan 3. sezon katalogda yok; One 
 listedeki parçalar (`segment0.ts`) bizim istemcimizden açılmıyor (400/404). Bu yüzden çözme
 sırasında adres bir `Range: bytes=0-0` isteğiyle yoklanır; yalnızca `video/*` dönen adresler
 kullanılır. HLS dönen bölümler L1'i atlar, alt katmanlara düşer.
+
+## Turkanime katmanı (14 Aralık 2026)
+
+Katalog dışı animeler için `turkanime.to` eklendi (`apps/web/lib/player/turkanime-source.ts`).
+Site HTML sunucuda üretiliyor; tarayıcı çalıştırmak gerekmiyor. Zincir:
+
+1. `GET /ara?q=<başlık>` → anime kartları (`kart-ust-ad` başlığı). Türkanime adları **Japonca
+   romaji** (`Ore dake Level Up na Ken`, `Sen to Chihiro no Kamikakushi`). Veritabanındaki romaji
+   adı da arandığı için eşleşme tutuyor.
+2. `GET /anime/<slug>/` → sayısal kimlik (`animeId`).
+3. `GET /ajax/bolumler?animeId=<id>` → **tam bölüm listesi**. Anime sayfasının kendisi yalnızca son
+   bölümleri taşıyor; bu yüzden AJAX ucu okunuyor. Filmlerde tek bağlantı (`/video/<slug>/`) 1.
+   bölüm sayılır.
+4. `GET /video/<slug>-<N>-bolum/` → imzalı embed adresleri (`/embed/<id>?expires&signature`).
+   Embed imzası ~1 gün yaşıyor; bu yüzden embed adresi saklanmaz, her çözümlemede yeniden alınır.
+5. `GET /embed/<id>...` → hoster sayfası (`<iframe src>`).
+
+Hoster eşlemesi (doğrudan oynatılabilir adres verenler):
+
+| Hoster | Yöntem | Tür | Ömür |
+|---|---|---|---|
+| `my.mail.ru` | `/+/video/meta/<id>` JSON → `videos[]` (1080p, 360p) | MP4 | uzun |
+| `sendvid.com` | sayfadaki `videos*.sendvid.com/....mp4` | MP4 | `validto` (~1 gün) |
+| `video.sibnet.ru` | oynatıcı betiğindeki `/v/<id>.mp4` | MP4 | uzun |
+| `uqload.vc` | paketlenmiş betik çözülür → `master.m3u8` | HLS | `s`+`e` (~4 saat) |
+
+Atlanan hoster'lar: `ok.ru`, `vk.com`, `abyssplayer.com`, `voe.sx`, `yourupload.com`, Google Drive.
+Adresleri kısa ömürlü jetonlu ya da tarayıcıda oturum/JS istiyor.
+
+Ölçüm (yerel, bölüm 1):
+
+| Başlık | Sonuç | Süre |
+|---|---|---|
+| Naruto | 4 kaynak (mail.ru 1080p/720p/360p, uqload HLS) | 6,7 s |
+| Dandadan | 3 kaynak (sendvid, mail.ru 1080p/360p) | 10,8 s |
+| Solo Leveling | 1 kaynak (uqload HLS) | 4,8 s |
+| Howl's Moving Castle | 4 kaynak (mail.ru 720p/360p ×2) | 8,6 s |
+| Spirited Away | 2 kaynak (mail.ru 720p/360p) | 7,5 s |
+| Re:ZERO 4. sezon | kaynak yok (yalnızca abyss/voe/sibnet/drive) | 10,1 s |
+
+uqload HLS zinciri doğrulandı: `master.m3u8` (200, `application/vnd.apple.mpegurl`) → varyant → parça,
+hepsi jetonla açıldı. Medya proxy'si listeyi yeniden yazar, parçalar imzalı yoldan geçer.
+
+### GitHub Actions yolu kapatıldı
+
+Playback sırasında tetiklenen `player-resolve.yml` silindi; `requestResolve`, kilidi ve workflow
+tetikleme kodu kaldırıldı. Sağlayıcıları (animecix, turkanime) boş liste dönüyordu, bu yüzden her
+istek boşuna 1–2 dakika bekliyordu. Akış artık iki katmanlı: hızlı API → turkanime.to. Yönetici
+toplu taraması da aynı iki katmanı çağırır; tarama sonucu `pending` yerine `ready`/`empty` döner.

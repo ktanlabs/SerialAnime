@@ -1,8 +1,9 @@
 import "server-only";
 
 import { db, eq, schema } from "@serialanime/db";
-import { bridgeConfigured, readCachedStream, requestResolve } from "@/lib/player/bridge";
-import { providerRouting } from "@/lib/player/providers";
+import { readCachedStream, writeResolvedStream } from "@/lib/player/bridge";
+import { FAST_LINK_TTL_MS, resolveFastEpisode } from "@/lib/player/fast-source";
+import { resolveTurkanimeEpisode } from "@/lib/player/turkanime-source";
 
 /** Bir bölümde taramanın son durumu. `ready` dışındakiler oynatıcıda henüz kaynak yok demektir. */
 export type ScanState = "ready" | "empty" | "pending" | "unconfigured" | "error";
@@ -10,7 +11,7 @@ export type ScanState = "ready" | "empty" | "pending" | "unconfigured" | "error"
 export interface EpisodeScanStatus {
   episode: number;
   state: ScanState;
-  /** Kaynağı çözen sağlayıcı (ör. weeb-cli çıktısındaki site adı). */
+  /** Kaynağı çözen katman (ör. `ewgsta`, `turkanime`). */
   provider: string | null;
   sourceCount: number;
   /** Önbellekteki kaynak listesinin tazelik sınırı. */
@@ -32,7 +33,7 @@ export interface AnimeScanResult {
   coverUrl: string | null;
   /** Katalogdaki toplam bölüm sayısı (bilinmiyorsa null). */
   episodeCount: number | null;
-  /** false ise PLAYER_GITHUB_TOKEN yok: tarama başlatılamaz, yalnızca önbellek okunur. */
+  /** Tarama artık uygulama içinde çalışır; her zaman true. */
   canDispatch: boolean;
   statuses: EpisodeScanStatus[];
   summary: ScanSummary;
@@ -42,29 +43,23 @@ export interface ScanInput {
   animeId: number;
   from: number;
   to: number;
-  /** false ise yalnızca mevcut önbellek raporlanır (tarama tetiklenmez). */
+  /** false ise yalnızca mevcut önbellek raporlanır (tarama yapılmaz). */
   dispatch: boolean;
 }
 
 /**
- * Tek istekte taranacak en fazla bölüm. Her bölüm ayrı bir çözümleme işi başlatabildiği için
- * sınır var; 50, tipik bir sezonu (ya da iki couru) tek seferde taramaya yeter.
+ * Tek istekte taranacak en fazla bölüm. Her bölüm birkaç dış istek yapar; 50, tipik bir sezonu
+ * tek seferde taramaya yeter.
  */
 export const MAX_SCAN_EPISODES = 50;
 
-/** Eşzamanlı GitHub tetikleme sayısı: 50 bölüm sırayla dakikalar sürerdi. */
-const SCAN_CONCURRENCY = 5;
-
-interface Routing {
-  priority: string[];
-  skip: string[];
-}
+/** Eşzamanlı çözümleme sayısı: 50 bölüm sırayla dakikalar sürerdi. */
+const SCAN_CONCURRENCY = 4;
 
 async function scanEpisode(
   anime: { id: number; titles: string[] },
   episode: number,
   dispatch: boolean,
-  routing: Routing,
 ): Promise<EpisodeScanStatus> {
   const cached = await readCachedStream(anime.id, episode).catch(() => null);
 
@@ -88,24 +83,45 @@ async function scanEpisode(
   if (!dispatch) {
     return { episode, state: "empty", provider: null, sourceCount: 0, expiresAt: cached?.expiresAt.toISOString() ?? null };
   }
-  if (!bridgeConfigured()) {
-    return { episode, state: "unconfigured", provider: null, sourceCount: 0, expiresAt: null };
+
+  // Oynatıcıyla aynı sıra: hızlı API, sonra turkanime.to.
+  const fast = await resolveFastEpisode({ titles: anime.titles, episode }).catch(() => null);
+  if (fast && fast.sources.length > 0) {
+    await writeResolvedStream({
+      animeId: anime.id,
+      episode,
+      provider: fast.provider,
+      sources: fast.sources,
+      ttlMs: FAST_LINK_TTL_MS,
+    }).catch(() => undefined);
+    return {
+      episode,
+      state: "ready",
+      provider: fast.provider,
+      sourceCount: fast.sources.length,
+      expiresAt: new Date(Date.now() + FAST_LINK_TTL_MS).toISOString(),
+    };
   }
 
-  const dispatched = await requestResolve({
-    animeId: anime.id,
-    episode,
-    titles: anime.titles,
-    priority: routing.priority,
-    skip: routing.skip,
-  }).catch(() => false);
-  return {
-    episode,
-    state: dispatched ? "pending" : "error",
-    provider: null,
-    sourceCount: 0,
-    expiresAt: cached?.expiresAt.toISOString() ?? null,
-  };
+  const turkanime = await resolveTurkanimeEpisode({ titles: anime.titles, episode }).catch(() => null);
+  if (turkanime && turkanime.sources.length > 0) {
+    await writeResolvedStream({
+      animeId: anime.id,
+      episode,
+      provider: turkanime.provider,
+      sources: turkanime.sources,
+      ttlMs: turkanime.ttlMs,
+    }).catch(() => undefined);
+    return {
+      episode,
+      state: "ready",
+      provider: turkanime.provider,
+      sourceCount: turkanime.sources.length,
+      expiresAt: new Date(Date.now() + turkanime.ttlMs).toISOString(),
+    };
+  }
+
+  return { episode, state: "empty", provider: null, sourceCount: 0, expiresAt: null };
 }
 
 /** Sıralı çalıştırma yerine sınırlı eşzamanlılık: sonuç sırası korunur. */
@@ -130,9 +146,9 @@ function summarize(statuses: EpisodeScanStatus[]): ScanSummary {
 }
 
 /**
- * Yönetici için toplu kaynak taraması: oynatıcının kullandığı çözümleyiciyi (GitHub Actions +
- * `player_stream_cache`) bölüm aralığı için tetikler ve her bölümün son durumunu döndürür.
- * Oynatıcıyla AYNI yolu kullanır; ayrı bir kazıyıcı yoktur, bu yüzden sonuçlar oynatıcıdakiyle aynıdır.
+ * Yönetici için toplu kaynak taraması: oynatıcının kullandığı çözümleyiciyi (hızlı API ve
+ * turkanime.to) bölüm aralığı için çalıştırır ve her bölümün son durumunu döndürür. Oynatıcıyla
+ * AYNI yolu kullanır; ayrı bir kazıyıcı yoktur, bu yüzden sonuçlar oynatıcıdakiyle aynıdır.
  */
 export async function scanAnimeSources(input: ScanInput): Promise<AnimeScanResult | null> {
   const [anime] = await db
@@ -157,13 +173,8 @@ export async function scanAnimeSources(input: ScanInput): Promise<AnimeScanResul
   const episodeNumbers: number[] = [];
   for (let episode = input.from; episode <= input.to; episode += 1) episodeNumbers.push(episode);
 
-  // Tarama da aynı yönlendirmeyi kullanır: yönetici kapattığı sağlayıcı burada da denenmez.
-  const routing = input.dispatch
-    ? await providerRouting().catch(() => ({ priority: [], skip: [] }))
-    : { priority: [], skip: [] };
-
   const statuses = await mapWithConcurrency(episodeNumbers, SCAN_CONCURRENCY, (episode) =>
-    scanEpisode({ id: anime.id, titles }, episode, input.dispatch, routing),
+    scanEpisode({ id: anime.id, titles }, episode, input.dispatch),
   );
 
   return {
@@ -171,7 +182,7 @@ export async function scanAnimeSources(input: ScanInput): Promise<AnimeScanResul
     title: anime.displayTitle,
     coverUrl: anime.coverUrl,
     episodeCount: anime.episodes,
-    canDispatch: bridgeConfigured(),
+    canDispatch: true,
     statuses,
     summary: summarize(statuses),
   };

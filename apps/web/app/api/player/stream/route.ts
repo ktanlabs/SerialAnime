@@ -3,32 +3,18 @@ import { canViewItem } from "@serialanime/shared";
 import { db, eq, schema } from "@serialanime/db";
 import { getSessionUser } from "@/lib/auth/viewer";
 import { jsonError, jsonOk, parsePositiveInt } from "@/lib/core/http";
-import {
-  bridgeConfigured,
-  isStreamBlocked,
-  readCachedStream,
-  readProviderEpisode,
-  readProviderMatch,
-  requestResolve,
-  STREAM_SAFETY_MARGIN_MS,
-  writeResolvedStream,
-} from "@/lib/player/bridge";
+import { isStreamBlocked, readCachedStream, STREAM_SAFETY_MARGIN_MS, writeResolvedStream } from "@/lib/player/bridge";
 import { FAST_LINK_TTL_MS, FAST_PROVIDER, resolveFastEpisode } from "@/lib/player/fast-source";
-import { type CacheLayer, recordResolveMetric, recordResolveMetricThrottled } from "@/lib/player/metrics";
+import { recordResolveMetric } from "@/lib/player/metrics";
 import { prefetchNextEpisode } from "@/lib/player/prefetch";
-import { providerRouting } from "@/lib/player/providers";
 import { mediaPath } from "@/lib/player/sign";
+import { resolveTurkanimeEpisode } from "@/lib/player/turkanime-source";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-// İlk çözümleme GitHub Actions'ta yapılır; oynatıcı bu uç noktayı birkaç saniyede bir yoklar.
 export const maxDuration = 30;
 
 const MAX_EPISODE = 5000;
-/** Oynatıcının yoklama aralığı (saniye). */
-const RETRY_AFTER_SEC = 4;
-/** "Hazırlanıyor" ölçümünün yazılma aralığı: her yoklamada yazılmasın. */
-const PENDING_METRIC_WINDOW_MS = 30_000;
 /** Yalnızca Türkçe altyazılı kaynaklar servis edilir. */
 const TURKISH_MARKERS = ["tur", "türk", "trsub", "trdub", "altyazı"];
 const FOREIGN_MARKERS = [
@@ -65,17 +51,13 @@ function isTurkishSource(source: { quality: string | null; server: string | null
 /**
  * Bölüm akışı.
  *
- * Üç katman sırayla denenir:
- *  1. `player_stream_cache` — imzalı akış adresi (saatler yaşar). Varsa hemen servis edilir.
- *  2. `provider_episodes` — sağlayıcı bölüm sayfasının adresi (30 gün yaşar).
- *  3. `provider_matches` — anime düzeyinde sağlayıcı eşleşmesi (30 gün yaşar). Bölüm hiç
- *     görülmediyse bile arama atlanır.
+ * İki katman sırayla denenir:
+ *  1. `player_stream_cache` — daha önce çözülmüş kaynak listesi. Varsa hemen servis edilir.
+ *  2. Hızlı API (`ewgsta`) → yoksa turkanime.to. İkisi de doğrudan MP4 adresi verir; sonuç
+ *     önbelleğe yazılır, ikinci açılışta hiç dış istek yapılmaz.
  *
- * Hiçbiri yoksa soğuk yol: başlıkla arama. Yalnızca anime daha önce hiç çözülmediyse çalışır.
- *
- * Çözümleme GitHub Actions'ta yapılır: sağlayıcılar veri merkezi IP'lerini engelliyor, bu yüzden
- * sayfa isteği sunucu fonksiyonundan değil worker'dan yapılır. İstemci `202 { status: "pending" }`
- * alır ve hazır olana kadar sorar.
+ * Hiçbiri yoksa "kaynak yok" denir. GitHub Actions yolu kaldırıldı: oradaki sağlayıcılar (animecix,
+ * turkanime) boş liste dönüyordu ve her istek boşuna 1-2 dakika bekletiyordu.
  */
 export async function GET(request: Request) {
   const startedAt = Date.now();
@@ -162,16 +144,11 @@ export async function GET(request: Request) {
 
       // Faz 3: kullanıcı bu bölümü izlerken sonraki bölüm hazırlansın. Yanıtı beklemez.
       after(async () => {
-        const storedMatches =
-          (await readProviderEpisode(anime.id, episode).catch(() => null))?.matches ??
-          (await readProviderMatch(anime.id).catch(() => null))?.matches ??
-          [];
         await prefetchNextEpisode({
           animeId: anime.id,
           episode,
           episodeCount: anime.episodes,
           titles,
-          matches: storedMatches,
         }).catch(() => undefined);
       });
 
@@ -251,47 +228,54 @@ export async function GET(request: Request) {
     });
   }
 
-  if (!bridgeConfigured()) return jsonError("player_unconfigured", 503);
-
   /*
-   * L2: bu bölümün sağlayıcı adresleri. Yoksa L1: animenin sağlayıcı eşleşmesi (bölüm kimliği
-   * çözücüde bulunur). İkisi de yoksa soğuk yol.
+   * L2: turkanime.to. Katalogda olmayan animeler burada bulunur. Kaynak yine doğrudan MP4'tür,
+   * bu yüzden sonuç 7 gün önbellekte kalır.
    */
-  const episodeMatch = await readProviderEpisode(anime.id, episode).catch(() => null);
-  const animeMatch = episodeMatch ? null : await readProviderMatch(anime.id).catch(() => null);
-  const matches = episodeMatch?.matches ?? animeMatch?.matches ?? [];
-  const layer: CacheLayer = episodeMatch ? "l2" : animeMatch ? "l1" : "cold";
+  const turkanime = await resolveTurkanimeEpisode({ titles, episode }).catch((error: unknown) => {
+    console.error(`[player] turkanime çözümlemesi düştü (${anime.id}/${episode})`, error);
+    return null;
+  });
+  if (turkanime && turkanime.sources.length > 0) {
+    await writeResolvedStream({
+      animeId: anime.id,
+      episode,
+      provider: turkanime.provider,
+      sources: turkanime.sources,
+      ttlMs: turkanime.ttlMs,
+    }).catch((error: unknown) => {
+      console.error(`[player] turkanime kaydı yazılamadı (${anime.id}/${episode})`, error);
+    });
 
-  const routing = await providerRouting().catch(() => ({ priority: [], skip: [] }));
-
-  const dispatched = await requestResolve({
-    animeId: anime.id,
-    episode,
-    titles,
-    matches,
-    priority: routing.priority,
-    skip: routing.skip,
-  }).catch(() => false);
-  if (!dispatched) {
     recordResolveMetric({
       animeId: anime.id,
       episodeNumber: episode,
       source: "web",
-      outcome: "error",
-      cacheLayer: layer,
+      outcome: "ready",
+      cacheLayer: "l2",
       durationMs: elapsed(),
     });
-    return jsonError("bridge_unavailable", 502);
+
+    return jsonOk({
+      provider: turkanime.provider,
+      sources: turkanime.sources.map((source) => ({
+        url: mediaPath(source.url, source.referer ?? null),
+        type: source.type,
+        quality: source.quality,
+        server: source.server,
+      })),
+      subtitles: [],
+      expiresAt: new Date(Date.now() + turkanime.ttlMs).toISOString(),
+    });
   }
 
-  recordResolveMetricThrottled(`pending:${anime.id}:${episode}`, PENDING_METRIC_WINDOW_MS, {
+  recordResolveMetric({
     animeId: anime.id,
     episodeNumber: episode,
     source: "web",
-    outcome: "pending",
-    cacheLayer: layer,
+    outcome: "no_source",
+    cacheLayer: "none",
     durationMs: elapsed(),
   });
-
-  return jsonOk({ status: "pending", retryAfter: RETRY_AFTER_SEC }, 202);
+  return jsonError("no_source", 404);
 }
