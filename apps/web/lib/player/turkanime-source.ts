@@ -235,7 +235,19 @@ async function hosterOf(embedUrl: string, referer: string): Promise<string | nul
   return html ? parseHosterUrl(html) : null;
 }
 
-/** mail.ru: künye ucu doğrudan MP4 listesi verir (1080p, 360p). */
+/**
+ * mail.ru adresinin ömrü.
+ *
+ * Adres `expire_at` (saniye) taşıyor; süresi geçmiş adres oynatıcıda takılıyor. Ömür bu değerden
+ * hesaplanır, yoksa altı saat varsayılır. Beş dakika pay bırakılır: adres oynatma sırasında ölmesin.
+ */
+function mailRuTtl(url: string): number {
+  const expireAt = Number(new URL(url).searchParams.get("expire_at") ?? 0);
+  if (!Number.isFinite(expireAt) || expireAt <= 0) return 6 * 60 * 60_000;
+  return Math.max(60_000, expireAt * 1000 - Date.now() - 5 * 60_000);
+}
+
+/** mail.ru: künye metodu doğrudan MP4 listesi verir (1080p, 360p). */
 async function mailRuSources(hosterUrl: string): Promise<HostSource[]> {
   const match = hosterUrl.match(/\/video\/(?:embed\/)?_?myvideo\/(\d+)|video\/embed\/(\d+)/);
   const id = match?.[2] ?? match?.[1] ?? hosterUrl.match(/(\d{6,})/)?.[1];
@@ -268,7 +280,7 @@ async function mailRuSources(hosterUrl: string): Promise<HostSource[]> {
       quality: typeof video.key === "string" ? video.key : null,
       server: "mail.ru",
       referer: "https://my.mail.ru/",
-      ttlMs: TURKANIME_TTL_MS,
+      ttlMs: mailRuTtl(absolute),
     });
   }
   // Yüksek çözünürlük önce.
@@ -377,13 +389,16 @@ export async function resolveTurkanimeEpisode(input: {
       title: candidate.title,
       score: candidate.score,
       ttlMs: Math.min(...playable.map((source) => source.ttlMs)),
-      sources: playable.map((source) => ({
-        url: source.url,
-        type: "file",
-        server: source.server,
-        quality: source.quality,
-        referer: source.referer,
-      })),
+      // Yüksek çözünürlük önce: oynatıcı ilk kaynağı açar.
+      sources: playable
+        .sort((left, right) => parseQuality(right.quality) - parseQuality(left.quality))
+        .map((source) => ({
+          url: source.url,
+          type: "file",
+          server: source.server,
+          quality: source.quality,
+          referer: source.referer,
+        })),
     };
   }
 
