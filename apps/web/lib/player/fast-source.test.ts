@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   decodeWatchUrl,
+  matchCatalog,
   normalizeTitle,
   pickBestCandidate,
   searchQueries,
@@ -95,6 +96,28 @@ describe("pickBestCandidate", () => {
 
   it("aday yoksa null döner", () => {
     expect(pickBestCandidate(["Frieren"], [])).toBeNull();
+  });
+});
+
+describe("matchCatalog", () => {
+  const catalog = [
+    { slug: "dandadan", title: "Dandadan" },
+    { slug: "dandadan-3", title: "Dandadan 3. Sezon" },
+    { slug: "howl", title: "Howl's Moving Castle" },
+  ];
+
+  it("kıvrık kesme yüzünden aramada bulunamayan başlığı katalogdan bulur", () => {
+    const found = matchCatalog(["Howl‘s Moving Castle"], catalog);
+    expect(found[0]?.slug).toBe("howl");
+  });
+
+  it("farklı sezonun kaydını kabul etmez", () => {
+    const found = matchCatalog(["Dandadan 3rd Season"], catalog);
+    expect(found.map((item) => item.slug)).toEqual(["dandadan-3"]);
+  });
+
+  it("alakasız başlıkta boş liste döner", () => {
+    expect(matchCatalog(["Naruto"], catalog)).toEqual([]);
   });
 });
 

@@ -100,12 +100,23 @@ export function normalizeTitle(value: string): string {
 }
 
 /**
+ * Sezon işaretini tek biçime getirir: `Dandadan 3rd Season` ve `Dandadan 3. Sezon` →
+ * `dandadan s3`.\n *
+ * Aksi hâlde aynı sezon iki sitede farklı yazıldığı için puan eşiğin altında kalıyordu.
+ */
+export function canonicalTitle(value: string): string {
+  const season = seasonOf(value);
+  const base = normalizeTitle(value.replace(SEASON_PATTERN, " "));
+  return season === null ? base : `${base} s${season}`;
+}
+
+/**
  * Başlık benzerliği (0-1). Eşit ad 1.0; biri diğerinin başlangıcıysa 0.8; ortak sözcük oranı 0.55.
  * `resolve.py` içindeki puanla aynı davranır ki iki katman aynı başlığı seçsin.
  */
 export function titleScore(query: string, candidate: string): number {
-  const left = normalizeTitle(query);
-  const right = normalizeTitle(candidate);
+  const left = canonicalTitle(query);
+  const right = canonicalTitle(candidate);
   if (!left || !right) return 0;
   if (left === right) return 1;
   if (right.startsWith(left) || left.startsWith(right)) return 0.8;
@@ -239,6 +250,54 @@ export function searchQueries(titles: string[]): { query: string; season: number
   return queries;
 }
 
+/**
+ * Katalog: API'nin tüm başlıkları (`/animes`).
+ *
+ * Arama birebir metin araması olduğu için "Howl‘s Moving Castle" gibi farklı kesme işareti
+ * taşıyan başlıklar aranamıyor. Katalog bir kez çekilip örnekte tutulur ve başlıklar yerel
+ * olarak puanlanır; böylece kaynak varken "bulunamadı" denmez.
+ */
+const CATALOG_TTL_MS = 6 * 60 * 60_000;
+const CATALOG_PAGE_LIMIT = 500;
+const CATALOG_MAX_PAGES = 4;
+let catalogCache: { at: number; items: { slug: string; title: string }[] } | null = null;
+
+async function loadCatalog(): Promise<{ slug: string; title: string }[]> {
+  if (catalogCache && Date.now() - catalogCache.at < CATALOG_TTL_MS) return catalogCache.items;
+  const items: { slug: string; title: string }[] = [];
+  for (let page = 1; page <= CATALOG_MAX_PAGES; page += 1) {
+    const payload = (await getJson(`/animes?page=${page}&limit=${CATALOG_PAGE_LIMIT}`)) as
+      | { data?: SearchItem[] }
+      | null;
+    const batch = Array.isArray(payload?.data) ? payload.data : [];
+    for (const item of batch) {
+      if (typeof item.slug !== "string" || item.slug === "") continue;
+      items.push({ slug: item.slug, title: typeof item.name === "string" ? item.name : item.slug });
+    }
+    if (batch.length < CATALOG_PAGE_LIMIT) break;
+  }
+  if (items.length > 0) catalogCache = { at: Date.now(), items };
+  return items;
+}
+
+/** Katalogdaki adları başlıklarla puanlar; sezon işareti uyuşmayanları eler. */
+export function matchCatalog(titles: string[], catalog: { slug: string; title: string }[]): FastCandidate[] {
+  const wanted = titles.map((title) => ({ title, season: seasonOf(title) }));
+  const scored: FastCandidate[] = [];
+  for (const item of catalog) {
+    let best = 0;
+    for (const query of wanted) {
+      const score = titleScore(query.title, item.title);
+      if (score < MIN_SCORE) continue;
+      // Sezon işaretli başlıkta farklı sezonun kaydı gösterilmez.
+      if (query.season !== null && seasonOf(item.title) !== query.season) continue;
+      if (score > best) best = score;
+    }
+    if (best > 0) scored.push({ slug: item.slug, title: item.title, score: best });
+  }
+  return scored.sort((left, right) => right.score - left.score).slice(0, 5);
+}
+
 /** Sorguları paralel çalıştırır; aday listesi döner. */
 export async function searchCandidates(titles: string[]): Promise<FastCandidate[]> {
   const found = new Map<string, FastCandidate>();
@@ -259,6 +318,10 @@ export async function searchCandidates(titles: string[]): Promise<FastCandidate[
       if (season !== null && seasonOf(name) !== season) continue;
       if (!found.has(item.slug)) found.set(item.slug, { slug: item.slug, title: name, score: 0 });
     }
+  }
+  if (found.size === 0) {
+    const catalog = await loadCatalog().catch(() => []);
+    return matchCatalog(titles, catalog);
   }
   return [...found.values()];
 }

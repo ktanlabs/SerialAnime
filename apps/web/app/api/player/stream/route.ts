@@ -17,7 +17,7 @@ import { FAST_LINK_TTL_MS, FAST_PROVIDER, resolveFastEpisode } from "@/lib/playe
 import { type CacheLayer, recordResolveMetric, recordResolveMetricThrottled } from "@/lib/player/metrics";
 import { prefetchNextEpisode } from "@/lib/player/prefetch";
 import { providerRouting } from "@/lib/player/providers";
-import { mediaPath, signMediaUrl } from "@/lib/player/sign";
+import { mediaPath } from "@/lib/player/sign";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -236,11 +236,12 @@ export async function GET(request: Request) {
       provider: fast.provider,
       sources: fast.sources.map((source) => ({
         /*
-         * Doğrudan CDN adresi verilir: video trafiği sunucumuzdan geçmez, ileri/geri sarma
-         * tarayıcıda çalışır. `t` yalnızca "kaynak bozuk" raporu için eklenir; CDN sorgu dizesini
-         * yok sayar.
+         * Adres imzalı proxy'den verilir. Doğrudan CDN adresi tarayıcıda AÇILMIYOR: kaynak
+         * `cross-origin-resource-policy: same-origin` gönderiyor ve Chrome isteği
+         * "ERR_BLOCKED_BY_RESPONSE.NotSameOrigin" ile kesiyor (ölçüldü). Proxy aynı zamanda
+         * kaynak bozuk raporunun adresi de taşır.
          */
-        url: `${source.url}?t=${encodeURIComponent(signMediaUrl(source.url, null))}`,
+        url: mediaPath(source.url, source.referer ?? null),
         type: source.type,
         quality: source.quality,
         server: source.server,
