@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { decodeWatchUrl, normalizeTitle, pickBestCandidate, titleScore } from "./fast-source";
+import {
+  decodeWatchUrl,
+  normalizeTitle,
+  pickBestCandidate,
+  searchQueries,
+  seasonOf,
+  titleScore,
+} from "./fast-source";
 
 const BASE = "https://anime-api.ewgsta.workers.dev";
 
@@ -34,6 +41,37 @@ describe("titleScore", () => {
 
   it("alakasız adda 0 verir", () => {
     expect(titleScore("Naruto", "One Piece")).toBe(0);
+  });
+});
+
+describe("seasonOf", () => {
+  it("İngilizce ve Türkçe sezon işaretini okur", () => {
+    expect(seasonOf("Dandadan 3rd Season")).toBe(3);
+    expect(seasonOf("One Piece Season 2")).toBe(2);
+    expect(seasonOf("Jujutsu Kaisen 2. Sezon")).toBe(2);
+  });
+
+  it("sezon işareti yoksa null döner", () => {
+    expect(seasonOf("Frieren: Beyond Journey’s End")).toBeNull();
+  });
+});
+
+describe("searchQueries", () => {
+  it("kıvrık kesme yüzünden boş dönen başlık için kısa sorgu üretir", () => {
+    // Ölçüldü: bu başlıkla API boş liste dönüyor, "Frieren" ise seriyi buluyor.
+    const queries = searchQueries(["Frieren: Beyond Journey’s End"]).map((item) => item.query);
+    expect(queries).toContain("Frieren");
+  });
+
+  it("aynı başlığı iki kez aramaz", () => {
+    const queries = searchQueries(["Dandadan 3rd Season", "Dandadan 3rd Season"]);
+    const keys = queries.map((item) => item.query.toLowerCase());
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it("sezon sorgusuna sezon numarasını yazar", () => {
+    const queries = searchQueries(["Dandadan 3rd Season"]);
+    expect(queries).toContainEqual({ query: "Dandadan", season: 3 });
   });
 });
 

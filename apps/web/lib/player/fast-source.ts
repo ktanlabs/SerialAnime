@@ -29,8 +29,14 @@ export const FAST_LINK_TTL_MS = 90 * 24 * 60 * 60_000;
 
 /** Başlık eşleşmesinde kabul edilen en düşük puan (resolve.py ile aynı). */
 const MIN_SCORE = 0.45;
-/** Aynı anda en fazla bu kadar başlık denenir. */
-const MAX_TITLES = 3;
+/**
+ * En fazla bu kadar arama sorgusu denenir.
+ *
+ * API'nin araması birebir metin aramasıdır: `Frieren: Beyond Journey’s End` (kıvrık kesme)
+ * boş liste döner, `Frieren` ise seriyi bulur. Bu yüzden her başlık için kısa biçimler de
+ * denenir; yoksa kaynak varken "bulunamadı" deniyordu.
+ */
+const MAX_QUERIES = 6;
 /** Ağ zaman aşımı: kullanıcı bu katmanda beklemesin. */
 const TIMEOUT_MS = 6_000;
 /**
@@ -63,6 +69,22 @@ export function fastSourceEnabled(): boolean {
 function baseUrl(): string {
   const configured = process.env.PLAYER_FAST_API_URL?.trim();
   return (configured && configured.startsWith("https://") ? configured : DEFAULT_BASE_URL).replace(/\/+$/, "");
+}
+
+/**
+ * Sezon işareti: API'de sezonlar ayrı kayıt (`Dandadan 3rd Season`).
+ *
+ * Kısa sorgu başka sezonun kaydını bulabildiği için, sezon işaretli başlıklarda yalnızca aynı
+ * sezon numarasını taşıyan aday kabul edilir; yanlış sezonun bölümü gösterilmez.
+ */
+const SEASON_PATTERN = /(\d+)\s*(?:st|nd|rd|th)\s*season|season\s*(\d+)|(\d+)\.\s*sezon/i;
+
+/** Başlıktaki sezon numarası; yoksa `null`. */
+export function seasonOf(title: string): number | null {
+  const match = title.match(SEASON_PATTERN);
+  if (!match) return null;
+  const raw = match[1] ?? match[2] ?? match[3];
+  return raw ? Number(raw) : null;
 }
 
 /** Türkçe karakterleri de sadeleştirip karşılaştırılabilir hâle getirir. */
@@ -184,15 +206,57 @@ interface EpisodeItem {
   sources?: unknown;
 }
 
-/** Başlıkları sırayla arar; aday listesi döner. */
+/**
+ * Aranacak sorgular: tam başlık, iki nokta öncesi ve sezon işareti çıkarılmış hâli.
+ *
+ * `season` alanı doluysa sorgu bir sezona aittir; o sorgudan gelen adayın da aynı sezonu
+ * taşıması gerekir.
+ */
+export function searchQueries(titles: string[]): { query: string; season: number | null }[] {
+  const seen = new Set<string>();
+  const queries: { query: string; season: number | null }[] = [];
+  const push = (query: string, season: number | null) => {
+    const key = normalizeTitle(query);
+    if (!key || seen.has(key) || queries.length >= MAX_QUERIES) return;
+    seen.add(key);
+    queries.push({ query: query.trim(), season });
+  };
+
+  for (const title of titles) {
+    push(title, null);
+    const beforeColon = title.split(":")[0]?.trim() ?? "";
+    if (beforeColon && beforeColon !== title.trim()) push(beforeColon, null);
+    const season = seasonOf(title);
+    if (season !== null) {
+      const base = title
+        .replace(SEASON_PATTERN, " ")
+        .replace(/[:\-–—]+\s*$/, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (base) push(base, season);
+    }
+  }
+  return queries;
+}
+
+/** Sorguları paralel çalıştırır; aday listesi döner. */
 export async function searchCandidates(titles: string[]): Promise<FastCandidate[]> {
   const found = new Map<string, FastCandidate>();
-  for (const title of titles.slice(0, MAX_TITLES)) {
-    const payload = (await getJson(`/search?q=${encodeURIComponent(title)}`)) as { data?: SearchItem[] } | null;
+  const queries = searchQueries(titles);
+  const responses = await Promise.all(
+    queries.map(async (item) => ({
+      season: item.season,
+      payload: (await getJson(`/search?q=${encodeURIComponent(item.query)}`)) as { data?: SearchItem[] } | null,
+    })),
+  );
+
+  for (const { season, payload } of responses) {
     if (!payload || !Array.isArray(payload.data)) continue;
     for (const item of payload.data) {
       if (typeof item.slug !== "string" || item.slug === "") continue;
       const name = typeof item.name === "string" ? item.name : item.slug;
+      // Sezon işaretli sorgu yalnızca aynı sezonun kaydını kabul eder.
+      if (season !== null && seasonOf(name) !== season) continue;
       if (!found.has(item.slug)) found.set(item.slug, { slug: item.slug, title: name, score: 0 });
     }
   }
