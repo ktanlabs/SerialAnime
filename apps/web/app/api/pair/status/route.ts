@@ -28,13 +28,17 @@ export async function POST(request: Request) {
 
   const response = NextResponse.json({ status: "approved" }, { headers: { "Cache-Control": "no-store" } });
   // Better Auth oturum çerezi: adı ve değeri onaylayan cihazdan geldi. TV artık gerçek oturuma sahip.
+  // `__Secure-` önekli çerez HTTPS ister; proxy arkasında protokol başlıktan okunur.
+  const forwardedProto = request.headers.get("x-forwarded-proto");
+  const https =
+    forwardedProto === "https" || new URL(request.url).protocol === "https:" || process.env.NODE_ENV === "production";
   response.cookies.set({
     name: cookie.name,
     value: cookie.value,
     httpOnly: true,
     sameSite: "lax",
     path: "/",
-    secure: cookie.name.startsWith("__Secure-"),
+    secure: https || cookie.name.startsWith("__Secure-"),
     maxAge: 60 * 60 * 24 * 30,
   });
   return response;

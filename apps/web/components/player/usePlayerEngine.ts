@@ -171,6 +171,36 @@ export function usePlayerEngine({
     if (videoRef.current) videoRef.current.playbackRate = prefs.rate;
   }, [prefs.rate, sourceIndex, phase]);
 
+  /*
+   * Medya öğesi sürümü.
+   *
+   * Tam ekranda oynatıcı `document.body`ye taşınır (portal). Aynı React ağacı başka bir
+   * kapsayıcıya taşındığında React alt ağacı yeniden kurar: `<video>` ve `<canvas>` yeni
+   * öğeler olur. Motorun durumu (kaynak listesi, `phase`, `started`) korunur ama ağ
+   * efektleri yeniden çalışmadığı için yeni video boş kalırdı. Bu sayaç, medya öğesi her
+   * yeniden bağlandığında ilgili efektleri tetikler; oynatma konumu da geri yüklenir.
+   */
+  const [mediaEpoch, setMediaEpoch] = useState(0);
+  const wasPlayingRef = useRef(false);
+  const videoMountedRef = useRef(false);
+  const canvasMountedRef = useRef(false);
+
+  // İlk bağlanmada sayaç artmaz: akış yalnızca bir kez yüklenir. Sayaç, öğe yeniden
+  // kurulduğunda (tam ekran aç/kapat) artar.
+  const attachVideo = useCallback((element: HTMLVideoElement | null) => {
+    videoRef.current = element;
+    if (!element) return;
+    if (videoMountedRef.current) setMediaEpoch((epoch) => epoch + 1);
+    videoMountedRef.current = true;
+  }, []);
+
+  const attachCanvas = useCallback((element: HTMLCanvasElement | null) => {
+    canvasRef.current = element;
+    if (!element) return;
+    if (canvasMountedRef.current) setMediaEpoch((epoch) => epoch + 1);
+    canvasMountedRef.current = true;
+  }, []);
+
   /* ------------------------------------------------- cihaz içi görüntü motoru */
 
   useEffect(() => {
@@ -189,7 +219,7 @@ export function usePlayerEngine({
       enhancer.dispose();
       enhancerRef.current = null;
     };
-  }, [prefs.upscale, phase, sourceIndex]);
+  }, [prefs.upscale, phase, sourceIndex, mediaEpoch]);
 
   /* ------------------------------------------------------------- intro */
 
@@ -495,7 +525,30 @@ export function usePlayerEngine({
       video.removeAttribute("src");
       video.load();
     };
-  }, [sources, sourceIndex, phase, markSourceBad, advanceSource]);
+  }, [sources, sourceIndex, phase, markSourceBad, advanceSource, mediaEpoch]);
+
+  /*
+   * Medya yeniden bağlandı (tam ekran aç/kapat): kaldığı yerden devam et.
+   * Portal taşıması `<video>` öğesini yeniler; süre, ses ve konum sıfırlanır.
+   */
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || mediaEpoch === 0 || phase !== "ready") return;
+    const resumeAt = positionRef.current;
+    const apply = () => {
+      if (resumeAt > 1 && Number.isFinite(video.duration) && resumeAt < video.duration - 1) {
+        try {
+          video.currentTime = resumeAt;
+        } catch {
+          /* konum yazılamazsa baştan oynar */
+        }
+      }
+      if (wasPlayingRef.current) void video.play().catch(() => undefined);
+    };
+    if (video.readyState >= 1) apply();
+    else video.addEventListener("loadedmetadata", apply, { once: true });
+    return () => video.removeEventListener("loadedmetadata", apply);
+  }, [mediaEpoch, phase]);
 
   /* ------------------------------------------- silinmiş video (yer tutucu) */
 
@@ -827,7 +880,6 @@ export function usePlayerEngine({
 
   const toggleFullscreen = useCallback(() => {
     const shell = shellRef.current;
-    const video = videoRef.current;
     // Capacitor uygulaması: iOS native oynatıcısını açma. Sayfa içi tam ekran + yatay yön.
     if (isNativeApp()) {
       void hapticImpact("medium");
@@ -854,9 +906,10 @@ export function usePlayerEngine({
       void shell.requestFullscreen().catch(() => undefined);
       return;
     }
-    (
-      video as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null
-    )?.webkitEnterFullscreen?.();
+    // iOS Safari: öğe tam ekran API'si yok; sayfa içi tam ekrana düşülür.
+    setIsFullscreen(true);
+    document.body.style.overflow = "hidden";
+    document.documentElement.classList.add("player-fullscreen");
   }, [isFullscreen]);
 
   const togglePip = useCallback(() => {
@@ -871,10 +924,28 @@ export function usePlayerEngine({
   }, []);
 
   useEffect(() => {
-    const sync = () => setIsFullscreen(document.fullscreenElement !== null);
+    const sync = () => {
+      const active = document.fullscreenElement !== null;
+      setIsFullscreen(active);
+      document.body.style.overflow = active ? "hidden" : "";
+      document.documentElement.classList.toggle("player-fullscreen", active);
+    };
     document.addEventListener("fullscreenchange", sync);
     return () => document.removeEventListener("fullscreenchange", sync);
   }, []);
+
+  /* Tam ekrandayken başka bir bölüme geçilirse sayfa kilidi ve yön kilidi açık kalmasın. */
+  useEffect(
+    () => () => {
+      document.body.style.overflow = "";
+      document.documentElement.classList.remove("player-fullscreen");
+      if (isNativeApp()) {
+        void unlockOrientation();
+        void showStatusBar();
+      }
+    },
+    [],
+  );
 
   const selectLevel = useCallback((index: number) => {
     setLevelIndex(index);
@@ -932,12 +1003,14 @@ export function usePlayerEngine({
     if (!video) return;
     setDuration(video.duration || 0);
     durationRef.current = video.duration || 0;
-    if (
-      !resumedRef.current &&
-      initialPositionSec > 5 &&
-      (!video.duration || initialPositionSec < video.duration - 10)
-    ) {
-      video.currentTime = initialPositionSec;
+    // İlk açılışta kaydedilmiş konum, tam ekran geçişlerinde son izlenen konum geri yüklenir.
+    const resumeTarget = resumedRef.current ? positionRef.current : initialPositionSec;
+    if (resumeTarget > 5 && (!video.duration || resumeTarget < video.duration - 10)) {
+      try {
+        video.currentTime = resumeTarget;
+      } catch {
+        /* konum yazılamazsa baştan oynar */
+      }
     }
     resumedRef.current = true;
   }, [initialPositionSec]);
@@ -963,6 +1036,7 @@ export function usePlayerEngine({
   const handlePlay = useCallback(() => {
     setPlaying(true);
     setStarted(true);
+    wasPlayingRef.current = true;
     // Kullanıcı geri dönüp yeniden oynattıysa sıradaki bölüm teklifi kapanır.
     setUpNext(false);
     showControls();
@@ -970,6 +1044,7 @@ export function usePlayerEngine({
 
   const handlePause = useCallback(() => {
     setPlaying(false);
+    wasPlayingRef.current = false;
     setControlsVisible(true);
     persist(true);
   }, [persist]);
@@ -979,6 +1054,7 @@ export function usePlayerEngine({
 
   const handleEnded = useCallback(() => {
     setPlaying(false);
+    wasPlayingRef.current = false;
     persist(true);
     // Süresi birkaç saniye olan "video" silinmiş kaynaktır: otomatik geç.
     if (
@@ -1087,6 +1163,8 @@ export function usePlayerEngine({
     shellRef,
     videoRef,
     canvasRef,
+    attachVideo,
+    attachCanvas,
     /* durum */
     prefs,
     phase,

@@ -101,7 +101,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     scopes: Record<string, boolean>;
   }>({ active: false, message: null, scopes: {} });
 
-  const { data: session } = authClient.useSession();
+  const { data: session, isPending: sessionPending } = authClient.useSession();
   const sessionUserId = session?.user?.id ?? null;
   // Oturum değiştiğinde eski kullanıcının durumu bir an bile görünmesin.
   const visibleAccount = account && accountUserId === sessionUserId ? account : null;
@@ -307,7 +307,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               : "pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px))] md:pb-16",
           )}
         >
-          {tv && !session?.user ? <TvPairingScreen /> : children}
+          {/*
+            TV'de girişli değilken eşleştirme ekranı açılır. Giriş/kayıt ve eşleştirme
+            sayfaları kendi içeriklerini gösterir: şifreyle giriş de mümkün kalsın.
+          */}
+          {tv && !sessionPending && !session?.user && !authRoute ? <TvPairingScreen /> : children}
         </main>
         {chromeHidden ? null : <Footer />}
       </div>

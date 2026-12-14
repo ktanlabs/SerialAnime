@@ -104,8 +104,8 @@ export function AnimePlayer({
         left: 0,
         right: 0,
         bottom: 0,
-        width: "100%",
-        height: "100%",
+        width: "100vw",
+        height: "100dvh",
         maxWidth: "none",
         maxHeight: "none",
         aspectRatio: "auto",
@@ -134,7 +134,7 @@ export function AnimePlayer({
       className={cn(
         "group/player relative select-none overflow-hidden bg-black outline-none touch-manipulation [&::backdrop]:bg-black",
         isFullscreen
-          ? "fixed inset-0 z-[2147483647] h-screen w-screen max-h-none max-w-none aspect-auto rounded-none"
+          ? "fixed inset-0 z-[2147483647] h-[100dvh] w-screen max-h-none max-w-none aspect-auto rounded-none"
           : "aspect-video max-h-[calc(100dvh-9rem)] w-full rounded-control focus-visible:ring-2 focus-visible:ring-primary [&:fullscreen]:h-full [&:fullscreen]:w-full [&:fullscreen]:max-w-none [&:fullscreen]:aspect-auto [&:fullscreen]:rounded-none",
       )}
     >

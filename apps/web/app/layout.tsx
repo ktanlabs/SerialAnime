@@ -10,6 +10,7 @@ import {
   SITE_URL,
 } from "@/lib/core/site";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
+import { themeExtrasScript } from "@/lib/core/theme";
 import { ToastProvider } from "@/components/ui/toast";
 import { PressSprings } from "@/components/motion/PressSprings";
 import "./globals.css";
@@ -132,6 +133,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body
         className={`${sans.variable} ${manrope.variable} ${bebas.variable} ${caveat.variable} font-sans antialiased`}
       >
+        {/* Vurgu rengi ve OLED seçimi: ilk boyamadan önce, tema betiğinden hemen sonra. */}
+        <script dangerouslySetInnerHTML={{ __html: themeExtrasScript }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

@@ -17,6 +17,13 @@ const PAIRING_TTL_MS = 10 * 60_000;
 /** Aynı ömrün dakika karşılığı: arayüzde "10 dakika" metni sabit yazılmaz, buradan okunur. */
 export const PAIRING_TTL_MINUTES = Math.round(PAIRING_TTL_MS / 60_000);
 
+/**
+ * Onaydan sonra çerezin yeniden verilebildiği süre.
+ * TV çerezi alamadan sayfayı yenilerse ya da istek düşerse kullanıcı yeniden kod üretmek
+ * zorunda kalmasın; kayıt bu pencereden sonra silinir.
+ */
+const PAIRING_DELIVERY_WINDOW_MS = 3 * 60_000;
+
 export interface StartedPairing {
   id: string;
   secret: string;
@@ -89,6 +96,7 @@ export interface PairingRecord {
   userId: string | null;
   sessionCookieName: string | null;
   sessionCookieValue: string | null;
+  approvedAt: Date | null;
   userCode: string;
 }
 
@@ -103,6 +111,7 @@ export async function getPairing(secret: string): Promise<PairingRecord | null> 
       userId: schema.devicePairing.userId,
       sessionCookieName: schema.devicePairing.sessionCookieName,
       sessionCookieValue: schema.devicePairing.sessionCookieValue,
+      approvedAt: schema.devicePairing.approvedAt,
       userCode: schema.devicePairing.userCode,
     })
     .from(schema.devicePairing)
@@ -140,20 +149,24 @@ export async function approvePairing(input: {
 }
 
 /**
- * TV'nin yoklaması: onaylanmışsa çerezi döndürür ve kaydı siler (tek kullanım).
- * Onaylanmadıysa null; TV beklemeye devam eder.
+ * TV'nin yoklaması: onaylanmışsa çerezi döndürür.
+ *
+ * Çerez onaydan sonra kısa bir süre yeniden verilir: TV sayfayı yenilerken istek düşerse
+ * kullanıcı yeniden kod üretmez. Pencere kapanınca kayıt silinir.
  */
 export async function takeApprovedPairing(secret: string): Promise<PairingCookie | null> {
   const pairing = await getPairing(secret);
   if (!pairing || pairing.status !== "approved") return null;
   if (!pairing.sessionCookieName || !pairing.sessionCookieValue) return null;
 
-  // Önce satırı sil: aynı anahtar ikinci kez oturum çalamasın.
-  const deleted = await db
-    .delete(schema.devicePairing)
-    .where(eq(schema.devicePairing.id, pairing.id))
-    .returning({ id: schema.devicePairing.id });
-  if (deleted.length === 0) return null;
+  const approvedAt = pairing.approvedAt?.getTime() ?? 0;
+  if (!approvedAt || Date.now() - approvedAt > PAIRING_DELIVERY_WINDOW_MS) {
+    await db
+      .delete(schema.devicePairing)
+      .where(eq(schema.devicePairing.id, pairing.id))
+      .catch(() => undefined);
+    return null;
+  }
 
   return { name: pairing.sessionCookieName, value: pairing.sessionCookieValue };
 }

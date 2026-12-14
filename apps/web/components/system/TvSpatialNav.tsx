@@ -54,7 +54,20 @@ export function TvSpatialNav() {
   useEffect(() => {
     if (!tv) return;
 
+    // Hiçbir öğe odaklı değilse kumandanın ilk basışı sayfayı gezmeye başlatır:
+    // odaklanabilir ilk öğeye geçilir. Aksi halde ok tuşları boşa giderdi.
+    const focusFirst = () => {
+      if (document.activeElement && document.activeElement !== document.body) return false;
+      const first = document.querySelector<HTMLElement>(FOCUSABLE);
+      first?.focus({ preventScroll: true });
+      return Boolean(first);
+    };
+
     const onKey = (e: KeyboardEvent) => {
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key) && focusFirst()) {
+        e.preventDefault();
+        return;
+      }
       switch (e.key) {
         case "ArrowUp":
           e.preventDefault();

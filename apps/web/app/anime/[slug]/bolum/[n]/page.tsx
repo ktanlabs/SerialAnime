@@ -327,7 +327,7 @@ export default async function EpisodePage({ params }: PageProps) {
       {/* 2. Bölüm künyesi: başlık, bölüm adı ve doğrulanabilir meta satırı. */}
       <header className="flex flex-col gap-3">
         <div className="min-w-0">
-          <h1 className="text-[1.0625rem] font-bold leading-tight tracking-[-0.015em] text-balance sm:text-xl">
+          <h1 className="text-[1.0625rem] font-bold leading-tight tracking-[-0.015em] text-balance sm:text-xl tv:text-2xl">
             <Link href={`/anime/${anime.slug}`} className="hover:text-primary">
               {anime.displayTitle} {episodeNumber}. Bölüm
             </Link>

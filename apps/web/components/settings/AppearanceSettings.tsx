@@ -5,13 +5,13 @@ import { Check, Monitor, Moon, Sun } from "lucide-react";
 import { THEME_CHOICES, THEME_LABELS, type ThemeChoice } from "@/lib/core/theme";
 import { useHydrated } from "@/lib/core/hydration";
 import { cn } from "@/lib/core/cn";
+import { ThemeExtras } from "@/components/settings/ThemeExtras";
 
 /**
- * Görünüm ayarları — sade.
+ * Görünüm ayarları.
  *
- * Yalnızca tema seçimi vardır: Açık, Koyu ya da sistem tercihi. Vurgu rengi,
- * yarıçap, yazı ölçeği gibi kişiselleştirmeler kaldırıldı; tasarım tek bir
- * token setinden gelir (Unbound).
+ * Tema (açık, koyu, sistem) ve üzerine iki kişiselleştirme: vurgu rengi ve OLED
+ * siyah zemin. Hepsi cihazda saklanır, ilk boyamadan önce uygulanır.
  */
 
 const THEME_META: Record<ThemeChoice, { hint: string; icon: typeof Sun; swatches: [string, string] }> = {
@@ -86,6 +86,10 @@ export function AppearanceSettings() {
       <p className="text-xs text-muted-foreground">
         Tema seçimi bu cihazda saklanır ve sayfa yenilenmeden uygulanır.
       </p>
+
+      <div className="border-t pt-4">
+        <ThemeExtras />
+      </div>
     </div>
   );
 }

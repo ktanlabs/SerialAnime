@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useSyncExternalStore } from "react";
-import { KeyRound } from "lucide-react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { KeyRound, Loader2 } from "lucide-react";
 import { authClient } from "@/lib/auth/auth-client";
 import { closeExternalBrowser, isNativeApp, openExternalUrl } from "@/lib/platform/capacitor";
 
@@ -49,6 +49,18 @@ export function SocialAuth({ googleEnabled, mode }: SocialAuthProps) {
   const router = useRouter();
   const [busy, setBusy] = useState<"google" | "passkey" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** Uygulama içinde Google yönlendirmesi sistem tarayıcısında açıldı. */
+  const [handoff, setHandoff] = useState(false);
+  /** Tarayıcıdaki girişin uygulamaya kendiliğinden geçmesi bekleniyor. */
+  const [waiting, setWaiting] = useState(false);
+  const pollRef = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (pollRef.current !== null) window.clearInterval(pollRef.current);
+    },
+    [],
+  );
   const passkeySupported = useSyncExternalStore(
     subscribePasskeySupport,
     hasPasskeySupport,
@@ -62,47 +74,31 @@ export function SocialAuth({ googleEnabled, mode }: SocialAuthProps) {
     setBusy("google");
     setError(null);
     try {
-      // Native uygulama: OAuth'u sistem tarayıcısında aç, deep link ile geri dön.
+      /*
+       * Native uygulama: Google, gömülü WebView'da girişe izin vermez. Yönlendirme sistem
+       * tarayıcısında açılır.
+       *
+       * Tarayıcı çerezleri uygulamanın WebView çerezlerinden ayrıdır: tarayıcıda açılan oturum
+       * uygulamaya kendiliğinden geçmez. Bu yüzden dönüş iki yolla tamamlanır:
+       *  1. Derin bağlantı (`com.serialanime.app://auth/handoff?code=…`) → NativeDeepLinkHandler,
+       *  2. derin bağlantı açılmazsa ekrandaki kod → `/auth/kod`.
+       */
       if (isNativeApp()) {
-        const { data, error: authError } = await authClient.signIn.social({
-          provider: "google",
-          callbackURL: "/auth/handoff",
-          errorCallbackURL: "/giris?google=hata",
-          disableRedirect: true,
-        });
-        if (authError || !data?.url) throw new Error();
-        // Deep link tamamlama NativeDeepLinkHandler tarafından yapılır (soğuk/açık başlatma fark etmeksizin).
-        await openExternalUrl(data.url);
-        // Tarayıcıdan dönünce oturum varsa tamamlama sayfasına git (deep link çalışmadıysa yedek).
-        let completed = false;
-        const checkSession = async () => {
-          if (completed) return;
-          try {
-            const res = await fetch("/api/auth/get-session", { credentials: "include", cache: "no-store" });
-            if (!res.ok) return;
-            const json = (await res.json()) as { session?: unknown } | null;
-            if (json && json.session) {
-              completed = true;
-              await closeExternalBrowser();
-              router.push("/hesabi-tamamla");
-              router.refresh();
-            }
-          } catch {
-            /* no-op */
-          }
-        };
-        const onVisibility = () => {
-          if (document.visibilityState === "visible") {
-            void checkSession();
-            setBusy(null);
-          }
-        };
-        document.addEventListener("visibilitychange", onVisibility);
-        // Periyodik kontrol: bazı ortamlarda visibility olayı gecikebilir.
-        const poll = window.setInterval(() => {
-          if (document.visibilityState === "visible") void checkSession();
-        }, 3000);
-        window.setTimeout(() => window.clearInterval(poll), 120000);
+        /*
+         * Kod kopyalamadan giriş: tarayıcı açılmadan tek kullanımlık bir anahtar üretilir
+         * (`/api/pair/start`). Akış sistem tarayıcısında `/auth/google?d=…` ile başlar;
+         * OAuth durum çerezi de tarayıcıya yazılır (WebView'da yazılırsa geri dönüşte
+         * bulunamaz). Giriş bitince `/auth/handoff?d=…` oturumu anahtara yazar. Uygulama
+         * anahtarı yoklar ve oturumu kendisi alır. Derin bağlantı ve kod yalnızca yedek.
+         */
+        const secret = await startHandoffKey();
+        const target = new URL("/auth/google", window.location.origin);
+        if (secret) target.searchParams.set("d", secret);
+        if (secret) pollHandoff(secret);
+        setWaiting(Boolean(secret));
+        setHandoff(true);
+        setBusy(null);
+        await openExternalUrl(target.toString());
         return;
       }
 
@@ -121,6 +117,62 @@ export function SocialAuth({ googleEnabled, mode }: SocialAuthProps) {
       setError("Google ile giriş başlatılamadı. Tekrar dene.");
       setBusy(null);
     }
+  }
+
+  /** Uygulamanın tarayıcıdaki girişi alması için tek kullanımlık anahtar. */
+  async function startHandoffKey(): Promise<string | null> {
+    try {
+      const response = await fetch("/api/pair/start", { method: "POST", cache: "no-store" });
+      if (!response.ok) return null;
+      const data = (await response.json()) as { secret?: string };
+      return typeof data.secret === "string" && data.secret ? data.secret : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Onaylanan oturumu yoklar, çerezi alır ve hesap tamamlama ekranına geçer. */
+  function pollHandoff(secret: string) {
+    if (pollRef.current !== null) window.clearInterval(pollRef.current);
+    const startedAt = Date.now();
+    pollRef.current = window.setInterval(async () => {
+      if (Date.now() - startedAt > 5 * 60_000) {
+        if (pollRef.current !== null) window.clearInterval(pollRef.current);
+        pollRef.current = null;
+        setWaiting(false);
+        return;
+      }
+      try {
+        const response = await fetch("/api/pair/status", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ secret }),
+          cache: "no-store",
+        });
+        if (!response.ok) return;
+        const data = (await response.json()) as { status?: string };
+        if (data.status !== "approved") return;
+
+        const sessionResponse = await fetch("/api/auth/get-session", {
+          credentials: "include",
+          cache: "no-store",
+        });
+        if (!sessionResponse.ok) return;
+        const sessionData = (await sessionResponse.json().catch(() => null)) as {
+          session?: unknown;
+        } | null;
+        if (!sessionData?.session) return;
+
+        if (pollRef.current !== null) window.clearInterval(pollRef.current);
+        pollRef.current = null;
+        setWaiting(false);
+        await closeExternalBrowser();
+        router.push("/hesabi-tamamla");
+        router.refresh();
+      } catch {
+        /* ağ hatası: sonraki turda tekrar denenir */
+      }
+    }, 2000);
   }
 
   async function passkey() {
@@ -181,13 +233,38 @@ export function SocialAuth({ googleEnabled, mode }: SocialAuthProps) {
           {error}
         </p>
       ) : null}
-      {/* Uygulama tarayıcıdan geri açılmazsa: tarayıcıdaki kodu burada kullan. */}
-      <p className="text-center text-xs leading-relaxed text-muted-foreground">
-        Tarayıcıda giriş yaptın ama uygulama açılmadı mı?{" "}
-        <Link href="/auth/kod" className="font-semibold text-foreground underline underline-offset-2">
-          Kodu gir
-        </Link>
-      </p>
+
+      {handoff ? (
+        <div
+          role="status"
+          className="rounded-surface border border-primary/35 bg-primary/8 p-3 text-left"
+        >
+          <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
+            {waiting ? <Loader2 className="size-4 animate-spin text-primary" aria-hidden="true" /> : null}
+            {waiting ? "Giriş bekleniyor" : "Girişi tarayıcıda tamamla"}
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+            {waiting
+              ? "Tarayıcıda Google ile giriş yap. Bitince uygulama kendiliğinden bağlanır; kod yazmana gerek yok."
+              : "Tarayıcı açıldı. Google hesabınla giriş yap; uygulama bağlantıyı kendisi alır. Açılmazsa kodu buradan girebilirsin."}
+          </p>
+          {waiting ? null : (
+            <Link
+              href="/auth/kod"
+              className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-control bg-primary px-4 text-sm font-semibold text-primary-foreground"
+            >
+              Kodu gir
+            </Link>
+          )}
+        </div>
+      ) : (
+        <p className="text-center text-xs leading-relaxed text-muted-foreground">
+          Tarayıcıda giriş yaptın ama uygulama açılmadı mı?{" "}
+          <Link href="/auth/kod" className="font-semibold text-foreground underline underline-offset-2">
+            Kodu gir
+          </Link>
+        </p>
+      )}
     </div>
   );
 }

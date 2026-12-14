@@ -4,6 +4,9 @@
 /* Karanlık varyantı proje temasından gelir (next-themes data-theme yazar). */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/* TV varyantı: yalnızca kumandayla gezinilen geniş ekranlarda geçerli (TvNav ekler). */
+@custom-variant tv (&:where(body.tv-mode, body.tv-mode *));
+
 /* ==========================================================================
    SerialAnime — tema v3 (shadcn tokenları)
    --------------------------------------------------------------------------
@@ -42,7 +45,7 @@
   --card-foreground: var(--foreground);
   --popover: oklch(1 0 0);
   --popover-foreground: var(--foreground);
-  --primary: #1f7ae0;
+  --primary: oklch(var(--accent-l) var(--accent-c) var(--accent-h));
   --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.967 0.001 286.375);
   --secondary-foreground: var(--foreground);
@@ -153,7 +156,7 @@
   --card-foreground: var(--foreground);
   --popover: oklch(0.19 0.005 285.885);
   --popover-foreground: var(--foreground);
-  --primary: #1f7ae0;
+  --primary: oklch(var(--accent-l) var(--accent-c) var(--accent-h));
   --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.225 0.006 286.033);
   --secondary-foreground: var(--foreground);
@@ -2410,6 +2413,63 @@ body::before {
   }
 }
 
+/* ==========================================================================
+   Vurgu rengi seçenekleri
+   --------------------------------------------------------------------------
+   Tek bir OKLCH ekseni: Ayarlar > Görünüm `<html data-accent>` yazar. Renkler
+   açık ve koyu temada aynı açıyı kullanır; parlaklık koyu temada biraz artar.
+   ========================================================================== */
+[data-accent="okyanus"] {
+  --accent-h: 250;
+  --accent-l: 0.55;
+  --accent-c: 0.16;
+}
+[data-accent="sakura"] {
+  --accent-h: 355;
+  --accent-l: 0.58;
+  --accent-c: 0.18;
+}
+[data-accent="orman"] {
+  --accent-h: 155;
+  --accent-l: 0.52;
+  --accent-c: 0.13;
+}
+[data-accent="mor"] {
+  --accent-h: 300;
+  --accent-l: 0.54;
+  --accent-c: 0.19;
+}
+[data-accent="mercan"] {
+  --accent-h: 32;
+  --accent-l: 0.58;
+  --accent-c: 0.18;
+}
+[data-accent="turkuaz"] {
+  --accent-h: 200;
+  --accent-l: 0.55;
+  --accent-c: 0.12;
+}
+[data-theme="dark"][data-accent="okyanus"] {
+  --accent-l: 0.62;
+}
+[data-theme="dark"][data-accent="orman"] {
+  --accent-l: 0.62;
+}
+[data-theme="dark"][data-accent="mor"] {
+  --accent-l: 0.63;
+}
+
+/* OLED: tam siyah zemin. Yalnızca koyu temada geçerlidir. */
+[data-theme="dark"][data-surface="oled"] {
+  --background: oklch(0 0 0);
+  --card: oklch(0.13 0.003 286);
+  --popover: oklch(0.13 0.003 286);
+  --secondary: oklch(0.2 0.005 286);
+  --header: oklch(0.09 0.003 286);
+  --field: oklch(0.1 0.004 286);
+  --bg-deep: oklch(0 0 0);
+}
+
 /* Sahne ışığı: Unbound'da sayfa düz zemin ve nokta çizer; ağır parıltı kalkar. */
 @utility screen-wash {
   background-image: radial-gradient(60% 46% at 50% 0%, var(--wash-primary) 0%, transparent 70%);
@@ -2491,4 +2551,59 @@ body.tv-mode * {
 body.tv-mode .skeleton::after,
 body.tv-mode .player-loading-bar::after {
   animation-duration: 1.2s !important;
+}
+
+body.tv-mode {
+  /* TV'de içerik kenarlardan uzak dursun: 10 ft mesafede taranabilirlik. */
+  --page-gutter: 3rem;
+  --header-h: 5rem;
+  font-size: 1.1875rem;
+}
+
+/* Odak halkası Netflix tarzı: kalın çerçeve + hafif büyüme. Uzak mesafeden görünür. */
+body.tv-mode :focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 4px;
+  border-radius: var(--radius-control);
+  box-shadow: 0 0 0 10px oklch(from var(--primary) l c h / 0.22);
+  transform: scale(1.035);
+  z-index: 1;
+}
+body.tv-mode :focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* TV'de kaydırma çubuğu görünmez; odak taşması rayları kendiliğinden kaydırır. */
+body.tv-mode * {
+  scrollbar-width: none;
+}
+body.tv-mode *::-webkit-scrollbar {
+  display: none;
+}
+
+/* Başlıklar ve bölüm rafı 10 ft mesafeye göre büyür. */
+body.tv-mode .screen-head {
+  font-size: 1.5rem;
+}
+body.tv-mode .page-frame {
+  max-width: 96rem;
+}
+body.tv-mode .rail {
+  gap: 1rem;
+  scroll-padding-inline: 1rem;
+}
+body.tv-mode .press,
+body.tv-mode .press-flat {
+  translate: none;
+}
+
+/* Tam ekran oynatıcı: portal gövdeye taşınır, sayfa kaydırması kilitlenir. */
+html.player-fullscreen,
+html.player-fullscreen body {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+  background: #000;
+}
+html.player-fullscreen [data-player-hide] {
+  display: none !important;
 }

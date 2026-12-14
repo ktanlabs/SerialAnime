@@ -293,7 +293,7 @@ export default async function AnimePage({ params }: PageProps) {
       <article className="pb-28 sm:pb-16">
         <div className="page-frame pt-3 sm:pt-5">
           {/* 1. Künye başlığı — afiş solda, ad ve eylemler sağda. */}
-          <div className="grid gap-6 md:grid-cols-[10rem_minmax(0,1fr)] lg:grid-cols-[12.5rem_minmax(0,1fr)] lg:gap-8">
+          <div className="grid gap-6 md:grid-cols-[10rem_minmax(0,1fr)] lg:grid-cols-[12.5rem_minmax(0,1fr)] lg:gap-8 md:tv:grid-cols-[16rem_minmax(0,1fr)] md:tv:gap-10">
             <div className="relative aspect-[16/9] w-full overflow-hidden rounded-surface border bg-muted shadow-surface md:aspect-[2/3]">
               {anime.coverUrl ?? backdrop ? (
                 <Image
@@ -332,12 +332,14 @@ export default async function AnimePage({ params }: PageProps) {
                 ) : null}
               </p>
 
-              <h1 className="mt-2 font-secondary text-[1.6rem] font-bold leading-[1.08] tracking-[-0.035em] text-balance sm:text-3xl lg:text-[2.5rem]">
+              <h1 className="mt-2 font-secondary text-[1.6rem] font-bold leading-[1.08] tracking-[-0.035em] text-balance sm:text-3xl lg:text-[2.5rem] tv:text-[3.25rem]">
                 {anime.displayTitle}
               </h1>
 
               {infoMeta ? (
-                <p className="mt-3 max-w-[70ch] text-sm leading-relaxed text-muted-foreground">{infoMeta}</p>
+                <p className="mt-3 max-w-[70ch] text-sm leading-relaxed text-muted-foreground tv:text-lg">
+                  {infoMeta}
+                </p>
               ) : null}
 
               <div className="mt-4 flex flex-nowrap gap-1.5 overflow-x-auto pb-1 hide-scrollbar" aria-label="Türler">
@@ -353,7 +355,10 @@ export default async function AnimePage({ params }: PageProps) {
                 <Link
                   href={`/anime/${anime.slug}/bolum/${watchTarget.episodeNumber}`}
                   className={cn(
-                    buttonVariants({ size: "default", className: "h-10 min-w-0 flex-1 rounded-control text-sm" }),
+                    buttonVariants({
+                      size: "default",
+                      className: "h-10 min-w-0 flex-1 rounded-control text-sm tv:h-14 tv:text-base",
+                    }),
                   )}
                 >
                   <Play className="size-4 shrink-0 fill-current" aria-hidden="true" />
