@@ -27,35 +27,35 @@ export async function GET(request: Request) {
   const animeId = Number(params.get("animeId") ?? 20314);
   const episode = Number(params.get("episode") ?? 1);
 
-  const rows = await db
-    .select({
-      displayTitle: schema.anime.displayTitle,
-      titleEnglish: schema.anime.titleEnglish,
-      titleRomaji: schema.anime.titleRomaji,
-      titleNative: schema.anime.titleNative,
-    })
-    .from(schema.anime)
-    .where(eq(schema.anime.id, animeId))
-    .limit(1)
-    .catch((error: unknown) => [{ displayTitle: String(error) }]);
-
-  const titles = [
-    rows[0]?.displayTitle,
-    rows[0]?.titleEnglish,
-    rows[0]?.titleRomaji,
-    rows[0]?.titleNative,
-  ].filter((title): title is string => typeof title === "string" && title.trim() !== "");
-
-  const cache = await db
-    .select({
-      provider: schema.playerStreamCache.provider,
-      sources: schema.playerStreamCache.sources,
-      expiresAt: schema.playerStreamCache.expiresAt,
-    })
-    .from(schema.playerStreamCache)
-    .where(eq(schema.playerStreamCache.animeId, animeId))
-    .limit(3)
-    .catch((error: unknown) => [{ provider: String(error) }]);
+  let titles: string[] = [];
+  let cache: unknown = null;
+  try {
+    const rows = await db
+      .select({
+        displayTitle: schema.anime.displayTitle,
+        titleEnglish: schema.anime.titleEnglish,
+        titleRomaji: schema.anime.titleRomaji,
+        titleNative: schema.anime.titleNative,
+      })
+      .from(schema.anime)
+      .where(eq(schema.anime.id, animeId))
+      .limit(1);
+    const anime = rows[0];
+    titles = [anime?.displayTitle, anime?.titleEnglish, anime?.titleRomaji, anime?.titleNative].filter(
+      (title): title is string => typeof title === "string" && title.trim() !== "",
+    );
+    cache = await db
+      .select({
+        provider: schema.playerStreamCache.provider,
+        sources: schema.playerStreamCache.sources,
+        expiresAt: schema.playerStreamCache.expiresAt,
+      })
+      .from(schema.playerStreamCache)
+      .where(eq(schema.playerStreamCache.animeId, animeId))
+      .limit(3);
+  } catch (error) {
+    cache = String(error);
+  }
 
   const first = titles[0] ?? "frieren";
   const search = await probe(`${BASE}/search?q=${encodeURIComponent(first)}`);
