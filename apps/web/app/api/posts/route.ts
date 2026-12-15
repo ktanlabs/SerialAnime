@@ -1,6 +1,6 @@
 import { validatePostBody } from "@serialanime/shared";
 import { isFeatureEnabled } from "@/lib/system/flags";
-import { jsonError, jsonOk, readJsonObject } from "@/lib/core/http";
+import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/core/http";
 import { createPost, isTimelineSort, listTimeline, normalizeHashtag } from "@/lib/community/posts";
 import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
@@ -44,10 +44,13 @@ export async function POST(request: Request) {
   if (!(await isFeatureEnabled("posts_enabled"))) return jsonError("feature_disabled", 503);
 
   const body = await readJsonObject(request);
-  if (!body || typeof body.body !== "string") return jsonError("invalid_body", 400);
-
-  const text = validatePostBody(body.body);
-  if (!text.ok) return jsonError(`post_${text.error}`, 400);
+  if (!body) return jsonError("invalid_body", 400);
+  const rawBody = typeof body.body === "string" ? body.body : "";
+  const animeId = body.animeId === undefined || body.animeId === null ? null : parsePositiveInt(body.animeId);
+  if (body.animeId !== undefined && body.animeId !== null && animeId === null) return jsonError("invalid_body", 400);
+  if (rawBody.trim().length === 0 && animeId === null) return jsonError("invalid_body", 400);
+  const text = rawBody.trim().length > 0 ? validatePostBody(rawBody) : { ok: true as const, value: "" };
+  if (!text.ok) return jsonError(`post_${(text as { error: string }).error}`, 400);
 
   // Kimlikler UUID olmalı: biçimsiz bir değer Postgres'te 22P02 hatası (500) üretiyordu.
   const parentId = body.parentId === undefined || body.parentId === null ? null : body.parentId;
@@ -64,6 +67,7 @@ export async function POST(request: Request) {
     body: text.value,
     parentId,
     quoteOfId,
+    animeId,
   });
   if (!result.ok) {
     const status = result.error === "rate_limited" ? 429 : result.error === "blocked" ? 403 : 404;

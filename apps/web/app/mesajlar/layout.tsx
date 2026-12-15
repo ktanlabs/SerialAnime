@@ -22,7 +22,7 @@ export default async function MessagesLayout({ children }: { children: ReactNode
         <MessagesInbox userId={user.id} panel />
       </aside>
       {/* Mobilde tam ekran sohbet: yükseklik, üst başlık ile alt sekme çubuğu arasındaki alandır. */}
-      <div className="h-[calc(100dvh-var(--header-h)-var(--tabbar-h)-env(safe-area-inset-bottom,0px))] min-w-0 overflow-y-auto overscroll-contain lg:h-[calc(100dvh-var(--header-h)-3rem)]">
+      <div className="h-[calc(100dvh-var(--header-h)-var(--tabbar-h)-env(safe-area-inset-bottom,0px))] min-w-0 overflow-hidden lg:h-[calc(100dvh-var(--header-h)-3rem)]">
         {children}
       </div>
     </div>

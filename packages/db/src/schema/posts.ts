@@ -1,4 +1,5 @@
-import { type AnyPgColumn, index, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { type AnyPgColumn, index, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { anime } from "./catalog";
 import { user } from "./auth";
 
 /**
@@ -16,6 +17,7 @@ export const post = pgTable(
     parentId: uuid("parent_id").references((): AnyPgColumn => post.id, { onDelete: "cascade" }),
     /** Bu bir yeniden paylaşımsa (boost) orijinal gönderi; bu durumda `body` boştur. */
     repostOfId: uuid("repost_of_id").references((): AnyPgColumn => post.id, { onDelete: "cascade" }),
+    animeId: integer("anime_id").references(() => anime.id, { onDelete: "set null" }),
     body: text("body").notNull().default(""),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     editedAt: timestamp("edited_at", { withTimezone: true }),

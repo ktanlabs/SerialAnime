@@ -28,7 +28,8 @@ describe("hasPermission / hasAnyPermission", () => {
   });
 
   it("herhangi biri eşleşirse true döner", () => {
-    expect(hasAnyPermission(new Set(["blog.publish"]), MODERATION_ENTRY_PERMISSIONS)).toBe(false);
+    expect(hasAnyPermission(new Set(["blog.publish"]), MODERATION_ENTRY_PERMISSIONS)).toBe(true);
     expect(hasAnyPermission(new Set(["content.remove"]), MODERATION_ENTRY_PERMISSIONS)).toBe(true);
+    expect(hasAnyPermission(new Set(), MODERATION_ENTRY_PERMISSIONS)).toBe(false);
   });
 });

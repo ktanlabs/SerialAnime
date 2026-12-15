@@ -121,3 +121,9 @@ export async function updateBlogPost(id: string, input: BlogInput, status?: "dra
     .returning({ id: schema.blogPost.id });
   return rows.length > 0;
 }
+
+/** Yazıyı kalıcı olarak siler; yayın adresi de yayından kalkar. */
+export async function deleteBlogPost(id: string): Promise<boolean> {
+  const rows = await db.delete(schema.blogPost).where(eq(schema.blogPost.id, id)).returning({ id: schema.blogPost.id });
+  return rows.length > 0;
+}

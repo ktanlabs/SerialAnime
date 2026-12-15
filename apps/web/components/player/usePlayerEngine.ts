@@ -45,6 +45,8 @@ export interface PlayerEngineOptions {
   episodeNumber: number;
   signedIn: boolean;
   initialPositionSec: number;
+  /** Dışarıdan verilen video referansı (oda ile izle paylaşımı için). */
+  videoRef?: React.RefObject<HTMLVideoElement | null>;
   /** Kaynak listesi/seçim değiştikçe çağrılır; seçici sayfada çizilir. */
   onSourcesChange?: (sources: PlayerSourceInfo[]) => void;
   /** Sayfadan yapılan seçim; her seçimde `tick` artar. */
@@ -78,17 +80,20 @@ export function usePlayerEngine({
   episodeNumber,
   signedIn,
   initialPositionSec,
+  videoRef: externalVideoRef,
   onSourcesChange,
   sourceRequest,
   nextEpisode = null,
 }: PlayerEngineOptions) {
   const router = useRouter();
   const shellRef = useRef<HTMLDivElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const internalVideoRef = useRef<HTMLVideoElement | null>(null);
+  const videoRef = (externalVideoRef ?? internalVideoRef) as React.RefObject<HTMLVideoElement | null>;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const enhancerRef = useRef<SerialUpscale | null>(null);
 
   const [reloadKey, setReloadKey] = useState(0);
+  const autoRescanRef = useRef(0);
   const [phase, setPhase] = useState<Phase>("loading");
   const [message, setMessage] = useState<string | null>(null);
   const [sources, setSources] = useState<ApiSource[]>([]);
@@ -288,6 +293,14 @@ export function usePlayerEngine({
         setSourceIndex(next);
         return true;
       }
+      // Tüm kaynaklar bozuk: bir kez otomatik yeniden tara; çoğu durumda bu "yeniden dene"yi otomatikleştirir.
+      if (autoRescanRef.current < 1) {
+        autoRescanRef.current += 1;
+        setPhase("loading");
+        setMessage(LOADING_COPY);
+        setReloadKey((value) => value + 1);
+        return true;
+      }
       setMessage(reason);
       setPhase("error");
       return false;
@@ -365,7 +378,7 @@ export function usePlayerEngine({
     const request = async (): Promise<void> => {
       attempts += 1;
       const response = await fetch(
-        `/api/player/stream?animeId=${animeId}&episode=${episodeNumber}`,
+        `/api/player/stream?animeId=${animeId}&episode=${episodeNumber}${reloadKey !== 0 ? "&fresh=1" : ""}`,
         {
           signal: controller.signal,
           cache: "no-store",
@@ -799,6 +812,7 @@ export function usePlayerEngine({
 
   /** Hata katmanındaki "Tekrar dene": kaynak önbelleği atılıp akış yeniden istenir. */
   const retry = useCallback(() => {
+    autoRescanRef.current = 0;
     setReloadKey((value) => value + 1);
     setPhase("loading");
     setMessage(null);
@@ -994,6 +1008,32 @@ export function usePlayerEngine({
     if (document.pictureInPictureEnabled)
       void video.requestPictureInPicture().catch(() => undefined);
   }, []);
+
+  // Native tam ekranda yön/status çubuğu kilidi güvenilir şekilde uygulansın.
+  useEffect(() => {
+    if (!isNativeApp()) return;
+    if (isFullscreen) {
+      void lockLandscape();
+      void hideStatusBar();
+      const timers = [300, 800].map((delay) => window.setTimeout(() => void hideStatusBar(), delay));
+      return () => timers.forEach((timer) => window.clearTimeout(timer));
+    }
+    void unlockOrientation();
+    const timers = [150, 500].map((delay) => window.setTimeout(() => void showStatusBar(), delay));
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, [isFullscreen]);
+
+  useEffect(() => {
+    if (!isNativeApp() || !isFullscreen) return;
+    const onVisible = () => {
+      if (document.visibilityState === "visible") {
+        void hideStatusBar();
+        window.setTimeout(() => void hideStatusBar(), 300);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [isFullscreen]);
 
   useEffect(() => {
     const sync = () => {

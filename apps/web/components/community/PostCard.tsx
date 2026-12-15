@@ -19,6 +19,7 @@ import { POST_MAX_LENGTH, applyOptimisticDelta, relativeTimeTr } from "@serialan
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Avatar } from "@/components/ui/kit";
 import { PostText } from "@/components/community/PostText";
+import { AnimeShareCard } from "@/components/anime/AnimeShareCard";
 import { ReportButton } from "@/components/moderation/ReportButton";
 import type { EmbeddedPost, PostDto } from "@/lib/community/posts";
 import { cn } from "@/lib/core/cn";
@@ -469,6 +470,7 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
                     focus ? "text-[1.0625rem]" : "text-[0.9375rem]",
                   )}
                 />
+                {display.anime ? <AnimeShareCard anime={display.anime} /> : null}
               </div>
 
               {state.quoteOf ? <QuotedPost post={state.quoteOf} /> : null}

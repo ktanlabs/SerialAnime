@@ -4,6 +4,7 @@ import { isFeatureEnabled } from "@/lib/system/flags";
 import { getPermissionsForUser } from "@/lib/auth/rbac";
 import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 import { getActiveAnnouncement } from "@/lib/content/announcements";
+import { getPublicSetting } from "@/lib/admin/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -14,10 +15,11 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const user = await sessionUserFromHeaders(request.headers).catch(() => null);
 
-  const [maintenance, canManage, announcement, scopeFlags] = await Promise.all([
+  const [maintenance, canManage, announcement, maintenanceMessage, scopeFlags] = await Promise.all([
     isFeatureEnabled("maintenance_mode").catch(() => false),
     user ? getPermissionsForUser(user.id).then((perms) => hasPermission(perms, "flags.edit")).catch(() => false) : Promise.resolve(false),
     getActiveAnnouncement().catch(() => null),
+    getPublicSetting("maintenance.message").catch(() => null),
     Promise.all(
       MAINTENANCE_SCOPES.map(async (scope) => [scope.flag, await isFeatureEnabled(scope.flag).catch(() => false)] as const),
     ),
@@ -32,5 +34,6 @@ export async function GET(request: Request) {
     canManage,
     scopes,
     announcement,
+    maintenanceMessage,
   });
 }

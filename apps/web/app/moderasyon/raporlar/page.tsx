@@ -1,17 +1,16 @@
 import { Ban, Bug, FileWarning, ShieldAlert } from "lucide-react";
 import { hasPermission, type Permission } from "@serialanime/shared";
-import { AdminSection } from "@/components/admin/AdminSection";
+import { AdminCard, AdminEmpty, AdminPageHeader } from "@/components/admin/AdminUI";
 import { BugReportQueue } from "@/components/admin/BugReportQueue";
 import { DmcaQueue } from "@/components/admin/DmcaQueue";
 import { StreamBlockList } from "@/components/admin/StreamBlockList";
 import { ReportQueue } from "@/components/moderation/ReportQueue";
-import { EmptyState } from "@/components/ui/kit";
 import { getPermissionsForUser } from "@/lib/auth/rbac";
 import { getSessionUser } from "@/lib/auth/viewer";
 
+export const metadata = { title: "Raporlar & talepler" };
 export const dynamic = "force-dynamic";
 
-/** Raporlar & talepler: topluluk bildirimleri, DMCA ve hata kayıtları — her biri kendi iznine bağlı. */
 export default async function AdminReportsPage() {
   const user = await getSessionUser();
   const permissions = user ? await getPermissionsForUser(user.id) : new Set<Permission>();
@@ -19,30 +18,40 @@ export default async function AdminReportsPage() {
 
   const sections = [
     can("reports.review") ? (
-      <AdminSection key="reports" icon={ShieldAlert} title="Topluluk raporları" description="Bekleyen bildirimler; karar verildiğinde içerik kaldırılır ya da rapor reddedilir.">
+      <AdminCard key="reports" icon={ShieldAlert} title="Topluluk raporları" description="Bekleyen bildirimler; karar verildiğinde içerik kaldırılır ya da rapor reddedilir.">
         <ReportQueue />
-      </AdminSection>
+      </AdminCard>
     ) : null,
     can("dmca.review") ? (
-      <AdminSection key="dmca" icon={FileWarning} title="DMCA talepleri" description="Telif bildirimleri: kabul, ret ya da karşı bildirim olarak kapatılır. Karşı bildirim kabul edilince engel kalkar.">
+      <AdminCard key="dmca" icon={FileWarning} title="DMCA talepleri" description="Telif bildirimleri: kabul, ret ya da karşı bildirim olarak kapatılır. Karşı bildirim kabul edilince engel kalkar.">
         <DmcaQueue />
-      </AdminSection>
+      </AdminCard>
     ) : null,
     can("dmca.review") ? (
-      <AdminSection key="blocks" icon={Ban} title="Engellenen içerikler" description="Oynatması kapatılan bölümler; engel kaldırılınca oynatma yeniden çözülür.">
+      <AdminCard key="blocks" icon={Ban} title="Engellenen içerikler" description="Oynatması kapatılan bölümler; engel kaldırılınca oynatma yeniden çözülür.">
         <StreamBlockList />
-      </AdminSection>
+      </AdminCard>
     ) : null,
     can("bugs.review") ? (
-      <AdminSection key="bugs" icon={Bug} title="Hata bildirimleri" description="Kullanıcıların gönderdiği teknik sorunlar; kapatınca kayıt kapanır.">
+      <AdminCard key="bugs" icon={Bug} title="Hata bildirimleri" description="Kullanıcıların gönderdiği teknik sorunlar; kapatınca kayıt kapanır.">
         <BugReportQueue />
-      </AdminSection>
+      </AdminCard>
     ) : null,
   ].filter(Boolean);
 
   if (sections.length === 0) {
-    return <EmptyState icon={ShieldAlert} title="Bu bölüm için yetkin yok" description="Rapor inceleme izni gerekiyor." />;
+    return <AdminEmpty icon={ShieldAlert} title="Bu bölüm için yetkin yok" description="Rapor inceleme izni gerekiyor." />;
   }
 
-  return <div className="flex flex-col gap-4">{sections}</div>;
+  return (
+    <div className="flex flex-col gap-5">
+      <AdminPageHeader
+        icon={ShieldAlert}
+        eyebrow="Topluluk"
+        title="Raporlar & talepler"
+        description="Topluluk bildirimleri, telif talepleri, oynatma engelleri ve hata kayıtları. Her kuyruk kendi iznine bağlıdır."
+      />
+      <div className="flex flex-col gap-4">{sections}</div>
+    </div>
+  );
 }

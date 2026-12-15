@@ -37,13 +37,18 @@ export async function getPermissionsForUser(userId: string): Promise<Set<Permiss
   await ensureFounderRole(userId);
 
   const rows = await db
-    .select({ permissions: schema.role.permissions })
+    .select({ id: schema.role.id, permissions: schema.role.permissions })
     .from(schema.userRole)
     .innerJoin(schema.role, eq(schema.userRole.roleId, schema.role.id))
     .where(eq(schema.userRole.userId, userId));
 
   const permissions = new Set<Permission>();
   for (const row of rows) {
+    // Kurucu her zaman tüm izinlere sahiptir; yeni izinler eklendiğinde geçmişe dönük de geçerli olur.
+    if (row.id === "kurucu") {
+      for (const permission of PERMISSIONS) permissions.add(permission);
+      continue;
+    }
     for (const permission of row.permissions) {
       if (isPermission(permission)) permissions.add(permission);
     }
@@ -122,6 +127,44 @@ export async function assignRole(userId: string, roleId: string): Promise<boolea
 
 export async function revokeRole(userId: string, roleId: string): Promise<void> {
   await db.delete(schema.userRole).where(and(eq(schema.userRole.userId, userId), eq(schema.userRole.roleId, roleId)));
+}
+
+export type UpdateRoleResult =
+  | { ok: true }
+  | { ok: false; error: "invalid_name" | "invalid_permissions" | "not_found" | "protected_role" };
+
+export async function updateRole(roleId: string, input: { name?: string; permissions?: string[] }): Promise<UpdateRoleResult> {
+  await ensureDefaultRoles();
+  const [existing] = await db.select().from(schema.role).where(eq(schema.role.id, roleId)).limit(1);
+  if (!existing) return { ok: false, error: "not_found" };
+
+  const patch: { name?: string; permissions?: string[] } = {};
+  if (input.name !== undefined) {
+    const trimmed = input.name.trim();
+    if (trimmed.length === 0 || trimmed.length > 60) return { ok: false, error: "invalid_name" };
+    patch.name = trimmed;
+  }
+  if (input.permissions !== undefined) {
+    if (input.permissions.length === 0 || !input.permissions.every(isPermission)) {
+      return { ok: false, error: "invalid_permissions" };
+    }
+    if (roleId === "kurucu") return { ok: false, error: "protected_role" };
+    patch.permissions = [...new Set(input.permissions)];
+  }
+  if (Object.keys(patch).length === 0) return { ok: true };
+
+  await db.update(schema.role).set(patch).where(eq(schema.role.id, roleId));
+  return { ok: true };
+}
+
+export type DeleteRoleResult = { ok: true } | { ok: false; error: "not_found" | "protected_role" };
+
+export async function deleteRole(roleId: string): Promise<DeleteRoleResult> {
+  const [existing] = await db.select({ id: schema.role.id, isSystem: schema.role.isSystem }).from(schema.role).where(eq(schema.role.id, roleId)).limit(1);
+  if (!existing) return { ok: false, error: "not_found" };
+  if (existing.isSystem) return { ok: false, error: "protected_role" };
+  await db.delete(schema.role).where(eq(schema.role.id, roleId));
+  return { ok: true };
 }
 
 export { PERMISSIONS };

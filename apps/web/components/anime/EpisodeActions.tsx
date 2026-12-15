@@ -3,49 +3,49 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Check, ChevronLeft, ChevronRight, Plus, Share2 } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Plus, Share2, Users } from "lucide-react";
 import { cn } from "@/lib/core/cn";
+import { ShareDialog } from "@/components/share/ShareDialog";
+import { useWatchRoomContext } from "@/components/player/WatchRoomProvider";
+import type { AnimeCard } from "@/lib/catalog/anime-card";
 
 interface EpisodeActionsProps {
   animeId: number;
   title: string;
-  /** Paylaşılacak sayfa yolu. */
   path: string;
   prevHref: string | null;
   nextHref: string | null;
+  animeSlug?: string;
+  coverUrl?: string | null;
+  episodes?: number | null;
+  seasonYear?: number | null;
 }
 
-/**
- * Bölüm eylem satırı — fotoğraftaki kapsül düzeni.
- *
- * Paylaş, listeye ekle ve komşu bölümlere geç. Tek satır; dört eşit yükseklikli
- * düğme dar ekrana sığar, yorum sekmesi zaten hemen altındadır.
- */
 const PILL =
   "press inline-flex h-9 items-center justify-center gap-1.5 rounded-control bg-secondary px-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-accent";
 
 const ICON_PILL = cn(PILL, "px-0");
 
-export function EpisodeActions({ animeId, title, path, prevHref, nextHref }: EpisodeActionsProps) {
+export function EpisodeActions({
+  animeId,
+  title,
+  path,
+  prevHref,
+  nextHref,
+  animeSlug,
+  coverUrl = null,
+  episodes = null,
+  seasonYear = null,
+}: EpisodeActionsProps) {
   const router = useRouter();
+  const roomCtx = useWatchRoomContext();
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState(false);
   const [pending, setPending] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
 
   function url() {
     return new URL(path, window.location.origin).toString();
-  }
-
-  async function share() {
-    if (typeof navigator.share === "function") {
-      try {
-        await navigator.share({ title, url: url() });
-        return;
-      } catch {
-        // Paylaşım iptal edildi: kopyalamaya düş.
-      }
-    }
-    await copy();
   }
 
   async function copy() {
@@ -79,37 +79,66 @@ export function EpisodeActions({ animeId, title, path, prevHref, nextHref }: Epi
     }
   }
 
+  const anime: AnimeCard | null = animeSlug
+    ? {
+        id: animeId,
+        slug: animeSlug,
+        title,
+        coverUrl,
+        episodes,
+        seasonYear,
+      }
+    : null;
+
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_2.25rem_2.25rem_2.25rem] items-stretch gap-1.5 pb-1">
-      <button type="button" onClick={() => void share()} className={cn(PILL, "min-w-0")}>
-        {copied ? <Check className="size-3.5 shrink-0" aria-hidden="true" /> : <Share2 className="size-3.5 shrink-0" aria-hidden="true" />}
-        <span className="truncate">{copied ? "Kopyalandı" : "Paylaş"}</span>
-      </button>
+    <>
+      <div className="grid grid-cols-[minmax(0,1fr)_2.25rem_2.25rem_2.25rem_2.25rem] items-stretch gap-1.5 pb-1">
+        <button type="button" onClick={() => setShareOpen(true)} className={cn(PILL, "min-w-0")}>
+          <Share2 className="size-3.5 shrink-0" aria-hidden="true" />
+          <span className="truncate">Paylaş</span>
+        </button>
 
-      <button
-        type="button"
-        onClick={() => void toggleSaved()}
-        aria-pressed={saved}
-        aria-label={saved ? "Listeden çıkar" : "Listeye ekle"}
-        className="press grid h-9 place-items-center rounded-control bg-primary text-primary-foreground transition-colors hover:bg-primary/90"
-      >
-        {saved ? <Check className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
-      </button>
+        <button
+          type="button"
+          onClick={() => roomCtx?.setPanelOpen(true)}
+          aria-label="Oda aç"
+          className="press grid h-9 place-items-center rounded-control bg-primary text-primary-foreground transition-colors hover:bg-primary/90"
+        >
+          <Users className="size-4" aria-hidden="true" />
+        </button>
 
-      {prevHref ? (
-        <Link href={prevHref} aria-label="Önceki bölüm" className={ICON_PILL}>
-          <ChevronLeft className="size-4" aria-hidden="true" />
-        </Link>
-      ) : (
-        <span aria-hidden="true" />
-      )}
-      {nextHref ? (
-        <Link href={nextHref} aria-label="Sonraki bölüm" className={ICON_PILL}>
-          <ChevronRight className="size-4" aria-hidden="true" />
-        </Link>
-      ) : (
-        <span aria-hidden="true" />
-      )}
-    </div>
+        <button
+          type="button"
+          onClick={() => void toggleSaved()}
+          aria-pressed={saved}
+          aria-label={saved ? "Listeden çıkar" : "Listeye ekle"}
+          className="press grid h-9 place-items-center rounded-control bg-primary text-primary-foreground transition-colors hover:bg-primary/90"
+        >
+          {saved ? <Check className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
+        </button>
+
+        {prevHref ? (
+          <Link href={prevHref} aria-label="Önceki bölüm" className={ICON_PILL}>
+            <ChevronLeft className="size-4" aria-hidden="true" />
+          </Link>
+        ) : (
+          <span aria-hidden="true" />
+        )}
+        {nextHref ? (
+          <Link href={nextHref} aria-label="Sonraki bölüm" className={ICON_PILL}>
+            <ChevronRight className="size-4" aria-hidden="true" />
+          </Link>
+        ) : (
+          <span aria-hidden="true" />
+        )}
+      </div>
+      <ShareDialog
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        title={title}
+        path={path}
+        anime={anime}
+      />
+    </>
   );
 }

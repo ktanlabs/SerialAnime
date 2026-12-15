@@ -1,6 +1,6 @@
 import { after } from "next/server";
 import { canViewItem } from "@serialanime/shared";
-import { db, eq, schema } from "@serialanime/db";
+import { and, db, eq, schema } from "@serialanime/db";
 import type { PlayerCachedSource } from "@serialanime/db";
 import { getSessionUser } from "@/lib/auth/viewer";
 import { jsonError, jsonOk, parsePositiveInt } from "@/lib/core/http";
@@ -78,6 +78,7 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const animeId = parsePositiveInt(url.searchParams.get("animeId"));
   const episode = parsePositiveInt(url.searchParams.get("episode"), MAX_EPISODE);
+  const freshRequested = url.searchParams.get("fresh") === "1";
   if (animeId === null || episode === null) return jsonError("invalid_request", 400);
 
   const elapsed = () => Date.now() - startedAt;
@@ -151,6 +152,18 @@ export async function GET(request: Request) {
   }
 
   /* ------------------------------------------------------------ önbellek */
+
+  if (freshRequested) {
+    await db
+      .delete(schema.playerStreamCache)
+      .where(
+        and(
+          eq(schema.playerStreamCache.animeId, anime.id),
+          eq(schema.playerStreamCache.episodeNumber, episode),
+        ),
+      )
+      .catch(() => undefined);
+  }
 
   const cached = await readCachedStream(anime.id, episode).catch(() => null);
   if (cached) {

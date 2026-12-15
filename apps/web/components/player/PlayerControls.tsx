@@ -3,6 +3,7 @@
 import {
   Captions,
   Maximize,
+  MessageSquare,
   Minimize,
   Pause,
   PictureInPicture2,
@@ -40,7 +41,9 @@ interface PlayerControlsProps {
   /** "En çok izlenen kısımlar": 100 dilimin 0-1 yoğunluğu. */
   heat: number[];
   roomActive: boolean;
+  roomChatOpen?: boolean;
   onOpenRoom: () => void;
+  onToggleRoomChat?: () => void;
   onTogglePlay: () => void;
   onSeek: (value: number) => void;
   onToggleMute: () => void;
@@ -78,7 +81,9 @@ export function PlayerControls({
   menu,
   heat,
   roomActive,
+  roomChatOpen,
   onOpenRoom,
+  onToggleRoomChat,
   onTogglePlay,
   onSeek,
   onToggleMute,
@@ -181,18 +186,18 @@ export function PlayerControls({
             <Captions className="size-5" aria-hidden="true" />
           </button>
 
-          <button
-            type="button"
-            onClick={onOpenRoom}
-            aria-label={roomActive ? "İzleme odası (açık)" : "Oda ile izle"}
-            title={roomActive ? "İzleme odası açık" : "Oda ile izle"}
-            className={`relative ${BTN} ${roomActive ? "bg-primary/25 text-primary" : ""}`}
-          >
-            <Users className="size-5" aria-hidden="true" />
-            {roomActive ? (
+          {roomActive ? (
+            <button
+              type="button"
+              onClick={onToggleRoomChat}
+              aria-label={roomChatOpen ? "Sohbeti gizle" : "Sohbeti göster"}
+              title={roomChatOpen ? "Sohbeti gizle" : "Sohbeti göster"}
+              className={`relative ${BTN} ${roomChatOpen ? "bg-primary/25 text-primary" : ""}`}
+            >
+              <MessageSquare className="size-5" aria-hidden="true" />
               <span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-primary" aria-hidden="true" />
-            ) : null}
-          </button>
+            </button>
+          ) : null}
 
           <button
             type="button"

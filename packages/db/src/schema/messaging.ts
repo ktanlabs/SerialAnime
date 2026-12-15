@@ -91,6 +91,8 @@ export const conversationMember = pgTable(
     lastReadSeq: integer("last_read_seq").notNull().default(0),
     /** Bu kullanıcının cihazına ulaşan son mesajın sırası (teslim bilgisi). */
     lastDeliveredSeq: integer("last_delivered_seq").notNull().default(0),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
+    typingAt: timestamp("typing_at", { withTimezone: true }),
   },
   (table) => [
     primaryKey({ columns: [table.conversationId, table.userId] }),
@@ -120,6 +122,7 @@ export const message = pgTable(
     replyToId: uuid("reply_to_id").references((): AnyPgColumn => message.id, {
       onDelete: "set null",
     }),
+    animeId: integer("anime_id"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     /** Düzenlendiği an; `null` ise hiç düzenlenmedi. Yalnızca gönderen düzenleyebilir. */
     editedAt: timestamp("edited_at", { withTimezone: true }),

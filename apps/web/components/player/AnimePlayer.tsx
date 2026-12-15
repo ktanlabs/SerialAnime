@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { MessageCircle } from "lucide-react";
-import { createPortal } from "react-dom";
 import { PlayerControls } from "@/components/player/PlayerControls";
 import { PlayerMenus } from "@/components/player/PlayerMenus";
 import { PlayerSurface } from "@/components/player/PlayerSurface";
-import { RoomBubbles, WatchRoomPanel } from "@/components/player/WatchRoomPanel";
+import { RoomBubbles, RoomChat, WatchRoomPanel } from "@/components/player/WatchRoomPanel";
 import { useWatchRoom } from "@/lib/player/room-client";
+import { useWatchRoomContext } from "@/components/player/WatchRoomProvider";
 import { cn } from "@/lib/core/cn";
 import { usePlayerEngine, type PlayerSourceInfo } from "@/components/player/usePlayerEngine";
 
@@ -46,6 +46,7 @@ export function AnimePlayer({
   sourceRequest,
   nextEpisode = null,
 }: AnimePlayerProps) {
+  const roomCtx = useWatchRoomContext();
   const engine = usePlayerEngine({
     animeId,
     episodeNumber,
@@ -54,6 +55,7 @@ export function AnimePlayer({
     onSourcesChange,
     sourceRequest,
     nextEpisode,
+    videoRef: roomCtx?.videoRef ?? undefined,
   });
 
   // Adres çubuğunda `?oda=KOD` varsa odaya kendiliğinden girilir (paylaşılan bağlantı).
@@ -62,8 +64,11 @@ export function AnimePlayer({
     const code = new URLSearchParams(window.location.search).get("oda");
     return code ? code.trim().toUpperCase() : null;
   });
-  const room = useWatchRoom({ videoRef: engine.videoRef, signedIn, initialCode: initialRoomCode });
-  const [roomPanel, setRoomPanel] = useState(false);
+  const localRoom = useWatchRoom({ videoRef: engine.videoRef, signedIn, initialCode: initialRoomCode });
+  const room = roomCtx?.room ?? localRoom;
+  const [localRoomPanel, setLocalRoomPanel] = useState(false);
+  const roomPanel = roomCtx ? roomCtx.panelOpen : localRoomPanel;
+  const setRoomPanel = roomCtx ? roomCtx.setPanelOpen : setLocalRoomPanel;
 
   const {
     shellRef,
@@ -197,10 +202,12 @@ export function AnimePlayer({
         menu={menu}
         heat={heat}
         roomActive={Boolean(room.code)}
+        roomChatOpen={room.chatOpen}
         onOpenRoom={() => {
           setRoomPanel(true);
           setMenu(null);
         }}
+        onToggleRoomChat={() => room.setChatOpen((value) => !value)}
         onTogglePlay={togglePlay}
         onSeek={seekTo}
         onToggleMute={toggleMute}
@@ -214,6 +221,13 @@ export function AnimePlayer({
 
       {/* Sohbet balonları: tam ekranda da ekranın üstüne düşer, kapatılabilir. */}
       <RoomBubbles room={room} />
+
+      {/* Tam ekran olmayan sohbet paneli: oda açıksa sağ kenarda. */}
+      {room.code && room.room?.chatEnabled && room.chatOpen ? (
+        <div className="absolute right-2 top-12 bottom-16 z-30 w-[min(18rem,82%)] overflow-hidden rounded-surface border border-white/15 bg-black/70 backdrop-blur-md sm:right-4">
+          <RoomChat room={room} disabled={!room.room?.chatEnabled} />
+        </div>
+      ) : null}
 
       {/* Balonlar kapatıldıysa küçük bir açma düğmesi köşede durur. */}
       {room.code && room.room?.chatEnabled && !room.bubblesVisible ? (
@@ -241,8 +255,5 @@ export function AnimePlayer({
     </div>
   );
 
-  if (isFullscreen && typeof document !== "undefined") {
-    return createPortal(shell, document.body);
-  }
   return shell;
 }

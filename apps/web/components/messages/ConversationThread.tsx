@@ -25,6 +25,7 @@ import {
   Lock,
   MessageCircle,
   MoreVertical,
+  Palette,
   Pencil,
   Send,
   SmilePlus,
@@ -38,11 +39,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/core/cn";
 
+import type { AnimeCard } from "@/lib/catalog/anime-card";
+
 interface Detail {
   id: string;
   peer: { id: string; username: string | null; image: string | null };
   isRequest: boolean;
   peerPending: boolean;
+  peerLastSeenAt: string | null;
+  peerTyping: boolean;
 }
 
 interface Reaction {
@@ -63,6 +68,7 @@ interface ThreadMessage {
   mine: boolean;
   /** null → kayıt çözülemedi (eski/bozuk kayıt); sohbet yine de açılır. */
   text: string | null;
+  anime: AnimeCard | null;
   createdAt: string;
   editedAt: string | null;
   replyTo: ReplyPreview | null;
@@ -74,6 +80,7 @@ interface ServerMessage {
   seq: number;
   senderId: string;
   text: string | null;
+  anime: AnimeCard | null;
   createdAt: string;
   editedAt: string | null;
   replyTo: ReplyPreview | null;
@@ -83,6 +90,8 @@ interface ServerMessage {
 interface Receipts {
   peerLastDeliveredSeq: number;
   peerLastReadSeq: number;
+  peerLastSeenAt: string | null;
+  peerTyping: boolean;
 }
 
 interface InboxRow {
@@ -144,6 +153,7 @@ function toThreadMessage(row: ServerMessage, userId: string): ThreadMessage {
     seq: row.seq,
     mine: row.senderId === userId,
     text: row.text,
+    anime: row.anime ?? null,
     createdAt: row.createdAt,
     editedAt: row.editedAt,
     replyTo: row.replyTo,
@@ -187,12 +197,13 @@ export function ConversationThread({
   const [receipts, setReceipts] = useState<Receipts>({
     peerLastDeliveredSeq: 0,
     peerLastReadSeq: 0,
+    peerLastSeenAt: null,
+    peerTyping: false,
   });
   const [draft, setDraft] = useState("");
   const [replyTo, setReplyTo] = useState<ThreadMessage | null>(null);
   const [editing, setEditing] = useState<ThreadMessage | null>(null);
   const [sending, setSending] = useState(false);
-  const [justSent, setJustSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fatal, setFatal] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -207,6 +218,28 @@ export function ConversationThread({
   const [forwardError, setForwardError] = useState<string | null>(null);
   const [forwardBusy, setForwardBusy] = useState<string | null>(null);
   const [atBottom, setAtBottom] = useState(true);
+  const [wallpaper, setWallpaper] = useState<{
+    mode: "default" | "color" | "cover";
+    color: string;
+    coverUrl: string;
+    brightness: number;
+  }>(() => {
+    if (typeof window === "undefined")
+      return { mode: "default", color: "#111827", coverUrl: "", brightness: 0.55 };
+    try {
+      const raw = window.localStorage.getItem(`dm-wallpaper-${conversationId}`);
+      if (raw) return JSON.parse(raw);
+    } catch {
+      /* ignore */
+    }
+    return { mode: "default", color: "#111827", coverUrl: "", brightness: 0.55 };
+  });
+  const [wallpaperOpen, setWallpaperOpen] = useState(false);
+  const [spotlightId, setSpotlightId] = useState<string | null>(null);
+  const [heartId, setHeartId] = useState<string | null>(null);
+  const [swipe, setSwipe] = useState<{ id: string; dx: number } | null>(null);
+  const [lastTap, setLastTap] = useState<{ id: string; time: number } | null>(null);
+  const lastTypingRef = useRef(0);
   const router = useRouter();
   const toast = useToast();
   const lastSeq = useRef(0);
@@ -297,7 +330,10 @@ export function ConversationThread({
 
   // Menü açıkken Esc ile kapanır; dokunmatikte kaydırma menüyü bırakmaz.
   useEffect(() => {
-    if (!menu) return;
+    if (!menu) {
+      setSpotlightId(null);
+      return;
+    }
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") setMenu(null);
     }
@@ -306,10 +342,21 @@ export function ConversationThread({
   }, [menu]);
 
   useEffect(() => {
-    if (!justSent) return;
-    const timer = window.setTimeout(() => setJustSent(false), 1200);
-    return () => window.clearTimeout(timer);
-  }, [justSent]);
+    try {
+      window.localStorage.setItem(`dm-wallpaper-${conversationId}`, JSON.stringify(wallpaper));
+    } catch {
+      /* ignore */
+    }
+  }, [wallpaper, conversationId]);
+
+  useEffect(() => {
+    if (!detail) return;
+    const now = Date.now();
+    if (draft.trim() && now - lastTypingRef.current > 1500) {
+      lastTypingRef.current = now;
+      void fetch(`/api/conversations/${conversationId}/typing`, { method: "POST" }).catch(() => undefined);
+    }
+  }, [draft, detail, conversationId]);
 
   function handleScroll() {
     const el = scrollRef.current;
@@ -379,8 +426,36 @@ export function ConversationThread({
     }
   }
 
+  function handleBubblePointerUp(event: ReactPointerEvent<HTMLDivElement>, message: ThreadMessage) {
+    const origin = pressOrigin.current;
+    const wasLongPress = pressTimer.current === null && menu?.message.id === message.id;
+    cancelPress();
+    if (!origin) return;
+    const dx = event.clientX - origin.x;
+    const dy = event.clientY - origin.y;
+    // Sola/sağa kaydırma → yanıtlama.
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      startReply(message);
+      return;
+    }
+    // Çift dokunuş → kalp.
+    if (Math.abs(dx) < 12 && Math.abs(dy) < 12) {
+      const now = Date.now();
+      if (lastTap && lastTap.id === message.id && now - lastTap.time < 320) {
+        setHeartId(message.id);
+        window.setTimeout(() => setHeartId((current) => (current === message.id ? null : current)), 900);
+        const hasHeart = message.reactions.some((reaction) => reaction.emoji === "❤️" && reaction.mine);
+        if (!hasHeart) void react(message.id, "❤️");
+        setLastTap(null);
+      } else {
+        setLastTap({ id: message.id, time: now });
+      }
+    }
+  }
+
   function openMenu(message: ThreadMessage, x: number, y: number) {
     cancelPress();
+    setSpotlightId(message.id);
     // Menü viewport dışına taşmasın: sağ/altta kalan boşluğa göre kırp.
     const left = Math.max(12, Math.min(x, window.innerWidth - 236));
     const top = Math.max(12, Math.min(y, window.innerHeight - 320));
@@ -502,7 +577,6 @@ export function ConversationThread({
         }
         clearComposer();
         setAtBottom(true);
-        setJustSent(true);
         await pull();
       }
       draftRef.current?.focus();
@@ -605,6 +679,17 @@ export function ConversationThread({
 
   const peerName = detail?.peer.username ?? "kullanıcı";
   const composerTarget = editing ?? replyTo;
+  const peerLastSeen = detail?.peerLastSeenAt ?? receipts.peerLastSeenAt;
+  const peerIsTyping = detail?.peerTyping || receipts.peerTyping;
+  const peerOnline =
+    peerIsTyping || (!!peerLastSeen && Date.now() - new Date(peerLastSeen).getTime() < 90000);
+  const peerStatusText = peerIsTyping
+    ? "yazıyor…"
+    : peerOnline
+      ? "Çevrimiçi"
+      : peerLastSeen
+        ? `Son görülme ${new Date(peerLastSeen).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}`
+        : "Çevrimdışı";
 
 
   return (
@@ -637,8 +722,14 @@ export function ConversationThread({
             <span className="min-w-0">
               <span className="block truncate text-[0.95rem] font-bold leading-tight">@{peerName}</span>
               <span className="flex items-center gap-1 text-[0.7rem] font-medium text-muted-foreground">
-                <Lock className="size-3" aria-hidden="true" />
-                Yalnızca ikinize görünür
+                <span
+                  className={cn(
+                    "size-2 rounded-full",
+                    peerOnline ? "bg-emerald-400" : "bg-muted-foreground/40",
+                  )}
+                  aria-hidden="true"
+                />
+                {peerStatusText}
               </span>
             </span>
           </Link>
@@ -651,6 +742,14 @@ export function ConversationThread({
             </div>
           </div>
         )}
+
+        <IconButton
+          label="Sohbet görünümü"
+          onClick={() => setWallpaperOpen(true)}
+          className="size-10 rounded-full"
+        >
+          <Palette className="size-5" aria-hidden="true" />
+        </IconButton>
 
         <div className="relative shrink-0">
           <IconButton
@@ -734,6 +833,17 @@ export function ConversationThread({
         role="region"
         aria-label={`${peerName} ile sohbet`}
         className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain bg-secondary/20 px-2.5 py-3 sm:px-4"
+        style={
+          wallpaper.mode === "color"
+            ? { backgroundColor: wallpaper.color }
+            : wallpaper.mode === "cover" && wallpaper.coverUrl
+              ? {
+                  backgroundImage: `linear-gradient(rgba(0,0,0,${1 - wallpaper.brightness}), rgba(0,0,0,${1 - wallpaper.brightness})), url(${wallpaper.coverUrl})`,
+                  backgroundSize: "cover",
+                  backgroundPosition: "center",
+                }
+              : undefined
+        }
       >
         {detail && messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
@@ -781,13 +891,6 @@ export function ConversationThread({
                         isRemoving && "msg-row-out",
                       )}
                     >
-                      {!message.mine ? (
-                        <MessageTools
-                          align="start"
-                          onOpen={(x, y) => openMenu(message, x, y)}
-                          onReply={() => startReply(message)}
-                        />
-                      ) : null}
 
                       <div
                         className={cn(
@@ -798,7 +901,7 @@ export function ConversationThread({
                         <div
                           onPointerDown={(event) => onBubblePointerDown(event, message)}
                           onPointerMove={onBubblePointerMove}
-                          onPointerUp={cancelPress}
+                          onPointerUp={(event) => handleBubblePointerUp(event, message)}
                           onPointerCancel={cancelPress}
                           onPointerLeave={cancelPress}
                           onContextMenu={(event) => {
@@ -806,12 +909,14 @@ export function ConversationThread({
                             openMenu(message, event.clientX, event.clientY);
                           }}
                           className={cn(
-                            "bubble max-w-full px-3.5 py-2.5 text-[0.94rem] leading-relaxed shadow-sm transition-shadow",
+                            "bubble relative max-w-full overflow-hidden px-3.5 py-2.5 text-[0.94rem] leading-relaxed shadow-sm transition-shadow",
                             message.mine
                               ? "rounded-2xl rounded-br-md bg-primary text-primary-foreground"
                               : "rounded-2xl rounded-bl-md border border-border/70 bg-card text-foreground",
                             editing?.id === message.id &&
                               "ring-2 ring-primary/60 ring-offset-2 ring-offset-card",
+                            spotlightId === message.id &&
+                              "scale-[1.06] shadow-2xl ring-2 ring-primary/70 transition-transform",
                           )}
                         >
                           {message.replyTo ? (
@@ -850,37 +955,38 @@ export function ConversationThread({
                           </p>
                         </div>
 
-                        {message.reactions.length > 0 ? (
-                          <div className="flex flex-wrap gap-1">
-                            {message.reactions.map((reaction) => (
-                              <button
-                                key={reaction.emoji}
-                                type="button"
-                                onClick={() => void react(message.id, reaction.emoji)}
-                                aria-pressed={reaction.mine}
-                                aria-label={`${reaction.emoji} tepkisi, ${reaction.count} kişi`}
-                                className={cn(
-                                  "press flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.72rem] ring-1 transition-colors",
-                                  reaction.mine
-                                    ? "bg-primary/15 text-primary ring-primary/30"
-                                    : "bg-muted/70 text-muted-foreground ring-foreground/8 hover:bg-muted",
-                                )}
-                              >
-                                <span aria-hidden="true">{reaction.emoji}</span>
-                                <span className="tabular-nums">{reaction.count}</span>
-                              </button>
-                            ))}
-                          </div>
+                        {message.anime ? (
+                          <Link
+                            href={`/anime/${message.anime.slug}`}
+                            className="mt-2 block overflow-hidden rounded-control border border-border/60 bg-background/40 transition-colors hover:bg-background/70"
+                          >
+                            <div className="flex gap-2.5 p-2">
+                              {message.anime.coverUrl ? (
+                                // eslint-disable-next-line @next/next/no-img-element -- küçük kapak
+                                <img
+                                  src={message.anime.coverUrl}
+                                  alt=""
+                                  className="h-16 w-12 shrink-0 rounded object-cover"
+                                  loading="lazy"
+                                />
+                              ) : null}
+                              <div className="min-w-0">
+                                <p className="truncate text-sm font-semibold">{message.anime.title}</p>
+                                <p className="text-[0.7rem] text-muted-foreground">
+                                  {message.anime.episodes ? `${message.anime.episodes} bölüm` : "Anime"}
+                                  {message.anime.seasonYear ? ` · ${message.anime.seasonYear}` : ""}
+                                </p>
+                              </div>
+                            </div>
+                          </Link>
+                        ) : null}
+                        {heartId === message.id ? (
+                          <span className="pointer-events-none absolute inset-0 grid place-items-center text-3xl animate-ping">
+                            ❤️
+                          </span>
                         ) : null}
                       </div>
 
-                      {message.mine ? (
-                        <MessageTools
-                          align="end"
-                          onOpen={(x, y) => openMenu(message, x, y)}
-                          onReply={() => startReply(message)}
-                        />
-                      ) : null}
                     </li>
                   );
                 })}
@@ -998,17 +1104,13 @@ export function ConversationThread({
             disabled={sending || draft.trim() === ""}
             aria-label={editing ? "Düzenlemeyi kaydet" : sending ? "Gönderiliyor" : "Gönder"}
             className={cn(
-              "press grid size-10 shrink-0 place-items-center rounded-full transition-[background-color,transform,color]",
-              justSent
-                ? "bg-success text-foreground"
-                : "bg-primary text-primary-foreground disabled:bg-muted disabled:text-muted-foreground",
-              "disabled:scale-95",
+              "press grid size-10 shrink-0 place-items-center rounded-full transition-[background-color,transform] duration-150",
+              "bg-primary text-primary-foreground disabled:bg-muted disabled:text-muted-foreground disabled:scale-95",
+              "hover:scale-105 active:scale-95",
             )}
           >
             {sending ? (
               <Loader2 className="size-5 animate-spin" aria-hidden="true" />
-            ) : justSent ? (
-              <CheckCircle2 className="size-5" aria-hidden="true" />
             ) : editing ? (
               <Check className="size-5" aria-hidden="true" />
             ) : (
@@ -1016,6 +1118,17 @@ export function ConversationThread({
             )}
           </button>
         </div>
+
+        {peerIsTyping ? (
+          <div className="mb-1.5 flex items-center gap-2 px-2 text-xs text-muted-foreground">
+            <span className="flex gap-1 rounded-full bg-muted px-2.5 py-1">
+              <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground [animation-delay:-0.3s]" />
+              <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground [animation-delay:-0.15s]" />
+              <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground" />
+            </span>
+            <span>@{peerName} yazıyor…</span>
+          </div>
+        ) : null}
 
         {error ? (
           <p role="alert" className="animate-rise-in mt-1.5 px-2 text-sm text-destructive">
@@ -1195,6 +1308,95 @@ export function ConversationThread({
         pending={deleting}
         onConfirm={() => void removeMessage()}
       />
+
+      <Sheet
+        open={wallpaperOpen}
+        onOpenChange={setWallpaperOpen}
+        title="Sohbet görünümü"
+        hideTitle
+        contentClassName="sheet-popover inset-x-0 bottom-0 mx-auto flex max-h-[85dvh] w-full max-w-md flex-col rounded-t-[var(--radius-sheet)] border border-border bg-card p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-float sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[24rem] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-surface sm:pb-4"
+      >
+        <p className="text-base font-semibold">Sohbet görünümü</p>
+        <div className="mt-3 flex flex-col gap-3">
+          <div className="flex gap-2">
+            {([
+              ["default", "Varsayılan"],
+              ["color", "Renk"],
+              ["cover", "Kapak"],
+            ] as const).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setWallpaper((w) => ({ ...w, mode: value }))}
+                className={cn(
+                  "press flex-1 rounded-full px-3 py-2 text-sm font-medium ring-1",
+                  wallpaper.mode === value
+                    ? "bg-primary text-primary-foreground ring-primary"
+                    : "bg-muted/60 text-foreground ring-border hover:bg-muted",
+                )}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {wallpaper.mode === "color" ? (
+            <div className="flex flex-wrap gap-2">
+              {["#0b0b0f", "#111827", "#1e293b", "#0f172a", "#1f2937", "#3f1d2e", "#1a2e1a", "#2e2a1a"].map((color) => (
+                <button
+                  key={color}
+                  type="button"
+                  aria-label={color}
+                  onClick={() => setWallpaper((w) => ({ ...w, color }))}
+                  className={cn(
+                    "size-9 rounded-full ring-2 ring-offset-2 ring-offset-card",
+                    wallpaper.color === color ? "ring-primary" : "ring-transparent",
+                  )}
+                  style={{ backgroundColor: color }}
+                />
+              ))}
+              <input
+                type="color"
+                value={wallpaper.color}
+                onChange={(event) => setWallpaper((w) => ({ ...w, color: event.target.value }))}
+                className="size-9 cursor-pointer rounded-full border border-border bg-transparent"
+                aria-label="Özel renk"
+              />
+            </div>
+          ) : null}
+          {wallpaper.mode === "cover" ? (
+            <div className="flex flex-col gap-2">
+              <input
+                type="url"
+                value={wallpaper.coverUrl}
+                onChange={(event) => setWallpaper((w) => ({ ...w, coverUrl: event.target.value }))}
+                placeholder="Kapak görsel URL'si"
+                className="h-10 w-full rounded-control border border-border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-primary/40"
+              />
+              <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                Parlaklık
+                <input
+                  type="range"
+                  min={0.15}
+                  max={0.85}
+                  step={0.05}
+                  value={wallpaper.brightness}
+                  onChange={(event) =>
+                    setWallpaper((w) => ({ ...w, brightness: Number(event.target.value) }))
+                  }
+                  className="flex-1"
+                />
+              </label>
+            </div>
+          ) : null}
+        </div>
+        <button
+          type="button"
+          onClick={() => setWallpaperOpen(false)}
+          className="press mt-4 h-11 w-full rounded-full bg-muted text-sm font-semibold text-foreground hover:bg-muted/80"
+        >
+          Tamam
+        </button>
+      </Sheet>
 
       <ConfirmDialog
         open={confirmLeave}

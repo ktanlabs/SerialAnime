@@ -10,6 +10,7 @@ import {
   type MessageReactionSummary,
   type MessageReplyPreview,
 } from "@serialanime/shared";
+import type { AnimeCard } from "@/lib/catalog/anime-card";
 import { findProfileByUsername, isBlockedEitherWay } from "@/lib/community/social";
 import { decryptMessageText, encryptMessageText } from "@/lib/community/message-crypto";
 import { getEnforcementState } from "@/lib/moderation/sanctions";
@@ -153,6 +154,7 @@ export async function listConversations(userId: string): Promise<ConversationSum
             seq: schema.message.seq,
             senderId: schema.message.senderId,
             ciphertext: schema.message.ciphertext,
+            animeId: schema.message.animeId,
             createdAt: schema.message.createdAt,
           })
           .from(schema.message)
@@ -190,6 +192,14 @@ export async function listConversations(userId: string): Promise<ConversationSum
           candidate.conversationId === row.conversationId && candidate.seq === last?.lastSeq,
       );
       const lastText = lastMessage ? decryptMessageText(lastMessage.ciphertext) : null;
+      const displayText =
+        lastText === null
+          ? null
+          : lastText.trim().length > 0
+            ? lastText.slice(0, 140)
+            : lastMessage?.animeId
+              ? "Anime kartı paylaştı"
+              : "";
       return {
         id: row.conversationId,
         peer: { id: peer?.id ?? "", username: peer?.username ?? null, image: peer?.image ?? null },
@@ -198,7 +208,7 @@ export async function listConversations(userId: string): Promise<ConversationSum
         lastAt: last?.lastAt ? new Date(last.lastAt).toISOString() : new Date(0).toISOString(),
         lastMessage: lastMessage
           ? {
-              text: lastText === null ? null : lastText.slice(0, 140),
+              text: displayText,
               mine: lastMessage.senderId === userId,
               at: lastMessage.createdAt.toISOString(),
             }
@@ -271,6 +281,8 @@ export interface ConversationDetail {
   /** Karşı tarafın son teslim/okundu sırası — kendi mesajlarımızın tikleri için. */
   peerLastDeliveredSeq: number;
   peerLastReadSeq: number;
+  peerLastSeenAt: string | null;
+  peerTyping: boolean;
 }
 
 export async function getConversationFor(
@@ -283,6 +295,8 @@ export async function getConversationFor(
       pending: schema.conversationMember.pending,
       lastReadSeq: schema.conversationMember.lastReadSeq,
       lastDeliveredSeq: schema.conversationMember.lastDeliveredSeq,
+      lastSeenAt: schema.conversationMember.lastSeenAt,
+      typingAt: schema.conversationMember.typingAt,
       username: schema.user.username,
       image: schema.user.image,
     })
@@ -292,6 +306,7 @@ export async function getConversationFor(
   const me = members.find((member) => member.userId === userId);
   const peer = members.find((member) => member.userId !== userId);
   if (!me || !peer) return null;
+  const typingCutoff = Date.now() - 5000;
   return {
     id: conversationId,
     peer: { id: peer.userId, username: peer.username, image: peer.image },
@@ -301,6 +316,8 @@ export async function getConversationFor(
     lastDeliveredSeq: me.lastDeliveredSeq,
     peerLastDeliveredSeq: peer.lastDeliveredSeq,
     peerLastReadSeq: peer.lastReadSeq,
+    peerLastSeenAt: peer.lastSeenAt ? peer.lastSeenAt.toISOString() : null,
+    peerTyping: !!peer.typingAt && peer.typingAt.getTime() > typingCutoff,
   };
 }
 
@@ -310,6 +327,7 @@ export interface MessageRow {
   senderId: string;
   /** Çözülmüş metin. Kayıt çözülemiyorsa (anahtar değişmiş/bozuk) null. */
   text: string | null;
+  anime: AnimeCard | null;
   createdAt: string;
   editedAt: string | null;
   replyTo: MessageReplyPreview | null;
@@ -319,7 +337,7 @@ export interface MessageRow {
 export interface MessagePage {
   messages: MessageRow[];
   /** Karşı tarafın teslim/okundu ilerlemesi — kendi mesajlarımızın tikleri için. */
-  receipts: { peerLastDeliveredSeq: number; peerLastReadSeq: number };
+  receipts: { peerLastDeliveredSeq: number; peerLastReadSeq: number; peerLastSeenAt: string | null; peerTyping: boolean };
 }
 
 /** Mesaj listesine alıntı ve tepkileri tek seferde ekler (N+1 sorgu yok). */
@@ -359,6 +377,36 @@ async function decorateMessages(
             ),
           );
 
+  const animeIds = [...new Set(rows.map((row) => row.animeId).filter((id): id is number => id !== null))];
+  const animeMap =
+    animeIds.length > 0
+      ? new Map(
+          (
+            await db
+              .select({
+                id: schema.anime.id,
+                slug: schema.anime.slug,
+                displayTitle: schema.anime.displayTitle,
+                coverUrl: schema.anime.coverUrl,
+                episodes: schema.anime.episodes,
+                seasonYear: schema.anime.seasonYear,
+              })
+              .from(schema.anime)
+              .where(inArray(schema.anime.id, animeIds))
+          ).map((row) => [
+            row.id,
+            {
+              id: row.id,
+              slug: row.slug,
+              title: row.displayTitle,
+              coverUrl: row.coverUrl,
+              episodes: row.episodes,
+              seasonYear: row.seasonYear,
+            } satisfies AnimeCard,
+          ]),
+        )
+      : new Map<number, AnimeCard>();
+
   const byMessage = new Map<string, Map<string, { count: number; mine: boolean }>>();
   for (const reaction of reactions) {
     const emojis = byMessage.get(reaction.messageId) ?? new Map();
@@ -378,6 +426,7 @@ async function decorateMessages(
       seq: row.seq,
       senderId: row.senderId,
       text: decryptMessageText(row.ciphertext),
+      anime: row.animeId ? (animeMap.get(row.animeId) ?? null) : null,
       createdAt: row.createdAt.toISOString(),
       editedAt: row.editedAt ? row.editedAt.toISOString() : null,
       replyTo: source
@@ -418,6 +467,8 @@ export async function listMessages(
     receipts: {
       peerLastDeliveredSeq: conversation.peerLastDeliveredSeq,
       peerLastReadSeq: conversation.peerLastReadSeq,
+      peerLastSeenAt: conversation.peerLastSeenAt,
+      peerTyping: conversation.peerTyping,
     },
   };
 }
@@ -455,6 +506,7 @@ export async function sendMessage(
   conversationId: string,
   rawText: unknown,
   replyToId?: unknown,
+  animeId?: unknown,
 ): Promise<SendMessageResult> {
   const conversation = await getConversationFor(senderId, conversationId);
   if (!conversation) return { ok: false, error: "not_found" };
@@ -469,8 +521,26 @@ export async function sendMessage(
     return { ok: false, error: permission === "not_found" ? "not_found" : permission };
   }
 
+  const resolvedAnimeId =
+    animeId === undefined || animeId === null
+      ? null
+      : typeof animeId === "number" && Number.isInteger(animeId)
+        ? animeId
+        : null;
+  if (animeId !== undefined && animeId !== null && resolvedAnimeId === null) {
+    return { ok: false, error: "invalid_text" };
+  }
+  if (resolvedAnimeId !== null) {
+    const [anime] = await db
+      .select({ id: schema.anime.id })
+      .from(schema.anime)
+      .where(eq(schema.anime.id, resolvedAnimeId))
+      .limit(1);
+    if (!anime) return { ok: false, error: "invalid_text" };
+  }
   const text = normalizeMessageText(rawText);
-  if (text === null) return { ok: false, error: "invalid_text" };
+  if (text === null && resolvedAnimeId === null) return { ok: false, error: "invalid_text" };
+  const safeText = text ?? "";
 
   /** Alıntı yalnızca aynı konuşmada, silinmemiş bir mesaja yapılabilir. */
   let quotedId: string | null = null;
@@ -493,7 +563,7 @@ export async function sendMessage(
     quotedId = replyToId;
   }
 
-  const ciphertext = encryptMessageText(text);
+  const ciphertext = encryptMessageText(safeText);
 
   /* Kötüye kullanım sınırları. */
   const [recent] = await db
@@ -530,7 +600,7 @@ export async function sendMessage(
     try {
       await db
         .insert(schema.message)
-        .values({ conversationId, senderId, seq, ciphertext, replyToId: quotedId });
+        .values({ conversationId, senderId, seq, ciphertext, replyToId: quotedId, animeId: resolvedAnimeId });
       if (conversation.isRequest) {
         // Bekleyen isteğin alıcısı yanıt verince istek örtük olarak kabul edilir.
         await db
@@ -563,6 +633,7 @@ export async function markRead(
       lastReadSeq: sql`greatest(${schema.conversationMember.lastReadSeq}, ${seq})`,
       // Okumak teslimi de kapsar; teslim sırası asla okundu sırasının gerisinde kalmaz.
       lastDeliveredSeq: sql`greatest(${schema.conversationMember.lastDeliveredSeq}, ${seq})`,
+      lastSeenAt: sql`now()`,
     })
     .where(
       and(
@@ -745,6 +816,20 @@ export async function toggleReaction(
 }
 
 /** Cihaz mesajları aldı: teslim sırası ileri taşınır (asla geri gitmez). */
+export async function markTyping(userId: string, conversationId: string): Promise<boolean> {
+  const rows = await db
+    .update(schema.conversationMember)
+    .set({ typingAt: sql`now()`, lastSeenAt: sql`now()` })
+    .where(
+      and(
+        eq(schema.conversationMember.conversationId, conversationId),
+        eq(schema.conversationMember.userId, userId),
+      ),
+    )
+    .returning({ id: schema.conversationMember.conversationId });
+  return rows.length > 0;
+}
+
 export async function markDelivered(
   userId: string,
   conversationId: string,
@@ -754,6 +839,7 @@ export async function markDelivered(
     .update(schema.conversationMember)
     .set({
       lastDeliveredSeq: sql`greatest(${schema.conversationMember.lastDeliveredSeq}, ${seq})`,
+      lastSeenAt: sql`now()`,
     })
     .where(
       and(

@@ -234,7 +234,12 @@ export async function unlockOrientation(): Promise<void> {
 
 export async function hideStatusBar(): Promise<void> {
   if (!isNativeApp()) return;
-  const sb = plugin<{ hide?: () => Promise<void> }>("StatusBar");
+  const sb = plugin<{ hide?: () => Promise<void>; setOverlaysWebView?: (opts: { overlay: boolean }) => Promise<void> }>("StatusBar");
+  try {
+    await sb?.setOverlaysWebView?.({ overlay: true });
+  } catch {
+    /* no-op */
+  }
   try {
     await sb?.hide?.();
   } catch {
@@ -244,7 +249,12 @@ export async function hideStatusBar(): Promise<void> {
 
 export async function showStatusBar(): Promise<void> {
   if (!isNativeApp()) return;
-  const sb = plugin<{ show?: () => Promise<void> }>("StatusBar");
+  const sb = plugin<{ show?: () => Promise<void>; setOverlaysWebView?: (opts: { overlay: boolean }) => Promise<void> }>("StatusBar");
+  try {
+    await sb?.setOverlaysWebView?.({ overlay: false });
+  } catch {
+    /* no-op */
+  }
   try {
     await sb?.show?.();
   } catch {

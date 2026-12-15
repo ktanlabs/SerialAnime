@@ -24,10 +24,13 @@ interface PostCounts {
 /** Alıntı içindeki ya da yeniden paylaşımdaki orijinal gönderi: kendi alıntısını taşımaz (tek seviye). */
 export type EmbeddedPost = Omit<PostDto, "repostOf" | "quoteOf">;
 
+import type { AnimeCard } from "@/lib/catalog/anime-card";
+
 export interface PostDto extends PostCounts {
   id: string;
   author: PostAuthor;
   body: string;
+  anime: AnimeCard | null;
   parentId: string | null;
   createdAt: string;
   editedAt: string | null;
@@ -50,6 +53,7 @@ const authorCols = {
 const postCols = {
   id: schema.post.id,
   body: schema.post.body,
+  animeId: schema.post.animeId,
   parentId: schema.post.parentId,
   createdAt: schema.post.createdAt,
   editedAt: schema.post.editedAt,
@@ -60,6 +64,7 @@ const postCols = {
 type PostRow = {
   id: string;
   body: string;
+  animeId: number | null;
   parentId: string | null;
   createdAt: Date;
   editedAt: Date | null;
@@ -78,6 +83,35 @@ async function hydrate(rows: PostRow[], viewerId: string | null, resolveOriginal
   const originals = originalIds.length > 0 ? await fetchByIds(originalIds, viewerId, false) : new Map<string, EmbeddedPost>();
 
   const allIds = [...new Set([...rows.map((r) => r.id), ...originalIds])];
+  const animeIds = [...new Set(rows.map((r) => r.animeId).filter((id): id is number => id !== null))];
+  const animeMap =
+    animeIds.length > 0
+      ? new Map(
+          (
+            await db
+              .select({
+                id: schema.anime.id,
+                slug: schema.anime.slug,
+                displayTitle: schema.anime.displayTitle,
+                coverUrl: schema.anime.coverUrl,
+                episodes: schema.anime.episodes,
+                seasonYear: schema.anime.seasonYear,
+              })
+              .from(schema.anime)
+              .where(inArray(schema.anime.id, animeIds))
+          ).map((row) => [
+            row.id,
+            {
+              id: row.id,
+              slug: row.slug,
+              title: row.displayTitle,
+              coverUrl: row.coverUrl,
+              episodes: row.episodes,
+              seasonYear: row.seasonYear,
+            } satisfies AnimeCard,
+          ]),
+        )
+      : new Map<number, AnimeCard>();
   const [counts, likedSet, bookmarkedSet, repostedSet] = await Promise.all([
     countsFor(allIds),
     viewerId ? likedBy(viewerId, allIds) : Promise.resolve(new Set<string>()),
@@ -93,6 +127,7 @@ async function hydrate(rows: PostRow[], viewerId: string | null, resolveOriginal
       id: row.id,
       author: row.author,
       body: row.body,
+      anime: row.animeId ? (animeMap.get(row.animeId) ?? null) : null,
       parentId: row.parentId,
       createdAt: row.createdAt.toISOString(),
       editedAt: row.editedAt?.toISOString() ?? null,
@@ -497,6 +532,7 @@ export async function createPost(params: {
   parentId: string | null;
   /** Dolu ise gönderi bir alıntıdır: `body` yorum, hedef orijinal gönderidir. */
   quoteOfId?: string | null;
+  animeId?: number | null;
 }): Promise<CreatePostResult> {
   const now = Date.now();
   const [burst] = await db
@@ -536,7 +572,7 @@ export async function createPost(params: {
   const inserted = quoteOfId
     ? await db
         .insert(schema.post)
-        .values({ authorId: params.author.id, parentId: null, repostOfId: quoteOfId, body: params.body })
+        .values({ authorId: params.author.id, parentId: null, repostOfId: quoteOfId, body: params.body, animeId: params.animeId ?? null })
         .onConflictDoUpdate({
           target: [schema.post.authorId, schema.post.repostOfId],
           set: { body: params.body, editedAt: sql`now()`, deletedAt: null },
@@ -544,7 +580,7 @@ export async function createPost(params: {
         .returning({ id: schema.post.id })
     : await db
         .insert(schema.post)
-        .values({ authorId: params.author.id, parentId: params.parentId, body: params.body })
+        .values({ authorId: params.author.id, parentId: params.parentId, body: params.body, animeId: params.animeId ?? null })
         .returning({ id: schema.post.id });
 
   const createdId = inserted[0]?.id;

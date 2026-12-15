@@ -202,6 +202,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               maintenance: boolean;
               scopes?: Record<string, boolean>;
               announcement?: { message: string } | null;
+              maintenanceMessage?: string | null;
             }>)
           : Promise.reject(),
       )
@@ -209,7 +210,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         if (alive) {
           setMaintenance({
             active: data.maintenance,
-            message: data.announcement?.message ?? null,
+            message: data.announcement?.message ?? data.maintenanceMessage ?? null,
             scopes: data.scopes ?? {},
           });
         }

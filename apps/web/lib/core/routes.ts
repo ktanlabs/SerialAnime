@@ -37,6 +37,8 @@ export const AUTH_ROUTES = [
 ] as const;
 
 export function shouldHideChrome(pathname: string): boolean {
+  // Yönetim paneli kendi tam ekran kabuğunu kurar; site üst/alt çubuğu görünmez.
+  if (pathname === "/moderasyon" || pathname.startsWith("/moderasyon/")) return true;
   if (HIDE_CHROME_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return true;
   return AUTH_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));
 }

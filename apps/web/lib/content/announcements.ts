@@ -96,3 +96,8 @@ export async function setAnnouncementActive(id: string, active: boolean): Promis
   const rows = await db.update(schema.announcement).set({ active }).where(eq(schema.announcement.id, id)).returning({ id: schema.announcement.id });
   return rows.length > 0;
 }
+
+export async function deleteAnnouncement(id: string): Promise<boolean> {
+  const rows = await db.delete(schema.announcement).where(eq(schema.announcement.id, id)).returning({ id: schema.announcement.id });
+  return rows.length > 0;
+}

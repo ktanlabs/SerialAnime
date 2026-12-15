@@ -1,6 +1,6 @@
 import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 import { listMessages, sendMessage } from "@/lib/community/messaging";
-import { jsonError, jsonOk, readJsonObject } from "@/lib/core/http";
+import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/core/http";
 import { isFeatureEnabled } from "@/lib/system/flags";
 
 export const dynamic = "force-dynamic";
@@ -45,10 +45,15 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
 
   const { id } = await context.params;
   const body = await readJsonObject(request);
-  if (!UUID_RE.test(id) || !body || typeof body.text !== "string")
+  if (!UUID_RE.test(id) || !body) return jsonError("invalid_body", 400);
+  const text = typeof body.text === "string" ? body.text : "";
+  const animeId =
+    body.animeId === undefined || body.animeId === null ? null : parsePositiveInt(body.animeId);
+  if (body.animeId !== undefined && body.animeId !== null && animeId === null)
     return jsonError("invalid_body", 400);
+  if (text.trim().length === 0 && animeId === null) return jsonError("invalid_body", 400);
 
-  const result = await sendMessage(user.id, id, body.text, body.replyToId);
+  const result = await sendMessage(user.id, id, text, body.replyToId, animeId);
   return result.ok
     ? jsonOk({ seq: result.seq }, 201)
     : jsonError(result.error, STATUS[result.error]);

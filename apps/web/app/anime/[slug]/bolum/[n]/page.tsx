@@ -10,6 +10,7 @@ import { CommentsSection } from "@/components/anime/CommentsSection";
 import { EpisodeActions } from "@/components/anime/EpisodeActions";
 import { EpisodeGrid } from "@/components/anime/EpisodeGrid";
 import { EpisodePlayer } from "@/components/player/EpisodePlayer";
+import { WatchRoomProvider } from "@/components/player/WatchRoomProvider";
 import { EpisodeTabs } from "@/components/anime/EpisodeTabs";
 import { ButtonLink } from "@/components/ui/kit";
 import { findAnimeByAnilistId } from "@/lib/catalog/catalog";
@@ -20,6 +21,7 @@ export const dynamic = "force-dynamic";
 
 interface PageProps {
   params: Promise<{ slug: string; n: string }>;
+  searchParams?: Promise<{ oda?: string }>;
 }
 
 /** Bölüm sayfasında rafın altında listelenen "sıradaki bölüm" sayısı. */
@@ -48,8 +50,9 @@ function formatAirDate(value: Date | null): string | null {
   return value.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
 
-export default async function EpisodePage({ params }: PageProps) {
+export default async function EpisodePage({ params, searchParams }: PageProps) {
   const { slug, n } = await params;
+  const resolvedSearchParams = searchParams ? await searchParams : {};
   const episodeNumber = Number(n);
   if (!Number.isInteger(episodeNumber) || episodeNumber < 1) notFound();
 
@@ -307,7 +310,8 @@ export default async function EpisodePage({ params }: PageProps) {
   );
 
   return (
-    <div className="page-frame flex w-full flex-col gap-4 py-3 pb-2 sm:gap-5 sm:py-5">
+    <WatchRoomProvider signedIn={sessionUser !== null} initialCode={resolvedSearchParams.oda ?? null}>
+      <div className="page-frame flex w-full flex-col gap-4 py-3 pb-2 sm:gap-5 sm:py-5">
       {/* 1. Oynatıcı: sayfanın tek odak noktası; zemin sade kalır. */}
       <section aria-label="Oynatıcı" className="relative isolate">
         <div>
@@ -374,6 +378,10 @@ export default async function EpisodePage({ params }: PageProps) {
           path={`/anime/${anime.slug}/bolum/${episodeNumber}`}
           prevHref={prev ? `/anime/${anime.slug}/bolum/${prev}` : null}
           nextHref={next ? `/anime/${anime.slug}/bolum/${next}` : null}
+          animeSlug={anime.slug}
+          coverUrl={anime.coverUrl ?? null}
+          episodes={anime.episodes ?? null}
+          seasonYear={anime.seasonYear ?? null}
         />
 
       </header>
@@ -382,6 +390,7 @@ export default async function EpisodePage({ params }: PageProps) {
         <EpisodeTabs comments={commentsTab} episodes={episodesTab} details={detailsTab} />
       </div>
 
-    </div>
+      </div>
+    </WatchRoomProvider>
   );
 }

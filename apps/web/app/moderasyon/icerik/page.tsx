@@ -1,89 +1,65 @@
 import Link from "next/link";
-import { ArrowUpRight, Database, Flag, Languages, Newspaper, Rocket, Sparkles } from "lucide-react";
+import { ArrowUpRight, BookOpen, Flag, Megaphone, Newspaper, Rocket, Sparkles } from "lucide-react";
 import { hasPermission, type Permission } from "@serialanime/shared";
-import { AdminSection } from "@/components/admin/AdminSection";
-import { PopupManager } from "@/components/admin/PopupManager";
-import { CatalogManager } from "@/components/admin/CatalogManager";
-import { FlagManager } from "@/components/admin/FlagManager";
-import { ReleasePublisher } from "@/components/admin/ReleasePublisher";
-import { SynopsisTranslator } from "@/components/admin/SynopsisTranslator";
-import { EmptyState } from "@/components/ui/kit";
+import { AdminBadge, AdminCard, AdminEmpty, AdminPageHeader } from "@/components/admin/AdminUI";
 import { getPermissionsForUser } from "@/lib/auth/rbac";
 import { getSessionUser } from "@/lib/auth/viewer";
-import { getLatestRelease } from "@/lib/system/releases";
 
+export const metadata = { title: "İçerik" };
 export const dynamic = "force-dynamic";
 
-/** İçerik & katalog: katalog doldurma, popup, bayraklar, blog ve sürüm yayını. */
-export default async function AdminContentPage() {
+export default async function AdminContentHubPage() {
   const user = await getSessionUser();
   const permissions = user ? await getPermissionsForUser(user.id) : new Set<Permission>();
   const can = (permission: Permission) => hasPermission(permissions, permission);
 
-  const canPublishReleases = can("releases.publish");
-  const latestRelease = canPublishReleases ? await getLatestRelease().catch(() => null) : null;
+  const links = [
+    can("catalog.edit") ? { href: "/moderasyon/katalog", label: "Katalog", text: "Anime kayıtları, kapaklar, özetler ve toplu içe aktarma", icon: BookOpen, tone: "primary" as const } : null,
+    can("blog.publish") ? { href: "/moderasyon/blog", label: "Blog", text: "Taslak yaz, düzenle ve yayınla", icon: Newspaper, tone: "sky" as const } : null,
+    can("flags.edit") || can("settings.manage") ? { href: "/moderasyon/duyurular", label: "Duyurular & popup", text: "Üst şerit duyuruları ve açılış popup'ları", icon: Megaphone, tone: "warning" as const } : null,
+    can("releases.publish") ? { href: "/moderasyon/surumler", label: "Sürümler", text: "Yeni sürüm yayınla ve notları duyur", icon: Rocket, tone: "success" as const } : null,
+    can("flags.edit") ? { href: "/moderasyon/bayraklar", label: "Özellik bayrakları", text: "Bakım modu ve acil aç/kapat anahtarları", icon: Flag, tone: "violet" as const } : null,
+    can("catalog.edit") ? { href: "/moderasyon/kaynaklar", label: "Kaynak bulucu", text: "Bölümleri tara ve oynatıcı kaynaklarını dene", icon: Sparkles, tone: "primary" as const } : null,
+  ].filter((item): item is NonNullable<typeof item> => item !== null);
 
-  if (!can("catalog.edit") && !can("flags.edit") && !can("blog.publish") && !canPublishReleases) {
-    return <EmptyState icon={Database} title="Bu bölüm için yetkin yok" description="Katalog ya da içerik izni gerekiyor." />;
+  if (links.length === 0) {
+    return <AdminEmpty icon={BookOpen} title="Bu bölüm için yetkin yok" description="İçerik yönetimi izni gerekiyor." />;
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      {can("catalog.edit") ? (
-        <AdminSection
-          icon={Database}
-          title="Katalog doldurma"
-          description="Arşiv künyesini içe aktar, AniList ile kapak/özet doldur, tek kayıt ekle."
-          padded={false}
-        >
-          <div className="p-3 sm:p-4">
-            <CatalogManager />
-          </div>
-        </AdminSection>
-      ) : null}
-
-      {can("catalog.edit") ? (
-        <AdminSection
-          icon={Languages}
-          title="Türkçe özet"
-          description="AniList'in İngilizce özetini Türkçeye çevir; detay sayfasında bu metin gösterilir."
-        >
-          <SynopsisTranslator />
-        </AdminSection>
-      ) : null}
-
-      {can("flags.edit") ? (
-        <>
-          <AdminSection
-            icon={Sparkles}
-            title="Popup yönetimi"
-            description="Görselli, butonlu popup yayınla. Her kullanıcıya yalnızca bir kez gösterilir; görüldü bilgisi kalıcıdır."
-          >
-            <PopupManager />
-          </AdminSection>
-          <AdminSection icon={Flag} title="Özellik bayrakları" description="Bir modülü anında kapatmak için acil anahtarlar.">
-            <FlagManager />
-          </AdminSection>
-        </>
-      ) : null}
-
-      {can("blog.publish") ? (
-        <AdminSection icon={Newspaper} title="Blog" description="Yazı taslakları, yayın ve zamanlama." padded={false}>
-          <Link
-            href="/blog/yonetim"
-            className="flex items-center gap-3 px-4 py-3 text-sm font-semibold text-primary transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
-          >
-            Blog yönetimine git
-            <ArrowUpRight className="size-4" aria-hidden="true" />
+    <div className="flex flex-col gap-5">
+      <AdminPageHeader
+        icon={BookOpen}
+        eyebrow="İçerik"
+        title="İçerik merkezi"
+        description="Katalog, blog, duyurular ve sürümler. Her araç kendi iznine göre açılır."
+      />
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {links.map((item) => (
+          <Link key={item.href} href={item.href} className="group flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 transition hover:border-primary/30 hover:bg-secondary/20">
+            <span className="flex items-center justify-between">
+              <span className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary">
+                <item.icon className="size-4" aria-hidden="true" />
+              </span>
+              <ArrowUpRight className="size-4 text-muted-foreground transition group-hover:text-primary" aria-hidden="true" />
+            </span>
+            <span>
+              <span className="block text-sm font-bold">{item.label}</span>
+              <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">{item.text}</span>
+            </span>
           </Link>
-        </AdminSection>
-      ) : null}
-
-      {canPublishReleases ? (
-        <AdminSection icon={Rocket} title="Sürüm yayınla" description="Sürüm notu ve güncelleme istemi.">
-          <ReleasePublisher latestVersion={latestRelease?.version ?? null} />
-        </AdminSection>
-      ) : null}
+        ))}
+      </div>
+      <AdminCard title="İpucu" description="İçerik değişiklikleri anında yayına girer." icon={Sparkles}>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          Katalog düzenlemeleri ve blog yayınları denetim günlüğüne yazılır. Bir değişikliği geri almak için ilgili kaydı yeniden düzenleyebilirsin; silinen katalog kayıtları geri alınamaz.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          <AdminBadge tone="primary">Anında yayın</AdminBadge>
+          <AdminBadge tone="success">Denetim kaydı</AdminBadge>
+          <AdminBadge>İzinle korunur</AdminBadge>
+        </div>
+      </AdminCard>
     </div>
   );
 }

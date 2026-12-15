@@ -372,7 +372,19 @@ export default async function AnimePage({ params }: PageProps) {
                   community={community}
                   inline
                 />
-                <ShareButton title={anime.displayTitle} path={`/anime/${anime.slug}`} compact />
+                <ShareButton
+                  title={anime.displayTitle}
+                  path={`/anime/${anime.slug}`}
+                  compact
+                  anime={{
+                    id: anime.id,
+                    slug: anime.slug,
+                    title: anime.displayTitle,
+                    coverUrl: anime.coverUrl ?? null,
+                    episodes: anime.episodes ?? null,
+                    seasonYear: anime.seasonYear ?? null,
+                  }}
+                />
               </div>
 
               <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t pt-4 text-sm">

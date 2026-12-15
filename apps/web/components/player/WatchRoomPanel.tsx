@@ -129,7 +129,7 @@ function RoomSettingsForm({
 }
 
 /** Odada sohbet alanı. Oda sahibi ve konuk aynı bileşeni kullanır. */
-function RoomChat({ room, disabled }: { room: WatchRoom; disabled: boolean }) {
+export function RoomChat({ room, disabled }: { room: WatchRoom; disabled: boolean }) {
   const [text, setText] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
   const myId = room.state ? undefined : undefined;
@@ -272,12 +272,19 @@ export function WatchRoomPanel({
   }
 
   return (
-    <div
-      role="dialog"
-      aria-label="İzleme odası"
-      className="absolute inset-x-2 bottom-20 z-40 flex max-h-[min(70%,26rem)] flex-col overflow-hidden rounded-surface border border-white/15 bg-black/90 text-white shadow-[0_18px_60px_rgba(0,0,0,.65)] backdrop-blur-md sm:inset-x-auto sm:right-4 sm:w-[22rem]"
-      onPointerDown={(event) => event.stopPropagation()}
-    >
+    <>
+      <button
+        type="button"
+        aria-label="Paneli kapat"
+        onClick={onClose}
+        className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"
+      />
+      <div
+        role="dialog"
+        aria-label="İzleme odası"
+        className="fixed left-1/2 top-1/2 z-50 flex max-h-[85dvh] w-[min(24rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-surface border border-white/15 bg-black/90 text-white shadow-[0_18px_60px_rgba(0,0,0,.65)] backdrop-blur-md"
+        onPointerDown={(event) => event.stopPropagation()}
+      >
       <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3.5 py-2.5">
         <p className="flex items-center gap-2 text-sm font-bold">
           <Users className="size-4 text-primary" aria-hidden="true" />
@@ -510,6 +517,7 @@ export function WatchRoomPanel({
         </div>
       )}
     </div>
+    </>
   );
 }
 

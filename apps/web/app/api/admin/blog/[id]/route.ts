@@ -1,6 +1,6 @@
 import { validateBlogInput } from "@serialanime/shared";
 import { requirePermission } from "@/lib/auth/require-permission";
-import { updateBlogPost } from "@/lib/content/blog";
+import { deleteBlogPost, updateBlogPost } from "@/lib/content/blog";
 import { jsonError, jsonOk, readJsonObject } from "@/lib/core/http";
 import { writeAuditLog } from "@/lib/moderation/audit";
 
@@ -23,5 +23,16 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   const status = body.status === "draft" || body.status === "published" ? body.status : undefined;
   if (!(await updateBlogPost(id, parsed.value, status))) return jsonError("not_found", 404);
   await writeAuditLog({ actorId: check.user.id, action: status === "published" ? "blog.publish" : "blog.update", targetType: "blog_post", targetId: id });
+  return jsonOk({ ok: true });
+}
+
+export async function DELETE(request: Request, context: { params: Promise<{ id: string }> }) {
+  const check = await requirePermission(request, "blog.publish");
+  if (!check.ok) return check.response;
+
+  const { id } = await context.params;
+  if (!UUID_RE.test(id)) return jsonError("invalid_body", 400);
+  if (!(await deleteBlogPost(id))) return jsonError("not_found", 404);
+  await writeAuditLog({ actorId: check.user.id, action: "blog.delete", targetType: "blog_post", targetId: id });
   return jsonOk({ ok: true });
 }

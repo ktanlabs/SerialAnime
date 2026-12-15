@@ -1,44 +1,46 @@
-import { Gavel, Users } from "lucide-react";
-import { hasPermission, type Permission } from "@serialanime/shared";
-import { AdminSection } from "@/components/admin/AdminSection";
-import { RoleManager } from "@/components/admin/RoleManager";
-import { SanctionForm } from "@/components/admin/SanctionForm";
-import { EmptyState } from "@/components/ui/kit";
+import { Users } from "lucide-react";
+import { hasPermission, type Permission, type SanctionType } from "@serialanime/shared";
+import { AdminEmpty, AdminPageHeader } from "@/components/admin/AdminUI";
+import { UserManager } from "@/components/admin/UserManager";
+import { listAdminUsers } from "@/lib/admin/users";
 import { getPermissionsForUser } from "@/lib/auth/rbac";
 import { getSessionUser } from "@/lib/auth/viewer";
 
+export const metadata = { title: "Kullanıcılar" };
 export const dynamic = "force-dynamic";
 
-/** Kullanıcılar: yaptırımlar (uyarı/susturma/yasak) ve rol atamaları. */
 export default async function AdminUsersPage() {
   const user = await getSessionUser();
   const permissions = user ? await getPermissionsForUser(user.id) : new Set<Permission>();
   const can = (permission: Permission) => hasPermission(permissions, permission);
 
-  const canSanction = can("users.warn") || can("users.mute") || can("users.ban");
-  const canRoles = can("roles.manage");
-
-  if (!canSanction && !canRoles) {
-    return <EmptyState icon={Users} title="Bu bölüm için yetkin yok" description="Kullanıcı yönetimi izni gerekiyor." />;
+  const canView = can("users.warn") || can("users.mute") || can("users.ban") || can("users.manage") || can("roles.manage");
+  if (!canView) {
+    return <AdminEmpty icon={Users} title="Bu bölüm için yetkin yok" description="Kullanıcı yönetimi izni gerekiyor." />;
   }
 
-  return (
-    <div className="flex flex-col gap-4">
-      {canSanction ? (
-        <AdminSection
-          icon={Gavel}
-          title="Yaptırım uygula"
-          description="Uyarı, susturma ve yasaklama; her işlem gerekçesiyle denetim günlüğüne yazılır."
-        >
-          <SanctionForm />
-        </AdminSection>
-      ) : null}
+  const allowedSanctionTypes: SanctionType[] = [];
+  if (can("users.warn")) allowedSanctionTypes.push("warn");
+  if (can("users.mute")) allowedSanctionTypes.push("mute");
+  if (can("users.ban")) allowedSanctionTypes.push("temp_ban", "perma_ban");
 
-      {canRoles ? (
-        <AdminSection icon={Users} title="Roller & izinler" description="Rol oluştur, izin ver, kullanıcıya rol ata.">
-          <RoleManager />
-        </AdminSection>
-      ) : null}
+  const users = await listAdminUsers("").catch(() => []);
+
+  return (
+    <div className="flex flex-col gap-5">
+      <AdminPageHeader
+        icon={Users}
+        eyebrow="Topluluk"
+        title="Kullanıcılar"
+        description="Üyeleri ara, rollerini gör, hesap durumunu yönet ve gerekçeli yaptırım uygula. Her işlem denetim günlüğüne yazılır."
+      />
+      <UserManager
+        initialUsers={users}
+        canManage={can("users.manage")}
+        canRoles={can("roles.manage")}
+        canSanction={allowedSanctionTypes.length > 0}
+        allowedSanctionTypes={allowedSanctionTypes}
+      />
     </div>
   );
 }

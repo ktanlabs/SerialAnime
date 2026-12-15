@@ -1,21 +1,20 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { BookOpenCheck, ShieldAlert } from "lucide-react";
-import { FEATURES, MODERATION_ENTRY_PERMISSIONS, hasAnyPermission, hasPermission, type Permission } from "@serialanime/shared";
-import { AdminNav, type AdminNavItem } from "@/components/admin/AdminNav";
 import Link from "next/link";
-import { cn } from "@/lib/core/cn";
-import { ButtonLink, EmptyState, PageHeader } from "@/components/ui/kit";
+import { ShieldAlert } from "lucide-react";
+import { FEATURES, MODERATION_ENTRY_PERMISSIONS, hasAnyPermission, hasPermission, type Permission } from "@serialanime/shared";
+import { AdminShell, type AdminNavGroup } from "@/components/admin/AdminShell";
 import { getPermissionsForUser } from "@/lib/auth/rbac";
 import { getSessionUser } from "@/lib/auth/viewer";
 import { getAdminCounters } from "@/lib/admin/overview";
+import { adminButtonClass } from "@/components/admin/AdminUI";
 
 export const metadata: Metadata = { title: "Yönetim", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 /**
- * Yönetim çatısı: tek giriş kapısı + bölümlere göre gezinti. Bir bölüm yalnızca o bölümün
- * izni varsa listede görünür; bölümün kendi sayfası ve API'si izni ayrıca zorlar.
+ * Yönetim çatısı: tek giriş kapısı + izne göre filtrelenmiş gezinti. Her sayfa ve API kendi
+ * iznini ayrıca zorlar; buradaki liste yalnızca kullanıcının görebileceği araçları gösterir.
  */
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const user = await getSessionUser();
@@ -24,93 +23,100 @@ export default async function AdminLayout({ children }: { children: ReactNode })
 
   if (!canEnter) {
     return (
-      <div className="page-frame flex flex-col gap-5 py-6 sm:py-10">
-        <PageHeader eyebrow="Yönetim" title="Yönetim paneli" />
-        <EmptyState
-          icon={ShieldAlert}
-          title="Bu sayfaya erişim yetkin yok"
-          description="Yönetim araçları yalnızca yetkili rollere görünür."
-          action={
-            <ButtonLink href="/" variant="secondary" size="sm">
-              Ana sayfaya dön
-            </ButtonLink>
-          }
-        />
-      </div>
+      <main className="grid min-h-dvh place-items-center bg-bg-deep px-4 py-10">
+        <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8 text-center shadow-float">
+          <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-destructive/10 text-destructive">
+            <ShieldAlert className="size-5" aria-hidden="true" />
+          </span>
+          <p className="mt-4 text-[0.68rem] font-bold uppercase tracking-[0.18em] text-primary">Yönetim Merkezi</p>
+          <h1 className="mt-1.5 text-xl font-bold tracking-[-0.03em]">Bu sayfaya erişim yetkin yok</h1>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            Yönetim araçları yalnızca yetkili rollere açıktır. Yetkiye ihtiyacın varsa bir yöneticiyle iletişime geç.
+          </p>
+          <Link href="/" className={`${adminButtonClass("secondary")} mt-5`}>
+            Ana sayfaya dön
+          </Link>
+        </div>
+      </main>
     );
   }
 
   const can = (permission: Permission) => hasPermission(permissions, permission);
   const counters = await getAdminCounters();
-
   const moderationBadge = (counters.openReports ?? 0) + (counters.openDmca ?? 0) + (counters.openBugs ?? 0);
 
-  const items: AdminNavItem[] = ([
-    
-    { href: "/moderasyon", label: "Genel bakış", icon: "overview" },
-    can("catalog.edit") ? { href: "/moderasyon/kaynaklar", label: "Kaynak bulucu", icon: "sources" } : null,
-    can("catalog.edit") ? { href: "/moderasyon/oynatici", label: "Oynatıcı kaynakları", icon: "providers" } : null,
-    can("reports.review") || can("dmca.review") || can("bugs.review")
-      ? { href: "/moderasyon/raporlar", label: "Raporlar", icon: "reports", badge: moderationBadge }
-      : null,
-    can("users.warn") || can("users.mute") || can("users.ban") || can("roles.manage")
-      ? { href: "/moderasyon/kullanicilar", label: "Kullanıcılar", icon: "users" }
-      : null,
-    can("catalog.edit") || can("flags.edit") || can("blog.publish") || can("releases.publish")
-      ? { href: "/moderasyon/icerik", label: "İçerik & katalog", icon: "content" }
-      : null,
-    can("xp.configure") && FEATURES.xpMarket ? { href: "/moderasyon/ekonomi", label: "Ekonomi & market", icon: "economy" } : null,
-    { href: "/moderasyon/kayitlar", label: "Denetim günlüğü", icon: "audit" },
-  ] as Array<AdminNavItem | null>).filter((item): item is AdminNavItem => item !== null);
+  const groups: AdminNavGroup[] = [
+    {
+      label: "Genel",
+      items: [
+        { href: "/moderasyon", label: "Kontrol merkezi", icon: "overview", description: "Sayaçlar, bekleyen işler ve son etkinlik" },
+        ...(can("settings.manage")
+          ? [{ href: "/moderasyon/ayarlar", label: "Site ayarları", icon: "settings" as const, description: "Kimlik, bakım mesajı ve topluluk metinleri" }]
+          : []),
+      ],
+    },
+    {
+      label: "Topluluk",
+      items: [
+        ...(can("reports.review") || can("dmca.review") || can("bugs.review")
+          ? [{ href: "/moderasyon/raporlar", label: "Raporlar & talepler", icon: "reports" as const, description: "Topluluk raporları, DMCA ve hata kayıtları", badge: moderationBadge }]
+          : []),
+        ...(can("community.moderate") || can("content.remove")
+          ? [{ href: "/moderasyon/topluluk", label: "İçerik moderasyonu", icon: "community" as const, description: "Gönderi ve yorumlarda arama, gizleme, geri alma" }]
+          : []),
+        ...(can("users.warn") || can("users.mute") || can("users.ban") || can("users.manage") || can("roles.manage")
+          ? [{ href: "/moderasyon/kullanicilar", label: "Kullanıcılar", icon: "users" as const, description: "Üyeler, yaptırımlar ve hesap işlemleri" }]
+          : []),
+        ...(can("roles.manage")
+          ? [{ href: "/moderasyon/roller", label: "Roller & izinler", icon: "roles" as const, description: "Rol tanımla, izin ver, ekip arkadaşı ekle" }]
+          : []),
+      ],
+    },
+    {
+      label: "İçerik",
+      items: [
+        ...(can("catalog.edit")
+          ? [
+              { href: "/moderasyon/katalog", label: "Katalog", icon: "catalog" as const, description: "Anime kayıtları, kapaklar, özetler ve içe aktarma" },
+              { href: "/moderasyon/kaynaklar", label: "Kaynak bulucu", icon: "sources" as const, description: "Bölümleri tara ve oynatıcı kaynaklarını dene" },
+              { href: "/moderasyon/oynatici", label: "Oynatıcı sağlayıcıları", icon: "providers" as const, description: "Sağlayıcı sırası, açma/kapama ve sağlık durumu" },
+            ]
+          : []),
+        ...(can("blog.publish")
+          ? [{ href: "/moderasyon/blog", label: "Blog", icon: "blog" as const, description: "Yazı taslakları, düzenleme ve yayınlama" }]
+          : []),
+        ...(can("flags.edit") || can("settings.manage")
+          ? [{ href: "/moderasyon/duyurular", label: "Duyurular & popup", icon: "announcements" as const, description: "Üst şerit duyuruları ve açılış popup'ları" }]
+          : []),
+        ...(can("releases.publish")
+          ? [{ href: "/moderasyon/surumler", label: "Sürümler", icon: "releases" as const, description: "Yeni sürüm yayınla ve sürüm notlarını duyur" }]
+          : []),
+      ],
+    },
+    {
+      label: "Sistem",
+      items: [
+        ...(can("flags.edit")
+          ? [{ href: "/moderasyon/bayraklar", label: "Özellik bayrakları", icon: "flags" as const, description: "Bakım modu ve acil aç/kapat anahtarları" }]
+          : []),
+        ...(can("xp.configure") && FEATURES.xpMarket
+          ? [{ href: "/moderasyon/ekonomi", label: "Ekonomi & market", icon: "economy" as const, description: "Sakura, kozmetik hediyeleri ve satış istatistikleri" }]
+          : []),
+        { href: "/moderasyon/kayitlar", label: "Denetim günlüğü", icon: "audit", description: "Tüm yönetim işlemlerinin izi" },
+      ],
+    },
+  ];
+
+  const nonEmpty = groups
+    .map((group) => ({ ...group, items: group.items }))
+    .filter((group) => group.items.length > 0);
 
   return (
-    <div className="page-frame flex flex-col gap-6 py-6 sm:py-10">
-      <PageHeader
-        eyebrow="Yönetim"
-        title="Yönetim paneli"
-        description="Topluluk, kullanıcılar ve katalog — her araç kendi iznine göre açılır."
-        actions={
-          <span className="inline-flex items-center gap-1.5 rounded-control border bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground shadow-surface">
-            <BookOpenCheck className="size-3.5 text-primary" aria-hidden="true" />
-            {user.username ?? user.name ?? "Yönetici"}
-          </span>
-        }
-      />
-
-      {/* Mobil: bekleyen işler tek şeritte; geniş ekranda rozetler zaten menüde. */}
-      <nav aria-label="Bekleyen işler" className="lg:hidden">
-        <ul className="grid grid-cols-3 divide-x divide-border overflow-hidden rounded-surface border bg-card shadow-surface">
-          {([
-            { label: "Rapor", value: counters.openReports },
-            { label: "DMCA", value: counters.openDmca },
-            { label: "Hata", value: counters.openBugs },
-          ] as const).map((item) => (
-            <li key={item.label}>
-              <Link
-                href="/moderasyon/raporlar"
-                className="flex flex-col gap-0.5 px-3 py-2.5 transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
-              >
-                <span className="text-[0.65rem] font-medium text-muted-foreground">{item.label}</span>
-                <span
-                  className={cn(
-                    "text-lg font-semibold leading-tight tabular-nums",
-                    typeof item.value === "number" && item.value > 0 && "text-destructive",
-                  )}
-                >
-                  {typeof item.value === "number" ? item.value.toLocaleString("tr-TR") : "—"}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      <div className="lg:grid lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:items-start lg:gap-6">
-        <div className="lg:sticky lg:top-[calc(var(--header-h)+1.25rem)]">
-          <AdminNav items={items} />
-        </div>
-        <div className="mt-4 min-w-0 lg:mt-0">{children}</div>
-      </div>
-    </div>
+    <AdminShell
+      user={{ name: user.name || user.username || "Yönetici", username: user.username, email: null }}
+      groups={nonEmpty}
+    >
+      {children}
+    </AdminShell>
   );
 }
