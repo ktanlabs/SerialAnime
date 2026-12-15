@@ -24,6 +24,8 @@ export interface ClientStream {
   provider: string | null;
   sources: ClientSource[];
   subtitles: ClientSubtitle[];
+  /** Yabancı dilli yedek kaynak: altyazı öne çıkarılır. */
+  foreign?: boolean;
   expiresAt: string;
 }
 

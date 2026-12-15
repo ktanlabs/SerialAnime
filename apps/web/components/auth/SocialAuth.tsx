@@ -248,14 +248,13 @@ export function SocialAuth({ googleEnabled, mode }: SocialAuthProps) {
               ? "Tarayıcıda Google ile giriş yap. Bitince uygulama kendiliğinden bağlanır; kod yazmana gerek yok."
               : "Tarayıcı açıldı. Google hesabınla giriş yap; uygulama bağlantıyı kendisi alır. Açılmazsa kodu buradan girebilirsin."}
           </p>
-          {waiting ? null : (
-            <Link
-              href="/auth/kod"
-              className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-control bg-primary px-4 text-sm font-semibold text-primary-foreground"
-            >
-              Kodu gir
-            </Link>
-          )}
+          {/* Kod yolu her zaman görünür: uygulamaya dönüldüğünde de elle kod girilebilir. */}
+          <Link
+            href="/auth/kod"
+            className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-control bg-primary px-4 text-sm font-semibold text-primary-foreground"
+          >
+            Kodu gir
+          </Link>
         </div>
       ) : (
         <p className="text-center text-xs leading-relaxed text-muted-foreground">

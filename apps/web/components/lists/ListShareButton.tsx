@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import { Check, Share2 } from "lucide-react";
+import { Check, MessagesSquare, Share2 } from "lucide-react";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/core/cn";
 import { buttonVariants } from "@/components/ui/button";
@@ -58,17 +59,30 @@ export function ListShareButton({ name, path, private: isPrivate }: ListShareBut
   }
 
   return (
-    <button
-      type="button"
-      onClick={() => void share()}
-      className={cn(buttonVariants({ variant: "secondary", size: "sm" }), "h-9 px-3 text-sm")}
-    >
-      {copied ? (
-        <Check className="size-3.5" aria-hidden="true" />
-      ) : (
-        <Share2 className="size-3.5" aria-hidden="true" />
+    <div className="inline-flex items-center gap-1.5">
+      <button
+        type="button"
+        onClick={() => void share()}
+        className={cn(buttonVariants({ variant: "secondary", size: "sm" }), "h-9 px-3 text-sm")}
+      >
+        {copied ? (
+          <Check className="size-3.5" aria-hidden="true" />
+        ) : (
+          <Share2 className="size-3.5" aria-hidden="true" />
+        )}
+        {copied ? "Kopyalandı" : "Paylaş"}
+      </button>
+      {isPrivate ? null : (
+        <Link
+          href={`/topluluk?paylas=${encodeURIComponent(
+            typeof window !== "undefined" ? `${name} — ${new URL(path, window.location.origin).toString()}` : name,
+          )}`}
+          className={cn(buttonVariants({ variant: "secondary", size: "sm" }), "h-9 px-3 text-sm")}
+        >
+          <MessagesSquare className="size-3.5" aria-hidden="true" />
+          Topluluk
+        </Link>
       )}
-      {copied ? "Kopyalandı" : "Paylaş"}
-    </button>
+    </div>
   );
 }

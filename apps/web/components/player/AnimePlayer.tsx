@@ -1,10 +1,14 @@
 "use client";
 
+import { useState } from "react";
+import { MessageCircle } from "lucide-react";
+import { createPortal } from "react-dom";
 import { PlayerControls } from "@/components/player/PlayerControls";
 import { PlayerMenus } from "@/components/player/PlayerMenus";
 import { PlayerSurface } from "@/components/player/PlayerSurface";
+import { RoomBubbles, WatchRoomPanel } from "@/components/player/WatchRoomPanel";
+import { useWatchRoom } from "@/lib/player/room-client";
 import { cn } from "@/lib/core/cn";
-import { createPortal } from "react-dom";
 import { usePlayerEngine, type PlayerSourceInfo } from "@/components/player/usePlayerEngine";
 
 export type { PlayerSourceInfo } from "@/components/player/usePlayerEngine";
@@ -28,12 +32,8 @@ interface AnimePlayerProps {
  * SerialAnime oynatıcısı. Gömülü çerçeve yok: akış sunucudan (`/api/player/stream`) imzalı proxy
  * yoluyla gelir, HLS m3u8'ler hls.js ile çözülür.
  *
- * Bileşen üç parçadan oluşur:
- *  - `usePlayerEngine` — ağ, HLS, ilerleme kaydı, otomatik oynatma ve girdi davranışı,
- *  - `PlayerSurface` — video/tuval, üst katmanlar ve merkez düğmeler,
- *  - `PlayerMenus` + `PlayerControls` — ayar menüleri ve alt çubuk.
- *
- * Buradaki kabuk yalnızca dokunma/klavye yüzeyini kurar ve parçaları yerleştirir.
+ * Buradaki kabuk dokunma/klavye yüzeyini kurar, parçaları yerleştirir ve "oda ile izle"
+ * katmanını bağlar (sohbet paneli, sohbet balonları).
  */
 export function AnimePlayer({
   animeId,
@@ -56,6 +56,15 @@ export function AnimePlayer({
     nextEpisode,
   });
 
+  // Adres çubuğunda `?oda=KOD` varsa odaya kendiliğinden girilir (paylaşılan bağlantı).
+  const [initialRoomCode] = useState<string | null>(() => {
+    if (typeof window === "undefined") return null;
+    const code = new URLSearchParams(window.location.search).get("oda");
+    return code ? code.trim().toUpperCase() : null;
+  });
+  const room = useWatchRoom({ videoRef: engine.videoRef, signedIn, initialCode: initialRoomCode });
+  const [roomPanel, setRoomPanel] = useState(false);
+
   const {
     shellRef,
     prefs,
@@ -70,6 +79,8 @@ export function AnimePlayer({
     setMenu,
     isFullscreen,
     activeSubtitle,
+    activeQuality,
+    heat,
     healthySources,
     subtitleOptions,
     subtitleLabel,
@@ -116,6 +127,11 @@ export function AnimePlayer({
         background: "#000",
       }
     : undefined;
+
+  const hasQuality = levels.length > 0 || healthySources.length > 1;
+
+  const sharePath =
+    typeof window !== "undefined" ? `${window.location.pathname}` : "";
 
   const shell = (
     <div
@@ -175,8 +191,16 @@ export function AnimePlayer({
         volume={volume}
         subtitleLabel={subtitleLabel}
         subtitleOn={activeSubtitle !== -1}
+        qualityLabel={activeQuality}
+        hasQuality={hasQuality}
         isFullscreen={isFullscreen}
         menu={menu}
+        heat={heat}
+        roomActive={Boolean(room.code)}
+        onOpenRoom={() => {
+          setRoomPanel(true);
+          setMenu(null);
+        }}
         onTogglePlay={togglePlay}
         onSeek={seekTo}
         onToggleMute={toggleMute}
@@ -186,6 +210,33 @@ export function AnimePlayer({
         onToggleFullscreen={toggleFullscreen}
         onControlsEnter={keepControls}
         onControlsLeave={releaseControls}
+      />
+
+      {/* Sohbet balonları: tam ekranda da ekranın üstüne düşer, kapatılabilir. */}
+      <RoomBubbles room={room} />
+
+      {/* Balonlar kapatıldıysa küçük bir açma düğmesi köşede durur. */}
+      {room.code && room.room?.chatEnabled && !room.bubblesVisible ? (
+        <button
+          type="button"
+          onClick={() => room.setBubblesVisible(true)}
+          aria-label="Sohbet balonlarını göster"
+          className="absolute left-2.5 top-3 z-40 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[0.65rem] font-semibold text-white/85 backdrop-blur transition-colors hover:bg-black/75 sm:left-4 sm:top-4"
+        >
+          <MessageCircle className="size-3" aria-hidden="true" />
+          Sohbet
+        </button>
+      ) : null}
+
+      <WatchRoomPanel
+        open={roomPanel}
+        onClose={() => setRoomPanel(false)}
+        room={room}
+        animeId={animeId}
+        episodeNumber={episodeNumber}
+        title={title}
+        signedIn={signedIn}
+        sharePath={sharePath}
       />
     </div>
   );

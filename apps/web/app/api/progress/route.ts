@@ -54,6 +54,20 @@ export async function PUT(request: Request) {
       },
     });
 
+  // İzlenme yoğunluğu: konumun düştüğü 1/100'lük dilime bir sayaç eklenir (en çok izlenen kısımlar).
+  const bucket = Math.min(
+    99,
+    Math.floor((progress.value.positionSec / Math.max(progress.value.durationSec, 1)) * 100),
+  );
+  await db
+    .insert(schema.episodeHeat)
+    .values({ animeId, episodeNumber: episode, bucket, hits: 1 })
+    .onConflictDoUpdate({
+      target: [schema.episodeHeat.animeId, schema.episodeHeat.episodeNumber, schema.episodeHeat.bucket],
+      set: { hits: sql`${schema.episodeHeat.hits} + 1` },
+    })
+    .catch(() => undefined);
+
   // Anime Streak: en az bir dakika izlenmiş her hareket seriye işlenir. Gün anahtarı sunucuda
   // sabit olduğundan aynı gün kaç kez çağrılırsa çağrılsın seri yalnızca bir kez büyür.
   if (progress.value.positionSec >= 60) {

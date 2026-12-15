@@ -151,7 +151,11 @@ export function pickBestCandidate(titles: string[], candidates: FastCandidate[])
  * Adres API'nin kendi alan adında olmalı ve yalnızca `backblaze` kaynağı kullanılır: diğer
  * yansımalar 403 dönüyor, imzalı yollar ise saatler içinde ölüyor.
  */
-export function decodeWatchUrl(watchUrl: string, base: string): PlayerCachedSource | null {
+export function decodeWatchUrl(
+  watchUrl: string,
+  base: string,
+  foreign = false,
+): PlayerCachedSource | null {
   let absolute: URL;
   try {
     absolute = new URL(watchUrl, `${base}/`);
@@ -170,9 +174,17 @@ export function decodeWatchUrl(watchUrl: string, base: string): PlayerCachedSour
     return null;
   }
   if (typeof payload.id !== "string" || payload.id.length < 8) return null;
-  if (payload.src !== "backblaze") return null;
+  // Türkçe kaynakta yalnızca birincil CDN çalışır; yabancı yedekte yansımalar da denenir.
+  if (!foreign && payload.src !== "backblaze") return null;
 
-  return { url: `${marker}${token}`, type: "file", server: "weeb (CDN)", quality: null, referer: null };
+  return {
+    url: `${marker}${token}`,
+    type: "file",
+    server: "weeb (CDN)",
+    quality: null,
+    referer: null,
+    ...(foreign ? { foreign: true } : {}),
+  };
 }
 
 /**
@@ -331,7 +343,11 @@ export async function searchCandidates(titles: string[]): Promise<FastCandidate[
 }
 
 /** Bir adayın bölüm kaynaklarını çözer; oynatılabilir adres yoksa `null`. */
-async function sourcesFor(slug: string, episode: number): Promise<PlayerCachedSource[] | null> {
+async function sourcesFor(
+  slug: string,
+  episode: number,
+  foreign = false,
+): Promise<PlayerCachedSource[] | null> {
   const payload = (await getJson(`/animes/${encodeURIComponent(slug)}`)) as
     | { data?: { episodes?: EpisodeItem[] } }
     | null;
@@ -344,11 +360,16 @@ async function sourcesFor(slug: string, episode: number): Promise<PlayerCachedSo
   const decoded: PlayerCachedSource[] = [];
   for (const raw of match.sources as { watch_url?: unknown }[]) {
     if (typeof raw?.watch_url !== "string") continue;
-    const source = decodeWatchUrl(raw.watch_url, baseUrl());
+    const source = decodeWatchUrl(raw.watch_url, baseUrl(), foreign);
     if (source && !decoded.some((item) => item.url === source.url)) decoded.push(source);
   }
 
-  // Oynatılabilirliği doğrula: HLS listesi dönen adresler bizim oynatıcıda açılmıyor.
+  /*
+   * Oynatılabilirliği doğrula: HLS listeleri elenir. API'nin HLS listeleri parça adlarını
+   * (`segment0.ts`) jeton olmadan veriyor; parça isteği upstream'de "Invalid Token" (400) ile
+   * döndüğü için (15 Aralık 2026, ölçüldü) bu listeler oynatılamaz. Yalnızca doğrudan MP4
+   * dönen adresler kullanılır. Yabancı yedekte yansıma CDN'leri (`w1`, `w2`) da denenir.
+   */
   const kinds = await Promise.all(decoded.map((source) => detectKind(source.url)));
   const valid = decoded.filter((_source, index) => kinds[index] !== "hls" && kinds[index] !== "blocked");
   return valid.length > 0 ? valid : null;
@@ -363,6 +384,8 @@ async function sourcesFor(slug: string, episode: number): Promise<PlayerCachedSo
 export async function resolveFastEpisode(input: {
   titles: string[];
   episode: number;
+  /** Türkçe kaynak yoksa yabancı yedek: birincil CDN dışındaki yansımalar da denenir. */
+  foreign?: boolean;
 }): Promise<FastEpisode | null> {
   if (!fastSourceEnabled()) return null;
 
@@ -389,7 +412,7 @@ export async function resolveFastEpisode(input: {
       if (tried.size >= MAX_CANDIDATES_TRIED) return null;
       if (tried.has(candidate.slug)) continue;
       tried.add(candidate.slug);
-      const sources = await sourcesFor(candidate.slug, input.episode);
+      const sources = await sourcesFor(candidate.slug, input.episode, input.foreign === true);
       if (sources) {
         return { provider: FAST_PROVIDER, title: candidate.title, score: candidate.score, sources };
       }

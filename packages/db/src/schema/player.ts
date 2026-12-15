@@ -10,6 +10,8 @@ export interface PlayerCachedSource {
   quality: string | null;
   /** Kaynak sunucunun beklediği Referer (bazı hoster'lar zorunlu tutuyor). */
   referer?: string | null;
+  /** Türkçe kaynak yokken yabancı dilli yedekten gelen kaynak. Altyazı oynatıcıdan açılır. */
+  foreign?: boolean;
 }
 
 /**

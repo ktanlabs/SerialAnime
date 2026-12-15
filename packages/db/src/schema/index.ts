@@ -17,6 +17,7 @@ export * from "./posts";
 export * from "./rbac";
 export * from "./releases";
 export * from "./reviews";
+export * from "./rooms";
 export * from "./social";
 export * from "./stream-blocks";
 export * from "./streak";

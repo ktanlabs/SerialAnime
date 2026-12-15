@@ -43,7 +43,12 @@ export function PostComposer({
   onCancel,
   autoFocus,
 }: PostComposerProps) {
-  const [text, setText] = useState("");
+  // Anime/liste sayfalarındaki "Topluluk" düğmesi metni `?paylas=…` ile taşır.
+  const [text, setText] = useState(() => {
+    if (typeof window === "undefined") return "";
+    const preset = new URLSearchParams(window.location.search).get("paylas");
+    return preset ? preset.slice(0, POST_MAX_LENGTH) : "";
+  });
   const [posting, setPosting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);

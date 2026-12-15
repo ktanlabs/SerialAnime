@@ -17,16 +17,18 @@ import { seasonOf, titleScore } from "@/lib/player/fast-source";
  * Embed katmanı imzalı ama ömrü ~1 gün. Bu yüzden embed adresi saklanmaz; her çözümlemede
  * yeniden alınır. Hoster'dan çıkan **doğrudan MP4** adresi önbelleğe yazılır (7 gün).
  *
- * Desteklenen hoster'lar:
+ * Desteklenen hoster'lar (hepsi 15 Aralık 2026'da bu sunucudan 206 video/mp4 verdi):
  *  - `my.mail.ru`  — `/+/video/meta/<id>` JSON'u doğrudan MP4 verir (1080p + 360p).
  *  - `sendvid.com` — sayfa doğrudan MP4 verir; adresin ömrü `validto` ile sınırlı (~1 gün).
+ *  - `yourupload.com` — sayfa `vidcache.net` MP4 adresini verir; adres youupload Referer'ıyla
+ *    açılır (başka Referer 500 döner).
  *
- * Atlanan hoster'lar ve nedeni:
+ * Atlanan hoster'lar ve nedeni (canlı ölçüm):
  *  - `uqload.vc`, `abyssplayer.com` — HLS listesi IP'ye bağlı jetonla veriliyor; adres başka
- *    sunucudan açılınca 403 dönüyor (ölçüldü).
- *  - `video.sibnet.ru` — sunucu tarafından erişilemiyor (zaman aşımı).
- *  - `ok.ru`, `vk.com`, `voe.sx`, `yourupload.com`, Google Drive — tarayıcıda oturum/JS ya da
- *    iframe oynatıcı istiyor.
+ *    sunucudan açılınca 403 dönüyor.
+ *  - `video.sibnet.ru` — sunucudan 403 (yönetim kuralı).
+ *  - `voe.sx` — sayfa JS/localStorage yönlendirmesi döndürüyor; düz HTTP ile adres çıkmıyor.
+ *  - `ok.ru`, `vk.com`, `mp4upload`, Google Drive — oturum/JS isteyen oynatıcı; MP4 adresi sayfada yok.
  */
 
 /** Önbellek satırında görünen sağlayıcı adı. */
@@ -41,7 +43,12 @@ const TIMEOUT_MS = 7_000;
 const BUDGET_MS = 15_000;
 const MAX_TITLES = 3;
 const MAX_CANDIDATES = 3;
-const MAX_EMBEDS = 6;
+/**
+ * Bölüm sayfasında 40-50 embed olabiliyor; kullanışlı hoster'lar listenin sonlarında (sendvid,
+ * yourupload). Embed'ler bu kadar parça hâlinde açılır ve yeterli aday toplanınca durulur.
+ */
+const MAX_EMBEDS = 48;
+const EMBED_BATCH = 12;
 const MAX_SOURCES = 4;
 const MIN_SCORE = 0.45;
 const USER_AGENT =
@@ -68,11 +75,14 @@ export interface TurkanimeEpisode {
 
 interface HostSource {
   url: string;
+  type: "file" | "hls";
   quality: string | null;
+  /** Sunucu adı yalnızca sunucu tarafında tutulur; istemciye gönderilmez. */
   server: string;
   referer: string | null;
   ttlMs: number;
 }
+const FILE_TTL_MS = 6 * 60 * 60_000;
 
 interface AnimeCandidate {
   slug: string;
@@ -277,6 +287,7 @@ async function mailRuSources(hosterUrl: string): Promise<HostSource[]> {
     if (!absolute.startsWith("https://")) continue;
     sources.push({
       url: absolute,
+      type: "file",
       quality: typeof video.key === "string" ? video.key : null,
       server: "mail.ru",
       referer: "https://my.mail.ru/",
@@ -299,7 +310,30 @@ async function sendVidSources(hosterUrl: string): Promise<HostSource[]> {
   const validTo = Number(new URL(url).searchParams.get("validto") ?? 0);
   const ttlMs =
     validTo > 0 ? Math.max(60_000, validTo * 1000 - Date.now() - 5 * 60_000) : 60 * 60_000;
-  return [{ url, quality: null, server: "sendvid", referer: `${baseUrl()}/`, ttlMs }];
+  return [{ url, type: "file", quality: null, server: "sendvid", referer: `${baseUrl()}/`, ttlMs }];
+}
+
+/**
+ * yourupload: gömülü oynatıcı kurulumu doğrudan MP4 adresini yazar.
+ *
+ * Adres (`vidcache.net`) yalnızca youupload Referer'ıyla açılır; farklı Referer 500 döner
+ * (ölçüldü). Referer ile 302 → 206 video/mp4. Bu yüzden referer sabit youupload'dır.
+ */
+async function yourUploadSources(hosterUrl: string): Promise<HostSource[]> {
+  const html = await fetchText(hosterUrl, "https://www.yourupload.com/");
+  if (!html) return [];
+  const match = html.match(/https?:\/\/[^"'\s\\]+\.(?:mp4|m4v)(?:\?[^"'\s\\]*)?/i);
+  if (!match?.[0]) return [];
+  return [
+    {
+      url: match[0].replaceAll("\\/", "/"),
+      type: "file",
+      quality: null,
+      server: "yourupload",
+      referer: "https://www.yourupload.com/",
+      ttlMs: FILE_TTL_MS,
+    },
+  ];
 }
 
 function parseQuality(value: string | null): number {
@@ -311,6 +345,7 @@ function parseQuality(value: string | null): number {
 async function sourcesFromHoster(hosterUrl: string): Promise<HostSource[]> {
   if (/my\.mail\.ru/.test(hosterUrl)) return mailRuSources(hosterUrl);
   if (/sendvid\.com/.test(hosterUrl)) return sendVidSources(hosterUrl);
+  if (/yourupload\.com/.test(hosterUrl)) return yourUploadSources(hosterUrl);
   return [];
 }
 
@@ -336,7 +371,7 @@ async function isPlayable(source: HostSource): Promise<boolean> {
   void response.body?.cancel().catch(() => undefined);
   if (!response.ok) return false;
   const type = (response.headers.get("content-type") ?? "").toLowerCase();
-  return type.startsWith("video/") || type.includes("octet-stream");
+  return type.startsWith("video/") || type.includes("octet-stream") || type.includes("mpegurl");
 }
 
 /** Bir bölümün kaynaklarını çözer; kaynak yoksa `null`. */
@@ -364,19 +399,25 @@ export async function resolveTurkanimeEpisode(input: {
 
     const embeds = parseEmbeds(videoHtml);
     /*
-     * Hoster'lar paralel açılır: her embed sayfası ayrı bir istek ve yavaş bir hoster sırayla
-     * açılırsa tek bölüm 15 saniyeyi geçiyordu.
+     * Embed'ler toplu açılır (12'lik gruplar). Her sayfa ayrı bir istek; yavaş bir hoster
+     * sırayla açılırsa tek bölüm 15 saniyeyi geçiyordu. Kullanışlı hoster'lar listenin sonunda
+     * olduğu için yeterli aday toplanana kadar (en fazla 48 embed) devam edilir.
      */
-    const hosters = (
-      await Promise.all(embeds.map((embed) => hosterOf(embed, episodeUrl)))
-    ).filter((url): url is string => url !== null);
-
-    const groups = await Promise.all(hosters.map((hoster) => sourcesFromHoster(hoster).catch(() => [])));
     const collected: HostSource[] = [];
-    for (const source of groups.flat()) {
-      if (collected.length >= MAX_SOURCES) break;
-      if (collected.some((item) => item.url === source.url)) continue;
-      collected.push(source);
+    for (let start = 0; start < embeds.length && collected.length < MAX_SOURCES; start += EMBED_BATCH) {
+      if (Date.now() > deadline) break;
+      const batch = embeds.slice(start, start + EMBED_BATCH);
+      const hosters = (
+        await Promise.all(batch.map((embed) => hosterOf(embed, episodeUrl)))
+      ).filter((url): url is string => url !== null);
+      const groups = await Promise.all(
+        hosters.map((hoster) => sourcesFromHoster(hoster).catch(() => [])),
+      );
+      for (const source of groups.flat()) {
+        if (collected.length >= MAX_SOURCES) break;
+        if (collected.some((item) => item.url === source.url)) continue;
+        collected.push(source);
+      }
     }
     if (collected.length === 0) continue;
 
@@ -394,7 +435,7 @@ export async function resolveTurkanimeEpisode(input: {
         .sort((left, right) => parseQuality(right.quality) - parseQuality(left.quality))
         .map((source) => ({
           url: source.url,
-          type: "file",
+          type: source.type,
           server: source.server,
           quality: source.quality,
           referer: source.referer,

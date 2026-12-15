@@ -1,11 +1,12 @@
 import { createAuthClient } from "better-auth/react";
 import { passkeyClient } from "@better-auth/passkey/client";
-import { inferAdditionalFields, usernameClient } from "better-auth/client/plugins";
+import { emailOTPClient, inferAdditionalFields, usernameClient } from "better-auth/client/plugins";
 
 export const authClient = createAuthClient({
   plugins: [
     usernameClient(),
     passkeyClient(),
+    emailOTPClient(),
     inferAdditionalFields({
       user: {
         birthDate: { type: "string", required: true },

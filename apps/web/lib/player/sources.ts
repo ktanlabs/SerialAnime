@@ -10,6 +10,7 @@ export interface ApiSource {
   type: "hls" | "file";
   quality: string | null;
   server: string | null;
+  foreign?: boolean;
 }
 
 export interface ApiSubtitle {
@@ -26,6 +27,8 @@ export interface StreamResponse {
   /** Köprü kaynak çözerken `"pending"` döner (202). */
   status?: string;
   error?: string;
+  /** Türkçe kaynak yok: yabancı dilli kaynak servis edildi, altyazı oynatıcıdan açılır. */
+  foreign?: boolean;
 }
 
 export interface IntroData {
@@ -49,7 +52,7 @@ export const MAX_RESOLVE_ATTEMPTS = 25;
 export const ERROR_COPY: Record<string, string> = {
   player_unconfigured: "Video kaynağı bağlanmamış. Sunucuda PLAYER_GITHUB_TOKEN tanımlı olmalı.",
   bridge_unavailable: "Kaynak çözücü başlatılamadı. Birkaç dakika sonra tekrar dene.",
-  no_source: "Bu bölüm için Türkçe altyazılı kaynak bulunamadı.",
+  no_source: "Bu bölüm için Türkçe ya da yabancı kaynak bulunamadı. Biraz sonra tekrar dene.",
   forbidden: "Bu bölümü izlemek için yaş doğrulaması gerekiyor.",
   // 451: hak sahibi talebiyle kaldırıldı (bkz. stream_blocks).
   dmca_blocked: "Bu içerik hak sahibinin talebiyle kaldırıldı.",

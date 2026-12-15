@@ -3,7 +3,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { passkey } from "@better-auth/passkey";
-import { bearer, haveIBeenPwned, username } from "better-auth/plugins";
+import { bearer, emailOTP, haveIBeenPwned, username } from "better-auth/plugins";
 import { db, schema } from "@serialanime/db";
 import {
   BIRTH_STEP_ERROR_MESSAGES,
@@ -13,7 +13,7 @@ import {
   validateUsername,
 } from "@serialanime/shared";
 import { isGoogleEnabled } from "@/lib/auth/providers";
-import { sendEmail } from "@/lib/core/email";
+import { emailTemplates, sendEmail } from "@/lib/core/email";
 import { SITE_URL, TRUSTED_ORIGINS } from "@/lib/core/site";
 import { isFeatureEnabled } from "@/lib/system/flags";
 
@@ -41,11 +41,7 @@ export const auth = betterAuth({
     maxPasswordLength: PASSWORD_MAX,
     requireEmailVerification: true,
     sendResetPassword: async ({ user, url }) => {
-      await sendEmail({
-        to: user.email,
-        subject: "SerialAnime şifreni sıfırla",
-        text: `Şifreni sıfırlamak için bu bağlantıyı aç:\n\n${url}\n\nBu isteği sen yapmadıysan bu e-postayı yok sayabilirsin.`,
-      });
+      await sendEmail({ to: user.email, ...emailTemplates.resetPassword({ url }) });
     },
   },
 
@@ -53,11 +49,7 @@ export const auth = betterAuth({
     sendOnSignUp: true,
     autoSignInAfterVerification: true,
     sendVerificationEmail: async ({ user, url }) => {
-      await sendEmail({
-        to: user.email,
-        subject: "SerialAnime e-posta adresini doğrula",
-        text: `E-posta adresini doğrulamak için:\n\n${url}\n\nBu işlemi sen başlatmadıysan bu e-postayı yok sayabilirsin.`,
-      });
+      await sendEmail({ to: user.email, ...emailTemplates.verifyEmail({ url }) });
     },
   },
 
@@ -67,11 +59,7 @@ export const auth = betterAuth({
     changeEmail: {
       enabled: true,
       sendChangeEmailConfirmation: async ({ user, newEmail, url }) => {
-        await sendEmail({
-          to: user.email,
-          subject: "SerialAnime e-posta değişikliğini onayla",
-          text: `Hesabının e-posta adresini ${newEmail} olarak değiştirme isteği aldık. Onaylamak için:\n\n${url}\n\nBu isteği sen yapmadıysan bağlantıya tıklama ve şifreni hemen değiştir.`,
-        });
+        await sendEmail({ to: user.email, ...emailTemplates.changeEmail({ newEmail, url }) });
       },
     },
     additionalFields: {
@@ -160,6 +148,20 @@ export const auth = betterAuth({
 
   plugins: [
     username({ usernameValidator: (value) => validateUsername(value).ok }),
+    /*
+     * Tek kullanımlık e-posta kodu (OTP): şifre sıfırlama ve doğrulama için 6 haneli kod.
+     * Bağlantı akışı yanında ikinci yol olarak durur; "Kod ile sıfırla" ekranı bunu kullanır.
+     */
+    emailOTP({
+      otpLength: 6,
+      expiresIn: 300,
+      sendVerificationOTP: async ({ email, otp, type }) => {
+        await sendEmail({
+          to: email,
+          ...emailTemplates.otp({ otp, minutes: 5, purpose: type }),
+        });
+      },
+    }),
     /*
      * Native istemciler (Android uygulaması / Android TV) httpOnly çerez taşıyamaz. Bearer eklentisi
      * `Authorization: Bearer <token>` başlığını aynı oturum olarak kabul eder; web istemcisi çerezle

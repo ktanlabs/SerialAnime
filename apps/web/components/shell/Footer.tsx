@@ -24,6 +24,7 @@ const SUPPORT_LINKS: FooterLink[] = [
   { href: "/hata-bildir", label: "Hata Bildir" },
   { href: "/surum-notlari", label: "Sürüm Notları" },
   { href: "/blog", label: "Blog" },
+  { href: "/krediler", label: "Krediler" },
 ];
 
 const LEGAL_LINKS: FooterLink[] = [

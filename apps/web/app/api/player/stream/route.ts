@@ -1,6 +1,7 @@
 import { after } from "next/server";
 import { canViewItem } from "@serialanime/shared";
 import { db, eq, schema } from "@serialanime/db";
+import type { PlayerCachedSource } from "@serialanime/db";
 import { getSessionUser } from "@/lib/auth/viewer";
 import { jsonError, jsonOk, parsePositiveInt } from "@/lib/core/http";
 import { isStreamBlocked, readCachedStream, STREAM_SAFETY_MARGIN_MS, writeResolvedStream } from "@/lib/player/bridge";
@@ -15,7 +16,7 @@ export const runtime = "nodejs";
 export const maxDuration = 30;
 
 const MAX_EPISODE = 5000;
-/** Yalnızca Türkçe altyazılı kaynaklar servis edilir. */
+/** Yalnızca Türkçe altyazılı/ dublajlı kaynaklar öncelikli servis edilir. */
 const TURKISH_MARKERS = ["tur", "türk", "trsub", "trdub", "altyazı"];
 const FOREIGN_MARKERS = [
   "eng",
@@ -38,8 +39,7 @@ const FOREIGN_MARKERS = [
  *
  * Etiket boşsa kaynak kabul edilir (Türk sağlayıcıların çoğu etiket vermez). Etiket varsa hem
  * kalite hem sunucu adı birlikte bakılır: yabancı dil işareti (`GerDub`, `EngSub`...) hangisinde
- * geçerse geçsin kaynak elenir. Önceden yalnızca kalite alanı okunuyordu ve işaretsiz alan
- * yabancı kaynağı içeri alıyordu.
+ * geçerse geçsin kaynak elenir.
  */
 function isTurkishSource(source: { quality: string | null; server: string | null }): boolean {
   const label = `${source.quality ?? ""} ${source.server ?? ""}`.trim().toLowerCase();
@@ -49,15 +49,28 @@ function isTurkishSource(source: { quality: string | null; server: string | null
 }
 
 /**
+ * İstemciye verilen kaynak.
+ *
+ * Sunucu/site adı DIŞARI verilmez: kaynak listesinde başka sitelerin adı görünmesin diye
+ * `server` her zaman `null` döner; oynatıcı "Kaynak 1, Kaynak 2" diye adlandırır.
+ */
+function present(sources: PlayerCachedSource[]) {
+  return sources.map((source) => ({
+    url: mediaPath(source.url, source.referer ?? null),
+    type: source.type,
+    quality: source.quality,
+    server: null,
+  }));
+}
+
+/**
  * Bölüm akışı.
  *
- * İki katman sırayla denenir:
- *  1. `player_stream_cache` — daha önce çözülmüş kaynak listesi. Varsa hemen servis edilir.
- *  2. Hızlı API (`ewgsta`) → yoksa turkanime.to. İkisi de doğrudan MP4 adresi verir; sonuç
- *     önbelleğe yazılır, ikinci açılışta hiç dış istek yapılmaz.
- *
- * Hiçbiri yoksa "kaynak yok" denir. GitHub Actions yolu kaldırıldı: oradaki sağlayıcılar (animecix,
- * turkanime) boş liste dönüyordu ve her istek boşuna 1-2 dakika bekletiyordu.
+ * Sıra:
+ *  1. `player_stream_cache` — Türkçe kaynaklar varsa hemen servis edilir.
+ *  2. Hızlı API (`ewgsta`) Türkçe kipte → yoksa turkanime.to.
+ *  3. Hiçbiri yoksa **yabancı yedek**: hızlı API'nin HLS/yansıma kaynakları. Oynatıcı bu
+ *     kaynakta Türkçe altyazıyı OpenSubtitles'tan kendisi açar.
  */
 export async function GET(request: Request) {
   const startedAt = Date.now();
@@ -97,6 +110,32 @@ export async function GET(request: Request) {
     anime.titleNative,
   ].filter((title): title is string => typeof title === "string" && title.trim() !== "");
 
+  const respond = (
+    provider: string,
+    list: PlayerCachedSource[],
+    expiresAt: Date,
+    leaves: boolean,
+    foreign: boolean,
+  ) => {
+    if (leaves) {
+      after(async () => {
+        await prefetchNextEpisode({
+          animeId: anime.id,
+          episode,
+          episodeCount: anime.episodes,
+          titles,
+        }).catch(() => undefined);
+      });
+    }
+    return jsonOk({
+      provider,
+      sources: present(list),
+      subtitles: [],
+      foreign,
+      expiresAt: new Date(Math.max(expiresAt.getTime(), Date.now())).toISOString(),
+    });
+  };
+
   // Hak sahibi talebiyle kaldırılan içerik: ne önbellekten servis edilir ne de yeniden çözülür.
   if (await isStreamBlocked(anime.id, episode).catch(() => false)) {
     recordResolveMetric({
@@ -110,86 +149,60 @@ export async function GET(request: Request) {
     return jsonError("dmca_blocked", 451);
   }
 
+  /* ------------------------------------------------------------ önbellek */
+
   const cached = await readCachedStream(anime.id, episode).catch(() => null);
   if (cached) {
-    // Yabancı dilli kaynaklar (ör. aniworld'un [GerDub]/[EngSub] etiketleri) gösterilmez.
-    const turkish = cached.sources.filter((source) => isTurkishSource(source));
-    /*
-     * Kaynak listesi boşsa bölüm ZATEN taranmıştır: "kaynak yok" işaretinin ömrü dolmadıkça yeniden
-     * tarama yapılmaz. Ömrü dolduysa (aşağıdaki akış) bir kez daha denenir.
-     */
-    if (turkish.length === 0) {
-      if (cached.expiresAt.getTime() > Date.now()) {
-        recordResolveMetric({
-          animeId: anime.id,
-          episodeNumber: episode,
-          source: "web",
-          outcome: "no_source",
-          cacheLayer: "none",
-          durationMs: elapsed(),
-        });
-        return jsonError("no_source", 404);
-      }
-      // Süresi dolmuş "kaynak yok" işareti: bir kez daha taranır (aşağıda requestResolve).
-    } else if (cached.expiresAt.getTime() > Date.now() + STREAM_SAFETY_MARGIN_MS) {
+    const fresh = cached.expiresAt.getTime() > Date.now() + STREAM_SAFETY_MARGIN_MS;
+    const turkish = cached.sources.filter((source) => !source.foreign && isTurkishSource(source));
+    const foreignSources = cached.sources.filter((source) => source.foreign);
+
+    if (fresh && turkish.length > 0) {
       recordResolveMetric({
         animeId: anime.id,
         episodeNumber: episode,
         source: "web",
         outcome: "ready",
-        // L1 kayıtları da bu tabloda durur; kaynağına göre ayrılır.
         cacheLayer: cached.provider === FAST_PROVIDER ? "l0" : "l3",
         durationMs: elapsed(),
       });
-
-      // Faz 3: kullanıcı bu bölümü izlerken sonraki bölüm hazırlansın. Yanıtı beklemez.
-      after(async () => {
-        await prefetchNextEpisode({
-          animeId: anime.id,
-          episode,
-          episodeCount: anime.episodes,
-          titles,
-        }).catch(() => undefined);
+      return respond(cached.provider, turkish, cached.expiresAt, true, false);
+    }
+    if (fresh && foreignSources.length > 0) {
+      recordResolveMetric({
+        animeId: anime.id,
+        episodeNumber: episode,
+        source: "web",
+        outcome: "ready",
+        cacheLayer: cached.provider === FAST_PROVIDER ? "l0" : "l3",
+        durationMs: elapsed(),
       });
-
-      return jsonOk({
-        provider: cached.provider,
-        sources: turkish.map((source) => ({
-          // Hoster'ın beklediği Referer imzaya gömülür; proxy onu upstream'e taşır.
-          url: mediaPath(source.url, source.referer ?? null),
-          type: source.type,
-          quality: source.quality,
-          server: source.server,
-        })),
-        subtitles: [],
-        /*
-         * Gerçek bitiş: imzalı adresin ömrü. Önceden `max(..., now + 10 dk)` yazılıyordu; istemci
-         * ölü adresi taze sanıp kullanıyordu. Süre geçmişse istemci yeniden ister, sunucu L2'den
-         * saniyeler içinde yeni adres üretir.
-         */
-        expiresAt: new Date(Math.max(cached.expiresAt.getTime(), Date.now())).toISOString(),
-      });
+      return respond(cached.provider, foreignSources, cached.expiresAt, true, true);
     }
     /*
-     * İmzalı adreslerin ömrü doldu: bayat adres gösterilmez. Akış, saklanan sağlayıcı sayfa
-     * adresinden (L2) yeniden üretilir; arama yapılmadığı için bu yol birkaç saniye sürer.
+     * Kaynak listesi boşsa ve işaret tazeyse bölüm ZATEN taranmıştır: "kaynak yok" işaretinin
+     * ömrü dolmadıkça yeniden taranmaz. İşaret eskiyse aşağıdaki akış bir kez daha dener.
      */
+    if (cached.sources.length === 0 && cached.expiresAt.getTime() > Date.now()) {
+      recordResolveMetric({
+        animeId: anime.id,
+        episodeNumber: episode,
+        source: "web",
+        outcome: "no_source",
+        cacheLayer: "none",
+        durationMs: elapsed(),
+      });
+      return jsonError("no_source", 404);
+    }
   }
 
-  /*
-   * L1: hızlı API (kalıcı MP4). İki JSON isteğiyle bölümün adresi bulunur ve aylarca geçerli olarak
-   * önbelleğe yazılır. Böylece kullanıcı beklemez, GitHub Actions hiç tetiklenmez. Adres ölüyse
-   * oynatıcı `/api/player/report` ile düşürür, sonraki açılış alt katmana iner.
-   */
+  /* ------------------------------------------------- Türkçe: hızlı API (L1) */
+
   const fast = await resolveFastEpisode({ titles, episode }).catch((error: unknown) => {
     console.error(`[player] L1 çözümlemesi düştü (${anime.id}/${episode})`, error);
     return null;
   });
   if (fast && fast.sources.length > 0) {
-    /*
-     * Yazma hatası oynatmayı durdurmaz ama SESSİZ de kalmaz: kayıt yazılamazsa L0 kazancı
-     * oluşmaz ve her açılışta API'ye gidilir. Günlükte görünmesi bunu fark ettirir.
-     */
     await writeResolvedStream({
       animeId: anime.id,
       episode,
@@ -199,7 +212,6 @@ export async function GET(request: Request) {
     }).catch((error: unknown) => {
       console.error(`[player] L1 kaydı yazılamadı (${anime.id}/${episode})`, error);
     });
-
     recordResolveMetric({
       animeId: anime.id,
       episodeNumber: episode,
@@ -208,30 +220,11 @@ export async function GET(request: Request) {
       cacheLayer: "l1",
       durationMs: elapsed(),
     });
-
-    return jsonOk({
-      provider: fast.provider,
-      sources: fast.sources.map((source) => ({
-        /*
-         * Adres imzalı proxy'den verilir. Doğrudan CDN adresi tarayıcıda AÇILMIYOR: kaynak
-         * `cross-origin-resource-policy: same-origin` gönderiyor ve Chrome isteği
-         * "ERR_BLOCKED_BY_RESPONSE.NotSameOrigin" ile kesiyor (ölçüldü). Proxy aynı zamanda
-         * kaynak bozuk raporunun adresi de taşır.
-         */
-        url: mediaPath(source.url, source.referer ?? null),
-        type: source.type,
-        quality: source.quality,
-        server: source.server,
-      })),
-      subtitles: [],
-      expiresAt: new Date(Date.now() + FAST_LINK_TTL_MS).toISOString(),
-    });
+    return respond(fast.provider, fast.sources, new Date(Date.now() + FAST_LINK_TTL_MS), false, false);
   }
 
-  /*
-   * L2: turkanime.to. Katalogda olmayan animeler burada bulunur. Kaynak yine doğrudan MP4'tür,
-   * bu yüzden sonuç 7 gün önbellekte kalır.
-   */
+  /* ------------------------------------------------------ Türkçe: turkanime */
+
   const turkanime = await resolveTurkanimeEpisode({ titles, episode }).catch((error: unknown) => {
     console.error(`[player] turkanime çözümlemesi düştü (${anime.id}/${episode})`, error);
     return null;
@@ -246,7 +239,6 @@ export async function GET(request: Request) {
     }).catch((error: unknown) => {
       console.error(`[player] turkanime kaydı yazılamadı (${anime.id}/${episode})`, error);
     });
-
     recordResolveMetric({
       animeId: anime.id,
       episodeNumber: episode,
@@ -255,18 +247,34 @@ export async function GET(request: Request) {
       cacheLayer: "l2",
       durationMs: elapsed(),
     });
+    return respond(turkanime.provider, turkanime.sources, new Date(Date.now() + turkanime.ttlMs), false, false);
+  }
 
-    return jsonOk({
-      provider: turkanime.provider,
-      sources: turkanime.sources.map((source) => ({
-        url: mediaPath(source.url, source.referer ?? null),
-        type: source.type,
-        quality: source.quality,
-        server: source.server,
-      })),
-      subtitles: [],
-      expiresAt: new Date(Date.now() + turkanime.ttlMs).toISOString(),
+  /* ---------------------------------------------------- yabancı yedek (yansıma) */
+
+  const foreign = await resolveFastEpisode({ titles, episode, foreign: true }).catch((error: unknown) => {
+    console.error(`[player] yabancı yedek çözümlemesi düştü (${anime.id}/${episode})`, error);
+    return null;
+  });
+  if (foreign && foreign.sources.length > 0) {
+    await writeResolvedStream({
+      animeId: anime.id,
+      episode,
+      provider: foreign.provider,
+      sources: foreign.sources,
+      ttlMs: FAST_LINK_TTL_MS,
+    }).catch((error: unknown) => {
+      console.error(`[player] yabancı yedek kaydı yazılamadı (${anime.id}/${episode})`, error);
     });
+    recordResolveMetric({
+      animeId: anime.id,
+      episodeNumber: episode,
+      source: "web",
+      outcome: "ready",
+      cacheLayer: "l1",
+      durationMs: elapsed(),
+    });
+    return respond(foreign.provider, foreign.sources, new Date(Date.now() + FAST_LINK_TTL_MS), true, true);
   }
 
   recordResolveMetric({

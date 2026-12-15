@@ -95,6 +95,10 @@ export function usePlayerEngine({
   const [subtitles, setSubtitles] = useState<ApiSubtitle[]>([]);
   const [sourceIndex, setSourceIndex] = useState(0);
   const [provider, setProvider] = useState<string | null>(null);
+  /** Türkçe kaynak yok: yabancı dilli kaynak oynatılıyor, altyazı öne çıkarılır. */
+  const [foreign, setForeign] = useState(false);
+  /** "En çok izlenen kısımlar": 100 dilimin 0-1 arası yoğunluğu. */
+  const [heat, setHeat] = useState<number[]>([]);
 
   const [started, setStarted] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -122,6 +126,8 @@ export function usePlayerEngine({
 
   const hlsRef = useRef<Hls | null>(null);
   const hideTimer = useRef<number | null>(null);
+  /** Bekleyen tek dokunuş zamanlayıcısı (çift dokunuş kararı verilene kadar). */
+  const tapTimerRef = useRef<number | null>(null);
   const resumedRef = useRef(false);
   const positionRef = useRef(initialPositionSec);
   const durationRef = useRef(0);
@@ -221,6 +227,22 @@ export function usePlayerEngine({
     };
   }, [prefs.upscale, phase, sourceIndex, mediaEpoch]);
 
+  /* ------------------------------------------------ izlenme yoğunluğu */
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch(`/api/player/heat?animeId=${animeId}&episode=${episodeNumber}`, {
+      signal: controller.signal,
+      cache: "no-store",
+    })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { heat?: number[] } | null) => {
+        if (Array.isArray(data?.heat) && data.heat.length === 100) setHeat(data.heat);
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [animeId, episodeNumber]);
+
   /* ------------------------------------------------------------- intro */
 
   useEffect(() => {
@@ -311,8 +333,11 @@ export function usePlayerEngine({
       setBadSources([]);
       setSources(ordered);
       setProvider(stream.provider);
+      setForeign(stream.foreign === true);
       setSourceIndex(0);
       setSubtitles(stream.subtitles);
+      // Yabancı kaynakta altyazı hazırsa doğrudan açılır: kullanıcı menüde aramak zorunda kalmaz.
+      if (stream.foreign === true && stream.subtitles.length > 0) setActiveSubtitle(0);
       setMessage(null);
       setPhase("ready");
 
@@ -320,6 +345,7 @@ export function usePlayerEngine({
         const subs = await fetchSubtitles();
         if (cancelled || subs.length === 0) return;
         setSubtitles(subs);
+        if (stream.foreign === true) setActiveSubtitle(0);
         writeClientStream(animeId, episodeNumber, { ...stream, subtitles: subs });
       }
     };
@@ -374,6 +400,7 @@ export function usePlayerEngine({
         provider: data?.provider ?? null,
         sources: playable,
         subtitles: data?.subtitles ?? [],
+        foreign: data?.foreign === true,
         expiresAt: data?.expiresAt ?? new Date(Date.now() + 30 * 60_000).toISOString(),
       };
       writeClientStream(animeId, episodeNumber, stream);
@@ -728,11 +755,18 @@ export function usePlayerEngine({
     showControls();
   }, [showControls]);
 
-  /** Fareyle oynatıcı üzerinde gezinmek kontrolleri geri getirir; dokunarak gizlemeden hemen sonra değil. */
-  const handleHover = useCallback(() => {
-    if (performance.now() - hiddenAtRef.current < HOVER_GRACE_MS) return;
-    if (!hideTimer.current) showControls();
-  }, [showControls]);
+  /**
+   * Fareyle oynatıcı üzerinde gezinmek kontrolleri geri getirir; dokunarak gizlemeden hemen sonra
+   * değil. Dokunmatik hareketler (parmak basılı tutma, çift dokunuş) arayüzü AÇMAZ.
+   */
+  const handleHover = useCallback(
+    (event?: React.PointerEvent<HTMLDivElement>) => {
+      if (event?.pointerType === "touch") return;
+      if (performance.now() - hiddenAtRef.current < HOVER_GRACE_MS) return;
+      if (!hideTimer.current) showControls();
+    },
+    [showControls],
+  );
 
   useEffect(
     () => () => {
@@ -782,6 +816,22 @@ export function usePlayerEngine({
     holdTimerRef.current = window.setTimeout(() => {
       holdActiveRef.current = true;
       suppressTapRef.current = true;
+      // Bekleyen tek dokunuş varsa iptal: basılı tutma arayüzü açmaz.
+      if (tapTimerRef.current !== null) {
+        window.clearTimeout(tapTimerRef.current);
+        tapTimerRef.current = null;
+      }
+      tapRef.current = 0;
+      if (hideTimer.current !== null) {
+        window.clearTimeout(hideTimer.current);
+        hideTimer.current = null;
+      }
+      setControlsVisible(false);
+      /*
+       * 2× hızda takılmayı azalt: perde korunur, hız doğrudan öğeye yazılır. Arayüz durumu
+       * yalnızca bir kez değişir; sürekli yeniden çizim olmaz.
+       */
+      video.preservesPitch = true;
       video.playbackRate = Math.max(2, prefs.rate);
       setHoldRate(true);
     }, 320);
@@ -803,9 +853,28 @@ export function usePlayerEngine({
   useEffect(
     () => () => {
       if (holdTimerRef.current !== null) window.clearTimeout(holdTimerRef.current);
+      if (tapTimerRef.current !== null) window.clearTimeout(tapTimerRef.current);
     },
     [],
   );
+
+  /*
+   * Tek dokunuşun arayüzü açması/ kapatması, çift dokunuş kararı verilene kadar bekler
+   * (`DOUBLE_TAP_MS`). Böylece ilk dokunuşta arayüz açılıp hemen kapanmaz: çift dokunuş ve
+   * basılı tutma arayüzü hiç göstermez.
+   */
+  const toggleControlsFromTap = useCallback(() => {
+    if (visibleAtTapRef.current) {
+      if (!videoRef.current?.paused) {
+        hiddenAtRef.current = performance.now();
+        if (hideTimer.current !== null) window.clearTimeout(hideTimer.current);
+        hideTimer.current = null;
+        setControlsVisible(false);
+      }
+    } else {
+      showControls();
+    }
+  }, [showControls]);
 
   const handleSurfaceTap = useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
@@ -822,28 +891,31 @@ export function usePlayerEngine({
       const rect = shell.getBoundingClientRect();
       const side: -1 | 1 = event.clientX - rect.left < rect.width / 2 ? -1 : 1;
       const now = performance.now();
-      if (now - tapRef.current < DOUBLE_TAP_MS) {
+
+      if (tapTimerRef.current !== null && now - tapRef.current < DOUBLE_TAP_MS) {
+        // Çift dokunuş: bekleyen tek dokunuş iptal, yalnızca sar. Arayüz açılmaz.
+        window.clearTimeout(tapTimerRef.current);
+        tapTimerRef.current = null;
         tapRef.current = 0;
         skipBy(side * prefs.seekStep);
         flashSeek(side);
-        // Çift dokunuş yalnızca sarar: arayüz açılmaz, video kesintisiz kalır.
         return;
       }
-      tapRef.current = now;
-      // Tek dokunuş videoyu durdurmaz: yalnızca kontrolleri açar ya da kapatır.
-      // Kapatma kararı dokunuş anındaki duruma göre verilir (pointerdown bunu kaydediyor).
-      if (visibleAtTapRef.current) {
-        if (!videoRef.current?.paused) {
-          hiddenAtRef.current = performance.now();
-          if (hideTimer.current !== null) window.clearTimeout(hideTimer.current);
-          hideTimer.current = null;
-          setControlsVisible(false);
-        }
-      } else {
-        showControls();
+
+      // Önceki bekleyen tek dokunuş varsa hemen uygulanır (üçüncü dokunuş gibi).
+      if (tapTimerRef.current !== null) {
+        window.clearTimeout(tapTimerRef.current);
+        tapTimerRef.current = null;
+        toggleControlsFromTap();
       }
+      tapRef.current = now;
+      tapTimerRef.current = window.setTimeout(() => {
+        tapTimerRef.current = null;
+        tapRef.current = 0;
+        toggleControlsFromTap();
+      }, DOUBLE_TAP_MS);
     },
-    [flashSeek, phase, prefs.seekStep, showControls, skipBy, started],
+    [flashSeek, phase, prefs.seekStep, skipBy, started, toggleControlsFromTap],
   );
 
   const handlePointerDown = useCallback(
@@ -1173,6 +1245,8 @@ export function usePlayerEngine({
     subtitles,
     sourceIndex,
     provider,
+    foreign,
+    heat,
     started,
     playing,
     waiting,

@@ -8,6 +8,11 @@ import {
 } from "@serialanime/shared";
 import { RATES, SEEK_STEPS, type PlayerPrefs } from "@/lib/player/prefs";
 
+/** Kaynak yalnızca sıra numarasıyla anılır: başka sitelerin adı gösterilmez. */
+function sourceLabel(index: number): string {
+  return `Kaynak ${index + 1}`;
+}
+
 /** Oynatıcıda aynı anda yalnızca bir menü açık olur. */
 export type PlayerMenuKind = "quality" | "subtitles" | "settings" | "sources";
 
@@ -83,7 +88,7 @@ export function PlayerMenus({
               >
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate font-semibold">
-                    {source.server ?? `Kaynak ${source.index + 1}`}
+                    {sourceLabel(source.index)}
                   </span>
                   <span className="text-[0.68rem] text-white/55">
                     {source.quality ?? "kalite bilinmiyor"}
@@ -126,6 +131,22 @@ export function PlayerMenus({
               ) : null}
             </button>
           ))}
+          {/* Tek dosyalı kaynaklarda kalite, kaynağın kendi çözünürlüğüdür: kaynak seçimi kalite olur. */}
+          {levels.length === 0
+            ? sources.map((source) => (
+                <button
+                  key={source.index}
+                  type="button"
+                  onClick={() => onSelectSource(source.index)}
+                  className="flex w-full items-center justify-between gap-2 rounded-control px-3 py-2 text-left text-sm hover:bg-white/10"
+                >
+                  {source.quality ?? sourceLabel(source.index)}
+                  {source.index === sourceIndex ? (
+                    <Check className="size-4 text-primary" aria-hidden="true" />
+                  ) : null}
+                </button>
+              ))
+            : null}
         </div>
       ) : null}
 
@@ -259,7 +280,7 @@ export function PlayerMenus({
                   className="flex items-center justify-between gap-2 rounded-control px-2 py-1.5 text-left text-sm hover:bg-white/10"
                 >
                   <span className="truncate">
-                    {source.server ?? `Kaynak ${source.index + 1}`}
+                    {sourceLabel(source.index)}
                     <span className="ml-1.5 text-[0.7rem] text-white/50">
                       {source.quality ?? ""}
                     </span>
