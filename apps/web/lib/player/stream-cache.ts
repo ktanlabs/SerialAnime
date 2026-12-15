@@ -62,6 +62,7 @@ export function readClientStream(animeId: number, episode: number): ClientStream
       provider: typeof parsed.provider === "string" ? parsed.provider : null,
       sources: parsed.sources as ClientSource[],
       subtitles: Array.isArray(parsed.subtitles) ? (parsed.subtitles as ClientSubtitle[]) : [],
+      foreign: parsed.foreign === true,
       expiresAt: parsed.expiresAt as string,
     };
   } catch {

@@ -5,6 +5,7 @@ import type { PlayerCachedSource } from "@serialanime/db";
 import { getSessionUser } from "@/lib/auth/viewer";
 import { jsonError, jsonOk, parsePositiveInt } from "@/lib/core/http";
 import { isStreamBlocked, readCachedStream, STREAM_SAFETY_MARGIN_MS, writeResolvedStream } from "@/lib/player/bridge";
+import { resolveAnilibriaEpisode } from "@/lib/player/anilibria-source";
 import { FAST_LINK_TTL_MS, FAST_PROVIDER, resolveFastEpisode } from "@/lib/player/fast-source";
 import { recordResolveMetric } from "@/lib/player/metrics";
 import { prefetchNextEpisode } from "@/lib/player/prefetch";
@@ -69,8 +70,8 @@ function present(sources: PlayerCachedSource[]) {
  * Sıra:
  *  1. `player_stream_cache` — Türkçe kaynaklar varsa hemen servis edilir.
  *  2. Hızlı API (`ewgsta`) Türkçe kipte → yoksa turkanime.to.
- *  3. Hiçbiri yoksa **yabancı yedek**: hızlı API'nin HLS/yansıma kaynakları. Oynatıcı bu
- *     kaynakta Türkçe altyazıyı OpenSubtitles'tan kendisi açar.
+ *  3. Hiçbiri yoksa **yabancı yedek**: önce anilibria.top (altyazısız HLS), olmazsa hızlı
+ *     API'nin yansıma CDN'leri. Oynatıcı bu kaynakta Türkçe altyazıyı OpenSubtitles'tan kendisi açar.
  */
 export async function GET(request: Request) {
   const startedAt = Date.now();
@@ -248,6 +249,33 @@ export async function GET(request: Request) {
       durationMs: elapsed(),
     });
     return respond(turkanime.provider, turkanime.sources, new Date(Date.now() + turkanime.ttlMs), false, false);
+  }
+
+  /* ------------------------------------------------- yabancı: anilibria (HLS) */
+
+  const anilibria = await resolveAnilibriaEpisode({ titles, episode }).catch((error: unknown) => {
+    console.error(`[player] anilibria çözümlemesi düştü (${anime.id}/${episode})`, error);
+    return null;
+  });
+  if (anilibria && anilibria.sources.length > 0) {
+    await writeResolvedStream({
+      animeId: anime.id,
+      episode,
+      provider: anilibria.provider,
+      sources: anilibria.sources,
+      ttlMs: anilibria.ttlMs,
+    }).catch((error: unknown) => {
+      console.error(`[player] anilibria kaydı yazılamadı (${anime.id}/${episode})`, error);
+    });
+    recordResolveMetric({
+      animeId: anime.id,
+      episodeNumber: episode,
+      source: "web",
+      outcome: "ready",
+      cacheLayer: "l1",
+      durationMs: elapsed(),
+    });
+    return respond(anilibria.provider, anilibria.sources, new Date(Date.now() + anilibria.ttlMs), true, true);
   }
 
   /* ---------------------------------------------------- yabancı yedek (yansıma) */
