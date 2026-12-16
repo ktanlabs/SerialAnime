@@ -1,4 +1,4 @@
-import { and, db, eq, schema } from "@serialanime/db";
+import { and, asc, db, eq, schema } from "@serialanime/db";
 import { getSessionUser } from "@/lib/auth/viewer";
 import { interactionBlock } from "@/lib/auth/guards";
 import { jsonError, jsonOk, readJsonObject } from "@/lib/core/http";
@@ -13,6 +13,7 @@ import {
   memberCount,
   normalizeCode,
   parseVisibility,
+  reconcileRoom,
   verifyRoomPassword,
 } from "@/lib/rooms/rooms";
 
@@ -31,8 +32,10 @@ export async function GET(request: Request, context: Context) {
   if (!user) return jsonError("unauthorized", 401);
   const code = normalizeCode((await context.params).code);
   if (!code) return jsonError("not_found", 404);
-  const room = await findRoom(code);
+  let room = await findRoom(code);
   if (!room) return jsonError("not_found", 404);
+  room = await reconcileRoom(room);
+  if (!room.active) return jsonError("room_closed", 410);
 
   if (Date.now() - room.updatedAt.getTime() > ACTIVE_ROOM_TTL_MS) {
     await db.update(schema.watchRoom).set({ active: false }).where(eq(schema.watchRoom.id, room.id)).catch(() => undefined);
@@ -65,9 +68,10 @@ export async function POST(request: Request, context: Context) {
   if (block) return jsonError(block, 403);
   const code = normalizeCode((await context.params).code);
   if (!code) return jsonError("not_found", 404);
-  const room = await findRoom(code);
+  let room = await findRoom(code);
   if (!room) return jsonError("not_found", 404);
-
+  room = await reconcileRoom(room);
+  if (!room.active) return jsonError("room_closed", 410);
   const body = await readJsonObject(request);
   const action = typeof body?.action === "string" ? body.action : "";
 
@@ -136,7 +140,26 @@ export async function POST(request: Request, context: Context) {
       .where(and(eq(schema.watchRoomMember.roomId, room.id), eq(schema.watchRoomMember.userId, user.id)))
       .catch(() => undefined);
     if (room.hostId === user.id) {
-      await db.update(schema.watchRoom).set({ active: false }).where(eq(schema.watchRoom.id, room.id)).catch(() => undefined);
+      const nextMembers = await db
+        .select({ userId: schema.watchRoomMember.userId })
+        .from(schema.watchRoomMember)
+        .where(eq(schema.watchRoomMember.roomId, room.id))
+        .orderBy(asc(schema.watchRoomMember.joinedAt))
+        .catch(() => []);
+      if (nextMembers.length > 0) {
+        const nextHost = nextMembers[0]?.userId;
+        if (nextHost) {
+          await db
+            .update(schema.watchRoom)
+            .set({ hostId: nextHost, updatedAt: new Date() })
+            .where(eq(schema.watchRoom.id, room.id))
+            .catch(() => undefined);
+        } else {
+          await db.update(schema.watchRoom).set({ active: false, updatedAt: new Date() }).where(eq(schema.watchRoom.id, room.id)).catch(() => undefined);
+        }
+      } else {
+        await db.update(schema.watchRoom).set({ active: false, updatedAt: new Date() }).where(eq(schema.watchRoom.id, room.id)).catch(() => undefined);
+      }
     }
     return jsonOk({ ok: true });
   }

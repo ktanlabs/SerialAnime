@@ -165,6 +165,8 @@ export function RoomChat({ room, disabled }: { room: WatchRoom; disabled: boolea
   useEffect(() => {
     const list = listRef.current;
     if (!list) return;
+    const nearBottom = list.scrollTop + list.clientHeight >= list.scrollHeight - 96;
+    if (!nearBottom && room.messages.length > 1) return;
     const frame = window.requestAnimationFrame(() => {
       list.scrollTop = list.scrollHeight;
     });
@@ -181,7 +183,7 @@ export function RoomChat({ room, disabled }: { room: WatchRoom; disabled: boolea
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-black/25">
-      <div ref={listRef} className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-3 py-3">
+      <div ref={listRef} className="min-h-0 flex-1 space-y-2 overflow-y-scroll overscroll-y-contain px-3 py-3 touch-pan-y">
         {room.messages.length === 0 ? (
           <div className="flex h-full min-h-24 flex-col items-center justify-center gap-1.5 px-4 text-center">
             <MessageCircle className="size-5 text-white/30" aria-hidden="true" />
@@ -206,7 +208,7 @@ export function RoomChat({ room, disabled }: { room: WatchRoom; disabled: boolea
       </div>
       <form
         onSubmit={submit}
-        className="shrink-0 border-t border-white/10 bg-black/45 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))]"
+        className="shrink-0 border-t border-white/10 bg-black/45 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))] z-10"
       >
         <div className="flex items-end gap-1.5 rounded-2xl border border-white/12 bg-white/[0.08] p-1 pl-3 transition-colors focus-within:border-primary/70 focus-within:ring-2 focus-within:ring-primary/25">
           <label htmlFor="room-chat-input" className="sr-only">

@@ -12,7 +12,7 @@ import type { RoomStatePayload } from "@/lib/rooms/rooms";
  * Konum farkı 2,5 saniyeden fazlaysa düzeltilir, küçük farklar izlemeyi kesmez.
  */
 
-const POLL_MS = 1_500;
+const POLL_MS = 2_500;
 const DRIFT_LIMIT_SEC = 2.5;
 
 export type RoomMessage = RoomStatePayload["messages"][number];

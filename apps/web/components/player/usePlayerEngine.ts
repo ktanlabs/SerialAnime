@@ -24,7 +24,6 @@ import {
   LOADING_COPY,
   MAX_RESOLVE_ATTEMPTS,
   POLL_INTERVAL_MS,
-  orderSourcesByHealth,
   type ApiSource,
   type ApiSubtitle,
   type IntroData,
@@ -280,14 +279,8 @@ export function usePlayerEngine({
       badRef.current.add(index);
       setBadSources(Array.from(badRef.current));
       // Sunucuya bildir: imzalı jeton çözülüp kaynak önbellekten düşürülür.
-      const source = sourcesRef.current[index];
-      const token = source ? new URLSearchParams(source.url.split("?")[1] ?? "").get("t") : null;
-      if (!token) return;
-      void fetch("/api/player/report", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ animeId, episode: episodeNumber, token }),
-      }).catch(() => undefined);
+      // Kaynak hatası çoğu zaman geçici/ağ kaynaklıdır; tek kullanıcı bildirimiyle global önbelleği
+      // bozmamak için sunucuya rapor gönderilmez. Oynatıcı yerelde yedek kaynağa geçer.
     },
     [animeId, episodeNumber],
   );
@@ -346,12 +339,11 @@ export function usePlayerEngine({
     /** Kaynak listesini sağlık sırasına koyup oynatıcıyı hazır duruma geçirir. */
     const applyStream = async (stream: ClientStream, subtitleCache: boolean): Promise<void> => {
       setMessage(LOADING_COPY);
-      const ordered = await orderSourcesByHealth(stream.sources);
       if (cancelled) return;
 
       badRef.current = new Set();
       setBadSources([]);
-      setSources(ordered);
+      setSources(stream.sources);
       setProvider(stream.provider);
       setForeign(stream.foreign === true);
       setSourceIndex(0);
@@ -507,8 +499,8 @@ export function usePlayerEngine({
           nudgeMaxRetry: 5,
         });
         hlsRef.current = hls;
-        hls.loadSource(source.url);
         hls.attachMedia(video);
+        hls.loadSource(source.url);
         hls.on(HlsPlayer.Events.MANIFEST_PARSED, () => {
           setLevels(
             (hls?.levels ?? []).map((level, index) => ({
@@ -528,18 +520,14 @@ export function usePlayerEngine({
         });
         hls.on(HlsPlayer.Events.ERROR, (_event, data) => {
           if (!data.fatal || failed) return;
-          // Yedek kaynak varsa ağ hatasında hiç beklenmez.
-          if (
-            data.type === HlsPlayer.ErrorTypes.NETWORK_ERROR &&
-            sourceIndex + 1 < sources.length
-          ) {
+          // Ağ hatalarında önce toparlanma denenir; toparlanmazsa yedek kaynağa geçilir.
+          if (data.type === HlsPlayer.ErrorTypes.NETWORK_ERROR) {
+            if (networkRetries < 2) {
+              networkRetries += 1;
+              hls?.startLoad();
+              return;
+            }
             failSource("Bu bölümdeki kaynaklar oynatılamadı.");
-            return;
-          }
-          // Ağ/kod çözme hatalarında kısa süre toparlanma denenir; olmazsa hata gösterilir.
-          if (data.type === HlsPlayer.ErrorTypes.NETWORK_ERROR && networkRetries < 2) {
-            networkRetries += 1;
-            hls?.startLoad();
             return;
           }
           if (data.type === HlsPlayer.ErrorTypes.MEDIA_ERROR && mediaRetries < 2) {

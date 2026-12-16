@@ -84,9 +84,12 @@ function GlobalPlayerLayer({
       const header = parseInt(styles.getPropertyValue("--header-h") || "64", 10) || 64;
       // Sabit üst sınır: sayfa kaydırıldığında oynatıcı başlığın altına yapışır, sayfayla kaymaz.
       const stickyTop = header + 8;
-      node.style.top = `${Math.max(stickyTop, rect.top)}px`;
-      node.style.left = `${rect.left}px`;
-      node.style.width = `${rect.width}px`;
+      const nextTop = Math.round(Math.max(stickyTop, rect.top));
+      const nextLeft = Math.round(rect.left);
+      const nextWidth = Math.round(rect.width);
+      if (node.style.top !== `${nextTop}px`) node.style.top = `${nextTop}px`;
+      if (node.style.left !== `${nextLeft}px`) node.style.left = `${nextLeft}px`;
+      if (node.style.width !== `${nextWidth}px`) node.style.width = `${nextWidth}px`;
       node.style.visibility = rect.width > 0 ? "visible" : "hidden";
     };
     const schedule = () => {
@@ -109,9 +112,14 @@ function GlobalPlayerLayer({
     if (docked) setHidden(false);
   }, [docked]);
 
-  function onDragStart(event: ReactPointerEvent<HTMLButtonElement>) {
+  function isDragTarget(target: EventTarget | null): boolean {
+    const node = target as HTMLElement | null;
+    return !node?.closest("button, a, input, select, textarea, video, canvas, [data-no-drag]");
+  }
+
+  function onDragStart(event: ReactPointerEvent<HTMLDivElement>) {
     const host = hostRef.current;
-    if (!host) return;
+    if (!host || !isDragTarget(event.target)) return;
     const rect = host.getBoundingClientRect();
     dragRef.current = {
       pointerId: event.pointerId,
@@ -119,11 +127,11 @@ function GlobalPlayerLayer({
       offsetY: event.clientY - rect.top,
       moved: false,
     };
-    event.currentTarget.setPointerCapture(event.pointerId);
+    host.setPointerCapture(event.pointerId);
     event.preventDefault();
   }
 
-  function onDragMove(event: ReactPointerEvent<HTMLButtonElement>) {
+  function onDragMove(event: ReactPointerEvent<HTMLDivElement>) {
     const drag = dragRef.current;
     const host = hostRef.current;
     if (!drag || !host || drag.pointerId !== event.pointerId) return;
@@ -138,7 +146,7 @@ function GlobalPlayerLayer({
     setMiniPos({ left, top });
   }
 
-  function onDragEnd(event: ReactPointerEvent<HTMLButtonElement>) {
+  function onDragEnd(event: ReactPointerEvent<HTMLDivElement>) {
     const drag = dragRef.current;
     const host = hostRef.current;
     dragRef.current = null;
@@ -182,7 +190,17 @@ function GlobalPlayerLayer({
     <div
       ref={hostRef}
       data-global-player
-      style={miniStyle}
+      style={{
+        ...miniStyle,
+        touchAction: docked ? undefined : "none",
+      }}
+      onPointerDown={!docked ? onDragStart : undefined}
+      onPointerMove={!docked ? onDragMove : undefined}
+      onPointerUp={!docked ? onDragEnd : undefined}
+      onPointerCancel={!docked ? onDragEnd : undefined}
+      onDoubleClick={!docked ? (event) => {
+        if (isDragTarget(event.target)) setCompact((value) => !value);
+      } : undefined}
       className={cn(
         "fixed",
         docked
@@ -190,22 +208,16 @@ function GlobalPlayerLayer({
           : compact
             ? "z-[55] w-[min(13rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl border border-white/12 bg-black shadow-[0_18px_50px_rgba(0,0,0,.6)]"
             : "bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px)+0.6rem)] right-3 z-[55] w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-white/12 bg-black shadow-[0_18px_50px_rgba(0,0,0,.6)] md:bottom-5 md:right-5",
+        !docked && "cursor-grab active:cursor-grabbing",
       )}
     >
       {!docked ? (
-        <button
-          type="button"
-          aria-label="Mini oynatıcıyı taşı (çift tıkla boyutu değiştir)"
-          title="Sürükle · çift tıkla küçült"
-          onPointerDown={onDragStart}
-          onPointerMove={onDragMove}
-          onPointerUp={onDragEnd}
-          onPointerCancel={onDragEnd}
-          onDoubleClick={() => setCompact((value) => !value)}
-          className="absolute inset-x-0 top-0 z-30 flex h-6 cursor-grab touch-none items-center justify-center bg-black/45 text-white/80 backdrop-blur-sm active:cursor-grabbing"
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-30 flex h-7 items-center justify-center bg-black/45 text-white/80 backdrop-blur-sm"
         >
           <GripHorizontal className="size-3.5" aria-hidden="true" />
-        </button>
+        </div>
       ) : null}
       <AnimePlayer
         key={`${session.animeId}-${session.episodeNumber}`}

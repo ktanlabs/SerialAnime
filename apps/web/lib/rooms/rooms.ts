@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createHmac, randomInt } from "node:crypto";
-import { and, asc, count, db, eq, gt, schema } from "@serialanime/db";
+import { and, asc, count, db, eq, gt, lt, schema } from "@serialanime/db";
 
 /**
  * Birlikte izleme odaları — sunucu yardımcıları.
@@ -61,6 +61,54 @@ export function clampMembers(value: unknown): number {
 }
 
 export type RoomRow = typeof schema.watchRoom.$inferSelect;
+
+export async function reconcileRoom(room: RoomRow): Promise<RoomRow> {
+  const now = Date.now();
+  const staleMemberCutoff = new Date(now - 5 * 60_000);
+  const hostCutoff = now - 60_000;
+
+  // Uzun süredir yoklama yapmayan üyeler temizlenir; böylece "kimse yokken açık" oda kalmaz.
+  await db
+    .delete(schema.watchRoomMember)
+    .where(
+      and(
+        eq(schema.watchRoomMember.roomId, room.id),
+        lt(schema.watchRoomMember.lastSeenAt, staleMemberCutoff),
+      ),
+    )
+    .catch(() => undefined);
+
+  const members = await db
+    .select({
+      userId: schema.watchRoomMember.userId,
+      joinedAt: schema.watchRoomMember.joinedAt,
+      lastSeenAt: schema.watchRoomMember.lastSeenAt,
+    })
+    .from(schema.watchRoomMember)
+    .where(eq(schema.watchRoomMember.roomId, room.id))
+    .orderBy(asc(schema.watchRoomMember.joinedAt))
+    .catch(() => []);
+
+  if (members.length === 0) {
+    await db.update(schema.watchRoom).set({ active: false, updatedAt: new Date() }).where(eq(schema.watchRoom.id, room.id)).catch(() => undefined);
+    room.active = false;
+    return room;
+  }
+
+  const host = members.find((member) => member.userId === room.hostId);
+  const hostOnline = Boolean(host && host.lastSeenAt.getTime() >= hostCutoff);
+  if (!hostOnline) {
+    const candidate = members.find((member) => member.lastSeenAt.getTime() >= hostCutoff) ?? members[0]!;
+    await db
+      .update(schema.watchRoom)
+      .set({ hostId: candidate.userId, updatedAt: new Date() })
+      .where(eq(schema.watchRoom.id, room.id))
+      .catch(() => undefined);
+    room.hostId = candidate.userId;
+  }
+
+  return room;
+}
 
 export async function findRoom(code: string): Promise<RoomRow | null> {
   const rows = await db

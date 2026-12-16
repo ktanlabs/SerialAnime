@@ -81,7 +81,7 @@ const nextConfig: NextConfig = {
   },
   // Codespaces önizleme adresinden (…app.github.dev) açılan geliştirme sunucusuna izin ver.
   // Bulut önizleme adresi oturum başına değiştiği için `PREVIEW_HOST` ile dışarıdan verilebilir.
-  allowedDevOrigins: ["*.app.github.dev", ...(process.env.PREVIEW_HOST ? [process.env.PREVIEW_HOST] : [])],
+  allowedDevOrigins: ["*.app.github.dev", "*.freebuff.site", ...(process.env.PREVIEW_HOST ? [process.env.PREVIEW_HOST] : [])],
   // İstemci, kendi derleme kimliğini/zamanını `/api/version` cevabıyla karşılaştırır.
   env: { NEXT_PUBLIC_BUILD_ID: buildId, NEXT_PUBLIC_BUILD_TIME: buildTime },
   async headers() {

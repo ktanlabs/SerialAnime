@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, schema } from "@serialanime/db";
+import { and, desc, eq, gt, schema, sql } from "@serialanime/db";
 import { db } from "@serialanime/db";
 import { getSessionUser } from "@/lib/auth/viewer";
 import { interactionBlock } from "@/lib/auth/guards";
@@ -116,6 +116,7 @@ export async function GET(request: Request) {
         eq(schema.watchRoom.active, true),
         eq(schema.watchRoom.visibility, "public"),
         gt(schema.watchRoom.updatedAt, cutoff),
+        sql`exists (select 1 from watch_room_member m where m.room_id = ${schema.watchRoom.id} and m.last_seen_at > now() - interval '60 seconds')`,
         animeId !== null ? eq(schema.watchRoom.animeId, animeId) : undefined,
       ),
     )

@@ -16,7 +16,7 @@ export const maxDuration = 60;
 
 const USER_AGENT =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
-const UPSTREAM_TIMEOUT_MS = 20_000;
+const UPSTREAM_TIMEOUT_MS = 15_000;
 const UPSTREAM_ATTEMPTS = 3;
 const PLAYLIST_MAX_BYTES = 4 * 1024 * 1024;
 
@@ -26,10 +26,16 @@ const PLAYLIST_MAX_BYTES = 4 * 1024 * 1024;
  */
 const MEMORY_CACHE_MAX_ENTRY = 1024 * 1024;
 const MEMORY_CACHE_LIMIT = 24 * 1024 * 1024;
-const memoryCache = new Map<string, ArrayBuffer>();
+interface CachedMedia {
+  status: number;
+  headers: Record<string, string>;
+  body: ArrayBuffer;
+}
+
+const memoryCache = new Map<string, CachedMedia>();
 let memoryCacheBytes = 0;
 
-function memoryGet(key: string): ArrayBuffer | undefined {
+function memoryGet(key: string): CachedMedia | undefined {
   const hit = memoryCache.get(key);
   if (!hit) return undefined;
   // LRU: son kullanılan sona taşınır.
@@ -38,21 +44,21 @@ function memoryGet(key: string): ArrayBuffer | undefined {
   return hit;
 }
 
-function memorySet(key: string, value: ArrayBuffer): void {
-  if (value.byteLength > MEMORY_CACHE_MAX_ENTRY) return;
+function memorySet(key: string, value: CachedMedia): void {
+  if (value.body.byteLength > MEMORY_CACHE_MAX_ENTRY) return;
   const existing = memoryCache.get(key);
   if (existing) {
-    memoryCacheBytes -= existing.byteLength;
+    memoryCacheBytes -= existing.body.byteLength;
     memoryCache.delete(key);
   }
   memoryCache.set(key, value);
-  memoryCacheBytes += value.byteLength;
+  memoryCacheBytes += value.body.byteLength;
   while (memoryCacheBytes > MEMORY_CACHE_LIMIT) {
     const oldest = memoryCache.keys().next().value;
     if (oldest === undefined) break;
     const dropped = memoryCache.get(oldest);
     memoryCache.delete(oldest);
-    memoryCacheBytes -= dropped?.byteLength ?? 0;
+    memoryCacheBytes -= dropped?.body.byteLength ?? 0;
   }
 }
 
@@ -103,6 +109,14 @@ export async function GET(request: Request) {
   const range = request.headers.get("range");
   if (range) headers.range = range;
 
+  // Aynı parça/istek daha önce çekildiyse upstream'e gitmeden (ve ağ hatası riski olmadan) dön.
+  const cacheKey = `${claims.u}|${range ?? ""}`;
+  const cached = memoryGet(cacheKey);
+  if (cached) {
+    const cachedHeaders = new Headers(cached.headers);
+    return new Response(cached.body, { status: cached.status, headers: cachedHeaders });
+  }
+
   // Kaynak sunucular ara sıra boş yanıt/5xx veriyor; tek seferlik hata oynatmayı düşürmesin.
   let upstream: Response | null = null;
   for (let attempt = 1; attempt <= UPSTREAM_ATTEMPTS; attempt += 1) {
@@ -116,7 +130,11 @@ export async function GET(request: Request) {
     } catch {
       upstream = null;
     }
-    const retryable = upstream === null || upstream.status >= 500;
+    const retryable =
+      upstream === null ||
+      upstream.status === 408 ||
+      upstream.status === 429 ||
+      upstream.status >= 500;
     if (!retryable || attempt === UPSTREAM_ATTEMPTS) break;
     // Kısa artan bekleme: anlık 5xx/ağ hatalarında oynatma düşmesin.
     await new Promise((resolve) => setTimeout(resolve, 300 * attempt));
@@ -156,14 +174,14 @@ export async function GET(request: Request) {
   // Parçalar değişmez: tarayıcı bir saat, CDN bir gün önbelleğe alabilir (imza URL'de gömülü).
   responseHeaders.set("cache-control", "public, max-age=3600, s-maxage=86400");
 
-  const cacheKey = `${claims.u}|${range ?? ""}`;
-  const cached = memoryGet(cacheKey);
-  if (cached) return new Response(cached, { status: 200, headers: responseHeaders });
-
   const length = Number(upstream.headers.get("content-length") ?? "0");
   if (length > 0 && length <= MEMORY_CACHE_MAX_ENTRY) {
     const bytes = await upstream.arrayBuffer();
-    memorySet(cacheKey, bytes);
+    const headerRecord: Record<string, string> = {};
+    responseHeaders.forEach((value, key) => {
+      headerRecord[key] = value;
+    });
+    memorySet(cacheKey, { status: upstream.status, headers: headerRecord, body: bytes });
     return new Response(bytes, { status: upstream.status, headers: responseHeaders });
   }
 
