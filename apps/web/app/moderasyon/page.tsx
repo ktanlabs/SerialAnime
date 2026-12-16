@@ -124,6 +124,8 @@ export default async function AdminOverviewPage() {
   const canFlags = can("flags.edit");
   const canBlog = can("blog.publish");
   const canReleases = can("releases.publish");
+  const canAnalytics = can("analytics.view");
+  const canSanctions = can("users.warn") || can("users.mute") || can("users.ban") || can("users.manage");
 
   const openTotal = (counters.openReports ?? 0) + (counters.openDmca ?? 0) + (counters.openBugs ?? 0);
   const healthOk = counters.anime !== null && counters.users !== null;
@@ -136,10 +138,12 @@ export default async function AdminOverviewPage() {
   const mixMax = Math.max(1, ...contentMix.map((item) => item.value));
 
   const quickActions: Array<{ href: string; icon: LucideIcon; label: string; text: string }> = [];
+  if (canAnalytics) quickActions.push({ href: "/moderasyon/analitik", icon: TrendingUp, label: "Analitiği aç", text: "Büyüme ve izleme verileri" });
   if (canReports) quickActions.push({ href: "/moderasyon/raporlar", icon: ShieldAlert, label: "Raporları işle", text: `${counters.openReports ?? 0} bekleyen bildirim` });
   if (canCommunity) quickActions.push({ href: "/moderasyon/topluluk", icon: MessagesSquare, label: "İçeriği tara", text: "Gönderi ve yorum havuzu" });
   if (canCatalog) quickActions.push({ href: "/moderasyon/katalog", icon: BookOpen, label: "Kataloğu düzenle", text: `${counters.missingCovers ?? 0} kapak bekliyor` });
   if (canUsers) quickActions.push({ href: "/moderasyon/kullanicilar", icon: Users, label: "Kullanıcı bul", text: "Yaptırım ve hesap işlemleri" });
+  if (canSanctions) quickActions.push({ href: "/moderasyon/yaptirimlar", icon: Activity, label: "Yaptırımlar", text: "Uyarı, susturma ve yasak kayıtları" });
   if (canSettings) quickActions.push({ href: "/moderasyon/ayarlar", icon: Settings, label: "Site ayarları", text: "Kimlik ve metinleri düzenle" });
   if (canFlags) quickActions.push({ href: "/moderasyon/bayraklar", icon: Flag, label: "Acil anahtarlar", text: "Bakım modu ve bayraklar" });
   if (canBlog) quickActions.push({ href: "/moderasyon/blog", icon: Newspaper, label: "Blog yazısı yaz", text: "Taslak oluştur ve yayınla" });
@@ -355,6 +359,7 @@ export default async function AdminOverviewPage() {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[
           { href: "/moderasyon/kayitlar", label: "Denetim günlüğü", icon: FileClock, text: "Tüm işlemlerin izi" },
+          canCatalog ? { href: "/moderasyon/kalite", label: "Katalog sağlığı", icon: BookOpen, text: "Kapak, özet ve afiş eksikleri" } : null,
           canRoles ? { href: "/moderasyon/roller", label: "Roller & izinler", icon: Users, text: "Ekip yetkilerini düzenle" } : null,
           canCatalog ? { href: "/moderasyon/kaynaklar", label: "Kaynak bulucu", icon: Radar, text: "Bölüm kaynaklarını tara" } : null,
           { href: "/blog", label: "Blogu gör", icon: Newspaper, text: "Yayındaki yazılar" },

@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Activity,
+  BarChart3,
   BookOpen,
   Bug,
   ChevronRight,
@@ -17,6 +19,7 @@ import {
   Gauge,
   KeyRound,
   LayoutDashboard,
+  LayoutGrid,
   Lock,
   Megaphone,
   Menu,
@@ -31,6 +34,7 @@ import {
   SlidersHorizontal,
   Sparkles,
   ToggleLeft,
+  TriangleAlert,
   Users,
   X,
 } from "lucide-react";
@@ -39,12 +43,16 @@ import { cn } from "@/lib/core/cn";
 
 export type AdminIconKey =
   | "overview"
+  | "analytics"
+  | "content"
   | "settings"
   | "reports"
   | "community"
   | "users"
+  | "sanctions"
   | "roles"
   | "catalog"
+  | "quality"
   | "blog"
   | "announcements"
   | "releases"
@@ -56,12 +64,16 @@ export type AdminIconKey =
 
 const ICONS: Record<AdminIconKey, LucideIcon> = {
   overview: LayoutDashboard,
+  analytics: BarChart3,
+  content: LayoutGrid,
   settings: Settings,
   reports: ShieldAlert,
   community: MessagesSquare,
   users: Users,
+  sanctions: Gauge,
   roles: KeyRound,
   catalog: BookOpen,
+  quality: TriangleAlert,
   blog: Newspaper,
   announcements: Megaphone,
   releases: Rocket,
@@ -100,6 +112,10 @@ function initials(name: string): string {
     .join("");
 }
 
+function isActivePath(pathname: string, href: string): boolean {
+  return href === "/moderasyon" ? pathname === "/moderasyon" : pathname === href || pathname.startsWith(`${href}/`);
+}
+
 export function AdminShell({
   user,
   groups,
@@ -115,11 +131,12 @@ export function AdminShell({
   const [query, setQuery] = useState("");
   const paletteInput = useRef<HTMLInputElement>(null);
 
-  const flatItems = useMemo(() => groups.flatMap((group) => group.items.map((item) => ({ ...item, group: group.label }))), [groups]);
+  const flatItems = useMemo(
+    () => groups.flatMap((group) => group.items.map((item) => ({ ...item, group: group.label }))),
+    [groups],
+  );
 
-  const activeItem =
-    flatItems.find((item) => (item.href === "/moderasyon" ? pathname === "/moderasyon" : pathname === item.href || pathname.startsWith(`${item.href}/`))) ??
-    flatItems[0];
+  const activeItem = flatItems.find((item) => isActivePath(pathname, item.href)) ?? flatItems[0];
 
   const results = useMemo(() => {
     const term = query.trim().toLocaleLowerCase("tr-TR");
@@ -141,6 +158,7 @@ export function AdminShell({
       if (event.key === "Escape") {
         setPaletteOpen(false);
         setQuery("");
+        setMobileOpen(false);
       }
     }
     window.addEventListener("keydown", onKeyDown);
@@ -155,20 +173,27 @@ export function AdminShell({
     return undefined;
   }, [paletteOpen]);
 
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
   const sidebar = (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-3 px-5 pb-5 pt-5">
-        <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-[0_8px_24px_-10px_var(--primary)]">
-          <ShieldCheck className="size-5" aria-hidden="true" />
+      <div className="flex items-center gap-3 px-4 pb-4 pt-[calc(1rem+env(safe-area-inset-top,0px))]">
+        <span className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-2xl bg-primary/10 ring-1 ring-primary/20">
+          <Image src="/brand/logo.png" alt="" width={40} height={40} className="size-10 object-cover" priority />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-bold leading-tight tracking-[-0.01em] text-white">SerialAnime</p>
-          <p className="mt-0.5 text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-white/45">Yönetim Merkezi</p>
+          <p className="truncate text-sm font-bold leading-tight tracking-[-0.02em] text-foreground">SerialAnime</p>
+          <p className="mt-0.5 flex items-center gap-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-primary">
+            <ShieldCheck className="size-3" aria-hidden="true" />
+            Yönetim
+          </p>
         </div>
         <button
           type="button"
           onClick={() => setMobileOpen(false)}
-          className="grid size-9 place-items-center rounded-xl text-white/60 transition hover:bg-white/10 hover:text-white lg:hidden"
+          className="grid size-9 place-items-center rounded-xl text-muted-foreground transition hover:bg-accent hover:text-foreground lg:hidden"
           aria-label="Menüyü kapat"
         >
           <X className="size-4" />
@@ -178,11 +203,11 @@ export function AdminShell({
       <nav aria-label="Yönetim gezintisi" className="no-scrollbar flex-1 overflow-y-auto px-3 pb-4">
         {groups.map((group) => (
           <div key={group.label} className="mb-5">
-            <p className="px-3 pb-1.5 text-[0.62rem] font-bold uppercase tracking-[0.18em] text-white/35">{group.label}</p>
+            <p className="px-3 pb-1.5 text-[0.6rem] font-bold uppercase tracking-[0.18em] text-muted-foreground/70">{group.label}</p>
             <ul className="flex flex-col gap-0.5">
               {group.items.map((item) => {
                 const Icon = ICONS[item.icon];
-                const active = item.href === "/moderasyon" ? pathname === "/moderasyon" : pathname === item.href || pathname.startsWith(`${item.href}/`);
+                const active = isActivePath(pathname, item.href);
                 return (
                   <li key={item.href}>
                     <Link
@@ -190,15 +215,23 @@ export function AdminShell({
                       aria-current={active ? "page" : undefined}
                       onClick={() => setMobileOpen(false)}
                       className={cn(
-                        "group relative flex h-10 items-center gap-2.5 rounded-xl px-3 text-[0.83rem] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70",
-                        active ? "bg-white/[0.09] text-white shadow-[inset_0_0_0_1px_oklch(1_0_0/0.08)]" : "text-white/55 hover:bg-white/[0.05] hover:text-white/90",
+                        "group relative flex h-10 items-center gap-2.5 rounded-xl px-3 text-[0.83rem] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
+                        active
+                          ? "bg-primary/10 text-primary shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--primary)_22%,transparent)]"
+                          : "text-muted-foreground hover:bg-accent hover:text-foreground",
                       )}
                     >
-                      {active ? <span className="absolute left-0 top-2 h-6 w-[3px] rounded-r-full bg-primary" aria-hidden="true" /> : null}
-                      <Icon className={cn("size-4 shrink-0 transition-colors", active ? "text-primary" : "text-white/35 group-hover:text-white/70")} aria-hidden="true" />
+                      <span
+                        className={cn(
+                          "grid size-7 shrink-0 place-items-center rounded-lg transition-colors",
+                          active ? "bg-primary text-primary-foreground shadow-sm" : "bg-secondary/70 text-muted-foreground group-hover:text-foreground",
+                        )}
+                      >
+                        <Icon className="size-3.5" aria-hidden="true" />
+                      </span>
                       <span className="min-w-0 flex-1 truncate">{item.label}</span>
                       {typeof item.badge === "number" && item.badge > 0 ? (
-                        <span className="rounded-md bg-destructive/90 px-1.5 py-0.5 text-[0.62rem] font-bold leading-none tabular-nums text-white">
+                        <span className="rounded-md bg-destructive px-1.5 py-0.5 text-[0.6rem] font-bold leading-none tabular-nums text-destructive-foreground">
                           {item.badge > 99 ? "99+" : item.badge}
                         </span>
                       ) : null}
@@ -211,19 +244,19 @@ export function AdminShell({
         ))}
       </nav>
 
-      <div className="border-t border-white/[0.08] p-3">
-        <div className="flex items-center gap-3 rounded-xl bg-white/[0.04] p-2.5">
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/10 text-xs font-bold text-white">
+      <div className="border-t border-border/70 p-3">
+        <div className="flex items-center gap-2.5 rounded-xl border border-border/70 bg-secondary/40 p-2.5">
+          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-xs font-bold text-primary">
             {initials(user.name)}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[0.8rem] font-semibold text-white">{user.name}</p>
-            <p className="truncate text-[0.68rem] text-white/40">{user.username ? `@${user.username}` : user.email ?? "Yönetici"}</p>
+            <p className="truncate text-[0.8rem] font-semibold text-foreground">{user.name}</p>
+            <p className="truncate text-[0.68rem] text-muted-foreground">{user.username ? `@${user.username}` : user.email ?? "Yönetici"}</p>
           </div>
         </div>
         <Link
           href="/"
-          className="mt-2 flex h-9 items-center justify-center gap-1.5 rounded-xl text-xs font-semibold text-white/50 transition hover:bg-white/[0.05] hover:text-white"
+          className="mt-2 flex h-9 items-center justify-center gap-1.5 rounded-xl text-xs font-semibold text-muted-foreground transition hover:bg-accent hover:text-foreground"
         >
           <ExternalLink className="size-3.5" aria-hidden="true" />
           Siteye dön
@@ -233,10 +266,14 @@ export function AdminShell({
   );
 
   return (
-    <div className="min-h-dvh bg-[oklch(0.975_0.002_286)] dark:bg-background">
+    <div className="dotted-bg min-h-dvh bg-background text-foreground">
       {/* Masaüstü sabit kenar çubuğu */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[16.5rem] bg-[oklch(0.145_0.018_282)] lg:block">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_80%_at_0%_0%,oklch(0.45_0.16_var(--accent-h)_/_0.18),transparent_60%)]" aria-hidden="true" />
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[16.5rem] border-r border-border/70 bg-card/85 backdrop-blur-xl lg:block">
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 h-40 opacity-70"
+          style={{ background: "radial-gradient(120% 100% at 0% 0%, color-mix(in oklab, var(--primary) 16%, transparent), transparent 70%)" }}
+          aria-hidden="true"
+        />
         <div className="relative h-full">{sidebar}</div>
       </aside>
 
@@ -246,10 +283,10 @@ export function AdminShell({
           <button
             type="button"
             aria-label="Menüyü kapat"
-            className="absolute inset-0 bg-black/55 backdrop-blur-sm"
+            className="animate-fade-in absolute inset-0 bg-black/50 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="animate-sheet-in absolute inset-y-0 left-0 w-[17rem] max-w-[86vw] bg-[oklch(0.145_0.018_282)] shadow-float">
+          <aside className="animate-sheet-in absolute inset-y-0 left-0 w-[17.5rem] max-w-[86vw] border-r border-border/70 bg-card shadow-float">
             {sidebar}
           </aside>
         </div>
@@ -257,25 +294,25 @@ export function AdminShell({
 
       <div className="lg:pl-[16.5rem]">
         {/* Üst şerit */}
-        <header className="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur-xl">
-          <div className="mx-auto flex h-14 max-w-[90rem] items-center gap-3 px-4 sm:px-6 lg:h-16 lg:px-8">
+        <header className="glass-bar sticky top-0 z-30 pt-[env(safe-area-inset-top,0px)]">
+          <div className="mx-auto flex h-14 max-w-[90rem] items-center gap-2.5 px-3 sm:px-6 lg:h-16 lg:px-8">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="grid size-10 place-items-center rounded-xl border border-border bg-card text-foreground lg:hidden"
+              className="grid size-10 shrink-0 place-items-center rounded-xl border border-border bg-card text-foreground shadow-sm transition hover:bg-accent lg:hidden"
               aria-label="Menüyü aç"
             >
               <Menu className="size-4" />
             </button>
             <nav aria-label="Sayfa konumu" className="flex min-w-0 flex-1 items-center gap-1.5 text-sm">
-              <span className="hidden text-muted-foreground sm:inline">Yönetim</span>
-              <ChevronRight className="hidden size-3.5 text-muted-foreground/50 sm:block" aria-hidden="true" />
-              <span className="truncate font-semibold text-foreground">{activeItem?.label ?? "Genel bakış"}</span>
+              <span className="hidden shrink-0 text-muted-foreground sm:inline">{activeItem?.group ?? "Yönetim"}</span>
+              <ChevronRight className="hidden size-3.5 shrink-0 text-muted-foreground/50 sm:block" aria-hidden="true" />
+              <span className="truncate font-bold tracking-[-0.01em] text-foreground">{activeItem?.label ?? "Kontrol merkezi"}</span>
             </nav>
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
-              className="flex h-9 items-center gap-2 rounded-xl border border-border bg-card px-3 text-xs font-semibold text-muted-foreground shadow-sm transition hover:text-foreground"
+              className="flex h-9 items-center gap-2 rounded-xl border border-border bg-card px-2.5 text-xs font-semibold text-muted-foreground shadow-sm transition hover:border-primary/30 hover:text-foreground sm:px-3"
             >
               <Search className="size-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Hızlı ara</span>
@@ -285,18 +322,18 @@ export function AdminShell({
             </button>
             <Link
               href="/"
-              className="hidden h-9 items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-xs font-semibold text-foreground shadow-sm transition hover:bg-accent sm:inline-flex"
+              className="hidden h-9 items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-xs font-semibold text-foreground shadow-sm transition hover:border-primary/30 hover:bg-accent sm:inline-flex"
             >
               <ExternalLink className="size-3.5" aria-hidden="true" />
               Siteyi gör
             </Link>
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/12 text-xs font-bold text-primary">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-xs font-bold text-primary ring-1 ring-primary/15">
               {initials(user.name)}
             </span>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[90rem] px-4 py-5 sm:px-6 sm:py-7 lg:px-8 lg:py-8">
+        <main className="mx-auto w-full max-w-[90rem] px-3 py-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:px-6 sm:py-7 lg:px-8 lg:py-8">
           <div className="page-enter">{children}</div>
         </main>
       </div>
@@ -307,7 +344,7 @@ export function AdminShell({
           <button
             type="button"
             aria-label="Aramayı kapat"
-            className="animate-fade-in absolute inset-0 bg-black/50 backdrop-blur-sm"
+            className="animate-fade-in absolute inset-0 bg-black/45 backdrop-blur-sm"
             onClick={() => {
               setPaletteOpen(false);
               setQuery("");
@@ -347,7 +384,7 @@ export function AdminShell({
                         }}
                         className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
                       >
-                        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-secondary text-muted-foreground">
+                        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
                           <Icon className="size-4" aria-hidden="true" />
                         </span>
                         <span className="min-w-0 flex-1">

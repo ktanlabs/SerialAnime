@@ -44,24 +44,39 @@ export function AdminPageHeader({
   icon?: LucideIcon;
 }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-4">
-      <div className="flex min-w-0 items-start gap-3.5">
-        {Icon ? (
-          <span className="mt-0.5 hidden size-12 shrink-0 place-items-center rounded-2xl border border-border bg-card text-primary shadow-sm sm:grid">
-            <Icon className="size-5" aria-hidden="true" />
-          </span>
-        ) : null}
-        <div className="min-w-0">
-          {eyebrow ? (
-            <p className="mb-1.5 text-[0.68rem] font-bold uppercase tracking-[0.16em] text-primary">{eyebrow}</p>
+    <header className="relative overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-[0_1px_2px_oklch(0_0_0/0.04),0_12px_32px_-24px_oklch(0_0_0/0.35)] sm:p-5">
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{ background: "radial-gradient(95% 130% at 100% 0%, color-mix(in oklab, var(--primary) 13%, transparent), transparent 62%)" }}
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -left-10 -top-16 size-40 rounded-full opacity-40"
+        style={{ background: "radial-gradient(circle, color-mix(in oklab, var(--primary) 22%, transparent), transparent 70%)" }}
+        aria-hidden="true"
+      />
+      <div className="relative flex flex-wrap items-end justify-between gap-4">
+        <div className="flex min-w-0 items-start gap-3.5">
+          {Icon ? (
+            <span className="mt-0.5 hidden size-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20 sm:grid">
+              <Icon className="size-5" aria-hidden="true" />
+            </span>
           ) : null}
-          <h1 className="text-2xl font-bold tracking-[-0.035em] text-balance sm:text-[1.9rem]">{title}</h1>
-          {description ? (
-            <p className="mt-1.5 max-w-[64ch] text-sm leading-relaxed text-muted-foreground text-pretty">{description}</p>
-          ) : null}
+          <div className="min-w-0">
+            {eyebrow ? (
+              <p className="mb-1.5 flex items-center gap-1.5 text-[0.68rem] font-bold uppercase tracking-[0.16em] text-primary">
+                <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
+                {eyebrow}
+              </p>
+            ) : null}
+            <h1 className="text-2xl font-bold tracking-[-0.035em] text-balance sm:text-[1.9rem]">{title}</h1>
+            {description ? (
+              <p className="mt-1.5 max-w-[64ch] text-sm leading-relaxed text-muted-foreground text-pretty">{description}</p>
+            ) : null}
+          </div>
         </div>
+        {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
       </div>
-      {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
     </header>
   );
 }
@@ -162,7 +177,7 @@ export function StatCard({
   );
 
   const className =
-    "group relative flex min-w-0 flex-col rounded-2xl border border-border bg-card p-4 shadow-[0_1px_2px_oklch(0_0_0/0.04)] transition hover:border-primary/30 sm:p-5";
+    "group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-[0_1px_2px_oklch(0_0_0/0.04),0_12px_32px_-26px_oklch(0_0_0/0.3)] transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-[0_1px_2px_oklch(0_0_0/0.04),0_16px_36px_-22px_oklch(0_0_0/0.4)] sm:p-5";
 
   return href ? (
     <Link href={href} className={cn(className, "focus-visible:ring-2 focus-visible:ring-ring")}>

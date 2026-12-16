@@ -4,9 +4,9 @@
  */
 export const FEATURES = {
   /** XP Market, satın alma ve kuşanma uçları. */
-  xpMarket: false,
+  xpMarket: true,
   /** Profil çerçevesi, efekt, arka plan, isim stili, plaket ve animasyonlu rozetler. */
-  cosmetics: false,
+  cosmetics: true,
 } as const;
 
 export type FeatureKey = keyof typeof FEATURES;
