@@ -2,6 +2,7 @@ import { and, db, eq, schema } from "@serialanime/db";
 import { jsonError, jsonOk } from "@/lib/core/http";
 import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 import { AVATAR_OPTIONS } from "@/lib/profile/avatars";
+import { interactionBlock } from "@/lib/auth/guards";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,8 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return jsonError("unauthorized", 401);
+  const block = interactionBlock(user, "profile");
+  if (block) return jsonError(block, 403);
 
   const body = (await request.json().catch(() => null)) as { key?: unknown } | null;
   const key = typeof body?.key === "string" ? body.key : "";

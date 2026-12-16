@@ -2,6 +2,8 @@ import { and, db, desc, eq, schema, sql } from "@serialanime/db";
 import { findViewableAnime } from "@/lib/catalog/catalog";
 import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/core/http";
 import { sessionUserFromHeaders } from "@/lib/auth/viewer";
+import { interactionBlock } from "@/lib/auth/guards";
+import { canViewAuthorContent } from "@/lib/community/social";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +32,7 @@ export async function GET(request: Request) {
       name: schema.user.name,
       username: schema.user.username,
       image: schema.user.image,
+      authorIsPrivate: schema.user.isPrivate,
     })
     .from(schema.animeReview)
     .innerJoin(schema.user, eq(schema.user.id, schema.animeReview.userId))
@@ -37,6 +40,15 @@ export async function GET(request: Request) {
     .orderBy(desc(schema.animeReview.updatedAt))
     .limit(6)
     .catch(() => []);
+
+  // Gizli hesap sahiplerinin incelemeleri takip/takipçi ilişkisi yoksa gösterilmez.
+  const visibility = new Map<string, boolean>();
+  await Promise.all(
+    [...new Set(rows.filter((row) => row.authorIsPrivate).map((row) => row.userId))].map(async (authorId) => {
+      visibility.set(authorId, await canViewAuthorContent(user?.id ?? null, authorId, true));
+    }),
+  );
+  const visibleRows = rows.filter((row) => !row.authorIsPrivate || visibility.get(row.userId) === true);
 
   const [summary] = await db
     .select({
@@ -59,7 +71,7 @@ export async function GET(request: Request) {
     : null;
 
   return jsonOk({
-    reviews: rows.map((row) => ({
+    reviews: visibleRows.map((row) => ({
       id: row.id,
       score: row.score,
       body: row.body,
@@ -78,8 +90,8 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return jsonError("unauthorized", 401);
-  if (user.muted) return jsonError("muted", 403);
-  if (user.frozen) return jsonError("frozen", 403);
+  const block = interactionBlock(user, "content");
+  if (block) return jsonError(block, 403);
 
   const body = await readJsonObject(request);
   if (!body) return jsonError("invalid_body", 400);

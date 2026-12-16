@@ -9,6 +9,17 @@ export const NOTIFICATION_TYPES = [
   "system",
   /** Anime Streak hatırlatması: seri bugün sıfırlanmadan önce izle. */
   "streak",
+  /** Yeni özel mesaj. */
+  "message",
+  /** Yoruma yanıt veya yorum beğenisi. */
+  "comment",
+  "comment_like",
+  /** Liste etkileşimi (herkese açık liste paylaşımı). */
+  "list",
+  /** Moderasyon uyarısı/yaptırımı. */
+  "moderation",
+  /** Hesap güvenliği: dondurma, silme talebi, şifre değişimi. */
+  "security",
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -25,6 +36,8 @@ export interface NotificationRow {
   /** "post" | "comment" | null — bildirim türüne göre bağlam. */
   targetType: string | null;
   targetId: string | null;
+  /** Sistem, güvenlik ve moderasyon bildirimlerinde açıklama/uyarı içeriği. */
+  body?: string | null;
   createdAt: string;
   readAt: string | null;
 }
@@ -36,6 +49,7 @@ export interface NotificationGroup {
   extraActorCount: number;
   targetType: string | null;
   targetId: string | null;
+  body: string | null;
   createdAt: string;
   read: boolean;
 }
@@ -77,7 +91,10 @@ export function groupNotifications(rows: readonly NotificationRow[]): Notificati
     const openIndex = AGGREGATABLE.has(row.type) ? openIndexByKey.get(key) : undefined;
     const open = openIndex !== undefined ? groups[openIndex] : undefined;
 
-    const withinWindow = open && Date.parse(open.createdAt) - Date.parse(row.createdAt) <= GROUP_WINDOW_MS;
+    const withinWindow =
+      open &&
+      Date.parse(open.createdAt) - Date.parse(row.createdAt) <= GROUP_WINDOW_MS &&
+      (row.body ?? null) === open.body;
 
     if (open && withinWindow) {
       if (row.actor && !open.actors.some((a) => a.id === row.actor?.id)) {
@@ -95,6 +112,7 @@ export function groupNotifications(rows: readonly NotificationRow[]): Notificati
       extraActorCount: 0,
       targetType: row.targetType,
       targetId: row.targetId,
+      body: row.body ?? null,
       createdAt: row.createdAt,
       read: row.readAt !== null,
     };

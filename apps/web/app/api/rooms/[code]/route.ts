@@ -1,5 +1,6 @@
 import { and, db, eq, schema } from "@serialanime/db";
 import { getSessionUser } from "@/lib/auth/viewer";
+import { interactionBlock } from "@/lib/auth/guards";
 import { jsonError, jsonOk, readJsonObject } from "@/lib/core/http";
 import {
   ROOM_MESSAGE_MAX,
@@ -60,6 +61,8 @@ export async function GET(request: Request, context: Context) {
 export async function POST(request: Request, context: Context) {
   const user = await getSessionUser();
   if (!user) return jsonError("unauthorized", 401);
+  const block = interactionBlock(user, "rooms");
+  if (block) return jsonError(block, 403);
   const code = normalizeCode((await context.params).code);
   if (!code) return jsonError("not_found", 404);
   const room = await findRoom(code);

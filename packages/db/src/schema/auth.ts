@@ -44,6 +44,12 @@ export const user = pgTable("user", {
    * içerik gösterilmez; kullanıcı tek dokunuşla dondurabilir/çözebilir. Silme değildir: veriler kalır.
    */
   frozenAt: timestamp("frozen_at", { withTimezone: true }),
+  /** Hesap silme talebi oluşturulduğu an. Doluysa kullanıcı özel durum ekranı görür. */
+  deletionRequestedAt: timestamp("deletion_requested_at", { withTimezone: true }),
+  /** Hesap kalıcı olarak silindiğinde doldurulur; satır, geçmiş içerik "Silinen Kullanıcı" görünsün diye korunur. */
+  deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  /** Profilde gösterilen en sevilen anime (isteğe bağlı). */
+  favoriteAnimeId: integer("favorite_anime_id"),
 
   // Sosyal graf (Modül 6). Gizli hesapta gönderiler yalnızca onaylı takipçilere görünür.
   isPrivate: boolean("is_private").notNull().default(false),

@@ -8,6 +8,7 @@ import {
 import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/core/http";
 import { countMyLists, createList, listMyLists } from "@/lib/library/lists";
 import { sessionUserFromHeaders } from "@/lib/auth/viewer";
+import { interactionBlock } from "@/lib/auth/guards";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +27,8 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return jsonError("unauthorized", 401);
+  const block = interactionBlock(user, "lists");
+  if (block) return jsonError(block, 403);
 
   const body = await readJsonObject(request);
   if (!body || typeof body.name !== "string") return jsonError("invalid_body", 400);

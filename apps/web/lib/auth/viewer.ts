@@ -27,10 +27,16 @@ export interface SessionUser {
    *  o karar her zaman `lib/community/social.ts` üzerinden veritabanından taze okunur. */
   isPrivate: boolean;
   viewer: ContentViewer;
-  /** Aktif susturma durumu (Modül 16). Gönderi/yorum oluşturma uç noktaları bunu kontrol eder. */
+  /** Aktif sohbet kısıtı (susturma/sohbet banı). Mesaj, yorum ve topluluk paylaşımı uç noktaları bunu kontrol eder. */
   muted: boolean;
+  /** Sohbet banı ayrı bayrak: susturma ile aynı sosyal kısıtı uygular. */
+  chatBanned: boolean;
+  /** Genel ban: siteyi gezebilir, etkileşim yapamaz. */
+  banned: boolean;
   /** Hesabını dondurmuş mu? Oturum geçerlidir; yalnızca içerik yerine "donduruldu" ekranı gösterilir. */
   frozen: boolean;
+  /** Silme talebi oluşturulmuş mu? Özel durum ekranı gösterilir, etkileşim kapalıdır. */
+  deletionRequested: boolean;
 }
 
 /**
@@ -55,16 +61,20 @@ export async function sessionUserFromHeaders(requestHeaders: Headers): Promise<S
     isPrivate?: boolean;
     onboardingCompleted?: boolean;
     frozenAt?: Date | string | null;
+    deletionRequestedAt?: Date | string | null;
+    deletedAt?: Date | string | null;
   };
 
   // Google ile gelip doğum tarihi/kullanıcı adını henüz vermemiş hesap: platformda kimliksiz sayılır (yaş kapısı).
   if (user.onboardingCompleted === false) return null;
+  // Silinmiş hesap hiçbir işlem yapamaz.
+  if (user.deletedAt) return null;
 
   const enforcement = (await withTimeout(getEnforcementState(user.id), ENFORCEMENT_TIMEOUT_MS)) ?? {
     muted: false,
+    chatBanned: false,
     banned: false,
   };
-  if (enforcement.banned) return null;
 
   return {
     id: user.id,
@@ -76,8 +86,11 @@ export async function sessionUserFromHeaders(requestHeaders: Headers): Promise<S
       ageBracket: user.birthDate ? ageBracketFromBirthDate(user.birthDate) : "unknown",
       adultContentEnabled: Boolean(user.adultContentEnabled),
     },
-    muted: enforcement.muted,
+    muted: enforcement.chatBanned,
+    chatBanned: enforcement.chatBanned,
+    banned: enforcement.banned,
     frozen: Boolean(user.frozenAt),
+    deletionRequested: Boolean(user.deletionRequestedAt),
   };
 }
 

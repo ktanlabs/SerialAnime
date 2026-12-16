@@ -1,6 +1,6 @@
 import { fail, ok, type Result } from "./result";
 
-export const PASSWORD_MIN = 10;
+export const PASSWORD_MIN = 4;
 export const PASSWORD_MAX = 128;
 
 export type PasswordIssue = "too_short" | "too_long" | "too_common" | "contains_identity" | "repetitive";

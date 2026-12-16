@@ -27,6 +27,7 @@ export async function listNotifications(userId: string, limit = 60) {
         actorImage: schema.user.image,
         targetType: schema.notification.targetType,
         targetId: schema.notification.targetId,
+        body: schema.notification.body,
         createdAt: schema.notification.createdAt,
         readAt: schema.notification.readAt,
       })
@@ -47,6 +48,7 @@ export async function listNotifications(userId: string, limit = 60) {
       actor: row.actorId ? { id: row.actorId, username: row.actorUsername, image: row.actorImage } : null,
       targetType: row.targetType,
       targetId: row.targetId,
+      body: row.body,
       createdAt: row.createdAt.toISOString(),
       readAt: row.readAt?.toISOString() ?? null,
     }));

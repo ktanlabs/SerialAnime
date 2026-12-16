@@ -33,6 +33,12 @@ export function PostText({ body, className }: { body: string; className?: string
         </Link>,
       );
     } else {
+      let label = "Bağlantı";
+      try {
+        label = new URL(token).hostname.replace(/^www\./, "");
+      } catch {
+        label = "Bağlantı";
+      }
       parts.push(
         <a
           key={`${index}-url`}
@@ -41,8 +47,7 @@ export function PostText({ body, className }: { body: string; className?: string
           rel="noopener noreferrer nofollow ugc"
           className="text-primary hover:underline"
         >
-          {token.replace(/^https?:\/\//, "").slice(0, 40)}
-          {token.replace(/^https?:\/\//, "").length > 40 ? "…" : ""}
+          {label}
         </a>,
       );
     }

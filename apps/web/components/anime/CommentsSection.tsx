@@ -6,6 +6,7 @@ import { Heart, Loader2, MessageSquare, MoreHorizontal, Pencil, Reply, Send, Shi
 import { COMMENT_MAX_LENGTH, relativeTimeTr } from "@serialanime/shared";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { ReportButton } from "@/components/moderation/ReportButton";
+import { ModerationMenu } from "@/components/moderation/ModerationMenu";
 import type { CommentNode } from "@/lib/community/comments";
 import { cn } from "@/lib/core/cn";
 import { useIsClient } from "@/lib/core/use-is-client";
@@ -546,6 +547,17 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
                     ) : signedIn ? (
                       <div className="p-1">
                         <ReportButton targetType="comment" targetId={node.id} />
+                      </div>
+                    ) : null}
+                    {signedIn ? (
+                      <div className="p-1">
+                        <ModerationMenu
+                          contentType="comment"
+                          contentId={node.id}
+                          username={node.author?.username ?? undefined}
+                          onRemoved={() => onChanged()}
+                          className="w-full justify-start px-2.5 hover:bg-secondary"
+                        />
                       </div>
                     ) : null}
                   </div>

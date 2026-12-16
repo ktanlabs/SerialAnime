@@ -23,5 +23,17 @@ export function notificationText(type: NotificationType): string {
     case "streak":
       // Aktörsüz bildirim: cümlenin tamamı buradan gelir.
       return "Serin bugün sıfırlanmasın — bir bölüm izle.";
+    case "message":
+      return "sana yeni bir mesaj gönderdi";
+    case "comment":
+      return "yorumuna yanıt verdi";
+    case "comment_like":
+      return "yorumunu beğendi";
+    case "list":
+      return "yeni bir liste paylaştı";
+    case "moderation":
+      return "hesabınla ilgili bir moderasyon işlemi yapıldı.";
+    case "security":
+      return "hesabınla ilgili önemli bir güvenlik bildirimi var.";
   }
 }

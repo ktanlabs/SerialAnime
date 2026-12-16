@@ -43,7 +43,9 @@ export function SanctionForm({ allowedTypes }: { allowedTypes?: readonly Sanctio
           username: username.trim().toLowerCase(),
           type,
           reason: reason.trim(),
-          ...(type === "temp_ban" && expiresAt ? { expiresAt: new Date(expiresAt).toISOString() } : {}),
+          ...((type === "temp_ban" || type === "chat_ban") && expiresAt
+            ? { expiresAt: new Date(expiresAt).toISOString() }
+            : {}),
         }),
       });
       const data = (await response.json().catch(() => ({}))) as { error?: string };
@@ -88,9 +90,9 @@ export function SanctionForm({ allowedTypes }: { allowedTypes?: readonly Sanctio
           </select>
         </label>
 
-        {type === "temp_ban" ? (
+        {type === "temp_ban" || type === "chat_ban" ? (
           <label className={adminLabelClass}>
-            Bitiş tarihi
+            Bitiş tarihi {type === "chat_ban" ? "(boş bırakılırsa süresiz)" : ""}
             <input type="datetime-local" value={expiresAt} onChange={(event) => setExpiresAt(event.target.value)} className={adminInputClass} />
           </label>
         ) : null}

@@ -8,6 +8,7 @@ import { db, eq, schema, sql } from "@serialanime/db";
 import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/core/http";
 import { canViewList, getListRow } from "@/lib/library/lists";
 import { sessionUserFromHeaders } from "@/lib/auth/viewer";
+import { interactionBlock } from "@/lib/auth/guards";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +37,8 @@ export async function GET(request: Request, context: Context) {
 export async function PATCH(request: Request, context: Context) {
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return jsonError("unauthorized", 401);
+  const block = interactionBlock(user, "lists");
+  if (block) return jsonError(block, 403);
 
   const listId = parsePositiveInt((await context.params).listId);
   if (listId === null) return jsonError("invalid_list", 400);
@@ -77,6 +80,8 @@ export async function PATCH(request: Request, context: Context) {
 export async function DELETE(request: Request, context: Context) {
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return jsonError("unauthorized", 401);
+  const block = interactionBlock(user, "lists");
+  if (block) return jsonError(block, 403);
 
   const listId = parsePositiveInt((await context.params).listId);
   if (listId === null) return jsonError("invalid_list", 400);

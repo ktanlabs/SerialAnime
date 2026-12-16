@@ -3,6 +3,8 @@ import "server-only";
 import { and, db, desc, eq, isNull, or, schema, sql } from "@serialanime/db";
 import { enforcementFromSanctions, isSanctionType, type EnforcementState, type SanctionRecord, type SanctionType } from "@serialanime/shared";
 import { writeAuditLog } from "@/lib/moderation/audit";
+import { createNotification } from "@/lib/community/social";
+import { SANCTION_LABELS } from "@serialanime/shared";
 
 async function fetchActiveSanctionRecords(userId: string): Promise<SanctionRecord[]> {
   const rows = await db
@@ -59,4 +61,18 @@ export async function issueSanction(params: { userId: string; type: SanctionType
     targetId: params.userId,
     metadata: { type: params.type, reason: params.reason, expiresAt: params.expiresAt?.toISOString() ?? null },
   });
+  // Kullanıcıya gerekçe ve süre bilgisini taşıyan moderasyon bildirimi gönder.
+  const expiry = params.expiresAt
+    ? `Bitiş: ${params.expiresAt.toLocaleString("tr-TR", { dateStyle: "long", timeStyle: "short" })}`
+    : "Süre: süresiz";
+  const body = `${SANCTION_LABELS[params.type]} uygulandı. Gerekçe: ${params.reason.trim() || "Belirtilmedi"}. ${expiry}`;
+  await createNotification({
+    userId: params.userId,
+    type: "moderation",
+    actorId: params.issuedBy,
+    targetType: "sanction",
+    targetId: params.type,
+    body,
+    dedupeWindowMs: 0,
+  }).catch(() => undefined);
 }

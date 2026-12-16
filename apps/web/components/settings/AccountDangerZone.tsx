@@ -53,9 +53,8 @@ export function AccountDangerZone({ frozen }: { frozen: boolean }) {
         body: JSON.stringify({ confirmation: typed }),
       });
       if (!response.ok) throw new Error();
-      await authClient.signOut().catch(() => undefined);
-      router.push("/");
-      router.refresh();
+      // Silme talebi oluşturuldu: kabuk özel durum ekranını gösterir.
+      window.location.reload();
     } catch {
       setError("Hesap silinemedi. Tekrar dene.");
       setBusy(null);
@@ -89,10 +88,11 @@ export function AccountDangerZone({ frozen }: { frozen: boolean }) {
       <div className="rounded-control bg-destructive/10 p-3.5">
         <p className="flex items-center gap-2 text-sm font-semibold text-destructive">
           <AlertTriangle className="size-4" aria-hidden="true" />
-          Hesabı kalıcı olarak sil
+          Hesap silme talebi oluştur
         </p>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-          Gönderilerin, mesajların, listelerin ve ilerlemelerin geri getirilemez şekilde silinir.
+          Talebi oluşturduktan sonra hesabın kilitlenir. Özel ekrandan talebini iptal edebilir ya da
+          hesabını kalıcı olarak silebilirsin.
         </p>
         <button
           type="button"
@@ -103,7 +103,7 @@ export function AccountDangerZone({ frozen }: { frozen: boolean }) {
           className="mt-2.5 inline-flex h-10 items-center gap-2 rounded-control bg-destructive px-3.5 text-sm font-semibold text-white"
         >
           <Trash2 className="size-4" aria-hidden="true" />
-          Hesabımı sil
+          Silme talebi oluştur
         </button>
       </div>
 
@@ -116,7 +116,7 @@ export function AccountDangerZone({ frozen }: { frozen: boolean }) {
       <ConfirmDialog
         open={deleteOpen}
         onOpenChange={(open) => setDeleteOpen(open)}
-        title="Hesabını kalıcı olarak sil?"
+        title="Hesap silme talebi oluşturulsun mu?"
         description={
           <span className="flex flex-col gap-2">
             <span>Bu işlem geri alınamaz. Onaylamak için aşağıya HESABIMI SIL yaz.</span>
@@ -129,7 +129,7 @@ export function AccountDangerZone({ frozen }: { frozen: boolean }) {
             />
           </span>
         }
-        confirmLabel="Hesabı sil"
+        confirmLabel="Talep oluştur"
         pending={busy === "delete"}
         onConfirm={() => void removeAccount()}
       />

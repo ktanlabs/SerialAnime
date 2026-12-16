@@ -227,7 +227,7 @@ export function SignUpFlow({ googleEnabled = false }: { googleEnabled?: boolean 
               value={password}
               onChange={setPassword}
               error={errors.password}
-              hint="En az 10 karakter. Uzun bir cümle en iyi şifredir."
+              hint="En az 4 karakter. Uzun bir cümle daha güvenlidir."
             />
             <PasswordStrength score={strength} pwned={pwned} visible={password.length > 0} />
           </>

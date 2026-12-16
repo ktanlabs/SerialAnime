@@ -3,6 +3,7 @@ import { isFeatureEnabled } from "@/lib/system/flags";
 import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/core/http";
 import { createPost, isTimelineSort, listTimeline, normalizeHashtag } from "@/lib/community/posts";
 import { sessionUserFromHeaders } from "@/lib/auth/viewer";
+import { interactionBlock } from "@/lib/auth/guards";
 
 export const dynamic = "force-dynamic";
 
@@ -39,8 +40,8 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return jsonError("unauthorized", 401);
-  if (user.muted) return jsonError("muted", 403);
-  if (user.frozen) return jsonError("frozen", 403);
+  const block = interactionBlock(user, "content");
+  if (block) return jsonError(block, 403);
   if (!(await isFeatureEnabled("posts_enabled"))) return jsonError("feature_disabled", 503);
 
   const body = await readJsonObject(request);

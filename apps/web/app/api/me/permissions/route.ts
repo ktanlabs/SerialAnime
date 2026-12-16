@@ -5,11 +5,14 @@ import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 
 export const dynamic = "force-dynamic";
 
-/** Mega menüde "Moderasyon Paneli" girişini koşullu göstermek için — yalnızca bir boole döner. */
+/** Oturum sahibinin izin listesi: istemci moderasyon düğmelerini yalnızca yetkiye göre gösterir. */
 export async function GET(request: Request) {
   const user = await sessionUserFromHeaders(request.headers);
-  if (!user) return jsonOk({ canModerate: false });
+  if (!user) return jsonOk({ canModerate: false, permissions: [] as string[] });
 
   const permissions = await getPermissionsForUser(user.id);
-  return jsonOk({ canModerate: hasAnyPermission(permissions, MODERATION_ENTRY_PERMISSIONS) });
+  return jsonOk({
+    canModerate: hasAnyPermission(permissions, MODERATION_ENTRY_PERMISSIONS),
+    permissions,
+  });
 }

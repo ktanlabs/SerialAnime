@@ -24,6 +24,33 @@ export interface PublicProfile {
   followerCount: number;
   followingCount: number;
   createdAt: Date;
+  frozenAt: Date | null;
+  deletedAt: Date | null;
+}
+
+/**
+ * Gizli hesap içeriği yalnızca karşılıklı takip (ya da takip) varsa görünür.
+ * Yorum, inceleme ve mesaj gibi sunucu tarafı okumalarda kullanılır.
+ */
+export async function canViewAuthorContent(
+  viewerId: string | null,
+  authorId: string,
+  authorIsPrivate: boolean,
+): Promise<boolean> {
+  if (!authorIsPrivate) return true;
+  if (!viewerId) return false;
+  if (viewerId === authorId) return true;
+  const [row] = await db
+    .select({ x: sql`1` })
+    .from(schema.follow)
+    .where(
+      or(
+        and(eq(schema.follow.followerId, viewerId), eq(schema.follow.followingId, authorId)),
+        and(eq(schema.follow.followerId, authorId), eq(schema.follow.followingId, viewerId)),
+      ),
+    )
+    .limit(1);
+  return Boolean(row);
 }
 
 export async function findProfileByUsername(username: string): Promise<PublicProfile | null> {
@@ -37,6 +64,8 @@ export async function findProfileByUsername(username: string): Promise<PublicPro
       showOnlineStatus: schema.user.showOnlineStatus,
       wrappedPublic: schema.user.wrappedPublic,
       createdAt: schema.user.createdAt,
+      frozenAt: schema.user.frozenAt,
+      deletedAt: schema.user.deletedAt,
     })
     .from(schema.user)
     .where(eq(schema.user.username, username.toLowerCase()))
@@ -57,6 +86,8 @@ export async function findProfileByUsername(username: string): Promise<PublicPro
     followerCount: followers?.n ?? 0,
     followingCount: following?.n ?? 0,
     createdAt: row.createdAt,
+    frozenAt: row.frozenAt,
+    deletedAt: row.deletedAt,
   };
 }
 
@@ -296,16 +327,39 @@ interface CreateNotificationInput {
   actorId?: string | null;
   targetType?: string | null;
   targetId?: string | null;
+  body?: string | null;
+  /** Aynı bildirimin kısa süre içinde tekrar üretilmesini engeller (varsayılan 5 dk; 0 = kapalı). */
+  dedupeWindowMs?: number;
 }
 
 /** Kendine bildirim üretmez (kendi gönderini beğenmek bildirim doğurmaz). */
 export async function createNotification(input: CreateNotificationInput): Promise<void> {
   if (input.actorId && input.actorId === input.userId) return;
+  const windowMs = input.dedupeWindowMs ?? 5 * 60_000;
+  if (windowMs > 0) {
+    const [existing] = await db
+      .select({ id: schema.notification.id })
+      .from(schema.notification)
+      .where(
+        and(
+          eq(schema.notification.userId, input.userId),
+          eq(schema.notification.type, input.type),
+          input.actorId ? eq(schema.notification.actorId, input.actorId) : sql`${schema.notification.actorId} is null`,
+          input.targetType ? eq(schema.notification.targetType, input.targetType) : sql`${schema.notification.targetType} is null`,
+          input.targetId ? eq(schema.notification.targetId, input.targetId) : sql`${schema.notification.targetId} is null`,
+          sql`${schema.notification.createdAt} > now() - (${windowMs} * interval '1 millisecond')`,
+        ),
+      )
+      .limit(1)
+      .catch(() => []);
+    if (existing) return;
+  }
   await db.insert(schema.notification).values({
     userId: input.userId,
     type: input.type,
     actorId: input.actorId ?? null,
     targetType: input.targetType ?? null,
     targetId: input.targetId ?? null,
+    body: input.body ?? null,
   });
 }

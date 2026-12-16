@@ -89,6 +89,8 @@ export const notification = pgTable(
     actorId: text("actor_id").references(() => user.id, { onDelete: "cascade" }),
     targetType: text("target_type"),
     targetId: text("target_id"),
+    /** Moderasyon uyarısı, güvenlik ve sistem bildirimlerinde açıklama metni. */
+    body: text("body"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     readAt: timestamp("read_at", { withTimezone: true }),
   },

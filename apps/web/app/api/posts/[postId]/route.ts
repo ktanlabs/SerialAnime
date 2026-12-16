@@ -2,6 +2,7 @@ import { validatePostBody } from "@serialanime/shared";
 import { jsonError, jsonOk, readJsonObject } from "@/lib/core/http";
 import { editOwnPost, getPostById, softDeleteOwnPost } from "@/lib/community/posts";
 import { sessionUserFromHeaders } from "@/lib/auth/viewer";
+import { interactionBlock } from "@/lib/auth/guards";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,8 @@ export async function GET(request: Request, context: Context) {
 export async function DELETE(request: Request, context: Context) {
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return jsonError("unauthorized", 401);
+  const block = interactionBlock(user, "content");
+  if (block) return jsonError(block, 403);
 
   const postId = await readPostId(context);
   if (!postId) return jsonError("not_found", 404);
@@ -41,8 +44,8 @@ export async function DELETE(request: Request, context: Context) {
 export async function PATCH(request: Request, context: Context) {
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return jsonError("unauthorized", 401);
-  if (user.muted) return jsonError("muted", 403);
-  if (user.frozen) return jsonError("frozen", 403);
+  const block = interactionBlock(user, "content");
+  if (block) return jsonError(block, 403);
 
   const body = await readJsonObject(request);
   if (!body || typeof body.body !== "string") return jsonError("invalid_body", 400);

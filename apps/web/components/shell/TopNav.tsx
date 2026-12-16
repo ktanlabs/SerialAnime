@@ -72,6 +72,7 @@ const ROUTES = [
   { href: "/anime", label: "Anime" },
   { href: "/takvim", label: "Takvim" },
   { href: "/topluluk", label: "Topluluk" },
+  { href: "/odalar", label: "Odalar" },
   { href: "/listelerim", label: "Listelerim", signedInOnly: true },
 ] as const;
 

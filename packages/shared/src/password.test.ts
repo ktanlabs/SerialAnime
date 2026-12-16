@@ -3,7 +3,8 @@ import { checkPasswordPolicy, estimatePasswordStrength } from "./password";
 
 describe("checkPasswordPolicy", () => {
   it("kısa ve uzun şifreleri reddeder", () => {
-    expect(checkPasswordPolicy("kisa123")).toEqual({ ok: false, error: "too_short" });
+    expect(checkPasswordPolicy("abc")).toEqual({ ok: false, error: "too_short" });
+    expect(checkPasswordPolicy("abcd").ok).toBe(true);
     expect(checkPasswordPolicy("a".repeat(129))).toEqual({ ok: false, error: "too_long" });
   });
 

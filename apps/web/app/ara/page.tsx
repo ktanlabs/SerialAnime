@@ -34,8 +34,8 @@ const POPULAR_GENRES = [
 ] as const;
 
 /**
- * Arama sayfası — yeni ana sayfa diliyle aynı: tek yüzey başlık, geniş arama
- * alanı, tür kapıları ve afiş ızgarası. Sonuçlar sunucuda süzülür.
+ * Arama sayfası — anime, kullanıcı ve liste sonuçları kategorilere ayrılmış tek sayfada.
+ * Anime sonucu olmasa bile kullanıcı ve liste eşleşmeleri gösterilir.
  */
 export default async function SearchPage({ searchParams }: PageProps) {
   const { q } = await searchParams;
@@ -57,6 +57,8 @@ export default async function SearchPage({ searchParams }: PageProps) {
     : [[], []];
 
   const trending = query ? [] : ((await withTimeout(listTrending(viewer, 12), LIST_TIMEOUT_MS).catch(() => [])) ?? []);
+  const animeItems = results?.items ?? [];
+  const hasAnyResult = animeItems.length > 0 || people.length > 0 || lists.length > 0;
 
   return (
     <Page width="wide" className="gap-5 sm:gap-6">
@@ -66,14 +68,14 @@ export default async function SearchPage({ searchParams }: PageProps) {
           title={query ? `“${query}”` : "Ne izlemek istiyorsun?"}
           description={
             query
-              ? "Başlıkta eşleşen animeler. Sonucu daraltmak için tür kapılarını kullan."
-              : "Anime adı yaz ya da türlerden birini seç."
+              ? "Anime, kullanıcı ve liste sonuçları kategorilere ayrılmıştır."
+              : "Anime adı, kullanıcı ya da liste ara; türlerden birini seç."
           }
         />
 
-        <form method="get" action="/ara" role="search" className="relative mt-4 max-w-2xl">
+        <form method="get" action="/ara" role="search" className="relative mt-4 w-full max-w-2xl">
           <label htmlFor="ara-q" className="sr-only">
-            Anime ara
+            Ara
           </label>
           <Search
             className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
@@ -87,7 +89,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
             autoFocus={!query}
             autoComplete="off"
             enterKeyHint="search"
-            placeholder="Anime adı yaz"
+            placeholder="Anime, kullanıcı veya liste ara"
             className="h-11 w-full rounded-control border border-border bg-secondary/60 pl-11 pr-24 text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring"
           />
           <button
@@ -108,18 +110,18 @@ export default async function SearchPage({ searchParams }: PageProps) {
       </section>
 
       {query ? (
-        results === null ? (
+        results === null && !hasAnyResult ? (
           <EmptyState
             icon={SearchX}
             title="Arama yapılamadı"
             description="Bağlantı sorunu olabilir. Sayfayı yenileyince yeniden denenecek."
             className="bg-card"
           />
-        ) : results.items.length === 0 ? (
+        ) : !hasAnyResult ? (
           <EmptyState
             icon={SearchX}
             title="Sonuç yok"
-            description={`“${query}” için eşleşen anime bulunamadı. Farklı bir ad ya da tür dene.`}
+            description={`“${query}” için eşleşen anime, kullanıcı veya liste bulunamadı. Farklı bir ad ya da tür dene.`}
             action={
               <Link href="/anime" className="text-sm font-semibold text-primary hover:underline">
                 Kataloğa git
@@ -128,87 +130,91 @@ export default async function SearchPage({ searchParams }: PageProps) {
             className="bg-card"
           />
         ) : (
-          <div className="flex flex-col gap-6">
-          {people.length > 0 ? (
-            <section aria-label="Kullanıcılar" className="flex flex-col gap-2.5">
-              <h2 className="screen-head flex items-center gap-2">
-                <UserRound className="size-4 text-primary" aria-hidden="true" />
-                Kullanıcılar
-              </h2>
-              <ul className="overflow-hidden rounded-surface border bg-card shadow-surface">
-                {people.map((person) => (
-                  <li key={person.username} className="border-b border-border/60 last:border-b-0">
-                    <Link
-                      href={`/u/${person.username}`}
-                      className="flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-muted/50"
-                    >
-                      <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-secondary text-sm font-bold text-muted-foreground">
-                        {person.image ? (
-                          // eslint-disable-next-line @next/next/no-img-element -- küçük sabit avatar
-                          <img src={person.image} alt="" className="size-full object-cover" />
-                        ) : (
-                          person.username.slice(0, 1).toLocaleUpperCase("tr")
-                        )}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold">{person.name}</span>
-                        <span className="block truncate text-xs text-muted-foreground">@{person.username}</span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
+          <div className="flex flex-col gap-7">
+            {animeItems.length > 0 ? (
+              <section aria-label="Animeler" className="flex flex-col gap-3">
+                <div className="flex items-baseline justify-between gap-3">
+                  <h2 className="screen-head">{animeItems.length} anime</h2>
+                  <Link
+                    href={`/anime?q=${encodeURIComponent(query)}`}
+                    className="text-sm font-semibold text-primary hover:underline"
+                  >
+                    Katalogda süz
+                  </Link>
+                </div>
+                <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3 md:grid-cols-5 lg:grid-cols-6">
+                  {animeItems.map((anime, index) => (
+                    <li key={anime.id} className="min-w-0">
+                      <AnimeCard anime={anime} fluid priority={index < 6} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
 
-          {lists.length > 0 ? (
-            <section aria-label="Listeler" className="flex flex-col gap-2.5">
-              <h2 className="screen-head flex items-center gap-2">
-                <ListVideo className="size-4 text-primary" aria-hidden="true" />
-                Listeler
-              </h2>
-              <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                {lists.map((list) => (
-                  <li key={list.id} className="min-w-0">
-                    <Link
-                      href={`/liste/${list.slug}`}
-                      className="flex items-center gap-3 rounded-surface border bg-card px-3.5 py-3 shadow-surface transition-colors hover:bg-muted/50"
-                    >
-                      <span className="grid size-10 shrink-0 place-items-center rounded-item bg-secondary text-muted-foreground">
-                        <ListVideo className="size-4" aria-hidden="true" />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block truncate text-sm font-semibold">{list.name}</span>
-                        <span className="block truncate text-xs text-muted-foreground">
-                          {list.ownerUsername ? `@${list.ownerUsername} · ` : ""}
-                          {list.itemCount} anime
+            {people.length > 0 ? (
+              <section aria-label="Kullanıcılar" className="flex flex-col gap-2.5">
+                <h2 className="screen-head flex items-center gap-2">
+                  <UserRound className="size-4 text-primary" aria-hidden="true" />
+                  Kullanıcılar
+                  <span className="text-xs font-medium tabular-nums text-muted-foreground">{people.length}</span>
+                </h2>
+                <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {people.map((person) => (
+                    <li key={person.username} className="min-w-0">
+                      <Link
+                        href={`/u/${person.username}`}
+                        className="flex items-center gap-3 rounded-surface border bg-card px-3.5 py-3 shadow-surface transition-colors hover:bg-muted/50"
+                      >
+                        <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-secondary text-sm font-bold text-muted-foreground">
+                          {person.image ? (
+                            // eslint-disable-next-line @next/next/no-img-element -- küçük sabit avatar
+                            <img src={person.image} alt="" className="size-full object-cover" />
+                          ) : (
+                            person.username.slice(0, 1).toLocaleUpperCase("tr")
+                          )}
                         </span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-semibold">{person.name}</span>
+                          <span className="block truncate text-xs text-muted-foreground">@{person.username}</span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
 
-          <section aria-label="Sonuçlar" className="flex flex-col gap-3">
-            <div className="flex items-baseline justify-between gap-3">
-              <h2 className="screen-head">{results.items.length} sonuç</h2>
-              <Link
-                href={`/anime?q=${encodeURIComponent(query)}`}
-                className="text-sm font-semibold text-primary hover:underline"
-              >
-                Katalogda süz
-              </Link>
-            </div>
-            <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3 md:grid-cols-5 lg:grid-cols-6">
-              {results.items.map((anime, index) => (
-                <li key={anime.id} className="min-w-0">
-                  <AnimeCard anime={anime} fluid priority={index < 6} />
-                </li>
-              ))}
-            </ul>
-          </section>
+            {lists.length > 0 ? (
+              <section aria-label="Listeler" className="flex flex-col gap-2.5">
+                <h2 className="screen-head flex items-center gap-2">
+                  <ListVideo className="size-4 text-primary" aria-hidden="true" />
+                  Listeler
+                  <span className="text-xs font-medium tabular-nums text-muted-foreground">{lists.length}</span>
+                </h2>
+                <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {lists.map((list) => (
+                    <li key={list.id} className="min-w-0">
+                      <Link
+                        href={`/liste/${list.slug}`}
+                        className="flex items-center gap-3 rounded-surface border bg-card px-3.5 py-3 shadow-surface transition-colors hover:bg-muted/50"
+                      >
+                        <span className="grid size-10 shrink-0 place-items-center rounded-item bg-secondary text-muted-foreground">
+                          <ListVideo className="size-4" aria-hidden="true" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block truncate text-sm font-semibold">{list.name}</span>
+                          <span className="block truncate text-xs text-muted-foreground">
+                            {list.ownerUsername ? `@${list.ownerUsername} · ` : ""}
+                            {list.itemCount} anime
+                          </span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
           </div>
         )
       ) : (

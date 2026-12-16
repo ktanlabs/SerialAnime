@@ -27,18 +27,20 @@ describe("isSanctionActive", () => {
 
 describe("enforcementFromSanctions", () => {
   it("uyarı hiçbir şeyi kısıtlamaz", () => {
-    expect(enforcementFromSanctions([rec({ type: "warn" })], NOW)).toEqual({ muted: false, banned: false });
+    expect(enforcementFromSanctions([rec({ type: "warn" })], NOW)).toEqual({ muted: false, chatBanned: false, banned: false });
   });
 
   it("susturma ve yasaklamayı doğru işaretler", () => {
-    expect(enforcementFromSanctions([rec({ type: "mute" })], NOW)).toEqual({ muted: true, banned: false });
-    expect(enforcementFromSanctions([rec({ type: "perma_ban" })], NOW)).toEqual({ muted: false, banned: true });
-    expect(enforcementFromSanctions([rec({ type: "temp_ban" })], NOW)).toEqual({ muted: false, banned: true });
+    expect(enforcementFromSanctions([rec({ type: "mute" })], NOW)).toEqual({ muted: true, chatBanned: true, banned: false });
+    expect(enforcementFromSanctions([rec({ type: "chat_ban" })], NOW)).toEqual({ muted: false, chatBanned: true, banned: false });
+    expect(enforcementFromSanctions([rec({ type: "perma_ban" })], NOW)).toEqual({ muted: false, chatBanned: false, banned: true });
+    expect(enforcementFromSanctions([rec({ type: "temp_ban" })], NOW)).toEqual({ muted: false, chatBanned: false, banned: true });
   });
 
   it("süresi dolmuş yaptırımı yok sayar", () => {
     expect(enforcementFromSanctions([rec({ type: "temp_ban", expiresAt: "2026-09-01T00:00:00Z" })], NOW)).toEqual({
       muted: false,
+      chatBanned: false,
       banned: false,
     });
   });
@@ -46,6 +48,7 @@ describe("enforcementFromSanctions", () => {
   it("birden fazla yaptırımı birleştirir", () => {
     expect(enforcementFromSanctions([rec({ type: "mute" }), rec({ type: "perma_ban" })], NOW)).toEqual({
       muted: true,
+      chatBanned: true,
       banned: true,
     });
   });

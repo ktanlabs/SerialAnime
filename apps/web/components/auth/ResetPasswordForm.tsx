@@ -98,7 +98,7 @@ export function ResetPasswordForm({ token, linkInvalid }: ResetPasswordFormProps
           value={password}
           onChange={setPassword}
           error={error}
-          hint="En az 10 karakter."
+          hint="En az 4 karakter."
           autoFocus
         />
         <PasswordStrength score={strength} pwned={pwned} visible={password.length > 0} />

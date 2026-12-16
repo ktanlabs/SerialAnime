@@ -1,6 +1,7 @@
 import { and, desc, eq, gt, schema } from "@serialanime/db";
 import { db } from "@serialanime/db";
 import { getSessionUser } from "@/lib/auth/viewer";
+import { interactionBlock } from "@/lib/auth/guards";
 import { canViewItem } from "@serialanime/shared";
 import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/core/http";
 import {
@@ -38,6 +39,8 @@ async function uniqueCode(): Promise<string> {
 export async function POST(request: Request) {
   const user = await getSessionUser();
   if (!user) return jsonError("unauthorized", 401);
+  const block = interactionBlock(user, "rooms");
+  if (block) return jsonError(block, 403);
 
   const body = await readJsonObject(request);
   if (!body) return jsonError("invalid_body", 400);

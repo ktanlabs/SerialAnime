@@ -2,6 +2,7 @@ import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 import { deleteMessage, editMessage } from "@/lib/community/messaging";
 import { jsonError, jsonOk, readJsonObject } from "@/lib/core/http";
 import { isFeatureEnabled } from "@/lib/system/flags";
+import { interactionBlock } from "@/lib/auth/guards";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,8 @@ export async function PATCH(
 ) {
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return jsonError("unauthorized", 401);
-  if (user.muted) return jsonError("muted", 403);
+  const block = interactionBlock(user, "social");
+  if (block) return jsonError(block, 403);
   if (!(await isFeatureEnabled("messages_enabled"))) return jsonError("feature_disabled", 503);
 
   const { id, messageId } = await context.params;
@@ -35,6 +37,8 @@ export async function PATCH(
 export async function DELETE(request: Request, context: { params: Promise<{ id: string; messageId: string }> }) {
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return jsonError("unauthorized", 401);
+  const block = interactionBlock(user, "social");
+  if (block) return jsonError(block, 403);
   const { id, messageId } = await context.params;
   if (!UUID_RE.test(id) || !UUID_RE.test(messageId)) return jsonError("invalid_body", 400);
 

@@ -8,6 +8,7 @@ import {
   type CommentTreeNode,
 } from "@serialanime/shared";
 import { awardDailyCappedXp, recordQuestEvent } from "@/lib/engagement/gamification";
+import { canViewAuthorContent, createNotification } from "@/lib/community/social";
 
 const LIST_LIMIT = 400;
 const BURST_LIMIT = 5; // 60 sn içinde
@@ -58,6 +59,7 @@ export async function listComments(params: {
       authorId: schema.user.id,
       username: schema.user.username,
       image: schema.user.image,
+      authorIsPrivate: schema.user.isPrivate,
       likeCount: sql<number>`(select count(*)::int from ${schema.commentLike} where ${schema.commentLike.commentId} = ${schema.comment.id})`,
       likedByMe: params.viewerUserId
         ? sql<boolean>`exists (select 1 from ${schema.commentLike} where ${schema.commentLike.commentId} = ${schema.comment.id} and ${schema.commentLike.userId} = ${params.viewerUserId})`
@@ -69,7 +71,16 @@ export async function listComments(params: {
     .orderBy(desc(schema.comment.createdAt))
     .limit(LIST_LIMIT);
 
-  const flat: CommentFlat[] = rows.map((row) => {
+  // Gizli hesap sahiplerinin yorumları yalnızca takip/takipçi ilişkisi olan izleyiciye görünür.
+  const visibility = new Map<string, boolean>();
+  await Promise.all(
+    [...new Set(rows.filter((row) => row.authorIsPrivate).map((row) => row.authorId))].map(async (authorId) => {
+      visibility.set(authorId, await canViewAuthorContent(params.viewerUserId, authorId, true));
+    }),
+  );
+  const visibleRows = rows.filter((row) => !row.authorIsPrivate || visibility.get(row.authorId) === true);
+
+  const flat: CommentFlat[] = visibleRows.map((row) => {
     const deleted = row.deletedAt !== null;
     return {
       id: row.id,
@@ -117,6 +128,7 @@ export async function createComment(params: {
   }
 
   let parentId: string | null = null;
+  let parentAuthorId: string | null = null;
   let depth = 0;
   if (params.parentId) {
     const [parent] = await db
@@ -127,6 +139,7 @@ export async function createComment(params: {
         animeId: schema.comment.animeId,
         episodeNumber: schema.comment.episodeNumber,
         deletedAt: schema.comment.deletedAt,
+        userId: schema.comment.userId,
       })
       .from(schema.comment)
       .where(eq(schema.comment.id, params.parentId))
@@ -137,6 +150,7 @@ export async function createComment(params: {
       return { ok: false, error: "parent_invalid" };
     }
     ({ parentId, depth } = resolveReplyParent(parent));
+    parentAuthorId = parent.userId;
   }
 
   const [created] = await db
@@ -157,6 +171,15 @@ export async function createComment(params: {
   await Promise.all([
     awardDailyCappedXp(params.user.id, "comment_created", 3, 5, created.id),
     recordQuestEvent(params.user.id, "comment_created", `comment_created:${created.id}`),
+    parentAuthorId && parentAuthorId !== params.user.id
+      ? createNotification({
+          userId: parentAuthorId,
+          type: "comment",
+          actorId: params.user.id,
+          targetType: "anime",
+          targetId: String(params.animeId),
+        }).catch(() => undefined)
+      : Promise.resolve(),
   ]);
 
   return {
@@ -206,14 +229,27 @@ export type SetCommentLikeResult = { ok: true; likeCount: number } | { ok: false
 /** Yorumu beğenir / beğeniyi geri alır (idempotent). Silinmiş yorum beğenilemez. */
 export async function setCommentLike(userId: string, commentId: string, liked: boolean): Promise<SetCommentLikeResult> {
   const [target] = await db
-    .select({ id: schema.comment.id })
+    .select({ id: schema.comment.id, authorId: schema.comment.userId })
     .from(schema.comment)
     .where(and(eq(schema.comment.id, commentId), isNull(schema.comment.deletedAt)))
     .limit(1);
   if (!target) return { ok: false, error: "not_found" };
 
   if (liked) {
-    await db.insert(schema.commentLike).values({ commentId, userId }).onConflictDoNothing();
+    const inserted = await db
+      .insert(schema.commentLike)
+      .values({ commentId, userId })
+      .onConflictDoNothing()
+      .returning({ userId: schema.commentLike.userId });
+    if (inserted.length > 0 && target.authorId !== userId) {
+      await createNotification({
+        userId: target.authorId,
+        type: "comment_like",
+        actorId: userId,
+        targetType: "comment",
+        targetId: commentId,
+      }).catch(() => undefined);
+    }
   } else {
     await db.delete(schema.commentLike).where(and(eq(schema.commentLike.commentId, commentId), eq(schema.commentLike.userId, userId)));
   }

@@ -11,7 +11,7 @@ import {
   UserRoundX,
   Users,
 } from "lucide-react";
-import { canViewProfilePosts, followStateFor, monthLabelTr, wrappedWindow } from "@serialanime/shared";
+import { DELETED_USER_NAME, canViewProfilePosts, followStateFor, monthLabelTr, wrappedWindow } from "@serialanime/shared";
 import { PostCard } from "@/components/community/PostCard";
 import { ProfileHero } from "@/components/profile/ProfileHero";
 import { ProfileShowcase } from "@/components/profile/ProfileShowcase";
@@ -33,7 +33,9 @@ import { getPublicWrapped } from "@/lib/engagement/wrapped";
 import { listUserPosts } from "@/lib/community/posts";
 import { listMyLists, type ListSummary } from "@/lib/library/lists";
 import { getSessionUser } from "@/lib/auth/viewer";
-import { getRoleLabel } from "@/lib/auth/rbac";
+import { getPermissionsForUser, getRoleLabel } from "@/lib/auth/rbac";
+import { hasAnyPermission, type Permission } from "@serialanime/shared";
+import { ModerationMenu } from "@/components/moderation/ModerationMenu";
 import { getEnforcementState, listSanctionsForUser } from "@/lib/moderation/sanctions";
 import { LocalTime } from "@/components/calendar/LocalTime";
 
@@ -71,6 +73,9 @@ export default async function PublicProfilePage({ params }: PageProps) {
     listSanctionsForUser(profile.id).catch(() => []),
   ]);
   const banned = enforcement.banned;
+  const frozen = Boolean(profile.frozenAt);
+  const deleted = Boolean(profile.deletedAt);
+  const displayName = deleted ? DELETED_USER_NAME : profile.username;
   const activeBan = banned
     ? sanctions.find(
         (item) =>
@@ -78,7 +83,8 @@ export default async function PublicProfilePage({ params }: PageProps) {
       )
     : undefined;
 
-  const posts = canSeePosts && !banned ? await listUserPosts(profile.id, sessionUser?.id ?? null) : [];
+  const canShowContent = canSeePosts && !frozen && !deleted;
+  const posts = canShowContent ? await listUserPosts(profile.id, sessionUser?.id ?? null) : [];
   const [equipped, roleLabel, showcase, listsResult] = await Promise.all([
     getEquippedItems(profile.id),
     getRoleLabel(profile.id).catch(() => null),
@@ -93,12 +99,13 @@ export default async function PublicProfilePage({ params }: PageProps) {
   const profileLists = listsResult.lists;
   const listsFailed = listsResult.failed;
   const isSelfProfile = sessionUser?.id === profile.id;
-  const visibleLists = profileLists.filter((list) => isSelfProfile || list.visibility === "public");
+  const visibleLists = canShowContent
+    ? profileLists.filter((list) => isSelfProfile || list.visibility === "public")
+    : [];
   const profileStyle = styleFromEquipped(equipped);
-  const watchStats =
-    canSeePosts && !banned
-      ? await getWatchStats(profile.id, sessionUser?.viewer ?? null).catch(() => null)
-      : null;
+  const watchStats = canShowContent
+    ? await getWatchStats(profile.id, sessionUser?.viewer ?? null).catch(() => null)
+    : null;
   const wrappedWindowNow = wrappedWindow();
   const wrapped =
     profile.wrappedPublic && wrappedWindowNow.isOpen
@@ -109,6 +116,10 @@ export default async function PublicProfilePage({ params }: PageProps) {
     profile.createdAt,
   );
   const isSelf = sessionUser?.id === profile.id;
+  const viewerPermissions = sessionUser
+    ? await getPermissionsForUser(sessionUser.id).catch(() => new Set<Permission>())
+    : new Set<Permission>();
+  const canModerateUser = hasAnyPermission(viewerPermissions, ["users.warn", "users.mute", "users.ban"]);
 
   const about = (
     <div className="flex flex-col gap-5">
@@ -164,11 +175,17 @@ export default async function PublicProfilePage({ params }: PageProps) {
     </div>
   );
 
-  const postsContent = banned ? (
+  const postsContent = deleted ? (
     <EmptyState
       icon={UserRoundX}
-      title="Gönderiler gizli"
-      description="Hesap yasaklı olduğu için gönderileri gösterilmiyor."
+      title="Silinen Kullanıcı"
+      description="Bu hesap kapatıldı veya silindi."
+    />
+  ) : frozen ? (
+    <EmptyState
+      icon={Lock}
+      title="Bu hesap donduruldu"
+      description="Hesap sahibi hesabını dondurdu. Yeniden etkinleştirene kadar içerikler görünmez."
     />
   ) : !canSeePosts ? (
     <EmptyState
@@ -216,8 +233,8 @@ export default async function PublicProfilePage({ params }: PageProps) {
   return (
     <Page width="wide" className="gap-4 sm:gap-6">
       <ProfileHero
-        name={profile.username}
-        handle={profile.username}
+        name={displayName}
+        handle={deleted ? "silinen-kullanici" : profile.username}
         image={profile.image}
         bio={profile.bio}
         style={profileStyle}
@@ -233,18 +250,17 @@ export default async function PublicProfilePage({ params }: PageProps) {
           { value: posts.length, label: "gönderi" },
         ]}
         actions={
-          isSelf ? (
+          deleted || frozen ? undefined : isSelf ? (
             <ButtonLink href="/profil" size="sm" variant="secondary">
               Kendi profilim
             </ButtonLink>
-          ) : banned ? (
-            <span className="inline-flex h-9 items-center gap-1.5 rounded-control bg-destructive/10 px-3 text-sm font-semibold text-destructive">
-              Mesajlaşma kapalı
-            </span>
           ) : (
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               <FollowButton username={profile.username} initialState={followState} />
-              {sessionUser ? (
+              {canModerateUser ? (
+                <ModerationMenu username={profile.username} className="bg-secondary" />
+              ) : null}
+              {sessionUser && canSeePosts ? (
                 <ButtonLink
                   href={`/mesajlar/yeni?kullanici=${encodeURIComponent(profile.username)}`}
                   variant="secondary"
@@ -259,7 +275,16 @@ export default async function PublicProfilePage({ params }: PageProps) {
         }
       />
 
-      {banned ? (
+      {deleted ? (
+        <Callout tone="info">
+          <strong className="font-semibold">Silinen Kullanıcı.</strong> Bu hesap kapatıldı veya silindi.
+        </Callout>
+      ) : frozen ? (
+        <Callout tone="info">
+          <strong className="font-semibold">Bu hesap donduruldu.</strong> Hesap sahibi hesabını dondurdu;
+          yeniden etkinleştirene kadar içerikleri görünmez ve mesaj gönderilemez.
+        </Callout>
+      ) : banned ? (
         <Callout tone="danger">
           <strong className="font-semibold">Bu hesap yasaklandı.</strong>{" "}
           {activeBan?.reason?.trim() ? activeBan.reason : "Gerekçe belirtilmedi."}{" "}
@@ -270,7 +295,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
           ) : (
             "Bu kalıcı bir yasaklama."
           )}{" "}
-          Yasak kalkana kadar bu hesap mesaj gönderemez ve gönderileri gösterilmez.
+          Yasak kalkana kadar bu hesap etkileşimlerde bulunamaz.
         </Callout>
       ) : null}
 
@@ -307,7 +332,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
             id: "puanlamalar",
             label: "Puanlamalar",
             content:
-              canSeePosts && !banned ? (
+              canShowContent ? (
                 <ProfileRatings userId={profile.id} />
               ) : (
                 <p className="text-sm text-muted-foreground">Puanlamalar gizli.</p>
@@ -317,7 +342,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
             id: "incelemeler",
             label: "İncelemeler",
             content:
-              canSeePosts && !banned ? (
+              canShowContent ? (
                 <ProfileReviews userId={profile.id} />
               ) : (
                 <p className="text-sm text-muted-foreground">İncelemeler gizli.</p>
@@ -327,7 +352,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
             id: "yorumlar",
             label: "Yorumlar",
             content:
-              canSeePosts && !banned ? (
+              canShowContent ? (
                 <ProfileComments userId={profile.id} />
               ) : (
                 <p className="text-sm text-muted-foreground">Yorumlar gizli.</p>

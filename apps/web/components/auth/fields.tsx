@@ -34,7 +34,7 @@ function FieldShell({ id, label, error, hint, children }: FieldShellProps) {
  * halkası belirir. Yazı 16 px'in altına inmez — iOS alanı büyütüp sayfayı kaydırmasın.
  */
 const INPUT_CLASS =
-  "field h-12 w-full px-4 text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring disabled:opacity-60 aria-[invalid=true]:border-destructive";
+  "field h-12 w-full min-w-0 max-w-full px-4 text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring disabled:opacity-60 aria-[invalid=true]:border-destructive";
 
 interface TextFieldProps {
   label: string;

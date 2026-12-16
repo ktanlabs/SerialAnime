@@ -111,7 +111,7 @@ export function ProfileHero({
           </span>
         </span>
 
-        {/* Ad solda, eylemler sağda: düğme adın üstünde durmaz. */}
+        {/* Ad solda; eylemler ayrı satırda, her ekran boyutunda banner'ın altında erişilebilir. */}
         <div className="flex min-w-0 flex-1 items-end justify-between gap-2 pb-1">
           <div className="min-w-0">
             <h1
@@ -125,23 +125,23 @@ export function ProfileHero({
             </h1>
             {presence ? <span className="mt-1 block">{presence}</span> : null}
           </div>
-
-          {hasActions ? (
-            <div className="flex shrink-0 items-center gap-1.5">
-              {actions}
-              {isSelf && !actions ? (
-                <Link
-                  href="/ayarlar?bolum=profil"
-                  className={cn(buttonVariants({ variant: "secondary" }), "h-9 gap-1.5 px-3 text-[0.8125rem]")}
-                >
-                  <PenLine className="size-3.5" aria-hidden="true" />
-                  Düzenle
-                </Link>
-              ) : null}
-            </div>
-          ) : null}
         </div>
       </div>
+
+      {hasActions ? (
+        <div className="relative z-10 mt-3 flex flex-wrap items-center gap-2 px-1">
+          {actions}
+          {isSelf && !actions ? (
+            <Link
+              href="/ayarlar?bolum=profil"
+              className={cn(buttonVariants({ variant: "secondary" }), "h-9 gap-1.5 px-3 text-[0.8125rem]")}
+            >
+              <PenLine className="size-3.5" aria-hidden="true" />
+              Düzenle
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
 
       <div className="mt-3 min-w-0 px-1">
         <div className="mt-1 flex flex-wrap items-center gap-1.5">

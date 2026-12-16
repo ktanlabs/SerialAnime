@@ -44,7 +44,7 @@ import { LinkPreviewCard } from "@/components/share/LinkPreviewCard";
 
 interface Detail {
   id: string;
-  peer: { id: string; username: string | null; image: string | null };
+  peer: { id: string; username: string | null; image: string | null; frozen?: boolean; deleted?: boolean };
   isRequest: boolean;
   peerPending: boolean;
   peerLastSeenAt: string | null;
@@ -97,7 +97,7 @@ interface Receipts {
 
 interface InboxRow {
   id: string;
-  peer: { id: string; username: string | null; image: string | null };
+  peer: { id: string; username: string | null; image: string | null; frozen?: boolean; deleted?: boolean };
   lastAt: string;
   unread: number;
 }
@@ -122,7 +122,8 @@ const SEND_ERRORS: Record<string, string> = {
   blocked: "Bu kullanıcıya mesaj gönderemezsin.",
   age_restricted:
     "Güvenlik nedeniyle 18 yaşından küçük ve yetişkin hesaplar arasında mesajlaşma kapalıdır.",
-  muted: "Hesabın susturulduğu için mesaj gönderemezsin.",
+  muted: "Sohbet banın olduğu için mesaj gönderemezsin.",
+  frozen: "Bu hesap dondurulduğu için mesaj gönderemezsin.",
   feature_disabled: "Mesajlaşma şu an geçici olarak kapalı.",
   invalid_text: "Mesaj boş olamaz ve 2000 karakteri geçemez.",
   invalid_reply: "Yanıtlanan mesaj artık bulunmuyor.",
@@ -740,7 +741,9 @@ export function ConversationThread({
     return result;
   }, [messages]);
 
-  const peerName = detail?.peer.username ?? "kullanıcı";
+  const peerDeleted = Boolean(detail?.peer.deleted);
+  const peerFrozen = Boolean(detail?.peer.frozen);
+  const peerName = peerDeleted ? "Silinen Kullanıcı" : (detail?.peer.username ?? "kullanıcı");
   const composerTarget = editing ?? replyTo;
   const peerLastSeen = detail?.peerLastSeenAt ?? receipts.peerLastSeenAt;
   const peerIsTyping = detail?.peerTyping || receipts.peerTyping;
@@ -862,6 +865,14 @@ export function ConversationThread({
         >
           {fatal}
         </p>
+      ) : null}
+
+      {peerDeleted || peerFrozen ? (
+        <div className="mx-3 mt-3 shrink-0 rounded-surface bg-muted/70 px-3.5 py-3 text-sm text-muted-foreground ring-1 ring-border">
+          {peerDeleted
+            ? "Bu hesap kapatıldı veya silindi. Geçmiş mesajlar korunur; yeni mesaj gönderilemez."
+            : "Bu hesap donduruldu. Hesap sahibi yeniden etkinleştirene kadar mesaj gönderilemez."}
+        </div>
       ) : null}
 
       {detail?.isRequest ? (

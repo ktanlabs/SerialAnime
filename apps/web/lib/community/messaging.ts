@@ -11,7 +11,7 @@ import {
   type MessageReplyPreview,
 } from "@serialanime/shared";
 import type { AnimeCard } from "@/lib/catalog/anime-card";
-import { findProfileByUsername, isBlockedEitherWay } from "@/lib/community/social";
+import { createNotification, findProfileByUsername, isBlockedEitherWay } from "@/lib/community/social";
 import { decryptMessageText, encryptMessageText } from "@/lib/community/message-crypto";
 import { getEnforcementState } from "@/lib/moderation/sanctions";
 
@@ -46,7 +46,7 @@ const toDateString = (value: unknown): string =>
 /* ---------------- izinler ---------------- */
 
 export type DirectMessagePermission =
-  "allowed" | "as_request" | "blocked" | "age_restricted" | "not_found" | "banned";
+  "allowed" | "as_request" | "blocked" | "age_restricted" | "not_found" | "banned" | "frozen" | "muted";
 
 /**
  * Kim kime yazabilir: engel/gizlilik/takip kuralı (`canSendDirectMessage`) + ÇOCUK GÜVENLİĞİ kuralı: 18 yaşından küçük ile
@@ -62,19 +62,24 @@ export async function directMessagePermission(
       id: schema.user.id,
       birthDate: schema.user.birthDate,
       isPrivate: schema.user.isPrivate,
+      frozenAt: schema.user.frozenAt,
+      deletionRequestedAt: schema.user.deletionRequestedAt,
+      deletedAt: schema.user.deletedAt,
     })
     .from(schema.user)
     .where(inArray(schema.user.id, [senderId, recipientId]));
   const sender = rows.find((row) => row.id === senderId);
   const recipient = rows.find((row) => row.id === recipientId);
-  if (!sender || !recipient) return "not_found";
+  if (!sender || !recipient || sender.deletedAt || recipient.deletedAt) return "not_found";
 
-  // Yasaklanmış bir hesaba mesaj gönderilemez ve o hesap kimseye yazamaz (ban her yerde görünür).
+  // Yasaklanmış bir hesaba mesaj gönderilemez; sohbet banlı hesap yazamaz; dondurulmuş hesap mesaj almaz.
   const [senderState, recipientState] = await Promise.all([
-    getEnforcementState(senderId).catch(() => ({ muted: false, banned: false })),
-    getEnforcementState(recipientId).catch(() => ({ muted: false, banned: false })),
+    getEnforcementState(senderId).catch(() => ({ muted: false, chatBanned: false, banned: false })),
+    getEnforcementState(recipientId).catch(() => ({ muted: false, chatBanned: false, banned: false })),
   ]);
   if (senderState.banned || recipientState.banned) return "banned";
+  if (senderState.chatBanned) return "muted";
+  if (recipient.frozenAt || recipient.deletionRequestedAt) return "frozen";
 
   const senderMinor = calculateAge(toDateString(sender.birthDate)) < 18;
   const recipientMinor = calculateAge(toDateString(recipient.birthDate)) < 18;
@@ -221,19 +226,14 @@ export async function listConversations(userId: string): Promise<ConversationSum
 
 export type StartConversationResult =
   | { ok: true; conversationId: string; asRequest: boolean }
-  | { ok: false; error: "blocked" | "age_restricted" | "not_found" | "banned" };
+  | { ok: false; error: "blocked" | "age_restricted" | "not_found" | "banned" | "frozen" | "muted" };
 
 export async function startConversation(
   senderId: string,
   recipientId: string,
 ): Promise<StartConversationResult> {
   const permission = await directMessagePermission(senderId, recipientId);
-  if (
-    permission === "blocked" ||
-    permission === "age_restricted" ||
-    permission === "not_found" ||
-    permission === "banned"
-  ) {
+  if (permission !== "allowed" && permission !== "as_request") {
     return { ok: false, error: permission };
   }
 
@@ -273,7 +273,7 @@ export async function startConversation(
 
 export interface ConversationDetail {
   id: string;
-  peer: { id: string; username: string | null; image: string | null };
+  peer: { id: string; username: string | null; image: string | null; frozen?: boolean; deleted?: boolean };
   isRequest: boolean;
   peerPending: boolean;
   lastReadSeq: number;
@@ -299,6 +299,10 @@ export async function getConversationFor(
       typingAt: schema.conversationMember.typingAt,
       username: schema.user.username,
       image: schema.user.image,
+      name: schema.user.name,
+      isPrivate: schema.user.isPrivate,
+      frozenAt: schema.user.frozenAt,
+      deletedAt: schema.user.deletedAt,
     })
     .from(schema.conversationMember)
     .innerJoin(schema.user, eq(schema.conversationMember.userId, schema.user.id))
@@ -306,10 +310,29 @@ export async function getConversationFor(
   const me = members.find((member) => member.userId === userId);
   const peer = members.find((member) => member.userId !== userId);
   if (!me || !peer) return null;
+  // Gizli hesap: karşılıklı takip yoksa özel mesaj içeriği görüntülenmez.
+  if (peer.isPrivate && !peer.deletedAt) {
+    const [follows] = await Promise.all([
+      db
+        .select({ x: sql`1` })
+        .from(schema.follow)
+        .where(
+          sql`(${schema.follow.followerId} = ${userId} and ${schema.follow.followingId} = ${peer.userId}) or (${schema.follow.followerId} = ${peer.userId} and ${schema.follow.followingId} = ${userId})`,
+        )
+        .limit(1),
+    ]);
+    if (follows.length === 0) return null;
+  }
   const typingCutoff = Date.now() - 5000;
   return {
     id: conversationId,
-    peer: { id: peer.userId, username: peer.username, image: peer.image },
+    peer: {
+      id: peer.userId,
+      username: peer.username,
+      image: peer.image,
+      frozen: Boolean(peer.frozenAt),
+      deleted: Boolean(peer.deletedAt),
+    },
     isRequest: me.pending,
     peerPending: peer.pending,
     lastReadSeq: me.lastReadSeq,
@@ -601,6 +624,14 @@ export async function sendMessage(
       await db
         .insert(schema.message)
         .values({ conversationId, senderId, seq, ciphertext, replyToId: quotedId, animeId: resolvedAnimeId });
+      // Alıcıya mesaj bildirimi gönder (aynı konuşma için 5 dakikada tek bildirim).
+      await createNotification({
+        userId: conversation.peer.id,
+        type: "message",
+        actorId: senderId,
+        targetType: "conversation",
+        targetId: conversationId,
+      }).catch(() => undefined);
       if (conversation.isRequest) {
         // Bekleyen isteğin alıcısı yanıt verince istek örtük olarak kabul edilir.
         await db
@@ -882,7 +913,7 @@ export type ResolveConversationResult =
   | { ok: true; conversationId: string; username: string }
   | {
       ok: false;
-      error: "not_found" | "blocked" | "banned" | "age_restricted" | "self" | "invalid";
+      error: "not_found" | "blocked" | "banned" | "age_restricted" | "self" | "invalid" | "frozen" | "muted";
     };
 
 export async function resolveConversationWithUsername(

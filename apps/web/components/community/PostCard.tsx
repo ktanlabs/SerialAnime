@@ -22,6 +22,7 @@ import { PostText } from "@/components/community/PostText";
 import { AnimeShareCard } from "@/components/anime/AnimeShareCard";
 import { LinkPreviewCard } from "@/components/share/LinkPreviewCard";
 import { ReportButton } from "@/components/moderation/ReportButton";
+import { ModerationMenu } from "@/components/moderation/ModerationMenu";
 import type { EmbeddedPost, PostDto } from "@/lib/community/posts";
 import { cn } from "@/lib/core/cn";
 import { useIsClient } from "@/lib/core/use-is-client";
@@ -331,7 +332,7 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
       >
         <MoreHorizontal className="size-4" aria-hidden="true" />
       </summary>
-      <div className="fade-scale absolute right-0 top-9 z-30 w-44 overflow-hidden rounded-surface bg-popover p-1 ring-1 ring-foreground/10">
+      <div className="fade-scale absolute right-0 top-9 z-30 w-48 overflow-hidden rounded-surface bg-popover p-1 shadow-float ring-1 ring-foreground/10">
         {mine && !isPureRepost ? (
           <>
             <button
@@ -357,6 +358,13 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
         ) : (
           <ReportButton targetType="post" targetId={display.id} />
         )}
+        <ModerationMenu
+          contentType="post"
+          contentId={display.id}
+          username={display.author.username}
+          onRemoved={() => onDeleted?.(display.id)}
+          className="w-full justify-start px-2.5 hover:bg-muted"
+        />
       </div>
     </details>
   );

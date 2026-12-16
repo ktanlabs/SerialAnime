@@ -8,9 +8,13 @@ import {
   BellRing,
   Flame,
   Heart,
+  ListMusic,
   MessageCircle,
+  MessageSquare,
   Repeat2,
   Settings2,
+  ShieldAlert,
+  ShieldCheck,
   UserCheck,
   UserPlus,
   Users,
@@ -56,6 +60,12 @@ const TYPES: Record<string, { icon: LucideIcon; tone: "accent" | "success" | "da
   follow_request: { icon: UserPlus, tone: "accent" },
   streak: { icon: Flame, tone: "danger" },
   system: { icon: BellRing, tone: "accent" },
+  message: { icon: MessageSquare, tone: "accent" },
+  comment: { icon: MessageCircle, tone: "accent" },
+  comment_like: { icon: Heart, tone: "danger" },
+  list: { icon: ListMusic, tone: "success" },
+  moderation: { icon: ShieldAlert, tone: "danger" },
+  security: { icon: ShieldCheck, tone: "accent" },
 };
 
 const TONE_STYLES = {
@@ -76,15 +86,21 @@ interface NotificationFilter {
 const FILTERS: readonly NotificationFilter[] = [
   { id: "all", label: "Tümü", icon: Bell, types: null },
   { id: "okunmamis", label: "Okunmamış", icon: BellRing, types: null, unreadOnly: true },
-  { id: "etkilesim", label: "Etkileşim", icon: Heart, types: ["like", "reply", "repost"] },
+  { id: "etkilesim", label: "Etkileşim", icon: Heart, types: ["like", "reply", "repost", "comment", "comment_like"] },
+  { id: "mesaj", label: "Mesaj", icon: MessageSquare, types: ["message"] },
   { id: "bahsetme", label: "Bahsetme", icon: AtSign, types: ["mention"] },
   { id: "takip", label: "Takip", icon: Users, types: ["follow", "follow_accept", "follow_request"] },
+  { id: "listeler", label: "Listeler", icon: ListMusic, types: ["list"] },
+  { id: "moderasyon", label: "Moderasyon", icon: ShieldAlert, types: ["moderation", "security"] },
   { id: "seri", label: "Seri", icon: Flame, types: ["streak"] },
   { id: "sistem", label: "Sistem", icon: BellRing, types: ["system"] },
 ];
 
 function hrefFor(group: Group): string {
   if (group.targetType === "post" && group.targetId) return `/topluluk/gonderi/${group.targetId}`;
+  if (group.type === "message" && group.targetId) return `/mesajlar/${group.targetId}`;
+  if (group.type === "list" && group.targetId) return `/liste/${group.targetId}`;
+  if (group.type === "moderation" || group.type === "security") return "/ayarlar?bolum=hesap";
   if ((group.type === "follow" || group.type === "follow_accept") && group.actors[0]?.username) {
     return `/u/${group.actors[0].username}`;
   }
@@ -326,6 +342,11 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
                               <span className="mt-1 block text-xs text-muted-foreground">
                                 <LocalTime iso={group.createdAt} mode="datetime" />
                               </span>
+                              {group.body ? (
+                                <span className="mt-1.5 block rounded-control border border-border bg-muted/40 px-2.5 py-2 text-xs leading-relaxed text-foreground/85">
+                                  {group.body}
+                                </span>
+                              ) : null}
                               {group.target ? (
                                 <TargetPreview target={group.target} isReply={group.type === "reply"} />
                               ) : null}

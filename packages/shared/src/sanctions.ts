@@ -1,9 +1,10 @@
-export const SANCTION_TYPES = ["warn", "mute", "temp_ban", "perma_ban"] as const;
+export const SANCTION_TYPES = ["warn", "mute", "chat_ban", "temp_ban", "perma_ban"] as const;
 export type SanctionType = (typeof SANCTION_TYPES)[number];
 
 export const SANCTION_LABELS: Record<SanctionType, string> = {
   warn: "Uyarı",
   mute: "Susturma",
+  chat_ban: "Sohbet banı",
   temp_ban: "Geçici yasaklama",
   perma_ban: "Kalıcı yasaklama",
 };
@@ -32,13 +33,22 @@ export function isSanctionActive(sanction: SanctionRecord, now: Date = new Date(
  */
 export interface EnforcementState {
   muted: boolean;
+  /** Sohbet banı: mesaj, yorum ve topluluk paylaşımını kısıtlar; profili/işleyişi engellemez. */
+  chatBanned: boolean;
   banned: boolean;
 }
 
 export function enforcementFromSanctions(sanctions: readonly SanctionRecord[], now: Date = new Date()): EnforcementState {
   const active = sanctions.filter((s) => isSanctionActive(s, now));
+  const muted = active.some((s) => s.type === "mute");
   return {
-    muted: active.some((s) => s.type === "mute"),
+    muted,
+    chatBanned: muted || active.some((s) => s.type === "chat_ban"),
     banned: active.some((s) => s.type === "temp_ban" || s.type === "perma_ban"),
   };
+}
+
+/** Sohbeti (mesaj, yorum, topluluk paylaşımı) kısıtlayan aktif yaptırım var mı? */
+export function isChatSanction(type: SanctionType): boolean {
+  return type === "mute" || type === "chat_ban";
 }

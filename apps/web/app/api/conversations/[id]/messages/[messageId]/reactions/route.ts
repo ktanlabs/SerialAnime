@@ -2,6 +2,7 @@ import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 import { toggleReaction } from "@/lib/community/messaging";
 import { jsonError, jsonOk, readJsonObject } from "@/lib/core/http";
 import { isFeatureEnabled } from "@/lib/system/flags";
+import { interactionBlock } from "@/lib/auth/guards";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,8 @@ export async function POST(
 ) {
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return jsonError("unauthorized", 401);
+  const block = interactionBlock(user, "social");
+  if (block) return jsonError(block, 403);
   if (!(await isFeatureEnabled("messages_enabled"))) return jsonError("feature_disabled", 503);
 
   const { id, messageId } = await context.params;

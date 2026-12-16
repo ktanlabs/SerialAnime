@@ -24,8 +24,12 @@ import { TvSpatialNav } from "@/components/system/TvSpatialNav";
 import { TvPairingScreen } from "@/components/tv/TvPairingScreen";
 import { TvNav } from "@/components/tv/TvNav";
 import { useIsTv } from "@/lib/platform/capacitor";
-import { AccountBlockedScreen } from "@/components/system/AccountBlockedScreen";
+import { AccountDeletionScreen } from "@/components/system/AccountDeletionScreen";
 import { AccountFrozenScreen } from "@/components/system/AccountFrozenScreen";
+import { AccountNoticeBanner } from "@/components/system/AccountNoticeBanner";
+import { AccountStatusProvider, DEFAULT_ACCOUNT_STATUS, type AccountStatus } from "@/components/system/AccountStatusProvider";
+import { KeyboardViewport } from "@/components/system/KeyboardViewport";
+import { ExternalLinkWarning } from "@/components/system/ExternalLinkWarning";
 import { EmailVerificationGate } from "@/components/system/EmailVerificationGate";
 import { OnboardingGate } from "@/components/auth/OnboardingGate";
 import { GenreOnboardingGate } from "@/components/auth/GenreOnboardingGate";
@@ -90,13 +94,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [canModerate, setCanModerate] = useState(false);
   const [canModerateUserId, setCanModerateUserId] = useState<string | null>(null);
   const [accountUserId, setAccountUserId] = useState<string | null>(null);
-  const [account, setAccount] = useState<{
-    banned: boolean;
-    frozen?: boolean;
-    emailVerified: boolean;
-    reason: string | null;
-    expiresAt: string | null;
-  } | null>(null);
+  const [account, setAccount] = useState<AccountStatus | null>(null);
   const [maintenance, setMaintenance] = useState<{
     active: boolean;
     message: string | null;
@@ -241,14 +239,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     };
   }, [sessionUserId]);
 
-  if (visibleAccount?.banned) {
-    return (
-      <AccountBlockedScreen
-        reason={visibleAccount.reason}
-        expiresAt={visibleAccount.expiresAt}
-        email={session?.user?.email ?? null}
-      />
-    );
+  if (visibleAccount?.deletionRequested) {
+    return <AccountDeletionScreen />;
   }
 
   if (visibleAccount?.frozen) {
@@ -268,9 +260,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   return (
+    <AccountStatusProvider value={visibleAccount ?? DEFAULT_ACCOUNT_STATUS}>
     <WatchRoomProvider signedIn={Boolean(session?.user)}>
       <PlayerHostProvider>
         <>
+      <KeyboardViewport />
+      <ExternalLinkWarning />
       <a
         href="#icerik"
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-control focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
@@ -287,15 +282,18 @@ export function AppShell({ children }: { children: ReactNode }) {
       <AppPopup />
 
       {chromeHidden ? null : (
-        <TopNav
-          hidden={navHidden}
-          unreadNotifications={unreadNotifications}
-          unreadMessages={unreadMessages}
-          user={session?.user ?? null}
-          onOpenSearch={() => setSearchOpen(true)}
-          onOpenNotifications={() => setNotificationsOpen(true)}
-          onOpenMenu={() => setMenuOpen(true)}
-        />
+        <>
+          <TopNav
+            hidden={navHidden}
+            unreadNotifications={unreadNotifications}
+            unreadMessages={unreadMessages}
+            user={session?.user ?? null}
+            onOpenSearch={() => setSearchOpen(true)}
+            onOpenNotifications={() => setNotificationsOpen(true)}
+            onOpenMenu={() => setMenuOpen(true)}
+          />
+          <AccountNoticeBanner />
+        </>
       )}
 
       {/* Sayfa kolonu: Unbound'da başlık, içerik ve altlık aynı genişliği paylaşır. */}
@@ -353,5 +351,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         </>
       </PlayerHostProvider>
     </WatchRoomProvider>
+    </AccountStatusProvider>
   );
 }

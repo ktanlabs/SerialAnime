@@ -9,6 +9,7 @@ import {
 import { isFeatureEnabled } from "@/lib/system/flags";
 import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/core/http";
 import { sessionUserFromHeaders } from "@/lib/auth/viewer";
+import { interactionBlock } from "@/lib/auth/guards";
 
 export const dynamic = "force-dynamic";
 
@@ -38,8 +39,8 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return jsonError("unauthorized", 401);
-  if (user.muted) return jsonError("muted", 403);
-  if (user.frozen) return jsonError("frozen", 403);
+  const block = interactionBlock(user, "content");
+  if (block) return jsonError(block, 403);
   if (!(await isFeatureEnabled("comments_enabled"))) return jsonError("feature_disabled", 503);
 
   const body = await readJsonObject(request);
@@ -79,6 +80,8 @@ export async function POST(request: Request) {
 export async function DELETE(request: Request) {
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return jsonError("unauthorized", 401);
+  const block = interactionBlock(user, "content");
+  if (block) return jsonError(block, 403);
 
   const id = new URL(request.url).searchParams.get("id") ?? "";
   if (!UUID_RE.test(id)) return jsonError("invalid_query", 400);
@@ -91,8 +94,8 @@ export async function DELETE(request: Request) {
 export async function PATCH(request: Request) {
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return jsonError("unauthorized", 401);
-  if (user.muted) return jsonError("muted", 403);
-  if (user.frozen) return jsonError("frozen", 403);
+  const block = interactionBlock(user, "content");
+  if (block) return jsonError(block, 403);
 
   const body = await readJsonObject(request);
   if (

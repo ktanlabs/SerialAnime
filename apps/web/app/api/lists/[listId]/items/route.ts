@@ -3,6 +3,7 @@ import { findViewableAnime } from "@/lib/catalog/catalog";
 import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/core/http";
 import { addListItem, getListRow, removeListItem, reorderListItems, updateListItemNote } from "@/lib/library/lists";
 import { sessionUserFromHeaders } from "@/lib/auth/viewer";
+import { interactionBlock } from "@/lib/auth/guards";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,8 @@ interface Context {
 async function ownedList(request: Request, context: Context) {
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return { error: jsonError("unauthorized", 401) } as const;
+  const block = interactionBlock(user, "lists");
+  if (block) return { error: jsonError(block, 403) } as const;
 
   const listId = parsePositiveInt((await context.params).listId);
   if (listId === null) return { error: jsonError("invalid_list", 400) } as const;

@@ -8,10 +8,12 @@ import {
   useMemo,
   useRef,
   useState,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
+import { ChevronLeft, GripHorizontal } from "lucide-react";
 import { AnimePlayer } from "@/components/player/AnimePlayer";
 import { useWatchRoomContext } from "@/components/player/WatchRoomProvider";
 import { AUTH_ROUTES } from "@/lib/core/routes";
@@ -55,6 +57,12 @@ function GlobalPlayerLayer({
   const onEpisodePage = pathname === session.pageHref;
   const docked = onEpisodePage && slot !== null && !isAuthRoute;
 
+  // Mini oynatıcı: sürüklenebilir konum, çift tıkla küçülme, sağ kenara sürükleyince gizlenme.
+  const [miniPos, setMiniPos] = useState<{ left: number; top: number } | null>(null);
+  const [compact, setCompact] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const dragRef = useRef<{ pointerId: number; offsetX: number; offsetY: number; moved: boolean } | null>(null);
+
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
@@ -72,7 +80,11 @@ function GlobalPlayerLayer({
       const target = slot;
       if (!node || !target) return;
       const rect = target.getBoundingClientRect();
-      node.style.top = `${rect.top}px`;
+      const styles = getComputedStyle(document.documentElement);
+      const header = parseInt(styles.getPropertyValue("--header-h") || "64", 10) || 64;
+      // Sabit üst sınır: sayfa kaydırıldığında oynatıcı başlığın altına yapışır, sayfayla kaymaz.
+      const stickyTop = header + 8;
+      node.style.top = `${Math.max(stickyTop, rect.top)}px`;
       node.style.left = `${rect.left}px`;
       node.style.width = `${rect.width}px`;
       node.style.visibility = rect.width > 0 ? "visible" : "hidden";
@@ -93,19 +105,108 @@ function GlobalPlayerLayer({
     };
   }, [docked, slot]);
 
+  useEffect(() => {
+    if (docked) setHidden(false);
+  }, [docked]);
+
+  function onDragStart(event: ReactPointerEvent<HTMLButtonElement>) {
+    const host = hostRef.current;
+    if (!host) return;
+    const rect = host.getBoundingClientRect();
+    dragRef.current = {
+      pointerId: event.pointerId,
+      offsetX: event.clientX - rect.left,
+      offsetY: event.clientY - rect.top,
+      moved: false,
+    };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  }
+
+  function onDragMove(event: ReactPointerEvent<HTMLButtonElement>) {
+    const drag = dragRef.current;
+    const host = hostRef.current;
+    if (!drag || !host || drag.pointerId !== event.pointerId) return;
+    const rect = host.getBoundingClientRect();
+    const maxLeft = Math.max(8, window.innerWidth - rect.width - 8);
+    const maxTop = Math.max(8, window.innerHeight - rect.height - 8);
+    const left = Math.min(maxLeft, Math.max(8, event.clientX - drag.offsetX));
+    const top = Math.min(maxTop, Math.max(8, event.clientY - drag.offsetY));
+    // Sağ kenara yaklaşınca gizleme geri bildirimi: hafif saydamlık.
+    host.style.opacity = window.innerWidth - (left + rect.width) < 28 ? "0.55" : "1";
+    drag.moved = true;
+    setMiniPos({ left, top });
+  }
+
+  function onDragEnd(event: ReactPointerEvent<HTMLButtonElement>) {
+    const drag = dragRef.current;
+    const host = hostRef.current;
+    dragRef.current = null;
+    if (!drag || !host) return;
+    host.style.opacity = "1";
+    if (drag.pointerId === event.pointerId) {
+      try {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      } catch {
+        /* yoksay */
+      }
+    }
+    if (event.type === "pointercancel" || !drag.moved) return;
+    const rect = host.getBoundingClientRect();
+    // Ekranın en sağına sürüklendiyse gizlen; kenardaki okla geri açılır.
+    if (window.innerWidth - rect.left < 56) {
+      setHidden(true);
+      setMiniPos(null);
+    }
+  }
+
   if (isAuthRoute) return null;
+
+  if (!docked && hidden) {
+    return (
+      <button
+        type="button"
+        onClick={() => setHidden(false)}
+        aria-label="Mini oynatıcıyı aç"
+        title="Mini oynatıcıyı aç"
+        className="fixed right-0 top-1/2 z-[55] grid h-14 w-8 -translate-y-1/2 place-items-center rounded-l-control border border-r-0 border-border bg-card text-foreground shadow-float"
+      >
+        <ChevronLeft className="size-4" aria-hidden="true" />
+      </button>
+    );
+  }
+
+  const miniStyle = !docked && miniPos ? { left: miniPos.left, top: miniPos.top, right: "auto", bottom: "auto" } : undefined;
 
   return (
     <div
       ref={hostRef}
       data-global-player
+      style={miniStyle}
       className={cn(
         "fixed",
         docked
           ? "z-30 overflow-hidden rounded-control"
-          : "bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px)+0.6rem)] right-3 z-[55] w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-white/12 bg-black shadow-[0_18px_50px_rgba(0,0,0,.6)] md:bottom-5 md:right-5",
+          : compact
+            ? "z-[55] w-[min(13rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl border border-white/12 bg-black shadow-[0_18px_50px_rgba(0,0,0,.6)]"
+            : "bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px)+0.6rem)] right-3 z-[55] w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-white/12 bg-black shadow-[0_18px_50px_rgba(0,0,0,.6)] md:bottom-5 md:right-5",
       )}
     >
+      {!docked ? (
+        <button
+          type="button"
+          aria-label="Mini oynatıcıyı taşı (çift tıkla boyutu değiştir)"
+          title="Sürükle · çift tıkla küçült"
+          onPointerDown={onDragStart}
+          onPointerMove={onDragMove}
+          onPointerUp={onDragEnd}
+          onPointerCancel={onDragEnd}
+          onDoubleClick={() => setCompact((value) => !value)}
+          className="absolute inset-x-0 top-0 z-30 flex h-6 cursor-grab touch-none items-center justify-center bg-black/45 text-white/80 backdrop-blur-sm active:cursor-grabbing"
+        >
+          <GripHorizontal className="size-3.5" aria-hidden="true" />
+        </button>
+      ) : null}
       <AnimePlayer
         key={`${session.animeId}-${session.episodeNumber}`}
         animeId={session.animeId}

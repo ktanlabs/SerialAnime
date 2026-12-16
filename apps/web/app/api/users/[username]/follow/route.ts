@@ -1,6 +1,7 @@
 import { jsonError, jsonOk } from "@/lib/core/http";
 import { findProfileByUsername, followUser, unfollowUser } from "@/lib/community/social";
 import { sessionUserFromHeaders } from "@/lib/auth/viewer";
+import { interactionBlock } from "@/lib/auth/guards";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +20,8 @@ const ERROR_STATUS: Record<string, number> = {
 export async function POST(request: Request, context: Context) {
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return jsonError("unauthorized", 401);
+  const block = interactionBlock(user, "follow");
+  if (block) return jsonError(block, 403);
 
   const target = await findProfileByUsername((await context.params).username);
   if (!target) return jsonError("not_found", 404);
@@ -31,6 +34,8 @@ export async function POST(request: Request, context: Context) {
 export async function DELETE(request: Request, context: Context) {
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return jsonError("unauthorized", 401);
+  const block = interactionBlock(user, "follow");
+  if (block) return jsonError(block, 403);
 
   const target = await findProfileByUsername((await context.params).username);
   if (!target) return jsonError("not_found", 404);

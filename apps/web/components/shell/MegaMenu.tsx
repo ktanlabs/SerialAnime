@@ -14,6 +14,7 @@ import {
   MessageCircle,
   MessagesSquare,
   Newspaper,
+  Radio,
   Search,
   Settings2,
   Shield,
@@ -48,6 +49,7 @@ const PRIMARY: readonly MenuItem[] = [
   { href: "/anime", label: "Anime", icon: Compass },
   { href: "/takvim", label: "Takvim", icon: CalendarDays },
   { href: "/topluluk", label: "Topluluk", icon: MessagesSquare },
+  { href: "/odalar", label: "Odalar", icon: Radio },
 ];
 
 /** Girişli kullanıcının kişisel kısayolları. */

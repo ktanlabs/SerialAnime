@@ -1,6 +1,7 @@
 import { jsonError, jsonOk, readJsonObject } from "@/lib/core/http";
 import { setLike } from "@/lib/community/posts";
 import { sessionUserFromHeaders } from "@/lib/auth/viewer";
+import { interactionBlock } from "@/lib/auth/guards";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,8 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 export async function POST(request: Request, context: Context) {
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return jsonError("unauthorized", 401);
+  const block = interactionBlock(user, "content");
+  if (block) return jsonError(block, 403);
 
   const body = await readJsonObject(request);
   const active = body?.active;

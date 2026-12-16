@@ -6,7 +6,13 @@ import { findProfileByUsername } from "@/lib/community/social";
 
 export const dynamic = "force-dynamic";
 
-const PERMISSION_FOR_TYPE = { warn: "users.warn", mute: "users.mute", temp_ban: "users.ban", perma_ban: "users.ban" } as const;
+const PERMISSION_FOR_TYPE = {
+  warn: "users.warn",
+  mute: "users.mute",
+  chat_ban: "users.mute",
+  temp_ban: "users.ban",
+  perma_ban: "users.ban",
+} as const;
 
 export async function GET(request: Request) {
   const check = await requirePermission(request, "users.warn"); // en hafif yetki: görüntüleme herkese açık bir yönetim yetkisiyle mümkün
@@ -38,6 +44,10 @@ export async function POST(request: Request) {
   let expiresAt: Date | null = null;
   if (body.type === "temp_ban") {
     if (typeof body.expiresAt !== "string") return jsonError("expires_at_required", 400);
+    expiresAt = new Date(body.expiresAt);
+    if (Number.isNaN(expiresAt.getTime()) || expiresAt.getTime() <= Date.now()) return jsonError("invalid_expires_at", 400);
+  } else if (body.type === "chat_ban" && typeof body.expiresAt === "string" && body.expiresAt.length > 0) {
+    // Sohbet banı süreli veya süresiz olabilir.
     expiresAt = new Date(body.expiresAt);
     if (Number.isNaN(expiresAt.getTime()) || expiresAt.getTime() <= Date.now()) return jsonError("invalid_expires_at", 400);
   }

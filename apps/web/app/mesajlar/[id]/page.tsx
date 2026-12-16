@@ -16,6 +16,8 @@ const REASON_TEXT = {
   not_found: "Böyle bir kullanıcı yok. Kullanıcı adını kontrol et.",
   blocked: "Bu kullanıcıyla mesajlaşamazsın (engel ya da gizlilik ayarı).",
   banned: "Bu kullanıcı yasaklandığı için mesajlaşamazsın.",
+  frozen: "Bu hesap dondurulduğu için mesaj gönderilemez.",
+  muted: "Sohbet banın olduğu için mesaj gönderemezsin.",
   age_restricted:
     "Güvenlik nedeniyle 18 yaşından küçük ve yetişkin hesaplar arasında mesajlaşma kapalıdır.",
   self: "Kendine mesaj gönderemezsin. Bir arkadaşının profilinden mesaj atabilirsin.",

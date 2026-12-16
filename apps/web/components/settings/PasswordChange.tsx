@@ -81,7 +81,7 @@ export function PasswordChange() {
         value={newPassword}
         onChange={setNewPassword}
         error={newError}
-        hint="En az 10 karakter."
+        hint="En az 4 karakter."
       />
       <PasswordStrength score={strength} pwned={pwned} visible={newPassword.length > 0} />
       {done ? (

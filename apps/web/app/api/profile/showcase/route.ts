@@ -2,6 +2,7 @@ import { normalizeShowcaseAnimeIds, normalizeShowcaseBadgeIds } from "@serialani
 import { hasAllBadges, setPinnedList, setShowcaseAnime, setShowcaseBadges } from "@/lib/profile/showcase";
 import { jsonError, jsonOk, readJsonObject } from "@/lib/core/http";
 import { sessionUserFromHeaders } from "@/lib/auth/viewer";
+import { interactionBlock } from "@/lib/auth/guards";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,8 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return jsonError("unauthorized", 401);
+  const block = interactionBlock(user, "profile");
+  if (block) return jsonError(block, 403);
 
   const body = await readJsonObject(request);
   if (!body) return jsonError("invalid_body", 400);

@@ -2,6 +2,7 @@ import { sessionUserFromHeaders } from "@/lib/auth/viewer";
 import { listMessages, sendMessage } from "@/lib/community/messaging";
 import { jsonError, jsonOk, parsePositiveInt, readJsonObject } from "@/lib/core/http";
 import { isFeatureEnabled } from "@/lib/system/flags";
+import { interactionBlock } from "@/lib/auth/guards";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +12,7 @@ const STATUS = {
   blocked: 403,
   banned: 403,
   frozen: 403,
+  muted: 403,
   age_restricted: 403,
   invalid_text: 400,
   invalid_reply: 400,
@@ -39,8 +41,8 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   const user = await sessionUserFromHeaders(request.headers);
   if (!user) return jsonError("unauthorized", 401);
-  if (user.muted) return jsonError("muted", 403);
-  if (user.frozen) return jsonError("frozen", 403);
+  const block = interactionBlock(user, "social");
+  if (block) return jsonError(block, 403);
   if (!(await isFeatureEnabled("messages_enabled"))) return jsonError("feature_disabled", 503);
 
   const { id } = await context.params;

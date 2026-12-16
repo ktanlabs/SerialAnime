@@ -40,6 +40,24 @@ export function canViewProfilePosts(privacy: ProfilePrivacy, relation: ViewerRel
   return relation.viewerId === privacy.userId || relation.edge === "following";
 }
 
+/**
+ * Gizli hesabın yorum/inceleme/mesaj gibi özel içeriğini izleyici görebilir mi?
+ * Herkese açık hesapta herkes görür. Gizli hesapta sahip ve onaylı takipçiler,
+ * ayrıca hesabın kendisiyle karşılıklı takip ilişkisi olanlar görür.
+ */
+export function canViewPrivateAuthorContent(params: {
+  viewerId: string | null;
+  authorId: string;
+  authorIsPrivate: boolean;
+  viewerFollowsAuthor: boolean;
+  authorFollowsViewer?: boolean;
+}): boolean {
+  if (!params.authorIsPrivate) return true;
+  if (params.viewerId === null) return false;
+  if (params.viewerId === params.authorId) return true;
+  return params.viewerFollowsAuthor || Boolean(params.authorFollowsViewer);
+}
+
 export type FollowActionError = "self" | "blocked" | "already_following" | "already_requested" | "not_found";
 
 /** Takip et / istek gönder butonuna basılınca sunucuda yapılacak eylem. */
@@ -69,6 +87,19 @@ export function canSendDirectMessage(params: {
   if (params.recipientBlockedSender || params.senderBlockedRecipient) return "blocked";
   if (params.senderFollowsRecipient) return "allowed";
   return params.recipientIsPrivate ? "blocked" : "as_request";
+}
+
+/** Görünen kullanıcı adı: silinmiş/anonimleştirilmiş hesapta "Silinen Kullanıcı" döner. */
+export const DELETED_USER_NAME = "Silinen Kullanıcı";
+
+export function publicDisplayName(user: { name?: string | null; username?: string | null; deletedAt?: unknown }): string {
+  if (user.deletedAt || user.name === DELETED_USER_NAME) return DELETED_USER_NAME;
+  return user.name?.trim() || user.username || DELETED_USER_NAME;
+}
+
+export function publicDisplayUsername(user: { username?: string | null; deletedAt?: unknown }): string | null {
+  if (user.deletedAt || !user.username) return null;
+  return user.username;
 }
 
 /** "@kullanici_adi" bahsetmelerini metinden çıkarır (yinelenenler tek kez). */
