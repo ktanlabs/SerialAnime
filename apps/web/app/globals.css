@@ -66,7 +66,7 @@
   --control-body: calc(var(--control-h) - var(--ledge-depth));
   --card-pad: 1.25rem;
   --press-duration: 180ms;
-  --header-h: 4rem;
+  --header-h: calc(4rem + env(safe-area-inset-top, 0px));
   --tabbar-h: 4.5rem;
 
   /* Kabartma (press) ve alan (field) ışıkları */

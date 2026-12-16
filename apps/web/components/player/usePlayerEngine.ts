@@ -201,6 +201,13 @@ export function usePlayerEngine({
   const attachVideo = useCallback((element: HTMLVideoElement | null) => {
     videoRef.current = element;
     if (!element) return;
+    // Perde koruması bir kez açılır: hız değişiminde ses motoru yeniden kurulmasın.
+    try {
+      element.preservesPitch = true;
+      (element as HTMLVideoElement & { webkitPreservesPitch?: boolean }).webkitPreservesPitch = true;
+    } catch {
+      /* eski WebView */
+    }
     if (videoMountedRef.current) setMediaEpoch((epoch) => epoch + 1);
     videoMountedRef.current = true;
   }, []);
@@ -731,6 +738,8 @@ export function usePlayerEngine({
   const [holdRate, setHoldRate] = useState(false);
   const holdTimerRef = useRef<number | null>(null);
   const holdActiveRef = useRef(false);
+  const holdRateRafRef = useRef(0);
+  const holdUiRafRef = useRef(0);
   const suppressTapRef = useRef(false);
 
   const flashSeek = useCallback((dir: -1 | 1) => {
@@ -842,12 +851,18 @@ export function usePlayerEngine({
       }
       setControlsVisible(false);
       /*
-       * 2× hızda takılmayı azalt: perde korunur, hız doğrudan öğeye yazılır. Arayüz durumu
-       * yalnızca bir kez değişir; sürekli yeniden çizim olmaz.
+       * 2× hız: `playbackRate` bir sonraki karede yazılır, arayüz göstergesi ondan sonraki
+       * karede açılır. Böylece React çizimi ile medya saatindeki sıçrama aynı kareye binmez;
+       * basılı tutma başlarken görülen mikro takılma azalır.
        */
-      video.preservesPitch = true;
-      video.playbackRate = Math.max(2, prefs.rate);
-      setHoldRate(true);
+      if (holdRateRafRef.current) window.cancelAnimationFrame(holdRateRafRef.current);
+      if (holdUiRafRef.current) window.cancelAnimationFrame(holdUiRafRef.current);
+      holdRateRafRef.current = window.requestAnimationFrame(() => {
+        const current = videoRef.current;
+        if (!current) return;
+        current.playbackRate = Math.max(2, prefs.rate);
+        holdUiRafRef.current = window.requestAnimationFrame(() => setHoldRate(true));
+      });
     }, 320);
   }, [menu, phase, prefs.rate, started]);
 
@@ -858,8 +873,19 @@ export function usePlayerEngine({
     }
     if (!holdActiveRef.current) return;
     holdActiveRef.current = false;
-    if (videoRef.current) videoRef.current.playbackRate = prefs.rate;
-    setHoldRate(false);
+    if (holdRateRafRef.current) {
+      window.cancelAnimationFrame(holdRateRafRef.current);
+      holdRateRafRef.current = 0;
+    }
+    if (holdUiRafRef.current) {
+      window.cancelAnimationFrame(holdUiRafRef.current);
+      holdUiRafRef.current = 0;
+    }
+    holdRateRafRef.current = window.requestAnimationFrame(() => {
+      const current = videoRef.current;
+      if (current) current.playbackRate = prefs.rate;
+      holdUiRafRef.current = window.requestAnimationFrame(() => setHoldRate(false));
+    });
     // Sarma sayacı temizlenir: basılı tutma çift dokunuş sayılmaz.
     tapRef.current = 0;
   }, [prefs.rate]);
@@ -868,6 +894,8 @@ export function usePlayerEngine({
     () => () => {
       if (holdTimerRef.current !== null) window.clearTimeout(holdTimerRef.current);
       if (tapTimerRef.current !== null) window.clearTimeout(tapTimerRef.current);
+      if (holdRateRafRef.current) window.cancelAnimationFrame(holdRateRafRef.current);
+      if (holdUiRafRef.current) window.cancelAnimationFrame(holdUiRafRef.current);
     },
     [],
   );

@@ -2,19 +2,28 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import {
   Check,
+  Copy,
+  Globe,
   Link2,
   Loader2,
+  Lock,
   LogOut,
   MessageCircle,
   Radio,
   Send,
+  Settings2,
   Share2,
+  Sparkles,
   Users,
   X,
 } from "lucide-react";
 import { roomErrorText, type WatchRoom } from "@/lib/player/room-client";
+import { ShareDialog } from "@/components/share/ShareDialog";
+import type { AnimeCard } from "@/lib/catalog/anime-card";
+import { cn } from "@/lib/core/cn";
 
 interface WatchRoomPanelProps {
   open: boolean;
@@ -24,9 +33,33 @@ interface WatchRoomPanelProps {
   episodeNumber: number;
   title: string;
   signedIn: boolean;
-  /** Paylaşım bağlantısında kullanılacak yol (ör. /anime/slug/bolum/1). */
   sharePath: string;
+  anime?: AnimeCard | null;
 }
+
+const VISIBILITY_OPTIONS = [
+  {
+    value: "link",
+    label: "Bağlantı ile",
+    description: "Davet bağlantısını bilen herkes katılır.",
+    icon: Link2,
+  },
+  {
+    value: "public",
+    label: "Herkese açık",
+    description: "Oda topluluk listesinde görünür.",
+    icon: Globe,
+  },
+  {
+    value: "private",
+    label: "Şifreli",
+    description: "Yalnızca şifreyi girenler girebilir.",
+    icon: Lock,
+  },
+] as const;
+
+const inputClass =
+  "h-11 w-full rounded-xl border border-white/12 bg-white/[0.07] px-3.5 text-base text-white outline-none transition-colors placeholder:text-white/35 focus:border-primary/70 focus:bg-white/[0.1] focus:ring-2 focus:ring-primary/25 disabled:opacity-50 sm:text-sm";
 
 /** Oda sahibinin ayar formu. Açıldığı andaki değerlerle tohumlanır. */
 function RoomSettingsForm({
@@ -61,65 +94,61 @@ function RoomSettingsForm({
   }
 
   return (
-    <form onSubmit={submit} className="mt-2.5 space-y-2.5">
+    <form onSubmit={submit} className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3">
       <label className="block">
-        <span className="mb-1 block text-[0.68rem] font-semibold text-white/55">Kimler girebilir</span>
-        <select
-          value={visibility}
-          onChange={(event) => setVisibility(event.target.value as typeof visibility)}
-          className="h-9 w-full rounded-control border border-white/15 bg-black/60 px-2 text-sm text-white"
-        >
-          <option value="public">Herkese açık (toplulukta listelenir)</option>
+        <span className="mb-1.5 block text-xs font-semibold text-white/70">Kimler girebilir</span>
+        <select value={visibility} onChange={(event) => setVisibility(event.target.value as typeof visibility)} className={inputClass}>
           <option value="link">Bağlantıyla giren</option>
+          <option value="public">Herkese açık (toplulukta listelenir)</option>
           <option value="private">Yalnızca şifreyle</option>
         </select>
       </label>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2.5">
         <label className="block">
-          <span className="mb-1 block text-[0.68rem] font-semibold text-white/55">Kişi sayısı</span>
+          <span className="mb-1.5 block text-xs font-semibold text-white/70">Kişi sayısı</span>
           <input
             type="number"
             min={2}
             max={50}
             value={maxMembers}
             onChange={(event) => setMaxMembers(Number(event.target.value))}
-            className="h-9 w-full rounded-control border border-white/15 bg-black/60 px-2 text-sm text-white"
+            className={inputClass}
           />
         </label>
         <label className="block">
-          <span className="mb-1 block text-[0.68rem] font-semibold text-white/55">Yeni şifre</span>
+          <span className="mb-1.5 block text-xs font-semibold text-white/70">Yeni şifre</span>
           <input
-            type="text"
+            type="password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             placeholder={current.hasPassword ? "Değiştir" : "İsteğe bağlı"}
-            autoComplete="off"
-            className="h-9 w-full rounded-control border border-white/15 bg-black/60 px-2 text-sm text-white placeholder:text-white/35"
+            autoComplete="new-password"
+            className={inputClass}
           />
         </label>
       </div>
-      <label className="flex items-center justify-between gap-2">
-        <span className="font-semibold text-white/80">Sohbet açık</span>
+      <label className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.04] px-3 py-2.5">
+        <span className="text-sm font-semibold text-white/85">Sohbet açık</span>
         <input
           type="checkbox"
           checked={chatEnabled}
           onChange={(event) => setChatEnabled(event.target.checked)}
-          className="size-4 accent-[var(--primary)]"
+          className="size-5 accent-[var(--primary)]"
         />
       </label>
-      <div className="flex items-center justify-between gap-2 pt-1">
+      <div className="flex items-center justify-between gap-2 pt-0.5">
         <button
           type="submit"
           disabled={busy}
-          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-3.5 font-semibold text-primary-foreground disabled:opacity-60"
+          className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
         >
-          {busy ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : null}
+          {busy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Check className="size-4" aria-hidden="true" />}
           Kaydet
         </button>
         <button
           type="button"
           onClick={() => void room.closeRoom()}
-          className="rounded-full px-3 py-1.5 font-semibold text-destructive hover:bg-destructive/15"
+          className="rounded-xl px-3 py-2 text-sm font-semibold text-red-300 transition-colors hover:bg-red-500/15 hover:text-red-200"
         >
           Odayı kapat
         </button>
@@ -132,11 +161,14 @@ function RoomSettingsForm({
 export function RoomChat({ room, disabled }: { room: WatchRoom; disabled: boolean }) {
   const [text, setText] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
-  const myId = room.state ? undefined : undefined;
 
   useEffect(() => {
     const list = listRef.current;
-    if (list) list.scrollTop = list.scrollHeight;
+    if (!list) return;
+    const frame = window.requestAnimationFrame(() => {
+      list.scrollTop = list.scrollHeight;
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, [room.messages.length]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -148,37 +180,62 @@ export function RoomChat({ room, disabled }: { room: WatchRoom; disabled: boolea
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div ref={listRef} className="min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1 text-[0.8rem] leading-snug">
+    <div className="flex min-h-0 flex-1 flex-col bg-black/25">
+      <div ref={listRef} className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-3 py-3">
         {room.messages.length === 0 ? (
-          <p className="py-4 text-center text-xs text-white/45">Henüz mesaj yok. İlk mesajı sen yaz.</p>
+          <div className="flex h-full min-h-24 flex-col items-center justify-center gap-1.5 px-4 text-center">
+            <MessageCircle className="size-5 text-white/30" aria-hidden="true" />
+            <p className="text-xs text-white/50">Henüz mesaj yok. İlk mesajı sen yaz.</p>
+          </div>
         ) : (
-          room.messages.slice(-40).map((message) => (
-            <p key={message.id} className="text-white/90">
-              <span className="font-bold text-primary">{message.name}</span>{" "}
-              <span className={message.userId === myId ? "text-white/60" : ""}>{message.body}</span>
-            </p>
+          room.messages.slice(-50).map((message) => (
+            <div key={message.id} className="flex items-start gap-2">
+              <span
+                className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-white/10 text-[0.65rem] font-bold uppercase text-white/80"
+                aria-hidden="true"
+              >
+                {message.name.slice(0, 1)}
+              </span>
+              <div className="min-w-0 rounded-2xl rounded-tl-md bg-white/[0.09] px-3 py-1.5">
+                <p className="text-[0.68rem] font-bold text-primary">{message.name}</p>
+                <p className="break-words text-[0.83rem] leading-snug text-white/90">{message.body}</p>
+              </div>
+            </div>
           ))
         )}
       </div>
-      <form onSubmit={submit} className="mt-2 flex items-center gap-1.5">
-        <input
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          placeholder={disabled ? "Sohbet bu odada kapalı" : "Mesaj yaz…"}
-          maxLength={240}
-          disabled={disabled}
-          aria-label="Oda sohbeti"
-          className="min-w-0 flex-1 rounded-full border border-white/15 bg-white/10 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-primary/70 disabled:opacity-50"
-        />
-        <button
-          type="submit"
-          disabled={disabled || text.trim().length === 0}
-          aria-label="Gönder"
-          className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
-        >
-          <Send className="size-4" aria-hidden="true" />
-        </button>
+      <form
+        onSubmit={submit}
+        className="shrink-0 border-t border-white/10 bg-black/45 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))]"
+      >
+        <div className="flex items-end gap-1.5 rounded-2xl border border-white/12 bg-white/[0.08] p-1 pl-3 transition-colors focus-within:border-primary/70 focus-within:ring-2 focus-within:ring-primary/25">
+          <label htmlFor="room-chat-input" className="sr-only">
+            Oda sohbeti
+          </label>
+          <input
+            id="room-chat-input"
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            onFocus={(event) => {
+              const target = event.currentTarget;
+              window.setTimeout(() => target.scrollIntoView({ block: "nearest" }), 250);
+            }}
+            placeholder={disabled ? "Sohbet bu odada kapalı" : "Mesaj yaz…"}
+            maxLength={240}
+            disabled={disabled}
+            enterKeyHint="send"
+            autoComplete="off"
+            className="min-h-9 min-w-0 flex-1 bg-transparent py-1.5 text-base text-white outline-none placeholder:text-white/40 disabled:opacity-50 sm:text-sm"
+          />
+          <button
+            type="submit"
+            disabled={disabled || text.trim().length === 0}
+            aria-label="Gönder"
+            className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground transition-all hover:brightness-110 active:scale-95 disabled:bg-white/10 disabled:text-white/35"
+          >
+            <Send className="size-4" aria-hidden="true" />
+          </button>
+        </div>
       </form>
     </div>
   );
@@ -187,7 +244,7 @@ export function RoomChat({ room, disabled }: { room: WatchRoom; disabled: boolea
 /**
  * "Oda ile izle" paneli.
  *
- * Sekmeler: oda kur · koda katıl · (odadaysa) oda bilgisi ve sohbet. Oda sahibi ayarları
+ * Sekmeler: oda kur · koda katıl · (odadaysa) oda bilgisi. Oda sahibi ayarları
  * buradan değiştirir, bağlantıyı kopyalar, toplulukta ya da mesajda paylaşır.
  */
 export function WatchRoomPanel({
@@ -199,35 +256,44 @@ export function WatchRoomPanel({
   title,
   signedIn,
   sharePath,
+  anime = null,
 }: WatchRoomPanelProps) {
   const [tab, setTab] = useState<"create" | "join">("create");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
 
-  // Oda kurma alanları
   const [visibility, setVisibility] = useState<"public" | "link" | "private">("link");
   const [password, setPassword] = useState("");
   const [maxMembers, setMaxMembers] = useState(12);
   const [chatEnabled, setChatEnabled] = useState(true);
-  // Katılma alanları
   const [joinCode, setJoinCode] = useState("");
   const [joinPassword, setJoinPassword] = useState("");
 
-  if (!open) return null;
+  useEffect(() => {
+    if (!open) return;
+    setError(null);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
 
-  const shareUrl =
-    room.code && typeof window !== "undefined"
-      ? `${window.location.origin}${sharePath}?oda=${room.code}`
-      : "";
+  if (!open || typeof document === "undefined") return null;
+
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const roomUrl = room.code ? `${origin}/oda/${room.code}` : "";
   const shareText = room.code
-    ? `${title} · ${episodeNumber}. bölümü birlikte izliyoruz. Katıl: ${shareUrl} (oda kodu: ${room.code})`
+    ? `${title} · ${episodeNumber}. bölümü birlikte izliyoruz. Katıl: ${roomUrl} (oda kodu: ${room.code})`
     : "";
 
   async function copyLink() {
-    if (!shareUrl) return;
+    if (!roomUrl) return;
     try {
-      await navigator.clipboard.writeText(shareUrl);
+      await navigator.clipboard.writeText(roomUrl);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
@@ -238,6 +304,10 @@ export function WatchRoomPanel({
   async function handleCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
+    if (visibility === "private" && password.trim().length < 4) {
+      setError("Şifreli oda için en az 4 karakterlik bir şifre gir.");
+      return;
+    }
     setBusy(true);
     setError(null);
     const result = await room.create({
@@ -257,7 +327,6 @@ export function WatchRoomPanel({
     if (busy) return;
     setBusy(true);
     setError(null);
-    // Önce şifresiz dene; şifre gerekiyorsa şifreyle tekrar istenir.
     let result = await room.join(joinCode);
     if (!result.ok && result.error === "password_required") {
       if (!joinPassword.trim()) {
@@ -271,253 +340,353 @@ export function WatchRoomPanel({
     if (!result.ok) setError(roomErrorText(result.error));
   }
 
-  return (
+  const inRoom = Boolean(room.code && room.room);
+
+  return createPortal(
     <>
       <button
         type="button"
         aria-label="Paneli kapat"
         onClick={onClose}
-        className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"
+        className="fixed inset-0 z-[110] h-[100dvh] w-screen cursor-default bg-black/70 backdrop-blur-[3px]"
       />
       <div
         role="dialog"
+        aria-modal="true"
         aria-label="İzleme odası"
-        className="fixed left-1/2 top-1/2 z-50 flex max-h-[85dvh] w-[min(24rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-surface border border-white/15 bg-black/90 text-white shadow-[0_18px_60px_rgba(0,0,0,.65)] backdrop-blur-md"
+        className="fixed left-1/2 top-1/2 z-[120] flex max-h-[min(88dvh,44rem)] w-[min(27rem,calc(100vw-1.25rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[1.6rem] border border-white/12 bg-[#101014] text-white shadow-[0_24px_80px_rgba(0,0,0,.75)]"
         onPointerDown={(event) => event.stopPropagation()}
       >
-      <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3.5 py-2.5">
-        <p className="flex items-center gap-2 text-sm font-bold">
-          <Users className="size-4 text-primary" aria-hidden="true" />
-          Oda ile izle
-        </p>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Paneli kapat"
-          className="grid size-8 place-items-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white"
-        >
-          <X className="size-4" aria-hidden="true" />
-        </button>
-      </div>
-
-      {!signedIn ? (
-        <div className="space-y-3 p-4 text-sm">
-          <p className="text-white/75">Odaya katılmak ve sohbet etmek için giriş yapmalısın.</p>
-          <Link
-            href={`/giris?donus=${encodeURIComponent(sharePath)}`}
-            className="inline-flex h-10 items-center rounded-control bg-primary px-4 text-sm font-semibold text-primary-foreground"
-          >
-            Giriş yap
-          </Link>
-        </div>
-      ) : room.code && room.room ? (
-        <div className="flex min-h-0 flex-1 flex-col gap-3 p-3.5">
-          <div className="flex items-center justify-between gap-2">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 px-4 py-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary" aria-hidden="true">
+              <Users className="size-4.5" />
+            </span>
             <div className="min-w-0">
-              <p className="text-[0.68rem] font-bold uppercase tracking-[0.14em] text-white/50">Oda kodu</p>
-              <p className="font-mono text-2xl font-extrabold tracking-[0.2em] text-white">{room.code}</p>
+              <p className="truncate text-[0.95rem] font-bold leading-tight">Oda ile izle</p>
+              <p className="truncate text-[0.7rem] text-white/50">
+                {title} · {episodeNumber}. Bölüm
+              </p>
             </div>
-            <div className="flex shrink-0 items-center gap-1.5">
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Paneli kapat"
+            className="grid size-10 shrink-0 place-items-center rounded-full text-white/65 transition-colors hover:bg-white/10 hover:text-white"
+          >
+            <X className="size-5" aria-hidden="true" />
+          </button>
+        </div>
+
+        {!signedIn ? (
+          <div className="space-y-3 p-4 text-sm">
+            <p className="text-white/75">Odaya katılmak ve sohbet etmek için giriş yapmalısın.</p>
+            <Link
+              href={`/giris?donus=${encodeURIComponent(sharePath)}`}
+              className="inline-flex h-11 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground"
+            >
+              Giriş yap
+            </Link>
+          </div>
+        ) : inRoom ? (
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.05] p-3.5">
+              <div className="min-w-0">
+                <p className="text-[0.65rem] font-bold uppercase tracking-[0.16em] text-white/45">Oda kodu</p>
+                <p className="select-all font-mono text-[1.75rem] font-extrabold leading-tight tracking-[0.18em] text-white">
+                  {room.code}
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={copyLink}
-                className="press inline-flex h-9 items-center gap-1.5 rounded-full bg-white/10 px-3 text-xs font-semibold transition-colors hover:bg-white/20"
+                className="press inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-white/10 px-3 text-xs font-semibold transition-colors hover:bg-white/20"
               >
-                {copied ? <Check className="size-3.5 text-primary" aria-hidden="true" /> : <Link2 className="size-3.5" aria-hidden="true" />}
-                {copied ? "Kopyalandı" : "Bağlantı"}
+                {copied ? <Check className="size-4 text-primary" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
+                {copied ? "Kopyalandı" : "Bağlantıyı kopyala"}
+              </button>
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[0.72rem]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 font-semibold">
+                <Users className="size-3.5" aria-hidden="true" />
+                {room.state?.members.length ?? 1}/{room.room?.maxMembers ?? 12}
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 font-semibold">
+                <Radio className="size-3.5 text-primary" aria-hidden="true" />
+                {room.state?.self.isHost ? "Oynatmayı sen yönetiyorsun" : "Oda sahibini takip ediyorsun"}
+              </span>
+              {room.room?.visibility === "public" ? (
+                <span className="rounded-full bg-primary/20 px-2.5 py-1 font-semibold text-primary">Herkese açık</span>
+              ) : null}
+              {room.room?.hasPassword ? (
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 font-semibold">
+                  <Lock className="size-3" aria-hidden="true" />
+                  Şifreli
+                </span>
+              ) : null}
+            </div>
+
+            {room.error === "room_closed" ? (
+              <p className="mt-3 rounded-xl bg-red-500/15 px-3 py-2 text-xs text-red-200">Oda kapandı.</p>
+            ) : null}
+
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setShareOpen(true)}
+                className="press inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-primary text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+              >
+                <Share2 className="size-4" aria-hidden="true" />
+                Davet et
               </button>
               <button
                 type="button"
-                onClick={() => void room.leave()}
-                aria-label="Odadan ayrıl"
-                title="Odadan ayrıl"
-                className="press grid size-9 place-items-center rounded-full bg-white/10 text-white/80 transition-colors hover:bg-destructive/25 hover:text-white"
+                onClick={() => setSettingsOpen((value) => !value)}
+                aria-expanded={settingsOpen}
+                className="press inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-white/10 text-sm font-semibold transition-colors hover:bg-white/20"
               >
-                <LogOut className="size-4" aria-hidden="true" />
+                <Settings2 className="size-4" aria-hidden="true" />
+                Oda ayarları
+              </button>
+            </div>
+
+            {settingsOpen && room.state?.self.isHost ? (
+              <div className="mt-3">
+                <RoomSettingsForm room={room} onError={setError} />
+              </div>
+            ) : null}
+
+            {error ? (
+              <p role="alert" className="mt-3 rounded-xl bg-red-500/15 px-3 py-2 text-sm text-red-200">
+                {error}
+              </p>
+            ) : null}
+
+            <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/10 pt-3">
+              <Link
+                href={`/topluluk?paylas=${encodeURIComponent(shareText)}`}
+                className="press inline-flex h-10 items-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+              >
+                <MessageCircle className="size-3.5" aria-hidden="true" />
+                Toplulukta paylaş
+              </Link>
+              <button
+                type="button"
+                onClick={() => void room.leave()}
+                className="press inline-flex h-10 items-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold text-white/65 transition-colors hover:bg-red-500/15 hover:text-red-200"
+              >
+                <LogOut className="size-3.5" aria-hidden="true" />
+                Odadan ayrıl
               </button>
             </div>
           </div>
-
-          <div className="flex flex-wrap items-center gap-1.5 text-[0.72rem]">
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 font-semibold">
-              <Users className="size-3.5" aria-hidden="true" />
-              {room.state?.members.length ?? 1}/{room.room.maxMembers}
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 font-semibold">
-              <Radio className="size-3.5 text-primary" aria-hidden="true" />
-              {room.state?.self.isHost ? "Oynatmayı sen yönetiyorsun" : "Oda sahibini takip ediyorsun"}
-            </span>
-            {room.room.visibility === "public" ? (
-              <span className="rounded-full bg-primary/20 px-2.5 py-1 font-semibold text-primary">Herkese açık</span>
-            ) : null}
-            {room.room.hasPassword ? (
-              <span className="rounded-full bg-white/10 px-2.5 py-1 font-semibold">Şifreli</span>
-            ) : null}
-          </div>
-
-          <div className="flex flex-wrap gap-1.5">
-            <Link
-              href={`/topluluk?paylas=${encodeURIComponent(shareText)}`}
-              className="press inline-flex h-9 items-center gap-1.5 rounded-full bg-white/10 px-3 text-xs font-semibold transition-colors hover:bg-white/20"
-            >
-              <Share2 className="size-3.5" aria-hidden="true" />
-              Toplulukta paylaş
-            </Link>
-            <Link
-              href="/mesajlar/yeni"
-              onClick={() => {
-                // Davet metni panoya kopyalanır: sohbeti seçince yapıştırmak yeterli.
-                void navigator.clipboard?.writeText(shareText).catch(() => undefined);
-              }}
-              className="press inline-flex h-9 items-center gap-1.5 rounded-full bg-white/10 px-3 text-xs font-semibold transition-colors hover:bg-white/20"
-            >
-              <MessageCircle className="size-3.5" aria-hidden="true" />
-              Mesajla paylaş
-            </Link>
-          </div>
-
-          <div className="min-h-0 flex-1 space-y-2">
-            <RoomChat room={room} disabled={!room.room.chatEnabled} />
-          </div>
-
-          {room.state?.self.isHost ? (
-            <details className="rounded-surface border border-white/10 bg-white/5 p-2.5 text-xs">
-              <summary className="cursor-pointer select-none font-semibold text-white/80">Oda ayarları</summary>
-              <RoomSettingsForm room={room} onError={setError} />
-            </details>
-          ) : null}
-        </div>
-      ) : (
-        <div className="space-y-3 p-3.5">
-          <div className="flex rounded-full bg-white/10 p-1 text-xs font-semibold" role="tablist">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "create"}
-              onClick={() => {
-                setTab("create");
-                setError(null);
-              }}
-              className={`flex-1 rounded-full py-1.5 transition-colors ${tab === "create" ? "bg-white text-black" : "text-white/70 hover:text-white"}`}
-            >
-              Oda kur
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "join"}
-              onClick={() => {
-                setTab("join");
-                setError(null);
-              }}
-              className={`flex-1 rounded-full py-1.5 transition-colors ${tab === "join" ? "bg-white text-black" : "text-white/70 hover:text-white"}`}
-            >
-              Koda katıl
-            </button>
-          </div>
-
-          {error ? (
-            <p role="alert" className="rounded-control bg-destructive/15 px-3 py-2 text-xs text-destructive">
-              {error}
-            </p>
-          ) : null}
-
-          {tab === "create" ? (
-            <form onSubmit={handleCreate} className="space-y-2.5 text-sm">
-              <label className="block">
-                <span className="mb-1 block text-xs font-semibold text-white/60">Kimler girebilir</span>
-                <select
-                  value={visibility}
-                  onChange={(event) => setVisibility(event.target.value as typeof visibility)}
-                  className="h-10 w-full rounded-control border border-white/15 bg-black/60 px-2.5 text-sm text-white"
+        ) : (
+          <>
+            <div className="mx-4 mt-4 grid grid-cols-2 gap-1 rounded-2xl bg-white/[0.06] p-1">
+              {(
+                [
+                  ["create", "Oda kur", Sparkles],
+                  ["join", "Koda katıl", Users],
+                ] as const
+              ).map(([value, label, Icon]) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => {
+                    setTab(value);
+                    setError(null);
+                  }}
+                  aria-pressed={tab === value}
+                  className={cn(
+                    "press inline-flex h-10 items-center justify-center gap-1.5 rounded-xl text-sm font-semibold transition-colors",
+                    tab === value ? "bg-white text-[#101014]" : "text-white/60 hover:text-white",
+                  )}
                 >
-                  <option value="public">Herkese açık (toplulukta listelenir)</option>
-                  <option value="link">Bağlantısı olan</option>
-                  <option value="private">Yalnızca şifreyle</option>
-                </select>
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-white/60">Şifre (isteğe bağlı)</span>
-                  <input
-                    type="text"
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    placeholder={visibility === "private" ? "En az 4 karakter" : "Yok"}
-                    maxLength={64}
-                    autoComplete="off"
-                    className="h-10 w-full rounded-control border border-white/15 bg-black/60 px-2.5 text-sm text-white placeholder:text-white/35"
-                  />
-                </label>
-                <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-white/60">Kişi sayısı</span>
-                  <input
-                    type="number"
-                    min={2}
-                    max={50}
-                    value={maxMembers}
-                    onChange={(event) => setMaxMembers(Number(event.target.value))}
-                    className="h-10 w-full rounded-control border border-white/15 bg-black/60 px-2.5 text-sm text-white"
-                  />
-                </label>
-              </div>
-              <label className="flex items-center justify-between gap-2 rounded-control bg-white/5 px-3 py-2">
-                <span className="text-xs font-semibold text-white/80">Sohbet açık</span>
-                <input
-                  type="checkbox"
-                  checked={chatEnabled}
-                  onChange={(event) => setChatEnabled(event.target.checked)}
-                  className="size-4 accent-[var(--primary)]"
-                />
-              </label>
-              <button
-                type="submit"
-                disabled={busy}
-                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-primary text-sm font-bold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
-              >
-                {busy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
-                Oda oluştur
-              </button>
-            </form>
-          ) : (
-            <form onSubmit={handleJoin} className="space-y-2.5 text-sm">
-              <label className="block">
-                <span className="mb-1 block text-xs font-semibold text-white/60">Oda kodu</span>
-                <input
-                  value={joinCode}
-                  onChange={(event) => setJoinCode(event.target.value.toUpperCase())}
-                  placeholder="ABC123"
-                  maxLength={10}
-                  autoComplete="off"
-                  autoCapitalize="characters"
-                  className="h-11 w-full rounded-control border border-white/15 bg-black/60 px-3 text-center font-mono text-lg font-bold tracking-[0.25em] text-white placeholder:text-white/25"
-                />
-              </label>
-              <label className="block">
-                <span className="mb-1 block text-xs font-semibold text-white/60">Şifre (gerekiyorsa)</span>
-                <input
-                  type="text"
-                  value={joinPassword}
-                  onChange={(event) => setJoinPassword(event.target.value)}
-                  placeholder="Şifresiz odada boş bırak"
-                  autoComplete="off"
-                  className="h-10 w-full rounded-control border border-white/15 bg-black/60 px-2.5 text-sm text-white placeholder:text-white/35"
-                />
-              </label>
-              <button
-                type="submit"
-                disabled={busy || joinCode.trim().length < 4}
-                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-primary text-sm font-bold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
-              >
-                {busy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
-                Katıl
-              </button>
-            </form>
-          )}
-        </div>
-      )}
-    </div>
-    </>
+                  <Icon className="size-4" aria-hidden="true" />
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))] pt-4">
+              {tab === "create" ? (
+                <form onSubmit={handleCreate} className="flex flex-col gap-4">
+                  <p className="text-[0.8125rem] leading-relaxed text-white/60">
+                    Aynı bölümü arkadaşlarınla eş zamanlı izle. Sen duraklatınca herkes durur, sen sarınca herkes sarar.
+                  </p>
+
+                  <fieldset>
+                    <legend className="mb-1.5 text-xs font-bold uppercase tracking-[0.1em] text-white/45">
+                      Kimler katılabilir?
+                    </legend>
+                    <div className="flex flex-col gap-1.5">
+                      {VISIBILITY_OPTIONS.map((option) => {
+                        const Icon = option.icon;
+                        const active = visibility === option.value;
+                        return (
+                          <label
+                            key={option.value}
+                            className={cn(
+                              "flex cursor-pointer items-start gap-3 rounded-2xl border p-3 transition-colors",
+                              active
+                                ? "border-primary/70 bg-primary/10"
+                                : "border-white/10 bg-white/[0.03] hover:bg-white/[0.06]",
+                            )}
+                          >
+                            <input
+                              type="radio"
+                              name="room-visibility"
+                              value={option.value}
+                              checked={active}
+                              onChange={() => setVisibility(option.value)}
+                              className="sr-only"
+                            />
+                            <span
+                              className={cn(
+                                "grid size-9 shrink-0 place-items-center rounded-xl",
+                                active ? "bg-primary text-primary-foreground" : "bg-white/10 text-white/70",
+                              )}
+                              aria-hidden="true"
+                            >
+                              <Icon className="size-4" />
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-sm font-semibold">{option.label}</span>
+                              <span className="mt-0.5 block text-xs leading-snug text-white/50">{option.description}</span>
+                            </span>
+                            <span
+                              className={cn(
+                                "mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border",
+                                active ? "border-primary bg-primary text-primary-foreground" : "border-white/25",
+                              )}
+                              aria-hidden="true"
+                            >
+                              {active ? <Check className="size-3" /> : null}
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+
+                  {visibility === "private" ? (
+                    <label className="block">
+                      <span className="mb-1.5 block text-xs font-semibold text-white/70">Oda şifresi</span>
+                      <input
+                        type="password"
+                        value={password}
+                        onChange={(event) => setPassword(event.target.value)}
+                        placeholder="En az 4 karakter"
+                        autoComplete="new-password"
+                        className={inputClass}
+                      />
+                    </label>
+                  ) : null}
+
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <label className="block">
+                      <span className="mb-1.5 block text-xs font-semibold text-white/70">Kişi sayısı</span>
+                      <input
+                        type="number"
+                        min={2}
+                        max={50}
+                        value={maxMembers}
+                        onChange={(event) => setMaxMembers(Math.min(50, Math.max(2, Number(event.target.value) || 2)))}
+                        className={inputClass}
+                      />
+                    </label>
+                    <label className="flex items-center justify-between gap-2 self-end rounded-xl border border-white/12 bg-white/[0.07] px-3.5 py-2.5">
+                      <span className="text-sm font-semibold text-white/85">Sohbet</span>
+                      <input
+                        type="checkbox"
+                        checked={chatEnabled}
+                        onChange={(event) => setChatEnabled(event.target.checked)}
+                        className="size-5 accent-[var(--primary)]"
+                      />
+                    </label>
+                  </div>
+
+                  {error ? (
+                    <p role="alert" className="rounded-xl bg-red-500/15 px-3 py-2 text-sm text-red-200">
+                      {error}
+                    </p>
+                  ) : null}
+
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary text-sm font-bold text-primary-foreground transition-[opacity,transform] hover:opacity-90 active:scale-[0.99] disabled:opacity-60"
+                  >
+                    {busy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Users className="size-4" aria-hidden="true" />}
+                    Odayı oluştur
+                  </button>
+                </form>
+              ) : (
+                <form onSubmit={handleJoin} className="flex flex-col gap-4">
+                  <p className="text-[0.8125rem] leading-relaxed text-white/60">
+                    Arkadaşının gönderdiği oda kodunu gir. Bağlantıya tıkladıysan odaya zaten katılırsın.
+                  </p>
+                  <label className="block">
+                    <span className="mb-1.5 block text-xs font-semibold text-white/70">Oda kodu</span>
+                    <input
+                      value={joinCode}
+                      onChange={(event) => setJoinCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10))}
+                      placeholder="ÖRN. 7K3M9P"
+                      autoCapitalize="characters"
+                      autoComplete="off"
+                      inputMode="text"
+                      className={cn(inputClass, "text-center font-mono text-lg font-bold tracking-[0.22em] placeholder:text-sm placeholder:font-normal placeholder:tracking-normal")}
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1.5 block text-xs font-semibold text-white/70">
+                      Şifre <span className="font-normal text-white/40">(varsa)</span>
+                    </span>
+                    <input
+                      type="password"
+                      value={joinPassword}
+                      onChange={(event) => setJoinPassword(event.target.value)}
+                      placeholder="Şifresiz odada boş bırak"
+                      autoComplete="off"
+                      className={inputClass}
+                    />
+                  </label>
+
+                  {error ? (
+                    <p role="alert" className="rounded-xl bg-red-500/15 px-3 py-2 text-sm text-red-200">
+                      {error}
+                    </p>
+                  ) : null}
+
+                  <button
+                    type="submit"
+                    disabled={busy || joinCode.trim().length < 4}
+                    className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary text-sm font-bold text-primary-foreground transition-[opacity,transform] hover:opacity-90 active:scale-[0.99] disabled:opacity-50"
+                  >
+                    {busy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Users className="size-4" aria-hidden="true" />}
+                    Odaya katıl
+                  </button>
+                </form>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+
+      {inRoom ? (
+        <ShareDialog
+          open={shareOpen}
+          onOpenChange={setShareOpen}
+          title={`${title} · ${episodeNumber}. Bölüm`}
+          path={room.code ? `/oda/${room.code}` : sharePath}
+          text={shareText}
+          anime={anime}
+        />
+      ) : null}
+    </>,
+    document.body,
   );
 }
 

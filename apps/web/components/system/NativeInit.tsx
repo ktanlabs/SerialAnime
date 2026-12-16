@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { hideStatusBar, hapticImpact, isNativeApp, refreshTvStatus } from "@/lib/platform/capacitor";
+import { hapticImpact, isNativeApp, refreshTvStatus, showStatusBar } from "@/lib/platform/capacitor";
 
 export function NativeInit() {
   useEffect(() => {
@@ -13,7 +13,9 @@ export function NativeInit() {
       const tv = await refreshTvStatus();
       if (cancelled || tv) return;
 
-      void hideStatusBar();
+      // Normal sayfalarda durum çubuğu görünür ve içeriğin üstüne binmez. Yalnızca tam ekran
+      // oynatıcı gizler; çıkışta yeniden görünür hâle getirilir.
+      void showStatusBar();
       document.documentElement.classList.add("native-app");
 
       const preventContext = (event: Event) => {

@@ -83,11 +83,15 @@ export const metadata: Metadata = {
       : { index: false, follow: false },
   appleWebApp: { capable: true, title: SITE_NAME, statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
-  // Sekme simgesi, iOS ana ekran simgesi ve kısayol simgesi: tek marka dosyası.
+  // Sekme simgesi, iOS ana ekran simgesi ve kısayol simgesi: güncel marka amblemi.
+  // Dosya adları sürümlü: tarayıcı eski favicon önbelleğini kullanmaz.
   icons: {
-    icon: [{ url: "/brand/favicon.png", type: "image/png", sizes: "512x512" }],
-    shortcut: ["/brand/favicon.png"],
-    apple: [{ url: "/brand/favicon.png", type: "image/png", sizes: "512x512" }],
+    icon: [
+      { url: "/icon.png", type: "image/png", sizes: "any" },
+      { url: "/brand/favicon.png?v=2", type: "image/png", sizes: "any" },
+    ],
+    shortcut: ["/icon.png", "/brand/favicon.png?v=2"],
+    apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "any" }],
   },
   authors: [{ name: "Ktan Labs" }],
   creator: "Ktan Labs",

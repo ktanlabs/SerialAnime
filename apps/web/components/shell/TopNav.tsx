@@ -293,7 +293,7 @@ export function TopNav({
   const hasResults = anime.length + users.length + lists.length > 0;
 
   return (
-    <header className="pointer-events-none sticky top-0 z-40 flex justify-center px-2 pt-2 sm:px-3">
+    <header className="pointer-events-none sticky top-0 z-40 flex justify-center px-2 pt-[max(0.5rem,env(safe-area-inset-top,0px))] sm:px-3">
       <div
         id="header"
         className={cn(

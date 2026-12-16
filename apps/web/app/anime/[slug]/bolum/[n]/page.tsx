@@ -10,12 +10,12 @@ import { CommentsSection } from "@/components/anime/CommentsSection";
 import { EpisodeActions } from "@/components/anime/EpisodeActions";
 import { EpisodeGrid } from "@/components/anime/EpisodeGrid";
 import { EpisodePlayer } from "@/components/player/EpisodePlayer";
-import { WatchRoomProvider } from "@/components/player/WatchRoomProvider";
 import { EpisodeTabs } from "@/components/anime/EpisodeTabs";
 import { ButtonLink } from "@/components/ui/kit";
 import { findAnimeByAnilistId } from "@/lib/catalog/catalog";
 import { getEpisodeMediaQuick } from "@/lib/tmdb/episode-media";
 import { getSessionUser } from "@/lib/auth/viewer";
+import { SITE_NAME } from "@/lib/core/site";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +41,21 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug, n } = await params;
   const anime = await loadAnime(slug);
   if (!anime || anime.isAdult) return { title: "Bölüm", robots: { index: false, follow: false } };
-  return { title: `${anime.displayTitle} — ${n}. Bölüm`, robots: { index: false, follow: false } };
+  const title = `${anime.displayTitle} — ${n}. Bölüm`;
+  const description = `${anime.displayTitle} ${n}. bölümü SerialAnime'da izle. Kaldığın yerden devam et, oda ile birlikte izle.`;
+  return {
+    title,
+    description,
+    robots: { index: false, follow: false },
+    openGraph: {
+      type: "video.episode",
+      siteName: SITE_NAME,
+      title,
+      description,
+      url: `/anime/${anime.slug}/bolum/${n}`,
+    },
+    twitter: { card: "summary_large_image", title, description },
+  };
 }
 
 /** "2024-04-06" → "6 Nisan 2024"; geçersiz değerde null. */
@@ -50,9 +64,8 @@ function formatAirDate(value: Date | null): string | null {
   return value.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
 
-export default async function EpisodePage({ params, searchParams }: PageProps) {
+export default async function EpisodePage({ params }: PageProps) {
   const { slug, n } = await params;
-  const resolvedSearchParams = searchParams ? await searchParams : {};
   const episodeNumber = Number(n);
   if (!Number.isInteger(episodeNumber) || episodeNumber < 1) notFound();
 
@@ -310,7 +323,6 @@ export default async function EpisodePage({ params, searchParams }: PageProps) {
   );
 
   return (
-    <WatchRoomProvider signedIn={sessionUser !== null} initialCode={resolvedSearchParams.oda ?? null}>
       <div className="page-frame flex w-full flex-col gap-4 py-3 pb-2 sm:gap-5 sm:py-5">
       {/* 1. Oynatıcı: sayfanın tek odak noktası; zemin sade kalır. */}
       <section aria-label="Oynatıcı" className="relative isolate">
@@ -324,6 +336,7 @@ export default async function EpisodePage({ params, searchParams }: PageProps) {
             signedIn={sessionUser !== null}
             initialPositionSec={savedPosition}
             nextEpisode={next ? { number: next, href: `/anime/${anime.slug}/bolum/${next}` } : null}
+            pageHref={`/anime/${anime.slug}/bolum/${episodeNumber}`}
           />
         </div>
       </section>
@@ -391,6 +404,5 @@ export default async function EpisodePage({ params, searchParams }: PageProps) {
       </div>
 
       </div>
-    </WatchRoomProvider>
   );
 }

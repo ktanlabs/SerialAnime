@@ -40,6 +40,7 @@ import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/core/cn";
 
 import type { AnimeCard } from "@/lib/catalog/anime-card";
+import { LinkPreviewCard } from "@/components/share/LinkPreviewCard";
 
 interface Detail {
   id: string;
@@ -247,6 +248,7 @@ export function ConversationThread({
   const draftRef = useRef<HTMLTextAreaElement>(null);
   const pressTimer = useRef<number | null>(null);
   const pressOrigin = useRef<{ x: number; y: number } | null>(null);
+  const longPressRef = useRef(false);
 
   const pull = useCallback(async () => {
     for (let guard = 0; guard < 10; guard += 1) {
@@ -321,12 +323,46 @@ export function ConversationThread({
   }, [conversationId, pull]);
 
   // Yeni mesajda yalnızca kullanıcı zaten en alttaysa otomatik kaydır: yukarıda
-  // geçmişi okuyan kişi yerinden kopmaz.
+  // geçmişi okuyan kişi yerinden kopmaz. İlk yüklemede yerleşim tamamlanınca kaydırılır.
   useEffect(() => {
     if (!atBottom) return;
     const el = scrollRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [messages.length, atBottom]);
+    if (!el) return;
+    const frame = window.requestAnimationFrame(() => {
+      el.scrollTop = el.scrollHeight;
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [messages.length, atBottom, detail]);
+
+  // iOS Safari klavyeyi görünür alanın üstüne bindirir. Klavye yüksekliği kadar alt boşluk
+  // eklenir; yazma alanı klavyenin üstünde kalır, mesaj listesi kendi içinde daralır.
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const root = document.documentElement;
+    let frame = 0;
+    const update = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        const inset = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+        root.style.setProperty("--dm-keyboard-inset", `${Math.round(inset)}px`);
+        if (inset > 100) {
+          const el = scrollRef.current;
+          if (el) el.scrollTop = el.scrollHeight;
+        }
+      });
+    };
+    update();
+    viewport.addEventListener("resize", update);
+    viewport.addEventListener("scroll", update);
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      viewport.removeEventListener("resize", update);
+      viewport.removeEventListener("scroll", update);
+      root.style.removeProperty("--dm-keyboard-inset");
+    };
+  }, []);
 
   // Menü açıkken Esc ile kapanır; dokunmatikte kaydırma menüyü bırakmaz.
   useEffect(() => {
@@ -396,12 +432,17 @@ export function ConversationThread({
 
   /* ---- Uzun basma ------------------------------------------------------- */
 
-  function cancelPress() {
+  function clearPressTimer() {
     if (pressTimer.current !== null) {
       window.clearTimeout(pressTimer.current);
       pressTimer.current = null;
     }
+  }
+
+  function cancelPress() {
+    clearPressTimer();
     pressOrigin.current = null;
+    setSwipe(null);
   }
 
   function onBubblePointerDown(event: ReactPointerEvent<HTMLDivElement>, message: ThreadMessage) {
@@ -412,29 +453,51 @@ export function ConversationThread({
     cancelPress();
     const { clientX, clientY } = event;
     pressOrigin.current = { x: clientX, y: clientY };
+    longPressRef.current = false;
+    setSwipe(null);
+    // Parmak balondan çıksa bile kaydırma yarıda kalmasın (özellikle sağdaki kendi mesajları).
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      /* yakalama desteklenmiyorsa aşağıdaki mesafe eşiği yeterli */
+    }
     pressTimer.current = window.setTimeout(() => {
       pressTimer.current = null;
+      longPressRef.current = true;
       openMenu(message, clientX, clientY);
     }, LONG_PRESS_MS);
   }
 
-  function onBubblePointerMove(event: ReactPointerEvent<HTMLDivElement>) {
+  function onBubblePointerMove(event: ReactPointerEvent<HTMLDivElement>, message: ThreadMessage) {
     const origin = pressOrigin.current;
-    if (!origin || pressTimer.current === null) return;
-    if (Math.abs(event.clientX - origin.x) > 8 || Math.abs(event.clientY - origin.y) > 8) {
-      cancelPress();
+    if (!origin) return;
+    const dx = event.clientX - origin.x;
+    const dy = event.clientY - origin.y;
+    if (Math.abs(dx) > 8 || Math.abs(dy) > 8) clearPressTimer();
+    // Yatay hareket baskınsa yanıt kaydırması; dikey hareket sayfayı kaydırır.
+    if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      setSwipe({ id: message.id, dx: Math.max(-84, Math.min(84, dx)) });
+    } else if (swipe?.id === message.id && Math.abs(dy) > Math.abs(dx)) {
+      setSwipe(null);
     }
   }
 
   function handleBubblePointerUp(event: ReactPointerEvent<HTMLDivElement>, message: ThreadMessage) {
     const origin = pressOrigin.current;
-    const wasLongPress = pressTimer.current === null && menu?.message.id === message.id;
-    cancelPress();
+    const wasLongPress = longPressRef.current;
+    longPressRef.current = false;
+    if (wasLongPress) {
+      cancelPress();
+      return;
+    }
+    clearPressTimer();
+    pressOrigin.current = null;
+    setSwipe(null);
     if (!origin) return;
     const dx = event.clientX - origin.x;
     const dy = event.clientY - origin.y;
-    // Sola/sağa kaydırma → yanıtlama.
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    // Sola/sağa kaydırma → yanıtlama. Kendi mesajları ve karşı taraf için aynı davranış.
+    if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.4) {
       startReply(message);
       return;
     }
@@ -900,16 +963,24 @@ export function ConversationThread({
                       >
                         <div
                           onPointerDown={(event) => onBubblePointerDown(event, message)}
-                          onPointerMove={onBubblePointerMove}
+                          onPointerMove={(event) => onBubblePointerMove(event, message)}
                           onPointerUp={(event) => handleBubblePointerUp(event, message)}
                           onPointerCancel={cancelPress}
-                          onPointerLeave={cancelPress}
+                          onPointerLeave={(event) => {
+                            if (event.pointerType === "mouse") cancelPress();
+                          }}
                           onContextMenu={(event) => {
                             event.preventDefault();
                             openMenu(message, event.clientX, event.clientY);
                           }}
+                          style={
+                            swipe?.id === message.id
+                              ? { transform: `translateX(${swipe.dx}px)` }
+                              : undefined
+                          }
                           className={cn(
-                            "bubble relative max-w-full overflow-hidden px-3.5 py-2.5 text-[0.94rem] leading-relaxed shadow-sm transition-shadow",
+                            "bubble relative max-w-full overflow-hidden px-3.5 py-2.5 text-[0.94rem] leading-relaxed shadow-sm [touch-action:pan-y]",
+                            swipe?.id === message.id ? "will-change-transform" : "transition-[transform,box-shadow] duration-200",
                             message.mine
                               ? "rounded-2xl rounded-br-md bg-primary text-primary-foreground"
                               : "rounded-2xl rounded-bl-md border border-border/70 bg-card text-foreground",
@@ -919,6 +990,20 @@ export function ConversationThread({
                               "scale-[1.06] shadow-2xl ring-2 ring-primary/70 transition-transform",
                           )}
                         >
+                          {swipe?.id === message.id && Math.abs(swipe.dx) > 24 ? (
+                            <span
+                              aria-hidden="true"
+                              className={cn(
+                                "pointer-events-none absolute top-1/2 z-10 grid size-7 -translate-y-1/2 place-items-center rounded-full shadow-md",
+                                swipe.dx > 0 ? "left-1.5" : "right-1.5",
+                                message.mine
+                                  ? "bg-primary-foreground text-primary"
+                                  : "bg-primary text-primary-foreground",
+                              )}
+                            >
+                              <CornerUpLeft className={cn("size-3.5", swipe.dx > 0 && "-scale-x-100")} />
+                            </span>
+                          ) : null}
                           {message.replyTo ? (
                             <div
                               className={cn(
@@ -980,6 +1065,7 @@ export function ConversationThread({
                             </div>
                           </Link>
                         ) : null}
+                        <LinkPreviewCard text={message.text ?? ""} className="max-w-full" />
                         {heartId === message.id ? (
                           <span className="pointer-events-none absolute inset-0 grid place-items-center text-3xl animate-ping">
                             ❤️
@@ -1020,7 +1106,8 @@ export function ConversationThread({
 
       <form
         onSubmit={submit}
-        className="shrink-0 border-t border-border/70 bg-card px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2"
+        className="sticky bottom-0 z-30 shrink-0 border-t border-border/70 bg-card px-2 pt-2"
+        style={{ paddingBottom: "calc(max(0.75rem, env(safe-area-inset-bottom, 0px)) + var(--dm-keyboard-inset, 0px))" }}
       >
         {composerTarget ? (
           <div className="animate-rise-in mb-1.5 flex items-start gap-2 rounded-surface border-l-2 border-primary bg-muted/70 px-2.5 py-1.5 text-xs">

@@ -76,7 +76,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       type: "video.tv_show",
       title: anime.displayTitle,
       description,
-      images: anime.coverUrl ? [{ url: anime.coverUrl }] : undefined,
+      url: `/anime/${anime.slug}`,
     },
     twitter: { card: "summary_large_image", title: anime.displayTitle, description },
   };

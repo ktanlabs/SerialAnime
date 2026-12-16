@@ -92,7 +92,7 @@ export function EpisodeActions({
 
   return (
     <>
-      <div className="grid grid-cols-[minmax(0,1fr)_2.25rem_2.25rem_2.25rem_2.25rem] items-stretch gap-1.5 pb-1">
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)_2.25rem_2.25rem_2.25rem] items-stretch gap-1.5 pb-1">
         <button type="button" onClick={() => setShareOpen(true)} className={cn(PILL, "min-w-0")}>
           <Share2 className="size-3.5 shrink-0" aria-hidden="true" />
           <span className="truncate">Paylaş</span>
@@ -101,10 +101,12 @@ export function EpisodeActions({
         <button
           type="button"
           onClick={() => roomCtx?.setPanelOpen(true)}
-          aria-label="Oda aç"
-          className="press grid h-9 place-items-center rounded-control bg-primary text-primary-foreground transition-colors hover:bg-primary/90"
+          aria-label="İzleme odası aç"
+          title="Arkadaşlarınla birlikte izle"
+          className="press inline-flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-control bg-primary px-2 text-xs font-bold text-primary-foreground shadow-[0_6px_18px_-8px_var(--primary)] transition-[background-color,transform] hover:bg-primary/90 active:scale-[0.98]"
         >
-          <Users className="size-4" aria-hidden="true" />
+          <Users className="size-4 shrink-0" aria-hidden="true" />
+          <span className="truncate">Oda aç</span>
         </button>
 
         <button
@@ -112,7 +114,7 @@ export function EpisodeActions({
           onClick={() => void toggleSaved()}
           aria-pressed={saved}
           aria-label={saved ? "Listeden çıkar" : "Listeye ekle"}
-          className="press grid h-9 place-items-center rounded-control bg-primary text-primary-foreground transition-colors hover:bg-primary/90"
+          className="press grid h-9 place-items-center rounded-control bg-secondary text-foreground transition-colors hover:bg-accent"
         >
           {saved ? <Check className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
         </button>

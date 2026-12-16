@@ -20,6 +20,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Avatar } from "@/components/ui/kit";
 import { PostText } from "@/components/community/PostText";
 import { AnimeShareCard } from "@/components/anime/AnimeShareCard";
+import { LinkPreviewCard } from "@/components/share/LinkPreviewCard";
 import { ReportButton } from "@/components/moderation/ReportButton";
 import type { EmbeddedPost, PostDto } from "@/lib/community/posts";
 import { cn } from "@/lib/core/cn";
@@ -471,6 +472,7 @@ export function PostCard({ post, mine, onDeleted, onQuoted, variant = "timeline"
                   )}
                 />
                 {display.anime ? <AnimeShareCard anime={display.anime} /> : null}
+                <LinkPreviewCard text={display.body} />
               </div>
 
               {state.quoteOf ? <QuotedPost post={state.quoteOf} /> : null}

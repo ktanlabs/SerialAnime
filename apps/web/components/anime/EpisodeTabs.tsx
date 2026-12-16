@@ -82,7 +82,7 @@ export function EpisodeTabs({
               ? details
               : room
                 ? (
-                    <div className="h-[26rem]">
+                    <div className="h-[26rem] overflow-hidden rounded-surface border border-border bg-[#101014] text-white">
                       <RoomChat room={room} disabled={!room.room?.chatEnabled} />
                     </div>
                   )

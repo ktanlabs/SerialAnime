@@ -1,8 +1,18 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { Check, Copy, Loader2, MessageCircle, Send, Share2, Users, X } from "lucide-react";
+import { createPortal } from "react-dom";
+import {
+  Check,
+  Copy,
+  Link2,
+  Loader2,
+  MessageCircle,
+  Send,
+  Share2,
+  Users,
+  X,
+} from "lucide-react";
 import { cn } from "@/lib/core/cn";
 import type { AnimeCard } from "@/lib/catalog/anime-card";
 
@@ -27,6 +37,7 @@ interface ConversationRow {
   peer: { id: string; username: string | null; image: string | null };
 }
 
+/** Mobilde alt çubuk ve güvenli alanın üstünde açılır; masaüstünde ortada. */
 export function ShareDialog({ open, onOpenChange, title, path, text, anime }: ShareDialogProps) {
   const url = useMemo(() => {
     if (typeof window === "undefined") return path;
@@ -57,6 +68,15 @@ export function ShareDialog({ open, onOpenChange, title, path, text, anime }: Sh
       .then((data: { conversations?: ConversationRow[] }) => setConversations(data.conversations ?? []))
       .catch(() => setConversations([]));
   }, [open, caption]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onOpenChange(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, onOpenChange]);
 
   useEffect(() => {
     if (!open || tab !== "dm") return;
@@ -100,9 +120,7 @@ export function ShareDialog({ open, onOpenChange, title, path, text, anime }: Sh
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: caption, animeId: anime?.id ?? null }),
       });
-      if (response.ok) {
-        onOpenChange(false);
-      }
+      if (response.ok) onOpenChange(false);
     } finally {
       setSendingTo(null);
     }
@@ -161,32 +179,46 @@ export function ShareDialog({ open, onOpenChange, title, path, text, anime }: Sh
     }
   }
 
-  if (!open) return null;
+  if (!open || typeof document === "undefined") return null;
 
-  return (
-    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4">
-      <div className="flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden rounded-t-[var(--radius-sheet)] border border-border bg-card shadow-float sm:rounded-surface">
-        <div className="flex items-center justify-between border-b border-border/70 px-4 py-3">
-          <p className="text-base font-semibold">Paylaş</p>
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[130] flex items-end justify-center bg-black/65 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Paylaş"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onOpenChange(false);
+      }}
+    >
+      <div
+        className="flex max-h-[min(88dvh,calc(100dvh-var(--tabbar-h)-env(safe-area-inset-bottom,0px)-0.5rem))] w-full max-w-md flex-col overflow-hidden rounded-t-[1.75rem] border border-border bg-card shadow-float sm:max-h-[85dvh] sm:rounded-[1.6rem]"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="flex items-center justify-between gap-2 border-b border-border/70 px-4 pb-3 pt-1 sm:pt-4">
+          <div className="min-w-0">
+            <p className="text-[1.05rem] font-bold tracking-tight">Paylaş</p>
+            <p className="truncate text-xs text-muted-foreground">{title}</p>
+          </div>
           <button
             type="button"
             onClick={() => onOpenChange(false)}
             aria-label="Kapat"
-            className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-muted"
+            className="grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             <X className="size-5" aria-hidden="true" />
           </button>
         </div>
 
         {anime ? (
-          <div className="flex gap-3 border-b border-border/70 px-4 py-3">
+          <div className="mx-4 mt-3 flex gap-3 rounded-2xl border border-border/70 bg-secondary/40 p-2.5">
             {anime.coverUrl ? (
               // eslint-disable-next-line @next/next/no-img-element -- küçük kapak
-              <img src={anime.coverUrl} alt="" className="h-16 w-12 shrink-0 rounded object-cover" loading="lazy" />
+              <img src={anime.coverUrl} alt="" className="h-[4.5rem] w-12 shrink-0 rounded-lg object-cover" loading="lazy" />
             ) : null}
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">{anime.title}</p>
-              <p className="text-[0.7rem] text-muted-foreground">
+            <div className="min-w-0 self-center">
+              <p className="line-clamp-2 text-sm font-semibold leading-snug">{anime.title}</p>
+              <p className="mt-0.5 text-[0.7rem] text-muted-foreground">
                 {anime.episodes ? `${anime.episodes} bölüm` : "Anime"}
                 {anime.seasonYear ? ` · ${anime.seasonYear}` : ""}
               </p>
@@ -194,10 +226,10 @@ export function ShareDialog({ open, onOpenChange, title, path, text, anime }: Sh
           </div>
         ) : null}
 
-        <div className="flex gap-1 border-b border-border/70 px-2 py-2">
+        <div className="mx-4 mt-3 grid grid-cols-3 gap-1 rounded-2xl bg-secondary/70 p-1">
           {(
             [
-              ["link", "Bağlantı", Share2],
+              ["link", "Bağlantı", Link2],
               ["dm", "Mesaj", MessageCircle],
               ["community", "Topluluk", Users],
             ] as const
@@ -206,9 +238,10 @@ export function ShareDialog({ open, onOpenChange, title, path, text, anime }: Sh
               key={value}
               type="button"
               onClick={() => setTab(value)}
+              aria-pressed={tab === value}
               className={cn(
-                "press flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium",
-                tab === value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted",
+                "press inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-2 text-[0.8125rem] font-semibold transition-colors",
+                tab === value ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
               )}
             >
               <Icon className="size-4" aria-hidden="true" />
@@ -217,62 +250,65 @@ export function ShareDialog({ open, onOpenChange, title, path, text, anime }: Sh
           ))}
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))] pt-3">
           {tab === "link" ? (
             <div className="flex flex-col gap-3">
-              <div className="rounded-control border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground break-all">
-                {url}
-              </div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="flex items-center gap-2 rounded-2xl border border-border bg-background/60 p-1.5 pl-3">
+                <Link2 className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <p className="min-w-0 flex-1 break-all text-xs text-muted-foreground sm:truncate">{url}</p>
                 <button
                   type="button"
                   onClick={() => void copyLink()}
-                  className="press inline-flex h-10 items-center justify-center gap-2 rounded-full bg-secondary text-sm font-semibold"
+                  className="press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-primary px-3 text-xs font-semibold text-primary-foreground"
                 >
-                  {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+                  {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
                   {copied ? "Kopyalandı" : "Kopyala"}
                 </button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => void shareNative()}
-                  className="press inline-flex h-10 items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-primary-foreground"
+                  className="press inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-secondary text-sm font-semibold text-foreground transition-colors hover:bg-accent"
                 >
-                  <Share2 className="size-4" />
-                  Paylaş
+                  <Share2 className="size-4" aria-hidden="true" />
+                  Sistem paylaşımı
                 </button>
-              </div>
-              <div className="flex flex-wrap gap-2">
                 <a
                   href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(caption)}&url=${encodeURIComponent(url)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="press inline-flex h-9 items-center gap-2 rounded-full bg-black px-3 text-xs font-semibold text-white"
+                  className="press inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-black text-sm font-semibold text-white"
                 >
-                  X
+                  <span aria-hidden="true" className="text-base font-bold">X</span>
+                  X'te paylaş
                 </a>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (typeof navigator.share === "function") void navigator.share({ title, url, text: caption });
-                    else void copyLink();
-                  }}
-                  className="press inline-flex h-9 items-center gap-2 rounded-full bg-gradient-to-r from-pink-500 to-orange-400 px-3 text-xs font-semibold text-white"
-                >
-                  Instagram
-                </button>
+              </div>
+
+              <div className="flex items-center gap-2 rounded-2xl border border-dashed border-border px-3 py-2.5 text-xs text-muted-foreground">
+                <Share2 className="size-4 shrink-0" aria-hidden="true" />
+                Bağlantı; anime, bölüm ve oda bilgisiyle özel bir kart olarak görünür.
               </div>
             </div>
           ) : null}
 
           {tab === "dm" ? (
             <div className="flex flex-col gap-3">
-              <input
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Kullanıcı ara…"
-                className="h-10 w-full rounded-control border border-border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-primary/40"
-              />
+              <div className="relative">
+                <MessageCircle
+                  className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Kullanıcı ara…"
+                  aria-label="Kullanıcı ara"
+                  className="h-11 w-full rounded-2xl border border-border bg-background pl-9 pr-3 text-base outline-none focus:border-ring focus:ring-2 focus:ring-primary/25"
+                />
+              </div>
               {loadingUsers ? (
                 <div className="flex justify-center py-4">
                   <Loader2 className="size-5 animate-spin text-muted-foreground" />
@@ -286,9 +322,9 @@ export function ShareDialog({ open, onOpenChange, title, path, text, anime }: Sh
                         type="button"
                         disabled={sendingTo !== null}
                         onClick={() => void startConversationAndSend(user)}
-                        className="press flex w-full items-center gap-2.5 rounded-control px-2 py-2 text-left hover:bg-muted disabled:opacity-60"
+                        className="press flex w-full items-center gap-2.5 rounded-2xl px-2 py-2 text-left transition-colors hover:bg-muted disabled:opacity-60"
                       >
-                        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary/15 text-sm font-bold uppercase text-primary">
+                        <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/15 text-sm font-bold uppercase text-primary">
                           {user.image ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={user.image} alt="" className="size-full rounded-full object-cover" />
@@ -297,7 +333,7 @@ export function ShareDialog({ open, onOpenChange, title, path, text, anime }: Sh
                           )}
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-medium">@{user.username ?? "kullanıcı"}</span>
+                          <span className="block truncate text-sm font-semibold">@{user.username ?? "kullanıcı"}</span>
                           {user.name ? <span className="block truncate text-xs text-muted-foreground">{user.name}</span> : null}
                         </span>
                         {sendingTo === user.id ? (
@@ -312,9 +348,11 @@ export function ShareDialog({ open, onOpenChange, title, path, text, anime }: Sh
               ) : null}
               {query.trim().length < 2 ? (
                 <div>
-                  <p className="mb-2 text-xs font-semibold text-muted-foreground">Son sohbetler</p>
+                  <p className="mb-2 px-1 text-[0.68rem] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                    Son sohbetler
+                  </p>
                   {conversations.length === 0 ? (
-                    <p className="py-4 text-center text-sm text-muted-foreground">Henüz sohbet yok.</p>
+                    <p className="py-5 text-center text-sm text-muted-foreground">Henüz sohbet yok.</p>
                   ) : (
                     <ul className="flex flex-col gap-1">
                       {conversations.map((conversation) => (
@@ -323,9 +361,9 @@ export function ShareDialog({ open, onOpenChange, title, path, text, anime }: Sh
                             type="button"
                             disabled={sendingTo !== null}
                             onClick={() => void sendToConversation(conversation.id)}
-                            className="press flex w-full items-center gap-2.5 rounded-control px-2 py-2 text-left hover:bg-muted disabled:opacity-60"
+                            className="press flex w-full items-center gap-2.5 rounded-2xl px-2 py-2 text-left transition-colors hover:bg-muted disabled:opacity-60"
                           >
-                            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary/15 text-sm font-bold uppercase text-primary">
+                            <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/15 text-sm font-bold uppercase text-primary">
                               {conversation.peer.image ? (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img src={conversation.peer.image} alt="" className="size-full rounded-full object-cover" />
@@ -333,7 +371,7 @@ export function ShareDialog({ open, onOpenChange, title, path, text, anime }: Sh
                                 (conversation.peer.username ?? "?").slice(0, 1)
                               )}
                             </span>
-                            <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                            <span className="min-w-0 flex-1 truncate text-sm font-semibold">
                               @{conversation.peer.username ?? "kullanıcı"}
                             </span>
                             {sendingTo === conversation.id ? (
@@ -357,17 +395,16 @@ export function ShareDialog({ open, onOpenChange, title, path, text, anime }: Sh
                 value={communityText}
                 onChange={(event) => setCommunityText(event.target.value)}
                 rows={4}
-                className="w-full resize-none rounded-control border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/40"
+                className="w-full resize-none rounded-2xl border border-border bg-background px-3 py-2.5 text-base outline-none focus:border-ring focus:ring-2 focus:ring-primary/25"
                 placeholder="Toplulukta paylaşılacak mesaj…"
+                aria-label="Topluluk mesajı"
               />
-              {communityResult ? (
-                <p className="text-sm text-muted-foreground">{communityResult}</p>
-              ) : null}
+              {communityResult ? <p className="px-1 text-sm text-muted-foreground">{communityResult}</p> : null}
               <button
                 type="button"
                 onClick={() => void shareCommunity()}
                 disabled={communitySending}
-                className="press inline-flex h-10 items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-primary-foreground disabled:opacity-60"
+                className="press inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-primary text-sm font-semibold text-primary-foreground disabled:opacity-60"
               >
                 {communitySending ? <Loader2 className="size-4 animate-spin" /> : <Users className="size-4" />}
                 Toplulukta paylaş
@@ -376,6 +413,7 @@ export function ShareDialog({ open, onOpenChange, title, path, text, anime }: Sh
           ) : null}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

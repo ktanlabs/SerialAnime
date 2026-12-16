@@ -9,6 +9,8 @@ import { NotificationSheet } from "@/components/shell/NotificationSheet";
 import { SearchOverlay } from "@/components/shell/SearchOverlay";
 import { TopNav } from "@/components/shell/TopNav";
 import { PlayerPrefsSync } from "@/components/player/PlayerPrefsSync";
+import { PlayerHostProvider } from "@/components/player/PlayerHostProvider";
+import { WatchRoomProvider } from "@/components/player/WatchRoomProvider";
 import { disableAccountPrefsSync } from "@/lib/player/prefs";
 import { AnnouncementBanner } from "@/components/announcement/AnnouncementBanner";
 import { AnnouncementPopup } from "@/components/announcement/AnnouncementPopup";
@@ -266,7 +268,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <>
+    <WatchRoomProvider signedIn={Boolean(session?.user)}>
+      <PlayerHostProvider>
+        <>
       <a
         href="#icerik"
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-control focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
@@ -346,6 +350,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       {visibleAccount && !visibleAccount.emailVerified ? (
         <EmailVerificationGate email={session?.user?.email ?? null} />
       ) : null}
-    </>
+        </>
+      </PlayerHostProvider>
+    </WatchRoomProvider>
   );
 }
