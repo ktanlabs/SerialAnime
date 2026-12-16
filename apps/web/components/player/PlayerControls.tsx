@@ -197,7 +197,17 @@ export function PlayerControls({
               <MessageSquare className="size-5" aria-hidden="true" />
               <span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-primary" aria-hidden="true" />
             </button>
-          ) : null}
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenRoom}
+              aria-label="Oda ile izle"
+              title="Oda ile izle"
+              className={BTN}
+            >
+              <Users className="size-5" aria-hidden="true" />
+            </button>
+          )}
 
           <button
             type="button"

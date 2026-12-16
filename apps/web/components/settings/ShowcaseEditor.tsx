@@ -225,7 +225,7 @@ export function ShowcaseEditor({
             setPinsNotice(null);
             setListId(event.target.value ? Number(event.target.value) : null);
           }}
-          className="mt-2 h-11 w-full rounded-control bg-muted/50 px-3 text-base outline-none ring-1 ring-transparent focus:bg-muted/70 focus:ring-primary"
+          className="field mt-2 h-11 w-full rounded-control px-3 text-base outline-none focus-visible:border-ring"
         >
           <option value="">Liste sabitleme</option>
           {lists.map((list) => (
@@ -341,7 +341,7 @@ export function ShowcaseEditor({
                       updateLink(index, { label: event.target.value as SocialLinkLabel });
                     }
                   }}
-                  className="h-11 w-32 shrink-0 rounded-control bg-muted/50 px-2 text-base outline-none ring-1 ring-transparent focus:bg-muted/70 focus:ring-primary"
+                  className="field h-11 w-32 shrink-0 rounded-control px-2 text-base outline-none focus-visible:border-ring"
                 >
                   {SOCIAL_LINK_LABELS.map((label) => (
                     <option key={label} value={label} disabled={label !== link.label && used.has(label)}>
@@ -355,7 +355,7 @@ export function ShowcaseEditor({
                   placeholder={SOCIAL_LINK_PLACEHOLDERS[link.label]}
                   inputMode="url"
                   autoCapitalize="none"
-                  className="h-11 min-w-0 flex-1 rounded-control bg-muted/50 px-3 text-base outline-none ring-1 ring-transparent focus:bg-muted/70 focus:ring-primary"
+                  className="field h-11 min-w-0 flex-1 rounded-control px-3 text-base outline-none focus-visible:border-ring"
                 />
                 <button
                   type="button"

@@ -163,7 +163,7 @@ export function AnimeReviews({ animeId }: { animeId: number }) {
             onChange={(event) => setText(event.target.value.slice(0, MAX_LENGTH))}
             rows={3}
             placeholder="Bu anime hakkında ne düşünüyorsun?"
-            className="mt-2.5 w-full resize-y rounded-control bg-secondary px-3 py-2.5 text-[0.9375rem] outline-none ring-1 ring-transparent placeholder:text-muted-foreground focus:ring-primary"
+            className="field mt-2.5 w-full resize-y rounded-control px-3 py-2.5 text-[0.9375rem] outline-none placeholder:text-muted-foreground focus-visible:border-ring"
           />
 
           <div className="mt-2 flex items-center justify-between gap-2">

@@ -13,6 +13,6 @@ export async function GET(request: Request) {
   const permissions = await getPermissionsForUser(user.id);
   return jsonOk({
     canModerate: hasAnyPermission(permissions, MODERATION_ENTRY_PERMISSIONS),
-    permissions,
+    permissions: Array.from(permissions),
   });
 }

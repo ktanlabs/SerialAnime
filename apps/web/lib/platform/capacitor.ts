@@ -249,7 +249,24 @@ export async function hideStatusBar(): Promise<void> {
 
 export async function showStatusBar(): Promise<void> {
   if (!isNativeApp()) return;
-  const sb = plugin<{ show?: () => Promise<void>; setOverlaysWebView?: (opts: { overlay: boolean }) => Promise<void> }>("StatusBar");
+  const sb = plugin<{
+    show?: () => Promise<void>;
+    setOverlaysWebView?: (opts: { overlay: boolean }) => Promise<void>;
+    setStyle?: (opts: { style: "LIGHT" | "DARK" }) => Promise<void>;
+    setBackgroundColor?: (opts: { color: string }) => Promise<void>;
+  }>("StatusBar");
+  const dark = typeof document !== "undefined" && document.documentElement.getAttribute("data-theme") === "dark";
+  // Koyu temada açık ikonlar, açık temada koyu ikonlar görünür olsun.
+  try {
+    await sb?.setStyle?.({ style: dark ? "LIGHT" : "DARK" });
+  } catch {
+    /* no-op */
+  }
+  try {
+    await sb?.setBackgroundColor?.({ color: dark ? "#0b0b0f" : "#ffffff" });
+  } catch {
+    /* no-op */
+  }
   try {
     await sb?.setOverlaysWebView?.({ overlay: false });
   } catch {

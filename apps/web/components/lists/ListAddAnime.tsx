@@ -106,7 +106,7 @@ export function ListAddAnime({ listId, existingIds, onAdded }: ListAddAnimeProps
             setMessage(null);
           }
         }}
-        className="h-11 w-full rounded-control bg-card px-3.5 text-base ring-1 ring-foreground/10 outline-none transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        className="field h-11 w-full rounded-control px-3.5 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring"
       />
 
       {message ? (

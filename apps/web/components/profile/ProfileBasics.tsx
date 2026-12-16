@@ -66,7 +66,7 @@ export function ProfileBasics({ initialBio, bannerKey }: ProfileBasicsProps) {
           onChange={(event) => setBio(event.target.value.slice(0, 160))}
           rows={3}
           placeholder="Profilinde görünecek kısa bir cümle"
-          className="mt-2 w-full resize-none rounded-md bg-muted/50 px-3 py-2.5 text-base outline-none placeholder:text-muted-foreground ring-1 ring-transparent focus:bg-muted/70 focus:ring-primary"
+          className="field mt-2 w-full resize-none rounded-md px-3 py-2.5 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring"
         />
         <div className="mt-2 flex items-center justify-between gap-2">
           <span className="text-xs tabular-nums text-muted-foreground">{bio.length}/160</span>

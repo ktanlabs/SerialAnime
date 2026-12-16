@@ -102,7 +102,7 @@ export function AvatarPicker({ initialImage }: AvatarPickerProps) {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Karakter adıyla ara…"
-            className="h-10 w-full rounded-md bg-muted/50 pl-9 pr-9 text-base outline-none placeholder:text-muted-foreground ring-1 ring-transparent focus:bg-muted/70 focus:ring-primary"
+            className="field h-10 w-full rounded-md pl-9 pr-9 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring"
           />
           {query ? (
             <button

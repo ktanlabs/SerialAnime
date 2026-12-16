@@ -171,7 +171,7 @@ export function QuestList() {
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Görev ara: yorum, liste, bölüm…"
             autoComplete="off"
-            className="h-10 w-full rounded-control bg-card pl-9 pr-9 text-base ring-1 ring-foreground/10 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
+            className="field h-10 w-full rounded-control pl-9 pr-9 text-base placeholder:text-muted-foreground focus-visible:border-ring sm:text-sm"
           />
           {query ? (
             <button

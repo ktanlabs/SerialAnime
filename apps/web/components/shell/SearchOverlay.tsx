@@ -152,7 +152,7 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Anime, kullanıcı, gönderi veya liste"
-            className="h-12 w-full rounded-control bg-muted/50 pl-12 pr-4 text-base text-foreground ring-1 ring-foreground/10 outline-none transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            className="field h-12 w-full rounded-control pl-12 pr-4 text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring"
           />
         </label>
         <SheetClose className="h-11 shrink-0 rounded-control px-3 text-sm font-semibold text-primary">Vazgeç</SheetClose>

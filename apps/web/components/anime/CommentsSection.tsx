@@ -240,7 +240,7 @@ function Composer({ animeId, episode, parentId, placeholder, onPosted, onCancel,
           onChange={(event) => setText(event.target.value)}
           rows={2}
           placeholder={placeholder}
-          className="min-h-11 min-w-0 flex-1 resize-y rounded-surface bg-secondary px-4 py-2.5 text-foreground outline-none ring-1 ring-transparent placeholder:text-muted-foreground focus:ring-primary"
+          className="field min-h-11 min-w-0 flex-1 resize-y rounded-surface px-4 py-2.5 text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring"
         />
       </div>
 
@@ -413,7 +413,7 @@ function CommentItem({ node, animeId, episode, signedIn, replyingTo, setReplying
                     value={editText}
                     onChange={(event) => setEditText(event.target.value)}
                     rows={4}
-                    className="min-h-24 w-full resize-y rounded-control border border-border bg-background px-3 py-2.5 text-base leading-relaxed text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring"
+                    className="field min-h-24 w-full resize-y rounded-control px-3 py-2.5 text-base leading-relaxed text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring"
                   />
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <button

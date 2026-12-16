@@ -259,7 +259,7 @@ export function DevicePairing() {
               maxLength={PAIRING_CODE_LENGTH + 3}
               placeholder="123456"
               aria-describedby="pairing-code-help"
-              className="h-11 min-w-0 flex-1 rounded-md bg-muted/50 px-3 font-mono text-base tracking-[0.3em] outline-none ring-1 ring-transparent focus:ring-primary"
+              className="field h-11 min-w-0 flex-1 rounded-md px-3 font-mono text-base tracking-[0.3em] outline-none focus-visible:border-ring"
             />
             <button
               type="submit"

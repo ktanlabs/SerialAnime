@@ -9,9 +9,9 @@ import { Callout } from "@/components/ui/kit";
 const APP_BUILD = process.env.NEXT_PUBLIC_BUILD_ID ?? "dev";
 
 const FIELD =
-  "h-12 w-full rounded-control bg-muted/50 px-3.5 text-base font-normal ring-1 ring-foreground/10 outline-none transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring";
+  "field h-12 w-full rounded-control px-3.5 text-base font-normal outline-none placeholder:text-muted-foreground focus-visible:border-ring";
 const AREA =
-  "w-full resize-y rounded-control bg-muted/50 p-3 text-base font-normal ring-1 ring-foreground/10 outline-none transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring";
+  "field w-full resize-y rounded-control p-3 text-base font-normal outline-none placeholder:text-muted-foreground focus-visible:border-ring";
 
 /** Hata bildir: başlık + açıklama; sürüm/derleme kimliği ve geldiğin sayfa otomatik eklenir. */
 export function BugReportForm({ referrerPath }: { referrerPath: string | null }) {

@@ -52,7 +52,7 @@ export function ModerationMenu({
     if (permissions !== null) return;
     void fetch("/api/me/permissions", { cache: "no-store" })
       .then((response) => (response.ok ? response.json() : { permissions: [] }))
-      .then((data: { permissions?: string[] }) => setPermissions(data.permissions ?? []))
+      .then((data: { permissions?: unknown }) => setPermissions(Array.isArray(data.permissions) ? (data.permissions as string[]) : []))
       .catch(() => setPermissions([]));
   }, [permissions]);
 

@@ -72,9 +72,9 @@ export function DmcaForm() {
   }
 
   const field =
-    "h-12 w-full rounded-control bg-muted/50 px-3.5 text-base font-normal ring-1 ring-foreground/10 outline-none transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring";
+    "field h-12 w-full rounded-control px-3.5 text-base font-normal outline-none placeholder:text-muted-foreground focus-visible:border-ring";
   const area =
-    "w-full resize-y rounded-control bg-muted/50 p-3 text-base font-normal ring-1 ring-foreground/10 outline-none transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring";
+    "field w-full resize-y rounded-control p-3 text-base font-normal outline-none placeholder:text-muted-foreground focus-visible:border-ring";
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
