@@ -248,6 +248,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         expiresAt={visibleAccount.expiresAt}
         email={session?.user?.email ?? null}
         username={(session?.user as { username?: string | null } | undefined)?.username ?? null}
+        sanctionId={visibleAccount.sanctionId ?? null}
+        appealStatus={visibleAccount.appealStatus ?? null}
+        appealMessage={visibleAccount.appealMessage ?? null}
+        appealSubmittedAt={visibleAccount.appealSubmittedAt ?? null}
+        appealReviewNote={visibleAccount.appealReviewNote ?? null}
       />
     );
   }

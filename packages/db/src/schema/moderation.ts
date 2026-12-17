@@ -45,6 +45,13 @@ export const userSanction = pgTable(
     expiresAt: timestamp("expires_at", { withTimezone: true }),
     revokedAt: timestamp("revoked_at", { withTimezone: true }),
     revokedBy: text("revoked_by").references(() => user.id, { onDelete: "set null" }),
+    /** Ban itirazı: null = itiraz yok, pending = inceleniyor, approved = kabul, rejected = ret. */
+    appealStatus: text("appeal_status"),
+    appealMessage: text("appeal_message"),
+    appealSubmittedAt: timestamp("appeal_submitted_at", { withTimezone: true }),
+    appealReviewedAt: timestamp("appeal_reviewed_at", { withTimezone: true }),
+    appealReviewedBy: text("appeal_reviewed_by").references(() => user.id, { onDelete: "set null" }),
+    appealReviewNote: text("appeal_review_note"),
   },
   (table) => [index("user_sanctions_user_idx").on(table.userId)],
 );

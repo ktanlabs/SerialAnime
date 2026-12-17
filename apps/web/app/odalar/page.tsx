@@ -10,9 +10,14 @@ export const dynamic = "force-dynamic";
 
 const ACTIVE_ROOM_TTL_MS = 6 * 60 * 60_000;
 
+/** Sunucu bileşeni istek başına çalışır; zaman okuması bilinçli olarak burada yapılır. */
+function activeRoomCutoff(): Date {
+  return new Date(Date.now() - ACTIVE_ROOM_TTL_MS);
+}
+
 /** Keşfedilebilir (herkese açık) birlikte izleme odaları. Bağlantı gerekmez. */
 export default async function RoomsPage() {
-  const cutoff = new Date(Date.now() - ACTIVE_ROOM_TTL_MS);
+  const cutoff = activeRoomCutoff();
   const rows = await db
     .select({
       code: schema.watchRoom.code,

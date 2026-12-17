@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, type ReactNode } from "react";
+import type { SanctionAppealStatus } from "@serialanime/shared";
 
 export interface AccountStatus {
   signedIn: boolean;
@@ -15,6 +16,12 @@ export interface AccountStatus {
   expiresAt: string | null;
   chatBanReason: string | null;
   chatBanExpiresAt: string | null;
+  /** Aktif banın kaydı ve itiraz durumu (ban ekranındaki itiraz formunu besler). */
+  sanctionId?: number | null;
+  appealStatus?: SanctionAppealStatus | null;
+  appealMessage?: string | null;
+  appealSubmittedAt?: string | null;
+  appealReviewNote?: string | null;
 }
 
 export const DEFAULT_ACCOUNT_STATUS: AccountStatus = {

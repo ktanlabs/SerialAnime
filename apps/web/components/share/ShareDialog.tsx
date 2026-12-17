@@ -56,13 +56,21 @@ export function ShareDialog({ open, onOpenChange, title, path, text, anime }: Sh
   const [communitySending, setCommunitySending] = useState(false);
   const [communityResult, setCommunityResult] = useState<string | null>(null);
 
+  // Pencere her açılışında sekme ve arama temizlenir (effect içinde senkron setState yerine türetilmiş durum).
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    if (open) {
+      setTab("link");
+      setQuery("");
+      setUsers([]);
+      setCommunityText(caption);
+      setCommunityResult(null);
+    }
+  }
+
   useEffect(() => {
     if (!open) return;
-    setTab("link");
-    setQuery("");
-    setUsers([]);
-    setCommunityText(caption);
-    setCommunityResult(null);
     void fetch("/api/conversations", { cache: "no-store" })
       .then((response) => (response.ok ? response.json() : { conversations: [] }))
       .then((data: { conversations?: ConversationRow[] }) => setConversations(data.conversations ?? []))
@@ -78,16 +86,17 @@ export function ShareDialog({ open, onOpenChange, title, path, text, anime }: Sh
     return () => document.removeEventListener("keydown", onKey);
   }, [open, onOpenChange]);
 
+  const userQueryActive = query.trim().length >= 2;
+  const visibleUsers = userQueryActive ? users : [];
+
   useEffect(() => {
     if (!open || tab !== "dm") return;
-    if (query.trim().length < 2) {
-      setUsers([]);
-      return;
-    }
+    const term = query.trim();
+    if (term.length < 2) return;
     const controller = new AbortController();
-    setLoadingUsers(true);
     const timer = window.setTimeout(() => {
-      void fetch(`/api/search?type=users&q=${encodeURIComponent(query.trim())}`, {
+      setLoadingUsers(true);
+      void fetch(`/api/search?type=users&q=${encodeURIComponent(term)}`, {
         cache: "no-store",
         signal: controller.signal,
       })
@@ -282,7 +291,7 @@ export function ShareDialog({ open, onOpenChange, title, path, text, anime }: Sh
                   className="press inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-black text-sm font-semibold text-white"
                 >
                   <span aria-hidden="true" className="text-base font-bold">X</span>
-                  X'te paylaş
+                  X&apos;te paylaş
                 </a>
               </div>
 
@@ -309,14 +318,14 @@ export function ShareDialog({ open, onOpenChange, title, path, text, anime }: Sh
                   className="h-11 w-full rounded-2xl border border-border bg-background pl-9 pr-3 text-base outline-none focus:border-ring focus:ring-2 focus:ring-primary/25"
                 />
               </div>
-              {loadingUsers ? (
+              {userQueryActive && loadingUsers ? (
                 <div className="flex justify-center py-4">
                   <Loader2 className="size-5 animate-spin text-muted-foreground" />
                 </div>
               ) : null}
-              {query.trim().length >= 2 && users.length > 0 ? (
+              {visibleUsers.length > 0 ? (
                 <ul className="flex flex-col gap-1">
-                  {users.map((user) => (
+                  {visibleUsers.map((user) => (
                     <li key={user.id}>
                       <button
                         type="button"

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { db, desc, eq, schema } from "@serialanime/db";
-import { isSanctionType, type SanctionType } from "@serialanime/shared";
+import { isSanctionAppealStatus, isSanctionType, type SanctionAppealStatus, type SanctionType } from "@serialanime/shared";
 
 export interface AdminSanctionRow {
   id: number;
@@ -12,6 +12,10 @@ export interface AdminSanctionRow {
   revokedAt: string | null;
   username: string | null;
   active: boolean;
+  appealStatus: SanctionAppealStatus | null;
+  appealMessage: string | null;
+  appealSubmittedAt: string | null;
+  appealReviewNote: string | null;
 }
 
 /** Son yaptırımlar: hedef kullanıcı, tür ve süre ile birlikte. Okuma amaçlıdır. */
@@ -24,6 +28,10 @@ export async function listRecentSanctions(limit = 60): Promise<AdminSanctionRow[
       issuedAt: schema.userSanction.issuedAt,
       expiresAt: schema.userSanction.expiresAt,
       revokedAt: schema.userSanction.revokedAt,
+      appealStatus: schema.userSanction.appealStatus,
+      appealMessage: schema.userSanction.appealMessage,
+      appealSubmittedAt: schema.userSanction.appealSubmittedAt,
+      appealReviewNote: schema.userSanction.appealReviewNote,
       username: schema.user.username,
     })
     .from(schema.userSanction)
@@ -43,5 +51,9 @@ export async function listRecentSanctions(limit = 60): Promise<AdminSanctionRow[
       revokedAt: row.revokedAt?.toISOString() ?? null,
       username: row.username,
       active: row.revokedAt === null && (row.expiresAt === null || row.expiresAt.getTime() > now),
+      appealStatus: isSanctionAppealStatus(row.appealStatus) ? row.appealStatus : null,
+      appealMessage: row.appealMessage,
+      appealSubmittedAt: row.appealSubmittedAt?.toISOString() ?? null,
+      appealReviewNote: row.appealReviewNote,
     }));
 }

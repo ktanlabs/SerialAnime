@@ -61,6 +61,12 @@ function GlobalPlayerLayer({
   const [miniPos, setMiniPos] = useState<{ left: number; top: number } | null>(null);
   const [compact, setCompact] = useState(false);
   const [hidden, setHidden] = useState(false);
+  // Yerleşik oynatıcıya dönünce gizlenme durumu sıfırlanır (effect içinde senkron setState yerine türetilmiş durum).
+  const [prevDocked, setPrevDocked] = useState(docked);
+  if (prevDocked !== docked) {
+    setPrevDocked(docked);
+    if (docked) setHidden(false);
+  }
   const dragRef = useRef<{ pointerId: number; offsetX: number; offsetY: number; moved: boolean } | null>(null);
   const [dockedLayout, setDockedLayout] = useState<{
     left: number;
@@ -133,10 +139,6 @@ function GlobalPlayerLayer({
       window.removeEventListener("scroll", schedule);
     };
   }, [docked, slot, dockedLayout]);
-
-  useEffect(() => {
-    if (docked) setHidden(false);
-  }, [docked]);
 
   function isDragTarget(target: EventTarget | null): boolean {
     const node = target as HTMLElement | null;

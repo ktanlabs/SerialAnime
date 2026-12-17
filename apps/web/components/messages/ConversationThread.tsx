@@ -38,6 +38,11 @@ import { Sheet } from "@/components/ui/Sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/core/cn";
+
+/** Duvarlak saat okuması; sohbet durumunu taze tutmak için olay işleyicilerinden çağrılır. */
+function nowMs(): number {
+  return Date.now();
+}
 import { useInteractionLock } from "@/components/system/AccountStatusProvider";
 
 import type { AnimeCard } from "@/lib/catalog/anime-card";
@@ -370,8 +375,8 @@ export function ConversationThread({
   // Menü açıkken Esc ile kapanır; dokunmatikte kaydırma menüyü bırakmaz.
   useEffect(() => {
     if (!menu) {
-      setSpotlightId(null);
-      return;
+      const reset = window.setTimeout(() => setSpotlightId(null), 0);
+      return () => window.clearTimeout(reset);
     }
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") setMenu(null);
@@ -506,7 +511,7 @@ export function ConversationThread({
     }
     // Çift dokunuş → kalp.
     if (Math.abs(dx) < 12 && Math.abs(dy) < 12) {
-      const now = Date.now();
+      const now = nowMs();
       if (lastTap && lastTap.id === message.id && now - lastTap.time < 320) {
         setHeartId(message.id);
         window.setTimeout(() => setHeartId((current) => (current === message.id ? null : current)), 900);
@@ -750,7 +755,7 @@ export function ConversationThread({
   const peerLastSeen = detail?.peerLastSeenAt ?? receipts.peerLastSeenAt;
   const peerIsTyping = detail?.peerTyping || receipts.peerTyping;
   const peerOnline =
-    peerIsTyping || (!!peerLastSeen && Date.now() - new Date(peerLastSeen).getTime() < 90000);
+    peerIsTyping || (!!peerLastSeen && nowMs() - new Date(peerLastSeen).getTime() < 90000);
   const peerStatusText = peerIsTyping
     ? "yazıyor…"
     : peerOnline

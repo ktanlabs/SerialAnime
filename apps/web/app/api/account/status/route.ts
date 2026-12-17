@@ -1,5 +1,5 @@
 import { db, eq, schema } from "@serialanime/db";
-import { deletionRemaining } from "@serialanime/shared";
+import { deletionRemaining, type SanctionAppealStatus } from "@serialanime/shared";
 import { auth } from "@/lib/auth/auth";
 import { getEnforcementState, listSanctionsForUser } from "@/lib/moderation/sanctions";
 import { finalizeAccount } from "@/lib/account/deletion";
@@ -20,6 +20,11 @@ const EMPTY = {
   expiresAt: null as string | null,
   chatBanReason: null as string | null,
   chatBanExpiresAt: null as string | null,
+  sanctionId: null as number | null,
+  appealStatus: null as SanctionAppealStatus | null,
+  appealMessage: null as string | null,
+  appealSubmittedAt: null as string | null,
+  appealReviewNote: null as string | null,
 };
 
 function active(item: { revokedAt: string | null; expiresAt: string | null }): boolean {
@@ -85,5 +90,10 @@ export async function GET(request: Request) {
     expiresAt: ban?.expiresAt ?? null,
     chatBanReason: chatBan?.reason ?? null,
     chatBanExpiresAt: chatBan?.expiresAt ?? null,
+    sanctionId: ban?.id ?? null,
+    appealStatus: ban?.appealStatus ?? null,
+    appealMessage: ban?.appealMessage ?? null,
+    appealSubmittedAt: ban?.appealSubmittedAt ?? null,
+    appealReviewNote: ban?.appealReviewNote ?? null,
   });
 }

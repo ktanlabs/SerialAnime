@@ -26,6 +26,8 @@ export interface PublicProfile {
   createdAt: Date;
   frozenAt: Date | null;
   deletedAt: Date | null;
+  /** Silme talebi verilmiş mi? Bekleme süresince profil "silinme sürecinde" görünür. */
+  deletionRequestedAt: Date | null;
 }
 
 /**
@@ -66,6 +68,7 @@ export async function findProfileByUsername(username: string): Promise<PublicPro
       createdAt: schema.user.createdAt,
       frozenAt: schema.user.frozenAt,
       deletedAt: schema.user.deletedAt,
+      deletionRequestedAt: schema.user.deletionRequestedAt,
     })
     .from(schema.user)
     .where(eq(schema.user.username, username.toLowerCase()))
@@ -88,6 +91,7 @@ export async function findProfileByUsername(username: string): Promise<PublicPro
     createdAt: row.createdAt,
     frozenAt: row.frozenAt,
     deletedAt: row.deletedAt,
+    deletionRequestedAt: row.deletionRequestedAt,
   };
 }
 

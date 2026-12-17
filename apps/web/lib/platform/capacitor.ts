@@ -189,8 +189,9 @@ export function useIsTv(): boolean {
   useEffect(() => {
     let alive = true;
     // Önce buluşsal tespit ile anında TV moduna geç (yanlış negatiften kaçın).
+    // Senkron setState yerine bir sonraki göreve ertelenir; ilk boyama istemciyle aynı kalır.
     const heuristic = heuristicTv();
-    if (heuristic) setValue(true);
+    const timer = heuristic ? window.setTimeout(() => { if (alive) setValue(true); }, 0) : 0;
     refreshTvStatus().then((next) => {
       if (alive) setValue(next);
     });
@@ -198,6 +199,7 @@ export function useIsTv(): boolean {
     window.addEventListener("tv-status-changed", handler);
     return () => {
       alive = false;
+      window.clearTimeout(timer);
       window.removeEventListener("tv-status-changed", handler);
     };
   }, []);

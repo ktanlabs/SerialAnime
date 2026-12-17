@@ -197,6 +197,7 @@ export function usePlayerEngine({
 
   // İlk bağlanmada sayaç artmaz: akış yalnızca bir kez yüklenir. Sayaç, öğe yeniden
   // kurulduğunda (tam ekran aç/kapat) artar.
+  // eslint-disable-next-line react-hooks/immutability -- ref geri çağrısı render sonrası video öğesini bağlar
   const attachVideo = useCallback((element: HTMLVideoElement | null) => {
     videoRef.current = element;
     if (!element) return;

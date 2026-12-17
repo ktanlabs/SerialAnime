@@ -286,9 +286,15 @@ export function WatchRoomPanel({
   const [joinCode, setJoinCode] = useState("");
   const [joinPassword, setJoinPassword] = useState("");
 
+  // Panel her açılışında eski hata mesajı temizlenir (effect içinde senkron setState yerine türetilmiş durum).
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    if (open) setError(null);
+  }
+
   useEffect(() => {
     if (!open) return;
-    setError(null);
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };

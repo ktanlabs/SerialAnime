@@ -127,6 +127,11 @@ export function AdminShell({
 }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [lastPathname, setLastPathname] = useState(pathname);
+  if (lastPathname !== pathname) {
+    setLastPathname(pathname);
+    setMobileOpen(false);
+  }
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [query, setQuery] = useState("");
   const paletteInput = useRef<HTMLInputElement>(null);
@@ -172,10 +177,6 @@ export function AdminShell({
     }
     return undefined;
   }, [paletteOpen]);
-
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [pathname]);
 
   const sidebar = (
     <div className="flex h-full flex-col">

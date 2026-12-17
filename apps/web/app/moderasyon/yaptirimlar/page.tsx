@@ -1,6 +1,7 @@
 import { Gavel } from "lucide-react";
-import { SANCTION_LABELS, hasPermission, type Permission } from "@serialanime/shared";
+import { SANCTION_APPEAL_LABELS, SANCTION_LABELS, hasPermission, type Permission } from "@serialanime/shared";
 import { AdminBadge, AdminCard, AdminEmpty, AdminPageHeader } from "@/components/admin/AdminUI";
+import { AppealDecision } from "@/components/admin/AppealDecision";
 import { SanctionForm } from "@/components/admin/SanctionForm";
 import { listRecentSanctions } from "@/lib/admin/sanctions";
 import { getPermissionsForUser } from "@/lib/auth/rbac";
@@ -27,6 +28,7 @@ export default async function AdminSanctionsPage() {
   }
 
   const canIssue = can("users.warn") || can("users.mute") || can("users.ban");
+  const canReviewAppeals = can("users.ban") || can("users.manage");
   const sanctions = await listRecentSanctions(60).catch(() => []);
   const activeCount = sanctions.filter((row) => row.active).length;
 
@@ -66,6 +68,27 @@ export default async function AdminSanctionsPage() {
                       <AdminBadge tone={row.active ? "danger" : "neutral"}>{row.active ? "Etkin" : "Sonlandı"}</AdminBadge>
                     </div>
                     <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{row.reason}</p>
+                    {row.appealStatus ? (
+                      <div className="mt-2 rounded-control border border-border bg-muted/40 p-2.5 text-left">
+                        <p className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+                          İtiraz
+                          <AdminBadge tone={row.appealStatus === "pending" ? "warning" : row.appealStatus === "approved" ? "sky" : "neutral"}>
+                            {SANCTION_APPEAL_LABELS[row.appealStatus]}
+                          </AdminBadge>
+                        </p>
+                        {row.appealMessage ? (
+                          <p className="mt-1 whitespace-pre-line break-words text-xs leading-relaxed text-muted-foreground">
+                            “{row.appealMessage}”
+                          </p>
+                        ) : null}
+                        {row.appealReviewNote ? (
+                          <p className="mt-1 text-xs text-muted-foreground">Karar notu: {row.appealReviewNote}</p>
+                        ) : null}
+                        {row.appealStatus === "pending" && canReviewAppeals ? (
+                          <AppealDecision sanctionId={row.id} />
+                        ) : null}
+                      </div>
+                    ) : null}
                   </div>
                   <div className="shrink-0 text-right text-[0.68rem] leading-relaxed text-muted-foreground">
                     <p>{new Date(row.issuedAt).toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" })}</p>

@@ -1,7 +1,9 @@
 "use client";
 
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Ban, LogOut, Mail } from "lucide-react";
+import { Ban, Clock, LogOut, Mail, Send } from "lucide-react";
+import { APPEAL_MESSAGE_MAX, APPEAL_MESSAGE_MIN, SANCTION_APPEAL_LABELS, type SanctionAppealStatus } from "@serialanime/shared";
 import { authClient } from "@/lib/auth/auth-client";
 
 interface AccountBlockedScreenProps {
@@ -9,25 +11,90 @@ interface AccountBlockedScreenProps {
   expiresAt: string | null;
   email: string | null;
   username?: string | null;
+  sanctionId: number | null;
+  appealStatus: SanctionAppealStatus | null;
+  appealMessage: string | null;
+  appealSubmittedAt: string | null;
+  appealReviewNote: string | null;
 }
 
-function expiryLabel(iso: string | null): string | null {
+function formatDate(iso: string | null): string | null {
   if (!iso) return null;
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return null;
   return date.toLocaleString("tr-TR", { dateStyle: "long", timeStyle: "short" });
 }
 
+const APPEAL_ERRORS: Record<string, string> = {
+  invalid_message: `İtiraz metni ${APPEAL_MESSAGE_MIN}–${APPEAL_MESSAGE_MAX} karakter olmalı.`,
+  already_appealed: "Bu ban için zaten bir itirazın var.",
+  not_active: "Bu yaptırım artık etkin değil.",
+  not_found: "Ban kaydı bulunamadı.",
+};
+
 /**
  * Yasaklı hesap için tam ekran. Normal site arayüzü ve API'leri kapalıdır; kullanıcı yalnızca
  * ban türünü, gerekçesini, bitiş tarihini ve itiraz yolunu görür. Geçici banın süresi dolunca
- * sunucu kısıtı kendiliğinden kaldırır.
+ * veya itiraz kabul edilince sunucu kısıtı kendiliğinden kaldırır.
  */
-export function AccountBlockedScreen({ reason, expiresAt, email, username }: AccountBlockedScreenProps) {
+export function AccountBlockedScreen({
+  reason,
+  expiresAt,
+  email,
+  username,
+  sanctionId,
+  appealStatus,
+  appealMessage,
+  appealSubmittedAt,
+  appealReviewNote,
+}: AccountBlockedScreenProps) {
   const router = useRouter();
-  const until = expiryLabel(expiresAt);
+  const until = formatDate(expiresAt);
   const permanent = !expiresAt;
   const handle = username?.trim() || null;
+
+  // İtiraz formu: yalnızca aktif ban varsa ve daha önce kabul edilmemiş/incelenmemiş itiraz yoksa.
+  const [status, setStatus] = useState<SanctionAppealStatus | null>(appealStatus);
+  const [message, setMessage] = useState("");
+  const [submittedAt, setSubmittedAt] = useState(appealSubmittedAt);
+  const [submittedMessage, setSubmittedMessage] = useState(appealMessage);
+  const [submitting, setSubmitting] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
+
+  const canAppeal = sanctionId !== null && status !== "pending" && status !== "approved";
+  const trimmed = message.trim();
+  const tooShort = trimmed.length < APPEAL_MESSAGE_MIN;
+
+  async function submitAppeal(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitting || sanctionId === null || tooShort) return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/account/appeal", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sanctionId, message: trimmed }),
+      });
+      const data = (await response.json().catch(() => ({}))) as { error?: string };
+      if (!response.ok) {
+        setError((data.error && APPEAL_ERRORS[data.error]) || "İtiraz gönderilemedi. Tekrar dene.");
+        return;
+      }
+      setStatus("pending");
+      setSubmittedAt(new Date().toISOString());
+      setSubmittedMessage(trimmed);
+      setSent(true);
+      setFormOpen(false);
+      setMessage("");
+    } catch {
+      setError("Bağlantı kurulamadı. Tekrar dene.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   async function signOut() {
     await authClient.signOut().catch(() => undefined);
@@ -91,18 +158,117 @@ export function AccountBlockedScreen({ reason, expiresAt, email, username }: Acc
             </div>
           </dl>
 
+          {status ? (
+            <div
+              role="status"
+              className="w-full rounded-surface border border-border bg-muted/40 p-4 text-left text-sm"
+            >
+              <p className="flex items-center gap-2 font-semibold">
+                <Clock className="size-4" aria-hidden="true" />
+                İtirazın: {SANCTION_APPEAL_LABELS[status]}
+              </p>
+              {submittedMessage ? (
+                <p className="mt-2 whitespace-pre-line break-words text-muted-foreground">
+                  “{submittedMessage}”
+                </p>
+              ) : null}
+              {formatDate(submittedAt) ? (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Gönderim: {formatDate(submittedAt)}
+                </p>
+              ) : null}
+              {status === "rejected" ? (
+                <>
+                  {appealReviewNote?.trim() ? (
+                    <p className="mt-2 text-xs text-muted-foreground">Not: {appealReviewNote}</p>
+                  ) : null}
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Yeni bilgi veya belge varsa yeniden itiraz edebilirsin.
+                  </p>
+                </>
+              ) : status === "pending" ? (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Yönetim ekibi itirazını inceleyecek. Sonuç hesabına bildirim olarak gelecek.
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+
+          {sent ? (
+            <p role="status" className="text-sm font-medium text-emerald-600 dark:text-emerald-400">
+              İtirazın alındı.
+            </p>
+          ) : null}
+
+          {canAppeal && formOpen ? (
+            <form onSubmit={submitAppeal} className="flex w-full flex-col gap-2.5 text-left">
+              <label className="text-sm font-semibold" htmlFor="ban-appeal-message">
+                İtiraz gerekçen
+              </label>
+              <textarea
+                id="ban-appeal-message"
+                value={message}
+                onChange={(event) => setMessage(event.target.value)}
+                rows={4}
+                maxLength={APPEAL_MESSAGE_MAX}
+                required
+                aria-describedby="ban-appeal-hint"
+                placeholder="Banın neden hatalı olduğunu kısaca anlat."
+                className="w-full rounded-control border border-border bg-background px-3 py-2 text-base text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+              <p id="ban-appeal-hint" className="text-xs text-muted-foreground">
+                En az {APPEAL_MESSAGE_MIN}, en fazla {APPEAL_MESSAGE_MAX} karakter.
+              </p>
+              {error ? (
+                <p role="alert" className="text-sm text-destructive">
+                  {error}
+                </p>
+              ) : null}
+              <div className="flex gap-2">
+                <button
+                  type="submit"
+                  disabled={submitting || tooShort}
+                  className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-control bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+                >
+                  <Send className="size-4" aria-hidden="true" />
+                  {submitting ? "Gönderiliyor…" : "İtirazı gönder"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFormOpen(false);
+                    setError(null);
+                  }}
+                  disabled={submitting}
+                  className="inline-flex h-11 items-center justify-center rounded-control border border-border bg-card px-4 text-sm font-semibold"
+                >
+                  Vazgeç
+                </button>
+              </div>
+            </form>
+          ) : canAppeal ? (
+            <button
+              type="button"
+              onClick={() => setFormOpen(true)}
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-control bg-primary px-4 text-sm font-semibold text-primary-foreground"
+            >
+              <Send className="size-4" aria-hidden="true" />
+              {status === "rejected" ? "Yeniden itiraz et" : "İtiraz et"}
+            </button>
+          ) : null}
+
           <div className="flex w-full flex-col gap-2 sm:flex-row">
             <a
               href="mailto:destek@serialanime.us.ci?subject=Ban%20itiraz%C4%B1"
-              className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-control border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-control border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted sm:flex-1"
             >
               <Mail className="size-4" aria-hidden="true" />
-              İtiraz et
+              E-posta ile yaz
             </a>
             <button
               type="button"
               onClick={() => void signOut()}
-              className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-control bg-destructive px-4 text-sm font-semibold text-white"
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-control bg-destructive px-4 text-sm font-semibold text-white sm:flex-1"
             >
               <LogOut className="size-4" aria-hidden="true" />
               Çıkış yap

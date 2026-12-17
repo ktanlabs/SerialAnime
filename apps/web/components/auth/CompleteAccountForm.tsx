@@ -66,15 +66,15 @@ export function CompleteAccountForm({ email }: { email: string }) {
           ? "Bu kullanıcı adı alınmış. Başka bir tane dene."
           : "Harf, rakam ve alt çizgi.";
 
+  const animeQueryActive = animeQuery.trim().length >= 2;
+  const visibleAnimeHits = animeQueryActive ? animeHits : [];
+
   useEffect(() => {
     const query = animeQuery.trim();
-    if (query.length < 2) {
-      setAnimeHits([]);
-      return;
-    }
+    if (query.length < 2) return;
     const controller = new AbortController();
-    setSearchingAnime(true);
     const timer = window.setTimeout(() => {
+      setSearchingAnime(true);
       void fetch(`/api/search?type=anime&q=${encodeURIComponent(query)}`, {
         signal: controller.signal,
         cache: "no-store",
@@ -272,10 +272,10 @@ export function CompleteAccountForm({ email }: { email: string }) {
                   className="h-11 w-full rounded-control border border-border bg-background pl-9 pr-3 text-base outline-none focus:border-ring focus:ring-2 focus:ring-primary/25"
                 />
               </div>
-              {searchingAnime ? <p className="mt-1.5 text-xs text-muted-foreground">Aranıyor…</p> : null}
-              {animeHits.length > 0 ? (
+              {animeQueryActive && searchingAnime ? <p className="mt-1.5 text-xs text-muted-foreground">Aranıyor…</p> : null}
+              {visibleAnimeHits.length > 0 ? (
                 <ul className="mt-1.5 flex flex-col gap-1">
-                  {animeHits.map((hit) => (
+                  {visibleAnimeHits.map((hit) => (
                     <li key={hit.id}>
                       <button
                         type="button"

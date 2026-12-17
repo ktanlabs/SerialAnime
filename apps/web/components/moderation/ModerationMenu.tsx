@@ -1,10 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useIsClient } from "@/lib/core/use-is-client";
 import { createPortal } from "react-dom";
 import { Ban, MessageSquareOff, ShieldAlert, Trash2, TriangleAlert, X } from "lucide-react";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/core/cn";
+
+/** Varsayılan moderasyon süresi: 7 gün. (Olay işleyicisinde çağrılır.) */
+function defaultSanctionExpiry(): Date {
+  return new Date(Date.now() + 7 * 24 * 60 * 60_000);
+}
 
 interface ModerationMenuProps {
   /** İçerik sahibinin kullanıcı adı (yaptırım için). */
@@ -44,9 +50,7 @@ export function ModerationMenu({
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState<ActionKind | null>(null);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => setMounted(true), []);
+  const isClient = useIsClient();
 
   useEffect(() => {
     if (permissions !== null) return;
@@ -101,11 +105,7 @@ export function ModerationMenu({
       }
       if (!username) return;
       const expiresAt =
-        action === "temp_ban"
-          ? new Date(Date.now() + 7 * 24 * 60 * 60_000).toISOString()
-          : action === "chat_ban"
-            ? new Date(Date.now() + 7 * 24 * 60 * 60_000).toISOString()
-            : undefined;
+        action === "temp_ban" || action === "chat_ban" ? defaultSanctionExpiry().toISOString() : undefined;
       const type = action === "warn" ? "warn" : action === "chat_ban" ? "chat_ban" : action === "temp_ban" ? "temp_ban" : "perma_ban";
       const response = await fetch("/api/admin/sanctions", {
         method: "POST",
@@ -147,7 +147,7 @@ export function ModerationMenu({
         <ShieldAlert className="size-4" aria-hidden="true" />
         {!compact ? "Moderasyon" : null}
       </button>
-      {open && mounted
+      {open && isClient
         ? createPortal(
             <div
               role="dialog"

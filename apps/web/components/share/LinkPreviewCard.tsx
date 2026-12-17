@@ -46,23 +46,16 @@ function findLink(text: string, originHost: string): LinkTarget | null {
  */
 export function LinkPreviewCard({ text, className }: { text: string; className?: string }) {
   const host = typeof window !== "undefined" ? window.location.host : "serialanime.us.ci";
-  const hasLink = useMemo(() => /(?:https?:\/\/|\/(?:anime|oda)\/)/i.test(text), [text]);
+  const link = useMemo(() => {
+    if (!/(?:https?:\/\/|\/(?:anime|oda)\/)/i.test(text)) return null;
+    return findLink(text, host);
+  }, [text, host]);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (!hasLink) {
-      setPreview(null);
-      return;
-    }
-    const link = findLink(text, host);
-    if (!link) {
-      setPreview(null);
-      return;
-    }
+    if (!link) return;
     const controller = new AbortController();
-    setFailed(false);
-    setPreview(null);
     const query =
       link.kind === "internal"
         ? `path=${encodeURIComponent(link.path)}`
@@ -73,15 +66,18 @@ export function LinkPreviewCard({ text, className }: { text: string; className?:
     })
       .then((response) => (response.ok ? response.json() : { preview: null }))
       .then((data: { preview?: Preview | null }) => {
-        if (!controller.signal.aborted) setPreview(data.preview ?? null);
+        if (!controller.signal.aborted) {
+          setFailed(false);
+          setPreview(data.preview ?? null);
+        }
       })
       .catch(() => {
         if (!controller.signal.aborted) setFailed(true);
       });
     return () => controller.abort();
-  }, [text, hasLink, host]);
+  }, [link]);
 
-  if (!preview || failed) return null;
+  if (!link || !preview || failed) return null;
 
   const inner = (
     <>

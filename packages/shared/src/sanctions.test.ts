@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { enforcementFromSanctions, isSanctionActive, type SanctionRecord } from "./sanctions";
+import {
+  appealMessageError,
+  enforcementFromSanctions,
+  isAppealableSanction,
+  isSanctionActive,
+  isSanctionAppealStatus,
+  type SanctionRecord,
+} from "./sanctions";
 
 const NOW = new Date("2026-09-20T12:00:00Z");
 const rec = (over: Partial<SanctionRecord>): SanctionRecord => ({
@@ -51,5 +58,33 @@ describe("enforcementFromSanctions", () => {
       chatBanned: true,
       banned: true,
     });
+  });
+});
+
+describe("ban itirazı kuralları", () => {
+  it("yalnızca hesap erişimini kapatan yaptırımlara itiraz edilir", () => {
+    expect(isAppealableSanction("temp_ban")).toBe(true);
+    expect(isAppealableSanction("perma_ban")).toBe(true);
+    expect(isAppealableSanction("warn")).toBe(false);
+    expect(isAppealableSanction("mute")).toBe(false);
+    expect(isAppealableSanction("chat_ban")).toBe(false);
+  });
+
+  it("itiraz metni 10–1000 karakter olmalı", () => {
+    expect(appealMessageError("kısa")).toBe("invalid_message");
+    expect(appealMessageError("   kısa   ")).toBe("invalid_message");
+    expect(appealMessageError(123)).toBe("invalid_message");
+    expect(appealMessageError(null)).toBe("invalid_message");
+    expect(appealMessageError("Bu ban hatalıydı, lütfen inceleyin.")).toBeNull();
+    expect(appealMessageError("a".repeat(1001))).toBe("invalid_message");
+    expect(appealMessageError("a".repeat(1000))).toBeNull();
+  });
+
+  it("yalnızca bilinen itiraz durumlarını kabul eder", () => {
+    expect(isSanctionAppealStatus("pending")).toBe(true);
+    expect(isSanctionAppealStatus("approved")).toBe(true);
+    expect(isSanctionAppealStatus("rejected")).toBe(true);
+    expect(isSanctionAppealStatus("other")).toBe(false);
+    expect(isSanctionAppealStatus(null)).toBe(false);
   });
 });

@@ -75,6 +75,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
   const banned = enforcement.banned;
   const frozen = Boolean(profile.frozenAt);
   const deleted = Boolean(profile.deletedAt);
+  const deletionPending = !deleted && !frozen && Boolean(profile.deletionRequestedAt);
   const displayName = deleted ? DELETED_USER_NAME : profile.username;
   const activeBan = banned
     ? sanctions.find(
@@ -83,7 +84,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
       )
     : undefined;
 
-  const canShowContent = canSeePosts && !frozen && !deleted;
+  const canShowContent = canSeePosts && !frozen && !deleted && !deletionPending;
   const posts = canShowContent ? await listUserPosts(profile.id, sessionUser?.id ?? null) : [];
   const [equipped, roleLabel, showcase, listsResult] = await Promise.all([
     getEquippedItems(profile.id),
@@ -187,6 +188,12 @@ export default async function PublicProfilePage({ params }: PageProps) {
       title="Bu hesap donduruldu"
       description="Hesap sahibi hesabını dondurdu. Yeniden etkinleştirene kadar içerikler görünmez."
     />
+  ) : deletionPending ? (
+    <EmptyState
+      icon={UserRoundX}
+      title="Bu hesap silinme sürecinde"
+      description="Hesap sahibi hesabını silmek üzere. Süreç tamamlanana kadar içerikler gizlenir."
+    />
   ) : !canSeePosts ? (
     <EmptyState
       icon={Lock}
@@ -250,7 +257,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
           { value: posts.length, label: "gönderi" },
         ]}
         actions={
-          deleted || frozen ? undefined : isSelf ? (
+          deleted || frozen || deletionPending ? undefined : isSelf ? (
             <ButtonLink href="/profil" size="sm" variant="secondary">
               Kendi profilim
             </ButtonLink>
@@ -283,6 +290,11 @@ export default async function PublicProfilePage({ params }: PageProps) {
         <Callout tone="info">
           <strong className="font-semibold">Bu hesap donduruldu.</strong> Hesap sahibi hesabını dondurdu;
           yeniden etkinleştirene kadar içerikleri görünmez ve mesaj gönderilemez.
+        </Callout>
+      ) : deletionPending ? (
+        <Callout tone="info">
+          <strong className="font-semibold">Bu hesap silinme sürecinde.</strong> Silme talebi geri alınırsa
+          hesap yeniden görünür olur.
         </Callout>
       ) : banned ? (
         <Callout tone="danger">

@@ -46,6 +46,9 @@ export function NativeAppUpdatePrompt() {
       setOpen(true);
     }
     })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const dismiss = useCallback(() => {

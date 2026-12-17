@@ -52,3 +52,33 @@ export function enforcementFromSanctions(sanctions: readonly SanctionRecord[], n
 export function isChatSanction(type: SanctionType): boolean {
   return type === "mute" || type === "chat_ban";
 }
+
+/** Ban itirazı durumları. `null` itiraz yapılmadığı anlamına gelir. */
+export const SANCTION_APPEAL_STATUSES = ["pending", "approved", "rejected"] as const;
+export type SanctionAppealStatus = (typeof SANCTION_APPEAL_STATUSES)[number];
+
+export const SANCTION_APPEAL_LABELS: Record<SanctionAppealStatus, string> = {
+  pending: "İncelemede",
+  approved: "Kabul edildi",
+  rejected: "Reddedildi",
+};
+
+export function isSanctionAppealStatus(value: unknown): value is SanctionAppealStatus {
+  return typeof value === "string" && (SANCTION_APPEAL_STATUSES as readonly string[]).includes(value);
+}
+
+/** İtiraz yazısı sınırları. */
+export const APPEAL_MESSAGE_MIN = 10;
+export const APPEAL_MESSAGE_MAX = 1000;
+
+/** İtiraz metni geçerli mi? Geçerliyse null, değilse hata kodu döner. */
+export function appealMessageError(message: unknown): "invalid_message" | null {
+  if (typeof message !== "string") return "invalid_message";
+  const length = message.trim().length;
+  return length < APPEAL_MESSAGE_MIN || length > APPEAL_MESSAGE_MAX ? "invalid_message" : null;
+}
+
+/** Yalnızca hesap erişimini kapatan yaptırımlara itiraz edilebilir. */
+export function isAppealableSanction(type: SanctionType): boolean {
+  return type === "temp_ban" || type === "perma_ban";
+}
