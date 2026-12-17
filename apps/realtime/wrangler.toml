@@ -18,6 +18,7 @@ class_name = "UserHub"
 name = "CHAT_ROOM"
 class_name = "ChatRoom"
 
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["UserHub", "ChatRoom"]
@@ -25,23 +26,6 @@ new_sqlite_classes = ["UserHub", "ChatRoom"]
 [vars]
 # Prod dağıtımında gerçek site adresiyle değiştirilir (preview'da ayrı bir ortam tanımlanabilir).
 ALLOWED_ORIGIN = "http://localhost:3000"
-APP_RELEASE_CHANNEL = "alpha"
-BETTER_AUTH_SECRET = "7b2185287adb6c3e79d6b239964e1cb4029c0f5a0c9ede09a12a10f19d28c2da"
-BETTER_AUTH_URL = "https://ep-gentle-glade-au184niw.neonauth.c-10.us-east-1.aws.neon.tech/neondb/auth"
-CATALOG_INCLUDE_ADULT = "true"
-CRON_SECRET = "11cd9614d272d75fccd9b3d7d6c39b8edaebdb123d2fb4874e07b5087928d86d"
-DATABASE_URL = "postgresql://neondb_owner:npg_qR65BreyQidh@ep-gentle-glade-au184niw-pooler.c-10.us-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
-EMAIL_FROM = "SerialAnime <no-reply@example.com>"
-FOUNDER_EMAIL = "ktanlabs@gmail.com"
-MAL_CLIENT_ID = "32b0bbaa712521b677ad362cbc8c6c77"
-MAL_CLIENT_SECRET = "9f90500360b0b52bbafd4c007a37065daf1207730024e657d7069ef3c2f1bfda"
-NEXT_PUBLIC_SITE_URL = "https://serialanime.us.ci"
-PLAYER_GITHUB_TOKEN = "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"
-PLAYER_SECRET = "9a73d3d462c8d649374d238d151a3291776917ecc384456246f23b692148a314"
-REALTIME_TOKEN_SECRET = "301d91ed6c1731f7b4d4d19b49d83071f500e08a9366da2cafbb16455d6b2b40"
-RESEND_API_KEY = "re_XwySZ9No_7YKbenZyR2yGevSPNoXjHWoF"
-TMDB_API_KEY = "8797e6bce048f32d9a9c4a6c97f5ffee"
-# ...
 
 # Ortam değişkenleri (gerçek değerler `wrangler secret put` ile girilir, buraya YAZILMAZ):
 #   REALTIME_TOKEN_SECRET  — Next.js'in ürettiği kısa ömürlü bağlantı token'ını doğrulamak için
