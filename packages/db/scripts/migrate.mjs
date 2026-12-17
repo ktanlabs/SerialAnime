@@ -146,8 +146,8 @@ async function main() {
   const picked = pickUrl();
   if (!picked) {
     console.error(
-      "[migrate] Veritabanı adresi bulunamadı. Vercel → Settings → Environment Variables bölümünde DATABASE_URL tanımlı olmalı " +
-        "(Production ortamı için işaretli).",
+      "[migrate] Veritabanı adresi bulunamadı. Vercel → Settings → Environment Variables ya da " +
+        "Cloudflare → Worker → Settings → Build → Build variables and secrets bölümünde DATABASE_URL tanımlı olmalı.",
     );
     process.exit(1);
   }

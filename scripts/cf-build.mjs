@@ -15,6 +15,12 @@ const run = (args) => spawnSync("pnpm", args, { cwd: root, stdio: "inherit" }).s
 const branch = process.env.WORKERS_CI_BRANCH ?? process.env.CF_PAGES_BRANCH ?? "";
 const isProduction = branch === "main";
 
+// Teşhis: build ortamına ulaşan ilgili değişkenlerin yalnızca ADLARINI yazdır (değerler gizli).
+const relevant = Object.keys(process.env)
+  .filter((key) => /^(DATABASE_URL|POSTGRES_URL|NEON_|BETTER_AUTH_|NEXT_PUBLIC_|CRON_SECRET|SITE_URL|IS_PRODUCTION_DEPLOY|RUN_MIGRATIONS)/.test(key))
+  .sort();
+console.log(`[cf-build] Build ortamındaki ilgili değişkenler: ${relevant.length ? relevant.join(", ") : "(yok)"}`);
+
 if (isProduction || process.env.RUN_MIGRATIONS === "1") {
   console.log(`[cf-build] Migration'lar uygulanıyor (dal: ${branch || "bilinmiyor"})…`);
   if (run(["db:migrate"]) !== 0) {
