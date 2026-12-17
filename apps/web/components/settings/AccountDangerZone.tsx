@@ -53,8 +53,10 @@ export function AccountDangerZone({ frozen }: { frozen: boolean }) {
         body: JSON.stringify({ confirmation: typed }),
       });
       if (!response.ok) throw new Error();
-      // Silme talebi oluşturuldu: kabuk özel durum ekranını gösterir.
-      window.location.reload();
+      // Sunucu tüm oturumları kapattı; istemci de çıkış yapıp giriş ekranına döner.
+      await authClient.signOut().catch(() => undefined);
+      router.replace("/giris?silme=1");
+      router.refresh();
     } catch {
       setError("Hesap silinemedi. Tekrar dene.");
       setBusy(null);

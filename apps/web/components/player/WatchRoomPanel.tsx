@@ -24,6 +24,7 @@ import { roomErrorText, type WatchRoom } from "@/lib/player/room-client";
 import { ShareDialog } from "@/components/share/ShareDialog";
 import type { AnimeCard } from "@/lib/catalog/anime-card";
 import { cn } from "@/lib/core/cn";
+import { useInteractionLock } from "@/components/system/AccountStatusProvider";
 
 interface WatchRoomPanelProps {
   open: boolean;
@@ -160,6 +161,7 @@ function RoomSettingsForm({
 /** Odada sohbet alanı. Oda sahibi ve konuk aynı bileşeni kullanır. */
 export function RoomChat({ room, disabled }: { room: WatchRoom; disabled: boolean }) {
   const [text, setText] = useState("");
+  const lock = useInteractionLock();
   const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -176,7 +178,7 @@ export function RoomChat({ room, disabled }: { room: WatchRoom; disabled: boolea
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = text.trim();
-    if (!value || disabled) return;
+    if (!value || disabled || lock.locked) return;
     setText("");
     await room.sendMessage(value);
   }
@@ -210,7 +212,17 @@ export function RoomChat({ room, disabled }: { room: WatchRoom; disabled: boolea
         onSubmit={submit}
         className="shrink-0 border-t border-white/10 bg-black/45 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))] z-10"
       >
-        <div className="flex items-end gap-1.5 rounded-2xl border border-white/12 bg-white/[0.08] p-1 pl-3 transition-colors focus-within:border-primary/70 focus-within:ring-2 focus-within:ring-primary/25">
+        {lock.locked ? (
+          <p role="status" className="mb-1.5 text-[0.7rem] leading-snug text-white/65">
+            <span className="font-semibold text-white/85">Sohbet kilitli.</span> {lock.reason}
+          </p>
+        ) : null}
+        <div
+          className={cn(
+            "flex items-end gap-1.5 rounded-2xl border border-white/12 bg-white/[0.08] p-1 pl-3 transition-colors focus-within:border-primary/70 focus-within:ring-2 focus-within:ring-primary/25",
+            lock.locked && "pointer-events-none opacity-50",
+          )}
+        >
           <label htmlFor="room-chat-input" className="sr-only">
             Oda sohbeti
           </label>
@@ -222,9 +234,9 @@ export function RoomChat({ room, disabled }: { room: WatchRoom; disabled: boolea
               const target = event.currentTarget;
               window.setTimeout(() => target.scrollIntoView({ block: "nearest" }), 250);
             }}
-            placeholder={disabled ? "Sohbet bu odada kapalı" : "Mesaj yaz…"}
+            placeholder={lock.locked ? "Sohbet kısıtlaması var" : disabled ? "Sohbet bu odada kapalı" : "Mesaj yaz…"}
             maxLength={240}
-            disabled={disabled}
+            disabled={disabled || lock.locked}
             enterKeyHint="send"
             autoComplete="off"
             className="min-h-9 min-w-0 flex-1 bg-transparent py-1.5 text-base text-white outline-none placeholder:text-white/40 disabled:opacity-50 sm:text-sm"

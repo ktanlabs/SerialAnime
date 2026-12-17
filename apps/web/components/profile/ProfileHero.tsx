@@ -154,7 +154,7 @@ export function ProfileHero({
           {banned ? (
             <span className="inline-flex h-6 items-center gap-1 rounded-item bg-destructive/12 px-2 text-[0.68rem] font-semibold text-destructive">
               <Ban className="size-3.5" aria-hidden="true" />
-              Yasaklı
+              Banlı
             </span>
           ) : null}
           {isPrivate ? (

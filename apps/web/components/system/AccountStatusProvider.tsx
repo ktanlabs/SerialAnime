@@ -8,6 +8,8 @@ export interface AccountStatus {
   chatBanned: boolean;
   frozen: boolean;
   deletionRequested: boolean;
+  deletionRequestedAt?: string | null;
+  deletionScheduledAt?: string | null;
   emailVerified: boolean;
   reason: string | null;
   expiresAt: string | null;
@@ -21,6 +23,8 @@ export const DEFAULT_ACCOUNT_STATUS: AccountStatus = {
   chatBanned: false,
   frozen: false,
   deletionRequested: false,
+  deletionRequestedAt: null,
+  deletionScheduledAt: null,
   emailVerified: true,
   reason: null,
   expiresAt: null,

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Heart, Loader2, MessageSquare, MoreHorizontal, Pencil, Reply, Send, ShieldAlert, Trash2 } from "lucide-react";
+import { Heart, Loader2, Lock, MessageSquare, MoreHorizontal, Pencil, Reply, Send, ShieldAlert, Trash2 } from "lucide-react";
+import { useInteractionLock } from "@/components/system/AccountStatusProvider";
 import { COMMENT_MAX_LENGTH, relativeTimeTr } from "@serialanime/shared";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { ReportButton } from "@/components/moderation/ReportButton";
@@ -174,6 +175,7 @@ interface ComposerProps {
 }
 
 function Composer({ animeId, episode, parentId, placeholder, onPosted, onCancel, viewerImage = null }: ComposerProps) {
+  const lock = useInteractionLock();
   const [text, setText] = useState("");
   const [spoiler, setSpoiler] = useState(false);
   const [posting, setPosting] = useState(false);
@@ -209,6 +211,21 @@ function Composer({ animeId, episode, parentId, placeholder, onPosted, onCancel,
     } finally {
       setPosting(false);
     }
+  }
+
+  if (lock.locked) {
+    return (
+      <div
+        role="status"
+        className="flex items-start gap-2.5 rounded-surface border border-dashed border-border bg-muted/40 p-3.5 text-sm text-muted-foreground"
+      >
+        <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        <div className="min-w-0">
+          <p className="font-semibold text-foreground">Yorum yazma kilitli</p>
+          <p className="mt-0.5 text-xs leading-relaxed">{lock.reason} Kısıt kalkınca tekrar yorum yazabilirsin.</p>
+        </div>
+      </div>
+    );
   }
 
   return (

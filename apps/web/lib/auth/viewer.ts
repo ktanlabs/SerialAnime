@@ -76,6 +76,11 @@ export async function sessionUserFromHeaders(requestHeaders: Headers): Promise<S
     banned: false,
   };
 
+  // Aktif genel ban: site içeriğine ve kimlikli tüm uç noktalara erişim kapalıdır. Kullanıcı
+  // yalnızca /api/account/status üzerinden ban ekranını (gerekçe, süre, itiraz) görebilir.
+  // Böylece kısıt yalnızca arayüzde değil, doğrudan API çağrılarında da geçerlidir.
+  if (enforcement.banned) return null;
+
   return {
     id: user.id,
     username: user.username ?? null,

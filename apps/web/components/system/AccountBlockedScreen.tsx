@@ -8,6 +8,7 @@ interface AccountBlockedScreenProps {
   reason: string | null;
   expiresAt: string | null;
   email: string | null;
+  username?: string | null;
 }
 
 function expiryLabel(iso: string | null): string | null {
@@ -18,12 +19,15 @@ function expiryLabel(iso: string | null): string | null {
 }
 
 /**
- * Yasaklı hesap için tam ekran. Navbar, alt çubuk ve diğer tüm arayüz gizlenir; kullanıcı yalnızca
- * yasağın nedenini, bitiş tarihini ve çıkış seçeneğini görür.
+ * Yasaklı hesap için tam ekran. Normal site arayüzü ve API'leri kapalıdır; kullanıcı yalnızca
+ * ban türünü, gerekçesini, bitiş tarihini ve itiraz yolunu görür. Geçici banın süresi dolunca
+ * sunucu kısıtı kendiliğinden kaldırır.
  */
-export function AccountBlockedScreen({ reason, expiresAt, email }: AccountBlockedScreenProps) {
+export function AccountBlockedScreen({ reason, expiresAt, email, username }: AccountBlockedScreenProps) {
   const router = useRouter();
   const until = expiryLabel(expiresAt);
+  const permanent = !expiresAt;
+  const handle = username?.trim() || null;
 
   async function signOut() {
     await authClient.signOut().catch(() => undefined);
@@ -32,30 +36,58 @@ export function AccountBlockedScreen({ reason, expiresAt, email }: AccountBlocke
   }
 
   return (
-    <main className="grid min-h-dvh place-items-center bg-bg px-4 py-10">
+    <main className="grid min-h-dvh place-items-center bg-background px-4 py-10">
       <section className="w-full max-w-lg overflow-hidden rounded-surface border border-destructive/25 bg-card shadow-float">
         <div className="h-1.5 w-full bg-destructive" aria-hidden="true" />
         <div className="flex flex-col items-center gap-4 p-6 text-center sm:p-9">
-          <span className="grid size-16 place-items-center rounded-surface bg-destructive/12 text-destructive" aria-hidden="true">
+          <span
+            className="grid size-16 place-items-center rounded-surface bg-destructive/12 text-destructive"
+            aria-hidden="true"
+          >
             <Ban className="size-8" />
           </span>
           <div>
             <p className="kicker justify-center text-destructive">Hesap erişimi kapalı</p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Banlandınız</h1>
+            <h1 className="mt-1 flex flex-wrap items-center justify-center gap-2 text-2xl font-bold tracking-tight sm:text-3xl">
+              <span>Hesabın yasaklandı</span>
+              <span className="inline-flex h-6 items-center gap-1 rounded-item bg-destructive/12 px-2 text-[0.68rem] font-semibold text-destructive">
+                <Ban className="size-3.5" aria-hidden="true" />
+                Banlı
+              </span>
+            </h1>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              {email ? <span className="font-semibold text-foreground">{email}</span> : "Bu hesap"} için platform erişimi
-              kaldırıldı. Topluluk kurallarını ihlal ettiği değerlendirilen hesaplar bu ekranla karşılaşır.
+              {handle ? (
+                <span className="font-semibold text-foreground">@{handle}</span>
+              ) : email ? (
+                <span className="font-semibold text-foreground">{email}</span>
+              ) : (
+                "Bu hesap"
+              )}{" "}
+              için platform erişimi kaldırıldı. Topluluk kurallarını ihlal ettiği değerlendirilen
+              hesaplar bu ekranla karşılaşır; bu sırada site özellikleri kullanılamaz.
             </p>
           </div>
 
-          <dl className="w-full divide-y divide-border overflow-hidden rounded-surface border border-border bg-muted/50 text-left">
+          <dl className="w-full divide-y divide-border overflow-hidden rounded-surface border border-border bg-muted/40 text-left">
             <div className="px-4 py-3">
-              <dt className="text-[0.68rem] font-bold uppercase tracking-wide text-muted-foreground">Gerekçe</dt>
-              <dd className="mt-0.5 break-words text-sm font-medium">{reason?.trim() || "Belirtilmedi"}</dd>
+              <dt className="text-[0.68rem] font-bold uppercase tracking-wide text-muted-foreground">
+                Ban türü
+              </dt>
+              <dd className="mt-0.5 text-sm font-medium">{permanent ? "Kalıcı ban" : "Geçici ban"}</dd>
             </div>
             <div className="px-4 py-3">
-              <dt className="text-[0.68rem] font-bold uppercase tracking-wide text-muted-foreground">Bitiş</dt>
-              <dd className="mt-0.5 text-sm font-medium">{until ?? "Kalıcı yasaklama"}</dd>
+              <dt className="text-[0.68rem] font-bold uppercase tracking-wide text-muted-foreground">
+                Gerekçe
+              </dt>
+              <dd className="mt-0.5 break-words text-sm font-medium">
+                {reason?.trim() || "Belirtilmedi"}
+              </dd>
+            </div>
+            <div className="px-4 py-3">
+              <dt className="text-[0.68rem] font-bold uppercase tracking-wide text-muted-foreground">
+                Bitiş
+              </dt>
+              <dd className="mt-0.5 text-sm font-medium">{until ?? "Süresiz (kalıcı)"}</dd>
             </div>
           </dl>
 

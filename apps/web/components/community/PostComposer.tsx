@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { Lock } from "lucide-react";
+import { useInteractionLock } from "@/components/system/AccountStatusProvider";
 import { POST_MAX_LENGTH, relativeTimeTr } from "@serialanime/shared";
 import { Avatar } from "@/components/ui/kit";
 import { PostText } from "@/components/community/PostText";
@@ -52,6 +54,7 @@ export function PostComposer({
   const [posting, setPosting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const lock = useInteractionLock();
 
   const length = Array.from(text).length;
   const remaining = POST_MAX_LENGTH - length;
@@ -97,6 +100,21 @@ export function PostComposer({
       event.preventDefault();
       void submit();
     }
+  }
+
+  if (lock.locked) {
+    return (
+      <div
+        role="status"
+        className="flex items-start gap-2.5 rounded-surface border border-dashed border-border bg-muted/40 p-3.5 text-sm text-muted-foreground"
+      >
+        <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        <div className="min-w-0">
+          <p className="font-semibold text-foreground">Paylaşım kilitli</p>
+          <p className="mt-0.5 text-xs leading-relaxed">{lock.reason} Kısıt kalkınca tekrar paylaşabilirsin.</p>
+        </div>
+      </div>
+    );
   }
 
   return (

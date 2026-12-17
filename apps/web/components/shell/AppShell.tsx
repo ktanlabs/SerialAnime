@@ -24,6 +24,7 @@ import { TvSpatialNav } from "@/components/system/TvSpatialNav";
 import { TvPairingScreen } from "@/components/tv/TvPairingScreen";
 import { TvNav } from "@/components/tv/TvNav";
 import { useIsTv } from "@/lib/platform/capacitor";
+import { AccountBlockedScreen } from "@/components/system/AccountBlockedScreen";
 import { AccountDeletionScreen } from "@/components/system/AccountDeletionScreen";
 import { AccountFrozenScreen } from "@/components/system/AccountFrozenScreen";
 import { AccountNoticeBanner } from "@/components/system/AccountNoticeBanner";
@@ -35,6 +36,7 @@ import { OnboardingGate } from "@/components/auth/OnboardingGate";
 import { GenreOnboardingGate } from "@/components/auth/GenreOnboardingGate";
 import { OnboardingTour } from "@/components/onboarding/OnboardingTour";
 import { QuestCelebration } from "@/components/gamification/QuestCelebration";
+import { NewYearLayer } from "@/components/theme/NewYearLayer";
 import { StreakWelcome } from "@/components/home/StreakWelcome";
 import { UpdatePrompt } from "@/components/update/UpdatePrompt";
 import { authClient } from "@/lib/auth/auth-client";
@@ -239,8 +241,19 @@ export function AppShell({ children }: { children: ReactNode }) {
     };
   }, [sessionUserId]);
 
+  if (visibleAccount?.banned) {
+    return (
+      <AccountBlockedScreen
+        reason={visibleAccount.reason}
+        expiresAt={visibleAccount.expiresAt}
+        email={session?.user?.email ?? null}
+        username={(session?.user as { username?: string | null } | undefined)?.username ?? null}
+      />
+    );
+  }
+
   if (visibleAccount?.deletionRequested) {
-    return <AccountDeletionScreen />;
+    return <AccountDeletionScreen scheduledAt={visibleAccount.deletionScheduledAt ?? null} />;
   }
 
   if (visibleAccount?.frozen) {
@@ -273,6 +286,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         İçeriğe geç
       </a>
 
+      <NewYearLayer />
       <PushRegistration />
       <NativeInit />
       <NativeDeepLinkHandler />

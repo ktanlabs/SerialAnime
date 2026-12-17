@@ -38,6 +38,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/core/cn";
+import { useInteractionLock } from "@/components/system/AccountStatusProvider";
 
 import type { AnimeCard } from "@/lib/catalog/anime-card";
 import { LinkPreviewCard } from "@/components/share/LinkPreviewCard";
@@ -203,6 +204,7 @@ export function ConversationThread({
     peerTyping: false,
   });
   const [draft, setDraft] = useState("");
+  const lock = useInteractionLock();
   const [replyTo, setReplyTo] = useState<ThreadMessage | null>(null);
   const [editing, setEditing] = useState<ThreadMessage | null>(null);
   const [sending, setSending] = useState(false);
@@ -601,7 +603,7 @@ export function ConversationThread({
   async function submit(event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault();
     const text = draft.trim();
-    if (!text || sending || !detail) return;
+    if (!text || sending || !detail || lock.locked) return;
     setSending(true);
     setError(null);
     try {
@@ -1160,7 +1162,18 @@ export function ConversationThread({
           </div>
         ) : null}
 
-        <div className="flex items-end gap-1 rounded-[1.6rem] border border-border bg-background p-1 shadow-surface transition-shadow focus-within:border-ring focus-within:ring-[3px] focus-within:ring-halo">
+        {lock.locked ? (
+          <p role="status" className="mb-1.5 rounded-control bg-muted/70 px-3 py-2 text-xs text-muted-foreground">
+            <span className="font-semibold text-foreground">Mesaj gönderme kilitli.</span>{" "}
+            {lock.reason} Kısıt kalkınca tekrar yazabilirsin.
+          </p>
+        ) : null}
+        <div
+          className={cn(
+            "flex items-end gap-1 rounded-[1.6rem] border border-border bg-background p-1 shadow-surface transition-shadow focus-within:border-border focus-within:ring-halo",
+            lock.locked && "pointer-events-none opacity-50",
+          )}
+        >
           <button
             type="button"
             onClick={() => setEmojiOpen((open) => !open)}

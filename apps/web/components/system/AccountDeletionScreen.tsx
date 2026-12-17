@@ -1,23 +1,58 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { Loader2, LogOut, Trash2, Undo2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { CalendarClock, Loader2, LogOut, Trash2, Undo2 } from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { LocalTime } from "@/components/calendar/LocalTime";
 import { authClient } from "@/lib/auth/auth-client";
 
 const DELETE_CONFIRMATION = "HESABIMI SIL";
 
+interface AccountDeletionScreenProps {
+  /** Sunucudan gelen planlanan kalıcı silme anı (ISO). */
+  scheduledAt?: string | null;
+}
+
+function remainingLabel(scheduledAt: string | null | undefined): string | null {
+  if (!scheduledAt) return null;
+  // scheduledAt zaten bitiş anı: kalan süre, şimdiden bitişe kadardır.
+  const diff = new Date(scheduledAt).getTime() - Date.now();
+  if (diff <= 0) return null;
+  const totalMinutes = Math.floor(diff / 60_000);
+  const days = Math.floor(totalMinutes / (60 * 24));
+  const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
+  const minutes = totalMinutes % 60;
+  const parts: string[] = [];
+  if (days > 0) parts.push(`${days} gün`);
+  if (hours > 0) parts.push(`${hours} saat`);
+  if (days === 0) parts.push(`${minutes} dakika`);
+  return parts.join(" ");
+}
+
 /**
- * Silme talebi oluşturulmuş hesap için tam ekran. Kullanıcı normal siteye giremez;
- * talebi iptal edebilir ya da hesabını hemen kalıcı olarak silebilir.
+ * Silme talebi oluşturulmuş hesap için tam ekran. Oturum kapatıldığı için kullanıcı yeniden
+ * giriş yaptığında bu ekranla karşılaşır: kalan süreyi ve planlanan tarihi görür, talebi
+ * iptal edebilir ya da hesabını hemen kalıcı olarak silebilir.
  */
-export function AccountDeletionScreen() {
+export function AccountDeletionScreen({ scheduledAt = null }: AccountDeletionScreenProps) {
   const router = useRouter();
   const [busy, setBusy] = useState<"cancel" | "finalize" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [typed, setTyped] = useState("");
+  const [, setTick] = useState(0);
+  const remaining = remainingLabel(scheduledAt);
+
+  // Kalan süre dakika dakika tazelenir; ekran açıkken bilgi bayatlamaz.
+  useEffect(() => {
+    if (!scheduledAt) return;
+    const timer = window.setInterval(() => {
+      if (!remainingLabel(scheduledAt)) window.location.reload();
+      else setTick((value) => value + 1);
+    }, 30_000);
+    return () => window.clearInterval(timer);
+  }, [scheduledAt]);
 
   async function cancelRequest() {
     setBusy("cancel");
@@ -73,14 +108,36 @@ export function AccountDeletionScreen() {
           <div>
             <p className="kicker justify-center text-destructive">Hesap durumu</p>
             <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-              Hesabın için silinme talebi oluşturuldu
+              Hesabın silinme sürecinde
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               Hesabın şu an silinme sürecinde. Bu sırada siteyi normal şekilde kullanamazsın.
-              Talebini iptal edersen hesabın kaldığı yerden açılır; kalıcı silmeyi seçersen
-              hesabın ve oturumların kapatılır, geçmiş içeriklerde adın “Silinen Kullanıcı” olur.
+              Talebini iptal edersen hesabın kaldığı yerden açılır; süre dolduğunda hesabın
+              kalıcı olarak silinir ve geçmiş içeriklerde adın “Silinen Kullanıcı” olur.
             </p>
           </div>
+
+          <dl className="w-full divide-y divide-border overflow-hidden rounded-surface border border-border bg-muted/40 text-left">
+            <div className="flex items-start gap-2.5 px-4 py-3">
+              <CalendarClock className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <div className="min-w-0">
+                <dt className="text-[0.68rem] font-bold uppercase tracking-wide text-muted-foreground">
+                  Kalan süre
+                </dt>
+                <dd className="mt-0.5 text-sm font-semibold">
+                  {remaining ? remaining : "Süre doldu, hesap kapatılıyor…"}
+                </dd>
+              </div>
+            </div>
+            <div className="px-4 py-3">
+              <dt className="text-[0.68rem] font-bold uppercase tracking-wide text-muted-foreground">
+                Planlanan silinme
+              </dt>
+              <dd className="mt-0.5 text-sm font-medium">
+                {scheduledAt ? <LocalTime iso={scheduledAt} mode="datetime" /> : "Belirtilmedi"}
+              </dd>
+            </div>
+          </dl>
 
           {error ? (
             <p role="alert" className="text-sm text-destructive">

@@ -8,16 +8,17 @@ export const metadata: Metadata = {
 };
 
 interface PageProps {
-  searchParams: Promise<{ dogrulandi?: string; google?: string }>;
+  searchParams: Promise<{ dogrulandi?: string; google?: string; silme?: string }>;
 }
 
 export default async function LoginPage({ searchParams }: PageProps) {
-  const { dogrulandi, google } = await searchParams;
+  const { dogrulandi, google, silme } = await searchParams;
   return (
     <LoginForm
       justVerified={dogrulandi === "1"}
       googleError={google === "hata"}
       googleEnabled={isGoogleEnabled()}
+      deletionNotice={silme === "1"}
     />
   );
 }

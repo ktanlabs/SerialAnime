@@ -16,12 +16,15 @@ interface LoginFormProps {
   /** Google yönlendirmesinden hata ile dönüldü (`?google=hata`). */
   googleError?: boolean;
   googleEnabled?: boolean;
+  /** Silme talebi oluşturulduktan sonra giriş ekranına dönüldü (`?silme=1`). */
+  deletionNotice?: boolean;
 }
 
 export function LoginForm({
   justVerified,
   googleError = false,
   googleEnabled = false,
+  deletionNotice = false,
 }: LoginFormProps) {
   const router = useRouter();
   const { data: session } = authClient.useSession();
@@ -136,6 +139,13 @@ export function LoginForm({
       {justVerified ? (
         <p role="status" className="mb-4 rounded-control bg-success/10 px-3 py-2.5 text-sm text-success">
           E-posta adresin doğrulandı. Şimdi giriş yapabilirsin.
+        </p>
+      ) : null}
+
+      {deletionNotice ? (
+        <p role="status" className="mb-4 rounded-control bg-muted px-3 py-2.5 text-sm text-muted-foreground">
+          Hesabın silinme sürecine alındı ve oturumların kapatıldı. Tekrar giriş yaparak kalan
+          süreyi görebilir veya silme talebini iptal edebilirsin.
         </p>
       ) : null}
 

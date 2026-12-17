@@ -43,16 +43,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!anime || anime.isAdult) return { title: "Bölüm", robots: { index: false, follow: false } };
   const title = `${anime.displayTitle} — ${n}. Bölüm`;
   const description = `${anime.displayTitle} ${n}. bölümü SerialAnime'da izle. Kaldığın yerden devam et, oda ile birlikte izle.`;
+  const canonical = `/anime/${anime.slug}/bolum/${n}`;
   return {
     title,
     description,
-    robots: { index: false, follow: false },
+    // Bölüm sayfaları herkese açık içeriktir: yetişkin içerik dışında dizinlenebilir.
+    robots: { index: true, follow: true },
+    alternates: { canonical },
     openGraph: {
       type: "video.episode",
       siteName: SITE_NAME,
       title,
       description,
-      url: `/anime/${anime.slug}/bolum/${n}`,
+      url: canonical,
     },
     twitter: { card: "summary_large_image", title, description },
   };

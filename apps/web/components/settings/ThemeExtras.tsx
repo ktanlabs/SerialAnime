@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { Check, Moon } from "lucide-react";
+import { Check, Moon, Snowflake } from "lucide-react";
 import { useTheme } from "next-themes";
 import {
   ACCENT_CHOICES,
@@ -13,6 +13,15 @@ import {
   isAccentChoice,
   type AccentChoice,
 } from "@/lib/core/theme";
+import {
+  NEW_YEAR_CHOICES,
+  NEW_YEAR_EVENT,
+  NEW_YEAR_LABELS,
+  NEW_YEAR_STORAGE_KEY,
+  readNewYearPref,
+  writeNewYearPref,
+  type NewYearPref,
+} from "@/lib/core/new-year";
 import { cn } from "@/lib/core/cn";
 
 /*
@@ -60,6 +69,21 @@ export function ThemeExtras() {
 
   // Tema "sistem" ise OLED seçimi yalnızca koyu görünümde etkilidir; seçim korunur.
   const [oled, setOled] = useOled();
+  const newYearPref = useSyncExternalStore<NewYearPref>(
+    (callback) => {
+      const onStorage = (event: StorageEvent) => {
+        if (event.key === null || event.key === NEW_YEAR_STORAGE_KEY) callback();
+      };
+      window.addEventListener(NEW_YEAR_EVENT, callback);
+      window.addEventListener("storage", onStorage);
+      return () => {
+        window.removeEventListener(NEW_YEAR_EVENT, callback);
+        window.removeEventListener("storage", onStorage);
+      };
+    },
+    readNewYearPref,
+    () => "auto" as NewYearPref,
+  );
 
   return (
     <div className="flex flex-col gap-5">
@@ -115,6 +139,43 @@ export function ThemeExtras() {
           aria-label="OLED siyah zemini kullan"
         />
       </label>
+
+      <div className="flex flex-col gap-2 rounded-surface border bg-card p-3">
+        <div className="flex items-start gap-3">
+          <span className="grid size-9 shrink-0 place-items-center rounded-control bg-secondary text-foreground">
+            <Snowflake className="size-4" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold">Yılbaşı teması</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+              Mevsimsel kar efekti. Otomatik seçenekte 15 Aralık – 6 Ocak arasında görünür. Hareketi
+              azalt tercihi açıkken çalışmaz.
+            </p>
+          </div>
+        </div>
+        <div role="radiogroup" aria-label="Yılbaşı teması" className="flex flex-wrap gap-2">
+          {NEW_YEAR_CHOICES.map((choice) => {
+            const active = newYearPref === choice;
+            return (
+              <button
+                key={choice}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => writeNewYearPref(choice)}
+                className={cn(
+                  "h-9 rounded-control border px-3.5 text-xs font-semibold transition-colors",
+                  active
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-card text-muted-foreground hover:bg-secondary",
+                )}
+              >
+                {NEW_YEAR_LABELS[choice]}
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
       {resolvedTheme === "light" && oled ? (
         <p className="text-xs text-muted-foreground">

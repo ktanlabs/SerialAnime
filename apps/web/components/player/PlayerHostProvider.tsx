@@ -62,51 +62,77 @@ function GlobalPlayerLayer({
   const [compact, setCompact] = useState(false);
   const [hidden, setHidden] = useState(false);
   const dragRef = useRef<{ pointerId: number; offsetX: number; offsetY: number; moved: boolean } | null>(null);
+  const [dockedLayout, setDockedLayout] = useState<{
+    left: number;
+    docLeft: number;
+    width: number;
+    docTop: number;
+    stickyTop: number;
+  } | null>(null);
+  const [stuck, setStuck] = useState(false);
 
+  // Yerleşim (sol, genişlik, belge üstü) yalnızca düzen değişince ölçülür. Kaydırma sırasında
+  // stil yazılmaz: yapışmadan önce oynatıcı belge içinde absolute durur ve sayfayla birlikte
+  // tarayıcının kendi katmanında akar (sıfır gecikme), eşik geçilince fixed olarak başlığın
+  // altına oturur. Böylece kare kare konum güncellemesinden doğan titreme oluşmaz.
   useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return;
     if (!docked || !slot) {
-      host.style.removeProperty("top");
-      host.style.removeProperty("left");
-      host.style.removeProperty("width");
-      host.style.removeProperty("visibility");
-      return;
+      const frame = window.requestAnimationFrame(() => {
+        setDockedLayout(null);
+        setStuck(false);
+      });
+      return () => window.cancelAnimationFrame(frame);
     }
     let frame = 0;
-    const update = () => {
+    const measure = () => {
       frame = 0;
-      const node = hostRef.current;
-      const target = slot;
-      if (!node || !target) return;
-      const rect = target.getBoundingClientRect();
-      const styles = getComputedStyle(document.documentElement);
-      const header = parseInt(styles.getPropertyValue("--header-h") || "64", 10) || 64;
-      // Sabit üst sınır: sayfa kaydırıldığında oynatıcı başlığın altına yapışır, sayfayla kaymaz.
-      const stickyTop = header + 8;
-      const nextTop = Math.round(Math.max(stickyTop, rect.top));
-      const nextLeft = Math.round(rect.left);
-      const nextWidth = Math.round(rect.width);
-      if (node.style.top !== `${nextTop}px`) node.style.top = `${nextTop}px`;
-      if (node.style.left !== `${nextLeft}px`) node.style.left = `${nextLeft}px`;
-      if (node.style.width !== `${nextWidth}px`) node.style.width = `${nextWidth}px`;
-      node.style.visibility = rect.width > 0 ? "visible" : "hidden";
+      const rect = slot.getBoundingClientRect();
+      if (!rect.width) return;
+      const header =
+        parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 64;
+      const stickyTop = Math.round(header + 8);
+      setDockedLayout({
+        left: Math.round(rect.left),
+        docLeft: Math.round(rect.left + window.scrollX),
+        width: Math.round(rect.width),
+        docTop: Math.round(rect.top + window.scrollY),
+        stickyTop,
+      });
+      setStuck(rect.top <= stickyTop);
     };
     const schedule = () => {
-      if (!frame) frame = window.requestAnimationFrame(update);
+      if (!frame) frame = window.requestAnimationFrame(measure);
     };
-    update();
-    window.addEventListener("scroll", schedule, { passive: true });
+    schedule();
     window.addEventListener("resize", schedule);
     const observer = new ResizeObserver(schedule);
     observer.observe(slot);
     return () => {
       if (frame) window.cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       observer.disconnect();
     };
   }, [docked, slot]);
+
+  // Yalnızca yapışma eşiği geçilirken durum değişir; her karede konum hesaplanmaz.
+  useEffect(() => {
+    if (!docked || !slot || !dockedLayout) return;
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const next = slot.getBoundingClientRect().top <= dockedLayout.stickyTop;
+      setStuck((prev) => (prev === next ? prev : next));
+    };
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(check);
+    };
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+    };
+  }, [docked, slot, dockedLayout]);
 
   useEffect(() => {
     if (docked) setHidden(false);
@@ -191,8 +217,15 @@ function GlobalPlayerLayer({
       ref={hostRef}
       data-global-player
       style={{
-        ...miniStyle,
+        ...(docked && dockedLayout
+          ? {
+              top: stuck ? dockedLayout.stickyTop : dockedLayout.docTop,
+              left: stuck ? dockedLayout.left : dockedLayout.docLeft,
+              width: dockedLayout.width,
+            }
+          : miniStyle),
         touchAction: docked ? undefined : "none",
+        visibility: docked && !dockedLayout ? "hidden" : undefined,
       }}
       onPointerDown={!docked ? onDragStart : undefined}
       onPointerMove={!docked ? onDragMove : undefined}
@@ -202,12 +235,11 @@ function GlobalPlayerLayer({
         if (isDragTarget(event.target)) setCompact((value) => !value);
       } : undefined}
       className={cn(
-        "fixed",
         docked
-          ? "z-30 overflow-hidden rounded-control"
+          ? cn(stuck ? "fixed" : "absolute", "z-30 overflow-hidden rounded-control")
           : compact
-            ? "z-[55] w-[min(13rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl border border-white/12 bg-black shadow-[0_18px_50px_rgba(0,0,0,.6)]"
-            : "bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px)+0.6rem)] right-3 z-[55] w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-white/12 bg-black shadow-[0_18px_50px_rgba(0,0,0,.6)] md:bottom-5 md:right-5",
+            ? "fixed z-[55] w-[min(13rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl border border-white/12 bg-black shadow-[0_18px_50px_rgba(0,0,0,.6)]"
+            : "fixed bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px)+0.6rem)] right-3 z-[55] w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-white/12 bg-black shadow-[0_18px_50px_rgba(0,0,0,.5)] md:bottom-5 md:right-5",
         !docked && "cursor-grab active:cursor-grabbing",
       )}
     >
