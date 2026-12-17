@@ -9,6 +9,10 @@ coverage
 .env.*
 !.env.example
 .vercel
+.open-next
+.wrangler
+.dev.vars
+.dev.vars.*
 next-env.d.ts
 *.tsbuildinfo
 .DS_Store

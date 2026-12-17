@@ -8,6 +8,8 @@
     "dev": "pnpm --filter @serialanime/web dev",
     "dev:all": "turbo run dev",
     "build": "turbo run build",
+    "cf:build": "node scripts/cf-build.mjs",
+    "cf:deploy": "pnpm --filter @serialanime/web cf:deploy",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",

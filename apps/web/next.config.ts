@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 // Ortam değişkenleri YALNIZCA ortamdan (Vercel → Settings → Environment Variables) okunur; yerel .env yüklenmez.
 
-const buildId = process.env.VERCEL_GIT_COMMIT_SHA ?? "dev";
+const buildId = process.env.WORKERS_CI_COMMIT_SHA ?? process.env.VERCEL_GIT_COMMIT_SHA ?? "dev";
 // Derleme zamanı: istemci, duyurulan derlemenin kendisinden YENİ olup olmadığını buna bakarak anlar
 // (bkz. packages/shared/src/release.ts `shouldPromptUpdate`). `BUILD_TIME` ile dışarıdan sabitlenebilir.
 const buildTime = process.env.BUILD_TIME ?? new Date().toISOString();
