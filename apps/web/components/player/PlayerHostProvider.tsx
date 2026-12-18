@@ -35,6 +35,21 @@ interface PlayerHostContextValue {
   detach: (slot: HTMLDivElement | null) => void;
 }
 
+/**
+ * `--header-h` bir custom property olduğu için `getComputedStyle` ham tokeni ("calc(4rem + 0px)")
+ * döndürür; safe-area dahil gerçek piksel değerini geçici bir ölçüm kutusuyla alırız.
+ */
+function resolveHeaderHeight(): number {
+  const probe = document.createElement("div");
+  probe.setAttribute("aria-hidden", "true");
+  probe.style.cssText =
+    "position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;height:var(--header-h);";
+  document.body.appendChild(probe);
+  const height = probe.getBoundingClientRect().height;
+  probe.remove();
+  return height || 64;
+}
+
 const PlayerHostContext = createContext<PlayerHostContextValue | null>(null);
 
 export function usePlayerHost(): PlayerHostContextValue | null {
@@ -81,6 +96,10 @@ function GlobalPlayerLayer({
   // stil yazılmaz: yapışmadan önce oynatıcı belge içinde absolute durur ve sayfayla birlikte
   // tarayıcının kendi katmanında akar (sıfır gecikme), eşik geçilince fixed olarak başlığın
   // altına oturur. Böylece kare kare konum güncellemesinden doğan titreme oluşmaz.
+  //
+  // Duyuru şeridi, yazı tipi veya görsel yüklemesi gibi sayfa üstündeki yükseklik değişimleri
+  // yuvayı kaydırır: gövde ve yuva izlenir, ölçüm tazelenir. Aksi hâlde oynatıcı eski
+  // koordinatta kalıp yerinden 5-10 px kaymış görünür.
   useEffect(() => {
     if (!docked || !slot) {
       const frame = window.requestAnimationFrame(() => {
@@ -92,17 +111,26 @@ function GlobalPlayerLayer({
     let frame = 0;
     const measure = () => {
       frame = 0;
+      if (!slot.isConnected) return;
       const rect = slot.getBoundingClientRect();
       if (!rect.width) return;
-      const header =
-        parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 64;
-      const stickyTop = Math.round(header + 8);
-      setDockedLayout({
-        left: Math.round(rect.left),
-        docLeft: Math.round(rect.left + window.scrollX),
-        width: Math.round(rect.width),
-        docTop: Math.round(rect.top + window.scrollY),
-        stickyTop,
+      const stickyTop = Math.round(resolveHeaderHeight() + 8);
+      setDockedLayout((prev) => {
+        const next = {
+          left: Math.round(rect.left),
+          docLeft: Math.round(rect.left + window.scrollX),
+          width: Math.round(rect.width),
+          docTop: Math.round(rect.top + window.scrollY),
+          stickyTop,
+        };
+        return prev &&
+          prev.left === next.left &&
+          prev.docLeft === next.docLeft &&
+          prev.width === next.width &&
+          prev.docTop === next.docTop &&
+          prev.stickyTop === next.stickyTop
+          ? prev
+          : next;
       });
       setStuck(rect.top <= stickyTop);
     };
@@ -111,34 +139,59 @@ function GlobalPlayerLayer({
     };
     schedule();
     window.addEventListener("resize", schedule);
+    window.addEventListener("load", schedule);
+    void document.fonts?.ready.then(schedule).catch(() => undefined);
     const observer = new ResizeObserver(schedule);
     observer.observe(slot);
+    if (document.body) observer.observe(document.body);
     return () => {
       if (frame) window.cancelAnimationFrame(frame);
       window.removeEventListener("resize", schedule);
+      window.removeEventListener("load", schedule);
       observer.disconnect();
     };
   }, [docked, slot]);
 
-  // Yalnızca yapışma eşiği geçilirken durum değişir; her karede konum hesaplanmaz.
+  // Yalnızca yapışma eşiği geçilirken durum değişir; her karede stil yazılmaz.
+  // Akışa (absolute) dönerken belge koordinatı o anki yerleşimden tazelenir: eski ölçümle
+  // geri dönüp birkaç piksel zıplama olmaz. Sekme arka planda kalıp rAF ertelenirse diye
+  // görünürlük değişiminde de yeniden kontrol edilir.
   useEffect(() => {
     if (!docked || !slot || !dockedLayout) return;
     let frame = 0;
     const check = () => {
       frame = 0;
-      const next = slot.getBoundingClientRect().top <= dockedLayout.stickyTop;
-      setStuck((prev) => (prev === next ? prev : next));
+      if (!slot.isConnected) return;
+      const rect = slot.getBoundingClientRect();
+      const next = rect.top <= dockedLayout.stickyTop;
+      if (next === stuck) return;
+      setStuck(next);
+      if (!next) {
+        setDockedLayout((layout) =>
+          layout
+            ? {
+                ...layout,
+                left: Math.round(rect.left),
+                docLeft: Math.round(rect.left + window.scrollX),
+                width: Math.round(rect.width),
+                docTop: Math.round(rect.top + window.scrollY),
+              }
+            : layout,
+        );
+      }
     };
     const schedule = () => {
       if (!frame) frame = window.requestAnimationFrame(check);
     };
     schedule();
     window.addEventListener("scroll", schedule, { passive: true });
+    document.addEventListener("visibilitychange", schedule);
     return () => {
       if (frame) window.cancelAnimationFrame(frame);
       window.removeEventListener("scroll", schedule);
+      document.removeEventListener("visibilitychange", schedule);
     };
-  }, [docked, slot, dockedLayout]);
+  }, [docked, slot, dockedLayout, stuck]);
 
   function isDragTarget(target: EventTarget | null): boolean {
     const node = target as HTMLElement | null;

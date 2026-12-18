@@ -1,5 +1,6 @@
 // Cloudflare Workers özel giriş noktası: OpenNext'in fetch işleyicisini korur ve
 // wrangler.jsonc'deki Cron Trigger'ları /api/cron/* uç noktalarına yönlendirir.
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment -- .open-next/worker.js OpenNext derlemesinde üretilir, kaynak ağacında yoktur.
 // @ts-ignore `.open-next/worker.js` derleme sırasında üretilir.
 import { default as handler } from "./.open-next/worker.js";
 
