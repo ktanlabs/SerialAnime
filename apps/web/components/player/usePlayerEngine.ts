@@ -121,7 +121,7 @@ export function usePlayerEngine({
 
   const prefs = useSyncExternalStore(subscribePrefs, prefsSnapshot, () => DEFAULT_PREFS);
   const [intro, setIntro] = useState<{ start: number; end: number } | null>(null);
-  const [song, setSong] = useState<{ title: string; spotifyUrl: string } | null>(null);
+  const [song, setSong] = useState<{ title: string; artist?: string | null; album?: string | null; spotifyUrl: string } | null>(null);
   const [embeddedSubs, setEmbeddedSubs] = useState<{ label: string; lang: string }[]>([]);
   const [badSources, setBadSources] = useState<number[]>([]);
 

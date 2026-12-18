@@ -20,7 +20,7 @@ import type { PlayerMenuKind } from "@/components/player/PlayerMenus";
 
 /** Kontrol düğmeleri: mobilde 38 px, masaüstünde 42 px dokunma alanı. */
 const BTN =
-  "grid size-9.5 shrink-0 place-items-center rounded-full text-white/95 transition-[background-color,transform,color] duration-150 hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:scale-90 active:bg-white/20 sm:size-10.5";
+  "grid size-11 shrink-0 place-items-center rounded-full text-white/95 transition-[background-color,transform,color] duration-150 hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:scale-90 active:bg-white/20 sm:size-10";
 
 interface PlayerControlsProps {
   title: string;
@@ -80,7 +80,6 @@ export function PlayerControls({
   hasQuality,
   isFullscreen,
   menu,
-  heat,
   roomActive,
   roomChatOpen,
   onOpenRoom,
@@ -129,20 +128,6 @@ export function PlayerControls({
       <div className="rounded-2xl border border-white/10 bg-black/50 px-2.5 pb-2 pt-3 shadow-[0_18px_50px_rgba(0,0,0,.55)] backdrop-blur-xl sm:px-3.5 sm:pb-2.5">
         {/* İlerleme çizgisi + izlenme yoğunluğu */}
         <div className="group/bar relative mb-2 h-1.5 w-full rounded-full bg-white/15 sm:mb-2.5">
-          {heat.length === 100 && duration > 0 ? (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-full flex h-4 items-end gap-px overflow-hidden opacity-60"
-            >
-              {heat.map((value, index) => (
-                <span
-                  key={index}
-                  className="min-w-0 flex-1 rounded-t-sm bg-gradient-to-t from-primary/70 to-primary/5"
-                  style={{ height: `${Math.max(value * 100, 4)}%` }}
-                />
-              ))}
-            </div>
-          ) : null}
           <div
             className="absolute inset-y-0 left-0 rounded-full bg-white/25"
             style={{ width: `${bufferedPercent}%` }}
@@ -169,7 +154,7 @@ export function PlayerControls({
             onBlur={commitScrub}
             aria-label={`İlerleme: ${title} ${episodeNumber}. bölüm`}
             aria-valuetext={`${formatTime(shownTime)} / ${formatTime(duration)}`}
-            className="absolute inset-x-0 -top-4 z-10 h-9 w-full cursor-pointer touch-none appearance-none bg-transparent opacity-0"
+            className="absolute inset-x-0 -top-5 z-10 h-11 w-full cursor-pointer touch-none appearance-none bg-transparent opacity-0"
           />
         </div>
 
@@ -197,7 +182,7 @@ export function PlayerControls({
                 type="button"
                 onClick={() => onToggleMenu("quality")}
                 aria-label={`Kalite: ${qualityLabel}`}
-                className={`press inline-flex h-8 items-center rounded-full border border-white/10 bg-white/8 px-2.5 text-[0.68rem] font-bold text-white/95 transition-colors hover:bg-white/15 sm:h-9 sm:text-xs ${
+                className={`press inline-flex h-9 items-center rounded-full border border-white/10 bg-white/8 px-2.5 text-[0.68rem] font-bold text-white/95 transition-colors hover:bg-white/15 sm:h-9 sm:text-xs ${
                   menu === "quality" ? "bg-white/20" : ""
                 }`}
               >

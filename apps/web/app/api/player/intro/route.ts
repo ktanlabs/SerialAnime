@@ -23,7 +23,7 @@ const FETCH_TIMEOUT_MS = 6_000;
 
 interface IntroPayload {
   intro: { start: number; end: number } | null;
-  song: { title: string; spotifyUrl: string } | null;
+  song: { title: string; artist?: string | null; album?: string | null; spotifyUrl: string } | null;
 }
 
 const cache = new Map<string, { at: number; value: IntroPayload }>();
@@ -114,15 +114,23 @@ function firstTheme(entries: unknown): string | null {
 }
 
 interface AnimeThemesAnime {
-  animethemes?: { type?: string; sequence?: number; song?: { title?: string } }[];
+  animethemes?: {
+    type?: string;
+    sequence?: number;
+    song?: { title?: string; artists?: { name?: string }[]; albums?: { name?: string }[] };
+  }[];
 }
 
-function firstOpeningFromAnimeThemes(anime: AnimeThemesAnime | undefined): string | null {
+function firstOpeningFromAnimeThemes(anime: AnimeThemesAnime | undefined): { title: string; artist?: string | null; album?: string | null } | null {
   const list = anime?.animethemes ?? [];
   const opening = list
     .filter((entry) => entry.type === "OP")
     .sort((left, right) => (left.sequence ?? 0) - (right.sequence ?? 0))[0];
-  return cleanTheme(opening?.song?.title);
+  const title = cleanTheme(opening?.song?.title);
+  if (!title) return null;
+  const artist = opening?.song?.artists?.map((item) => item.name).filter(Boolean).join(", ") || null;
+  const album = opening?.song?.albums?.map((item) => item.name).filter(Boolean)[0] || null;
+  return { title, artist, album };
 }
 
 async function themeFromJikan(malId: number, report?: (status: string) => void): Promise<string | null> {
@@ -139,7 +147,7 @@ async function themeFromJikanLegacy(malId: number): Promise<string | null> {
   return firstTheme(data?.data?.opening_themes);
 }
 
-async function themeFromAnimeThemesMal(malId: number, report?: (status: string) => void): Promise<string | null> {
+async function themeFromAnimeThemesMal(malId: number, report?: (status: string) => void): Promise<{ title: string; artist?: string | null; album?: string | null } | null> {
   const data = (await getJson(
     `https://api.animethemes.moe/anime?filter%5Bmal_id%5D=${malId}&include=animethemes.song`,
     FETCH_TIMEOUT_MS,
@@ -148,7 +156,7 @@ async function themeFromAnimeThemesMal(malId: number, report?: (status: string) 
   return firstOpeningFromAnimeThemes(data?.anime?.[0]);
 }
 
-async function themeFromAnimeThemesSearch(titles: string[]): Promise<string | null> {
+async function themeFromAnimeThemesSearch(titles: string[]): Promise<{ title: string; artist?: string | null; album?: string | null } | null> {
   for (const title of titles.slice(0, 3)) {
     const search = (await getJson(`https://api.animethemes.moe/search?q=${encodeURIComponent(title)}`)) as
       | { search?: { anime?: { slug?: string }[] } }
@@ -180,10 +188,13 @@ async function fetchOpeningTheme(
   malId: number,
   titles: string[],
   trace?: ThemeTrace[],
-): Promise<string | null> {
-  const steps: { step: string; run: (report: (status: string) => void) => Promise<string | null> }[] = [
-    { step: "jikan-themes", run: (report) => themeFromJikan(malId, report) },
-    { step: "jikan-legacy", run: () => themeFromJikanLegacy(malId) },
+): Promise<{ title: string; artist?: string | null; album?: string | null } | null> {
+  const steps: {
+    step: string;
+    run: (report: (status: string) => void) => Promise<{ title: string; artist?: string | null; album?: string | null } | null>;
+  }[] = [
+    { step: "jikan-themes", run: (report) => themeFromJikan(malId, report).then((theme) => (theme ? { title: theme } : null)) },
+    { step: "jikan-legacy", run: () => themeFromJikanLegacy(malId).then((theme) => (theme ? { title: theme } : null)) },
     { step: "animethemes-mal", run: (report) => themeFromAnimeThemesMal(malId, report) },
     { step: "animethemes-search", run: () => themeFromAnimeThemesSearch(titles) },
   ];
@@ -191,11 +202,11 @@ async function fetchOpeningTheme(
     steps.map(async ({ step, run }) => {
       const statuses: string[] = [];
       const theme = await run((status) => statuses.push(status)).catch(() => null);
-      trace?.push({ step, theme, status: statuses.join(",") || undefined });
+      trace?.push({ step, theme: theme?.title ?? null, status: statuses.join(",") || undefined });
       return theme;
     }),
   );
-  return results.find((theme) => Boolean(theme)) ?? null;
+  return results.find((theme) => Boolean(theme?.title)) ?? null;
 }
 
 export async function GET(request: Request) {
@@ -239,7 +250,14 @@ export async function GET(request: Request) {
   ]);
   const value: IntroPayload = {
     intro,
-    song: theme ? { title: theme, spotifyUrl: spotifyUrl(theme) } : null,
+    song: theme
+      ? {
+          title: theme.title,
+          artist: theme.artist ?? null,
+          album: theme.album ?? null,
+          spotifyUrl: spotifyUrl(theme.title),
+        }
+      : null,
   };
   // Eksik veri daha kısa süre önbelleklenir; tam veri 6 saat kalır.
   const ttl = value.song && value.intro ? CACHE_TTL_MS : MISS_TTL_MS;

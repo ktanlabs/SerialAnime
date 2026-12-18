@@ -33,7 +33,7 @@ export interface StreamResponse {
 
 export interface IntroData {
   intro: { start: number; end: number } | null;
-  song: { title: string; spotifyUrl: string } | null;
+  song: { title: string; artist?: string | null; album?: string | null; spotifyUrl: string } | null;
 }
 
 /**

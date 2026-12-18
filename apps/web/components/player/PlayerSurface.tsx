@@ -3,7 +3,6 @@
 import {
   FastForward,
   Music2,
-  Pause,
   Play,
   RotateCcw,
   RotateCw,
@@ -11,7 +10,7 @@ import {
   TriangleAlert,
   VolumeX,
 } from "lucide-react";
-import { LOADING_COPY, spotifySearchUrl } from "@/lib/player/sources";
+import { LOADING_COPY } from "@/lib/player/sources";
 import type { PlayerEngine } from "@/components/player/usePlayerEngine";
 import { cn } from "@/lib/core/cn";
 
@@ -43,8 +42,6 @@ export function PlayerSurface({ engine, title, episodeNumber, posterUrl, nextEpi
     seekFlash,
     menu,
     muted,
-    controlled,
-    showControls,
     upNext,
     upNextLeft,
     intro,
@@ -69,14 +66,20 @@ export function PlayerSurface({ engine, title, episodeNumber, posterUrl, nextEpi
     cancelUpNext,
   } = engine;
 
-  // İntro düğmeleri 5 saniye görünür; süre ve dolum CSS animasyonuyla yönetilir.
+  // İntro atla düğmesi yalnızca tanımlı intro aralığında görünür. Sayacı veya ilerleme çizgisi yok.
   const introActive = Boolean(
     phase === "ready" &&
       started &&
       intro &&
       currentTime >= intro.start &&
-      currentTime < intro.end - 2,
+      currentTime < intro.end,
   );
+  // İntro bitişine yaklaşırken düğmenin arka planı kademeli olarak kararır.
+  const introFadeWindow = intro ? Math.min(4, Math.max(1, intro.end - intro.start)) : 4;
+  const introDarkness =
+    intro && introActive
+      ? Math.min(1, Math.max(0, (currentTime - (intro.end - introFadeWindow)) / introFadeWindow))
+      : 0;
 
   return (
     <>
@@ -217,55 +220,46 @@ export function PlayerSurface({ engine, title, episodeNumber, posterUrl, nextEpi
       ) : null}
 
       {/* Merkez düğmesi — yalnızca oynat/durdur. */}
-      {phase === "ready" && started && controlled && playing && !waiting ? (
-        <button
-          type="button"
-          onClick={() => {
-            togglePlay();
-            showControls();
-          }}
-          aria-label="Duraklat"
-          className="pointer-events-auto absolute left-1/2 top-1/2 z-10 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/15 bg-black/25 text-white backdrop-blur-sm outline-none transition-transform active:scale-90 focus-visible:ring-2 focus-visible:ring-white/80"
-        >
-          <Pause className="size-7 fill-current drop-shadow-[0_1px_4px_rgba(0,0,0,.6)]" aria-hidden="true" />
-        </button>
-      ) : null}
+      
 
-      {/* İntro aralığında sol altta çıkan atla / şarkı düğmeleri (5 sn) */}
+      {/* İntro aralığında sol altta çıkan sade atla düğmesi */}
       {phase === "ready" &&
       started &&
       intro &&
       introActive &&
       menu === null ? (
-        <div className="player-intro-actions absolute bottom-[calc(env(safe-area-inset-bottom,0px)+6.35rem)] left-2.5 z-30 flex max-w-[calc(100%-1.25rem)] flex-wrap items-center gap-1.5 sm:bottom-[6.6rem] sm:left-4 sm:gap-2">
+        <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+6.35rem)] left-2.5 z-30 flex max-w-[calc(100%-1.25rem)] flex-col items-start gap-2 sm:bottom-[6.6rem] sm:left-4">
           <button
             type="button"
             onClick={() => seekTo(intro.end)}
-            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 bg-white/95 px-3.5 py-2 text-[0.74rem] font-bold text-black shadow-[0_12px_34px_rgba(0,0,0,.45)] transition-transform duration-150 hover:scale-[1.03] active:scale-95 sm:gap-2 sm:text-sm"
+            className="relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap overflow-hidden rounded-full border border-white/20 px-4 py-2 text-[0.78rem] font-bold text-white shadow-[0_12px_34px_rgba(0,0,0,.45)] transition-transform duration-150 hover:scale-[1.03] active:scale-95 sm:gap-2 sm:text-sm"
+            style={{ backgroundColor: "rgba(255,255,255,0.92)" }}
           >
-            <SkipForward className="size-4" aria-hidden="true" />
-            İntroyu atla
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-black transition-opacity duration-300"
+              style={{ opacity: introDarkness * 0.72 }}
+            />
+            <span className="relative z-10 flex items-center gap-1.5 text-black transition-colors sm:gap-2" style={{ color: introDarkness > 0.45 ? "#fff" : "#000" }}>
+              <SkipForward className="size-4" aria-hidden="true" />
+              İntroyu atla
+            </span>
           </button>
-          <a
-            href={song?.spotifyUrl ?? spotifySearchUrl(title)}
-            target="_blank"
-            rel="noreferrer"
-            title={
-              song
-                ? `${song.title} — Spotify'da aç`
-                : `${title} opening — Spotify'da ara (şarkı adı henüz bilinmiyor)`
-            }
-            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/12 bg-black/60 px-3.5 py-2 text-[0.74rem] font-semibold text-white shadow-[0_12px_34px_rgba(0,0,0,.4)] backdrop-blur-md transition-colors hover:bg-black/80 sm:gap-2 sm:text-sm"
-          >
-            <Music2 className="size-4 text-primary" aria-hidden="true" />
-            {song ? "İntro şarkısı" : "Şarkıyı ara"}
-          </a>
-          <span
-            aria-hidden="true"
-            className="absolute -bottom-1.5 left-0.5 right-0.5 h-0.5 overflow-hidden rounded-full bg-white/15"
-          >
-            <span className="player-intro-progress block h-full rounded-full bg-primary" />
-          </span>
+          {song ? (
+            <a
+              href={song.spotifyUrl}
+              target="_blank"
+              rel="noreferrer"
+              title={`${song.title}${song.artist ? ` — ${song.artist}` : ""} — Spotify'da aç`}
+              className="inline-flex max-w-full shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/12 bg-black/60 px-3 py-1.5 text-[0.72rem] font-semibold text-white shadow-[0_10px_28px_rgba(0,0,0,.35)] backdrop-blur-md transition-colors hover:bg-black/80 sm:text-xs"
+            >
+              <Music2 className="size-3.5 text-primary" aria-hidden="true" />
+              <span className="truncate">
+                {song.title}
+                {song.artist ? ` — ${song.artist}` : ""}
+              </span>
+            </a>
+          ) : null}
         </div>
       ) : null}
 
