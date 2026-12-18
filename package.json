@@ -3,24 +3,31 @@
   "private": true,
   "version": "0.1.0",
   "description": "SerialAnime — anime izleme günlüğü ve topluluk platformu",
-  "workspaces": [
-    "apps/web",
-    "packages/*"
-  ],
   "scripts": {
-    "dev": "npm run dev --workspace=@serialanime/web",
-    "build": "npm run build --workspace=@serialanime/web",
-    "start": "npm run start --workspace=@serialanime/web",
-    "lint": "npm run lint --workspace=@serialanime/web",
-    "typecheck": "npm run typecheck --workspace=@serialanime/web",
-    "test": "npm run test --workspace=@serialanime/web",
-    "db:generate": "npm run db:generate --workspace=@serialanime/db",
-    "db:migrate": "npm run db:migrate --workspace=@serialanime/db",
-    "db:studio": "npm run db:studio --workspace=@serialanime/db"
+    "bootstrap": "node scripts/setup.mjs",
+    "dev": "pnpm --filter @serialanime/web dev",
+    "dev:all": "turbo run dev",
+    "build": "turbo run build",
+    "cf:build": "node scripts/cf-build.mjs",
+    "cf:deploy": "pnpm --filter @serialanime/web cf:deploy",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:e2e": "pnpm --filter @serialanime/web test:e2e",
+    "check:imports": "node scripts/check-imports.mjs",
+    "format": "prettier --write .",
+    "db:generate": "pnpm --filter @serialanime/db db:generate",
+    "db:migrate": "pnpm --filter @serialanime/db db:migrate",
+    "db:studio": "pnpm --filter @serialanime/db db:studio",
+    "mobile": "npm --prefix apps/capacitor run sync",
+    "apk": "cd apps/capacitor && npm ci && npx cap sync android && (cd android && ./gradlew :app:assembleDebug)"
   },
   "devDependencies": {
+    "@embedded-postgres/linux-x64": "19.0.0-beta.20",
     "@types/pg": "^8.23.1",
+    "embedded-postgres": "19.0.0-beta.20",
     "prettier": "^3.3.0",
+    "turbo": "^2.0.0",
     "typescript": "^5.6.0"
   },
   "engines": {
