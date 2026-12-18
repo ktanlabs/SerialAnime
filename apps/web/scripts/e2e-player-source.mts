@@ -11,8 +11,23 @@
  */
 import { and, db, eq, schema } from "@serialanime/db";
 
-const ANIME_ID = Number(process.env.E2E_PLAYER_ANIME_ID ?? 203);
+const ANIME_ID_ENV = process.env.E2E_PLAYER_ANIME_ID
+  ? Number(process.env.E2E_PLAYER_ANIME_ID)
+  : null;
+const ANILIST_ID = Number(process.env.E2E_PLAYER_ANILIST_ID ?? 21); // One Piece
 const EPISODE = Number(process.env.E2E_PLAYER_EPISODE ?? 1);
+
+/** Anime veritabanı kimliğini ortamdan ya da AniList kimliğinden çözer; sabit kimlik ortama bağlı kalmasın. */
+async function animeId(): Promise<number> {
+  if (ANIME_ID_ENV !== null) return ANIME_ID_ENV;
+  const [row] = await db
+    .select({ id: schema.anime.id })
+    .from(schema.anime)
+    .where(eq(schema.anime.anilistId, ANILIST_ID))
+    .limit(1);
+  if (!row) throw new Error(`Test animesi bulunamadı (anilistId ${ANILIST_ID}).`);
+  return row.id;
+}
 const MEDIA_URL =
   process.env.E2E_PLAYER_MEDIA_URL ??
   // Range isteklerini destekleyen, herkese açık kısa bir MP4 (~46 sn).
@@ -32,12 +47,13 @@ async function testKullanicisi(): Promise<{ id: string } | null> {
 }
 
 async function ilerlemeyiSil(userId: string): Promise<void> {
+  const id = await animeId();
   await db
     .delete(schema.watchProgress)
     .where(
       and(
         eq(schema.watchProgress.userId, userId),
-        eq(schema.watchProgress.animeId, ANIME_ID),
+        eq(schema.watchProgress.animeId, id),
         eq(schema.watchProgress.episodeNumber, EPISODE),
       ),
     );
@@ -48,10 +64,11 @@ async function kaynakEkle(): Promise<void> {
     throw new Error("Oynatıcı test kaynağı production ortamına yazılmaz.");
   }
 
+  const id = await animeId();
   await db
     .insert(schema.playerStreamCache)
     .values({
-      animeId: ANIME_ID,
+      animeId: id,
       episodeNumber: EPISODE,
       provider: PROVIDER,
       sources: [{ url: MEDIA_URL, type: "file", server: PROVIDER, quality: null }],
@@ -73,15 +90,16 @@ async function kaynakEkle(): Promise<void> {
   const user = await testKullanicisi();
   if (user) await ilerlemeyiSil(user.id);
 
-  console.log(`[e2e] geçici oynatıcı kaynağı eklendi (anime ${ANIME_ID}, bölüm ${EPISODE})`);
+  console.log(`[e2e] geçici oynatıcı kaynağı eklendi (anime ${id}, bölüm ${EPISODE})`);
 }
 
 async function kaynakKaldir(): Promise<void> {
+  const id = await animeId();
   await db
     .delete(schema.playerStreamCache)
     .where(
       and(
-        eq(schema.playerStreamCache.animeId, ANIME_ID),
+        eq(schema.playerStreamCache.animeId, id),
         eq(schema.playerStreamCache.episodeNumber, EPISODE),
         eq(schema.playerStreamCache.provider, PROVIDER),
       ),
@@ -98,19 +116,21 @@ async function kaynakKaldir(): Promise<void> {
  * DMCA akışının oynatmayı gerçekten durdurduğunu test etmek için kullanılır.
  */
 async function engelle(): Promise<void> {
+  const id = await animeId();
   await db
     .insert(schema.streamBlock)
-    .values({ animeId: ANIME_ID, episodeNumber: EPISODE, reason: "E2E testi" })
+    .values({ animeId: id, episodeNumber: EPISODE, reason: "E2E testi" })
     .onConflictDoNothing();
-  console.log(`[e2e] bölüm engellendi (anime ${ANIME_ID}, bölüm ${EPISODE})`);
+  console.log(`[e2e] bölüm engellendi (anime ${id}, bölüm ${EPISODE})`);
 }
 
 async function engeliKaldir(): Promise<void> {
+  const id = await animeId();
   await db
     .delete(schema.streamBlock)
     .where(
       and(
-        eq(schema.streamBlock.animeId, ANIME_ID),
+        eq(schema.streamBlock.animeId, id),
         eq(schema.streamBlock.episodeNumber, EPISODE),
       ),
     );
@@ -123,6 +143,7 @@ async function durum(): Promise<void> {
     console.log(JSON.stringify({ positionSec: null, durationSec: null }));
     return;
   }
+  const id = await animeId();
   const [row] = await db
     .select({
       positionSec: schema.watchProgress.positionSec,
@@ -133,7 +154,7 @@ async function durum(): Promise<void> {
     .where(
       and(
         eq(schema.watchProgress.userId, user.id),
-        eq(schema.watchProgress.animeId, ANIME_ID),
+        eq(schema.watchProgress.animeId, id),
         eq(schema.watchProgress.episodeNumber, EPISODE),
       ),
     )

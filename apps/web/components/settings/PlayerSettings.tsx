@@ -14,11 +14,10 @@ import {
 
 /**
  * Depo `lib/player/prefs.ts`te tek: burada ikinci bir kopya tutulmaz. Aksi hâlde ayarlar
- * sayfasındaki önbellek ile oynatıcınınki ayrışıyor, oynatıcı eski değeri görüyor ve kısmi
- * yazma (ör. yalnızca hız) diğer tercihleri — SerialUpscale profilini — siliyordu.
+ * sayfasındaki önbellek ile oynatıcınınki ayrışıyor ve oynatıcı eski değeri görüyordu.
  *
- * `autoSkipIntro` ve `autoplayNextEpisode` giriş yapılmışsa hesaba da yazılır; hız, sarma ve
- * görüntü profili cihaza bağlı olduğu için yalnızca bu cihazda saklanır.
+ * `autoSkipIntro` ve `autoplayNextEpisode` giriş yapılmışsa hesaba da yazılır; hız ve sarma
+ * cihaza bağlı olduğu için yalnızca bu cihazda saklanır.
  */
 export function PlayerSettings({ signedIn }: { signedIn: boolean }) {
   const prefs = useSyncExternalStore(subscribePrefs, prefsSnapshot, () => DEFAULT_PREFS);
@@ -93,16 +92,9 @@ export function PlayerSettings({ signedIn }: { signedIn: boolean }) {
         />
       </div>
 
-      {prefs.upscale !== "off" ? (
-        <p className="rounded-control bg-muted/40 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
-          SerialUpscale profili: <span className="font-semibold text-foreground">{prefs.upscale}</span>. Kaliteyi
-          oynatıcı menüsünden değiştirebilirsin.
-        </p>
-      ) : null}
-
       <p className="text-xs leading-relaxed text-muted-foreground">
         {signedIn
-          ? "İntro atlama ve sonraki bölüm tercihin hesabına yazılır; hız, sarma ve görüntü profili her cihazda ayrı seçilir."
+          ? "İntro atlama ve sonraki bölüm tercihin hesabına yazılır; hız ve sarma her cihazda ayrı seçilir."
           : "Oynatıcı ayarları bu cihazda saklanır; her cihazda ayrı seçebilirsin. Giriş yaparsan intro ve sonraki bölüm tercihin hesabına yazılır."}
       </p>
     </div>

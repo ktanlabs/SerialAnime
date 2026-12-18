@@ -31,8 +31,10 @@ test.describe("onboarding", () => {
     await katmanlariKapat(page);
 
     await page.getByRole("button", { name: "Devam" }).click();
-    await page.getByRole("checkbox", { name: /Aksiyon/ }).check();
-    await page.getByRole("checkbox", { name: /Fantastik/ }).check();
+    // Onay kutusu erişilebilirlik için görsel olarak gizli; kullanıcı gibi etiketine tıkla.
+    await page.getByText("Aksiyon", { exact: true }).click();
+    await page.getByText("Fantastik", { exact: true }).click();
+    await expect(page.getByRole("checkbox", { name: /Aksiyon/ })).toBeChecked();
     await expect(page.getByText("2/8 seçildi")).toBeVisible();
 
     await page.getByRole("button", { name: "Devam" }).click();

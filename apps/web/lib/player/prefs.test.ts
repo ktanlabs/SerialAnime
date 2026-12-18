@@ -41,19 +41,23 @@ describe("readPrefs", () => {
     expect(DEFAULT_PREFS.autoplayNextEpisode).toBe(true);
   });
 
-  it("geçersiz hız, sarma adımı ve profil değerlerini varsayılana indirir", async () => {
+  it("geçersiz hız ve sarma adımı değerlerini varsayılana indirir", async () => {
     storage.setItem(
       "serialanime.player.prefs",
-      JSON.stringify({ rate: 3, seekStep: 7, upscale: "ultra", autoSkipIntro: "yes" }),
+      JSON.stringify({ rate: 3, seekStep: 7, autoSkipIntro: "yes" }),
     );
     const { readPrefs, DEFAULT_PREFS } = await loadPrefs();
     expect(readPrefs()).toEqual(DEFAULT_PREFS);
   });
 
   it("geçerli değerleri korur ve sonraki bölüm tercihini yalnızca açıkça kapatılınca kapatır", async () => {
-    storage.setItem("serialanime.player.prefs", JSON.stringify({ rate: 1.25, seekStep: 15, upscale: "cinema" }));
+    storage.setItem(
+      "serialanime.player.prefs",
+      // Eski kayıtlardaki kaldırılmış alanlar okumayı bozmamalı.
+      JSON.stringify({ rate: 1.25, seekStep: 15, upscale: "cinema" }),
+    );
     const { readPrefs } = await loadPrefs();
-    expect(readPrefs()).toMatchObject({ rate: 1.25, seekStep: 15, upscale: "cinema", autoplayNextEpisode: true });
+    expect(readPrefs()).toMatchObject({ rate: 1.25, seekStep: 15, autoplayNextEpisode: true });
 
     storage.setItem("serialanime.player.prefs", JSON.stringify({ autoplayNextEpisode: false }));
     const fresh = await loadPrefs();
@@ -90,10 +94,10 @@ describe("writePrefs ve hesap senkronu", () => {
   });
 
   it("sunucudan gelen değer cihaz tercihlerini ezmez", async () => {
-    storage.setItem("serialanime.player.prefs", JSON.stringify({ rate: 2, upscale: "anime", autoSkipIntro: false }));
+    storage.setItem("serialanime.player.prefs", JSON.stringify({ rate: 2, autoSkipIntro: false }));
     const { applyAccountPrefs, prefsSnapshot } = await loadPrefs();
     applyAccountPrefs({ autoSkipIntro: true, autoplayNextEpisode: true });
-    expect(prefsSnapshot()).toMatchObject({ rate: 2, upscale: "anime", autoSkipIntro: true, autoplayNextEpisode: true });
+    expect(prefsSnapshot()).toMatchObject({ rate: 2, autoSkipIntro: true, autoplayNextEpisode: true });
   });
 
   it("disableAccountPrefsSync sonrası istek kesilir (çıkış)", async () => {

@@ -16,8 +16,8 @@ export const maxDuration = 60;
 
 const USER_AGENT =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
-const UPSTREAM_TIMEOUT_MS = 15_000;
-const UPSTREAM_ATTEMPTS = 3;
+const UPSTREAM_TIMEOUT_MS = 12_000;
+const UPSTREAM_ATTEMPTS = 2;
 const PLAYLIST_MAX_BYTES = 4 * 1024 * 1024;
 
 /**
@@ -60,6 +60,42 @@ function memorySet(key: string, value: CachedMedia): void {
     memoryCache.delete(oldest);
     memoryCacheBytes -= dropped?.body.byteLength ?? 0;
   }
+}
+
+/** Yanıt gövdesini istemciye beklemeden akıtırken arka planda küçük parçayı önbelleğe alır. */
+function cacheStreamInBackground(
+  key: string,
+  status: number,
+  headers: Record<string, string>,
+  stream: ReadableStream<Uint8Array>,
+): void {
+  const reader = stream.getReader();
+  void (async () => {
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (!value) continue;
+        total += value.byteLength;
+        if (total > MEMORY_CACHE_MAX_ENTRY) {
+          await reader.cancel().catch(() => undefined);
+          return;
+        }
+        chunks.push(value);
+      }
+      const merged = new Uint8Array(total);
+      let offset = 0;
+      for (const chunk of chunks) {
+        merged.set(chunk, offset);
+        offset += chunk.byteLength;
+      }
+      memorySet(key, { status, headers, body: merged.buffer });
+    } catch {
+      await reader.cancel().catch(() => undefined);
+    }
+  })();
 }
 
 function isPlaylist(contentType: string, upstreamUrl: string): boolean {
@@ -120,15 +156,21 @@ export async function GET(request: Request) {
   // Kaynak sunucular ara sıra boş yanıt/5xx veriyor; tek seferlik hata oynatmayı düşürmesin.
   let upstream: Response | null = null;
   for (let attempt = 1; attempt <= UPSTREAM_ATTEMPTS; attempt += 1) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
     try {
       upstream = await fetch(claims.u, {
         headers,
         cache: "no-store",
         redirect: "follow",
-        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+        signal: controller.signal,
       });
     } catch {
       upstream = null;
+    } finally {
+      // Zaman aşımı yalnızca yanıt başlıklarını bekler. Gövde akarken zamanlayıcı kapatılmazsa
+      // uzun videolar 12. saniyede kesilir ve oynatıcı donar.
+      clearTimeout(timeout);
     }
     const retryable =
       upstream === null ||
@@ -174,16 +216,20 @@ export async function GET(request: Request) {
   // Parçalar değişmez: tarayıcı bir saat, CDN bir gün önbelleğe alabilir (imza URL'de gömülü).
   responseHeaders.set("cache-control", "public, max-age=3600, s-maxage=86400");
 
+  const body = upstream.body;
+  if (!body) return new Response(null, { status: upstream.status, headers: responseHeaders });
+
   const length = Number(upstream.headers.get("content-length") ?? "0");
   if (length > 0 && length <= MEMORY_CACHE_MAX_ENTRY) {
-    const bytes = await upstream.arrayBuffer();
+    // İstemci ilk baytı beklemeden görmeli: gövdeyi akıt, önbelleği arka planda doldur.
+    const [toClient, toCache] = body.tee();
     const headerRecord: Record<string, string> = {};
     responseHeaders.forEach((value, key) => {
       headerRecord[key] = value;
     });
-    memorySet(cacheKey, { status: upstream.status, headers: headerRecord, body: bytes });
-    return new Response(bytes, { status: upstream.status, headers: responseHeaders });
+    cacheStreamInBackground(cacheKey, upstream.status, headerRecord, toCache);
+    return new Response(toClient, { status: upstream.status, headers: responseHeaders });
   }
 
-  return new Response(upstream.body, { status: upstream.status, headers: responseHeaders });
+  return new Response(body, { status: upstream.status, headers: responseHeaders });
 }

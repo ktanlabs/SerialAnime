@@ -10,7 +10,6 @@ import {
   type ClientStream,
 } from "@/lib/player/stream-cache";
 import { requestQuestCheck } from "@/lib/core/quest-events";
-import { SerialUpscale } from "@/lib/player/enhancer";
 import { isNativeApp, lockLandscape, unlockOrientation, hideStatusBar, showStatusBar, hapticImpact } from "@/lib/platform/capacitor";
 import {
   DEFAULT_PREFS,
@@ -88,8 +87,6 @@ export function usePlayerEngine({
   const shellRef = useRef<HTMLDivElement>(null);
   const internalVideoRef = useRef<HTMLVideoElement | null>(null);
   const videoRef = (externalVideoRef ?? internalVideoRef) as React.RefObject<HTMLVideoElement | null>;
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const enhancerRef = useRef<SerialUpscale | null>(null);
 
   const [reloadKey, setReloadKey] = useState(0);
   const autoRescanRef = useRef(0);
@@ -193,7 +190,6 @@ export function usePlayerEngine({
   const [mediaEpoch, setMediaEpoch] = useState(0);
   const wasPlayingRef = useRef(false);
   const videoMountedRef = useRef(false);
-  const canvasMountedRef = useRef(false);
 
   // İlk bağlanmada sayaç artmaz: akış yalnızca bir kez yüklenir. Sayaç, öğe yeniden
   // kurulduğunda (tam ekran aç/kapat) artar.
@@ -211,33 +207,6 @@ export function usePlayerEngine({
     if (videoMountedRef.current) setMediaEpoch((epoch) => epoch + 1);
     videoMountedRef.current = true;
   }, []);
-
-  const attachCanvas = useCallback((element: HTMLCanvasElement | null) => {
-    canvasRef.current = element;
-    if (!element) return;
-    if (canvasMountedRef.current) setMediaEpoch((epoch) => epoch + 1);
-    canvasMountedRef.current = true;
-  }, []);
-
-  /* ------------------------------------------------- cihaz içi görüntü motoru */
-
-  useEffect(() => {
-    if (prefs.upscale === "off") return;
-    const canvas = canvasRef.current;
-    const video = videoRef.current;
-    if (!canvas || !video) return;
-
-    const enhancer = new SerialUpscale(canvas, video);
-    const ok = enhancer.setProfile(prefs.upscale);
-    enhancerRef.current = enhancer;
-    // WebGL2 yoksa motor sessizce kapanır; video normal şekilde görünür.
-    if (!ok) writePrefs({ upscale: "off" });
-
-    return () => {
-      enhancer.dispose();
-      enhancerRef.current = null;
-    };
-  }, [prefs.upscale, phase, sourceIndex, mediaEpoch]);
 
   /* ------------------------------------------------ izlenme yoğunluğu */
 
@@ -375,15 +344,32 @@ export function usePlayerEngine({
       };
     }
 
+    let streamRetries = 0;
     const request = async (): Promise<void> => {
       attempts += 1;
-      const response = await fetch(
-        `/api/player/stream?animeId=${animeId}&episode=${episodeNumber}${reloadKey !== 0 ? "&fresh=1" : ""}`,
-        {
-          signal: controller.signal,
-          cache: "no-store",
-        },
-      );
+      let response: Response;
+      try {
+        response = await fetch(
+          `/api/player/stream?animeId=${animeId}&episode=${episodeNumber}${reloadKey !== 0 ? "&fresh=1" : ""}`,
+          {
+            signal: controller.signal,
+            cache: "no-store",
+          },
+        );
+      } catch (error) {
+        if (cancelled || (error instanceof DOMException && error.name === "AbortError")) return;
+        // Ağ kısa süreli kopmuş olabilir: kullanıcıya hata göstermeden birkaç kez dene.
+        if (streamRetries < 2) {
+          streamRetries += 1;
+          setPhase("loading");
+          setMessage(LOADING_COPY);
+          timer = window.setTimeout(() => {
+            void request().catch(() => undefined);
+          }, 650 * streamRetries);
+          return;
+        }
+        throw error;
+      }
       const data = (await response.json().catch(() => null)) as StreamResponse | null;
       if (cancelled) return;
 
@@ -403,6 +389,17 @@ export function usePlayerEngine({
       }
 
       const playable = data?.sources ?? [];
+      const retryable = data?.error === "no_source" || response.status >= 500;
+      if ((!response.ok || playable.length === 0) && retryable && streamRetries < 2) {
+        // Kaynak çözücü geçici olarak boş döndüyse hemen hata verme; kısa bir aradan sonra yeniden dene.
+        streamRetries += 1;
+        setPhase("loading");
+        setMessage(LOADING_COPY);
+        timer = window.setTimeout(() => {
+          void request().catch(() => undefined);
+        }, 650 * streamRetries);
+        return;
+      }
       if (!response.ok || playable.length === 0) {
         setPhase("error");
         setMessage((data?.error && ERROR_COPY[data.error]) || "Video kaynağı alınamadı.");
@@ -423,7 +420,7 @@ export function usePlayerEngine({
     void request().catch((error: unknown) => {
       if (cancelled || (error instanceof DOMException && error.name === "AbortError")) return;
       setPhase("error");
-      setMessage("Video kaynağına ulaşılamadı.");
+      setMessage("Video kaynağına ulaşılamadı. Tekrar dene.");
     });
 
     return () => {
@@ -444,6 +441,8 @@ export function usePlayerEngine({
     let hls: Hls | null = null;
     let networkRetries = 0;
     let mediaRetries = 0;
+    let fileRetries = 0;
+    let retryTimer = 0;
     let failed = false;
 
     /**
@@ -457,12 +456,31 @@ export function usePlayerEngine({
       advanceSource(sourceIndex, reason);
     };
 
-    const onVideoError = () => failSource("Bu bölümdeki kaynaklar oynatılamadı.");
+    // Tek dosyalı kaynakta geçici ağ kesintisi kaynağı ölü ilan etmesin: önce aynı adresi tazele.
+    const onVideoError = () => {
+      if (failed || disposed) return;
+      if (source.type === "file" && fileRetries < 2) {
+        fileRetries += 1;
+        retryTimer = window.setTimeout(() => {
+          if (disposed) return;
+          try {
+            video.load();
+            void video.play().catch(() => undefined);
+          } catch {
+            failSource("Bu bölümdeki kaynaklar oynatılamadı.");
+          }
+        }, 450 * fileRetries);
+        return;
+      }
+      failSource("Bu bölümdeki kaynaklar oynatılamadı.");
+    };
     video.addEventListener("error", onVideoError);
 
     if (source.type === "file") {
       video.src = source.url;
       return () => {
+        disposed = true;
+        window.clearTimeout(retryTimer);
         video.removeEventListener("error", onVideoError);
         video.removeAttribute("src");
         video.load();
@@ -477,27 +495,32 @@ export function usePlayerEngine({
         hls = new HlsPlayer({
           enableWorker: true,
           lowLatencyMode: false,
-          // Mobilde ve küçük ekranda gereksiz 1080p indirip donmayı önler: seviye oynatıcı boyutuna göre
-          // sınırlanır, tampon kısa tutulur, parça hatalarında hızlıca yeniden denenir.
+          // Yavaş bağlantıda ileriye geniş tampon tutulur; ABR düşük tahminle başlayıp parça hızına
+          // göre yükselir. Böylece 1080p'ye erken atlayıp takılma yaşanmaz.
           capLevelToPlayerSize: true,
           testBandwidth: false,
           startFragPrefetch: true,
-          abrEwmaDefaultEstimate: 800_000,
-          maxBufferLength: 24,
-          maxMaxBufferLength: 60,
-          maxBufferSize: 30 * 1000 * 1000,
-          backBufferLength: 30,
-          // Ölü kaynakta uzun süre beklemek yerine hızlıca yedek kaynağa geçilir.
-          manifestLoadingTimeOut: 8_000,
-          manifestLoadingMaxRetry: 1,
-          levelLoadingTimeOut: 8_000,
-          levelLoadingMaxRetry: 3,
-          levelLoadingRetryDelay: 400,
-          fragLoadingMaxRetry: 4,
-          fragLoadingRetryDelay: 300,
-          fragLoadingMaxRetryTimeout: 8_000,
-          appendErrorMaxRetry: 3,
-          nudgeMaxRetry: 5,
+          abrEwmaDefaultEstimate: 750_000,
+          abrBandWidthFactor: 0.9,
+          abrBandWidthUpFactor: 0.7,
+          maxBufferLength: 45,
+          maxMaxBufferLength: 120,
+          maxBufferSize: 80 * 1000 * 1000,
+          backBufferLength: 60,
+          maxBufferHole: 0.5,
+          highBufferWatchdogPeriod: 1,
+          // Kısa kopmalarda hemen kaynak değiştirme; parçayı birkaç kez yeniden iste.
+          manifestLoadingTimeOut: 12_000,
+          manifestLoadingMaxRetry: 3,
+          levelLoadingTimeOut: 12_000,
+          levelLoadingMaxRetry: 4,
+          levelLoadingRetryDelay: 500,
+          fragLoadingTimeOut: 20_000,
+          fragLoadingMaxRetry: 6,
+          fragLoadingRetryDelay: 500,
+          fragLoadingMaxRetryTimeout: 12_000,
+          appendErrorMaxRetry: 5,
+          nudgeMaxRetry: 6,
         });
         hlsRef.current = hls;
         hls.attachMedia(video);
@@ -521,17 +544,20 @@ export function usePlayerEngine({
         });
         hls.on(HlsPlayer.Events.ERROR, (_event, data) => {
           if (!data.fatal || failed) return;
-          // Ağ hatalarında önce toparlanma denenir; toparlanmazsa yedek kaynağa geçilir.
+          // Ağ hatalarında hemen kaynak değiştirme: kısa aralıklarla birkaç kez yeniden yükle.
           if (data.type === HlsPlayer.ErrorTypes.NETWORK_ERROR) {
-            if (networkRetries < 2) {
+            if (networkRetries < 4) {
               networkRetries += 1;
-              hls?.startLoad();
+              window.clearTimeout(retryTimer);
+              retryTimer = window.setTimeout(() => {
+                if (!disposed) hls?.startLoad();
+              }, 450 * networkRetries);
               return;
             }
             failSource("Bu bölümdeki kaynaklar oynatılamadı.");
             return;
           }
-          if (data.type === HlsPlayer.ErrorTypes.MEDIA_ERROR && mediaRetries < 2) {
+          if (data.type === HlsPlayer.ErrorTypes.MEDIA_ERROR && mediaRetries < 3) {
             mediaRetries += 1;
             hls?.recoverMediaError();
             return;
@@ -555,6 +581,7 @@ export function usePlayerEngine({
 
     return () => {
       disposed = true;
+      window.clearTimeout(retryTimer);
       video.removeEventListener("error", onVideoError);
       hls?.destroy();
       hlsRef.current = null;
@@ -727,8 +754,6 @@ export function usePlayerEngine({
   const [holdRate, setHoldRate] = useState(false);
   const holdTimerRef = useRef<number | null>(null);
   const holdActiveRef = useRef(false);
-  const holdRateRafRef = useRef(0);
-  const holdUiRafRef = useRef(0);
   const suppressTapRef = useRef(false);
 
   const flashSeek = useCallback((dir: -1 | 1) => {
@@ -747,8 +772,12 @@ export function usePlayerEngine({
     setControlsVisible(true);
     if (hideTimer.current !== null) window.clearTimeout(hideTimer.current);
     hideTimer.current = window.setTimeout(() => {
+      hideTimer.current = null;
       if (hoveringRef.current) return;
-      if (!videoRef.current?.paused) setControlsVisible(false);
+      if (!videoRef.current?.paused) {
+        hiddenAtRef.current = performance.now();
+        setControlsVisible(false);
+      }
     }, CONTROLS_HIDE_MS);
   }, []);
 
@@ -816,6 +845,15 @@ export function usePlayerEngine({
     setMessage(null);
   }, []);
 
+  // İnternet geri geldiğinde hata ekranında kullanıcıyı bekletmeden kaynağı yeniden dene.
+  useEffect(() => {
+    const onOnline = () => {
+      if (phase === "error") retry();
+    };
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
+  }, [phase, retry]);
+
   /**
    * Dokunma yüzeyi: tek dokunuş yalnızca kontrolleri açar/kapatır (videoyu durdurmaz),
    * aynı yarıya çift dokunuş ileri/geri sarar.
@@ -838,21 +876,13 @@ export function usePlayerEngine({
         window.clearTimeout(hideTimer.current);
         hideTimer.current = null;
       }
+      // Hız değişimi React çiziminden önce, tek seferde uygulanır; ekran güncellemesi aynı karede
+      // bitirilir. Böylece basılı tutmaya geçerken ek kare gecikmesi ve mikro takılma oluşmaz.
+      const current = videoRef.current;
+      if (current) current.playbackRate = Math.max(2, prefs.rate);
       setControlsVisible(false);
-      /*
-       * 2× hız: `playbackRate` bir sonraki karede yazılır, arayüz göstergesi ondan sonraki
-       * karede açılır. Böylece React çizimi ile medya saatindeki sıçrama aynı kareye binmez;
-       * basılı tutma başlarken görülen mikro takılma azalır.
-       */
-      if (holdRateRafRef.current) window.cancelAnimationFrame(holdRateRafRef.current);
-      if (holdUiRafRef.current) window.cancelAnimationFrame(holdUiRafRef.current);
-      holdRateRafRef.current = window.requestAnimationFrame(() => {
-        const current = videoRef.current;
-        if (!current) return;
-        current.playbackRate = Math.max(2, prefs.rate);
-        holdUiRafRef.current = window.requestAnimationFrame(() => setHoldRate(true));
-      });
-    }, 320);
+      setHoldRate(true);
+    }, 300);
   }, [menu, phase, prefs.rate, started]);
 
   const endHold = useCallback(() => {
@@ -862,19 +892,9 @@ export function usePlayerEngine({
     }
     if (!holdActiveRef.current) return;
     holdActiveRef.current = false;
-    if (holdRateRafRef.current) {
-      window.cancelAnimationFrame(holdRateRafRef.current);
-      holdRateRafRef.current = 0;
-    }
-    if (holdUiRafRef.current) {
-      window.cancelAnimationFrame(holdUiRafRef.current);
-      holdUiRafRef.current = 0;
-    }
-    holdRateRafRef.current = window.requestAnimationFrame(() => {
-      const current = videoRef.current;
-      if (current) current.playbackRate = prefs.rate;
-      holdUiRafRef.current = window.requestAnimationFrame(() => setHoldRate(false));
-    });
+    const current = videoRef.current;
+    if (current) current.playbackRate = prefs.rate;
+    setHoldRate(false);
     // Sarma sayacı temizlenir: basılı tutma çift dokunuş sayılmaz.
     tapRef.current = 0;
   }, [prefs.rate]);
@@ -883,8 +903,6 @@ export function usePlayerEngine({
     () => () => {
       if (holdTimerRef.current !== null) window.clearTimeout(holdTimerRef.current);
       if (tapTimerRef.current !== null) window.clearTimeout(tapTimerRef.current);
-      if (holdRateRafRef.current) window.cancelAnimationFrame(holdRateRafRef.current);
-      if (holdUiRafRef.current) window.cancelAnimationFrame(holdUiRafRef.current);
     },
     [],
   );
@@ -1005,14 +1023,24 @@ export function usePlayerEngine({
       void document.exitFullscreen().catch(() => undefined);
       return;
     }
-    if (shell?.requestFullscreen) {
-      void shell.requestFullscreen().catch(() => undefined);
+    const enterFallback = () => {
+      // iOS Safari / native API yok: sayfa içi tam ekrana düşülür.
+      setIsFullscreen(true);
+      document.body.style.overflow = "hidden";
+      document.documentElement.classList.add("player-fullscreen");
+    };
+    if (isFullscreen) {
+      // Sayfa içi tam ekrandan çıkış (tarayıcı fullscreenElement göstermez).
+      setIsFullscreen(false);
+      document.body.style.overflow = "";
+      document.documentElement.classList.remove("player-fullscreen");
       return;
     }
-    // iOS Safari: öğe tam ekran API'si yok; sayfa içi tam ekrana düşülür.
-    setIsFullscreen(true);
-    document.body.style.overflow = "hidden";
-    document.documentElement.classList.add("player-fullscreen");
+    if (shell?.requestFullscreen) {
+      void shell.requestFullscreen().catch(() => enterFallback());
+      return;
+    }
+    enterFallback();
   }, [isFullscreen]);
 
   const togglePip = useCallback(() => {
@@ -1151,12 +1179,13 @@ export function usePlayerEngine({
     setCurrentTime(video.currentTime);
     if (Number.isFinite(video.duration)) {
       durationRef.current = video.duration;
-      setDuration(video.duration);
+      setDuration((current) => (Math.abs(current - video.duration) < 0.05 ? current : video.duration));
     }
     persist();
     try {
       const ranges = video.buffered;
-      setBuffered(ranges.length > 0 ? ranges.end(ranges.length - 1) : 0);
+      const end = ranges.length > 0 ? ranges.end(ranges.length - 1) : 0;
+      setBuffered((current) => (Math.abs(current - end) < 0.25 ? current : end));
     } catch {
       /* buffered okunamazsa çubuk sabit kalır */
     }
@@ -1179,7 +1208,20 @@ export function usePlayerEngine({
   }, [persist]);
 
   const handleWaiting = useCallback(() => setWaiting(true), []);
-  const handlePlaying = useCallback(() => setWaiting(false), []);
+  const handlePlaying = useCallback(() => {
+    setWaiting(false);
+    // Oynatma gerçekten başladıysa sonraki geçici ağ hataları için otomatik kurtarma hakkı yenilenir.
+    // 5 saniyelik yer tutucu "video" bunu tetiklemez; yoksa otomatik yeniden tarama sonsuz döngüye girer.
+    if (durationRef.current > PLACEHOLDER_MAX_SECONDS) autoRescanRef.current = 0;
+  }, []);
+  const handleSeeking = useCallback(() => setWaiting(true), []);
+  const handleSeeked = useCallback(() => {
+    setWaiting(false);
+    const video = videoRef.current;
+    if (!video) return;
+    positionRef.current = video.currentTime;
+    setCurrentTime(video.currentTime);
+  }, []);
 
   const handleEnded = useCallback(() => {
     setPlaying(false);
@@ -1291,9 +1333,7 @@ export function usePlayerEngine({
     /* öğeler */
     shellRef,
     videoRef,
-    canvasRef,
     attachVideo,
-    attachCanvas,
     /* durum */
     prefs,
     phase,
@@ -1348,6 +1388,8 @@ export function usePlayerEngine({
     handlePause,
     handleWaiting,
     handlePlaying,
+    handleSeeking,
+    handleSeeked,
     handleEnded,
     handleVolumeChange,
     handleTrackLoad: applySubtitleSelection,

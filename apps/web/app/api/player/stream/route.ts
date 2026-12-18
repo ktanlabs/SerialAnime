@@ -1,6 +1,6 @@
 import { after } from "next/server";
 import { canViewItem } from "@serialanime/shared";
-import { and, db, eq, schema } from "@serialanime/db";
+import { db, eq, schema } from "@serialanime/db";
 import type { PlayerCachedSource } from "@serialanime/db";
 import { getSessionUser } from "@/lib/auth/viewer";
 import { jsonError, jsonOk, parsePositiveInt } from "@/lib/core/http";
@@ -153,21 +153,12 @@ export async function GET(request: Request) {
 
   /* ------------------------------------------------------------ önbellek */
 
-  if (freshRequested) {
-    await db
-      .delete(schema.playerStreamCache)
-      .where(
-        and(
-          eq(schema.playerStreamCache.animeId, anime.id),
-          eq(schema.playerStreamCache.episodeNumber, episode),
-        ),
-      )
-      .catch(() => undefined);
-  }
-
+  // Tazeleme isteğinde eski kayıt hemen silinmez: çözücü geçici olarak boş dönerse
+  // aşağıda yedek olarak kullanılır. Başarılı çözüm zaten kaydı üzerine yazar.
   const cached = await readCachedStream(anime.id, episode).catch(() => null);
   if (cached) {
-    const fresh = cached.expiresAt.getTime() > Date.now() + STREAM_SAFETY_MARGIN_MS;
+    const fresh =
+      !freshRequested && cached.expiresAt.getTime() > Date.now() + STREAM_SAFETY_MARGIN_MS;
     const turkish = cached.sources.filter((source) => !source.foreign && isTurkishSource(source));
     const foreignSources = cached.sources.filter((source) => source.foreign);
 
@@ -197,7 +188,7 @@ export async function GET(request: Request) {
      * Kaynak listesi boşsa ve işaret tazeyse bölüm ZATEN taranmıştır: "kaynak yok" işaretinin
      * ömrü dolmadıkça yeniden taranmaz. İşaret eskiyse aşağıdaki akış bir kez daha dener.
      */
-    if (cached.sources.length === 0 && cached.expiresAt.getTime() > Date.now()) {
+    if (!freshRequested && cached.sources.length === 0 && cached.expiresAt.getTime() > Date.now()) {
       recordResolveMetric({
         animeId: anime.id,
         episodeNumber: episode,
@@ -316,6 +307,22 @@ export async function GET(request: Request) {
       durationMs: elapsed(),
     });
     return respond(foreign.provider, foreign.sources, new Date(Date.now() + FAST_LINK_TTL_MS), true, true);
+  }
+
+  /* ------------------------------------------- eski önbellek yedeği
+   * Tüm çözücüler başarısız olduysa ama daha önce çalışmış bir kayıt varsa onu servis et:
+   * "kaynak var ama şu an bulunamadı" hatası kullanıcıya ulaşmasın. Kayıt kısa ömürle sunulur,
+   * sonraki istekte yeniden çözülür.
+   */
+  if (cached && cached.sources.length > 0) {
+    const staleTurkish = cached.sources.filter((source) => !source.foreign && isTurkishSource(source));
+    if (staleTurkish.length > 0) {
+      return respond(cached.provider, staleTurkish, new Date(Date.now() + 2 * 60_000), false, false);
+    }
+    const staleForeign = cached.sources.filter((source) => source.foreign);
+    if (staleForeign.length > 0) {
+      return respond(cached.provider, staleForeign, new Date(Date.now() + 2 * 60_000), false, true);
+    }
   }
 
   recordResolveMetric({

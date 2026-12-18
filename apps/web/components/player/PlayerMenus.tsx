@@ -1,11 +1,6 @@
 "use client";
 
 import { Check } from "lucide-react";
-import {
-  UPSCALE_PROFILE_HINTS,
-  UPSCALE_PROFILE_LABELS,
-  UPSCALE_PROFILES,
-} from "@serialanime/shared";
 import { RATES, SEEK_STEPS, type PlayerPrefs } from "@/lib/player/prefs";
 
 /** Kaynak yalnızca sıra numarasıyla anılır: başka sitelerin adı gösterilmez. */
@@ -72,7 +67,7 @@ export function PlayerMenus({
       />
 
       {menu === "sources" ? (
-        <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] right-2 z-40 max-h-[60%] w-[min(14rem,calc(100vw-1rem))] overflow-y-auto rounded-surface border border-white/15 bg-black/90 p-1 text-white shadow-lg backdrop-blur sm:right-3">
+        <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] right-2 z-40 max-h-[60%] w-[min(14rem,calc(100vw-1rem))] overflow-y-auto rounded-2xl border border-white/12 bg-[#0b0b10]/92 p-1 text-white shadow-[0_18px_50px_rgba(0,0,0,.55)] backdrop-blur-2xl sm:right-3">
           <p className="px-3 py-1.5 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">
             Kaynak
           </p>
@@ -104,7 +99,7 @@ export function PlayerMenus({
       ) : null}
 
       {menu === "quality" ? (
-        <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] right-2 z-40 w-44 overflow-hidden rounded-surface border border-white/15 bg-black/90 p-1 text-white shadow-lg backdrop-blur sm:right-3">
+        <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] right-2 z-40 w-44 overflow-hidden rounded-2xl border border-white/12 bg-[#0b0b10]/92 p-1 text-white shadow-[0_18px_50px_rgba(0,0,0,.55)] backdrop-blur-2xl sm:right-3">
           <p className="px-3 py-1.5 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">
             Kalite
           </p>
@@ -151,7 +146,7 @@ export function PlayerMenus({
       ) : null}
 
       {menu === "subtitles" ? (
-        <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] right-2 z-40 max-h-[60%] w-52 overflow-y-auto rounded-surface border border-white/15 bg-black/90 p-1 text-white shadow-lg backdrop-blur sm:right-3">
+        <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] right-2 z-40 max-h-[60%] w-52 overflow-y-auto rounded-2xl border border-white/12 bg-[#0b0b10]/92 p-1 text-white shadow-[0_18px_50px_rgba(0,0,0,.55)] backdrop-blur-2xl sm:right-3">
           <p className="px-3 py-1.5 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">
             Altyazı
           </p>
@@ -186,7 +181,7 @@ export function PlayerMenus({
       ) : null}
 
       {menu === "settings" ? (
-        <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] right-2 z-40 max-h-[60%] w-[min(19rem,calc(100%-1rem))] overflow-y-auto rounded-surface border border-white/15 bg-black/90 p-2 text-white shadow-lg backdrop-blur sm:right-3">
+        <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] right-2 z-40 max-h-[60%] w-[min(19rem,calc(100%-1rem))] overflow-y-auto rounded-2xl border border-white/12 bg-[#0b0b10]/92 p-2 text-white shadow-[0_18px_50px_rgba(0,0,0,.55)] backdrop-blur-2xl sm:right-3">
           <p className="px-1 pb-1 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">
             Oynatma hızı
           </p>
@@ -238,31 +233,6 @@ export function PlayerMenus({
               <Check className="size-4 text-primary" aria-hidden="true" />
             ) : null}
           </button>
-
-          <p className="px-1 pb-1 pt-2 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">
-            SerialUpscale (cihaz içi)
-          </p>
-          <div className="mb-1 flex flex-wrap gap-1 px-1">
-            {UPSCALE_PROFILES.map((profile) => (
-              <button
-                key={profile}
-                type="button"
-                onClick={() => onUpdatePrefs({ upscale: profile })}
-                aria-pressed={prefs.upscale === profile}
-                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                  prefs.upscale === profile
-                    ? "bg-white text-black"
-                    : "bg-white/10 text-white/80 hover:bg-white/20"
-                }`}
-              >
-                {UPSCALE_PROFILE_LABELS[profile]}
-              </button>
-            ))}
-          </div>
-          <p className="px-1 pb-2 text-[0.68rem] leading-relaxed text-white/60">
-            {UPSCALE_PROFILE_HINTS[prefs.upscale]} Görüntü cihazın GPU&apos;sunda işlenir; cihaz
-            zorlanırsa kapat.
-          </p>
 
           {/* Dar ekranda kaynak ve kalite seçimi burada; geniş ekranda kontrol çubuğunda ayrı düğmeler var. */}
           <p className="px-1 pb-1 pt-2 text-[0.7rem] font-bold uppercase tracking-wide text-white/50">

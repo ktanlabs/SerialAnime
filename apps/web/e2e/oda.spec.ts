@@ -34,11 +34,23 @@ test.describe("oda akışı", () => {
     const kodMetni = await page.locator("p.font-mono").first().textContent();
     expect(kodMetni?.trim().length ?? 0).toBeGreaterThan(3);
 
+    // Oda paneli kapanır; sohbet oynatıcının içindeki ayrı panelden açılır.
+    const panel = page.getByRole("dialog", { name: "İzleme odası" });
+    await panel.getByRole("button", { name: "Paneli kapat" }).click();
+    await page.getByRole("button", { name: "Sohbeti göster" }).click();
+
     const mesaj = "smoke test mesajı";
     await page.locator("#room-chat-input").fill(mesaj);
-    await page.getByRole("button", { name: "Gönder" }).click();
-    await expect(page.getByText(mesaj)).toBeVisible({ timeout: 10_000 });
+    await page
+      .locator("form:has(#room-chat-input)")
+      .getByRole("button", { name: "Gönder" })
+      .click();
+    // Mesaj hem sohbet panelinde hem oynatıcı balonunda görünür.
+    await expect(page.getByText(mesaj).first()).toBeVisible({ timeout: 10_000 });
 
+    // Ayrılmak için oda panelini yeniden aç.
+    await page.getByRole("button", { name: "Oda ile izle" }).click();
+    await expect(panel).toBeVisible();
     await page.getByRole("button", { name: "Odadan ayrıl" }).click();
     await expect(page.getByText("Oda kodu")).toBeHidden({ timeout: 10_000 });
 

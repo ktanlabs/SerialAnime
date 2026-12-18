@@ -302,12 +302,8 @@ export function TopNav({
           scrolled ? "px-2" : "px-2 sm:px-4",
         )}
       >
-        <div
-          className={cn(
-            "flex items-center gap-1.5 transition-[height] duration-300 sm:gap-2.5",
-            scrolled ? "h-12" : "h-14 sm:h-16",
-          )}
-        >
+        {/* Yükseklik sabit: kaydırırken kısalırsa sayfa akışı kayar ve sabit oynatıcı titrer. */}
+        <div className="flex h-14 items-center gap-1.5 sm:h-16 sm:gap-2.5">
           <Link
             href="/"
             aria-label="SerialAnime ana sayfa"

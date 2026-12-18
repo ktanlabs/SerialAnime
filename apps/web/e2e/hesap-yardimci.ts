@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { expect, type Browser, type BrowserContext, type Page } from "@playwright/test";
+import { devices, expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { katmanlariKapat } from "./yardimci";
 
 export const HESAP = {
@@ -46,7 +46,10 @@ export async function hesapAc(
   browser: Browser,
   baseURL: string | undefined,
 ): Promise<{ context: BrowserContext; page: Page }> {
-  const context = await browser.newContext({ baseURL });
+  // "mobil" projesinde gerçek Pixel 5 görünümü kullan: hesap ekranları mobilde de doğrulansın.
+  const mobil = test.info().project.name === "mobil";
+  const { defaultBrowserType: _browser, ...pixel } = devices["Pixel 5"];
+  const context = await browser.newContext({ baseURL, ...(mobil ? pixel : {}) });
   const response = await context.request.post("/api/auth/sign-in/email", {
     data: { email: HESAP.email, password: HESAP.password },
   });

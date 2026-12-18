@@ -1,5 +1,3 @@
-import { isUpscaleProfile, type UpscaleProfile } from "@serialanime/shared";
-
 /**
  * Oynatıcı tercihleri.
  *
@@ -11,7 +9,7 @@ import { isUpscaleProfile, type UpscaleProfile } from "@serialanime/shared";
  * - **Hesaba yazılanlar** (`autoSkipIntro`, `autoplayNextEpisode`): giriş yapılmışsa sunucudaki
  *   kullanıcı satırına da yazılır, sayfa açılışında hesaptaki değer cihazdakini geçersiz kılar.
  *   Böylece telefonda açtığın intro atlama masaüstünde de geçerli olur.
- * - **Cihazda kalanlar** (`rate`, `seekStep`, `upscale`): GPU ve ekran boyutu cihaza bağlı
+ * - **Cihazda kalanlar** (`rate`, `seekStep`): ekran boyutu ve cihaz tercihi cihaza bağlı
  *   olduğundan hesaba yazılmaz.
  */
 
@@ -22,8 +20,6 @@ export interface PlayerPrefs {
   autoSkipIntro: boolean;
   /** Bölüm bitince sonraki bölüme kendiliğinden geç (hesaba yazılır). */
   autoplayNextEpisode: boolean;
-  /** SerialUpscale profili: kapalı / anime / dengeli / sinema. */
-  upscale: UpscaleProfile;
 }
 
 /** Hesaba yazılan alanlar. `writePrefs` yalnızca bunlar için sunucuya istek atar. */
@@ -38,7 +34,6 @@ export const DEFAULT_PREFS: PlayerPrefs = {
   rate: 1,
   autoSkipIntro: false,
   autoplayNextEpisode: true,
-  upscale: "off",
 };
 
 export function readPrefs(): PlayerPrefs {
@@ -54,7 +49,6 @@ export function readPrefs(): PlayerPrefs {
       autoSkipIntro: parsed.autoSkipIntro === true,
       // Eski kayıtlarda alan yok: varsayılan açık kalır.
       autoplayNextEpisode: parsed.autoplayNextEpisode !== false,
-      upscale: isUpscaleProfile(parsed.upscale) ? parsed.upscale : DEFAULT_PREFS.upscale,
     };
   } catch {
     return DEFAULT_PREFS;
@@ -117,8 +111,8 @@ export function writePrefs(patch: Partial<PlayerPrefs>): void {
 }
 
 /**
- * Sunucudaki hesap tercihlerini uygular ve senkronu açar. Cihaz tercihlerine (hız, sarma,
- * upscale) dokunmaz. Sayfa açılışında hesap değeri kazanır; aksi hâlde ikinci cihazda yapılan
+ * Sunucudaki hesap tercihlerini uygular ve senkronu açar. Cihaz tercihlerine (hız, sarma)
+ * dokunmaz. Sayfa açılışında hesap değeri kazanır; aksi hâlde ikinci cihazda yapılan
  * değişiklik bu cihazda hiç görünmezdi.
  */
 export function applyAccountPrefs(values: AccountPrefs): void {

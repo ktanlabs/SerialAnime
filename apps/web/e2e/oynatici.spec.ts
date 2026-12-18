@@ -29,6 +29,7 @@ test.describe("oynatıcı", () => {
   });
 
   test("ayar menüsü açılır, hız seçilir ve kapanır", async ({ page }) => {
+    betik("ac");
     await page.goto(BOLUM_YOLU);
     await katmanlariKapat(page);
     await page.waitForFunction(() => (document.querySelector("video")?.duration ?? 0) > 1, null, {
@@ -38,7 +39,7 @@ test.describe("oynatıcı", () => {
     // Kontroller oynatma sırasında kendiliğinden gizlenir; dokunmatik bağlamda hover
     // çalışmadığı için oynatıcıyı odaklayarak geri getiriyoruz (onFocus → showControls).
     await page.locator("div[aria-label$='bölüm oynatıcısı']").first().focus();
-    await page.getByRole("button", { name: /Oynatıcı ayarları/ }).click();
+    await page.getByRole("button", { name: "Ayarlar", exact: true }).click();
     await expect(page.getByText("Oynatma hızı")).toBeVisible();
 
     const hiz = page.getByRole("button", { name: "1.5x", exact: true });
@@ -65,6 +66,7 @@ test.describe("oynatıcı", () => {
   });
 
   test("kontrol çubuğundan sarma videoyu ileri alır", async ({ page }) => {
+    betik("ac");
     await page.goto(BOLUM_YOLU);
     await katmanlariKapat(page);
     await page.waitForFunction(() => (document.querySelector("video")?.duration ?? 0) > 20, null, {
@@ -73,10 +75,13 @@ test.describe("oynatıcı", () => {
 
     // Otomatik oynatma zamanı kendiliğinden ilerletmesin: duraklat.
     await page.evaluate(() => document.querySelector("video")?.pause());
-    await page.locator("div[aria-label$='bölüm oynatıcısı']").first().focus();
     const once = await page.evaluate(() => document.querySelector("video")?.currentTime ?? 0);
 
-    await page.getByRole("button", { name: /^5 saniye ileri$/ }).click();
+    // İlerleme çubuğunun ortasına tıkla: video süresinin yarısına sarmalı.
+    const cubuk = page.getByRole("slider", { name: /İlerleme:/ });
+    const kutu = await cubuk.boundingBox();
+    expect(kutu, "ilerleme çubuğu görünür olmalı").not.toBeNull();
+    await cubuk.click({ position: { x: (kutu?.width ?? 0) / 2, y: (kutu?.height ?? 0) / 2 } });
 
     await expect
       .poll(() => page.evaluate(() => document.querySelector("video")?.currentTime ?? 0))
@@ -84,6 +89,8 @@ test.describe("oynatıcı", () => {
   });
 
   test("videoyu oynatır, ilerlemeyi kaydeder ve kaldığı yerden devam eder", async ({ page }) => {
+    // Önceki testlerin otomatik oynatması ilerleme bırakmış olabilir; bu test sıfırdan başlasın.
+    betik("ac");
     await page.goto(BOLUM_YOLU);
     await katmanlariKapat(page);
 
@@ -94,7 +101,7 @@ test.describe("oynatıcı", () => {
       timeout: 45_000,
     });
 
-    await page.getByRole("button", { name: "Oynat" }).first().click();
+    // Oynatıcı hazır olunca kendiliğinden başlar (sesli autoplay engellenirse sessize alıp dener).
     await page.waitForFunction(() => (document.querySelector("video")?.currentTime ?? 0) > 6, null, {
       timeout: 45_000,
     });

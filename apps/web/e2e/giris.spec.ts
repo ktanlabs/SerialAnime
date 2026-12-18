@@ -38,8 +38,10 @@ test("doğru bilgilerle giriş profili açar", async ({ page }) => {
   // İlk istek, sayfa henüz derlenirken oturum sorgusunun 3 sn üst sınırına takılıp anonim
   // render edebiliyor (uygulamanın tasarlanmış davranışı). Sıcak sunucuda tekrar isteyelim.
   await page.reload({ waitUntil: "domcontentloaded" });
-  // Mobilde kullanıcı adı gizlenebilir; giriş yapmış profilin kısayollar bölümü her boyutta görünür.
-  await expect(page.getByRole("heading", { name: "Kısayollar" })).toBeVisible({ timeout: 20_000 });
+  // Girişli profilde kullanıcının kendi adı ve düzenleme bağlantısı görünür.
+  await expect(
+    page.getByRole("heading", { name: /E2E Test Kullanıcısı/ }),
+  ).toBeVisible({ timeout: 20_000 });
 });
 
 test("giriş sayfası 320 px ekranda yatay taşmıyor", async ({ page }) => {

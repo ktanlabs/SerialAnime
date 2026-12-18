@@ -143,7 +143,7 @@ export function AnimePlayer({
         margin: 0,
         padding: 0,
         borderRadius: 0,
-        zIndex: 2147483647,
+        zIndex: 100,
         background: "#000",
       }
     : undefined;
@@ -182,7 +182,7 @@ export function AnimePlayer({
         mini
           ? "aspect-video w-full rounded-none"
           : isFullscreen
-            ? "fixed inset-0 z-[2147483647] h-[100dvh] w-screen max-h-none max-w-none aspect-auto rounded-none"
+            ? "fixed inset-0 z-[100] h-[100dvh] w-screen max-h-none max-w-none aspect-auto rounded-none"
             : "aspect-video max-h-[calc(100dvh-9rem)] w-full rounded-control focus-visible:ring-2 focus-visible:ring-primary [&:fullscreen]:h-full [&:fullscreen]:w-full [&:fullscreen]:max-w-none [&:fullscreen]:aspect-auto [&:fullscreen]:rounded-none",
       )}
     >
