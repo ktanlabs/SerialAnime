@@ -1,3 +1,5 @@
+import type { PlayerSegmentsPayload, VerifiedSong } from "@/lib/player/segments";
+
 /**
  * Oynatıcı kaynak yardımcıları: akış yanıtının biçimi, sağlık yoklaması ve küçük biçimlendiriciler.
  *
@@ -31,10 +33,8 @@ export interface StreamResponse {
   foreign?: boolean;
 }
 
-export interface IntroData {
-  intro: { start: number; end: number } | null;
-  song: { title: string; artist?: string | null; album?: string | null; spotifyUrl: string } | null;
-}
+export type IntroData = PlayerSegmentsPayload;
+export type { VerifiedSong };
 
 /**
  * Kaynak yoklaması: çalışan kaynak bulunur bulunmaz oynatma başlar, ölü sunucular için
@@ -88,11 +88,6 @@ export async function orderSourcesByHealth(list: ApiSource[]): Promise<ApiSource
   return [...alive, ...dead]
     .map((index) => list[index])
     .filter((source): source is ApiSource => source !== undefined);
-}
-
-/** Şarkı adı bulunamadığında doğrudan Spotify aramasını açan adres. */
-export function spotifySearchUrl(title: string): string {
-  return `https://open.spotify.com/search/${encodeURIComponent(`${title} opening theme`)}`;
 }
 
 export function formatTime(seconds: number): string {

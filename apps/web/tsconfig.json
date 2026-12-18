@@ -9,5 +9,5 @@
     "paths": { "@/*": ["./*"] }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules", ".open-next", ".wrangler"]
+  "exclude": ["node_modules", ".open-next", ".wrangler", "open-next.config.ts", "worker.ts", "e2e"]
 }

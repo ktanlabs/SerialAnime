@@ -27,7 +27,9 @@ import {
   type ApiSubtitle,
   type IntroData,
   type StreamResponse,
+  type VerifiedSong,
 } from "@/lib/player/sources";
+import type { TimeSegment } from "@/lib/player/segments";
 
 /** Sayfadaki kaynak listesinin çizmesi için oynatıcının dışa verdiği bilgi. */
 export interface PlayerSourceInfo {
@@ -51,6 +53,8 @@ export interface PlayerEngineOptions {
   sourceRequest?: { index: number; tick: number } | null;
   /** Bölüm bitince teklif edilecek sıradaki bölüm; yoksa (son bölüm) geçiş katmanı çıkmaz. */
   nextEpisode?: { number: number; href: string } | null;
+  /** Tam ekran durumu değiştiğinde üst katman (stacking context) güncellenir. */
+  onFullscreenChange?: (fullscreen: boolean) => void;
 }
 
 type Phase = "loading" | "ready" | "error";
@@ -82,6 +86,7 @@ export function usePlayerEngine({
   onSourcesChange,
   sourceRequest,
   nextEpisode = null,
+  onFullscreenChange,
 }: PlayerEngineOptions) {
   const router = useRouter();
   const shellRef = useRef<HTMLDivElement>(null);
@@ -98,8 +103,6 @@ export function usePlayerEngine({
   const [provider, setProvider] = useState<string | null>(null);
   /** Türkçe kaynak yok: yabancı dilli kaynak oynatılıyor, altyazı öne çıkarılır. */
   const [foreign, setForeign] = useState(false);
-  /** "En çok izlenen kısımlar": 100 dilimin 0-1 arası yoğunluğu. */
-  const [heat, setHeat] = useState<number[]>([]);
 
   const [started, setStarted] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -120,8 +123,11 @@ export function usePlayerEngine({
   const [upNextLeft, setUpNextLeft] = useState(AUTOPLAY_COUNTDOWN_SEC);
 
   const prefs = useSyncExternalStore(subscribePrefs, prefsSnapshot, () => DEFAULT_PREFS);
-  const [intro, setIntro] = useState<{ start: number; end: number } | null>(null);
-  const [song, setSong] = useState<{ title: string; artist?: string | null; album?: string | null; spotifyUrl: string } | null>(null);
+  const [intro, setIntro] = useState<TimeSegment | null>(null);
+  const [outro, setOutro] = useState<TimeSegment | null>(null);
+  const [introSong, setIntroSong] = useState<VerifiedSong | null>(null);
+  const [outroSong, setOutroSong] = useState<VerifiedSong | null>(null);
+  const autoSkippedIntroRef = useRef(false);
   const [embeddedSubs, setEmbeddedSubs] = useState<{ label: string; lang: string }[]>([]);
   const [badSources, setBadSources] = useState<number[]>([]);
 
@@ -208,34 +214,37 @@ export function usePlayerEngine({
     videoMountedRef.current = true;
   }, []);
 
-  /* ------------------------------------------------ izlenme yoğunluğu */
+  /* --------------------------------------------------- intro / outro / song */
 
   useEffect(() => {
     const controller = new AbortController();
-    void fetch(`/api/player/heat?animeId=${animeId}&episode=${episodeNumber}`, {
-      signal: controller.signal,
-      cache: "no-store",
-    })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data: { heat?: number[] } | null) => {
-        if (Array.isArray(data?.heat) && data.heat.length === 100) setHeat(data.heat);
-      })
-      .catch(() => undefined);
-    return () => controller.abort();
-  }, [animeId, episodeNumber]);
+    autoSkippedIntroRef.current = false;
+    setIntro(null);
+    setOutro(null);
+    setIntroSong(null);
+    setOutroSong(null);
 
-  /* ------------------------------------------------------------- intro */
-
-  useEffect(() => {
-    const controller = new AbortController();
     void fetch(`/api/player/intro?animeId=${animeId}&episode=${episodeNumber}`, {
       signal: controller.signal,
       cache: "no-store",
     })
       .then((response) => (response.ok ? response.json() : null))
       .then((data: IntroData | null) => {
-        if (data?.intro) setIntro(data.intro);
-        if (data?.song) setSong(data.song);
+        if (!data) return;
+        setIntro(data.intro ?? null);
+        setOutro(data.outro ?? null);
+        const verifiedIntro =
+          data.introSong?.verified && data.introSong.title.trim()
+            ? data.introSong
+            : data.song?.verified && data.song.title.trim()
+              ? data.song
+              : null;
+        const verifiedOutro =
+          data.outroSong?.verified && data.outroSong.title.trim()
+            ? data.outroSong
+            : null;
+        setIntroSong(verifiedIntro);
+        setOutroSong(verifiedOutro);
       })
       .catch(() => undefined);
     return () => controller.abort();
@@ -628,8 +637,9 @@ export function usePlayerEngine({
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || !intro || !prefs.autoSkipIntro) return;
+    if (!video || !intro || !prefs.autoSkipIntro || autoSkippedIntroRef.current) return;
     if (currentTime < intro.start || currentTime > intro.end - 1) return;
+    autoSkippedIntroRef.current = true;
     video.currentTime = intro.end;
   }, [currentTime, intro, prefs.autoSkipIntro]);
 
@@ -1091,6 +1101,15 @@ export function usePlayerEngine({
     return () => document.removeEventListener("fullscreenchange", sync);
   }, []);
 
+  // Tam ekran bilgisini üst taşıyıcı katmana (GlobalPlayerLayer) bildir.
+  const fsCallbackRef = useRef(onFullscreenChange);
+  useEffect(() => {
+    fsCallbackRef.current = onFullscreenChange;
+  }, [onFullscreenChange]);
+  useEffect(() => {
+    fsCallbackRef.current?.(isFullscreen);
+  }, [isFullscreen]);
+
   /* Tam ekrandayken başka bir bölüme geçilirse sayfa kilidi ve yön kilidi açık kalmasın. */
   useEffect(
     () => () => {
@@ -1343,7 +1362,6 @@ export function usePlayerEngine({
     sourceIndex,
     provider,
     foreign,
-    heat,
     started,
     playing,
     waiting,
@@ -1360,7 +1378,9 @@ export function usePlayerEngine({
     upNext,
     upNextLeft,
     intro,
-    song,
+    outro,
+    introSong,
+    outroSong,
     embeddedSubs,
     holdRate,
     seekFlash,

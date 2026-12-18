@@ -16,6 +16,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { ChevronLeft, GripHorizontal } from "lucide-react";
 import { AnimePlayer } from "@/components/player/AnimePlayer";
 import { useWatchRoomContext } from "@/components/player/WatchRoomProvider";
+import { computeDockedPlayerRect } from "@/lib/player/segments";
 import { AUTH_ROUTES } from "@/lib/core/routes";
 import { cn } from "@/lib/core/cn";
 
@@ -36,14 +37,19 @@ interface PlayerHostContextValue {
 }
 
 /**
- * `--header-h` bir custom property olduğu için `getComputedStyle` ham tokeni ("calc(4rem + 0px)")
- * döndürür; safe-area dahil gerçek piksel değerini geçici bir ölçüm kutusuyla alırız.
+ * Üst çubuğun (`#header`) gerçek alt kenarını döndürür. Sabit `--header-h` tahmini
+ * padding ve kenarlık nedeniyle 8–10 px saparak oynatıcıyı başlığın altına sokabiliyordu.
  */
-function resolveHeaderHeight(): number {
+function resolveHeaderBottom(): number {
+  const header = document.getElementById("header");
+  if (header) {
+    const rect = header.getBoundingClientRect();
+    if (rect.height > 0 && rect.bottom > 0) return rect.bottom;
+  }
   const probe = document.createElement("div");
   probe.setAttribute("aria-hidden", "true");
   probe.style.cssText =
-    "position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;height:var(--header-h);";
+    "position:fixed;visibility:hidden;pointer-events:none;left:0;top:0;height:var(--header-h);";
   document.body.appendChild(probe);
   const height = probe.getBoundingClientRect().height;
   probe.remove();
@@ -68,130 +74,129 @@ function GlobalPlayerLayer({
   const pathname = usePathname();
   const router = useRouter();
   const hostRef = useRef<HTMLDivElement>(null);
-  const isAuthRoute = AUTH_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));
+  const isAuthRoute = AUTH_ROUTES.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`),
+  );
   const onEpisodePage = pathname === session.pageHref;
   const docked = onEpisodePage && slot !== null && !isAuthRoute;
 
-  // Mini oynatıcı: sürüklenebilir konum, çift tıkla küçülme, sağ kenara sürükleyince gizlenme.
+  const [playerFullscreen, setPlayerFullscreen] = useState(false);
   const [miniPos, setMiniPos] = useState<{ left: number; top: number } | null>(null);
   const [compact, setCompact] = useState(false);
   const [hidden, setHidden] = useState(false);
-  // Yerleşik oynatıcıya dönünce gizlenme durumu sıfırlanır (effect içinde senkron setState yerine türetilmiş durum).
   const [prevDocked, setPrevDocked] = useState(docked);
   if (prevDocked !== docked) {
     setPrevDocked(docked);
     if (docked) setHidden(false);
   }
-  const dragRef = useRef<{ pointerId: number; offsetX: number; offsetY: number; moved: boolean } | null>(null);
-  const [dockedLayout, setDockedLayout] = useState<{
-    left: number;
-    docLeft: number;
-    width: number;
-    docTop: number;
-    stickyTop: number;
+  const dragRef = useRef<{
+    pointerId: number;
+    offsetX: number;
+    offsetY: number;
+    moved: boolean;
   } | null>(null);
-  const [stuck, setStuck] = useState(false);
 
-  // Yerleşim (sol, genişlik, belge üstü) yalnızca düzen değişince ölçülür. Kaydırma sırasında
-  // stil yazılmaz: yapışmadan önce oynatıcı belge içinde absolute durur ve sayfayla birlikte
-  // tarayıcının kendi katmanında akar (sıfır gecikme), eşik geçilince fixed olarak başlığın
-  // altına oturur. Böylece kare kare konum güncellemesinden doğan titreme oluşmaz.
-  //
-  // Duyuru şeridi, yazı tipi veya görsel yüklemesi gibi sayfa üstündeki yükseklik değişimleri
-  // yuvayı kaydırır: gövde ve yuva izlenir, ölçüm tazelenir. Aksi hâlde oynatıcı eski
-  // koordinatta kalıp yerinden 5-10 px kaymış görünür.
+  // Yerleşim her karede React `setState` tetiklemeden doğrudan DOM stiline yazılır:
+  // - `position: fixed` her zaman korunur; `absolute` ↔ `fixed` geçiş titremesi ve gecikmesi biter.
+  // - `transform` kullanılmaz; böylece tam ekran `fixed inset-0` alt öğesi kırpılmaz.
+  // - Kısa yatay mobil ekranlarda yapışkan sabitleme otomatik kapanır (içerik erişilebilir kalır).
   useEffect(() => {
-    if (!docked || !slot) {
-      const frame = window.requestAnimationFrame(() => {
-        setDockedLayout(null);
-        setStuck(false);
-      });
-      return () => window.cancelAnimationFrame(frame);
+    const host = hostRef.current;
+    if (!host) return;
+
+    if (!docked) {
+      host.style.visibility = "";
+      host.style.boxShadow = "";
+      host.removeAttribute("data-stuck");
+      return;
     }
+
+    if (playerFullscreen) {
+      host.style.top = "0px";
+      host.style.left = "0px";
+      host.style.right = "0px";
+      host.style.bottom = "0px";
+      host.style.width = "100vw";
+      host.style.height = "100dvh";
+      host.style.visibility = "visible";
+      host.style.boxShadow = "";
+      host.removeAttribute("data-stuck");
+      return;
+    }
+
+    if (!slot) {
+      host.style.visibility = "hidden";
+      return;
+    }
+
     let frame = 0;
-    const measure = () => {
+    const syncPosition = () => {
       frame = 0;
-      if (!slot.isConnected) return;
+      if (!slot.isConnected || !hostRef.current) return;
       const rect = slot.getBoundingClientRect();
-      if (!rect.width) return;
-      const stickyTop = Math.round(resolveHeaderHeight() + 8);
-      setDockedLayout((prev) => {
-        const next = {
-          left: Math.round(rect.left),
-          docLeft: Math.round(rect.left + window.scrollX),
-          width: Math.round(rect.width),
-          docTop: Math.round(rect.top + window.scrollY),
-          stickyTop,
-        };
-        return prev &&
-          prev.left === next.left &&
-          prev.docLeft === next.docLeft &&
-          prev.width === next.width &&
-          prev.docTop === next.docTop &&
-          prev.stickyTop === next.stickyTop
-          ? prev
-          : next;
+      if (rect.width <= 0 || rect.height <= 0) {
+        host.style.visibility = "hidden";
+        return;
+      }
+
+      const headerBottom = resolveHeaderBottom();
+      const layout = computeDockedPlayerRect({
+        slotRect: rect,
+        headerBottom,
+        viewportWidth: window.innerWidth,
+        viewportHeight: window.innerHeight,
+        gap: 8,
       });
-      setStuck(rect.top <= stickyTop);
+
+      host.style.top = `${layout.top}px`;
+      host.style.left = `${layout.left}px`;
+      host.style.right = "auto";
+      host.style.bottom = "auto";
+      host.style.width = `${layout.width}px`;
+      host.style.height = `${layout.height}px`;
+      host.style.visibility = "visible";
+
+      if (layout.stuck) {
+        host.dataset.stuck = "true";
+        host.style.boxShadow = "0 12px 32px -8px rgba(0, 0, 0, 0.55)";
+      } else {
+        delete host.dataset.stuck;
+        host.style.boxShadow = "";
+      }
     };
+
     const schedule = () => {
-      if (!frame) frame = window.requestAnimationFrame(measure);
+      if (!frame) frame = window.requestAnimationFrame(syncPosition);
     };
-    schedule();
-    window.addEventListener("resize", schedule);
-    window.addEventListener("load", schedule);
+
+    // İlk yerleşimi bir kare beklemeden hemen uygula.
+    syncPosition();
+
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    window.addEventListener("orientationchange", schedule, { passive: true });
+    window.visualViewport?.addEventListener("resize", schedule);
+    window.visualViewport?.addEventListener("scroll", schedule);
+    document.addEventListener("visibilitychange", schedule);
     void document.fonts?.ready.then(schedule).catch(() => undefined);
+
     const observer = new ResizeObserver(schedule);
     observer.observe(slot);
     if (document.body) observer.observe(document.body);
-    return () => {
-      if (frame) window.cancelAnimationFrame(frame);
-      window.removeEventListener("resize", schedule);
-      window.removeEventListener("load", schedule);
-      observer.disconnect();
-    };
-  }, [docked, slot]);
+    const header = document.getElementById("header");
+    if (header) observer.observe(header);
 
-  // Yalnızca yapışma eşiği geçilirken durum değişir; her karede stil yazılmaz.
-  // Akışa (absolute) dönerken belge koordinatı o anki yerleşimden tazelenir: eski ölçümle
-  // geri dönüp birkaç piksel zıplama olmaz. Sekme arka planda kalıp rAF ertelenirse diye
-  // görünürlük değişiminde de yeniden kontrol edilir.
-  useEffect(() => {
-    if (!docked || !slot || !dockedLayout) return;
-    let frame = 0;
-    const check = () => {
-      frame = 0;
-      if (!slot.isConnected) return;
-      const rect = slot.getBoundingClientRect();
-      const next = rect.top <= dockedLayout.stickyTop;
-      if (next === stuck) return;
-      setStuck(next);
-      if (!next) {
-        setDockedLayout((layout) =>
-          layout
-            ? {
-                ...layout,
-                left: Math.round(rect.left),
-                docLeft: Math.round(rect.left + window.scrollX),
-                width: Math.round(rect.width),
-                docTop: Math.round(rect.top + window.scrollY),
-              }
-            : layout,
-        );
-      }
-    };
-    const schedule = () => {
-      if (!frame) frame = window.requestAnimationFrame(check);
-    };
-    schedule();
-    window.addEventListener("scroll", schedule, { passive: true });
-    document.addEventListener("visibilitychange", schedule);
     return () => {
       if (frame) window.cancelAnimationFrame(frame);
       window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      window.removeEventListener("orientationchange", schedule);
+      window.visualViewport?.removeEventListener("resize", schedule);
+      window.visualViewport?.removeEventListener("scroll", schedule);
       document.removeEventListener("visibilitychange", schedule);
+      observer.disconnect();
     };
-  }, [docked, slot, dockedLayout, stuck]);
+  }, [docked, slot, playerFullscreen]);
 
   function isDragTarget(target: EventTarget | null): boolean {
     const node = target as HTMLElement | null;
@@ -221,7 +226,6 @@ function GlobalPlayerLayer({
     const maxTop = Math.max(8, window.innerHeight - rect.height - 8);
     const left = Math.min(maxLeft, Math.max(8, event.clientX - drag.offsetX));
     const top = Math.min(maxTop, Math.max(8, event.clientY - drag.offsetY));
-    // Sağ kenara yaklaşınca gizleme geri bildirimi: hafif saydamlık.
     host.style.opacity = window.innerWidth - (left + rect.width) < 28 ? "0.55" : "1";
     drag.moved = true;
     setMiniPos({ left, top });
@@ -242,7 +246,6 @@ function GlobalPlayerLayer({
     }
     if (event.type === "pointercancel" || !drag.moved) return;
     const rect = host.getBoundingClientRect();
-    // Ekranın en sağına sürüklendiyse gizlen; kenardaki okla geri açılır.
     if (window.innerWidth - rect.left < 56) {
       setHidden(true);
       setMiniPos(null);
@@ -265,43 +268,46 @@ function GlobalPlayerLayer({
     );
   }
 
-  const miniStyle = !docked && miniPos ? { left: miniPos.left, top: miniPos.top, right: "auto", bottom: "auto" } : undefined;
+  const miniStyle =
+    !docked && miniPos
+      ? { left: miniPos.left, top: miniPos.top, right: "auto", bottom: "auto" }
+      : undefined;
 
   return (
     <div
       ref={hostRef}
       data-global-player
+      data-docked={docked ? "true" : "false"}
       style={{
-        ...(docked && dockedLayout
-          ? {
-              top: stuck ? dockedLayout.stickyTop : dockedLayout.docTop,
-              left: stuck ? dockedLayout.left : dockedLayout.docLeft,
-              width: dockedLayout.width,
-            }
-          : miniStyle),
+        ...miniStyle,
         touchAction: docked ? undefined : "none",
-        visibility: docked && !dockedLayout ? "hidden" : undefined,
       }}
       onPointerDown={!docked ? onDragStart : undefined}
       onPointerMove={!docked ? onDragMove : undefined}
       onPointerUp={!docked ? onDragEnd : undefined}
       onPointerCancel={!docked ? onDragEnd : undefined}
-      onDoubleClick={!docked ? (event) => {
-        if (isDragTarget(event.target)) setCompact((value) => !value);
-      } : undefined}
+      onDoubleClick={
+        !docked
+          ? (event) => {
+              if (isDragTarget(event.target)) setCompact((value) => !value);
+            }
+          : undefined
+      }
       className={cn(
         docked
-          ? cn(stuck ? "fixed" : "absolute", "z-30 overflow-hidden rounded-control")
+          ? playerFullscreen
+            ? "fixed inset-0 z-[100] overflow-hidden rounded-none bg-black"
+            : "fixed z-30 overflow-hidden rounded-control bg-black ring-1 ring-white/5"
           : compact
-            ? "fixed z-[55] w-[min(13rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl border border-white/12 bg-black shadow-[0_18px_50px_rgba(0,0,0,.6)]"
-            : "fixed bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px)+0.6rem)] right-3 z-[55] w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-white/12 bg-black shadow-[0_18px_50px_rgba(0,0,0,.5)] md:bottom-5 md:right-5",
+            ? "fixed bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px)+0.6rem)] right-3 z-[55] w-[min(13rem,calc(100vw-1.5rem))] overflow-hidden rounded-lg bg-black shadow-[0_18px_50px_rgba(0,0,0,.6)] ring-1 ring-white/10 md:bottom-5 md:right-5"
+            : "fixed bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px)+0.6rem)] right-3 z-[55] w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl bg-black shadow-[0_18px_50px_rgba(0,0,0,.55)] ring-1 ring-white/10 md:bottom-5 md:right-5",
         !docked && "cursor-grab active:cursor-grabbing",
       )}
     >
       {!docked ? (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-30 flex h-7 items-center justify-center bg-black/45 text-white/80 backdrop-blur-sm"
+          className="pointer-events-none absolute inset-x-0 top-0 z-30 flex h-6 items-center justify-center bg-black/40 text-white/75"
         >
           <GripHorizontal className="size-3.5" aria-hidden="true" />
         </div>
@@ -319,15 +325,15 @@ function GlobalPlayerLayer({
         mini={!docked}
         onCloseMini={onClose}
         onReturn={() => router.push(session.pageHref)}
+        onFullscreenChange={setPlayerFullscreen}
       />
     </div>
   );
 }
 
 /**
- * Sitede tek bir oynatıcı örneği tutar. Bölüm sayfasındayken sayfadaki yuvaya yerleşir;
- * kullanıcı başka sayfaya geçince aynı `<video>` ve HLS bağlantısı yaşamaya devam eder,
- * sağ altta mini oynatıcıya dönüşür. Böylece konum, oda yoklaması ve sohbet kopmaz.
+ * Sitede tek bir oynatıcı örneği tutar. Bölüm sayfasındayken yuvaya yerleşir ve kaydırma
+ * sırasında başlığın hemen altında sabitlenir; başka sayfaya geçince mini oynatıcıya dönüşür.
  */
 export function PlayerHostProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<PlayerSession | null>(null);
@@ -341,7 +347,6 @@ export function PlayerHostProvider({ children }: { children: ReactNode }) {
         current.animeId === next.animeId &&
         current.episodeNumber === next.episodeNumber
       ) {
-        // Aynı bölüm sayfasına dönüldü: oynatma durumunu koru, yalnızca sayfa bilgisini tazele.
         return {
           ...current,
           title: next.title,
@@ -372,7 +377,10 @@ export function PlayerHostProvider({ children }: { children: ReactNode }) {
     <PlayerHostContext.Provider value={value}>
       {children}
       {session && typeof document !== "undefined"
-        ? createPortal(<GlobalPlayerLayer session={session} slot={slot} onClose={close} />, document.body)
+        ? createPortal(
+            <GlobalPlayerLayer session={session} slot={slot} onClose={close} />,
+            document.body,
+          )
         : null}
     </PlayerHostContext.Provider>
   );

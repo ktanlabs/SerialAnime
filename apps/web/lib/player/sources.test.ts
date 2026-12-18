@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { formatTime, orderSourcesByHealth, spotifySearchUrl } from "./sources";
+import { formatTime, orderSourcesByHealth } from "./sources";
 
 describe("formatTime", () => {
   it("dakika:saniye biçiminde yazar", () => {
@@ -25,19 +25,6 @@ describe("formatTime", () => {
     expect(formatTime(-1)).toBe("0:00");
     expect(formatTime(Number.NaN)).toBe("0:00");
     expect(formatTime(Number.POSITIVE_INFINITY)).toBe("0:00");
-  });
-});
-
-describe("spotifySearchUrl", () => {
-  it("şarkı adını arama adresine kodlayarak yazar", () => {
-    expect(spotifySearchUrl("Gurenge")).toBe("https://open.spotify.com/search/Gurenge%20opening%20theme");
-  });
-
-  it("Türkçe ve özel karakterleri kaçırır", () => {
-    const url = spotifySearchUrl("Şingeki & Ölüm");
-    expect(url).toBe(`https://open.spotify.com/search/${encodeURIComponent("Şingeki & Ölüm opening theme")}`);
-    expect(url).not.toContain(" ");
-    expect(new URL(url).origin).toBe("https://open.spotify.com");
   });
 });
 

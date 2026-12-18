@@ -830,20 +830,6 @@
   0% { opacity: 0.8; transform: scale(0.7); }
   100% { opacity: 0; transform: scale(1.45); }
 }
-.player-intro-actions {
-  animation: player-intro-life 5s linear forwards;
-}
-@keyframes player-intro-life {
-  0% { opacity: 0; transform: translateY(8px) scale(0.98); visibility: visible; pointer-events: auto; }
-  3% { opacity: 1; transform: translateY(0) scale(1); visibility: visible; pointer-events: auto; }
-  99% { opacity: 1; transform: translateY(0) scale(1); visibility: visible; pointer-events: auto; }
-  100% { opacity: 0; transform: translateY(4px) scale(0.99); visibility: hidden; pointer-events: none; }
-}
-.player-intro-progress { animation: player-intro-countdown 5s linear forwards; }
-@keyframes player-intro-countdown {
-  from { width: 0%; }
-  to { width: 100%; }
-}
 
 .sheet-popover[data-state="open"] { animation: sheet-up-in 200ms var(--ease-out); }
 .sheet-popover[data-state="closed"] { animation: sheet-up-out 160ms ease-in forwards; }

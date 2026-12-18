@@ -2,15 +2,14 @@
 
 import {
   FastForward,
-  Music2,
   Play,
   RotateCcw,
   RotateCw,
-  SkipForward,
   TriangleAlert,
   VolumeX,
 } from "lucide-react";
 import { LOADING_COPY } from "@/lib/player/sources";
+import { getActiveSegment, getActiveVerifiedSong } from "@/lib/player/segments";
 import type { PlayerEngine } from "@/components/player/usePlayerEngine";
 import { cn } from "@/lib/core/cn";
 
@@ -23,11 +22,20 @@ interface PlayerSurfaceProps {
 }
 
 /**
- * Oynatıcının görünen yüzeyi: video öğesi, altyazı izleri ve tüm üst katmanlar
- * (yükleme, hata, başlatma, merkez düğmeleri, bölüm sonu teklifi). Tüm durum ve davranış
- * `usePlayerEngine`ten gelir; burası yalnızca çizer.
+ * Oynatıcının görünen yüzeyi: video öğesi, altyazı izleri ve sade üst katmanlar.
+ *
+ * - Intro/Outro atlama butonu: sayaç veya ilerleme çizgisi yoktur; bitişe yaklaştıkça
+ *   arka planı kademeli olarak kararır ve süre dolduğunda otomatik kaybolur.
+ * - Doğrulanmış müzik bilgisi: yalnızca doğrulanmış API sonucu varsa sade metin olarak
+ *   gösterilir. Sonuç yoksa hiçbir kart/hata/arama butonu çizilmez.
  */
-export function PlayerSurface({ engine, title, episodeNumber, posterUrl, nextEpisode }: PlayerSurfaceProps) {
+export function PlayerSurface({
+  engine,
+  title,
+  episodeNumber,
+  posterUrl,
+  nextEpisode,
+}: PlayerSurfaceProps) {
   const {
     prefs,
     phase,
@@ -38,6 +46,7 @@ export function PlayerSurface({ engine, title, episodeNumber, posterUrl, nextEpi
     playing,
     waiting,
     currentTime,
+    controlled,
     holdRate,
     seekFlash,
     menu,
@@ -45,7 +54,9 @@ export function PlayerSurface({ engine, title, episodeNumber, posterUrl, nextEpi
     upNext,
     upNextLeft,
     intro,
-    song,
+    outro,
+    introSong,
+    outroSong,
     handleLoadedMetadata,
     handleTimeUpdate,
     handlePlay,
@@ -66,20 +77,17 @@ export function PlayerSurface({ engine, title, episodeNumber, posterUrl, nextEpi
     cancelUpNext,
   } = engine;
 
-  // İntro atla düğmesi yalnızca tanımlı intro aralığında görünür. Sayacı veya ilerleme çizgisi yok.
-  const introActive = Boolean(
-    phase === "ready" &&
-      started &&
-      intro &&
-      currentTime >= intro.start &&
-      currentTime < intro.end,
-  );
-  // İntro bitişine yaklaşırken düğmenin arka planı kademeli olarak kararır.
-  const introFadeWindow = intro ? Math.min(4, Math.max(1, intro.end - intro.start)) : 4;
-  const introDarkness =
-    intro && introActive
-      ? Math.min(1, Math.max(0, (currentTime - (intro.end - introFadeWindow)) / introFadeWindow))
-      : 0;
+  const activeSegment =
+    phase === "ready" && started
+      ? getActiveSegment(intro, outro, currentTime)
+      : null;
+
+  const activeSong = activeSegment
+    ? getActiveVerifiedSong(activeSegment.kind, introSong, outroSong)
+    : null;
+
+  // Kararma ilerledikçe arka plan koyu şeffaftan mat siyaha yumuşakça kararır; beyaz metin kontrastı sabit kalır.
+  const darkness = activeSegment?.fadeDarkness ?? 0;
 
   return (
     <>
@@ -112,37 +120,32 @@ export function PlayerSurface({ engine, title, episodeNumber, posterUrl, nextEpi
         ))}
       </video>
 
-      {/* Basılı tutma: geçici hız göstergesi */}
+      {/* Basılı tutma: geçici 2× hız göstergesi */}
       {holdRate ? (
-        <div className="pointer-events-none absolute left-1/2 top-4 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/15 bg-black/60 px-3.5 py-1.5 text-xs font-semibold text-white shadow-[0_10px_30px_rgba(0,0,0,.45)] backdrop-blur-md">
-          <span className="grid size-5 place-items-center rounded-full bg-primary/25 text-primary">
-            <FastForward className="size-3" aria-hidden="true" />
-          </span>
-          <span className="tabular-nums">{Math.max(2, prefs.rate)}× hız</span>
+        <div className="pointer-events-none absolute left-1/2 top-4 z-30 flex -translate-x-1/2 items-center gap-1.5 rounded-md bg-black/75 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm">
+          <FastForward className="size-3.5 text-white" aria-hidden="true" />
+          <span className="tabular-nums">{Math.max(2, prefs.rate)}×</span>
         </div>
       ) : null}
 
-      {/* Çift dokunuş / klavye sarma geri bildirimi */}
+      {/* Çift dokunuş sarma geri bildirimi */}
       {seekFlash ? (
         <div
           key={seekFlash.id}
           className={cn(
             "player-seek-flash pointer-events-none absolute inset-y-0 z-20 grid w-1/2 place-items-center",
             seekFlash.dir === -1
-              ? "left-0 bg-gradient-to-r from-black/55 via-black/20 to-transparent"
-              : "right-0 bg-gradient-to-l from-black/55 via-black/20 to-transparent",
+              ? "left-0 bg-gradient-to-r from-black/50 to-transparent"
+              : "right-0 bg-gradient-to-l from-black/50 to-transparent",
           )}
         >
-          <span className="player-seek-badge flex flex-col items-center gap-1.5 text-white">
-            <span className="relative grid size-16 place-items-center rounded-full border border-white/20 bg-black/45 shadow-[0_12px_40px_rgba(0,0,0,.5)] backdrop-blur-md">
-              <span className="absolute inset-0 rounded-full border-2 border-primary/50 [animation:player-seek-ring_650ms_cubic-bezier(.22,1,.36,1)_forwards]" />
-              {seekFlash.dir === -1 ? (
-                <RotateCcw className="size-7" aria-hidden="true" />
-              ) : (
-                <RotateCw className="size-7" aria-hidden="true" />
-              )}
-            </span>
-            <span className="rounded-full bg-black/55 px-2.5 py-1 text-xs font-bold tabular-nums backdrop-blur-md">
+          <span className="player-seek-badge flex flex-col items-center gap-1 text-white">
+            {seekFlash.dir === -1 ? (
+              <RotateCcw className="size-8 drop-shadow" aria-hidden="true" />
+            ) : (
+              <RotateCw className="size-8 drop-shadow" aria-hidden="true" />
+            )}
+            <span className="text-xs font-semibold tabular-nums drop-shadow">
               {seekFlash.dir === -1 ? "−" : "+"}
               {prefs.seekStep} sn
             </span>
@@ -155,163 +158,156 @@ export function PlayerSurface({ engine, title, episodeNumber, posterUrl, nextEpi
         <div
           role="status"
           aria-live="polite"
-          className="absolute inset-0 z-20 grid place-items-center bg-black/70 px-6 text-center backdrop-blur-[2px]"
+          className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/75 px-6 text-center text-white"
         >
-          <div className="flex max-w-full flex-col items-center gap-3.5 rounded-2xl border border-white/10 bg-black/45 px-6 py-5 text-white shadow-[0_20px_60px_rgba(0,0,0,.5)] backdrop-blur-xl">
-            <span
-              aria-hidden="true"
-              className="size-9 animate-spin rounded-full border-2 border-white/15 border-t-primary"
-            />
-            <div className="flex flex-col items-center gap-2">
-              <p className="text-sm font-semibold tracking-tight">{message ?? LOADING_COPY}</p>
-              <span className="player-loading-bar" aria-hidden="true" />
-            </div>
-            <p className="max-w-[22rem] truncate text-xs text-white/55">
-              {title} · {episodeNumber}. bölüm
-            </p>
-          </div>
+          <span
+            aria-hidden="true"
+            className="size-9 animate-spin rounded-full border-2 border-white/20 border-t-white"
+          />
+          <p className="text-sm font-medium text-white/85">{message ?? LOADING_COPY}</p>
         </div>
       ) : null}
 
-      {/* Hata: tam ekranda da pencere içinde de tıklanabilir katman */}
+      {/* Hata */}
       {phase === "error" ? (
-        <div className="pointer-events-auto absolute inset-0 z-40 grid place-items-center bg-black/80 px-6 text-center backdrop-blur-sm">
-          <div className="flex max-w-sm flex-col items-center gap-3 rounded-2xl border border-white/10 bg-[#111117]/90 px-6 py-5 text-white shadow-[0_24px_70px_rgba(0,0,0,.6)] backdrop-blur-xl">
-            <span className="grid size-11 place-items-center rounded-full bg-destructive/15 text-destructive-foreground ring-1 ring-destructive/25">
-              <TriangleAlert className="size-5" aria-hidden="true" />
-            </span>
-            <p className="text-sm font-semibold leading-relaxed">{message ?? "Video oynatılamadı."}</p>
-            <button
-              type="button"
-              onClick={retry}
-              className="mt-1 inline-flex h-10 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-black shadow-lg transition-transform hover:scale-[1.02] active:scale-95"
-            >
-              <RotateCw className="size-4" aria-hidden="true" />
-              Tekrar dene
-            </button>
-          </div>
+        <div className="pointer-events-auto absolute inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-black/90 px-6 text-center text-white">
+          <TriangleAlert className="size-7 text-white/80" aria-hidden="true" />
+          <p className="max-w-xs text-sm leading-relaxed text-white/90">
+            {message ?? "Video oynatılamadı."}
+          </p>
+          <button
+            type="button"
+            onClick={retry}
+            className="mt-1 inline-flex min-h-11 items-center gap-2 rounded-md bg-white px-5 text-sm font-semibold text-black transition-opacity hover:opacity-90 active:opacity-80 sm:min-h-10"
+          >
+            <RotateCw className="size-4" aria-hidden="true" />
+            Tekrar dene
+          </button>
         </div>
       ) : null}
 
-      {/* Başlatma katmanı */}
+      {/* İlk başlatma katmanı */}
       {phase === "ready" && !started ? (
         <button
           type="button"
           onClick={startFromOverlay}
-          className="absolute inset-0 z-20 grid place-items-center bg-black/25"
           aria-label="Oynat"
+          className="absolute inset-0 z-20 grid place-items-center bg-black/30 transition-colors hover:bg-black/20"
         >
-          <span className="grid size-16 place-items-center rounded-full border border-white/20 bg-white/90 text-black shadow-[0_12px_40px_rgba(0,0,0,.45)] backdrop-blur-sm transition-transform active:scale-95">
+          <span className="grid size-16 place-items-center rounded-full bg-white/92 text-black shadow-[0_8px_32px_rgba(0,0,0,0.45)] transition-transform duration-150 hover:scale-105 active:scale-95">
             <Play className="size-7 translate-x-0.5 fill-current" aria-hidden="true" />
           </span>
         </button>
       ) : null}
 
-      {/* Tamponlanıyor / sarma bekleniyor */}
+      {/* Tamponlanıyor */}
       {phase === "ready" && started && waiting ? (
         <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center">
-          <span className="grid size-12 place-items-center rounded-full border border-white/15 bg-black/45 backdrop-blur-md">
-            <span
-              aria-hidden="true"
-              className="size-6 animate-spin rounded-full border-2 border-white/20 border-t-white"
-            />
+          <span
+            aria-hidden="true"
+            className="size-9 animate-spin rounded-full border-2 border-white/25 border-t-white"
+          />
+        </div>
+      ) : null}
+
+      {/* Doğrulanmış intro/outro müziği bilgisi — sonuç yoksa hiçbir şey çizilmez */}
+      {activeSong && menu === null && !upNext ? (
+        <div
+          data-testid="verified-music-info"
+          className={cn(
+            "pointer-events-none absolute left-[max(0.875rem,env(safe-area-inset-left,0px))] z-20 max-w-[min(22rem,calc(100%-5rem))] transition-opacity duration-300 sm:left-6",
+            controlled ? "top-[max(0.75rem,env(safe-area-inset-top,0px))] sm:top-14" : "top-[max(0.75rem,env(safe-area-inset-top,0px))] sm:top-5",
+          )}
+        >
+          <div className="rounded bg-black/55 px-2.5 py-1.5 backdrop-blur-sm">
+            <p className="truncate text-xs font-semibold leading-snug text-white sm:text-[13px]">
+              {activeSong.title}
+            </p>
+            {activeSong.artist || activeSong.album ? (
+              <p className="truncate text-[11px] leading-snug text-white/75">
+                {[activeSong.artist, activeSong.album].filter(Boolean).join(" · ")}
+              </p>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
+      {/* Intro / Outro atlama butonu — sayaç ve ilerleme çizgisi yok, bitişe yaklaştıkça kararır */}
+      {activeSegment && menu === null && !upNext ? (
+        <button
+          type="button"
+          data-testid="skip-segment-button"
+          data-segment-kind={activeSegment.kind}
+          data-fade-darkness={darkness.toFixed(3)}
+          onClick={() => seekTo(activeSegment.end)}
+          style={{
+            backgroundColor: "rgba(96, 96, 108, 0.56)",
+            borderColor: `rgba(255, 255, 255, ${(0.42 - darkness * 0.22).toFixed(3)})`,
+            transform: controlled ? "translateY(0)" : "translateY(2.75rem)",
+          }}
+          className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.75rem)] right-[max(0.75rem,env(safe-area-inset-right,0px))] z-30 inline-flex min-h-11 items-center justify-center overflow-hidden rounded-md border px-4 text-[13px] font-semibold tracking-tight text-white shadow-[0_6px_22px_rgba(0,0,0,0.45)] backdrop-blur-md transition-[border-color,transform] duration-200 hover:border-white/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white active:scale-[0.98] sm:bottom-[5.25rem] sm:right-6 sm:min-h-10 sm:px-5 sm:text-sm"
+        >
+          <span
+            aria-hidden="true"
+            data-testid="skip-segment-scrim"
+            className="pointer-events-none absolute inset-0 bg-[#050507] transition-opacity duration-300 ease-out"
+            style={{ opacity: Number((darkness * 0.92).toFixed(3)) }}
+          />
+          <span className="relative z-10 whitespace-nowrap drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]">
+            {activeSegment.label}
           </span>
-        </div>
+        </button>
       ) : null}
 
-      {/* Merkez düğmesi — yalnızca oynat/durdur. */}
-      
-
-      {/* İntro aralığında sol altta çıkan sade atla düğmesi */}
-      {phase === "ready" &&
-      started &&
-      intro &&
-      introActive &&
-      menu === null ? (
-        <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+6.35rem)] left-2.5 z-30 flex max-w-[calc(100%-1.25rem)] flex-col items-start gap-2 sm:bottom-[6.6rem] sm:left-4">
-          <button
-            type="button"
-            onClick={() => seekTo(intro.end)}
-            className="relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap overflow-hidden rounded-full border border-white/20 px-4 py-2 text-[0.78rem] font-bold text-white shadow-[0_12px_34px_rgba(0,0,0,.45)] transition-transform duration-150 hover:scale-[1.03] active:scale-95 sm:gap-2 sm:text-sm"
-            style={{ backgroundColor: "rgba(255,255,255,0.92)" }}
-          >
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-black transition-opacity duration-300"
-              style={{ opacity: introDarkness * 0.72 }}
-            />
-            <span className="relative z-10 flex items-center gap-1.5 text-black transition-colors sm:gap-2" style={{ color: introDarkness > 0.45 ? "#fff" : "#000" }}>
-              <SkipForward className="size-4" aria-hidden="true" />
-              İntroyu atla
-            </span>
-          </button>
-          {song ? (
-            <a
-              href={song.spotifyUrl}
-              target="_blank"
-              rel="noreferrer"
-              title={`${song.title}${song.artist ? ` — ${song.artist}` : ""} — Spotify'da aç`}
-              className="inline-flex max-w-full shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/12 bg-black/60 px-3 py-1.5 text-[0.72rem] font-semibold text-white shadow-[0_10px_28px_rgba(0,0,0,.35)] backdrop-blur-md transition-colors hover:bg-black/80 sm:text-xs"
-            >
-              <Music2 className="size-3.5 text-primary" aria-hidden="true" />
-              <span className="truncate">
-                {song.title}
-                {song.artist ? ` — ${song.artist}` : ""}
-              </span>
-            </a>
-          ) : null}
-        </div>
-      ) : null}
-
-      {/* Duraklatıldığında ortada büyük oynat düğmesi */}
+      {/* Duraklatıldığında ortada tek sade oynat düğmesi */}
       {phase === "ready" && started && !playing && !waiting && menu === null && !upNext ? (
         <button
           type="button"
           onClick={togglePlay}
           aria-label="Oynat"
-          className="absolute inset-0 z-20 grid place-items-center"
+          className="absolute inset-0 z-20 grid place-items-center bg-black/15"
         >
-          <span className="grid size-16 place-items-center rounded-full border border-white/20 bg-black/35 text-white shadow-[0_12px_40px_rgba(0,0,0,.45)] backdrop-blur-md transition-transform active:scale-95">
-            <Play className="size-8 translate-x-0.5 fill-current drop-shadow-[0_1px_6px_rgba(0,0,0,.7)]" aria-hidden="true" />
+          <span className="grid size-16 place-items-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-transform duration-150 hover:scale-105 active:scale-95">
+            <Play className="size-8 translate-x-0.5 fill-current" aria-hidden="true" />
           </span>
         </button>
       ) : null}
 
-      {/* Tarayıcı sesli otomatik oynatmayı engellediğinde video sessiz başlar; fark edilsin. */}
+      {/* Sessiz otomatik oynatma uyarısı */}
       {phase === "ready" && started && muted ? (
         <button
           type="button"
           onClick={toggleMute}
-          className="absolute right-2.5 top-12 z-30 inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-black/60 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-black/80"
+          className="absolute right-[max(0.75rem,env(safe-area-inset-right,0px))] top-[max(0.75rem,env(safe-area-inset-top,0px))] z-30 inline-flex min-h-10 items-center gap-1.5 rounded-md bg-black/70 px-3 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/85"
         >
           <VolumeX className="size-3.5" aria-hidden="true" />
           Sesi aç
         </button>
       ) : null}
 
-      {/* Bölüm bitti: sıradaki bölüm geri sayımı */}
+      {/* Bölüm sonu sonraki bölüm teklifi */}
       {phase === "ready" && upNext && nextEpisode ? (
-        <div className="absolute inset-0 z-[35] flex flex-col items-center justify-center gap-2.5 bg-black/85 px-5 text-center text-white backdrop-blur-md">
-          <p className="text-[0.68rem] font-bold uppercase tracking-[0.16em] text-white/55">Sonraki bölüm</p>
-          <p className="max-w-[22rem] text-lg font-semibold sm:text-xl">
-            {title} · {nextEpisode.number}. bölüm
+        <div className="absolute inset-0 z-[35] flex flex-col items-center justify-center gap-3 bg-black/85 px-6 text-center text-white backdrop-blur-sm">
+          <p className="text-xs font-medium text-white/60">Sonraki Bölüm</p>
+          <p className="max-w-sm text-lg font-semibold leading-snug sm:text-xl">
+            {title} · {nextEpisode.number}. Bölüm
           </p>
-          <p className="text-sm text-white/70" aria-live="polite">
-            {upNextLeft > 0 ? `${upNextLeft} saniye içinde başlıyor…` : "Başlıyor…"}
+          <p className="text-sm tabular-nums text-white/75" aria-live="polite">
+            {upNextLeft > 0 ? `${upNextLeft} saniye içinde başlıyor` : "Başlıyor"}
           </p>
-          <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
+          <div className="mt-1 flex flex-wrap items-center justify-center gap-2.5">
             <button
               type="button"
               onClick={goNext}
-              className="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+              className="inline-flex min-h-11 items-center gap-2 rounded-md bg-white px-5 text-sm font-semibold text-black transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:min-h-10"
             >
               <Play className="size-4 fill-current" aria-hidden="true" />
-              Şimdi başlat
+              Şimdi Başlat
             </button>
             <button
               type="button"
               onClick={cancelUpNext}
-              className="inline-flex min-h-10 items-center rounded-full border border-white/15 bg-white/10 px-4 text-sm font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+              className="inline-flex min-h-11 items-center rounded-md bg-white/15 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:min-h-10"
             >
               İptal
             </button>
