@@ -326,7 +326,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             // Giriş/kayıt ve tam ekran akışları kendi tuvalini kurar.
             chromeHidden
               ? "min-h-dvh max-w-none px-0"
-              : "pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px))] md:pb-16",
+              : // İlk boyamada iskelet varken altlık akışın ikinci parçasında gelir.
+                // Ana içerik en az bir ekran yüksekliği kaplarsa altlık görünür alanın altında
+                // kalır ve gecikmeli eklenmesi kayma (CLS) yaratmaz.
+                "min-h-[calc(100dvh-var(--header-h))] pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px))] md:pb-16",
           )}
         >
           {/*

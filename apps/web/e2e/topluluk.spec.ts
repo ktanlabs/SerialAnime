@@ -34,3 +34,40 @@ test("gönderi oluşturulur, kalıcı olur ve silinir", async ({ page }) => {
 
   await expect(page.locator("article", { hasText: metin })).toHaveCount(0);
 });
+
+test("gönderiye yanıt (yorum) yazılır ve kalıcı olur", async ({ page }) => {
+  const metin = `E2E yorum gönderisi ${Date.now()}`;
+  const yanit = `E2E yanıt ${Date.now()}`;
+
+  await page.goto("/topluluk");
+  await katmanlariKapat(page);
+  await page.getByPlaceholder("Neler oluyor?").fill(metin);
+  const [cevap] = await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/api/posts") && response.request().method() === "POST",
+    ),
+    page.getByRole("button", { name: "Gönder", exact: true }).click(),
+  ]);
+  const { post } = (await cevap.json()) as { post: { id: string } };
+  try {
+    await page.goto(`/topluluk/gonderi/${post.id}`, { waitUntil: "domcontentloaded" });
+    await katmanlariKapat(page);
+    await page.getByPlaceholder(/yanıt/i).fill(yanit);
+    const [yanitCevabi] = await Promise.all([
+      page.waitForResponse(
+        (response) =>
+          response.url().endsWith("/api/posts") && response.request().method() === "POST",
+      ),
+      page.getByRole("button", { name: "Yanıtla", exact: true }).click(),
+    ]);
+    expect(yanitCevabi.ok()).toBeTruthy();
+    await expect(page.getByText(yanit, { exact: true })).toBeVisible({ timeout: 15_000 });
+
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await katmanlariKapat(page);
+    await expect(page.getByText(yanit, { exact: true })).toBeVisible({ timeout: 20_000 });
+  } finally {
+    await page.request.delete(`/api/posts/${post.id}`);
+  }
+});
