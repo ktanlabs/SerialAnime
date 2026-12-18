@@ -55,5 +55,15 @@ export const TRUSTED_ORIGINS: string[] = [
   ),
 ];
 
-/** Yalnızca gerçek production dağıtımı indekslenir; preview'lar `noindex` kalır. */
-export const IS_PRODUCTION_DEPLOY = process.env.VERCEL_ENV === "production";
+/**
+ * Yalnızca gerçek production dağıtımı indekslenir; preview'lar `noindex` kalır.
+ * Vercel'de `VERCEL_ENV=production` yeterlidir. Cloudflare Workers'ta bu değişken yoktur;
+ * orada `SITE_ENV=production` (ya da `preview`) ile açıkça belirtilebilir. Belirtilmemişse
+ * production build + localhost olmayan site adresi production sayılır.
+ */
+const SITE_ENV = process.env.SITE_ENV?.trim().toLowerCase();
+const IS_LOCAL_SITE_URL = /^https?:\/\/(localhost|127\.0\.0\.1)(:|$)/.test(SITE_URL);
+export const IS_PRODUCTION_DEPLOY =
+  SITE_ENV === "production" ||
+  (SITE_ENV !== "preview" &&
+    (process.env.VERCEL_ENV === "production" || (process.env.NODE_ENV === "production" && !IS_LOCAL_SITE_URL)));
