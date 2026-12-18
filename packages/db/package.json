@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.0",
-    "@serialanime/shared": "*",
+    "@serialanime/shared": "workspace:*",
     "drizzle-orm": "^0.44.0",
     "pg": "8.16.3"
   },
