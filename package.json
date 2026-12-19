@@ -11,6 +11,8 @@
     "bootstrap": "node scripts/setup.mjs",
     "dev": "npm run dev --workspace=apps/web",
     "build": "npm run build --workspace=apps/web",
+    "cf:build": "npm run cf:build --workspace=apps/web",
+    "cf:deploy": "npm run cf:build --workspace=apps/web && npm run cf:deploy --workspace=apps/web",
     "start": "npm run start --workspace=apps/web",
     "lint": "npm run lint --workspace=apps/web",
     "typecheck": "npm run typecheck --workspace=apps/web",
