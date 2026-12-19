@@ -124,34 +124,34 @@ export default async function CalendarPage({ searchParams }: PageProps) {
       ) : null}
 
       {weekOffset === 0 && !failed ? (
-        <dl className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-          <div className="flex flex-col gap-1 rounded-surface border bg-card p-3.5 shadow-surface">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-y border-border/70 py-4 lg:grid-cols-4">
+          <div className="flex flex-col gap-0.5">
             <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <CalendarClock className="size-3.5" aria-hidden="true" />
               Önümüzdeki 7 gün
             </dt>
-            <dd className="text-xl font-semibold tabular-nums">{weekAheadCount}</dd>
+            <dd className="text-2xl font-bold tabular-nums">{weekAheadCount}</dd>
             <dd className="text-xs text-muted-foreground">kayıtlı yayın</dd>
           </div>
-          <div className="flex flex-col gap-1 rounded-surface border bg-card p-3.5 shadow-surface">
+          <div className="flex flex-col gap-0.5">
             <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Clock3 className="size-3.5" aria-hidden="true" />
               Bugün
             </dt>
-            <dd className="text-xl font-semibold tabular-nums">{todayCount}</dd>
+            <dd className="text-2xl font-bold tabular-nums">{todayCount}</dd>
             <dd className="text-xs text-muted-foreground">bölüm yayınlanıyor</dd>
           </div>
           {user ? (
-            <div className="flex flex-col gap-1 rounded-surface border bg-card p-3.5 shadow-surface">
+            <div className="flex flex-col gap-0.5">
               <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <Clock3 className="size-3.5" aria-hidden="true" />
                 Kütüphanemden
               </dt>
-              <dd className="text-xl font-semibold tabular-nums">{todayMine}</dd>
-              <dd className="text-xs text-muted-foreground">bugünkü bölüm senin listende</dd>
+              <dd className="text-2xl font-bold tabular-nums">{todayMine}</dd>
+              <dd className="text-xs text-muted-foreground">bugünkü bölüm listende</dd>
             </div>
           ) : null}
-          <div className="col-span-2 flex flex-col gap-1 rounded-surface border bg-card p-3.5 shadow-surface lg:col-span-1">
+          <div className="col-span-2 flex flex-col gap-0.5 lg:col-span-1">
             <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Clock3 className="size-3.5" aria-hidden="true" />
               Sıradaki

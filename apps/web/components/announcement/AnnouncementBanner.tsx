@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
+import { fetchSharedJson } from "@/lib/core/client-fetch";
 
 interface Announcement {
   id: string;
@@ -21,9 +22,8 @@ export function AnnouncementBanner() {
 
   useEffect(() => {
     let alive = true;
-    fetch("/api/announcement")
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data: { announcement?: Announcement | null } | null) => {
+    fetchSharedJson<{ announcement?: Announcement | null }>("/api/announcement", 60_000)
+      .then((data) => {
         const announcement = data?.announcement;
         // Yeni duyurular açılışta popup olarak gösterilir; şerit yalnızca eskiler için.
         if (!alive || !announcement || announcement.isFresh) return;

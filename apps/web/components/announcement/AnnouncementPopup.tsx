@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, Megaphone, X } from "lucide-react";
+import { fetchSharedJson, invalidateSharedJson } from "@/lib/core/client-fetch";
 
 interface Announcement {
   id: string;
@@ -23,9 +24,8 @@ export function AnnouncementPopup() {
 
   useEffect(() => {
     let alive = true;
-    fetch("/api/announcement")
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data: { announcement?: Announcement | null; dismissed?: boolean } | null) => {
+    fetchSharedJson<{ announcement?: Announcement | null; dismissed?: boolean }>("/api/announcement", 60_000)
+      .then((data) => {
         const announcement = data?.announcement;
         if (!alive || !announcement?.isFresh) return;
         if (data?.dismissed) return;
@@ -56,7 +56,9 @@ export function AnnouncementPopup() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: item.id }),
-      }).catch(() => undefined);
+      })
+        .then(() => invalidateSharedJson("/api/announcement"))
+        .catch(() => undefined);
     }
     setItem(null);
   }, [item]);

@@ -1,29 +1,43 @@
-import { ilike, or, sql } from "drizzle-orm";
-import { FOLD_FROM, FOLD_TO, escapeLikeText, foldSearchText, likePattern } from "@serialanime/shared";
+import { ilike, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
+import { likePattern } from "@serialanime/shared";
+import { anime } from "./schema/catalog";
 
-import { anime } from "./schema";
+const FOLD_FROM = "ÇĞİÖŞÜçğıöşüâîûÂÎÛ";
+const FOLD_TO = "CGIOSUcgiosuaiuAIU";
 
-/**
- * Anime başlığı araması — tek yer.
- *
- * `lower()` yerine doğrudan `translate` kullanılır: Türkçe `İ` harfinin küçültülmesi yerel ayara
- * göre birleşik nokta üretip eşleşmeyi bozuyordu; ASCII büyük/küçük harf farkını zaten `ilike`
- * kapatıyor. Kütüphane araması, genel arama ve `/anime?q=` aynı kuralı paylaşsın diye burada.
- */
+export const TITLE_SIMILARITY_THRESHOLD = 0.28;
 
-type TextColumn = Parameters<typeof ilike>[0];
-
-/** Sütunun arama biçimi: `Şingeki` → `Singeki` (SQL içinde, satır başına). */
-export function foldedColumn(column: TextColumn) {
-  return sql`translate(${column}, ${FOLD_FROM}, ${FOLD_TO})`;
+export function foldedColumn(column: AnyColumn): SQL<string> {
+  return sql<string>`translate(${column}, ${FOLD_FROM}, ${FOLD_TO})`;
 }
 
-/**
- * Başlık araması koşulu: görünen/romaji/İngilizce/özgün başlıkların herhangi biri eşleşirse.
- * Türkçe karakterden ve büyük/küçük harften bağımsızdır.
- */
-export function animeTitleSearchCondition(query: string) {
-  const pattern = likePattern(foldSearchText(query));
+export function foldSearchText(value: string): string {
+  return value
+    .replace(/Ç/g, "C")
+    .replace(/Ğ/g, "G")
+    .replace(/İ/g, "I")
+    .replace(/Ö/g, "O")
+    .replace(/Ş/g, "S")
+    .replace(/Ü/g, "U")
+    .replace(/ç/g, "c")
+    .replace(/ğ/g, "g")
+    .replace(/ı/g, "i")
+    .replace(/ö/g, "o")
+    .replace(/ş/g, "s")
+    .replace(/ü/g, "u")
+    .replace(/â/g, "a")
+    .replace(/î/g, "i")
+    .replace(/û/g, "u")
+    .replace(/Â/g, "A")
+    .replace(/Î/g, "I")
+    .replace(/Û/g, "U")
+    .trim();
+}
+
+export function animeTitleSearchCondition(query: string): SQL | undefined {
+  const folded = foldSearchText(query);
+  if (!folded) return undefined;
+  const pattern = likePattern(folded);
   return or(
     ilike(foldedColumn(anime.displayTitle), pattern),
     ilike(foldedColumn(anime.titleRomaji), pattern),
@@ -32,44 +46,31 @@ export function animeTitleSearchCondition(query: string) {
   );
 }
 
-/**
- * Yazım hatası toleransı eşiği (`word_similarity`, 0–1).
- *
- * `similarity` yalnızca tüm metni karşılaştırdığı için uzun başlıklarda yazım hatasını kaçırıyordu:
- * "shingeky" ↔ "Shingeki no Kyojin" yalnızca 0,33 veriyordu. Ölçülen `word_similarity` değerleri:
- * shingeky 0,78 · kaguy 0,83 · "attak on titan" 0,72 · alakasız (naruto/sasuke) 0. Eşik 0,6:
- * gerçek yazım hatalarını yakalar, alakasız başlıkları getirmez.
- */
-export const TITLE_SIMILARITY_THRESHOLD = 0.6;
-
-function foldedWordSimilarity(column: TextColumn, foldedQuery: string) {
-  return sql<number>`word_similarity(${foldedQuery}, lower(${foldedColumn(column)}))`;
+export function foldedTitlePrefixRank(query: string): SQL<number> {
+  const folded = foldSearchText(query);
+  const prefix = `${folded.replace(/[%_\\]/g, "\\$&")}%`;
+  return sql<number>`case
+    when lower(${foldedColumn(anime.displayTitle)}) like lower(${prefix}) then 0
+    when lower(${foldedColumn(anime.titleRomaji)}) like lower(${prefix}) then 1
+    when lower(${foldedColumn(anime.titleEnglish)}) like lower(${prefix}) then 2
+    else 3
+  end`;
 }
 
-/**
- * Dört başlık alanı arasındaki en yüksek kelime-benzerliği (0–1).
- * Sorgu katlanır ve küçük harfe çevrilir; böylece "Şingeky" ile "shingeky" aynı sonucu verir.
- */
-export function animeTitleSimilarityScore(query: string) {
-  const folded = foldSearchText(query).toLowerCase();
+export function animeTitleSimilarityCondition(query: string): SQL {
+  const folded = foldSearchText(query);
+  return sql`greatest(
+    similarity(${foldedColumn(anime.displayTitle)}, ${folded}),
+    similarity(coalesce(${foldedColumn(anime.titleRomaji)}, ''), ${folded}),
+    similarity(coalesce(${foldedColumn(anime.titleEnglish)}, ''), ${folded})
+  ) >= ${TITLE_SIMILARITY_THRESHOLD}`;
+}
+
+export function animeTitleSimilarityScore(query: string): SQL<number> {
+  const folded = foldSearchText(query);
   return sql<number>`greatest(
-    ${foldedWordSimilarity(anime.displayTitle, folded)},
-    ${foldedWordSimilarity(anime.titleRomaji, folded)},
-    ${foldedWordSimilarity(anime.titleEnglish, folded)},
-    ${foldedWordSimilarity(anime.titleNative, folded)}
+    similarity(${foldedColumn(anime.displayTitle)}, ${folded}),
+    similarity(coalesce(${foldedColumn(anime.titleRomaji)}, ''), ${folded}),
+    similarity(coalesce(${foldedColumn(anime.titleEnglish)}, ''), ${folded})
   )`;
-}
-
-/**
- * Yazım hatası toleranslı eşleşme koşulu. Yalnızca BİREBİR arama boş döndüğünde kullanılır:
- * doğru yazılmış sorguların sonuçlarını benzer başlıklarla kirletmemek için.
- */
-export function animeTitleSimilarityCondition(query: string) {
-  return sql`${animeTitleSimilarityScore(query)} > ${TITLE_SIMILARITY_THRESHOLD}`;
-}
-
-/** Aramayla başlayanları öne alan sıralama ifadesi (jokerler kaçırılmış, katlanmış önek). */
-export function foldedTitlePrefixRank(query: string) {
-  const prefix = `${escapeLikeText(foldSearchText(query))}%`;
-  return sql`case when translate(${anime.displayTitle}, ${FOLD_FROM}, ${FOLD_TO}) ilike ${prefix} then 0 else 1 end`;
 }

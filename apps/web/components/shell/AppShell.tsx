@@ -43,6 +43,7 @@ import { authClient } from "@/lib/auth/auth-client";
 import { AUTH_ROUTES, shouldHideChrome } from "@/lib/core/routes";
 import { maintenanceScopeForPath } from "@serialanime/shared";
 import { cn } from "@/lib/core/cn";
+import { fetchSharedJson } from "@/lib/core/client-fetch";
 
 const POLL_INTERVAL_MS = 30_000;
 
@@ -109,9 +110,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const visibleAccount = account && accountUserId === sessionUserId ? account : null;
   const visibleCanModerate = canModerate && canModerateUserId === sessionUserId;
   const tv = useIsTv();
-  useEffect(() => {
-    console.info("[tv] appshell", { tv, pathname });
-  }, [tv, pathname]);
   const chromeHidden = shouldHideChrome(pathname) || tv;
 
   // TV'de topluluk ve mesajlaşma sayfaları kullanılmaz: ana sayfaya döndür.
@@ -197,17 +195,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   // Bakım modu ve duyuru durumu: yönetim izni olanlar bakım ekranını görmez.
   useEffect(() => {
     let alive = true;
-    fetch("/api/system/status", { cache: "no-store" })
-      .then((response) =>
-        response.ok
-          ? (response.json() as Promise<{
-              maintenance: boolean;
-              scopes?: Record<string, boolean>;
-              announcement?: { message: string } | null;
-              maintenanceMessage?: string | null;
-            }>)
-          : Promise.reject(),
-      )
+    const statusUrl = sessionUserId
+      ? `/api/system/status?u=${encodeURIComponent(sessionUserId)}`
+      : "/api/system/status";
+    fetchSharedJson<{
+      maintenance: boolean;
+      scopes?: Record<string, boolean>;
+      announcement?: { message: string } | null;
+      maintenanceMessage?: string | null;
+    }>(statusUrl, 30_000)
       .then((data) => {
         if (alive) {
           setMaintenance({
@@ -221,7 +217,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => {
       alive = false;
     };
-  }, [session]);
+  }, [sessionUserId]);
 
   useEffect(() => {
     if (!sessionUserId) return;
@@ -267,7 +263,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   if ((lockedScope || maintenance.active) && !authRoute) {
     return (
-      <main className="dotted-bg grid min-h-dvh place-items-center bg-background px-4 py-8">
+      <main className="grid min-h-dvh place-items-center bg-background px-4 py-8">
         <MaintenanceScreen
           title={lockedScope?.title}
           message={lockedScope?.description ?? maintenance.message}
@@ -316,7 +312,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
 
       {/* Sayfa kolonu: Unbound'da başlık, içerik ve altlık aynı genişliği paylaşır. */}
-      <div className={cn("flex min-h-dvh w-full flex-col", !chromeHidden && "dotted-bg")}>
+      <div className="flex min-h-dvh w-full flex-col bg-background">
         {tv ? <TvNav signedIn={Boolean(session?.user)} /> : null}
         <main
           id="icerik"

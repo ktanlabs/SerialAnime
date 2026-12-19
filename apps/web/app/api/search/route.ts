@@ -21,7 +21,7 @@ function parseType(value: string | null): SearchType {
  */
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
-  const query = normalizeSearchQuery(params.get("q") ?? "");
+  const query = normalizeSearchQuery(params.get("q") ?? "").slice(0, 100);
   const type = parseType(params.get("type"));
   const headers = { "Cache-Control": "private, no-store", Vary: "Cookie" };
 

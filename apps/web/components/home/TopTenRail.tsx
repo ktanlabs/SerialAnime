@@ -1,139 +1,90 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Minus } from "lucide-react";
-import { GENRE_LABELS } from "@serialanime/shared";
+import { useState } from "react";
+import { ChevronRight } from "lucide-react";
 import type { AnimeCardData } from "@/lib/catalog/catalog";
-import { cn } from "@/lib/core/cn";
+import { RailScroller } from "@/components/ui/RailScroller";
 
-/** Podyum sırası: ikinci solda, birinci ortada, üçüncü sağda. */
-const PODIUM_ORDER = [1, 0, 2] as const;
-
-/**
- * "Bu haftanın Top 10'u" — fotoğraftaki iki katmanlı düzen.
- *
- * İlk üç sıra afiş podyumudur: numara afişin üstünde, başlık alt şeritte.
- * Birinci sıra ortada ve bir tık büyüktür, vurgu çerçevesi taşır. Dördüncüden
- * onuncuya kadar satırlar ince kartlardadır: numara, afiş, başlık, türler.
- */
 export function TopTenRail({ items }: { items: AnimeCardData[] }) {
+  const [brokenIds, setBrokenIds] = useState<Set<number>>(() => new Set());
   if (items.length === 0) return null;
   const top = items.slice(0, 10);
-  const podium = PODIUM_ORDER.flatMap((position) => {
-    const anime = top[position];
-    return anime ? [{ anime, rank: position }] : [];
-  });
-  const rest = top.slice(3);
 
   return (
-    <section aria-label="Bu haftanın ilk onu" className="flex min-w-0 flex-col gap-4">
+    <section aria-label="Bu haftanın ilk onu" className="flex min-w-0 flex-col gap-3.5">
       <header className="flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="screen-head">Bu Haftanın Top 10&apos;u</h2>
-          <p className="mt-0.5 text-sm text-muted-foreground">Son 7 günde en çok izlenenler</p>
+          <h2 className="text-lg font-bold tracking-[-0.025em] sm:text-xl">
+            Bu Haftanın Top 10&apos;u
+          </h2>
+          <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
+            Son 7 günde en çok izlenen seriler
+          </p>
         </div>
-        <Link href="/anime" className="chip">
+        <Link href="/anime?sirala=popularity" className="section-link shrink-0">
           Tümü
-          <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          <ChevronRight className="size-4" aria-hidden="true" />
         </Link>
       </header>
 
-      <ol className="grid grid-cols-[1fr_1.16fr_1fr] items-end gap-2">
-        {podium.map(({ anime, rank }) => (
-          <li key={anime.id} className="min-w-0">
-            <Link
-              href={`/anime/${anime.slug}`}
-              aria-label={`${rank + 1}. sırada: ${anime.title}`}
-              className={cn(
-                "press group relative block overflow-hidden rounded-surface border bg-muted",
-                rank === 0
-                  ? "aspect-[2/3] shadow-[0_0_0_2px_var(--primary),0_16px_36px_-16px_var(--primary)]"
-                  : "aspect-[2/3]",
-              )}
-            >
-              {anime.coverUrl ? (
-                <Image
-                  src={anime.coverUrl}
-                  alt=""
-                  fill
-                  unoptimized
-                  sizes="(min-width: 640px) 220px, 33vw"
-                  className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                />
-              ) : null}
-
-              <span
-                aria-hidden="true"
-                className="absolute inset-0 bg-[linear-gradient(to_top,oklch(0_0_0/0.9)_0%,oklch(0_0_0/0.25)_44%,transparent_70%)]"
-              />
-
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "absolute left-1.5 top-0 font-black leading-none tracking-[-0.08em] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.55)]",
-                  rank === 0 ? "text-[3.4rem]" : "text-[2.6rem]",
-                )}
+      <RailScroller label="Bu haftanın ilk onu" className="gap-4 sm:gap-6">
+        {top.map((anime, index) => {
+          const rank = index + 1;
+          const broken = brokenIds.has(anime.id);
+          return (
+            <li key={anime.id} className="shrink-0">
+              <Link
+                href={`/anime/${anime.slug}`}
+                aria-label={`${rank}. sırada: ${anime.title}`}
+                className="group relative flex items-end outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
-                {rank + 1}
-              </span>
-
-              <span
-                className={cn(
-                  "absolute inset-x-0 bottom-0 px-2 pb-2.5 text-center font-semibold leading-[1.2] text-white [text-shadow:0_1px_3px_oklch(0_0_0/0.8)]",
-                  rank === 0 ? "text-[0.9375rem]" : "text-[0.8125rem]",
-                )}
-              >
-                <span className="block max-h-[2.4em] overflow-hidden">{anime.title}</span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ol>
-
-      {rest.length > 0 ? (
-        <ol className="flex flex-col gap-1.5">
-          {rest.map((anime, index) => {
-            const rank = index + 4;
-            const genres = (anime.genres ?? [])
-              .slice(0, 2)
-              .map((genre) => GENRE_LABELS[genre as keyof typeof GENRE_LABELS] ?? genre)
-              .join(" · ");
-            return (
-              <li key={anime.id} className="min-w-0">
-                <Link
-                  href={`/anime/${anime.slug}`}
-                  className="press flex items-center gap-3 rounded-surface border bg-card px-2 py-2 transition-colors hover:bg-accent"
+                <span
+                  aria-hidden="true"
+                  className="top-rank-num -mr-4 z-0 shrink-0 transition-transform duration-300 group-hover:-translate-x-0.5 sm:-mr-6"
                 >
-                  <span className="w-6 shrink-0 text-center text-[1.35rem] font-black leading-none tabular-nums text-muted-foreground/70">
-                    {rank}
-                  </span>
+                  {rank}
+                </span>
 
-                  <span
-                    className="relative h-14 w-10 shrink-0 overflow-hidden rounded-md bg-muted"
-                    style={anime.coverColor ? { backgroundColor: anime.coverColor } : undefined}
-                  >
-                    {anime.coverUrl ? (
-                      <Image src={anime.coverUrl} alt="" fill unoptimized sizes="40px" className="object-cover" />
-                    ) : null}
-                  </span>
-
-                  <span className="min-w-0 flex-1">
-                    <span className="line-clamp-2 text-[0.875rem] font-semibold leading-snug">
+                <span
+                  className="relative z-10 block aspect-[2/3] w-[7.25rem] overflow-hidden rounded-surface bg-card shadow-float transition-transform duration-300 ease-out group-hover:-translate-y-1 group-hover:scale-[1.03] sm:w-[8.75rem] lg:w-[9.75rem]"
+                  style={anime.coverColor ? { backgroundColor: anime.coverColor } : undefined}
+                >
+                  {anime.coverUrl && !broken ? (
+                    <Image
+                      src={anime.coverUrl}
+                      alt=""
+                      fill
+                      unoptimized
+                      referrerPolicy="no-referrer"
+                      sizes="(min-width: 1024px) 160px, 128px"
+                      onError={() => {
+                        setBrokenIds((prev) => {
+                          if (prev.has(anime.id)) return prev;
+                          const next = new Set(prev);
+                          next.add(anime.id);
+                          return next;
+                        });
+                      }}
+                      className="object-cover"
+                    />
+                  ) : (
+                    <span className="flex size-full items-end bg-gradient-to-br from-primary/25 via-secondary to-card p-2.5 text-xs font-semibold text-foreground">
                       {anime.title}
                     </span>
-                    {genres ? (
-                      <span className="mt-0.5 block truncate text-[0.7rem] text-muted-foreground">
-                        {genres}
-                      </span>
-                    ) : null}
-                  </span>
+                  )}
 
-                  <Minus className="size-4 shrink-0 text-muted-foreground/60" aria-hidden="true" />
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
-      ) : null}
+                  <span aria-hidden="true" className="cinema-scrim-card pointer-events-none absolute inset-x-0 bottom-0 h-1/2 opacity-90" />
+                  <span className="absolute inset-x-0 bottom-0 px-2 pb-2 text-[0.75rem] font-semibold leading-tight text-white [text-shadow:0_1px_4px_rgba(0,0,0,0.85)]">
+                    <span className="line-clamp-2">{anime.title}</span>
+                  </span>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </RailScroller>
     </section>
   );
 }

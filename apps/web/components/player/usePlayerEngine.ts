@@ -219,10 +219,6 @@ export function usePlayerEngine({
   useEffect(() => {
     const controller = new AbortController();
     autoSkippedIntroRef.current = false;
-    setIntro(null);
-    setOutro(null);
-    setIntroSong(null);
-    setOutroSong(null);
 
     void fetch(`/api/player/intro?animeId=${animeId}&episode=${episodeNumber}`, {
       signal: controller.signal,
@@ -230,7 +226,14 @@ export function usePlayerEngine({
     })
       .then((response) => (response.ok ? response.json() : null))
       .then((data: IntroData | null) => {
-        if (!data) return;
+        if (controller.signal.aborted) return;
+        if (!data) {
+          setIntro(null);
+          setOutro(null);
+          setIntroSong(null);
+          setOutroSong(null);
+          return;
+        }
         setIntro(data.intro ?? null);
         setOutro(data.outro ?? null);
         const verifiedIntro =
@@ -246,7 +249,13 @@ export function usePlayerEngine({
         setIntroSong(verifiedIntro);
         setOutroSong(verifiedOutro);
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setIntro(null);
+        setOutro(null);
+        setIntroSong(null);
+        setOutroSong(null);
+      });
     return () => controller.abort();
   }, [animeId, episodeNumber]);
 

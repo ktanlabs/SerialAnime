@@ -87,15 +87,15 @@ export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] 
                 alt=""
                 fill
                 unoptimized
+                referrerPolicy="no-referrer"
                 sizes="(min-width: 1024px) 1200px, 100vw"
                 className="-z-20 object-cover object-[center_26%] transition-transform duration-[800ms] ease-out group-hover:scale-[1.03]"
               />
             ) : null}
-            {/* Düz perde: degrade yok, metin görselin parlaklığından bağımsız okunur. */}
-            <span aria-hidden="true" className="absolute inset-0 -z-10 bg-black/60" />
+            <span aria-hidden="true" className="cinema-scrim-hero absolute inset-0 -z-10" />
 
-            <span className="absolute left-3 top-3 inline-flex h-7 items-center gap-1.5 rounded-item bg-black/55 px-2.5 text-[0.63rem] font-bold text-white ring-1 ring-white/20 sm:left-4 sm:top-4">
-              <span className="aurora-bg size-1.5 rounded-full dot-pulse" aria-hidden="true" />
+            <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-white/90 [text-shadow:0_1px_6px_rgba(0,0,0,0.8)] sm:left-5 sm:top-5">
+              <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
               Kaldığın yer
             </span>
 
@@ -103,13 +103,14 @@ export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] 
               <span className="line-clamp-2 text-[1.15rem] font-bold leading-[1.1] tracking-[-0.025em] text-white sm:text-[1.6rem]">
                 {resume.title}
               </span>
-              <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.75rem] font-medium text-white/80 sm:text-[0.8125rem]">
-                <span className="inline-flex h-6 items-center rounded-item bg-black/55 px-2 font-bold text-white ring-1 ring-white/15">
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.75rem] font-medium text-white/85 sm:text-[0.8125rem]">
+                <span className="font-semibold text-white">
                   {resume.episodeNumber}. bölüm
                 </span>
+                <span aria-hidden="true" className="size-1 rounded-full bg-white/40" />
                 <span>{formatWatchTime(resume.positionSec)} kaldı</span>
                 {resume.latestAiredEpisode !== null && resume.latestAiredEpisode > resume.episodeNumber ? (
-                  <span className="inline-flex items-center gap-1.5">
+                  <span className="inline-flex items-center gap-1.5 text-primary">
                     <span className="size-1 rounded-full bg-white/40" aria-hidden="true" />
                     {resume.latestAiredEpisode}. bölüm yayında
                   </span>
@@ -178,11 +179,12 @@ export function ContinueWatchingRail({ items }: { items: ContinueWatchingItem[] 
                       alt=""
                       fill
                       unoptimized
+                      referrerPolicy="no-referrer"
                       sizes="288px"
                       className="-z-20 object-cover object-[center_28%] transition-transform duration-500 group-hover:scale-[1.05]"
                     />
                   ) : null}
-                  <span aria-hidden="true" className="absolute inset-0 -z-10 bg-black/55" />
+                  <span aria-hidden="true" className="cinema-scrim-card absolute inset-0 -z-10" />
                   <span className="absolute inset-0 grid place-items-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                     <span className="grid size-10 place-items-center rounded-full bg-white/95 text-black shadow-lg">
                       <Play className="size-4 translate-x-px fill-current" aria-hidden="true" />

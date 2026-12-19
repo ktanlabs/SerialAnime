@@ -38,12 +38,13 @@ export function LatestEpisodesRail({ items }: { items: RecentEpisodeData[] }) {
                   alt=""
                   fill
                   unoptimized
+                  referrerPolicy="no-referrer"
                   sizes="(min-width: 640px) 296px, 264px"
                   className="object-cover object-[center_24%] transition-transform duration-[650ms] ease-out group-hover:scale-[1.06]"
                 />
               ) : null}
-              <span className="absolute inset-0 bg-black/35" aria-hidden="true" />
-              <span className="absolute left-2.5 top-2.5 inline-flex h-7 items-center rounded-full bg-black/70 px-2 text-[0.75rem] font-bold tabular-nums text-white ring-1 ring-white/20">
+              <span className="cinema-scrim-card pointer-events-none absolute inset-0" aria-hidden="true" />
+              <span className="absolute bottom-2 left-2.5 text-[0.72rem] font-bold tabular-nums text-white [text-shadow:0_1px_6px_rgba(0,0,0,0.85)]">
                 {item.episode}. bölüm
               </span>
               <span

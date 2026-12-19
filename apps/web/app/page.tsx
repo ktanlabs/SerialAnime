@@ -2,16 +2,15 @@ import Link from "next/link";
 import { Suspense, cache, type ReactNode } from "react";
 import { currentSeason } from "@serialanime/shared";
 import type { ContentViewer } from "@serialanime/shared";
-import { ArrowUpRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
 import { AnimeRail } from "@/components/anime/AnimeRail";
 import { ContinueWatchingRail } from "@/components/anime/ContinueWatchingRail";
 import { LatestEpisodesRail } from "@/components/anime/LatestEpisodesRail";
 import { CommunityHighlights } from "@/components/community/CommunityHighlights";
+import { GenreHubs } from "@/components/home/GenreHubs";
 import { HomeHero } from "@/components/home/HomeHero";
-import { WebOnly } from "@/components/system/WebOnly";
 import { TopTenRail } from "@/components/home/TopTenRail";
-import { SectionBlock } from "@/components/ui/kit";
 import { buttonVariants } from "@/components/ui/button";
 import { RailSkeleton, Skeleton } from "@/components/ui/skeleton";
 import {
@@ -27,33 +26,20 @@ import { LIST_TIMEOUT_MS, safeList } from "@/lib/core/safe-data";
 import { listTimeline } from "@/lib/community/posts";
 import { listContinueWatching } from "@/lib/library/continue-watching";
 
-// İçerik izleyiciye göre değişir (18+ filtresi): sayfa her istekte sunucuda üretilir.
 export const dynamic = "force-dynamic";
 
-/** Vitrin verisini en fazla bu kadar bekleriz; sonrasında ilk ziyaret görünümü açılır. */
 const HERO_TIMEOUT_MS = 4_000;
 
-/**
- * Sezon listesi istek başına tekilleştirilir: vitrin ile "Bu sezon" rafı aynı 12 kaydı okur,
- * ikinci sorgu çalışmaz.
- */
 const homeSeasonItems = cache((viewer: ContentViewer | null, season: ReturnType<typeof currentSeason>) =>
-  listSeason(viewer, season, 12),
+  listSeason(viewer, season, 14),
 );
+const homeTrendingItems = cache((viewer: ContentViewer | null) => listTrending(viewer, 14));
+const homeSpotlightItems = cache((viewer: ContentViewer | null) => listSpotlight(viewer, 6));
+const homeMostWatchedItems = cache((viewer: ContentViewer | null) => listMostWatched(viewer, 10));
+const homeRecentEpisodes = cache((viewer: ContentViewer | null) => listRecentEpisodes(viewer, 12));
 
-/** Raflar sayfa kolonunun içinde kalır: kartlar ekran kenarına değmez. */
-const RAIL_BLEED = "";
-
-/**
- * Ana Sayfa — akış servisi vitrini.
- *
- * Ritim fotoğraftaki gibidir: tam genişlik afiş → bugünün yayın çizelgesi →
- * haftanın ilk onu → yatay raflar. Yalnızca karar için gerekli bloklar kalır;
- * tekrar eden seçiciler ve süs bölümler kaldırılmıştır.
- */
 export default async function HomePage() {
-  const viewer = await getViewer();
-  const sessionUser = await getSessionUser();
+  const [viewer, sessionUser] = await Promise.all([getViewer(), getSessionUser()]);
   const season = currentSeason(new Date());
   const seasonLabel = `${season.year} ${
     season.season === "WINTER"
@@ -66,31 +52,31 @@ export default async function HomePage() {
   }`;
 
   return (
-    <div className="page-frame flex min-w-0 flex-col">
+    <div className="flex min-w-0 flex-col">
       <Suspense fallback={<HeroSkeleton />}>
         <HeroSection viewer={viewer} />
       </Suspense>
 
-      <div className="mt-5 flex min-w-0 flex-col gap-7 sm:mt-8 sm:gap-9">
+      <div className="mx-auto flex w-full max-w-[1440px] min-w-0 flex-col gap-10 px-4 pb-10 pt-6 sm:gap-12 sm:px-6 sm:pt-8 lg:px-10">
         {sessionUser ? (
           <Suspense fallback={<RailSkeleton count={2} />}>
             <ContinueWatchingSection viewer={viewer} userId={sessionUser.id} />
           </Suspense>
-        ) : (
-          <SignUpBand />
-        )}
+        ) : null}
+
+        <GenreHubs />
 
         <Suspense fallback={<RailSkeleton count={5} />}>
           <TopTenSection viewer={viewer} />
         </Suspense>
 
-        <Row title="Şu anda popüler" href="/anime">
+        <Row title="Şu anda popüler" href="/anime?sirala=trending">
           <Suspense fallback={<RailSkeleton />}>
             <TrendingSection viewer={viewer} />
           </Suspense>
         </Row>
 
-        <Row title="Bu sezon" href={`/anime?sezon=${season.season}&yil=${season.year}`}>
+        <Row title={`${seasonLabel} sezonu`} href={`/anime?sezon=${season.season}&yil=${season.year}`}>
           <Suspense fallback={<RailSkeleton />}>
             <SeasonSection viewer={viewer} season={season} seasonLabel={seasonLabel} />
           </Suspense>
@@ -102,23 +88,18 @@ export default async function HomePage() {
           </Suspense>
         </Row>
 
-        <Row title="Topluluk" href="/topluluk" actionLabel="Akış">
+        <Row title="Topluluktan" href="/topluluk" actionLabel="Akışa git">
           <Suspense fallback={<RailSkeleton count={3} />}>
             <CommunitySection viewerId={sessionUser?.id ?? null} />
           </Suspense>
         </Row>
 
-        <WebOnly>
-          <AppPromoBand />
-        </WebOnly>
+        {!sessionUser ? <QuietSignUpStrip /> : null}
       </div>
     </div>
   );
 }
 
-/**
- * Raf başlığı — tek kaynak: `SectionBlock`.
- */
 function Row({
   title,
   href,
@@ -131,68 +112,40 @@ function Row({
   children: ReactNode;
 }) {
   return (
-    <SectionBlock
-      title={title}
-      action={
-        href ? (
-          <Link href={href} className="chip">
+    <section aria-label={title} className="flex min-w-0 flex-col gap-3.5">
+      <header className="flex items-end justify-between gap-3">
+        <h2 className="text-lg font-bold tracking-[-0.025em] sm:text-xl">{title}</h2>
+        {href ? (
+          <Link href={href} className="section-link shrink-0">
             {actionLabel}
-            <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            <ChevronRight className="size-4" aria-hidden="true" />
           </Link>
-        ) : null
-      }
-    >
+        ) : null}
+      </header>
       {children}
-    </SectionBlock>
-  );
-}
-
-/** Ana sayfada native uygulama tanıtım bandı. */
-function AppPromoBand() {
-  return (
-    <section
-      aria-label="Uygulama"
-      className="rounded-surface border bg-card px-5 py-6 shadow-surface sm:flex sm:items-center sm:justify-between sm:gap-8 sm:px-7 sm:py-7"
-    >
-      <div className="min-w-0">
-        <p className="kicker normal-case">Mobil uygulama</p>
-        <p className="mt-2.5 font-secondary text-2xl font-bold leading-tight tracking-[-0.035em] sm:text-[1.75rem]">
-          SerialAnime cebinde.
-        </p>
-        <p className="mt-1.5 max-w-[48ch] text-[0.9375rem] leading-relaxed text-muted-foreground">
-          Android ve iOS için native uygulamayı indir; aynı hesap, aynı listeler.
-        </p>
-      </div>
-      <div className="mt-5 shrink-0 sm:mt-0">
-        <Link href="/uygulama-indir" className={buttonVariants({ variant: "default", size: "lg" })}>
-          Uygulamayı indir
-        </Link>
-      </div>
     </section>
   );
 }
 
-/** Misafir için akışın başında tek yüzeylik katılım bandı (degrade yok). */
-function SignUpBand() {
+function QuietSignUpStrip() {
   return (
     <section
       aria-label="Ücretsiz hesap"
-      className="rounded-surface border bg-card px-5 py-6 shadow-surface sm:flex sm:items-center sm:justify-between sm:gap-8 sm:px-7 sm:py-7"
+      className="flex flex-col gap-4 border-t border-border/70 pt-8 sm:flex-row sm:items-center sm:justify-between"
     >
       <div className="min-w-0">
-        <p className="kicker normal-case">SerialAnime hesabı</p>
-        <p className="mt-2.5 font-secondary text-2xl font-bold leading-tight tracking-[-0.035em] sm:text-[1.75rem]">
+        <h2 className="text-lg font-bold tracking-[-0.025em] sm:text-xl">
           Kaldığın yerden devam et.
-        </p>
-        <p className="mt-1.5 max-w-[48ch] text-[0.9375rem] leading-relaxed text-muted-foreground">
-          İzleme geçmişin, listelerin ve puanların cihazlar arasında seninle gelir.
+        </h2>
+        <p className="mt-1 max-w-[52ch] text-sm text-muted-foreground">
+          İzleme geçmişin, listelerin ve puanların tüm cihazlarında senkron kalsın.
         </p>
       </div>
-      <div className="mt-5 flex shrink-0 items-center gap-2 sm:mt-0">
-        <Link href="/kayit" className={buttonVariants({ variant: "default", size: "lg", className: "flex-1 sm:flex-none" })}>
+      <div className="flex shrink-0 items-center gap-2.5">
+        <Link href="/kayit" className={buttonVariants({ variant: "default", size: "default" })}>
           Ücretsiz katıl
         </Link>
-        <Link href="/giris" className={buttonVariants({ variant: "secondary", size: "lg", className: "flex-1 sm:flex-none" })}>
+        <Link href="/giris" className={buttonVariants({ variant: "secondary", size: "default" })}>
           Giriş yap
         </Link>
       </div>
@@ -204,34 +157,31 @@ function HeroSkeleton() {
   return (
     <div role="status" aria-busy="true" className="relative">
       <span className="sr-only">Vitrin yükleniyor…</span>
-      <Skeleton className="h-[22rem] w-full rounded-surface sm:h-[23rem] lg:h-[26rem]" />
+      <Skeleton className="h-[68dvh] min-h-[26rem] max-h-[44rem] w-full rounded-none sm:h-[74dvh] lg:h-[78dvh]" />
     </div>
   );
 }
 
 async function HeroSection({ viewer }: { viewer: ContentViewer | null }) {
   const season = currentSeason(new Date());
-  // Vitrin askıda kalırsa sonsuz iskelet yerine sezon vitrini gösterilir (4 sn).
   const [spotlightItems, seasonalPool, trendingPool] = await Promise.all([
-    withTimeout(listSpotlight(viewer, 5), HERO_TIMEOUT_MS),
+    withTimeout(homeSpotlightItems(viewer), HERO_TIMEOUT_MS),
     withTimeout(homeSeasonItems(viewer, season), HERO_TIMEOUT_MS),
-    withTimeout(listTrending(viewer, 5), HERO_TIMEOUT_MS),
+    withTimeout(homeTrendingItems(viewer), HERO_TIMEOUT_MS),
   ]);
-  const seasonalItems = seasonalPool?.slice(0, 5) ?? null;
-  const fallbackItems = seasonalItems && seasonalItems.length > 0 ? seasonalItems : (trendingPool ?? []);
+  const seasonalItems = seasonalPool?.slice(0, 6) ?? null;
+  const fallbackItems = seasonalItems && seasonalItems.length > 0 ? seasonalItems : (trendingPool?.slice(0, 6) ?? []);
   const items =
     spotlightItems && spotlightItems.length > 0
       ? spotlightItems
-      : fallbackItems.length > 0
-        ? fallbackItems.map((item) => ({
-            ...item,
-            bannerUrl: null,
-            synopsis: null,
-            genres: [],
-            status: null,
-            durationMin: null,
-          }))
-        : [];
+      : fallbackItems.map((item) => ({
+          ...item,
+          bannerUrl: null,
+          synopsis: null,
+          genres: [],
+          status: null,
+          durationMin: null,
+        }));
 
   return <HomeHero items={items} />;
 }
@@ -248,19 +198,18 @@ async function ContinueWatchingSection({
 }
 
 async function TopTenSection({ viewer }: { viewer: ContentViewer | null }) {
-  const items = await safeList(listMostWatched(viewer, 10));
+  const items = await safeList(homeMostWatchedItems(viewer));
   return <TopTenRail items={items} />;
 }
 
 async function TrendingSection({ viewer }: { viewer: ContentViewer | null }) {
-  const items = await safeList(listTrending(viewer, 14));
+  const items = await safeList(homeTrendingItems(viewer));
   return (
     <AnimeRail
       title="Şu anda popüler"
       header={false}
       items={items}
       emptyText="Trend listesi henüz oluşmadı; katalog doldukça burada görünür."
-      railClassName={RAIL_BLEED}
     />
   );
 }
@@ -281,13 +230,12 @@ async function SeasonSection({
       header={false}
       items={items}
       emptyText="Bu sezonun animeleri henüz eklenmedi."
-      railClassName={RAIL_BLEED}
     />
   );
 }
 
 async function RecentEpisodesSection({ viewer }: { viewer: ContentViewer | null }) {
-  const items = await safeList(listRecentEpisodes(viewer, 12));
+  const items = await safeList(homeRecentEpisodes(viewer));
   return <LatestEpisodesRail items={items} />;
 }
 

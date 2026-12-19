@@ -23,7 +23,6 @@ const ICONS: Record<TabIcon, LucideIcon> = {
   profile: User,
 };
 
-/** Girişsiz ziyaretçi için alt çubuk. */
 const GUEST_ITEMS = [
   { href: "/", label: "Ana Sayfa", icon: Home },
   { href: "/anime", label: "Keşfet", icon: Search },
@@ -36,12 +35,6 @@ function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-/**
- * Alt çubuk (yalnızca mobil) — her zaman yüzen kapsül.
- *
- * Etkin sekme: simge yumuşak bir kapsül içine alınır ve marka rengine döner.
- * Etiket normal ağırlıkta kalır; böylece çubuk sakin görünür.
- */
 export function BottomNav({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname();
   const items = signedIn ? TAB_ITEMS.map((item) => ({ ...item, icon: ICONS[item.icon] })) : GUEST_ITEMS;
@@ -50,9 +43,9 @@ export function BottomNav({ signedIn }: { signedIn: boolean }) {
     <nav
       aria-label="Ana gezinme"
       data-tour="bottom-nav"
-      className="fixed inset-x-0 bottom-0 z-40 px-2 pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/90 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-xl backdrop-saturate-150 md:hidden"
     >
-      <div className="mx-auto flex max-w-lg items-stretch gap-0.5 rounded-surface border border-border bg-background/90 p-1 shadow-surface backdrop-blur-xl">
+      <div className="mx-auto flex max-w-lg items-stretch">
         {items.map((item) => {
           const Icon = item.icon;
           const active = isActive(pathname, item.href);
@@ -62,26 +55,22 @@ export function BottomNav({ signedIn }: { signedIn: boolean }) {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "press-flat relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-control py-1.5 transition-colors",
-                active ? "text-primary" : "text-muted-foreground hover:text-foreground",
+                "press-flat relative flex min-h-[44px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 py-2 transition-colors",
+                active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >
+              {active ? (
+                <span aria-hidden="true" className="absolute inset-x-5 top-0 h-0.5 rounded-full bg-primary" />
+              ) : null}
+              <Icon
+                className={cn("size-[1.2rem]", active && "text-primary")}
+                strokeWidth={active ? 2.3 : 1.8}
+                aria-hidden="true"
+              />
               <span
                 className={cn(
-                  "grid h-6 w-11 place-items-center rounded-md transition-colors",
-                  active && "bg-primary/12",
-                )}
-              >
-                <Icon
-                  className="size-[1.15rem]"
-                  strokeWidth={active ? 2.4 : 1.9}
-                  aria-hidden="true"
-                />
-              </span>
-              <span
-                className={cn(
-                  "max-w-full truncate px-0.5 text-[0.625rem] tracking-[0.01em]",
-                  active ? "font-bold" : "font-semibold",
+                  "max-w-full truncate px-0.5 text-[0.65rem] tracking-[0.01em]",
+                  active ? "font-semibold" : "font-medium",
                 )}
               >
                 {item.label}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Sparkles, X } from "lucide-react";
 import { cn } from "@/lib/core/cn";
+import { fetchSharedJson, invalidateSharedJson } from "@/lib/core/client-fetch";
 
 interface PopupDto {
   id: string;
@@ -51,9 +52,8 @@ export function AppPopup() {
 
   useEffect(() => {
     let alive = true;
-    fetch("/api/popup", { cache: "no-store" })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data: { popup?: PopupDto | null } | null) => {
+    fetchSharedJson<{ popup?: PopupDto | null }>("/api/popup", 60_000)
+      .then((data) => {
         const popup = data?.popup;
         if (!alive || !popup) return;
         let seen = false;
@@ -82,7 +82,9 @@ export function AppPopup() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ popupId: item.id }),
-    }).catch(() => undefined);
+    })
+      .then(() => invalidateSharedJson("/api/popup"))
+      .catch(() => undefined);
     setItem(null);
   }, [item]);
 
@@ -134,10 +136,10 @@ export function AppPopup() {
         </div>
 
         <div className="p-5">
-          <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-wide", accent.chip)}>
-            <Sparkles className="size-3" aria-hidden="true" />
+          <p className="inline-flex items-center gap-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <Sparkles className="size-3 text-primary" aria-hidden="true" />
             Duyuru
-          </span>
+          </p>
           <h2 id="app-popup-title" className="mt-3 text-xl font-bold tracking-tight text-balance">
             {item.title}
           </h2>

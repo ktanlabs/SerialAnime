@@ -95,7 +95,7 @@ export function MoodCollections({ className }: { className?: string }) {
                 <span className="mt-0.5 block text-[0.72rem] leading-snug text-muted-foreground sm:text-xs">
                   {mood.text}
                 </span>
-                <span className="mt-2 inline-flex items-center gap-1.5 rounded-item border bg-secondary px-2 py-0.5 text-[0.62rem] font-semibold tracking-wide uppercase text-muted-foreground">
+                <span className="mt-2.5 inline-flex items-center gap-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                   <span
                     aria-hidden="true"
                     className="size-1.5 rounded-full"

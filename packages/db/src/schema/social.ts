@@ -1,7 +1,6 @@
 import { index, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
 import { user } from "./auth";
 
-/** Onaylanmış takip ilişkisi. Yön önemlidir: A, B'yi takip ediyor. */
 export const follow = pgTable(
   "follows",
   {
@@ -19,7 +18,6 @@ export const follow = pgTable(
   ],
 );
 
-/** Gizli hesaba gönderilen, henüz karara bağlanmamış takip isteği. Onaylanınca `follows`'a taşınır ve silinir. */
 export const followRequest = pgTable(
   "follow_requests",
   {
@@ -37,7 +35,6 @@ export const followRequest = pgTable(
   ],
 );
 
-/** Engelleyen, engellenenin gönderilerini/profilini göremez ve tersi de geçerlidir (`canViewProfilePosts`). */
 export const block = pgTable(
   "blocks",
   {
@@ -49,7 +46,10 @@ export const block = pgTable(
       .references(() => user.id, { onDelete: "cascade" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [primaryKey({ columns: [table.blockerId, table.blockedId] }), index("blocks_blocked_idx").on(table.blockedId)],
+  (table) => [
+    primaryKey({ columns: [table.blockerId, table.blockedId] }),
+    index("blocks_blocked_idx").on(table.blockedId),
+  ],
 );
 
 export const mute = pgTable(

@@ -278,11 +278,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
 
   return (
     <Page width="wide" className="gap-5 sm:gap-7">
-      <section className="relative overflow-hidden rounded-surface border bg-card p-4 shadow-surface sm:p-5">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -top-20 size-56 rounded-full bg-primary/12 blur-2xl"
-        />
+      <header className="border-b border-border/70 pb-5">
         <PageHeader
           eyebrow="Keşfet"
           title="Animeler"
@@ -295,7 +291,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
             ) : null
           }
         />
-      </section>
+      </header>
 
       {!narrowed ? (
         <section aria-label="Koleksiyonlar" className="flex flex-col gap-3">
@@ -451,7 +447,13 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
                       >
                         {anime.coverUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element -- liste satırında 44px sabit afiş
-                          <img src={anime.coverUrl} alt="" className="size-full object-cover" loading="lazy" />
+                          <img
+                            src={anime.coverUrl}
+                            alt=""
+                            referrerPolicy="no-referrer"
+                            className="size-full object-cover"
+                            loading="lazy"
+                          />
                         ) : null}
                       </span>
                       <span className="min-w-0 flex-1">
@@ -473,8 +475,8 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
                         ) : null}
                       </span>
                       {score ? (
-                        <span className="inline-flex shrink-0 items-center gap-1 rounded-item bg-secondary px-2 py-1 text-[0.75rem] font-bold tabular-nums text-foreground">
-                          <Star className="size-3 fill-current text-mikan" aria-hidden="true" />
+                        <span className="inline-flex shrink-0 items-center gap-1 text-[0.8rem] font-semibold tabular-nums text-foreground">
+                          <Star className="size-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
                           <span className="sr-only">Puan</span>
                           {score}
                         </span>

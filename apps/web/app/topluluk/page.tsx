@@ -26,7 +26,7 @@ export default async function CommunityPage() {
 
   return (
     <Page width="wide" className="gap-5 sm:gap-6">
-      <section className="rounded-surface border border-border bg-card p-4 shadow-surface sm:p-5">
+      <header className="border-b border-border/70 pb-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
             <p className="kicker">Topluluk</p>
@@ -35,11 +35,11 @@ export default async function CommunityPage() {
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-2">
             {unreadNotifications > 0 ? (
               <Link
                 href="/bildirimler"
-                className="press inline-flex h-9 items-center gap-1.5 rounded-control bg-primary/10 px-3 text-[0.8125rem] font-semibold text-primary ring-1 ring-primary/25 transition-colors hover:bg-primary/15"
+                className="press inline-flex h-9 items-center gap-1.5 rounded-control bg-primary/12 px-3 text-[0.8125rem] font-semibold text-primary transition-colors hover:bg-primary/20"
               >
                 <Bell className="size-4" aria-hidden="true" />
                 <span className="tabular-nums">{unreadNotifications}</span>
@@ -57,16 +57,20 @@ export default async function CommunityPage() {
         </div>
 
         {trends.length > 0 ? (
-          <div className="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto pb-0.5" aria-label="Gündem etiketleri">
+          <div className="no-scrollbar mt-3 flex items-center gap-4 overflow-x-auto pb-0.5" aria-label="Gündem etiketleri">
             {trends.map((trend) => (
-              <Link key={trend.tag} href={`/topluluk/etiket/${encodeURIComponent(trend.tag)}`} className="chip">
-                #{trend.tag}
-                <span className="text-xs tabular-nums text-muted-foreground">{trend.count}</span>
+              <Link
+                key={trend.tag}
+                href={`/topluluk/etiket/${encodeURIComponent(trend.tag)}`}
+                className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <span className="font-semibold text-foreground/90">#{trend.tag}</span>
+                <span className="tabular-nums">{trend.count}</span>
               </Link>
             ))}
           </div>
         ) : null}
-      </section>
+      </header>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-8">
         <div className="min-w-0">

@@ -162,7 +162,7 @@ export function EpisodeGrid({
               const meta = [episodeMinutes ? `~${episodeMinutes} dk` : null, airDate].filter(Boolean).join(" · ");
 
               return (
-                <li key={episode} className="w-[8.75rem] shrink-0">
+                <li key={episode} className="w-[10.5rem] shrink-0 sm:w-[13rem]">
                   <Link
                     href={`/anime/${slug}/bolum/${episode}`}
                     aria-label={`${episode}. bölüm${title ? `: ${title}` : ""} izle`}
@@ -172,7 +172,7 @@ export function EpisodeGrid({
                     <span
                       className={cn(
                         "relative block aspect-video overflow-hidden rounded-control border bg-secondary",
-                        isCurrent ? "border-primary ring-1 ring-primary/35" : "border-border",
+                        isCurrent ? "border-primary ring-1 ring-primary/35" : "border-border/80",
                       )}
                       style={!cover && posterColor ? { backgroundColor: posterColor } : undefined}
                     >
@@ -182,9 +182,10 @@ export function EpisodeGrid({
                           src={cover}
                           alt=""
                           loading="lazy"
+                          referrerPolicy="no-referrer"
                           className={cn(
-                            "size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]",
-                            !still && "opacity-70",
+                            "size-full object-cover transition-transform duration-300 group-hover:scale-[1.04]",
+                            !still && "opacity-75",
                           )}
                         />
                       ) : (
@@ -193,23 +194,20 @@ export function EpisodeGrid({
                         </span>
                       )}
 
+                      <span aria-hidden="true" className="cinema-scrim-card pointer-events-none absolute inset-0" />
+
                       <span
                         aria-hidden="true"
-                        className="absolute inset-0 bg-[linear-gradient(to_top,oklch(0_0_0/0.55),transparent_55%)]"
-                      />
+                        className="pointer-events-none absolute inset-0 grid place-items-center opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                      >
+                        <span className="grid size-9 place-items-center rounded-full bg-white/90 text-black shadow-md">
+                          <Play className="size-3.5 translate-x-px fill-current" />
+                        </span>
+                      </span>
 
-                      {!still ? (
-                        <span
-                          aria-hidden="true"
-                          className="absolute inset-0 grid place-items-center text-[1.05rem] font-bold tabular-nums text-white/90 [text-shadow:0_1px_6px_oklch(0_0_0/0.6)]"
-                        >
-                          {episode}
-                        </span>
-                      ) : (
-                        <span className="absolute bottom-1 left-1.5 text-[0.7rem] font-bold tabular-nums text-white [text-shadow:0_1px_4px_oklch(0_0_0/0.8)]">
-                          {episode}
-                        </span>
-                      )}
+                      <span className="absolute bottom-1.5 left-2 text-[0.72rem] font-bold tabular-nums text-white [text-shadow:0_1px_4px_rgba(0,0,0,0.85)]">
+                        {episode}. blm
+                      </span>
 
                       {completed ? (
                         <span className="absolute right-1 top-1 grid size-4 place-items-center rounded-full bg-primary text-primary-foreground">

@@ -10,7 +10,6 @@ import { ProfileMenu } from "@/components/shell/ProfileMenu";
 import { RouteProgress } from "@/components/shell/RouteProgress";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Segmented, SegmentedItem } from "@/components/ui/segmented";
 import { cn } from "@/lib/core/cn";
 
 export interface TopNavUser {
@@ -20,7 +19,6 @@ export interface TopNavUser {
 }
 
 interface TopNavProps {
-  /** Geriye dönük uyum: çubuk artık her zaman görünür. */
   hidden?: boolean;
   unreadNotifications: number;
   unreadMessages: number;
@@ -64,9 +62,6 @@ const FORMAT_TEXT: Record<string, string> = {
   SPECIAL: "Özel",
 };
 
-/**
- * Gezinme yolları — tek satır, kapsül içinde.
- */
 const ROUTES = [
   { href: "/", label: "Ana Sayfa" },
   { href: "/anime", label: "Anime" },
@@ -81,7 +76,7 @@ function CountBadge({ count }: { count: number }) {
   return (
     <span
       aria-hidden="true"
-      className="absolute -right-0.5 -top-0.5 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-4 text-primary-foreground ring-2 ring-background"
+      className="absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-4 text-primary-foreground"
     >
       {count > 99 ? "99+" : count}
     </span>
@@ -92,7 +87,6 @@ function withCount(label: string, count: number): string {
   return count > 0 ? `${label}, ${count} okunmamış` : label;
 }
 
-/** Sonuç satırı: kapak, başlık ve kısa künye. */
 function AnimeRow({ item, onPick }: { item: AnimeSuggestion; onPick: () => void }) {
   const meta = [
     item.seasonYear ? String(item.seasonYear) : null,
@@ -114,7 +108,7 @@ function AnimeRow({ item, onPick }: { item: AnimeSuggestion; onPick: () => void 
       >
         {item.coverUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- küçük sabit kapak
-          <img src={item.coverUrl} alt="" className="size-full object-cover" loading="lazy" />
+          <img src={item.coverUrl} alt="" referrerPolicy="no-referrer" className="size-full object-cover" loading="lazy" />
         ) : null}
       </span>
       <span className="min-w-0 flex-1">
@@ -135,7 +129,7 @@ function UserRow({ item, onPick }: { item: UserSuggestion; onPick: () => void })
       <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-secondary text-xs font-bold text-muted-foreground">
         {item.image ? (
           // eslint-disable-next-line @next/next/no-img-element -- küçük sabit avatar
-          <img src={item.image} alt="" className="size-full object-cover" loading="lazy" />
+          <img src={item.image} alt="" referrerPolicy="no-referrer" className="size-full object-cover" loading="lazy" />
         ) : (
           item.username.slice(0, 1).toLocaleUpperCase("tr")
         )}
@@ -178,13 +172,6 @@ function SectionLabel({ children }: { children: string }) {
   );
 }
 
-/**
- * Üst çubuk — her zaman yüzen cam kapsül.
- *
- * Mobilde markanın yanında gerçek bir arama kutusu durur. Yazarken anime, kullanıcı
- * ve liste sonuçları kutunun altında açılır; Enter&apos;a basmadan bir sonuca gidilebilir.
- * Masaüstünde geniş arama alanı katmanı açar. İlerleme çubuğu kapsülün alt kenarına bağlıdır.
- */
 export function TopNav({
   unreadNotifications,
   unreadMessages,
@@ -203,14 +190,16 @@ export function TopNav({
   const [suggestOpen, setSuggestOpen] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
+  const isHome = pathname === "/";
+  const overHero = isHome && !scrolled;
+
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Yazarken sonuçlar: 220 ms sessizlikten sonra anime, kişi ve listeler sorulur.
   useEffect(() => {
     const query = term.trim();
     if (query.length < 2) {
@@ -219,40 +208,33 @@ export function TopNav({
       setLists([]);
       return;
     }
-    let alive = true;
+    const controller = new AbortController();
     const timer = window.setTimeout(() => {
-      // Tek istek: anime + kişi + liste. Böylece hız sınırına takılmaz.
-      fetch(`/api/search?q=${encodeURIComponent(query)}&type=mixed`, { cache: "no-store" })
-        .then((response) =>
-          response.ok ? response.json() : { anime: [], users: [], lists: [] },
-        )
-        .then(
-          (data: {
-            anime?: AnimeSuggestion[];
-            users?: UserSuggestion[];
-            lists?: ListSuggestion[];
-          }) => {
-            if (!alive) return;
-            setAnime((data.anime ?? []).slice(0, 4));
-            setUsers((data.users ?? []).slice(0, 3));
-            setLists((data.lists ?? []).slice(0, 3));
-          },
-        )
+      fetch(`/api/search?q=${encodeURIComponent(query)}&type=mixed`, {
+        cache: "no-store",
+        signal: controller.signal,
+      })
+        .then((response) => (response.ok ? response.json() : { anime: [], users: [], lists: [] }))
+        .then((data: { anime?: AnimeSuggestion[]; users?: UserSuggestion[]; lists?: ListSuggestion[] }) => {
+          if (controller.signal.aborted) return;
+          setAnime((data.anime ?? []).slice(0, 4));
+          setUsers((data.users ?? []).slice(0, 3));
+          setLists((data.lists ?? []).slice(0, 3));
+        })
         .catch(() => {
-          if (alive) {
+          if (!controller.signal.aborted) {
             setAnime([]);
             setUsers([]);
             setLists([]);
           }
         });
-    }, 260);
+    }, 240);
     return () => {
-      alive = false;
       window.clearTimeout(timer);
+      controller.abort();
     };
   }, [term]);
 
-  // Dışarı tıklama ve Escape: öneri paneli kapanır.
   useEffect(() => {
     if (!suggestOpen) return;
     function onPointerDown(event: PointerEvent) {
@@ -269,10 +251,7 @@ export function TopNav({
     };
   }, [suggestOpen]);
 
-  // Girişsiz ziyaretçiye yalnızca herkese açık yollar gösterilir.
   const routes = ROUTES.filter((route) => user || !("signedInOnly" in route));
-
-  // Geçerli yol kapsülde işaretlenir; alt sayfalar üst yolun altında sayılır.
   const active =
     routes.find(
       (route) => route.href !== "/" && (pathname === route.href || pathname.startsWith(`${route.href}/`)),
@@ -294,194 +273,236 @@ export function TopNav({
   const hasResults = anime.length + users.length + lists.length > 0;
 
   return (
-    <header className="pointer-events-none sticky top-0 z-40 flex justify-center px-2 pt-[max(0.5rem,env(safe-area-inset-top,0px))] sm:px-3">
-      <div
-        id="header"
-        className={cn(
-          "pointer-events-auto relative w-full max-w-5xl rounded-surface border border-border bg-background/90 shadow-surface backdrop-blur-xl transition-all duration-300 ease-out",
-          scrolled ? "px-2" : "px-2 sm:px-4",
-        )}
-      >
-        {/* Yükseklik sabit: kaydırırken kısalırsa sayfa akışı kayar ve sabit oynatıcı titrer. */}
-        <div className="flex h-14 items-center gap-1.5 sm:h-16 sm:gap-2.5">
-          <Link
-            href="/"
-            aria-label="SerialAnime ana sayfa"
-            className="press-flat flex h-10 shrink-0 items-center rounded-control pr-0.5 outline-none focus-visible:ring-[3px] focus-visible:ring-halo"
-          >
-            <BrandLockup compact />
-          </Link>
+    <header
+      id="header"
+      className={cn(
+        "z-40 w-full transition-[background-color,border-color,backdrop-filter] duration-300 ease-out",
+        isHome ? "fixed inset-x-0 top-0" : "sticky top-0",
+        overHero
+          ? "border-b border-transparent bg-gradient-to-b from-black/80 via-black/35 to-transparent text-white"
+          : "border-b border-border/70 bg-background/85 text-foreground backdrop-blur-xl backdrop-saturate-150",
+      )}
+    >
+      <div className="safe-top mx-auto flex h-14 max-w-[1440px] items-center gap-3 px-4 sm:h-16 sm:px-6 lg:px-10">
+        <Link
+          href="/"
+          aria-label="SerialAnime ana sayfa"
+          className="press-flat flex h-10 shrink-0 items-center rounded-control pr-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <BrandLockup compact />
+        </Link>
 
-          {/* Mobil arama kutusu: buton değil, gerçek alan. Öneriler altında açılır. */}
-          <form ref={formRef} onSubmit={submitSearch} role="search" className="relative min-w-0 flex-1 md:hidden">
-            <label className="relative flex items-center">
-              <span className="sr-only">Anime, kişi veya liste ara</span>
-              <Search
-                className="pointer-events-none absolute left-2.5 size-4 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={term}
-                onChange={(event) => {
-                  setTerm(event.target.value);
-                  setSuggestOpen(true);
-                }}
-                onFocus={() => setSuggestOpen(true)}
-                placeholder="Anime, kişi, liste ara"
-                autoComplete="off"
-                enterKeyHint="search"
-                role="combobox"
-                aria-expanded={showSuggestions}
-                aria-haspopup="listbox"
-                aria-controls="arama-onerileri"
-                className="h-9 w-full rounded-control border border-border bg-secondary/50 pl-8 pr-2.5 text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring sm:text-sm"
-              />
-            </label>
+        <form ref={formRef} onSubmit={submitSearch} role="search" className="relative min-w-0 flex-1 md:hidden">
+          <label className="relative flex items-center">
+            <span className="sr-only">Anime, kişi veya liste ara</span>
+            <Search
+              className={cn(
+                "pointer-events-none absolute left-2.5 size-4",
+                overHero ? "text-white/75" : "text-muted-foreground",
+              )}
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={term}
+              onChange={(event) => {
+                setTerm(event.target.value);
+                setSuggestOpen(true);
+              }}
+              onFocus={() => setSuggestOpen(true)}
+              placeholder="Ara…"
+              autoComplete="off"
+              enterKeyHint="search"
+              role="combobox"
+              aria-expanded={showSuggestions}
+              aria-haspopup="listbox"
+              aria-controls="arama-onerileri"
+              className={cn(
+                "h-9 w-full rounded-control pl-8 pr-2.5 text-base outline-none transition-colors sm:text-sm",
+                overHero
+                  ? "border border-white/20 bg-black/45 text-white placeholder:text-white/70 focus-visible:border-white/50"
+                  : "border border-border bg-secondary/60 text-foreground placeholder:text-muted-foreground focus-visible:border-ring",
+              )}
+            />
+          </label>
 
-            {showSuggestions ? (
-              <div
-                id="arama-onerileri"
-                role="listbox"
-                aria-label="Arama sonuçları"
-                className="absolute inset-x-0 top-[calc(100%+0.4rem)] z-50 max-h-[70dvh] overflow-y-auto rounded-surface border border-border bg-card p-1.5 shadow-float"
-              >
-                {hasResults ? (
-                  <>
-                    {anime.length > 0 ? (
-                      <>
-                        <SectionLabel>Anime</SectionLabel>
-                        {anime.map((item) => (
-                          <AnimeRow key={item.id} item={item} onPick={closeSuggestions} />
-                        ))}
-                      </>
-                    ) : null}
-
-                    {users.length > 0 ? (
-                      <>
-                        <SectionLabel>Kullanıcılar</SectionLabel>
-                        {users.map((item) => (
-                          <UserRow key={item.username} item={item} onPick={closeSuggestions} />
-                        ))}
-                      </>
-                    ) : null}
-
-                    {lists.length > 0 ? (
-                      <>
-                        <SectionLabel>Listeler</SectionLabel>
-                        {lists.map((item) => (
-                          <ListRow key={item.id} item={item} onPick={closeSuggestions} />
-                        ))}
-                      </>
-                    ) : null}
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSuggestOpen(false);
-                        router.push(`/ara?q=${encodeURIComponent(term.trim())}`);
-                      }}
-                      className="mt-1 flex h-9 w-full items-center justify-center gap-1.5 rounded-control bg-secondary text-[0.75rem] font-semibold text-foreground transition-colors hover:bg-accent"
-                    >
-                      Tüm sonuçlar
-                      <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                    </button>
-                  </>
-                ) : (
-                  <p className="px-2 py-3 text-center text-[0.78rem] text-muted-foreground">
-                    Sonuç yok. Enter&apos;a basıp arama sayfasında dene.
-                  </p>
-                )}
-              </div>
-            ) : null}
-          </form>
-
-          <div className="hidden min-w-0 flex-1 justify-center md:flex">
-            <Segmented value={active} tone="header">
-              {routes.map((route) => (
-                <SegmentedItem key={route.href} value={route.href} href={route.href} className="text-sm tracking-tight">
-                  {route.label}
-                </SegmentedItem>
-              ))}
-            </Segmented>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-0.5 sm:gap-1.5">
-            {/* Masaüstünde arama kapsülü: gömük alan görünümü, tıklayınca katman açılır. */}
-            <button
-              type="button"
-              onClick={onOpenSearch}
-              aria-label="Ara"
-              data-tour="search"
-              className="field press-flat hidden h-10 items-center gap-2 px-3.5 text-sm text-muted-foreground md:flex md:w-52 lg:w-60"
+          {showSuggestions ? (
+            <div
+              id="arama-onerileri"
+              role="listbox"
+              aria-label="Arama sonuçları"
+              className="absolute inset-x-0 top-[calc(100%+0.45rem)] z-50 max-h-[70dvh] overflow-y-auto rounded-surface border border-border bg-popover p-1.5 text-popover-foreground shadow-float"
             >
-              <Search className="size-4 shrink-0" aria-hidden="true" />
-              <span className="truncate">Anime, kişi veya liste ara</span>
-              <kbd className="ml-auto hidden shrink-0 rounded-item bg-accent px-1.5 py-0.5 font-sans text-[0.65rem] font-medium shadow-key lg:block">
-                /
-              </kbd>
-            </button>
+              {hasResults ? (
+                <>
+                  {anime.length > 0 ? (
+                    <>
+                      <SectionLabel>Anime</SectionLabel>
+                      {anime.map((item) => (
+                        <AnimeRow key={item.id} item={item} onPick={closeSuggestions} />
+                      ))}
+                    </>
+                  ) : null}
 
-            {user ? (
+                  {users.length > 0 ? (
+                    <>
+                      <SectionLabel>Kullanıcılar</SectionLabel>
+                      {users.map((item) => (
+                        <UserRow key={item.username} item={item} onPick={closeSuggestions} />
+                      ))}
+                    </>
+                  ) : null}
+
+                  {lists.length > 0 ? (
+                    <>
+                      <SectionLabel>Listeler</SectionLabel>
+                      {lists.map((item) => (
+                        <ListRow key={item.id} item={item} onPick={closeSuggestions} />
+                      ))}
+                    </>
+                  ) : null}
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSuggestOpen(false);
+                      router.push(`/ara?q=${encodeURIComponent(term.trim())}`);
+                    }}
+                    className="mt-1 flex h-9 w-full items-center justify-center gap-1.5 rounded-control bg-secondary text-[0.75rem] font-semibold text-foreground transition-colors hover:bg-accent"
+                  >
+                    Tüm sonuçlar
+                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                  </button>
+                </>
+              ) : (
+                <p className="px-2 py-3 text-center text-[0.78rem] text-muted-foreground">
+                  Sonuç yok. Enter&apos;a basıp arama sayfasında dene.
+                </p>
+              )}
+            </div>
+          ) : null}
+        </form>
+
+        <nav aria-label="Ana gezinme" className="hidden min-w-0 flex-1 items-center gap-1 pl-4 md:flex lg:gap-2">
+          {routes.map((route) => {
+            const isActive = active === route.href;
+            return (
               <Link
-                href="/mesajlar"
-                aria-label={withCount("Mesajlar", unreadMessages)}
-                className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "relative hidden md:inline-flex")}
-              >
-                <MessageCircle aria-hidden="true" />
-                <CountBadge count={unreadMessages} />
-              </Link>
-            ) : null}
-
-            {user ? (
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={withCount("Bildirimler", unreadNotifications)}
-                aria-haspopup="dialog"
-                data-tour="notifications"
-                onClick={onOpenNotifications}
-                className="relative"
-              >
-                <Bell aria-hidden="true" />
-                <CountBadge count={unreadNotifications} />
-              </Button>
-            ) : null}
-
-            <ThemeToggle className="hidden md:inline-flex" />
-
-            {/* Profil düğmesi: avatara dokununca hesap menüsü açılır. */}
-            {user ? <ProfileMenu user={user} compact /> : null}
-
-            {!user ? (
-              <Link
-                href="/giris"
+                key={route.href}
+                href={route.href}
+                aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  buttonVariants({ size: "sm" }),
-                  "h-9 items-center px-3 text-[0.8rem] md:h-10 md:px-4 md:text-sm",
+                  "relative inline-flex h-10 items-center px-2.5 text-sm font-medium whitespace-nowrap transition-colors",
+                  overHero
+                    ? isActive
+                      ? "font-semibold text-white"
+                      : "text-white/75 hover:text-white"
+                    : isActive
+                      ? "font-semibold text-foreground"
+                      : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                Giriş
-                <ArrowUpRight className="hidden size-4 md:block" aria-hidden="true" />
+                {route.label}
+                {isActive ? (
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "absolute inset-x-2.5 bottom-1 h-0.5 rounded-full",
+                      overHero ? "bg-white" : "bg-primary",
+                    )}
+                  />
+                ) : null}
               </Link>
-            ) : null}
+            );
+          })}
+        </nav>
 
+        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+          <button
+            type="button"
+            onClick={onOpenSearch}
+            aria-label="Ara"
+            data-tour="search"
+            className={cn(
+              "hidden h-9 items-center gap-2 rounded-control px-3 text-sm transition-colors md:flex md:w-44 lg:w-52",
+              overHero
+                ? "border border-white/20 bg-black/30 text-white/80 hover:border-white/35 hover:bg-black/45 hover:text-white"
+                : "border border-border bg-secondary/50 text-muted-foreground hover:border-line-strong hover:text-foreground",
+            )}
+          >
+            <Search className="size-4 shrink-0" aria-hidden="true" />
+            <span className="truncate">Ara…</span>
+            <kbd
+              className={cn(
+                "ml-auto hidden shrink-0 rounded-item px-1.5 py-0.5 font-sans text-[0.65rem] font-medium lg:block",
+                overHero ? "bg-white/15 text-white/90" : "bg-accent text-muted-foreground",
+              )}
+            >
+              /
+            </kbd>
+          </button>
+
+          {user ? (
+            <Link
+              href="/mesajlar"
+              aria-label={withCount("Mesajlar", unreadMessages)}
+              className={cn(
+                buttonVariants({ variant: "ghost", size: "icon" }),
+                "relative hidden size-9 md:inline-flex",
+                overHero && "text-white hover:bg-white/10 hover:text-white",
+              )}
+            >
+              <MessageCircle className="size-[1.1rem]" aria-hidden="true" />
+              <CountBadge count={unreadMessages} />
+            </Link>
+          ) : null}
+
+          {user ? (
             <Button
               variant="ghost"
               size="icon"
-              className="md:hidden"
-              aria-label="Menüyü aç"
+              aria-label={withCount("Bildirimler", unreadNotifications)}
               aria-haspopup="dialog"
-              data-tour="menu"
-              onClick={onOpenMenu}
+              data-tour="notifications"
+              onClick={onOpenNotifications}
+              className={cn("relative size-9", overHero && "text-white hover:bg-white/10 hover:text-white")}
             >
-              <Menu aria-hidden="true" />
+              <Bell className="size-[1.1rem]" aria-hidden="true" />
+              <CountBadge count={unreadNotifications} />
             </Button>
-          </div>
-        </div>
+          ) : null}
 
-        <RouteProgress />
+          <ThemeToggle className={cn("hidden size-9 md:inline-flex", overHero && "text-white hover:bg-white/10 hover:text-white")} />
+
+          {user ? <ProfileMenu user={user} compact /> : null}
+
+          {!user ? (
+            <Link
+              href="/giris"
+              className={cn(
+                buttonVariants({ size: "sm" }),
+                "h-9 items-center px-3.5 text-[0.8rem] font-semibold md:px-4 md:text-sm",
+              )}
+            >
+              Giriş yap
+            </Link>
+          ) : null}
+
+          <Button
+            variant="ghost"
+            size="icon"
+            className={cn("size-9 md:hidden", overHero && "text-white hover:bg-white/10 hover:text-white")}
+            aria-label="Menüyü aç"
+            aria-haspopup="dialog"
+            data-tour="menu"
+            onClick={onOpenMenu}
+          >
+            <Menu aria-hidden="true" />
+          </Button>
+        </div>
       </div>
+
+      <RouteProgress />
     </header>
   );
 }

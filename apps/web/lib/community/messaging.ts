@@ -81,9 +81,10 @@ export async function directMessagePermission(
   if (senderState.chatBanned) return "muted";
   if (recipient.frozenAt || recipient.deletionRequestedAt) return "frozen";
 
-  const senderMinor = calculateAge(toDateString(sender.birthDate)) < 18;
-  const recipientMinor = calculateAge(toDateString(recipient.birthDate)) < 18;
-  if (senderMinor !== recipientMinor) return "age_restricted";
+  const senderAge = calculateAge(toDateString(sender.birthDate));
+  const recipientAge = calculateAge(toDateString(recipient.birthDate));
+  if (senderAge === null || recipientAge === null) return "age_restricted";
+  if ((senderAge < 18) !== (recipientAge < 18)) return "age_restricted";
 
   const [edge] = await db
     .select({ followerId: schema.follow.followerId })

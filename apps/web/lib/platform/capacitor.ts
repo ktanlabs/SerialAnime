@@ -151,7 +151,6 @@ export async function detectTvNative(): Promise<boolean | null> {
  * TV durumunu yeniler (native eklenti varsa onu kullanır) ve bir olay yayınlar.
  */
 export async function refreshTvStatus(): Promise<boolean> {
-  console.info("[tv] refresh start", { nativeApp: isNativeApp(), href: typeof window !== "undefined" ? window.location.href : null });
   if (isNativeApp()) {
     try {
       window.localStorage?.setItem("sa_native", "1");
@@ -162,7 +161,6 @@ export async function refreshTvStatus(): Promise<boolean> {
   // Manuel zorlama: native algılama beklemeden TV moduna geç.
   if (forcedTvOverride()) {
     tvCache = true;
-    console.info("[tv] detection", { forced: true, value: true });
     if (typeof window !== "undefined") {
       window.dispatchEvent(new Event("tv-status-changed"));
     }
@@ -172,7 +170,6 @@ export async function refreshTvStatus(): Promise<boolean> {
   // Native algılama bazı TV'lerde yanlış negatif döner; buluşsal tespit de pozitifse TV say.
   const heuristic = heuristicTv();
   const value = native === null ? heuristic : native || heuristic;
-  console.info("[tv] detection", { native, heuristic, value });
   tvCache = value;
   if (typeof window !== "undefined") {
     window.dispatchEvent(new Event("tv-status-changed"));

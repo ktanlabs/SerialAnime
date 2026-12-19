@@ -291,121 +291,151 @@ export default async function AnimePage({ params }: PageProps) {
       />
 
       <article className="pb-28 sm:pb-16">
-        <div className="page-frame pt-3 sm:pt-5">
-          {/* 1. Künye başlığı — afiş solda, ad ve eylemler sağda. */}
-          <div className="grid gap-6 md:grid-cols-[10rem_minmax(0,1fr)] lg:grid-cols-[12.5rem_minmax(0,1fr)] lg:gap-8 md:tv:grid-cols-[16rem_minmax(0,1fr)] md:tv:gap-10">
-            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-surface border bg-muted shadow-surface md:aspect-[2/3]">
-              {anime.coverUrl ?? backdrop ? (
-                <Image
-                  src={(anime.coverUrl ?? backdrop) as string}
-                  alt=""
-                  fill
-                  priority
-                  unoptimized
-                  sizes="(min-width: 1024px) 200px, 176px"
-                  className="object-cover"
-                />
-              ) : null}
-
-              <BackButton />
-
-              {age ? (
-                <span className="absolute bottom-2 left-2 inline-flex h-6 items-center rounded-item bg-background/90 px-2 text-[0.6875rem] font-bold text-foreground backdrop-blur-sm">
-                  {age}
-                </span>
-              ) : null}
+        <div className="relative overflow-hidden border-b border-border/60">
+          {backdrop ? (
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+              <Image
+                src={backdrop}
+                alt=""
+                fill
+                priority
+                unoptimized
+                referrerPolicy="no-referrer"
+                sizes="100vw"
+                className="object-cover object-[center_20%] opacity-40 blur-[2px] scale-105"
+              />
+              <span className="cinema-detail-fade absolute inset-0" />
             </div>
+          ) : null}
 
-            <div className="min-w-0">
-              <p className="kicker">
-                {format}
-                {season && year ? (
-                  <>
-                    <span aria-hidden="true" className="size-1 rounded-full bg-border" />
-                    {season} {year}
-                  </>
-                ) : year ? (
-                  <>
-                    <span aria-hidden="true" className="size-1 rounded-full bg-border" />
-                    {year}
-                  </>
+          <div className="page-frame relative z-10 pb-8 pt-5 sm:pb-10 sm:pt-7">
+            <div className="grid gap-6 md:grid-cols-[11rem_minmax(0,1fr)] lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-9 md:tv:grid-cols-[16rem_minmax(0,1fr)] md:tv:gap-10">
+              <div className="relative aspect-[16/9] w-full overflow-hidden rounded-surface bg-card shadow-float md:aspect-[2/3]">
+                {anime.coverUrl ?? backdrop ? (
+                  <Image
+                    src={(anime.coverUrl ?? backdrop) as string}
+                    alt=""
+                    fill
+                    priority
+                    unoptimized
+                    referrerPolicy="no-referrer"
+                    sizes="(min-width: 1024px) 220px, 180px"
+                    className="object-cover"
+                  />
                 ) : null}
-              </p>
 
-              <h1 className="mt-2 font-secondary text-[1.6rem] font-bold leading-[1.08] tracking-[-0.035em] text-balance sm:text-3xl lg:text-[2.5rem] tv:text-[3.25rem]">
-                {anime.displayTitle}
-              </h1>
+                <BackButton />
+              </div>
 
-              {infoMeta ? (
-                <p className="mt-3 max-w-[70ch] text-sm leading-relaxed text-muted-foreground tv:text-lg">
-                  {infoMeta}
-                </p>
-              ) : null}
+              <div className="min-w-0 md:self-end">
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-muted-foreground sm:text-[0.8125rem]">
+                  {format ? <span className="font-semibold text-foreground/90">{format}</span> : null}
+                  {year ? (
+                    <span className="inline-flex items-center gap-2.5">
+                      <span aria-hidden="true" className="size-1 rounded-full bg-border" />
+                      {season ? `${season} ${year}` : year}
+                    </span>
+                  ) : null}
+                  {anime.episodes ? (
+                    <span className="inline-flex items-center gap-2.5">
+                      <span aria-hidden="true" className="size-1 rounded-full bg-border" />
+                      {anime.episodes} bölüm
+                    </span>
+                  ) : null}
+                  {status ? (
+                    <span className="inline-flex items-center gap-2.5">
+                      <span aria-hidden="true" className="size-1 rounded-full bg-border" />
+                      {status}
+                    </span>
+                  ) : null}
+                  {age ? (
+                    <span className="inline-flex items-center gap-2.5 font-semibold text-foreground/85">
+                      <span aria-hidden="true" className="size-1 rounded-full bg-border" />
+                      {age}
+                    </span>
+                  ) : null}
+                </div>
 
-              <div className="mt-4 flex flex-nowrap gap-1.5 overflow-x-auto pb-1 hide-scrollbar" aria-label="Türler">
-                {genreLabels.map((label, index) => (
-                  <Link key={`${label}-${index}`} href={`/anime?tur=${encodeURIComponent(anime.genres[index] ?? label ?? "")}`} className="chip">
-                    {label}
+                <h1 className="mt-2 font-secondary text-[1.85rem] font-extrabold leading-[1.06] tracking-[-0.04em] text-balance sm:text-4xl lg:text-[2.85rem] tv:text-[3.25rem]">
+                  {anime.displayTitle}
+                </h1>
+
+                {infoMeta ? <p className="sr-only">{infoMeta}</p> : null}
+
+                {genreLabels.length > 0 ? (
+                  <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-muted-foreground sm:text-[0.8125rem]" aria-label="Türler">
+                    {genreLabels.map((label, index) => (
+                      <span key={`${label}-${index}`} className="inline-flex items-center gap-2">
+                        {index > 0 ? <span aria-hidden="true" className="text-border">·</span> : null}
+                        <Link
+                          href={`/anime?tur=${encodeURIComponent(anime.genres[index] ?? label ?? "")}`}
+                          className="transition-colors hover:text-foreground"
+                        >
+                          {label}
+                        </Link>
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
+
+                <div className="mt-5 flex flex-nowrap items-center gap-2 sm:max-w-lg">
+                  <Link
+                    href={`/anime/${anime.slug}/bolum/${watchTarget.episodeNumber}`}
+                    className={cn(
+                      buttonVariants({
+                        size: "default",
+                        className: "h-11 min-w-0 flex-1 rounded-control text-sm font-bold shadow-lg tv:h-14 tv:text-base",
+                      }),
+                    )}
+                  >
+                    <Play className="size-4 shrink-0 fill-current" aria-hidden="true" />
+                    <span className="truncate font-bold">
+                      {isResume ? `${resumeAt.episodeNumber}. bölümden devam` : `${watchTarget.episodeNumber}. bölümü izle`}
+                    </span>
                   </Link>
-                ))}
-              </div>
+                  <AnimeActions
+                    animeId={anime.id}
+                    initialEntry={sessionUser ? (entry ?? EMPTY_LIBRARY_ENTRY) : null}
+                    community={community}
+                    inline
+                  />
+                  <ShareButton
+                    title={anime.displayTitle}
+                    path={`/anime/${anime.slug}`}
+                    compact
+                    anime={{
+                      id: anime.id,
+                      slug: anime.slug,
+                      title: anime.displayTitle,
+                      coverUrl: anime.coverUrl ?? null,
+                      episodes: anime.episodes ?? null,
+                      seasonYear: anime.seasonYear ?? null,
+                    }}
+                  />
+                </div>
 
-              {/* Tek eylem satırı: izle en belirgin, yanında liste, beğeni ve paylaş. */}
-              <div className="mt-4 flex flex-nowrap items-center gap-1.5">
-                <Link
-                  href={`/anime/${anime.slug}/bolum/${watchTarget.episodeNumber}`}
-                  className={cn(
-                    buttonVariants({
-                      size: "default",
-                      className: "h-10 min-w-0 flex-1 rounded-control text-sm tv:h-14 tv:text-base",
-                    }),
-                  )}
-                >
-                  <Play className="size-4 shrink-0 fill-current" aria-hidden="true" />
-                  <span className="truncate font-bold">
-                    {isResume ? `${resumeAt.episodeNumber}. bölümden devam` : `${watchTarget.episodeNumber}. bölümü izle`}
-                  </span>
-                </Link>
-                <AnimeActions
-                  animeId={anime.id}
-                  initialEntry={sessionUser ? (entry ?? EMPTY_LIBRARY_ENTRY) : null}
-                  community={community}
-                  inline
-                />
-                <ShareButton
-                  title={anime.displayTitle}
-                  path={`/anime/${anime.slug}`}
-                  compact
-                  anime={{
-                    id: anime.id,
-                    slug: anime.slug,
-                    title: anime.displayTitle,
-                    coverUrl: anime.coverUrl ?? null,
-                    episodes: anime.episodes ?? null,
-                    seasonYear: anime.seasonYear ?? null,
-                  }}
-                />
-              </div>
+                <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+                  {anilistScore ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="score-source">AniList</span>
+                      <span className="font-semibold tabular-nums">{anilistScore}</span>
+                      <span className="text-muted-foreground">/ 10</span>
+                    </span>
+                  ) : null}
+                  {studioNames.length > 0 ? (
+                    <span className="min-w-0 text-muted-foreground">
+                      <span className="font-medium text-foreground">Stüdyo:</span> {studioNames.join(", ")}
+                    </span>
+                  ) : null}
+                </div>
 
-              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t pt-4 text-sm">
-                {anilistScore ? (
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="score-source">AniList</span>
-                    <span className="font-semibold tabular-nums">{anilistScore}</span>
-                    <span className="text-muted-foreground">/ 10</span>
-                  </span>
-                ) : null}
-                {studioNames.length > 0 ? (
-                  <span className="min-w-0 text-muted-foreground">
-                    <span className="font-medium text-foreground">Stüdyo:</span> {studioNames.join(", ")}
-                  </span>
-                ) : null}
+                {cleanSynopsis ? <ExpandableText text={cleanSynopsis} className="mt-3 max-w-[66ch]" /> : null}
               </div>
-
-              {cleanSynopsis ? <ExpandableText text={cleanSynopsis} className="mt-3" /> : null}
             </div>
           </div>
+        </div>
 
+        <div className="page-frame pt-4">
           {/* 2. Sayfa içi gezinme — uzun künyede yön kaybını önler. */}
           <DetailSectionNav items={sectionNav} />
 
@@ -464,9 +494,9 @@ export default async function AnimePage({ params }: PageProps) {
               <header className="flex items-center justify-between gap-4">
                 <h2 className="screen-head">Benzer animeler</h2>
                 {anime.genres[0] ? (
-                  <Link href={`/anime?tur=${encodeURIComponent(anime.genres[0])}`} className="chip">
+                  <Link href={`/anime?tur=${encodeURIComponent(anime.genres[0])}`} className="section-link shrink-0">
                     Tümü
-                    <ChevronRight className="size-3.5" aria-hidden="true" />
+                    <ChevronRight className="size-4" aria-hidden="true" />
                   </Link>
                 ) : null}
               </header>

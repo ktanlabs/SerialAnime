@@ -72,12 +72,14 @@ export default async function RoomsPage() {
                       src={(room.bannerUrl ?? room.coverUrl) as string}
                       alt=""
                       loading="lazy"
+                      referrerPolicy="no-referrer"
                       className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                     />
                   ) : null}
-                  <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/65 px-2.5 py-1 text-[0.68rem] font-bold text-white backdrop-blur">
-                    <Radio className="size-3 text-primary" aria-hidden="true" />
-                    {room.code}
+                  <span aria-hidden="true" className="cinema-scrim-card pointer-events-none absolute inset-0" />
+                  <span className="absolute bottom-2.5 left-3 inline-flex items-center gap-1.5 text-[0.7rem] font-bold tracking-wide text-white [text-shadow:0_1px_4px_rgba(0,0,0,0.85)]">
+                    <span className="size-1.5 rounded-full bg-red-500 animate-pulse" aria-hidden="true" />
+                    CANLI · {room.code}
                   </span>
                 </span>
                 <span className="flex flex-1 flex-col gap-1 p-3.5">

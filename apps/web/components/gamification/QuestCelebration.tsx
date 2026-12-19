@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Coins, Sparkles, Trophy, X } from "lucide-react";
 import { formatXp } from "@serialanime/shared";
+import { authClient } from "@/lib/auth/auth-client";
 import { QUEST_CHECK_EVENT } from "@/lib/core/quest-events";
 
 const SEEN_KEY = "serialanime.quests.seen";
@@ -26,10 +27,13 @@ interface CompletedQuest {
  */
 export function QuestCelebration() {
   const pathname = usePathname();
+  const { data: session } = authClient.useSession();
+  const userId = session?.user?.id ?? null;
   const [queue, setQueue] = useState<CompletedQuest[]>([]);
   const lastCheck = useRef(0);
 
   const check = useCallback(async (force: boolean) => {
+    if (!userId) return;
     const now = Date.now();
     if (!force && now - lastCheck.current < 700) return;
     lastCheck.current = now;
@@ -65,18 +69,20 @@ export function QuestCelebration() {
     } catch {
       // Bir sonraki kontrol tekrar dener.
     }
-  }, []);
+  }, [userId]);
 
   useEffect(() => {
+    if (!userId) return;
     const timer = window.setTimeout(() => void check(false), 900);
     return () => window.clearTimeout(timer);
-  }, [pathname, check]);
+  }, [pathname, check, userId]);
 
   useEffect(() => {
+    if (!userId) return;
     const onQuestCheck = () => void check(true);
     window.addEventListener(QUEST_CHECK_EVENT, onQuestCheck);
     return () => window.removeEventListener(QUEST_CHECK_EVENT, onQuestCheck);
-  }, [check]);
+  }, [check, userId]);
 
   useEffect(() => {
     if (queue.length === 0) return;

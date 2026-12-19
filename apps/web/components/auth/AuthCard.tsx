@@ -50,14 +50,14 @@ export function AuthCard({ title, subtitle, children, footer }: AuthCardProps) {
             ) : null}
           </div>
 
-          <div className="mt-6 rounded-surface border border-border bg-card p-4 shadow-surface sm:p-5">{children}</div>
+          <div className="mt-6 rounded-surface border border-border/80 bg-card p-5 shadow-float sm:p-6">{children}</div>
 
           {footer ? (
             <div className="pt-5 text-center text-sm text-muted-foreground">{footer}</div>
           ) : null}
 
-          <p className="pt-8 text-center text-[0.7rem] leading-relaxed text-muted-foreground">
-            © {new Date().getFullYear()} SerialAnime · bir Ktan Labs ürünü
+          <p className="pt-6 text-center text-[0.7rem] text-muted-foreground">
+            © {new Date().getFullYear()} SerialAnime · Ktan Labs
           </p>
         </div>
       </main>
